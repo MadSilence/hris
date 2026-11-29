@@ -989,6 +989,30 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/hub/manage",
       };
     }
+    // Notes about a person (PROFILE_NOTES_PLAN.md; PN6): who and about whom, never the note's text.
+    case "PERSON_NOTE_MENTIONED":
+      return {
+        title: t("presenter.noteMention.title"),
+        message: t("presenter.noteMention.message", {
+          author: str(p.authorName) || t("fallback.aPerson"),
+          person: str(p.personName) || t("fallback.aPerson"),
+        }),
+        icon: Notification01Icon,
+        href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
+      };
+    case "PERSON_NOTE_TASK_ASSIGNED":
+      return {
+        title: t("presenter.noteTask.title"),
+        message: t("presenter.noteTask.message", {
+          task: str(p.taskTitle) || t("fallback.ATask"),
+          hasPerson: has(p.personName),
+          person: str(p.personName),
+          author: str(p.authorName) || t("fallback.aPerson"),
+          ...dueOn(p.dueDate, language),
+        }),
+        icon: CheckListIcon,
+        href: "/tasks",
+      };
     case "HUB_POST_PUBLISHED":
       return {
         title: t("presenter.hubPostPublished.title"),

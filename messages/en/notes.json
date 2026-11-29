@@ -1,0 +1,93 @@
+{
+  "composer": {
+    "placeholder": "Write a note about {name}",
+    "label": "Note about {name}",
+    "toolbar": "Formatting",
+    "bold": "Bold",
+    "list": "List",
+    "numberedList": "Numbered list",
+    "mention": "Mention",
+    "attach": "Attach",
+    "visibleTo": "Visible to {name}",
+    "add": "Add note",
+    "save": "Save",
+    "cancel": "Cancel",
+    "uploading": "Uploading… {percent}%",
+    "tooLarge": "Over 25 MB — not added",
+    "notAdded": "Not added",
+    "removeFile": "Remove {name}",
+    "noOneCalled": "No one called “{query}”",
+    "mentionList": "People"
+  },
+  "bar": {
+    "allNotes": "All notes",
+    "matches": "{count, plural, =0 {No notes} one {# note} other {# notes}}",
+    "search": "Search notes"
+  },
+  "list": {
+    "pinned": "Pinned",
+    "today": "Today",
+    "showMorePinned": "Show {count} more pinned",
+    "showMore": "Show more",
+    "moreFiles": "+{count}",
+    "visibleTo": "Visible to {name}",
+    "pinnedMark": "Pinned",
+    "edited": "Edited",
+    "editedBy": "Edited by {name}",
+    "noLongerAt": "No longer at {company}",
+    "noLongerHere": "No longer here",
+    "formerColleague": "A former colleague",
+    "more": "More",
+    "loadingMore": "Loading more notes",
+    "personLine": "Notes your team shared with you. Only they can write here.",
+    "linkDeleted": "This note was deleted. Here are the other notes about {name}."
+  },
+  "menu": {
+    "edit": "Edit",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "show": "Show to {name}",
+    "hide": "Hide from {name}",
+    "makeTask": "Make it a task",
+    "copyLink": "Copy link",
+    "delete": "Delete"
+  },
+  "toast": {
+    "deleted": "Note deleted",
+    "linkCopied": "Link copied",
+    "taskCreated": "Task created",
+    "open": "Open",
+    "copyFailed": "Couldn’t copy the link: the browser didn’t allow it. Copy it from the address bar after opening the note."
+  },
+  "task": {
+    "title": "Make it a task",
+    "close": "Close",
+    "quoteMeta": "{author} · {date}",
+    "task": "Task",
+    "for": "For",
+    "you": "{name} (you)",
+    "due": "Due",
+    "optional": "(optional)",
+    "noDueDate": "No due date",
+    "cancel": "Cancel",
+    "create": "Create task",
+    "cannotSee": "{name} can’t see notes about {person}. {pronoun, select, he {He’ll} she {She’ll} other {They’ll}} see the task, not the note.",
+    "link": "Task for {name} · due {date}",
+    "linkNoDue": "Task for {name}",
+    "linkDone": "Task for {name} · done",
+    "linkLabel": "Open the task"
+  },
+  "empty": {
+    "title": "No notes yet",
+    "description": "Anything you write about {name} stays here, newest first."
+  },
+  "noResults": {
+    "title": "Nothing called “{query}”",
+    "hint": "Try a different word."
+  },
+  "error": {
+    "title": "We couldn’t load the notes",
+    "description": "Nothing is lost. Try again in a moment.",
+    "retry": "Try again"
+  }
+}

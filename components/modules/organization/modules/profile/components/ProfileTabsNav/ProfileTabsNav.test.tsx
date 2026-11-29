@@ -31,8 +31,8 @@ describe("ProfileTabsNav", () => {
     replace.mockReset();
   });
 
-  // Public profile, Salary, Forms, Tasks and Notes are UI only and carry no resource yet.
-  const UNGATED = ["Public profile", "Personal info", "Salary", "Forms", "Tasks", "Notes"];
+  // Public profile, Salary, Forms and Tasks carry no resource yet. Notes does since 2026-11-27 (PEOPLE.NOTES).
+  const UNGATED = ["Public profile", "Personal info", "Salary", "Forms", "Tasks"];
 
   const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
 
@@ -43,6 +43,7 @@ describe("ProfileTabsNav", () => {
         capabilities={{
           "PEOPLE.DOCUMENTS": ["VIEW"],
           "PEOPLE.TIME_OFF": ["VIEW", "EDIT"],
+          "PEOPLE.NOTES": ["VIEW"],
         }}
       />
     );
@@ -62,7 +63,7 @@ describe("ProfileTabsNav", () => {
     );
 
     expect(tabNames()).toEqual([
-      "Public profile", "Personal info", "Documents", "Salary", "Forms", "Tasks", "Notes",
+      "Public profile", "Personal info", "Documents", "Salary", "Forms", "Tasks",
     ]);
   });
 
@@ -78,6 +79,15 @@ describe("ProfileTabsNav", () => {
     render(<ProfileTabsNav userId="u1"/>);
 
     expect(tabNames()).toEqual(UNGATED);
+  });
+
+  // The person's own Notes tab comes with the first note shown to them — the server's VIEW on themself (N15).
+  it("shows Notes only with VIEW on the person's notes", () => {
+    viewerId = "u1";
+    const { rerender } = render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
+    expect(tabNames()).not.toContain("Notes");
+    rerender(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.NOTES": ["VIEW"] }}/>);
+    expect(tabNames()).toContain("Notes");
   });
 
   // Q6: Reviews shows to the person, their line manager and REVIEWS.RESULT holders — nobody else.

@@ -827,6 +827,46 @@
   pointer-events: none;
 }
 
+/* ── The profile's Notes tab (hris/design/screens/profile-notes) ────────────────────────────────────────────────
+   The composer is TipTap (CH5), so its blocks are styled here, as the hub's are; a note's view is drawn from the JSON
+   with classes of its own (`NoteBodyView`). The pinned tint is the designers' proposed `--accent-faint` — accent 3%
+   over the page (spec "Changes to SPEC" 1) — written here until the package carries the token. */
+.note-prose { font-size: 16px; line-height: 26px; color: var(--text-primary); }
+.note-prose ul { list-style: disc; padding-left: 20px; }
+.note-prose ol { list-style: decimal; padding-left: 20px; }
+.note-prose strong { font-weight: 600; }
+/* No italics in the system (SPEC § 5): Cmd+I keeps the mark, and it is drawn upright here and in the view. */
+.note-prose em { font-style: normal; }
+.note-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+/* A mention (N05): the accent on its subtle tint, 4 px corners — in the composer and in a note alike. */
+.note-mention {
+  color: var(--accent); background: var(--accent-subtle); border-radius: 4px; padding: 0 3px; font-weight: 500;
+}
+/* A search match (N11): the system's highlight, 3 px corners. */
+.note-hit { background: var(--search-highlight); color: var(--text-primary); border-radius: 3px; padding: 0 1px; }
+/* The board's 12 px corner — a note's row and pinned tint, a file chip, a picture, the task dialog's quote — sits
+   between the control's 8 and the card's 16; the package has no role for it, so it is named here. */
+.note-r12 { border-radius: 12px; }
+.note-prose .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-tertiary);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.note-faint { background: color-mix(in srgb, var(--accent) 3%, var(--surface-page)); }
+/* Just added (N04): the faint tint fades out over 1.2 s (spec "Changes to SPEC" 3, SPEC § 11 ease-out). */
+/* No end frame and no `forwards`: the row fades back to its own background — a pinned row keeps its tint. */
+@keyframes note-just-added {
+  from { background: color-mix(in srgb, var(--accent) 3%, var(--surface-page)); }
+}
+.note-just-added { animation: note-just-added 1200ms ease-out; }
+/* Opened from a link (N19): a 2 px accent outline and a 6% tint, both fading after 3 s. */
+@keyframes note-from-link {
+  0%, 75% { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-subtle); }
+}
+.note-from-link { animation: note-from-link 4000ms ease-out; }
+
 /* ── The login screens (hris/design/screens/sign-in-*, first-run-*; sign-in-root/spec.md § Common) ──────────────
    Approved by the owner as exceptions for the login screens only: the split layout and the phone strip, display
    sizes, the ring grid as a brand pattern and its nod outside loaders. Product controls inside stay Desact's.

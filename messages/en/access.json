@@ -92,6 +92,10 @@
       "label": "Log time for others",
       "description": "Logging, correcting and removing somebody else's time — a forgotten day, say. The entry shows who logged it. The scope decides whose."
     },
+    "peopleNotes": {
+      "label": "Notes",
+      "description": "Notes about a person on their profile. View reads every note about the people in scope; Edit writes, pins and makes tasks. Only a note's author changes or deletes it."
+    },
     "reportsReport": {
       "label": "Reports",
       "description": "The reports tool. View opens reports shared with you; Edit creates, shares and exports them; Manage publishes snapshots outside the company. What a report shows still follows access to people and their data."

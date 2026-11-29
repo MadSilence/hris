@@ -93,6 +93,8 @@ const REGISTERED_TYPES = [
   "HUB_AGREEMENT_MISSED",
   "HUB_POST_PUBLISHED",
   "HELD_ACTION_FAILED",
+  "PERSON_NOTE_MENTIONED",
+  "PERSON_NOTE_TASK_ASSIGNED",
 ];
 
 describe("presentNotification", () => {

@@ -689,5 +689,16 @@
   "HB00018": "Choose what happens to the pages of this section.",
   "HB00019": "This page has nothing published yet.",
   "HB00020": "This page is private. Ask an admin for access.",
+  "PN00001": "This note was deleted.",
+  "PN00002": "This note can’t be saved: {0}.",
+  "PN00003": "Write something first.",
+  "PN00004": "Over {0} MB — not added.",
+  "PN00005": "That file is no longer there. Attach it again.",
+  "PN00006": "Only the note’s author can do this.",
+  "PN00007": "{0} can’t see notes about this person, so they can’t be mentioned.",
+  "PN00008": "This note is already a task.",
+  "PN00009": "Add a title for the task.",
+  "PN00010": "This person can’t take the task. Choose someone else.",
+  "PN00011": "A note can carry at most {0} files.",
   "CA00012": "Choose your color or Light as the background."
 }

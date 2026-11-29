@@ -161,7 +161,8 @@
     "period": "{scale, select, week {Week} other {Month}} · <b>from {date}</b>",
     "access": "People see only what they have access to.",
     "copy": "Copy link",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "copyFailed": "Couldn’t copy the link: the browser didn’t allow it. The address bar holds the same link."
   },
   "pill": {
     "back": "back {date}",

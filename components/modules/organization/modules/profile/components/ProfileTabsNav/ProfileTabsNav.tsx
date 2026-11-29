@@ -22,9 +22,10 @@ type TabDef = {
 };
 
 /**
- * The order is the owner's. Public Profile, Salary, Tasks and Notes are UI only for now — each opens
+ * The order is the owner's. Public Profile, Salary and Tasks are UI only for now — each opens
  * `ProfileComingSoonTab` — and carry no resource: they are ungated until there is something behind them
- * worth a permission. Forms carries none either: it shows the person's answered questionnaires, and the
+ * worth a permission. Notes is built (2026-11-27): `PEOPLE.NOTES` on the person, or the person themself once a note
+ * is shown to them — the server answers both in the capabilities, and there is no locked state (N15, spec "Where"). Forms carries none either: it shows the person's answered questionnaires, and the
  * backend gives the processes right all of them and the person what they answered themself.
  */
 const TABS: TabDef[] = [
@@ -39,7 +40,7 @@ const TABS: TabDef[] = [
   // sitting", Q6); each sees a different part, and the backend answers which (REVIEWS_DESIGN.md § 12.6).
   { id: "reviews", labelKey: "reviews", resource: "REVIEWS.RESULT", personAndManager: true },
   { id: "tasks", labelKey: "tasks" },
-  { id: "notes", labelKey: "notes" },
+  { id: "notes", labelKey: "notes", resource: "PEOPLE.NOTES" },
 ];
 
 type Props = {

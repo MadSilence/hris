@@ -462,6 +462,14 @@
       "title": "Пропущен срок обязательной страницы",
       "message": "{single, select, yes {{person} не дал(а) согласия на «{page}» в срок.} other {{count, plural, one {# сотрудник вашей команды пропустил} few {# сотрудника вашей команды пропустили} many {# сотрудников вашей команды пропустили} other {# сотрудника вашей команды пропустили}} {pageCount, plural, one {срок # страницы} few {сроки # страниц} many {сроки # страниц} other {сроки # страницы}}.}}"
     },
+    "noteMention": {
+      "title": "Вас упомянули",
+      "message": "{author} упомянул(а) вас в заметке о сотруднике: {person}."
+    },
+    "noteTask": {
+      "title": "Задача для вас",
+      "message": "{task}{hasPerson, select, yes { — про: {person}} other {}}, от: {author}.{hasDue, select, yes { Срок — {due}.} other {}}"
+    },
     "hubPostPublished": {
       "title": "Новости компании",
       "message": "{author} опубликовал(а) «{title}»."

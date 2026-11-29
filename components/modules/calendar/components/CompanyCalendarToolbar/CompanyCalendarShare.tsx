@@ -51,8 +51,10 @@ export const CompanyCalendarShare: FC<Props> = ({ href, viewName, fields, filter
       await navigator.clipboard.writeText(new URL(href(), window.location.origin).toString());
       setOpen(false);
       showSuccess(t("share.copied"));
-    } catch (error) {
-      showError(error);
+    } catch {
+      // A browser that refuses the clipboard says so in its own words ("Write permission denied"); the reader gets
+      // ours. The board keeps its view in the address bar, so the same link is there to copy by hand.
+      showError(new Error(t("share.copyFailed")));
     }
   };
 

@@ -183,6 +183,13 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: PERSONAL_SCOPES,
       },
       {
+        // Mirrors ResourceRegistry: notes about a person (PN3) — View reads, Edit writes.
+        code: "PEOPLE.NOTES",
+        messageKey: "peopleNotes",
+        supportedActions: ["VIEW", "EDIT"],
+        supportedScopes: PERSONAL_SCOPES,
+      },
+      {
         code: "REPORTS.REPORT",
         messageKey: "reportsReport",
         supportedActions: ALL_ACTIONS,

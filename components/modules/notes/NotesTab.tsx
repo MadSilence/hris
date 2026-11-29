@@ -1,0 +1,368 @@
+"use client";
+
+import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Banner } from "@/components/desact/alert";
+import { Icon } from "@/components/desact/icon";
+import { Skeleton } from "@/components/desact/skeleton";
+import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { AccessDenied } from "@/components/auth/AccessDenied";
+import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
+import { SearchBox } from "@/components/ui/SearchBox";
+import { useUser } from "@/components/hooks/useUser/useUser";
+import { useCompanyData } from "@/components/providers/CompanyDataProvider";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { useShortDates } from "@/lib/date";
+import { noteLinkPath, type Note } from "@/models/notes";
+import {
+  createNoteAction,
+  deleteNoteAction,
+  makeNoteTaskAction,
+  pinNoteAction,
+  restoreNoteAction,
+  updateNoteAction,
+} from "./actions/notesActions";
+import { unwrapNote, useInvalidateNotes, useNote, useNotes } from "./hooks/useNotesQueries";
+import { NoteComposer, type ComposerSubmit } from "./editor/NoteComposer";
+import { NoteCard, type NoteActions } from "./view/NoteCard";
+import { MakeTaskDialog } from "./view/MakeTaskDialog";
+
+/** "First 3, then Show 2 more pinned" (NX02). */
+const PINNED_SHOWN = 3;
+/** A day label carries its weekday for the last three weeks ("Thu, 19 Nov"); older ones are the date ("28 Oct"). */
+const WEEKDAY_DAYS = 21;
+const SEARCH_DEBOUNCE_MS = 250;
+
+const localDay = (iso: string): string => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** The hairline label of a group: "Pinned", "Today", "Thu, 19 Nov" (12/16 500 tertiary, the line 12 after it). */
+const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex items-center gap-3 text-hint font-medium text-tertiary">
+    <span className="flex-none">{children}</span>
+    <span aria-hidden className="h-px flex-1 bg-divider" />
+  </div>
+);
+
+/** N16: the field is ready at once; grey rows below while the notes load — and at the end, while more do (NX03). */
+const SkeletonRows: React.FC<{ rows?: number; label?: string }> = ({ rows = 3, label }) => (
+  <div className="flex flex-col gap-6" aria-busy="true" aria-label={label}>
+    {Array.from({ length: rows }, (_, i) => (
+      <div key={i} className="flex gap-3">
+        <Skeleton className="size-7 rounded-pill" />
+        <div className="flex flex-1 flex-col gap-2 pt-0.5">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-3/4" />
+          {i === 0 && <Skeleton className="h-4 w-1/2" />}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * The profile's Notes tab (hris/design/screens/profile-notes, N01–N21, NX01–NX10). A column 40 in from the tab area and
+ * at most 1040 wide: the field, the bar (All notes and the count, the search), Pinned, then the notes day by day,
+ * newest first. The person themself sees only what was shown to them, read-only (N15).
+ */
+export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
+  const t = useTranslations("notes");
+  const router = useRouter();
+  const params = useSearchParams();
+  const dates = useShortDates();
+  const { data: person } = useUser(userId);
+  const { company } = useCompanyData();
+  const { user: me } = useCurrentUser();
+  // Known before the notes answer, so the person never sees the field flash on their own tab (N15).
+  const isSelf = Boolean(me?.id) && me?.id === userId;
+  const personName = person?.firstName || "";
+  const companyName = company?.name ?? "";
+
+  const [search, setSearch] = React.useState("");
+  const [query, setQuery] = React.useState("");
+  React.useEffect(() => {
+    const id = window.setTimeout(() => setQuery(search.trim()), SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(id);
+  }, [search]);
+
+  const notes = useNotes(userId, query);
+  const invalidate = useInvalidateNotes(userId);
+  const pages = React.useMemo(() => notes.data?.pages ?? [], [notes.data]);
+  const first = pages[0];
+  const viewer = first?.viewer;
+  const subjectView = viewer?.mode === "SUBJECT";
+  const canWrite = viewer?.canWrite ?? false;
+  const pinned = React.useMemo(() => first?.pinned ?? [], [first]);
+  const items = React.useMemo(() => pages.flatMap((p) => p.items), [pages]);
+  const total = first?.total ?? 0;
+
+  const [showAllPinned, setShowAllPinned] = React.useState(false);
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [taskFor, setTaskFor] = React.useState<Note | null>(null);
+  const [justAdded, setJustAdded] = React.useState<string | null>(null);
+
+  // ── a link to one note (N19–N21) ──
+  const linked = params.get("note");
+  const target = useNote(userId, linked);
+  const [linkShown, setLinkShown] = React.useState<string | null>(null);
+  const linkedGone = Boolean(linked) && target.error instanceof NotFoundError;
+  const linkedRefused = Boolean(linked) && target.error instanceof ForbiddenError;
+  const loadedIds = React.useMemo(() => new Set([...pinned, ...items].map((n) => n.id)), [pinned, items]);
+  React.useEffect(() => {
+    if (!linked || !target.data || linkShown === linked || query) return;
+    if (!loadedIds.has(linked)) {
+      // An older note: read on until it is on the page.
+      if (notes.hasNextPage && !notes.isFetchingNextPage) void notes.fetchNextPage();
+      return;
+    }
+    if (pinned.slice(PINNED_SHOWN).some((n) => n.id === linked)) setShowAllPinned(true);
+    setLinkShown(linked);
+    window.requestAnimationFrame(() => document.getElementById(`note-${linked}`)?.scrollIntoView({ block: "center" }));
+  }, [linked, target.data, loadedIds, linkShown, query, notes, pinned]);
+
+  // ── the end of the list: more as the reader nears it (NX03) ──
+  const sentinel = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !notes.hasNextPage) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !notes.isFetchingNextPage) void notes.fetchNextPage();
+    }, { rootMargin: "400px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [notes]);
+
+  // ── writing ──
+  const add = async (value: ComposerSubmit): Promise<boolean> => {
+    try {
+      const created = unwrapNote(await createNoteAction({ userId, write: value }));
+      setSearch("");
+      setJustAdded(created.id);
+      window.setTimeout(() => setJustAdded((id) => (id === created.id ? null : id)), 1400);
+      await invalidate();
+      return true;
+    } catch (error) {
+      showError(error);
+      return false;
+    }
+  };
+
+  const save = (note: Note) => async (value: ComposerSubmit): Promise<boolean> => {
+    try {
+      unwrapNote(await updateNoteAction({ userId, noteId: note.id, write: value }));
+      setEditingId(null);
+      await invalidate();
+      return true;
+    } catch (error) {
+      showError(error);
+      return false;
+    }
+  };
+
+  const run = async (action: () => Promise<unknown>) => {
+    try {
+      await action();
+    } catch (error) {
+      showError(error);
+    }
+    // Read again either way: a refusal often means the list is stale — somebody else deleted or changed the note.
+    await invalidate();
+  };
+
+  const actions: NoteActions = {
+    edit: (note) => setEditingId(note.id),
+    pin: (note, pinnedNow) => void run(async () => unwrapNote(await pinNoteAction({ userId, noteId: note.id, pinned: pinnedNow }))),
+    show: (note, visible) =>
+      void run(async () => unwrapNote(await updateNoteAction({ userId, noteId: note.id, write: { visibleToSubject: visible } }))),
+    makeTask: (note) => setTaskFor(note),
+    copyLink: (note) => {
+      const url = `${window.location.origin}${noteLinkPath(userId, note.id)}`;
+      // A browser that refuses the clipboard says so in its own words ("Write permission denied"); the reader gets ours.
+      const refused = () => showError(new Error(t("toast.copyFailed")));
+      if (!navigator.clipboard) {
+        refused();
+        return;
+      }
+      void navigator.clipboard.writeText(url).then(() => showSuccess(t("toast.linkCopied")), refused);
+    },
+    // Deleted at once, no confirm; the toast's Undo restores it (N10). A reversal, not a hold: putting it back tells
+    // nobody (technical_documentation/HELD_ACTIONS.md § 1).
+    remove: (note) =>
+      void run(async () => {
+        unwrapNote(await deleteNoteAction({ userId, noteId: note.id }));
+        showUndoToast({
+          message: t("toast.deleted"),
+          onUndo: async () => {
+            unwrapNote(await restoreNoteAction({ userId, noteId: note.id }));
+            await invalidate();
+          },
+        });
+      }),
+  };
+
+  const createTask = async (task: { title: string; assigneeUserId: string | null; dueDate: string | null }) => {
+    if (!taskFor) return null;
+    const created = unwrapNote(await makeNoteTaskAction({ userId, noteId: taskFor.id, task }));
+    await invalidate();
+    toast.success(t("toast.taskCreated"), { action: { label: t("toast.open"), onClick: () => router.push("/tasks") } });
+    return created.id;
+  };
+
+  // ── groups ──
+  const today = localDay(new Date().toISOString());
+  const dayLabel = (iso: string): string => {
+    if (localDay(iso) === today) return t("list.today");
+    const age = (Date.now() - new Date(iso).getTime()) / 86_400_000;
+    return dates.date(iso, { weekday: age < WEEKDAY_DAYS });
+  };
+  const days = React.useMemo(() => {
+    const out: { day: string; notes: Note[] }[] = [];
+    for (const note of items) {
+      const day = localDay(note.createdAt);
+      const last = out[out.length - 1];
+      if (last && last.day === day) last.notes.push(note);
+      else out.push({ day, notes: [note] });
+    }
+    return out;
+  }, [items]);
+
+  const card = (note: Note) => (
+    <NoteCard
+      key={note.id}
+      note={note}
+      userId={userId}
+      personName={personName}
+      companyName={companyName}
+      canWrite={canWrite}
+      subjectView={subjectView}
+      query={query}
+      actions={actions}
+      highlight={justAdded === note.id ? "added" : linkShown === note.id ? "link" : null}
+      editor={
+        editingId === note.id ? (
+          <NoteComposer
+            userId={userId}
+            personName={personName}
+            editing={note}
+            autoFocus
+            onSubmit={save(note)}
+            onCancel={() => setEditingId(null)}
+          />
+        ) : undefined
+      }
+    />
+  );
+
+  if (linkedRefused) return <AccessDenied />;
+
+  const loading = notes.isPending;
+  const showComposer = !isSelf && (loading || canWrite);
+  const empty = !loading && !notes.isError && total === 0;
+  const shownPinned = showAllPinned ? pinned : pinned.slice(0, PINNED_SHOWN);
+
+  return (
+    <div className="flex min-h-full max-w-[1116px] flex-col pt-2 pr-6 pb-10 pl-7">
+      {showComposer && (
+        <NoteComposer key={`composer-${userId}`} userId={userId} personName={personName} onSubmit={add} />
+      )}
+
+      {subjectView && (
+        <div className="note-r12 mx-3 flex items-center gap-2 bg-subtle px-4 py-3 text-body text-secondary">
+          <Icon icon={UserGroupIcon} size="sm" className="flex-none" />
+          {t("list.personLine")}
+        </div>
+      )}
+
+      {linkedGone && !loading && (
+        <Banner className="mx-3 mt-7">{t("list.linkDeleted", { name: personName })}</Banner>
+      )}
+
+      {notes.isError && !loading ? (
+        <div className="flex flex-1 items-center justify-center">
+          <ErrorState
+            error={notes.error}
+            title={t("error.title")}
+            message={t("error.description")}
+            onRetry={() => void notes.refetch()}
+          />
+        </div>
+      ) : empty && !query ? (
+        <div className="flex flex-1 flex-col">
+          <EmptyState scene="notes" title={t("empty.title")} description={subjectView ? "" : t("empty.description", { name: personName })} />
+        </div>
+      ) : (
+        <div className="mx-3 flex flex-1 flex-col">
+          <div className="mt-7 flex h-8 items-center justify-between gap-4">
+            <p className="text-body font-semibold text-primary">
+              {query ? (
+                t("bar.matches", { count: total })
+              ) : (
+                <>
+                  {t("bar.allNotes")} <span className="ml-1 text-label font-normal text-tertiary">{loading ? "" : total}</span>
+                </>
+              )}
+            </p>
+            <SearchBox value={search} onChange={setSearch} aria-label={t("bar.search")} />
+          </div>
+
+          {loading ? (
+            <div className="mt-6">
+              <SkeletonRows />
+            </div>
+          ) : query && total === 0 ? (
+            <div className="flex flex-1 flex-col">
+              <NoResults title={t("noResults.title", { query })} hint={t("noResults.hint")} />
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-col gap-6">
+              {shownPinned.length > 0 && !query && (
+                <section className="flex flex-col gap-1">
+                  <GroupLabel>{t("list.pinned")}</GroupLabel>
+                  {shownPinned.map(card)}
+                  {pinned.length > shownPinned.length && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllPinned(true)}
+                      className="ml-10 self-start text-label font-medium text-accent hover:underline"
+                    >
+                      {t("list.showMorePinned", { count: pinned.length - shownPinned.length })}
+                    </button>
+                  )}
+                </section>
+              )}
+              {days.map((group) => (
+                <section key={group.day} className="flex flex-col gap-1">
+                  <GroupLabel>{dayLabel(group.notes[0].createdAt)}</GroupLabel>
+                  {group.notes.map(card)}
+                </section>
+              ))}
+              {notes.hasNextPage && (
+                <div ref={sentinel}>
+                  <SkeletonRows rows={2} label={t("list.loadingMore")} />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {taskFor && (
+        <MakeTaskDialog
+          userId={userId}
+          personName={personName}
+          note={taskFor}
+          onClose={() => setTaskFor(null)}
+          onCreate={createTask}
+        />
+      )}
+    </div>
+  );
+};

@@ -462,6 +462,14 @@
       "title": "A must-read deadline was missed",
       "message": "{single, select, yes {{person} did not agree to “{page}” by the deadline.} other {{count, plural, one {# person} other {# people}} on your team missed {pageCount, plural, one {the deadline of # page} other {the deadlines of # pages}}.}}"
     },
+    "noteMention": {
+      "title": "You were mentioned",
+      "message": "{author} mentioned you in a note about {person}."
+    },
+    "noteTask": {
+      "title": "A task for you",
+      "message": "{task}{hasPerson, select, yes { — about {person}} other {}}, from {author}.{hasDue, select, yes { Due {due}.} other {}}"
+    },
     "hubPostPublished": {
       "title": "Company news",
       "message": "{author} posted “{title}”."

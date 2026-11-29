@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>N08c · System Owner (super admin) can do everything on any note: the full ⋯ menu on someone else’s note. Their edits show as “Edited by {name}”</title>
+
+<link rel="stylesheet" href="assets/noddo-tokens.css">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/cal.css">
+</head>
+<body>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+<style>
+.at-hr{margin-top:auto;font:600 18px/24px var(--font-heading);letter-spacing:-.01em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.at-hr small{font:500 12px/16px var(--font-text);color:var(--accent-text);margin-left:6px;letter-spacing:0}
+.at-hr.short{color:var(--text-primary)}
+.at-sub{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-miss{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;background:var(--status-pending-bg);color:var(--status-pending-text);font:500 12px/16px var(--font-text)}
+.at-now{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;font:500 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-sum{display:flex;flex-direction:column}
+.at-sum .r{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--border-divider)}
+.at-sum .r:first-child{border-top:none;padding-top:0}
+.at-sum .n{flex:1;font:500 14px/20px var(--font-text)}
+.at-sum .v{display:flex;flex-direction:column;align-items:flex-end}
+.at-sum .v b{font:600 24px/28px var(--font-heading);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.at-sum .v span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-sum .v.warn b{color:var(--status-pending-text)}
+.at-ws{display:flex;flex-direction:column;gap:2px}
+.at-ws b{font:500 14px/20px var(--font-text)}
+.at-ws span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-ic{width:16px;height:16px;border-radius:999px;display:grid;place-items:center}
+/* picked band */
+.at-pick{background:color-mix(in srgb,var(--accent) 4%,#fff)}
+.at-pick .dn{background:var(--accent-muted);color:var(--accent-text)}
+.at-form{display:flex;flex-direction:column;gap:14px}
+.at-form .t{display:flex;align-items:center;gap:8px}
+.at-form .t h3{margin:0;font:600 16px/22px var(--font-text);flex:1}
+.at-form .dd{font:500 14px/20px var(--font-text)}
+.at-form .dd span{color:var(--text-tertiary);font-weight:400}
+.at-pre{display:flex;gap:8px}
+.at-pre .btn{flex:1}
+.at-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.at-f{display:flex;flex-direction:column;gap:8px}
+.at-f label{font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.at-f label i{font-style:normal;font-weight:400;color:var(--text-tertiary)}
+.at-in{height:40px;border:1px solid var(--border-input,#DADADF);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 12px;font:400 14px/20px var(--font-text);color:var(--text-primary);background:#fff;font-variant-numeric:tabular-nums}
+.at-in.ph{color:var(--text-tertiary)}
+.at-ta{height:56px;align-items:flex-start;padding-top:9px}
+.at-tot{font:400 13px/18px var(--font-text);color:var(--text-secondary)}
+.at-tot b{font-weight:600;color:var(--text-primary)}
+/* plaque */
+.at-plq{display:flex;gap:0;border-radius:16px;background:var(--surface-subtle);padding:20px 8px;margin-bottom:24px}
+.at-plq .k{flex:1;padding:0 20px;border-left:1px solid var(--border-divider);display:flex;flex-direction:column;gap:4px}
+.at-plq .k:first-child{border-left:none}
+.at-plq .k span{font:500 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-plq .k b{font:600 30px/36px var(--font-heading);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.at-plq .k b small{font:500 14px/20px var(--font-text);color:var(--text-tertiary);letter-spacing:0;margin-left:4px}
+.at-plq .k.warn b{color:var(--status-pending-text)}
+.at-tb{display:flex;align-items:center;gap:4px;margin-bottom:12px}
+.at-tb h2{margin:0 0 0 4px;font:600 18px/26px var(--font-heading)}
+.at-tb .grow{flex:1}
+/* list */
+.at-ls{width:100%;border-collapse:collapse;font:400 14px/20px var(--font-text)}
+.at-ls th{text-align:left;font:500 12px/16px var(--font-text);color:var(--text-tertiary);padding:0 12px 8px;border-bottom:1px solid var(--border-divider)}
+.at-ls td{height:44px;padding:0 12px;border-bottom:1px solid var(--border-divider);font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.at-ls td.d{color:var(--text-primary);font-weight:500;width:150px}
+.at-ls td.h{color:var(--text-primary);font-weight:600;width:90px}
+.at-ls tr.we td{background:var(--surface-subtle)}
+.at-ls tr.atph td{background:color-mix(in srgb,var(--accent) 9%,#fff)}
+.at-ls tr.atph td.h,.at-ls tr.atph td.n{color:var(--accent-text)}
+.at-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/16px var(--font-text)}
+.at-ot{color:var(--accent-text);font:500 13px/18px var(--font-text)}
+/* track */
+.at-trk{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.at-trk .h{display:flex;align-items:baseline;justify-content:space-between;font:600 15px/20px var(--font-heading);font-variant-numeric:tabular-nums}
+.at-trk .h small{font:500 12px/16px var(--font-text);color:var(--accent-text)}
+.at-trk .t{height:6px;border-radius:999px;background:var(--surface-mist);position:relative;overflow:hidden}
+.at-trk .t i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:color-mix(in srgb,var(--accent) 55%,#fff)}
+.at-trk .t i.o{background:var(--accent)}
+.at-trk .t.miss{background:none;border:1.5px dashed color-mix(in srgb,var(--status-pending-text) 55%,#fff)}
+.at-trk .mt{font:500 12px/16px var(--font-text);color:var(--status-pending-text)}
+/* weeks */
+.at-wk{width:100%;border-collapse:collapse;table-layout:fixed}
+.at-wk th{font:500 12px/16px var(--font-text);color:var(--text-tertiary);text-align:left;padding:0 12px 8px;border-bottom:1px solid var(--border-divider)}
+.at-wk th.tot,.at-wk td.tot{width:150px;text-align:right}
+.at-wk td{height:96px;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border-divider);border-right:1px solid var(--border-divider);position:relative}
+.at-wk td:last-child{border-right:none}
+.at-wk td.we{background:var(--surface-subtle)}
+.at-wk td.atph{background:color-mix(in srgb,var(--accent) 9%,#fff)}
+.at-wk td.out .dn{color:var(--text-disabled)}
+.at-wk .dn{font:500 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-wk .hv{display:block;margin-top:14px;font:600 18px/24px var(--font-heading);font-variant-numeric:tabular-nums}
+.at-wk .hv small{font:500 12px/16px var(--font-text);color:var(--accent-text);margin-left:4px}
+.at-wk .hn{display:block;margin-top:14px;font:500 12px/16px var(--font-text);color:var(--accent-text)}
+.at-wk td.tot b{display:block;font:600 18px/24px var(--font-heading);margin-top:14px;font-variant-numeric:tabular-nums}
+.at-wk td.tot span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-wk .lv{position:absolute;left:8px;right:8px;top:44px;height:28px}
+/* strip */
+.at-strip{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;align-items:end;height:150px;padding:0 0 0;border-bottom:1px solid var(--border-divider)}
+.at-strip .c{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.at-strip .b{width:100%;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--accent) 45%,#fff)}
+.at-strip .b.o{background:var(--accent)}
+.at-strip .b.lv{background:var(--surface-mist)}
+.at-strip .b.ms{background:none;border:1.5px dashed color-mix(in srgb,var(--status-pending-text) 55%,#fff);border-bottom:none}
+.at-strip .b.sel{outline:2px solid var(--accent);outline-offset:2px}
+.at-strip-l{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;margin-top:6px;font:500 11px/16px var(--font-text);color:var(--text-tertiary);text-align:center}
+.at-strip-l span.we{color:var(--text-disabled)}
+.at-strip-l span.sel{color:var(--accent-text);font-weight:600}
+.at-norm{position:relative}
+.at-norm:after{content:"";position:absolute;left:0;right:0;bottom:calc(8/10*126px + 0px);border-top:1px dashed var(--border-strong,#C4C4CA)}
+.at-days{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-top:20px}
+.at-day{border:1px solid var(--border-divider);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:188px;background:#fff}
+.at-day.we{background:var(--surface-subtle)}
+.at-day .t{display:flex;justify-content:space-between;font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.at-day .t b{font:600 15px/20px var(--font-heading);color:var(--text-primary);font-variant-numeric:tabular-nums}
+.at-day .e{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--border-divider)}
+.at-day .e b{font:500 13px/18px var(--font-text);font-variant-numeric:tabular-nums}
+.at-day .e span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.at-day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.at-cap{font:600 16px/22px var(--font-heading);margin:24px 0 0}
+</style>
+<style>
+.nt-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.nt-comp{border:1px solid var(--border-divider);border-radius:16px;background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.nt-comp .ph{font:400 15px/22px var(--font-text);color:var(--text-tertiary);min-height:44px}
+.nt-comp .ph.typed{color:var(--text-primary)}
+.nt-comp.open{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.nt-tools{display:flex;align-items:center;gap:2px}
+.nt-tools .btn{margin:0}
+.nt-tools .grow{flex:1}
+.nt-chk{display:inline-flex;align-items:center;gap:8px;font:500 13px/18px var(--font-text);color:var(--text-secondary);margin-right:12px}
+.nt-chk i{width:16px;height:16px;border-radius:4px;border:1px solid #B4B4BA;background:#fff;display:inline-block}
+.nt-tb{display:flex;align-items:center;gap:8px}
+.nt-tb .grow{flex:1}
+.nt-tb .btn{margin:0}
+.nt-seg{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--surface-mist)}
+.nt-seg span{height:28px;padding:0 12px;border-radius:6px;display:flex;align-items:center;gap:6px;font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.nt-seg span.on{background:#fff;color:var(--text-primary);box-shadow:var(--shadow-1)}
+.nt-seg em{font-style:normal;color:var(--text-tertiary);font-weight:400}
+.nt-sec{font:500 12px/16px var(--font-text);color:var(--text-tertiary);display:flex;align-items:center;gap:6px;margin-top:8px}
+.nt-card{border:1px solid var(--border-divider);border-radius:16px;background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.nt-card.pin{background:color-mix(in srgb,var(--accent) 3%,#fff);border-color:color-mix(in srgb,var(--accent) 18%,#fff)}
+.nt-hd{display:flex;align-items:center;gap:10px}
+.nt-hd .av{width:28px;height:28px;font-size:11px}
+.nt-hd .ntw{display:flex;flex-direction:column;flex:1;min-width:0}
+.nt-hd .ntw b{font:500 14px/20px var(--font-text)}
+.nt-hd .ntw span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nt-hd .btn{margin:0;color:var(--text-tertiary)}
+.nt-body{font:400 14px/22px var(--font-text);color:var(--text-primary)}
+.nt-body p{margin:0 0 6px}
+.nt-body ul{margin:0 0 6px;padding-left:20px}
+.nt-men{color:var(--accent-text);font-weight:500;background:var(--accent-subtle);border-radius:4px;padding:0 3px}
+.nt-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nt-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/16px var(--font-text);background:var(--surface-mist);color:var(--text-secondary)}
+.nt-chip.vis{background:var(--status-scheduled-bg,#EAF0FD);color:var(--status-scheduled-text,#2342A0)}
+.nt-chip.fu{background:var(--status-pending-bg);color:var(--status-pending-text)}
+.nt-chip.pinc{background:var(--accent-subtle);color:var(--accent-text)}
+.nt-file{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 8px;border:1px solid var(--border-divider);border-radius:12px;font:500 13px/18px var(--font-text)}
+.nt-file span.s{font:400 12px/16px var(--font-text);color:var(--text-tertiary);margin-left:2px}
+.nt-ft{width:28px;height:28px;border-radius:8px;background:var(--tag-berry-bg,#F1E4EB);color:var(--tag-berry-text,#8E1F5C);display:grid;place-items:center}
+.nt-two{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start}
+.nt-flt{display:flex;flex-direction:column}
+.nt-flt .r{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;font:500 14px/20px var(--font-text);color:var(--text-secondary)}
+.nt-flt .r.on{background:var(--accent-subtle);color:var(--accent-text)}
+.nt-flt .r em{margin-left:auto;font-style:normal;font-weight:400;color:var(--text-tertiary)}
+.nt-md{display:grid;grid-template-columns:420px minmax(0,1fr);gap:0;border:1px solid var(--border-divider);border-radius:16px;overflow:hidden;height:820px;background:#fff}
+.nt-ls{border-right:1px solid var(--border-divider);display:flex;flex-direction:column}
+.nt-ls .top{padding:12px;display:flex;gap:8px;border-bottom:1px solid var(--border-divider)}
+.nt-ls .it{padding:14px 16px;border-bottom:1px solid var(--border-divider);display:flex;flex-direction:column;gap:4px}
+.nt-ls .it.on{background:var(--accent-subtle)}
+.nt-ls .it b{font:600 14px/20px var(--font-text);display:flex;align-items:center;gap:6px}
+.nt-ls .it p{margin:0;font:400 13px/18px var(--font-text);color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt-ls .it span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nt-rd{padding:28px 36px;display:flex;flex-direction:column;gap:16px}
+.nt-rd h2{margin:0;font:600 24px/32px var(--font-heading);letter-spacing:-.01em}
+.nt-tl{position:relative;padding-left:28px;display:flex;flex-direction:column;gap:14px}
+.nt-tl:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--border-divider)}
+.nt-mo{font:600 15px/22px var(--font-heading);position:relative;margin-top:10px}
+.nt-mo:before{content:"";position:absolute;left:-26px;top:6px;width:10px;height:10px;border-radius:999px;background:#fff;border:2px solid var(--accent)}
+.nt-grid{columns:3;column-gap:16px}
+.nt-grid .nt-card{break-inside:avoid;margin-bottom:16px}
+</style><style>
+.nb{max-width:1040px;display:flex;flex-direction:column}
+.nb-pad{border:1px solid var(--border-divider);border-radius:16px;background:#fff;padding:16px 20px 12px}
+.nb-pad .cur{font:400 16px/26px var(--font-text);color:var(--text-primary);min-height:52px}
+.nb-pad .cur .nbph{color:var(--text-tertiary)}
+.nb-pad .cur i{display:inline-block;width:1.5px;height:20px;background:var(--accent);vertical-align:-4px;margin-left:1px}
+.nb-bar{display:flex;align-items:center;gap:2px;margin-top:6px}
+.nb-bar .btn{margin:0}.nb-bar .grow{flex:1}
+.nb-kb{font:400 12px/16px var(--font-text);color:var(--text-tertiary);margin-right:12px}
+.nb-kb kbd{font:500 11px/16px var(--font-text);border:1px solid var(--border-divider);border-radius:4px;padding:0 5px;background:var(--surface-subtle);color:var(--text-secondary)}
+.nb-day{display:flex;align-items:center;gap:12px;margin:24px 0 4px;font:500 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nb-day:after{content:"";flex:1;height:1px;background:var(--border-divider)}
+.nb-n{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 0;align-items:start}
+.nb-n .av{width:28px;height:28px;font-size:11px}
+.nb-n .h{display:flex;align-items:baseline;gap:8px;font:500 14px/20px var(--font-text)}
+.nb-n .h span{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nb-n .nt-body{margin-top:2px}
+.nb-n .nt-meta{margin-top:6px}
+.nb-n .btn{margin:0;color:var(--text-tertiary)}
+.nb-n.pin{background:color-mix(in srgb,var(--accent) 3%,#fff);border-radius:12px;padding:12px 12px;margin:0 -12px}
+.nb-g{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--border-divider)}
+.nb-g .d{font:500 13px/20px var(--font-text);color:var(--text-secondary);display:flex;flex-direction:column;gap:6px}
+.nb-g .d span{font:400 12px/16px var(--font-text);color:var(--text-tertiary);display:flex;align-items:center;gap:6px}
+.nb-g .d .av{width:20px;height:20px;font-size:9px}
+.nb-g.new{border-top:none}
+.nb-line{font:400 16px/26px var(--font-text);color:var(--text-tertiary);border:none}
+.nb-chat{display:flex;flex-direction:column;gap:2px;height:812px;justify-content:flex-end}
+.nb-share{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border-field);font:500 12px/16px var(--font-text);color:var(--text-secondary);margin-right:8px}
+</style><style>
+.nf-top{display:flex;align-items:center;gap:12px;margin:24px 0 0}
+.nf-top .grow{flex:1}
+.nf-top{margin:28px 0 8px!important;gap:20px!important}.nf-top .nb-day{margin:0!important}.nf-top .search2{height:32px;width:240px;font-size:13px;margin:0;flex:none}
+.nb{margin-left:40px}
+.nf-sw{display:inline-flex;align-items:center;gap:8px;font:500 13px/18px var(--font-text);color:var(--text-secondary);margin-right:16px}
+.nf-sw .nftr{width:28px;height:16px;border-radius:999px;background:#DADADF;position:relative;flex:none}
+.nf-sw .nfkn{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(11,11,12,.2)}
+.nf-sw.on{color:var(--text-primary)}.nf-sw.on .nftr{background:var(--accent)}.nf-sw.on .nfkn{left:14px}
+.nf-vr{width:1px;height:20px;background:var(--border-divider);margin:0 8px}
+.nb-bar .btn.pri{margin-left:4px}
+.nb>.nb-pad{margin:0 -12px}
+.nt-chip.vis{background:#fff;color:var(--text-secondary);box-shadow:inset 0 0 0 1px var(--border-field)}
+.nf-top .nb-day{flex:1;margin:0}
+.nf-sb{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0}
+.nf-sb .search2{height:32px;width:240px;font-size:13px;margin:0;flex:none}
+.nfm.nfp .mi{height:auto;padding:5px 10px;align-items:center;gap:10px}.nfm.nfp .mi .av{width:24px;height:24px;font-size:10px}.nfp .pn{display:flex;flex-direction:column;gap:0;font:400 14px/20px var(--font-text);color:var(--text-primary)}.nfp .pn b{font-weight:600}.nfp .pn .sub{font:400 12px/16px var(--font-text);color:var(--text-tertiary);margin:0}
+.nb-n .btn.pri{color:var(--on-accent)}
+.nf-cnt{font:600 14px/20px var(--font-text);color:var(--text-primary)}.nf-cnt em{font:400 13px/18px var(--font-text);color:var(--text-tertiary);font-style:normal;margin-left:6px}
+.nf-sb{margin:28px 0 0!important}
+.nfm{display:block;position:absolute;z-index:9;background:#fff;border:1px solid var(--border-divider);border-radius:10px;box-shadow:var(--shadow-2);padding:4px;min-width:240px;box-sizing:border-box}
+.nfm .mh{padding:8px 10px 4px;font:500 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nfm .ms{height:1px;background:var(--border-divider);margin:4px 6px}
+.nfm .mh+.ms{margin:0 6px 6px}
+.nfm .mi{height:32px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 10px;font:400 14px/20px var(--font-text);color:var(--text-primary)}
+.nfm .mi .i14,.nfm .mi .i16{color:var(--text-tertiary)}
+.nfm .mi.on{color:var(--accent-text);font-weight:500}
+.nfm .mi.on .tk{margin-left:auto;color:var(--accent)}
+.nfm .mi.hv{background:var(--accent-subtle)}
+.nfm .mi.red{color:var(--danger-text)}.nfm .mi.red .i16{color:var(--danger)}
+.nfm .mi .sub{display:block;font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.nfm .mi.tall{height:auto;padding:8px 10px;align-items:flex-start}
+.nfm .mi .av{width:24px;height:24px;font-size:10px}
+.nfm .mi b{font-weight:600}
+.nf-att{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.nf-att .nt-file .x{margin-left:6px;color:var(--text-tertiary)}
+.nf-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--border-field);color:var(--text-secondary);font:500 12px/16px var(--font-text)}
+.nt-chip.nf-tk{background:#fff;color:var(--text-secondary);box-shadow:inset 0 0 0 1px var(--border-field)}
+.nf-new{background:color-mix(in srgb,var(--accent) 5%,#fff);border-radius:12px;padding:12px;margin:0 -12px}
+.nf-hl{background:#FFF3C4;border-radius:3px;padding:0 1px}
+.nf-more{font:500 13px/18px var(--font-text);color:var(--accent-text);margin-top:4px;display:inline-block}
+.nf-fade{max-height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.nf-empty{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:150px;text-align:center}
+.nf-empty h3{margin:12px 0 0;font:600 18px/26px var(--font-heading)}
+.nf-empty p{margin:0;font:400 14px/20px var(--font-text);color:#45454A}
+.nf-own{font:400 14px/20px var(--font-text);color:var(--text-secondary);display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;background:var(--surface-subtle)}
+.nf-img{width:220px;height:140px;border-radius:12px;background:linear-gradient(135deg,#ECECEF,#F6F6F8);border:1px solid var(--border-divider);display:grid;place-items:center;color:var(--text-tertiary);font:400 12px/16px var(--font-text)}
+.nf-dp{display:grid;grid-template-columns:repeat(7,32px);gap:2px;padding:4px 6px 8px;font:500 12px/32px var(--font-text);text-align:center;color:var(--text-secondary)}
+.nf-dp b{font-weight:500;color:var(--text-tertiary)}
+.nf-dp span.p{background:var(--accent);color:#fff;border-radius:999px}
+.nf-dp span.o{color:var(--text-disabled)}
+</style><style>
+.nf-scrim{position:fixed;inset:0;background:rgba(11,11,12,.32);z-index:20;display:flex;align-items:center;justify-content:center}
+.nf-dlg{width:560px;background:#fff;border-radius:20px;box-shadow:var(--shadow-3);padding:24px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box}
+.nf-dlg .hd{display:flex;align-items:flex-start;gap:12px}
+.nf-dlg .hd h2{margin:0;font:600 18px/26px var(--font-heading);letter-spacing:-.01em;flex:1}
+.nf-dlg .hd .btn{margin:0;color:var(--text-tertiary)}
+.nf-q{border-radius:12px;background:var(--surface-subtle);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.nf-q .m{font:400 12px/16px var(--font-text);color:var(--text-tertiary);display:flex;align-items:center;gap:6px}
+.nf-q .m .av{width:18px;height:18px;font-size:8px}
+.nf-q .t{font:400 14px/20px var(--font-text);color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nf-f{display:flex;flex-direction:column;gap:8px}
+.nf-f label{font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.nf-f label i{font-style:normal;font-weight:400;color:var(--text-tertiary)}
+.nf-in{height:40px;border:1px solid var(--border-field);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 12px;font:400 14px/20px var(--font-text);color:var(--text-primary)}
+.nf-in.foc{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-muted)}
+.nf-in .ph{color:var(--text-tertiary)}
+.nf-in .av{width:22px;height:22px;font-size:9px}
+.nf-in .chev{margin-left:auto;color:var(--text-tertiary)}
+.nf-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nf-hint{display:flex;gap:8px;font:400 13px/18px var(--font-text);color:var(--text-secondary);padding:10px 12px;border-radius:10px;background:var(--surface-subtle)}
+.nf-ft{display:flex;justify-content:flex-end;gap:8px}
+.nf-ft .btn{margin:0}
+.nt-chip.nf-tk.done{color:var(--text-tertiary)}
+</style>
+<div data-theme="light" data-accent="wine" class="app w1710 " style="height: 1112px; overflow: hidden;"><nav class="side" aria-label="Main"><div class="ws"><span class="lg">A</span><b>Acme</b><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12C2 8.31087 2 6.4663 2.81382 5.15877C3.1149 4.67502 3.48891 4.25427 3.91891 3.91554C5.08116 3 6.72077 3 10 3H14C17.2792 3 18.9188 3 20.0811 3.91554C20.5111 4.25427 20.8851 4.67502 21.1862 5.15877C22 6.4663 22 8.31087 22 12C22 15.6891 22 17.5337 21.1862 18.8412C20.8851 19.325 20.5111 19.7457 20.0811 20.0845C18.9188 21 17.2792 21 14 21H10C6.72077 21 5.08116 21 3.91891 20.0845C3.48891 19.7457 3.1149 19.325 2.81382 18.8412C2 17.5337 2 15.6891 2 12Z" stroke="currentColor" stroke-width="1.75"/><path d="M9.5 3L9.5 21" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"/><path d="M5 7H6M5 10H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg></div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Search<span class="kbd">⌘K</span></div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Home</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M21.5 13.5H16.5743C15.7322 13.5 15.0706 14.2036 14.6995 14.9472C14.2963 15.7551 13.4889 16.5 12 16.5C10.5111 16.5 9.70373 15.7551 9.30054 14.9472C8.92942 14.2036 8.26777 13.5 7.42566 13.5H2.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"/></svg>Inbox<span class="cnt">3</span></div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 6L21 6" stroke="currentColor" stroke-linecap="round" stroke-width="1.75"/><path d="M11 12L21 12" stroke="currentColor" stroke-linecap="round" stroke-width="1.75"/><path d="M11 18L21 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.75"/><path d="M3 7.39286C3 7.39286 4 8.04466 4.5 9C4.5 9 6 5.25 8 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M3 18.3929C3 18.3929 4 19.0447 4.5 20C4.5 20 6 16.25 8 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Tasks</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6V14H6C5.07003 14 4.60504 14 4.22354 13.8978C3.18827 13.6204 2.37962 12.8117 2.10222 11.7765C2 11.395 2 10.93 2 10C2 9.07003 2 8.60504 2.10222 8.22354C2.37962 7.18827 3.18827 6.37962 4.22354 6.10222C4.60504 6 5.07003 6 6 6H9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M9 14L9.96466 18.8233C9.98816 18.9408 10 19.0604 10 19.1802V19.3411C10 20.2573 9.25728 21 8.34109 21C7.55885 21 6.8829 20.4536 6.719 19.6887L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M9 6H10C11.2982 6 12.5614 5.57893 13.6 4.8L15.747 3.18974C15.9112 3.06658 16.111 3 16.3162 3C16.7246 3 17.0909 3.25961 17.2088 3.65054C17.5537 4.79327 18 6.72718 18 10C18 13.2728 17.5537 15.2067 17.2088 16.3495C17.0909 16.7404 16.7246 17 16.3162 17C16.111 17 15.9112 16.9334 15.747 16.8103L13.6 15.2C12.5614 14.4211 11.2982 14 10 14H9V6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M21 9.99996H22M20.5 6.00109L21.5 5.40637M20.5 14L21.5 14.6481" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Company hub</div><div class="ni on"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.4995 20.5C18.2663 17.5685 15.8417 15.2477 12.808 15.0521L11.9995 15C11.7107 15.0076 11.4416 15.0178 11.1877 15.0298C8.18075 15.1723 5.7304 17.5974 5.49951 20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M15.2495 9.25C15.2495 11.0449 13.7944 12.5 11.9995 12.5C10.2046 12.5 8.74952 11.0449 8.74952 9.25C8.74952 7.45507 10.2046 6 11.9995 6C13.7944 6 15.2495 7.45507 15.2495 9.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M5.50249 8.5C5.17908 7.99485 4.99158 7.39432 4.99158 6.75C4.99158 4.95507 6.44665 3.5 8.24157 3.5C8.68752 3.5 9.1125 3.58982 9.49939 3.75235" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M18.4963 8.5C18.8197 7.99485 19.0072 7.39432 19.0072 6.75C19.0072 4.95507 17.5521 3.5 15.7572 3.5C15.3113 3.5 14.8863 3.58982 14.4994 3.75235" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M22.0007 17.9996C21.8208 15.7374 19.9995 13.5 17.9995 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M1.99927 17.9996C2.17923 15.7374 4.00049 13.5 6.00049 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Organization</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 17H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M8 13H12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Documents</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 2V6M8 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M3 10H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Calendar</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.75"/><path d="M12 8V12L14 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Attendance</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4C3 2.34533 3.34533 2 5 2H9C10.6547 2 11 2.34533 11 4C11 5.65467 10.6547 6 9 6H5C3.34533 6 3 5.65467 3 4Z" stroke="currentColor" stroke-width="1.75"/><path d="M13 13C13 11.3453 13.3453 11 15 11H19C20.6547 11 21 11.3453 21 13C21 14.6547 20.6547 15 19 15H15C13.3453 15 13 14.6547 13 13Z" stroke="currentColor" stroke-width="1.75"/><path d="M4 20C4 18.3453 4.34533 18 6 18H10C11.6547 18 12 18.3453 12 20C12 21.6547 11.6547 22 10 22H6C4.34533 22 4 21.6547 4 20Z" stroke="currentColor" stroke-width="1.75"/><path d="M17 11C17 10.5353 17 10.303 16.9616 10.1098C16.8038 9.31644 16.1836 8.69624 15.3902 8.53843C15.197 8.5 14.9647 8.5 14.5 8.5H9.5C9.03534 8.5 8.80302 8.5 8.60982 8.46157C7.81644 8.30376 7.19624 7.68356 7.03843 6.89018C7 6.69698 7 6.46466 7 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M17 15V16C17 17.8856 17 18.8284 16.4142 19.4142C15.8284 20 14.8856 20 13 20H12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Processes</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.7972 2.90494C13.2554 3.57043 13.9479 4.70769 14.6514 6.04507C15.1942 7.07701 15.4657 7.59298 15.8551 7.86959C16.2444 8.14621 16.812 8.2313 17.9472 8.40149C19.5204 8.63736 20.6806 8.89214 21.3467 9.05516C21.735 9.15017 21.9976 9.50036 21.9976 9.9001C21.9976 10.1262 21.9127 10.344 21.7606 10.5113C21.0637 11.2777 20.3487 12.0836 19.4701 12.961C18.605 13.8249 18.1724 14.2569 18.0253 14.7261C17.8781 15.1954 17.9834 15.7792 18.1939 16.9469C18.3735 17.9433 18.5569 19.1306 18.6921 20.4219C18.7528 21.0024 18.2921 21.5 17.7085 21.5C17.6522 21.5 17.5967 21.4962 17.542 21.4824C17.0502 21.3578 15.919 20.7845 14.1246 19.7243C13.0722 19.1025 12.5461 18.7917 11.9993 18.7917C11.4526 18.7917 10.9265 19.1026 9.87427 19.7244C8.08025 20.7845 6.94977 21.3578 6.45797 21.4824C6.40334 21.4962 6.34784 21.5 6.29148 21.5C5.70788 21.5 5.24716 21.0024 5.30793 20.4219C5.44314 19.1306 5.6265 17.9433 5.80612 16.9469C6.01661 15.7792 6.12186 15.1954 5.97471 14.7261C5.82756 14.2569 5.395 13.8249 4.52987 12.961C3.65132 12.0836 2.93633 11.2777 2.23944 10.5113C2.08729 10.344 2.00244 10.1262 2.00244 9.9001C2.00244 9.50036 2.265 9.15017 2.65328 9.05516C3.31945 8.89214 4.4796 8.63736 6.05284 8.40149C7.18801 8.2313 7.75559 8.14621 8.14498 7.86958C8.53437 7.59295 8.80577 7.07698 9.34859 6.04505C10.0521 4.70768 10.7445 3.57044 11.2026 2.90495C11.3825 2.64364 11.6827 2.5 11.9999 2.5C12.3171 2.5 12.6173 2.64364 12.7972 2.90494Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Reviews</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 9V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M13 5V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M18 13V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M3 3V13C3 16.7712 3 18.6569 4.17157 19.8284C5.34315 21 7.22876 21 11 21H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Reports</div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.22576 11.3294L12.224 2.34651C12.7713 1.64397 13.7972 2.08124 13.7972 3.01707V9.96994C13.7972 10.5305 14.1995 10.985 14.6958 10.985H18.0996C18.8729 10.985 19.2851 12.0149 18.7742 12.6706L11.776 21.6535C11.2287 22.356 10.2028 21.9188 10.2028 20.9829V14.0301C10.2028 13.4695 9.80048 13.015 9.3042 13.015H5.90035C5.12711 13.015 4.71494 11.9851 5.22576 11.3294Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Automations</div><div class="sp"></div><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.95631 10.5829L3.03254 9.07084C2.74505 8.60024 2.7389 8.00978 3.01652 7.5333L3.63533 6.47124C3.90953 6.00064 4.41721 5.71571 4.96162 5.7269L6.69131 5.76245C6.92616 5.76728 7.15379 5.68727 7.34333 5.54846C7.79531 5.21745 8.28334 4.93276 8.80042 4.70139C9.01191 4.60675 9.19222 4.45165 9.30469 4.24903L10.1203 2.77965C10.3847 2.30328 10.8865 2.00781 11.4312 2.00781H12.6937C13.2384 2.00781 13.7403 2.30329 14.0047 2.77966L14.8202 4.24902C14.9327 4.45165 15.113 4.60675 15.3245 4.70139C15.8416 4.93274 16.3296 5.2174 16.7815 5.54838C16.9711 5.68718 17.1987 5.76718 17.4336 5.76235L19.1634 5.72676C19.7078 5.71557 20.2155 6.00049 20.4897 6.47111L21.1085 7.53314C21.3862 8.00963 21.38 8.60009 21.0925 9.07068L20.1687 10.5828C20.0481 10.7803 20.002 11.0134 20.0235 11.2439C20.0707 11.7486 20.0707 12.267 20.0235 12.7717C20.002 13.0022 20.0481 13.2353 20.1687 13.4329L21.0924 14.9448C21.3799 15.4154 21.3861 16.0058 21.1084 16.4823L20.4896 17.5444C20.2154 18.015 19.7077 18.2999 19.1633 18.2887L17.4338 18.2531C17.1989 18.2483 16.9713 18.3283 16.7817 18.4671C16.3297 18.7982 15.8416 19.0829 15.3245 19.3142C15.113 19.4089 14.9327 19.564 14.8202 19.7666L14.0047 21.236C13.7403 21.7123 13.2384 22.0078 12.6937 22.0078H11.4312C10.8866 22.0078 10.3847 21.7123 10.1203 21.236L9.30468 19.7665C9.19222 19.5639 9.01191 19.4088 8.80042 19.3142C8.28329 19.0828 7.79519 18.798 7.34316 18.467C7.15362 18.3282 6.92597 18.2482 6.69111 18.253L4.96175 18.2886C4.41733 18.2998 3.90963 18.0148 3.63543 17.5442L3.01663 16.4822C2.739 16.0057 2.74515 15.4152 3.03264 14.9446L3.95631 13.4327C4.07699 13.2351 4.12309 13.002 4.10154 12.7715C4.05437 12.267 4.05438 11.7486 4.10154 11.244C4.12308 11.0135 4.07699 10.7805 3.95631 10.5829Z" stroke="currentColor" stroke-width="1.75"/><circle cx="12.0625" cy="12.0078" r="3.5" stroke="currentColor" stroke-width="1.75"/></svg>Settings</div><div class="me"><span class="av av32 t-ocean">LN</span><span class="t"><b>Lena Novak</b><span>lena.novak@acme.com</span></span></div></nav><main class="c-main"><div class="r0 r3"><span class="av t-teal">RJ</span><div class="r0-id"><div class="q-nmE"><h2>Rūta Jonaitė</h2></div><span class="r0-jt">Product designer</span></div><div class="r0-fs"><div class="r0-f r0-i"><span class="av t-plum r0-ia">MA</span><div><span>Manager</span><b>Meryem Alaoui</b></div></div><div class="r0-f r0-i"><span class="r0-ic"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 21C15.7668 18.0685 13.3422 15.7477 10.3085 15.5521L9.49999 15.5C9.21121 15.5076 8.94209 15.5178 8.68816 15.5298C5.68124 15.6723 3.23089 18.0974 3 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M12.75 9.75C12.75 11.5449 11.2949 13 9.5 13C7.70508 13 6.25 11.5449 6.25 9.75C6.25 7.95507 7.70508 6.5 9.5 6.5C11.2949 6.5 12.75 7.95507 12.75 9.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M21 17.501C20.7709 14.6314 18.4541 12.2748 15.5 11.9961" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M15.9877 9C16.8965 8.42434 17.5001 7.40788 17.5001 6.25C17.5001 4.45507 16.0496 3 14.2602 3C13.3811 3 12.5838 3.35121 12.0001 3.92139" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg></span><div><span>Team</span><b>Design</b></div></div><div class="r0-f r0-i"><span class="r0-ic"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 2V6M8 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M3 10H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg></span><div><span>With us</span><b>3y 5m</b></div></div></div><div class="r0-b"><span class="r0-sp act"><svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.75"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg>Active</span><button class="btn sec">Edit</button><button class="btn sec ico" aria-label="More"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.00449 12.5V12M18.0045 12.5V12M12.0045 12.5V12M7.00449 12.5C7.00449 11.9477 6.55677 11.5 6.00449 11.5C5.4522 11.5 5.00449 11.9477 5.00449 12.5C5.00449 13.0523 5.4522 13.5 6.00449 13.5C6.55677 13.5 7.00449 13.0523 7.00449 12.5ZM19.0045 12.5C19.0045 11.9477 18.5568 11.5 18.0045 11.5C17.4522 11.5 17.0045 11.9477 17.0045 12.5C17.0045 13.0523 17.4522 13.5 18.0045 13.5C18.5568 13.5 19.0045 13.0523 19.0045 12.5ZM13.0045 12.5C13.0045 11.9477 12.5568 11.5 12.0045 11.5C11.4522 11.5 11.0045 11.9477 11.0045 12.5C11.0045 13.0523 11.4522 13.5 12.0045 13.5C12.5568 13.5 13.0045 13.0523 13.0045 12.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/></svg></button></div></div><div class="q-tabs"><span class="">Public profile</span><span class="">Personal info</span><span class="">Documents</span><span class="">Time off</span><span class="">Salary</span><span class="">Attendance</span><span class="">Forms</span><span class="">Reviews</span><span class="">Tasks</span><span class="on">Notes</span></div><div class="q-body" style="display:block;position:relative"><div class="nb" style="position:relative"><div class="nb-pad"><div class="cur"><span class="nbph">Write a note about Rūta</span><i></i></div><div class="nb-bar"><button class="btn gh ico sm" aria-label="Bold"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5H13C15 5 16.5 6.5 16.5 8.5C16.5 10.5 15 12 13 12H7V5ZM7 12H14C16 12 17.5 13.5 17.5 15.5C17.5 17.5 16 19 14 19H7V12Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn gh ico sm" aria-label="List"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6H20M9 12H20M9 18H20M4.5 6H4.51M4.5 12H4.51M4.5 18H4.51" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn gh ico sm" aria-label="Numbered list"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 6H21M10 12H21M10 18H21M3.5 4.5L5 3.5V8.5M3.5 8.5H6.5M3.5 14C3.8 13.4 4.4 13 5 13C5.8 13 6.5 13.6 6.5 14.4C6.5 15.6 3.5 16.4 3.5 18.5H6.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn gh ico sm" aria-label="Mention"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 12V13.5C16 15 17 16 18.5 16C20 16 21 15 21 13V12C21 7 17 3 12 3C7 3 3 7 3 12C3 17 7 21 12 21C14 21 15.8 20.4 17 19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn gh ico sm" aria-label="Attach"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5L12.5 19C10.6 20.9 7.4 20.9 5.5 19C3.6 17.1 3.6 13.9 5.5 12L13 4.5C14.3 3.2 16.4 3.2 17.7 4.5C19 5.8 19 7.9 17.7 9.2L10.3 16.6C9.6 17.3 8.4 17.3 7.7 16.6C7 15.9 7 14.7 7.7 14L14.5 7.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="grow"></span><label class="nf-sw"><span class="nftr"><span class="nfkn"></span></span>Visible to Rūta</label><button class="btn pri sm">Add note</button></div></div><div class="nf-sb"><span class="nf-cnt">All notes<em>5</em></span><div class="search2"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 17L21 21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Search notes</div></div><div class="nb-day">Pinned</div><div class="nb-n pin"><span class="av t-plum">MA</span><div><div class="h">Meryem Alaoui<span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-tertiary);font:400 12px/16px var(--font-text)"><svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.5L19.5 9L16 12.5L16.5 17L13.5 17L11 14.5L5 20.5M7.5 11L13 16.5M15 4.5L11.5 8L7 7.5L7 10.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="nt-body"><p>Rūta works from Vilnius and comes to the office on Tuesdays and Thursdays. Agreed until the end of March 2027, then we look at it again.</p></div></div><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-tertiary);font:400 12px/16px var(--font-text);white-space:nowrap"><svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12C3.8 7.6 7.6 5 12 5C16.4 5 20.2 7.6 22 12C20.2 16.4 16.4 19 12 19C7.6 19 3.8 16.4 2 12Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Visible to Rūta</span><button class="btn gh ico sm" aria-label="More"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12H6.01M12 12H12.01M18 12H18.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></span></div><div class="nb-day">Thu, 19 Nov</div><div class="nb-n"><span class="av t-ocean">LN</span><div><div class="h">Lena Novak</div><div class="nt-body"><p>Wants to lead the design system work next quarter. Things to sort out first:</p><ul><li>who takes over the checkout flow</li><li>time for the component audit</li></ul></div><div class="nt-meta"><span class="nt-chip nf-tk"><svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.75"/><path d="M8 12.5L10.8 15L16 9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Task for Lena Novak · due Fri, 4 Dec<svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6C9 6 15 10.4 15 12C15 13.6 9 18 9 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div><button class="btn gh ico sm" aria-label="More"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12H6.01M12 12H12.01M18 12H18.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div><div class="nb-day">Thu, 12 Nov</div><div class="nb-n"><span class="av t-teal">DV</span><div><div class="h">Daan Visser</div><div class="nt-body"><p>Great job on the checkout handoff — <span class="nt-men">@Petr Kastahlod</span> said the specs were the clearest so far.</p></div></div><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-tertiary);font:400 12px/16px var(--font-text);white-space:nowrap"><svg class="i14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12C3.8 7.6 7.6 5 12 5C16.4 5 20.2 7.6 22 12C20.2 16.4 16.4 19 12 19C7.6 19 3.8 16.4 2 12Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Visible to Rūta</span><button class="btn gh ico sm" aria-label="More"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12H6.01M12 12H12.01M18 12H18.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></span></div><div class="nb-day">28 Oct</div><div class="nb-n"><span class="av t-plum">MA</span><div><div class="h">Meryem Alaoui</div><div class="nt-body"><p>Asked for a training budget for the UX writing course (€450). Approved, invoice attached.</p></div><div style="margin-top:8px"><span class="nt-file"><span class="nt-ft"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3H8C6.3 3 5 4.3 5 6V18C5 19.7 6.3 21 8 21H16C17.7 21 19 19.7 19 18V8L14 3Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 3V8H19" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>UX writing course invoice.pdf<span class="s">220 KB</span></span></div></div><button class="btn gh ico sm" aria-label="More"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12H6.01M12 12H12.01M18 12H18.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div><div class="nfm" style="left:790px;top:600px;width:240px"><div class="mi hv"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L18.5 9.5M4 20L8.5 19L19.5 8C20.3 7.2 20.3 5.8 19.5 5L19 4.5C18.2 3.7 16.8 3.7 16 4.5L5 15.5L4 20Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit</div><div class="mi"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.5L19.5 9L16 12.5L16.5 17L13.5 17L11 14.5L5 20.5M7.5 11L13 16.5M15 4.5L11.5 8L7 7.5L7 10.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Pin to top</div><div class="mi"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12C3.8 7.6 7.6 5 12 5C16.4 5 20.2 7.6 22 12C20.2 16.4 16.4 19 12 19C7.6 19 3.8 16.4 2 12Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Hide from Rūta</div><div class="mi"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.75"/><path d="M8 12.5L10.8 15L16 9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Make it a task</div><div class="mi"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14L14 10M9 17L7.5 18.5C6.1 19.9 3.9 19.9 2.5 18.5C1.1 17.1 1.1 14.9 2.5 13.5L5.5 10.5M15 7L16.5 5.5C17.9 4.1 20.1 4.1 21.5 5.5C22.9 6.9 22.9 9.1 21.5 10.5L18.5 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Copy link</div><div class="ms"></div><div class="mi red"><svg class="i16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 5.5L18.9 15.6C18.7 18.2 18.6 19.4 18 20.4C17.7 20.9 17.3 21.3 16.8 21.6C15.9 22.2 14.6 22.2 12 22.2C9.4 22.2 8.1 22.2 7.2 21.6C6.7 21.3 6.3 20.9 6 20.4C5.4 19.4 5.3 18.2 5.1 15.6L4.5 5.5M3 5.5H21M16 5.5L15.3 4.1C14.9 3.2 14.6 2.7 14.2 2.4C14 2.2 13.7 2.1 13.4 2C13 2 12.5 2 11.5 2C10.5 2 10 2 9.6 2.2C9.3 2.3 9 2.5 8.8 2.7C8.5 3 8.3 3.5 8 4.4L7.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Delete</div></div></div></div></main></div>
+
+
+</body>
+</html>

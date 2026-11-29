@@ -4,6 +4,11 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-11-27** — **Profile → Notes built** from your package of 27 Nov (`screens/profile-notes`, status `built`; what
+  differs is its "Built"). Three new components as you named them — the **note composer**, the **note**, the **task
+  link chip**. For the package: please add **`--accent-faint`** (accent 3 % over white — the pinned note's tint, now
+  written by hand) and a radius role for the **12 corner** the boards use for a note, a file chip and a picture. Not
+  walked yet.
 - **2026-11-23** — **The walk's small calls** (Q-72): a person's status reads *Active / Joining / Inactive*
   everywhere ("Archived" and "Not started" gone from the screen); months are three letters ("Sep"); "Back {first
   working day}" on the status pill; *Edit dates* titled "Edit dates" with "Save"; the calendar toolbar keeps one line

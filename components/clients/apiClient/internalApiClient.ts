@@ -137,6 +137,41 @@ export class InternalApiClient {
   }
 
   /**
+   * A multipart upload that reports its progress (the Notes tab's "Uploading… {n}%", N06) — which `fetch` cannot.
+   * The same renewal, replay and error shaping as every other call: the answer is turned back into a `Response` and
+   * read through `throwIfError`.
+   */
+  public async upload<T>(path: string, form: FormData, onProgress?: (percent: number) => void): Promise<T> {
+    const url = this.basePath + this.apiPath + path;
+    const send = () =>
+      new Promise<Response>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url);
+        xhr.withCredentials = true;
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && onProgress) onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+        };
+        xhr.onload = () => {
+          const headers = new Headers();
+          const type = xhr.getResponseHeader("content-type");
+          if (type) headers.set("content-type", type);
+          const requestId = xhr.getResponseHeader("X-Request-Id");
+          if (requestId) headers.set("X-Request-Id", requestId);
+          resolve(new Response(xhr.status === 204 ? null : xhr.responseText || null, { status: xhr.status, headers }));
+        };
+        xhr.onerror = () => reject(new ServerError(`Upload to ${path} failed`));
+        xhr.send(form);
+      });
+
+    let response = await send();
+    if (response.status === 401 && (await this.shouldRetryAfterRefresh(path))) response = await send();
+    await this.throwIfError(response, path, "POST");
+    onProgress?.(100);
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  }
+
+  /**
    * Whether this 401 is worth one renewal and a replay.
    *
    * Not on the login page, and never for the refresh call itself — a refresh that 401s is the end of
