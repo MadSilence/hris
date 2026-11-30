@@ -2,10 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 
@@ -58,8 +56,7 @@ export const EmptyState: React.FC<{
   const control =
     action ??
     (onCreate && createLabel ? (
-      <Button type="button" size={compact ? "sm" : "md"} onClick={onCreate}>
-        <Icon icon={Add01Icon} size="sm" />
+      <Button glyph="add" type="button" size={compact ? "sm" : "md"} onClick={onCreate}>
         {createLabel}
       </Button>
     ) : null);
@@ -77,7 +74,7 @@ export const EmptyState: React.FC<{
     >
       <Illustration scene={scene} size={compact ? "s" : "m"} />
       {/* SPEC § 12, the designers' D09: the drawing, 14, the title, 6, the line, 20, the action. */}
-      <div className={cn("flex flex-col gap-1.5", compact ? "mt-3" : "mt-3.5")}>
+      <div data-slot="empty-state-copy" className={cn("flex flex-col gap-1.5", compact ? "mt-3" : "mt-3.5")}>
         <p className={compact ? "text-body font-medium text-primary" : "text-section-title text-primary"}>{title}</p>
         {description ? <p className="mx-auto max-w-md text-body whitespace-pre-line text-secondary">{description}</p> : null}
       </div>

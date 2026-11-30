@@ -9,7 +9,6 @@ import {
 
 export const useRejectTimeOffRequest = () => {
   const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  // TODO: invalidate affected balance after rejection (balance is restored on reject)
   const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
 
   return useMutation({

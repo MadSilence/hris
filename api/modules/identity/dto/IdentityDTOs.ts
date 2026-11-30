@@ -38,6 +38,8 @@ export type IdentityConnectionDTO = {
   samlCertificateExpiresAt: string | null;
   /** How many people are linked — what *Change provider* and *Remove* undo (E-Q9). */
   linkedCount: number;
+  /** How many people's email here differs from the one the provider sent through SCIM (B4) — shown, never reconciled. */
+  emailDriftCount: number;
   version: number | null;
 };
 

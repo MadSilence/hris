@@ -85,15 +85,7 @@ const longFile = new File(
 );
 
 function getUploadZone() {
-  return screen.getByText(/drag files here to upload/i).closest('[role="button"]')!;
-}
-
-function getActiveUploadZone() {
-  return screen.getByText(/drop files to upload/i).closest('[role="button"]')!;
-}
-
-function getInnerButton(name: RegExp) {
-  return screen.getByText(name).closest("button")!;
+  return screen.getByText(/^drop files here$/i).closest('[role="button"]')!;
 }
 
 function renderForm(props: Partial<React.ComponentProps<typeof UploadDocumentForm>> = {}) {
@@ -113,8 +105,10 @@ describe("UploadDocumentForm", () => {
     renderForm();
 
     expect(screen.getByLabelText(/^files$/i)).toBeInTheDocument();
-    expect(screen.getByText(/drag files here to upload/i)).toBeInTheDocument();
-    expect(getInnerButton(/^choose files$/i)).toBeInTheDocument();
+    // M3 (DT14): the area itself is the button — no label above it, no button inside it.
+    expect(screen.getByText(/^drop files here$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^or choose them$/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /choose files/i })).not.toBeInTheDocument();
     expect(folderSelect()).toHaveValue("folder-1");
     expect(screen.getByRole("button", { name: /^upload$/i })).toBeEnabled();
   });
@@ -210,13 +204,14 @@ describe("UploadDocumentForm", () => {
   it("shows active drag state", () => {
     renderForm();
 
-    fireEvent.dragOver(getUploadZone());
+    const zone = getUploadZone();
+    fireEvent.dragOver(zone);
 
-    expect(screen.getByText(/drop files to upload/i)).toBeInTheDocument();
+    expect(zone).toHaveClass("bg-accent-subtle");
 
-    fireEvent.dragLeave(getActiveUploadZone());
+    fireEvent.dragLeave(zone);
 
-    expect(screen.getByText(/drag files here to upload/i)).toBeInTheDocument();
+    expect(zone).not.toHaveClass("bg-accent-subtle");
   });
 
   it("accepts files by drag and drop", () => {
@@ -309,7 +304,7 @@ describe("UploadDocumentForm", () => {
 
     expect(screen.getByLabelText(/^files$/i)).toBeDisabled();
     expect(folderSelect()).toBeDisabled();
-    expect(getInnerButton(/^choose files$/i)).toBeDisabled();
+    expect(getUploadZone()).toHaveClass("cursor-not-allowed");
     expect(screen.getByRole("button", { name: /^cancel$/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /^upload$/i })).toHaveAttribute("data-loading", "true");
   });

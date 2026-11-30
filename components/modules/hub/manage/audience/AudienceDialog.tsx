@@ -15,6 +15,7 @@ import { useAudienceResolve } from "../../hooks";
 import { HubDialogClose, HubSegmented, PersonAvatar, useCompanyName } from "../../shared";
 import { canApplyAudience, normalizeAudience, sameAudience } from "./audienceDraft";
 import { HubPeopleField } from "./HubPeopleField";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** "See who": the people the audience reaches, 360 wide, with search. */
 const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
@@ -156,8 +157,7 @@ export const AudienceDialog: React.FC<{
                 />
                 {/* "Also add" 13/18 500 Ink + " (optional)" 400 tertiary; the field 42, padding 6 8 (O6). */}
                 <label className="mt-3 text-label text-primary" htmlFor="hub-also-add">
-                  {t("audience.alsoAdd")}
-                  {" "}<span className="font-normal text-tertiary">{t("audience.optional")}</span>
+                  {t("audience.alsoAdd")}<OptionalMark />
                 </label>
                 <div className="[&>div]:min-h-[42px] [&>div]:px-2 [&>div]:py-1.5">
                   <HubPeopleField

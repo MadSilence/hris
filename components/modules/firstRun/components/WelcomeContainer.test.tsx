@@ -167,10 +167,13 @@ describe("WelcomeContainer", () => {
     // W4: the company's zone, as the line above promises — never an empty "Select".
     expect(screen.getByLabelText("Time zone")).toHaveValue("Europe/Warsaw");
 
-    fireEvent.change(screen.getByLabelText("Language"), { target: { value: "ru" } });
+    // O6: Russian is kept in the code, never offered.
+    expect(screen.queryByRole("option", { name: "Русский" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Russian" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Time zone"), { target: { value: "Europe/London" } });
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
 
-    await waitFor(() => expect(updateUserSettingsAction).toHaveBeenCalledWith({ language: "ru" }));
+    await waitFor(() => expect(updateUserSettingsAction).toHaveBeenCalledWith({ timeZone: "Europe/London", clearTimeZone: false }));
     await waitFor(() => expect(completeWelcomeAction).toHaveBeenCalled());
   });
 

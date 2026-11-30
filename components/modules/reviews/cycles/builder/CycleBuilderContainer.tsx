@@ -295,13 +295,13 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         {draft.sharingMode === "RELEASED_ON_DATE" && (
           <div className="max-w-xs space-y-1.5">
             <RequiredLabel htmlFor="cycle-release" required>{t("builder.results.releaseDate")}</RequiredLabel>
-            <DatePicker id="cycle-release" value={draft.releaseDate} disabled={readOnly}
+            <DatePicker clearable={false} id="cycle-release" value={draft.releaseDate} disabled={readOnly}
               onChange={(v) => patch({ releaseDate: v })} />
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <RequiredLabel htmlFor="cycle-approval">{t("builder.results.approval")}</RequiredLabel>
+            <RequiredLabel htmlFor="cycle-approval" required>{t("builder.results.approval")}</RequiredLabel>
             <Select value={draft.approvalMode} disabled={readOnly}
               onValueChange={(v) => patch({ approvalMode: v as ReviewApprovalMode })}>
               <SelectTrigger id="cycle-approval"><SelectValue /></SelectTrigger>
@@ -444,7 +444,7 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
           </div>
           <div className="space-y-1.5">
             <RequiredLabel htmlFor={`${id}-due`} required>{t("builder.kind.dueOn")}</RequiredLabel>
-            <DatePicker id={`${id}-due`} value={value.dueOn} disabled={readOnly} onChange={(v) => onChange({ dueOn: v })} />
+            <DatePicker clearable={false} id={`${id}-due`} value={value.dueOn} disabled={readOnly} onChange={(v) => onChange({ dueOn: v })} />
           </div>
           {kind === "UPWARD" && (
             <div className="space-y-1.5 sm:col-span-3">
@@ -459,7 +459,7 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
           {kind === "PEER" && (
             <>
               <div className="space-y-1.5 sm:col-span-3">
-                <RequiredLabel htmlFor={`${id}-mode`}>{t("builder.kind.peerMode")}</RequiredLabel>
+                <RequiredLabel htmlFor={`${id}-mode`} required>{t("builder.kind.peerMode")}</RequiredLabel>
                 <Select value={value.peerMode} disabled={readOnly} onValueChange={(v) => onChange({ peerMode: v as ReviewPeerMode })}>
                   <SelectTrigger id={`${id}-mode`} className="max-w-md"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -473,12 +473,12 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
                 <>
                   <div className="space-y-1.5">
                     <RequiredLabel htmlFor={`${id}-nominate`} required>{t("builder.kind.nominatedBy")}</RequiredLabel>
-                    <DatePicker id={`${id}-nominate`} value={value.nominationDueOn} disabled={readOnly}
+                    <DatePicker clearable={false} id={`${id}-nominate`} value={value.nominationDueOn} disabled={readOnly}
                       onChange={(v) => onChange({ nominationDueOn: v })} />
                   </div>
                   <div className="space-y-1.5">
                     <RequiredLabel htmlFor={`${id}-approve`} required>{t("builder.kind.approvedBy")}</RequiredLabel>
-                    <DatePicker id={`${id}-approve`} value={value.approvalDueOn} disabled={readOnly}
+                    <DatePicker clearable={false} id={`${id}-approve`} value={value.approvalDueOn} disabled={readOnly}
                       onChange={(v) => onChange({ approvalDueOn: v })} />
                   </div>
                   <p className="text-hint text-tertiary sm:col-span-3">
@@ -523,7 +523,7 @@ function NumberField({ id, label, value, disabled, onChange, min = 1, max = 20 }
 }) {
   return (
     <div className="space-y-1.5">
-      <RequiredLabel htmlFor={id}>{label}</RequiredLabel>
+      <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
       <Input id={id} type="number" min={min} max={max} value={value} disabled={disabled}
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
     </div>

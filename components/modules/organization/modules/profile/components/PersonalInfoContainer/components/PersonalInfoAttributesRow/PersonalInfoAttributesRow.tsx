@@ -585,7 +585,8 @@ function parseDate(raw: unknown): Date | null {
 function formatDate(raw: unknown, hideYear: boolean, formatDisplayDate: DateFormatter): string {
   const d = parseDate(raw);
   if (!d) return String(raw ?? "");
-  return formatDisplayDate(d, { hideYear });
+  // Read, not scanned: "22 Jan 1965" (QA34), never "22.01.1965".
+  return formatDisplayDate(d, { hideYear, style: "medium" });
 }
 
 function toInputDateValue(raw: unknown): string {

@@ -60,6 +60,7 @@ import {
   type BoardScale,
 } from "@/components/modules/calendar/lib/boardGeometry";
 import { BUILT_IN_VIEWS, calendarUrlQuery, parseCalendarUrl } from "@/components/modules/calendar/lib/calendarUrlState";
+import PageTitle from "@/components/layout/PageTitle";
 
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
 /** The export's window is a quarter at most (`COMPANY_CALENDAR.md` § 10). */
@@ -97,8 +98,9 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const [range, setRange] = useState(() =>
     initialRange(initial.from ? isoToDate(initial.from) : new Date(), weekStartsOn),
   );
+  // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today (QA11).
   const [target, setTarget] = useState(() => ({
-    iso: initial.from ?? toISO(landingDay(new Date(), weekStartsOn)),
+    iso: initial.from ?? toISO(landingDay(new Date(), weekStartsOn, initial.scale)),
     nonce: 0,
   }));
   const [visible, setVisible] = useState({ first: target.iso, last: target.iso });
@@ -108,7 +110,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     setRange((r) => extendRange(r, direction, days));
   }, []);
   const goToday = () => {
-    const landing = landingDay(new Date(), weekStartsOn);
+    const landing = landingDay(new Date(), weekStartsOn, scale);
     if (landing < range.start || landing > rangeEnd(range)) setRange(initialRange(new Date(), weekStartsOn));
     setTarget((t0) => ({ iso: toISO(landing), nonce: t0.nonce + 1 }));
   };
@@ -353,10 +355,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
       filters,
       grouping: effectiveGrouping,
       scale,
-      from: visible.first,
+      // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
+      // opens on that day's today rather than on a day that has since gone by (QA11).
+      from: visible.first === toISO(landingDay(new Date(), weekStartsOn, scale)) ? null : visible.first,
       person,
     }),
-    [activeView, filters, effectiveGrouping, scale, visible.first, person],
+    [activeView, filters, effectiveGrouping, scale, visible.first, person, weekStartsOn],
   );
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -446,7 +450,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     <div className="flex h-full min-h-0 flex-col">
       <section className="flex flex-none items-start gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-page-title">{t("page.title")}</h1>
+          <PageTitle>{t("page.title")}</PageTitle>
           <p className="text-body text-secondary">{t("page.description")}</p>
         </div>
         <span className="flex-1" />
@@ -496,7 +500,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
         />
       </div>
 
-      <div className="mt-4 flex min-h-0 flex-1 flex-col">
+      {/* Full-bleed (N01, QA12): past the page's padding left, right and below, 6 under the toolbar. */}
+      <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-narrow) mt-1.5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding) xl:-mb-(--page-padding)">
         <CompanyCalendarBoard
           range={range}
           scale={scale}

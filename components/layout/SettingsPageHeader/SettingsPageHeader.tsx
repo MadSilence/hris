@@ -1,63 +1,52 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import BackLink from "@/components/layout/BackLink";
 import { cn } from "@/lib/cn";
 
 type SettingsPageHeaderProps = {
   title: string;
+  /** The parent a page opened directly goes back to. Without it, Settings. */
   backHref?: string;
-  /** Sits between the back button and the title — a flag, an avatar, an icon for the thing named. */
+  /** The parent's name ("Roles"); without it the name follows `backHref` — Settings, Reviews — or reads "Back". */
+  backLabel?: string;
+  /** Sits before the title — a flag, an avatar, an icon for the thing named. */
   leading?: ReactNode;
   className?: string;
 };
 
+/** Parents whose name the header knows without being told. */
+const KNOWN_PARENTS: Record<string, "settings" | "reviews"> = {
+  "/settings": "settings",
+  "/reviews": "reviews",
+};
+
+/**
+ * A settings (or other sub-) page's header: the one back link (‹ the screen one came from, or the parent — QA43,
+ * RULES-2026-11-30 § 1) over the title, 24/32 — a sub-page keeps `text-page-title`; only sidebar pages take the 32/40
+ * `PageTitle`.
+ */
 export default function SettingsPageHeader({
   title,
   backHref,
+  backLabel,
   leading,
   className,
 }: SettingsPageHeaderProps) {
-  const router = useRouter();
+  const tNav = useTranslations("navigation");
+  const tCommon = useTranslations("common");
+  const href = backHref ?? "/settings";
+  const known = KNOWN_PARENTS[href];
+  const label = backLabel ?? (known ? tNav(`menu.${known}`) : tCommon("actions.back"));
 
   return (
-    <header className={cn("flex items-center gap-4", className)}>
-      {backHref ? (
-        <Link
-          href={backHref}
-          className="no-underline grid h-10 w-10 place-items-center rounded-pill border bg-card hover:bg-subtle active:translate-y-px"
-        >
-          <ChevronLeft className="h-4 w-4"/>
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="grid h-10 w-10 place-items-center rounded-pill border bg-card hover:bg-subtle active:translate-y-px"
-        >
-          <ChevronLeft className="h-4 w-4"/>
-        </button>
-      )}
-
-      {leading}
-
-      <h1 className="text-page-title">{title}</h1>
+    <header className={cn("flex flex-col gap-3", className)}>
+      <BackLink parent={{ href, label }} />
+      <div className="flex min-w-0 items-center gap-4">
+        {leading}
+        <h1 className="text-page-title">{title}</h1>
+      </div>
     </header>
-  );
-}
-
-function ChevronLeft(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" {...props}>
-      <path
-        d="M15 18l-6-6 6-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

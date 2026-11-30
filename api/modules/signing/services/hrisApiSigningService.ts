@@ -19,6 +19,8 @@ const withPhotos = (envelope: EnvelopeDTO): EnvelopeDTO => ({
   signers: envelope.signers.map((s) => ({ ...s, avatarUrl: resolveBackendAssetUrl(s.avatarUrl) })),
 });
 const allWithPhotos = async (envelopes: Promise<EnvelopeDTO[]>) => (await envelopes).map(withPhotos);
+/** The same for a row of the Documents section that names a person (B8). */
+const photo = (url?: string | null) => resolveBackendAssetUrl(url);
 const oneWithPhotos = async (envelope: Promise<EnvelopeDTO>) => withPhotos(await envelope);
 
 export class HrisApiSigningService {
@@ -63,12 +65,30 @@ export class HrisApiSigningService {
   drawOpen = (token: string) => hrisApiSigningClient.drawOpen(token);
   drawUpload = (token: string, drawing: string) => hrisApiSigningClient.drawUpload(token, drawing);
 
-  sectionDocuments = (q: SectionDocumentsQuery) => hrisApiSigningClient.sectionDocuments(q);
-  sectionSignings = (q: SectionFilterQuery) => hrisApiSigningClient.sectionSignings(q);
-  sectionRequests = (q: SectionFilterQuery = {}) => hrisApiSigningClient.sectionRequests(q);
-  sectionExpiring = (q: SectionFilterQuery = {}) => hrisApiSigningClient.sectionExpiring(q);
+  sectionDocuments = async (q: SectionDocumentsQuery) => {
+    const page = await hrisApiSigningClient.sectionDocuments(q);
+    return { ...page, rows: page.rows.map((r) => ({ ...r, personAvatarUrl: photo(r.personAvatarUrl) })) };
+  };
+  sectionSignings = async (q: SectionFilterQuery) =>
+    (await hrisApiSigningClient.sectionSignings(q)).map((r) => ({
+      ...r,
+      envelope: withPhotos(r.envelope),
+      personAvatarUrl: photo(r.personAvatarUrl),
+    }));
+  sectionRequests = async (q: SectionFilterQuery = {}) =>
+    (await hrisApiSigningClient.sectionRequests(q)).map((r) => ({
+      ...r,
+      personAvatarUrl: photo(r.personAvatarUrl),
+      uploaderAvatarUrl: photo(r.uploaderAvatarUrl),
+      askedByAvatarUrl: photo(r.askedByAvatarUrl),
+    }));
+  sectionExpiring = async (q: SectionFilterQuery = {}) =>
+    (await hrisApiSigningClient.sectionExpiring(q)).map((r) => ({ ...r, personAvatarUrl: photo(r.personAvatarUrl) }));
   sectionCounts = (q: SectionFilterQuery = {}) => hrisApiSigningClient.sectionCounts(q);
-  sectionFacets = (q: Pick<SectionFilterQuery, "personIds" | "categoryIds"> = {}) => hrisApiSigningClient.sectionFacets(q);
+  sectionFacets = async (q: Pick<SectionFilterQuery, "personIds" | "categoryIds"> = {}) => {
+    const facets = await hrisApiSigningClient.sectionFacets(q);
+    return { ...facets, people: facets.people.map((p) => (p.avatarUrl ? { ...p, avatarUrl: photo(p.avatarUrl) } : p)) };
+  };
 
   updateDetails = (documentId: string, body: { expiresOn?: string | null; clearExpiresOn?: boolean; description?: string | null }) =>
     hrisApiSigningClient.updateDetails(documentId, body);

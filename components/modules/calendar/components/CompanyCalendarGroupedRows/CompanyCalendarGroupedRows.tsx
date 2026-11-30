@@ -221,7 +221,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
           type="button"
           aria-expanded={!collapsed}
           onClick={toggle}
-          className="sticky left-0 flex h-full items-center gap-2 bg-card pr-3 pl-6 text-left outline-none focus-visible:shadow-focus"
+          className="sticky left-0 flex h-full items-center gap-2 bg-card pr-3 pl-[calc(var(--page-padding-narrow)+8px)] text-left outline-none focus-visible:shadow-focus xl:pl-[calc(var(--page-padding)+8px)]"
           style={{ width: NAME_COL }}
         >
           <Icon

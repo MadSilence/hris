@@ -15,6 +15,7 @@ import { useShortDates } from "@/lib/date";
 import type { Note } from "@/models/notes";
 import { noteFirstLine, noteOneLine, parseNote } from "../editor/noteDoc";
 import { useNotePeople } from "../hooks/useNotesQueries";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
  * "Make it a task" (N07b, N07c): the note quoted on the subtle surface, then Task (the note's first line, editable), For
@@ -108,7 +109,7 @@ export const MakeTaskDialog: React.FC<{
               </div>
               <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="note-task-due">
-                  {t("task.due")} <span className="font-normal text-tertiary">{t("task.optional")}</span>
+                  {t("task.due")}<OptionalMark />
                 </Label>
                 <DatePicker id="note-task-due" value={due} onChange={setDue} placeholder={t("task.noDueDate")} clearable />
               </div>

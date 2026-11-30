@@ -1,12 +1,35 @@
 import { hrisApiLifecycleClient } from "@/api/modules/lifecycle/clients/hrisApiLifecycleClient";
+import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 import type {
+  CompletedTasksPage,
+  CreateTaskRequest,
+  PersonTasks,
   ProcessStatus,
+  Ref,
+  Task,
+  TaskPersonFacet,
+  TasksPage,
+  TasksView,
   ProcessType,
   StartProcessRequest,
   TaskAddRequest,
   TaskUpdateRequest,
   TemplateWrite,
 } from "@/models/lifecycle";
+
+/** A person's photo as a URL the page can load — the backend sends its own path (as the signing service does). */
+const withPhoto = <T extends Ref | TaskPersonFacet | null | undefined>(ref: T): T =>
+  ref && ref.avatarUrl ? { ...ref, avatarUrl: resolveBackendAssetUrl(ref.avatarUrl) } : ref;
+
+const taskWithPhotos = (task: Task): Task => ({
+  ...task,
+  subject: withPhoto(task.subject),
+  assignee: withPhoto(task.assignee),
+  completedBy: withPhoto(task.completedBy),
+  requestedBy: withPhoto(task.requestedBy),
+});
+
+const completedWithPhotos = (page: CompletedTasksPage): CompletedTasksPage => ({ ...page, items: page.items.map(taskWithPhotos) });
 
 /** The seam for lifecycle processes: every transport — route handler, action, RSC — calls this. */
 export class HrisApiLifecycleService {
@@ -40,6 +63,22 @@ export class HrisApiLifecycleService {
 
   myTasks = (includeDone: boolean) => hrisApiLifecycleClient.myTasks(includeDone);
   completeMyTask = (id: string, documentId?: string | null) => hrisApiLifecycleClient.completeMyTask(id, documentId);
+  /** The profile's Tasks tab, the header's process slot and the sidebar page (LIFECYCLE_PROCESSES.md § 4.12). */
+  personTasks = async (userId: string, assignee?: string | null): Promise<PersonTasks> => {
+    const res = await hrisApiLifecycleClient.personTasks(userId, assignee);
+    return { ...res, tasks: res.tasks.map(taskWithPhotos), assignees: res.assignees.map(withPhoto) };
+  };
+  personCompletedTasks = async (userId: string, args: { assignee?: string | null; page?: number; size?: number }) =>
+    completedWithPhotos(await hrisApiLifecycleClient.personCompletedTasks(userId, args));
+  processSummary = (userId: string) => hrisApiLifecycleClient.processSummary(userId);
+  tasksPage = async (args: { view: TasksView; person?: string | null; assignee?: string | null }): Promise<TasksPage> => {
+    const res = await hrisApiLifecycleClient.tasksPage(args);
+    return { ...res, tasks: res.tasks.map(taskWithPhotos), people: res.people.map(withPhoto), assignees: res.assignees.map(withPhoto) };
+  };
+  completedTasks = async (args: { view: TasksView; person?: string | null; assignee?: string | null; page?: number; size?: number }) =>
+    completedWithPhotos(await hrisApiLifecycleClient.completedTasks(args));
+  createTask = (body: CreateTaskRequest) => hrisApiLifecycleClient.createTask(body);
+  moveTaskDue = async (id: string, dueDate: string) => taskWithPhotos(await hrisApiLifecycleClient.moveTaskDue(id, dueDate));
   answerQuestionnaire = (id: string, answers: Record<string, unknown>) => hrisApiLifecycleClient.answerQuestionnaire(id, answers);
   taskComments = (id: string) => hrisApiLifecycleClient.taskComments(id);
   addTaskComment = (id: string, body: string) => hrisApiLifecycleClient.addTaskComment(id, body);

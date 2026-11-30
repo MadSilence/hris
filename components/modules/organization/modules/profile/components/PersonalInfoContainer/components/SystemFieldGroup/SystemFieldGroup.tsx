@@ -38,6 +38,7 @@ import { canEditSystemField, type SystemDraft } from "./systemDraft";
 import { ProvenanceMarker } from "@/components/audience/assignment/provenance/ProvenanceMarker";
 import type { AssignmentProvenance } from "@/models/automations";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { TwoStepBadge } from "@/components/ui/StatusBadge";
 
 /**
  * System fields that already live somewhere better on this page: the header shows the name badge
@@ -56,7 +57,9 @@ export const PROFILE_HIDDEN_SYSTEM_FIELDS = new Set([
 const NONE = NONE_VALUE;
 
 /** The same date as a person reads it. One formatter, no locale here — see `lib/date.ts`. */
-const formatDate = (iso: string | null | undefined, formatDisplayDate: DateFormatter) => (iso ? formatDisplayDate(iso) : null);
+// Read, not scanned: "25 Jun 2018" (QA34), never "25.06.2018".
+const formatDate = (iso: string | null | undefined, formatDisplayDate: DateFormatter) =>
+  (iso ? formatDisplayDate(iso, { style: "medium" }) : null);
 
 type Props = {
   user: User;
@@ -384,6 +387,9 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
     // which a value picker on the profile could not express.
     case "sys:policy":
       return <RefChips values={user.policies} />;
+    // Computed and read-only (B1): switched on from Profile → Security, reset from the kebab — never typed here.
+    case "sys:two_step":
+      return user.twoStep ? <TwoStepBadge state={user.twoStep} /> : <NotSet />;
     case "sys:manager":
       return user.manager ? (
         <UserChip id={user.manager.id} name={user.manager.name} />

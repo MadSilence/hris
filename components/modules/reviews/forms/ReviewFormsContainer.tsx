@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { ListToolbar } from "@/components/ui/ListToolbar";
@@ -82,8 +82,7 @@ export function ReviewFormsContainer() {
         primary={
           <PermissionGate resource="REVIEWS.FORM" action="EDIT">
             {/* Blank, or one of the library's self, manager and peer forms (REVIEWS_PLAN.md 9.3) — the dialog asks. */}
-            <Button type="button" className="gap-1.5" onClick={() => setAdding(true)}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" onClick={() => setAdding(true)}>
               {t("forms.addForm")}
             </Button>
           </PermissionGate>

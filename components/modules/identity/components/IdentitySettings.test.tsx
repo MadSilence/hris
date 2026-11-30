@@ -55,3 +55,27 @@ describe("IdentitySettings — the owner's fields", () => {
     expect(trust).toBeChecked();
   });
 });
+
+/* B4: how many people's email here differs from the provider's — said on the SCIM panel, and nothing at 0. */
+describe("IdentitySettings — the provider's emails", () => {
+  it("says how many people's email differs from the provider's", () => {
+    connection = identityConnection({ scimEnabled: true, emailDriftCount: 3 });
+    render(<IdentitySettings/>);
+
+    expect(screen.getByText("3 people's emails differ from the provider's")).toBeInTheDocument();
+  });
+
+  it("uses the singular for one", () => {
+    connection = identityConnection({ scimEnabled: true, emailDriftCount: 1 });
+    render(<IdentitySettings/>);
+
+    expect(screen.getByText("1 person's email differs from the provider's")).toBeInTheDocument();
+  });
+
+  it("says nothing when every email agrees", () => {
+    connection = identityConnection({ scimEnabled: true, emailDriftCount: 0 });
+    render(<IdentitySettings/>);
+
+    expect(screen.queryByText(/differ.* from the provider's/)).not.toBeInTheDocument();
+  });
+});

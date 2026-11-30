@@ -2,10 +2,11 @@
 
 import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
-import { Add01Icon, Delete02Icon, PencilEdit02Icon, SquareLock02Icon, UserMultipleIcon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, PencilEdit02Icon, SquareLock02Icon, UserMultipleIcon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { Checkbox } from "@/components/desact/checkbox";
 import { cn } from "@/lib/cn";
 import { Icon } from "@/components/desact/icon";
@@ -34,7 +35,6 @@ import {
   useSaveDocumentCategory,
 } from "@/components/modules/settings/modules/documentCategories/hooks/useDocumentCategoryMutations";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ListToolbar } from "@/components/ui/ListToolbar";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
@@ -53,12 +53,14 @@ const messageOf = (error: unknown): string | null =>
  */
 export const DocumentCategoriesContainer: FC = () => {
   const t = useTranslations("settings.documentCategories");
+  const tPages = useTranslations("settings.pages.documents");
+  const tMenu = useTranslations("settings.menu.groups");
+  const tNav = useTranslations("navigation");
   const { data: categories, isLoading } = useDocumentCategories();
   const save = useSaveDocumentCategory();
 
   const [editing, setEditing] = useState<DocumentCategoryDTO | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [toDelete, setToDelete] = useState<DocumentCategoryDTO | null>(null);
 
   const isFormOpen = isCreateOpen || !!editing;
@@ -66,26 +68,27 @@ export const DocumentCategoriesContainer: FC = () => {
   // A retired category (deleted with "keep") is gone for the people who manage the list.
   const all = (categories ?? []).filter((category) => category.isActive);
 
-  const needle = query.trim().toLowerCase();
-  const rows = needle ? all.filter((category) => category.name.toLowerCase().includes(needle)) : all;
-
   return (
-    <div className="space-y-4">
-      <ListToolbar
-        search={{ value: query, onChange: setQuery }}
-        primary={
-          <Button type="button" onClick={() => setIsCreateOpen(true)}>
-            <Icon icon={Add01Icon} size="sm" />
+    <div className="space-y-6">
+      {/* X9 (X07): "Settings · People" 13/18 secondary, the title 24/32 600 with Add category on its row; no search. */}
+      <header className="flex flex-col gap-2">
+        <p className="text-label font-normal text-secondary">
+          <Link href="/settings" className="text-secondary no-underline hover:underline">{tNav("menu.settings")}</Link>
+          {" · "}
+          {tMenu("people")}
+        </p>
+        <div className="flex min-w-0 items-center justify-between gap-4">
+          <h1 className="text-page-title">{tPages("title")}</h1>
+          <Button glyph="add" type="button" onClick={() => setIsCreateOpen(true)}>
             {t("add")}
           </Button>
-        }
-      />
+        </div>
+      </header>
 
       {isLoading ? (
         <DocumentCategoriesSkeleton/>
-      ) : rows.length === 0 ? (
+      ) : all.length === 0 ? (
         <ListEmptyState
-          query={query}
           scene="documents"
           title={t("emptyTitle")}
           description={t("emptyDescription")}
@@ -93,22 +96,22 @@ export const DocumentCategoriesContainer: FC = () => {
           createLabel={t("add")}
         />
       ) : (
-        <div className="divide-y divide-divider rounded-control border border-divider">
-          {rows.map((category) => (
-            <div key={category.id} className="flex items-center gap-4 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-body font-medium text-primary">
-                    {category.name}
-                  </span>
-                  {category.isSystem && (
-                    <Badge variant="neutral" className="font-normal">{t("system")}</Badge>
-                  )}
-                </div>
-                <p className="mt-0.5 truncate text-hint text-tertiary">
-                  <CategorySummary category={category} />
-                </p>
+        // X9 (X07): a frameless list — rows 56 with a hairline under each, the name in a 220 column, the rules on the
+        // same line in grey, ⋯ at the end.
+        <div>
+          {all.map((category) => (
+            <div key={category.id} className="flex h-14 items-center gap-4 border-b border-divider px-2">
+              <div className="flex w-[220px] min-w-0 shrink-0 items-center gap-2">
+                <span className="truncate text-body font-medium text-primary">
+                  {category.name}
+                </span>
+                {category.isSystem && (
+                  <Badge variant="neutral" className="font-normal">{t("system")}</Badge>
+                )}
               </div>
+              <p className="min-w-0 flex-1 truncate text-body text-tertiary">
+                <CategorySummary category={category} />
+              </p>
 
               {category.isSystem ? (
                 <span className="text-disabled" title={t("systemLocked")}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -49,7 +50,7 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
     const news = pagesOnly
       ? []
       : (search.data?.posts ?? []).slice(0, 4).map(
-          (hit): Row => ({ key: `post-${hit.id}`, group: "news", label: hit.title, detail: hit.context, run: () => router.push(`/hub/news/${hit.id}`) }),
+          (hit): Row => ({ key: `post-${hit.id}`, group: "news", label: hit.title, detail: hit.context, run: () => router.push(postHref(hit.id), { scroll: false }) }),
         );
     return [...pages, ...news, { key: "ask", group: "ask", label: t("ask.askRow", { text: term }), run: ask }];
   }, [term, search.data, pagesOnly, router, t, ask]);

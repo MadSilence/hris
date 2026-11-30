@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon, ArrowDown01Icon, FileAddIcon, Layout01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, FileAddIcon, Layout01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import {
@@ -130,8 +130,7 @@ function AddCycleButton({ templates, busy, onBlank, onTemplate }: {
   const t = useTranslations("reviews");
   if (templates.length === 0) {
     return (
-      <Button type="button" className="gap-1.5" onClick={onBlank}>
-        <Icon icon={Add01Icon} size="sm" />
+      <Button glyph="add" type="button" onClick={onBlank}>
         {t("overview.addCycle")}
       </Button>
     );
@@ -139,8 +138,7 @@ function AddCycleButton({ templates, busy, onBlank, onTemplate }: {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" className="gap-1.5" disabled={busy}>
-          <Icon icon={Add01Icon} size="sm" />
+        <Button glyph="add" type="button" disabled={busy}>
           {t("overview.addCycle")}
           <Icon icon={ArrowDown01Icon} size="sm" className="opacity-70" />
         </Button>

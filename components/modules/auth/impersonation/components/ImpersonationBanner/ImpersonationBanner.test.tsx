@@ -60,10 +60,8 @@ describe("ImpersonationBanner", () => {
     render(<ImpersonationBanner/>);
 
     expect(
-      screen.getByText(/You are viewing the app as/i)
+      screen.getByText("You’re viewing noddo as John")
     ).toBeInTheDocument();
-
-    expect(screen.getByText("John Doe")).toBeInTheDocument();
   });
 
   it("calls stop impersonation on button click", () => {
@@ -81,7 +79,7 @@ describe("ImpersonationBanner", () => {
 
     render(<ImpersonationBanner/>);
 
-    fireEvent.click(screen.getByRole("button", { name: /Stop Impersonation/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to my account" }));
 
     expect(mutate).toHaveBeenCalled();
   });

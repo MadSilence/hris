@@ -89,6 +89,10 @@ Q-51 ("With us" under a week) — answered in the code's way; not blocking.
   - "With us" before the first day reads "—"; with no start date at all the fact is not shown.
   - Two type roles were added for the numbers: `text-profile-name` (30/38) and `text-profile-job` (16/24).
 - **Images of the real screen:** not taken yet.
+- **The next leave's link asks first** (2026-11-30, `FIXES_AND_FOUNDATION_PLAN.md` B10): with an unsaved draft on the
+  tab below, it asks "Leave without saving?" exactly as a tab does — the question now lives in
+  `ProfileEditGuardProvider` (`context/ProfileEditGuard.tsx`, with a test), and both the tabs and this link go through
+  it. Not walked yet.
 
 ## Built from manage-account-answers (AQ-08, U8 — 2026-11-23)
 *Plan `DESIGN_ANSWERS_2026_11_20_PLAN.md` item 6. Not walked yet.*

@@ -16,7 +16,7 @@ import {
   type PickedUser,
 } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import type { TeamTreeNode } from "@/models/teams";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
@@ -120,7 +120,7 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-team-code">{tShared("code")}</Label>
+            <Label htmlFor="edit-team-code">{tShared("code")}<OptionalMark /></Label>
             <Input
               id="edit-team-code"
               name="code"
@@ -130,7 +130,7 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-team-description">{tCommon("fields.description")}</Label>
+            <Label htmlFor="edit-team-description">{tCommon("fields.description")}<OptionalMark /></Label>
             <Input
               id="edit-team-description"
               name="description"

@@ -53,7 +53,7 @@ describe("LeaverDecisionsStep", () => {
   it("lists what waits on the leaver, by group, with each group's default", () => {
     render(<Harness onChange={jest.fn()} />);
 
-    expect(screen.getByText("Decisions Waiting on Dave Departing")).toBeInTheDocument();
+    expect(screen.getByText("Decisions waiting on Dave Departing")).toBeInTheDocument();
     const requests = screen.getByTestId("leaver-group-requestsTo");
     expect(within(requests).getByText(/Bob Builder/)).toBeInTheDocument();
     expect(within(requests).getByText("Unchosen, they go to the Admin role, the policy's fallback.")).toBeInTheDocument();

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Add01Icon, GridViewIcon } from "@hugeicons/core-free-icons";
+import { GridViewIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
@@ -222,14 +222,13 @@ export const AutomationsListContainer: React.FC<{
                   <Icon icon={GridViewIcon} size="sm" />
                   {t("empty.pickTemplate")}
                 </Button>
-                <Button
+                <Button glyph="add"
                   type="button"
                   variant="secondary"
                   size="sm"
                   className="rounded-pill"
                   onClick={() => router.push(automationsHref.newFromScratch)}
                 >
-                  <Icon icon={Add01Icon} size="sm" />
                   {t("empty.fromScratch")}
                 </Button>
               </div>

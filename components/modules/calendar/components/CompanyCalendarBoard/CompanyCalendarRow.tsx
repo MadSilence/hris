@@ -170,7 +170,8 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
       className="group/row relative flex border-b border-divider hover:bg-row-hover/60"
       style={{ height, width: NAME_COL + dayCount * dayW }}
     >
-      <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-4 group-hover/row:bg-row-hover" style={{ width: NAME_COL }}>
+      {/* The board is full-bleed (QA12): the name starts at the page's own left edge, the padding in from the sidebar. */}
+      <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-(--page-padding-narrow) group-hover/row:bg-row-hover xl:pl-(--page-padding)" style={{ width: NAME_COL }}>
         <Avatar className="size-7">
           {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
           <AvatarFallback name={name} />
@@ -336,7 +337,7 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
   const first = Math.max(0, todayIndex - 3);
   return (
     <div className="relative flex border-b border-divider" style={{ height: ROW_H, width: NAME_COL + dayCount * dayW }}>
-      <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-4" style={{ width: NAME_COL }}>
+      <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-(--page-padding-narrow) xl:pl-(--page-padding)" style={{ width: NAME_COL }}>
         <Skeleton className="size-7 rounded-pill" />
         <div className="flex flex-col gap-1.5">
           <Skeleton className="h-3 w-28" />

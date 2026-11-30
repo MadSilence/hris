@@ -46,7 +46,6 @@
     "selected": "{count} selected"
   },
   "person": {
-    "back": "Back to attendance",
     "openProfile": "Open profile",
     "totals": "Period totals",
     "from": "From",
@@ -91,7 +90,6 @@
     "inTotal": "{duration} in total",
     "perDay": "{perDay} a day · {total} in total",
     "note": "Note",
-    "optional": "(optional)",
     "notePlaceholder": "What did you work on?",
     "quickFill": "Quick fill",
     "logDuration": "Log {duration}",

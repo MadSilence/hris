@@ -1,11 +1,18 @@
 "use client";
 
-import { partsToISO as toISO, useWeekStartsOn } from "@/lib/date";
+import {
+  dateToISO,
+  isoToDate,
+  partsToISO as toISO,
+  useDateFormatter,
+  useDisplayLocale,
+  useWeekStartsOn,
+} from "@/lib/date";
 import { MONTH_KEYS, expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { useTranslations } from "next-intl";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
-import { FC, ReactNode, useEffect, useMemo, useState } from "react";
+import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft01Icon, ArrowRight01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -128,6 +135,31 @@ const timeOffStyle = (tone: CalendarTimeOffEvent["tone"], color?: string | null)
 
 type Range = { start: string; end: string } | null;
 
+/**
+ * A range being chosen: where it started and the day it reaches now. The pointer's drag and the keyboard's pick are
+ * the same thing — one state, one Mist preview, one report — and differ only in what ends them: the pointer's
+ * release, or a second Enter / Space.
+ */
+type Pick = { anchor: string; hover: string; by: "pointer" | "keyboard" };
+
+/** A pick as the inclusive range it covers, whichever way it was made. */
+const rangeOfPick = ({ anchor, hover }: Pick) =>
+  anchor <= hover ? { start: anchor, end: hover } : { start: hover, end: anchor };
+
+/** `yyyy-MM-dd` moved by a number of days, through local dates (no UTC shift across a DST change). */
+const addDays = (iso: string, days: number) => {
+  const d = isoToDate(iso);
+  d.setDate(d.getDate() + days);
+  return dateToISO(d);
+};
+
+/** The same day of the month a number of months away, kept inside that month (31 Jan → 28 Feb). */
+const addMonths = (iso: string, months: number) => {
+  const d = isoToDate(iso);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + months + 1, 0).getDate();
+  return dateToISO(new Date(d.getFullYear(), d.getMonth() + months, Math.min(d.getDate(), lastDay)));
+};
+
 /** The columns a range covers in one week row, or null when it does not touch it. */
 const bandInWeek = (week: DayCell[], range: Range): { start: number; len: number } | null => {
   if (!range) return null;
@@ -218,27 +250,31 @@ export const UserCalendar: FC<Props> = ({
     onMonthChange?.(`${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}`);
   }, [cursor, onMonthChange]);
 
-  // In-progress drag selection ({anchor, hover}); resolved to a range on pointer-up.
-  const [drag, setDrag] = useState<{ anchor: string; hover: string } | null>(null);
-  const selRange = drag
-    ? { start: drag.anchor <= drag.hover ? drag.anchor : drag.hover, end: drag.anchor <= drag.hover ? drag.hover : drag.anchor }
-    : null;
+  // The range being chosen, by the pointer or the keyboard; resolved to a range by `finishPick`.
+  const [drag, setDrag] = useState<Pick | null>(null);
+  const selRange = drag ? rangeOfPick(drag) : null;
+
+  const finishPick = useCallback(
+    (pick: Pick) => {
+      const { start, end } = rangeOfPick(pick);
+      setDrag(null);
+      onSelectRange?.(start, end);
+    },
+    [onSelectRange],
+  );
 
   useEffect(() => {
-    if (!drag) return;
+    // Only a pointer's pick ends on a release: a keyboard pick ends on its own second Enter, and a click
+    // elsewhere on the page must not commit it.
+    if (!drag || drag.by !== "pointer") return;
     // The range used to be reported from inside the setDrag updater. React runs updaters during
     // the render phase, so calling the parent's setState from there warned about updating one
     // component while rendering another. The effect re-subscribes whenever `drag` changes, so the
     // closure already holds the current value — no updater needed.
-    const finish = () => {
-      const start = drag.anchor <= drag.hover ? drag.anchor : drag.hover;
-      const end = drag.anchor <= drag.hover ? drag.hover : drag.anchor;
-      setDrag(null);
-      onSelectRange?.(start, end);
-    };
+    const finish = () => finishPick(drag);
     window.addEventListener("pointerup", finish);
     return () => window.removeEventListener("pointerup", finish);
-  }, [drag, onSelectRange]);
+  }, [drag, finishPick]);
 
   const holidaysByDay = useMemo(() => {
     const map = new Map<string, CalendarHolidayEvent[]>();
@@ -253,11 +289,15 @@ export const UserCalendar: FC<Props> = ({
   // Which days a run of leave covers. The bars are laid out per week from the spans themselves, so
   // this exists only for `renderDay` — through the shared expander, like every other
   // walk over a span in this module.
-  const timeOffDates = useMemo(() => {
-    const dates = new Set<string>();
-    for (const t of timeOff) for (const iso of expandSpanToDays(t.startDate, t.endDate)) dates.add(iso);
-    return dates;
+  // The labels too, keyed by day, so a day cell can name the leave it holds to a screen reader.
+  const timeOffByDay = useMemo(() => {
+    const byDay = new Map<string, string[]>();
+    for (const t of timeOff) {
+      for (const iso of expandSpanToDays(t.startDate, t.endDate)) byDay.set(iso, [...(byDay.get(iso) ?? []), t.label]);
+    }
+    return byDay;
   }, [timeOff]);
+  const timeOffDates = useMemo(() => new Set(timeOffByDay.keys()), [timeOffByDay]);
 
   // As many week-rows as the visible month touches — four to six. The grid used to be a fixed six,
   // so a month that fits in five drew a whole extra week of the next one.
@@ -308,6 +348,89 @@ export const UserCalendar: FC<Props> = ({
     month: t(`months.long.${MONTH_KEYS[cursor.month]}`),
     year: String(cursor.year),
   });
+
+  // ── The keyboard. One day cell is in the tab order — the roving tab stop — and the arrows move it. It sits on the
+  // day last focused while that day is in the visible month; otherwise on the picked range's start, today, or the
+  // first of the month, whichever is shown.
+  const formatDate = useDateFormatter();
+  const locale = useDisplayLocale();
+  const weekdayName = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "long" }), [locale]);
+  const eventList = useMemo(() => new Intl.ListFormat(locale, { type: "conjunction" }), [locale]);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [focusedDay, setFocusedDay] = useState<string | null>(null);
+  // Set when a key moved the focus, so the effect below moves the DOM focus after the render — the month may have
+  // changed, and the cell the focus goes to did not exist before it.
+  const focusAfterRender = useRef(false);
+  const visibleMonth = toISO(cursor.year, cursor.month, 1).slice(0, 7);
+  const todayISO = toISO(today.getFullYear(), today.getMonth(), today.getDate());
+  const tabStop = [focusedDay, selectedRange?.start, todayISO].find((iso) => iso?.startsWith(visibleMonth))
+    ?? toISO(cursor.year, cursor.month, 1);
+
+  useEffect(() => {
+    if (!focusAfterRender.current || !focusedDay) return;
+    const cell = gridRef.current?.querySelector<HTMLElement>(`[data-day="${focusedDay}"]`);
+    if (!cell) return; // still loading: the cell comes with a later render
+    focusAfterRender.current = false;
+    cell.focus();
+  }, [focusedDay, weeks, isLoading]);
+
+  /** Moves the focus to a day, and the visible month with it; while a keyboard pick is open the pick follows. */
+  const moveFocus = (from: string, to: string, extend: boolean) => {
+    const date = isoToDate(to);
+    if (date.getFullYear() !== cursor.year || date.getMonth() !== cursor.month) {
+      setCursor({ year: date.getFullYear(), month: date.getMonth() });
+    }
+    focusAfterRender.current = true;
+    setFocusedDay(to);
+    setDrag((d) => {
+      if (d) return d.by === "keyboard" ? { ...d, hover: to } : d;
+      // Shift with a move opens a pick from the day the focus left, as Shift does in a text selection.
+      return extend ? { anchor: from, hover: to, by: "keyboard" } : null;
+    });
+  };
+
+  const onDayKeyDown = (e: KeyboardEvent<HTMLDivElement>, iso: string) => {
+    const column = weekdayOffset(isoToDate(iso).getDay(), weekStartsOn);
+    const target = (() => {
+      switch (e.key) {
+        case "ArrowLeft": return addDays(iso, -1);
+        case "ArrowRight": return addDays(iso, 1);
+        case "ArrowUp": return addDays(iso, -7);
+        case "ArrowDown": return addDays(iso, 7);
+        case "Home": return addDays(iso, -column);
+        case "End": return addDays(iso, 6 - column);
+        case "PageUp": return addMonths(iso, -1);
+        case "PageDown": return addMonths(iso, 1);
+        default: return null;
+      }
+    })();
+    if (target) {
+      e.preventDefault();
+      moveFocus(iso, target, e.shiftKey);
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!drag) setDrag({ anchor: iso, hover: iso, by: "keyboard" });
+      else if (drag.by === "keyboard") finishPick({ ...drag, hover: iso });
+      return;
+    }
+    if (e.key === "Escape" && drag) {
+      e.preventDefault();
+      e.stopPropagation();
+      setDrag(null);
+    }
+  };
+
+  /** What a screen reader says for a day: the full date, then the holidays and the leave on it. */
+  const dayLabel = (cell: DayCell) => {
+    const day = t("userCalendar.day", {
+      weekday: weekdayName.format(isoToDate(cell.iso)),
+      date: formatDate(cell.iso, { style: "long" }),
+    });
+    const events = [...cell.dayHolidays.map((h) => h.name), ...(timeOffByDay.get(cell.iso) ?? [])];
+    return events.length ? t("userCalendar.dayWithEvents", { day, events: eventList.format(events) }) : day;
+  };
 
   const cellMinH = compact ? "min-h-[72px]" : "min-h-[104px]";
   const monthClass = compact ? "text-body font-semibold text-primary" : "text-section-title text-primary";
@@ -368,12 +491,17 @@ export const UserCalendar: FC<Props> = ({
       )}
 
       {/* Grid — light dividers, no outer border. */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        ref={gridRef}
+        className="min-h-0 flex-1 overflow-y-auto"
+        {...(selectable ? { role: "grid", "aria-label": monthTitle, "aria-busy": isLoading || undefined } : {})}
+      >
         {/* Weekday header */}
-        <div className={`${gridClass} border-b border-divider`}>
+        <div className={`${gridClass} border-b border-divider`} role={selectable ? "row" : undefined}>
           {weekdays.map((d) => (
             <div
               key={d}
+              role={selectable ? "columnheader" : undefined}
               className="border-r border-divider px-2 py-2 text-center text-hint font-medium text-tertiary last:border-r-0"
             >
               {t(`weekdays.short.${d}`)}
@@ -402,7 +530,7 @@ export const UserCalendar: FC<Props> = ({
             const band = selRange ?? selectedRange;
             const weekBand = bandInWeek(week, band);
             return (
-              <div key={`week-${wIdx}`} className={`relative ${gridClass}`}>
+              <div key={`week-${wIdx}`} className={`relative ${gridClass}`} role={selectable ? "row" : undefined}>
                 {week.map((cell, dIdx) => {
                   const holiday = cell.dayHolidays[0];
                   const holidayTitle = cell.dayHolidays
@@ -411,15 +539,34 @@ export const UserCalendar: FC<Props> = ({
                   return (
                     <div
                       key={cell.iso}
-                      onPointerDown={selectable ? (e) => { e.preventDefault(); setDrag({ anchor: cell.iso, hover: cell.iso }); } : undefined}
-                      onPointerEnter={selectable ? () => setDrag((d) => (d ? { ...d, hover: cell.iso } : d)) : undefined}
+                      {...(selectable
+                        ? {
+                            role: "gridcell",
+                            "data-day": cell.iso,
+                            tabIndex: cell.iso === tabStop ? 0 : -1,
+                            "aria-selected": Boolean(band && cell.iso >= band.start && cell.iso <= band.end),
+                            "aria-current": cell.isToday ? ("date" as const) : undefined,
+                            "aria-label": dayLabel(cell),
+                            onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => onDayKeyDown(e, cell.iso),
+                            onFocus: () => setFocusedDay(cell.iso),
+                          }
+                        : {})}
+                      onPointerDown={selectable ? (e) => {
+                        e.preventDefault();
+                        setFocusedDay(cell.iso);
+                        setDrag({ anchor: cell.iso, hover: cell.iso, by: "pointer" });
+                      } : undefined}
+                      onPointerEnter={selectable ? () => setDrag((d) => (d?.by === "pointer" ? { ...d, hover: cell.iso } : d)) : undefined}
                       className={[
                         cellMinH,
                         // Not `last:border-r-0`: the time-off overlay below is the row's last child,
                         // so Sunday never matched it and kept an outer border.
                         "border-b border-divider",
                         dIdx < week.length - 1 ? "border-r" : "",
-                        selectable ? "cursor-pointer select-none" : "",
+                        // A table cell's focus (SPEC § 13.1): the accent outline inset, so the neighbours are untouched.
+                        selectable
+                          ? "cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                          : "",
                         !cell.inMonth ? "bg-subtle/30" : cell.isToday ? "bg-subtle" : cell.isWeekend ? "bg-subtle/40" : "",
                       ].join(" ")}
                     >
@@ -478,7 +625,9 @@ export const UserCalendar: FC<Props> = ({
                     the day number, which sits above via z-10) and the sides of the terminal days
                     (a true start/end gets a side margin; a run continuing across a week edge stays
                     flush so it reads as one line). Multiple overlapping runs split the height. */}
+                {/* Hidden from a screen reader in the grid: each day cell already names the leave it holds. */}
                 <div
+                  aria-hidden={selectable || undefined}
                   className={`pointer-events-none absolute inset-x-0 bottom-1.5 top-1.5 auto-rows-fr gap-y-1 ${gridClass}`}
                 >
                   {segments.map((seg) => (

@@ -12,6 +12,19 @@ export const LOCALES = ["en", "ru"] as const;
 export type Language = (typeof LOCALES)[number];
 
 /**
+ * The languages a person may pick — the company's and their own (DECISIONS.md O6, the designers' U1: nothing Russian
+ * anywhere a person can see). The Russian catalogue stays in the code and new keys still get Russian; it is only not
+ * offered. A company or a person already set to a language no longer offered still sees it as the current choice.
+ */
+export const OFFERED_LANGUAGES: readonly Language[] = ["en"];
+
+/** The picker's options: the offered languages, plus the current one when it is not among them. */
+export const languagesOffered = (current?: string | null): readonly Language[] => {
+  const language = toLanguage(current);
+  return language && !OFFERED_LANGUAGES.includes(language) ? [...OFFERED_LANGUAGES, language] : OFFERED_LANGUAGES;
+};
+
+/**
  * The pseudo-locale (§ 7.4): English with every letter accented and every message lengthened, generated
  * from the English catalogue. Development only — it shows, in one walk, every string that never reached a
  * catalogue and every layout that breaks on a longer language. Never stored, never offered to a company.

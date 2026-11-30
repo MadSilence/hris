@@ -161,7 +161,7 @@
     "repeat": "Repeat…",
     "saveAsTemplate": "Save as template",
     "saveToLaunch": "Save the draft to launch it.",
-    "templateNote": "A template is never launched. Add a cycle from it, or let an automation start one for a person.",
+    "templateNote": "A template is never launched. Add a cycle from it when it is time.",
     "basics": "Basics",
     "who": {
       "title": "Who takes part",
@@ -197,7 +197,7 @@
     "deleteDialog": {
       "templateTitle": "Delete template",
       "cycleTitle": "Delete cycle",
-      "templateBody": "<b>{name}</b> is removed. Cycles already started from it stay; an automation that starts reviews from it is paused.",
+      "templateBody": "<b>{name}</b> is removed. Cycles already added from it stay.",
       "cycleBody": "<b>{name}</b> is removed. It has not been launched, so nobody has been asked for anything."
     },
     "leaveDescription": "The changes to this cycle are only on this page. Leaving now discards them.",
@@ -356,7 +356,7 @@
     "fromTemplate": "From a template",
     "templates": {
       "title": "Templates",
-      "description": "Never launched themselves: a cycle is added from one, or an automation starts one for a person."
+      "description": "Never launched themselves: a cycle is added from one."
     },
     "row": {
       "noKinds": "No reviews chosen",
@@ -453,11 +453,11 @@
     },
     "archiveDialog": {
       "title": "Archive form",
-      "body": "<b>{name}</b> can no longer be chosen for a review cycle. You can unarchive it later."
+      "body": "<b>{name}</b> can no longer be chosen for a review cycle, and an automation that starts reviews with it stops until another form is chosen. You can unarchive it later."
     },
     "deleteDialog": {
       "title": "Delete form",
-      "body": "<b>{name}</b> and its questions are removed. This cannot be undone."
+      "body": "<b>{name}</b> and its questions are removed, and an automation that starts reviews with it stops until another form is chosen. This cannot be undone."
     }
   },
   "addForm": {
@@ -540,7 +540,7 @@
     },
     "addQuestion": "Add question",
     "addSection": "Add section",
-    "archiveBodyDirty": "<b>{name}</b> can no longer be chosen for a review cycle. Unsaved changes on this page are discarded. You can unarchive it later.",
+    "archiveBodyDirty": "<b>{name}</b> can no longer be chosen for a review cycle, and an automation that starts reviews with it stops until another form is chosen. Unsaved changes on this page are discarded. You can unarchive it later.",
     "leave": {
       "title": "Leave without saving?",
       "description": "The changes to this form are only on this page. Leaving now discards them.",

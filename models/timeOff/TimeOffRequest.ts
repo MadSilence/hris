@@ -29,4 +29,7 @@ export interface TimeOffRequest {
   awaitingOnBehalfOfName?: string | null;
   /** The policy's counting method — WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days" (B5). */
   countingMode?: TimeOffPolicyCountingMode | null;
+  /** A request across the period boundary (B6): the next period's balance and what it is charged; the rest is balanceId's. */
+  nextBalanceId?: string | null;
+  nextPeriodAmount?: number | null;
 }

@@ -37,3 +37,31 @@ export type SecuritySettingsDTO = {
 export type SecuritySettingsUpdate = Partial<Pick<SecuritySettingsDTO, "mfaRequired" | "mfaRememberDays" | "sessionIdleMinutes">>;
 
 export type StepUpRequest = { code?: string; backupCode?: string; password?: string };
+
+/**
+ * `sys:two_step` — a person's two-step login (MFA_DESIGN.md § 6): a factor in use or not, and whether the company's
+ * requirement covers them. The People table's column and filter, and the list on Settings → Login & SSO.
+ */
+export type TwoStepState = "ON" | "ON_REQUIRED" | "OFF" | "OFF_REQUIRED";
+
+/** One person the requirement covers — `GET /company/security-settings/coverage` (B3). */
+export type TwoStepCoveredPersonDTO = {
+  id: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  email: string;
+  avatarUrl?: string | null;
+  jobName?: string | null;
+  status: string;
+  /** `ON_REQUIRED` (has a factor) or `OFF_REQUIRED` (not set up yet). */
+  twoStep: TwoStepState;
+};
+
+export type TwoStepCoveragePageDTO = {
+  items: TwoStepCoveredPersonDTO[];
+  nextCursor?: string | null;
+  /** Everybody the requirement covers. */
+  total: number;
+  /** The reader sees only the people their access covers. */
+  limited?: boolean;
+};

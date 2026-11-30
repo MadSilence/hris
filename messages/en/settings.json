@@ -671,6 +671,25 @@
       "device": "Device",
       "deletedSince": "deleted since",
       "rest": "Everything else the row carries",
+      "export": {
+        "format": "Format",
+        "rows": "Rows",
+        "sheetRows": "{sheet} (sheet)",
+        "sheets": {
+          "summary": "Summary",
+          "entries": "Entries",
+          "sections": "Sections",
+          "attributes": "Attributes",
+          "options": "Options",
+          "holidays": "Holidays",
+          "assignedUsers": "Assigned users",
+          "assignedPeople": "Assigned people",
+          "people": "People",
+          "permissions": "Permissions",
+          "generalInformation": "General information",
+          "structure": "Structure"
+        }
+      },
       "mentions": {
         "policyId": "Policy",
         "categoryId": "Document category",
@@ -907,6 +926,7 @@
       "enable": "Let the identity provider link people and push groups",
       "description": "The identity provider links people already here by email and can block or unblock them; it never adds or deletes a person, or changes their name or email.",
       "baseUrl": "SCIM base URL",
+      "emailDrift": "{count, plural, one {# person's email differs from the provider's} other {# people's emails differ from the provider's}}",
       "noTokens": "No tokens yet.",
       "revoked": "Revoked",
       "live": "Live",

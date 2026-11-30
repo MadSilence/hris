@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Add01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/desact/dialog";
@@ -42,8 +40,8 @@ export function CalibrationSessionsTab({ cycleId, canAdd }: { cycleId: string; c
           {t("calibration.sessions.intro")}
         </p>
         {canAdd && (
-          <Button type="button" onClick={() => setAdding(true)}>
-            <Icon icon={Add01Icon} size="sm" />{t("calibration.sessions.add")}
+          <Button glyph="add" type="button" onClick={() => setAdding(true)}>
+            {t("calibration.sessions.add")}
           </Button>
         )}
       </div>
@@ -130,7 +128,7 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
           </DialogHeader>
           <div className="mt-4 space-y-4">
             <div className="space-y-1.5">
-              <RequiredLabel htmlFor="calibration-name">{tCommon("fields.name")}</RequiredLabel>
+              <RequiredLabel htmlFor="calibration-name" required>{tCommon("fields.name")}</RequiredLabel>
               <Input id="calibration-name" value={name} maxLength={200} onChange={(e) => setName(e.target.value)}
                 placeholder={t("calibration.sessions.namePlaceholder")} />
               <FieldError>{tried && !name.trim() ? tCommon("validation.enterName") : null}</FieldError>

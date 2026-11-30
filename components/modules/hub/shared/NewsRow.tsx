@@ -1,5 +1,6 @@
 "use client";
 
+import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -54,7 +55,7 @@ export const NewsRow: React.FC<{ post: PostCard; withSave?: boolean }> = ({ post
     <li className="group relative flex items-center gap-4 border-b border-divider py-4">
       <PostTile coverFileId={post.coverFileId} size={48} alt={t("news.photo")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link href={`/hub/news/${post.id}`} className="flex min-w-0 text-card-title text-primary no-underline after:absolute after:inset-0 hover:underline">
+        <Link href={postHref(post.id)} scroll={false} className="flex min-w-0 text-card-title text-primary no-underline after:absolute after:inset-0 hover:underline">
           <TruncatedTitle title={post.title} />
         </Link>
         <span className="truncate text-hint text-tertiary">{meta(post)}</span>
@@ -98,7 +99,8 @@ export const PinnedPost: React.FC<{ post: PostCard; wide?: boolean }> = ({ post,
       <div className="flex min-w-0 flex-1 flex-col">
         <PinnedPill />
         <Link
-          href={`/hub/news/${post.id}`}
+          href={postHref(post.id)}
+          scroll={false}
           className={cn("mt-2.5 line-clamp-3 text-primary no-underline after:absolute after:inset-0 hover:underline", wide ? "text-hub-pinned" : "text-hub-heading")}
         >
           {post.title}

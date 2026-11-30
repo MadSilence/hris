@@ -269,7 +269,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const shownPinned = showAllPinned ? pinned : pinned.slice(0, PINNED_SHOWN);
 
   return (
-    <div className="flex min-h-full max-w-[1116px] flex-col pt-2 pr-6 pb-10 pl-7">
+    <div className="flex min-h-full max-w-[1116px] flex-col pr-6 pb-10 pl-7">
       {showComposer && (
         <NoteComposer key={`composer-${userId}`} userId={userId} personName={personName} onSubmit={add} />
       )}
@@ -296,7 +296,13 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
         </div>
       ) : empty && !query ? (
         <div className="flex flex-1 flex-col">
-          <EmptyState scene="notes" title={t("empty.title")} description={subjectView ? "" : t("empty.description", { name: personName })} />
+          {/* N13 / QA4: centred in the free area under the field, the picture 20 above the title. */}
+          <EmptyState
+            scene="notes"
+            title={t("empty.title")}
+            description={subjectView ? "" : t("empty.description", { name: personName })}
+            className="flex-1 [&_[data-slot=empty-state-copy]]:mt-5"
+          />
         </div>
       ) : (
         <div className="mx-3 flex flex-1 flex-col">

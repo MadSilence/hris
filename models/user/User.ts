@@ -51,7 +51,10 @@ export type User = {
   calendars?: { id: string; name: string; year: number }[];
   /** `sys:policy`: the time off policies held now. */
   policies?: { id: string; name: string }[];
-  manager?: { id: string; name: string } | null;
+  /** `sys:two_step` (`models/user/twoStep`). */
+  twoStep?: string | null;
+  /** The manager as a chip shows them: the photo, resolved by the server, beside the name (QA6). */
+  manager?: { id: string; name: string; avatarUrl?: string | null } | null;
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;

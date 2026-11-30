@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Layers01Icon, ShieldCheckIcon } from "@hugeicons/core-free-icons";
+import { useScrollFade } from "@/components/ui/ScrollFade";
 import { Button } from "@/components/desact/button";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
@@ -151,7 +152,8 @@ const SENTENCE_TOP = 24;
 /** F1's bar over the canvas while the test run is open: 52 high, and 12 under it. */
 const TEST_BAR_ROOM = 52 + 12;
 const RIGHT_W = 340;
-const ZOOM_ROOM = 76;
+/** The zoom control (24 off the bottom, 42 high) and 16 above it: where the right windows end (QA20). */
+const ZOOM_ROOM = 24 + 42 + 16;
 
 /**
  * The automation editor (`design/screens/automations-editor`, plan batches 9, 11, 13): the header, the sentence, the
@@ -875,6 +877,7 @@ export const AutomationEditor: React.FC<{
   // C1b: where the settings window stands, so the line from the selected card ends on its edge and the canvas can bring
   // the card within its height.
   const settingsRef = React.useRef<HTMLDivElement>(null);
+  const rightFadeRef = useScrollFade<HTMLDivElement>();
   const [settingsHeight, setSettingsHeight] = React.useState(0);
   const settingsShown =
     !testOpen &&
@@ -1274,10 +1277,13 @@ export const AutomationEditor: React.FC<{
           </div>
         </div>
 
-        {/* The step settings and Who sees what, or a run's window, on the right above the zoom. */}
+        {/* The step settings and Who sees what, or a run's window, on the right: together they end 16 above the zoom
+            control, and what does not fit scrolls inside, its cut edge fading (QA20, QA21). */}
         {right && (
           <div
-            className="absolute top-4 right-4 bottom-[76px] z-10 flex w-[340px] flex-col gap-3 overflow-y-auto"
+            ref={rightFadeRef}
+            className="scroll-fade absolute top-4 right-4 z-10 flex w-[340px] flex-col gap-3 overflow-y-auto"
+            style={{ bottom: ZOOM_ROOM }}
             data-test="right-windows"
           >
             {right}

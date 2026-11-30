@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, ArrowDown02Icon, ArrowUp02Icon, Cancel01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown02Icon, ArrowUp02Icon, Cancel01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -103,9 +103,8 @@ export function QuestionsEditor({ idPrefix, questions, disabled, onChange }: {
         ))}
       </ol>
       {!disabled && (
-        <Button type="button" size="sm" variant="secondary" className="gap-1.5"
+        <Button glyph="add" type="button" size="sm" variant="secondary"
           onClick={() => onChange([...questions, { id: newId(), label: "", type: "SHORT_TEXT", required: false }])}>
-          <Icon icon={Add01Icon} size="sm" />
           {t("questions.add")}
         </Button>
       )}
@@ -147,8 +146,7 @@ function OptionCells({ options, disabled, onChange }: {
         </div>
       ))}
       {!disabled && (
-        <Button type="button" variant="ghost" size="sm" className="gap-1 text-secondary" onClick={() => onChange([...shown, ""])}>
-          <Icon icon={Add01Icon} size="sm" />
+        <Button glyph="add" type="button" variant="ghost" size="sm" className="text-secondary" onClick={() => onChange([...shown, ""])}>
           {t("questions.addOption")}
         </Button>
       )}

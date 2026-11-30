@@ -14,6 +14,7 @@ const task = (id: string, over: Partial<PageTask> = {}): PageTask => ({
   description: null,
   status: "OPEN",
   dueKind: "OFFSET",
+  offsetDays: 0,
   dueDate: null,
   fields: null,
   categoryName: null,
@@ -40,5 +41,18 @@ describe("PreboardingPageContainer", () => {
 
     expect(within(open).queryByText("Done")).not.toBeInTheDocument();
     expect(within(open).getByRole("button", { name: "Mark done" })).toBeInTheDocument();
+  });
+
+  it("says each dated task's own day, not the start day for all (FIXES A3)", () => {
+    render(<PreboardingPageContainer token="tok" initialPage={{ ...page, tasks: [
+      task("a", { offsetDays: -3, dueDate: "2026-10-30" }),
+      task("b", { offsetDays: 0, dueDate: "2026-11-02" }),
+      task("c", { offsetDays: 5, dueDate: "2026-11-07" }),
+    ] }} />);
+    const [before, on, after] = screen.getAllByRole("listitem");
+
+    expect(within(before).getByText(/3 days before start/)).toBeInTheDocument();
+    expect(within(on).getByText(/On the start day/)).toBeInTheDocument();
+    expect(within(after).getByText(/5 days after start/)).toBeInTheDocument();
   });
 });

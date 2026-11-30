@@ -8,7 +8,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { dateToISO, isoToDate } from "@/lib/date";
 import type { AgreementRow } from "@/models/hub";
 import { useMyAgreements } from "../hooks";
-import { BackLink, HubLoadError, HubPage, HubSegmented, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, SkeletonRows, useHubDates } from "../shared";
+import { HubLoadError, HubPage, HubSegmented, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, SkeletonRows, useHubDates } from "../shared";
+import BackLink from "@/components/layout/BackLink";
 
 /**
  * CH03's two groups: **This week** — due in the next 7 days, or already overdue — and **Later**. An empty group
@@ -112,7 +113,7 @@ export const ToAgreeContainer: React.FC = () => {
 
   return (
     <HubPage width="column">
-      <BackLink href="/hub" label={t("home.title")} />
+      <BackLink parent={{ href: "/hub", label: t("home.title") }} />
       {/* The switch sits on the title block's bottom line, 16 from it (FIXES D1). */}
       <div className="mt-3 flex items-end gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">

@@ -9,7 +9,6 @@ import {
 
 export const useCreateTimeOffRequest = () => {
   const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  // TODO: invalidate affected balance after request is submitted (balance is consumed immediately)
   const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
 
   return useMutation({

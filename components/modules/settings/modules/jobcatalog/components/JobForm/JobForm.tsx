@@ -11,7 +11,7 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { JobFamily, JobLevelGroup } from "@/models/job";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 
@@ -177,7 +177,7 @@ export const JobForm: FC<JobFormProps> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="job-level">{t("columns.level")}</Label>
+            <Label htmlFor="job-level">{t("columns.level")}<OptionalMark /></Label>
 
             <SearchableSelect
               id="job-level"
@@ -197,7 +197,7 @@ export const JobForm: FC<JobFormProps> = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="job-code">{tShared("code")}</Label>
+          <Label htmlFor="job-code">{tShared("code")}<OptionalMark /></Label>
 
           <Input
             id="job-code"
@@ -212,7 +212,7 @@ export const JobForm: FC<JobFormProps> = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="job-description">{tCommon("fields.description")}</Label>
+          <Label htmlFor="job-description">{tCommon("fields.description")}<OptionalMark /></Label>
 
           <Textarea
             id="job-description"

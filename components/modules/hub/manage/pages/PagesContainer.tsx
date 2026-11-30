@@ -3,10 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { Icon } from "@/components/desact/icon";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -312,7 +310,7 @@ export const PagesContainer: React.FC = () => {
     <ManageFrame
       actions={
         <>
-          <Button type="button" loading={newPage.busy} onClick={() => void newPage.create()}>
+          <Button glyph="add" type="button" loading={newPage.busy} onClick={() => void newPage.create()}>
             {t("manage.newPage")}
           </Button>
           {newPage.dialog}
@@ -330,10 +328,10 @@ export const PagesContainer: React.FC = () => {
           description={t("manage.pages.emptyLine")}
           action={
             <div className="flex gap-3">
-              <Button type="button" onClick={() => void newSection()}>
+              <Button glyph="add" type="button" onClick={() => void newSection()}>
                 {t("manage.pages.newSection")}
               </Button>
-              <Button type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
+              <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
                 {t("manage.newPage")}
               </Button>
             </div>
@@ -357,8 +355,7 @@ export const PagesContainer: React.FC = () => {
             <PageTree sections={shown} handlers={handlers} renamingId={renamingId} setRenamingId={setRenamingId} expandAll={Boolean(query.trim())} />
           )}
           {canManage && (
-            <Button type="button" variant="ghost" className="w-fit gap-1.5" onClick={() => void newSection()}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" variant="ghost" className="w-fit" onClick={() => void newSection()}>
               {t("manage.pages.newSection")}
             </Button>
           )}

@@ -1,6 +1,7 @@
-import { accountPillOf, nameStatusOf, setActiveDescriptionKey } from "./headerStatus";
+import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey } from "./headerStatus";
 import { translatorFor } from "@/test/nextIntl";
 import type { CompanyCalendarAbsenceSpan } from "@/models/calendar";
+import type { PersonProcessSummary } from "@/models/lifecycle";
 
 const today = new Date(2026, 10, 18); // Wed 18 Nov 2026
 
@@ -98,5 +99,83 @@ describe("setActiveDescriptionKey", () => {
   it("promises the login back to an account that is not blocked", () => {
     expect(t(setActiveDescriptionKey({ accountStatus: "ACTIVE" }), { name: "Anna" }))
       .toBe("Anna is back in the active lists, and can log in again if they had an account.");
+  });
+});
+
+/** "Start …" in the ⋯ menu follows the processes right on this person, not the profile right (FIXES A1, A2). */
+describe("processStartsOf", () => {
+  const edit = { "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW", "EDIT"] as ("VIEW" | "EDIT")[] };
+
+  it("offers nothing without EDIT on the person's processes, whatever the profile right", () => {
+    expect(processStartsOf({ menuStatus: "joining", isOwnProfile: false,
+      capabilities: { "PEOPLE.PROFILE": ["VIEW", "EDIT", "MANAGE"], "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"] } }))
+      .toEqual({ preboarding: false, onboarding: false, offboarding: false });
+  });
+
+  it("offers preboarding and onboarding to somebody joining", () => {
+    expect(processStartsOf({ menuStatus: "joining", isOwnProfile: false, capabilities: edit }))
+      .toEqual({ preboarding: true, onboarding: true, offboarding: false });
+  });
+
+  it("offers offboarding only with a termination recorded", () => {
+    expect(processStartsOf({ menuStatus: "active", isOwnProfile: false, capabilities: edit }).offboarding).toBe(false);
+    expect(processStartsOf({ menuStatus: "active", isOwnProfile: false, capabilities: edit, terminationDate: "2026-12-31" }))
+      .toEqual({ preboarding: false, onboarding: true, offboarding: true });
+  });
+
+  it("still offers offboarding once the leaver is inactive, and nothing else", () => {
+    expect(processStartsOf({ menuStatus: "inactive", isOwnProfile: false, capabilities: edit, terminationDate: "2026-11-01" }))
+      .toEqual({ preboarding: false, onboarding: false, offboarding: true });
+  });
+
+  it("never offers anything on the own profile", () => {
+    expect(processStartsOf({ menuStatus: "active", isOwnProfile: true, capabilities: edit, terminationDate: "2026-12-31" }))
+      .toEqual({ preboarding: false, onboarding: false, offboarding: false });
+  });
+});
+
+/** The Tasks package's header slot (TG14): Starts → Last day → Back → Onboarding · n of m → the next leave. */
+describe("nameStatusOf with the person's processes", () => {
+  const active = { status: "ACTIVE", hireDate: "2026-11-02", terminationDate: null };
+  const onboarding: PersonProcessSummary = {
+    id: "p1", type: "ONBOARDING", status: "IN_PROGRESS", done: 4, total: 12, overdue: 3,
+    startDate: "2026-11-02", lastDay: null, finishedOn: null,
+  };
+  const sees = { seesProcesses: true, processes: [onboarding] };
+  const blind = { seesProcesses: false, processes: [] };
+
+  it("says Onboarding · 4 of 12 while it runs, for whoever sees the person's processes", () => {
+    expect(nameStatusOf(active, null, today, undefined, sees)).toEqual({ kind: "onboarding", done: 4, total: 12 });
+  });
+
+  it("puts Starts and Last day before it, and Back too", () => {
+    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, undefined, sees))
+      .toEqual({ kind: "starts", date: "2026-12-01" });
+    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, undefined, sees))
+      .toEqual({ kind: "lastDay", date: "2026-12-18" });
+    expect(nameStatusOf(active, { current: leave({}), next: null }, today, undefined, sees)?.kind).toBe("back");
+  });
+
+  it("puts it before a leave within 14 days", () => {
+    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, undefined, sees)?.kind)
+      .toBe("onboarding");
+  });
+
+  it("says nothing of a finished or cancelled onboarding", () => {
+    const finished = { ...onboarding, status: "COMPLETED" as const, finishedOn: "2026-11-16" };
+    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: true, processes: [finished] })).toBeNull();
+    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: true, processes: [{ ...onboarding, status: "CANCELLED" }] })).toBeNull();
+  });
+
+  it("shows none of Starts, Last day or the onboarding to a reader without access to the process", () => {
+    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, undefined, blind)).toBeNull();
+    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, undefined, blind)).toBeNull();
+    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: false, processes: [onboarding] })).toBeNull();
+  });
+
+  it("still says Back and the next leave to that reader — time off has its own rule", () => {
+    expect(nameStatusOf(active, { current: leave({}), next: null }, today, undefined, blind)?.kind).toBe("back");
+    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, undefined, blind)?.kind)
+      .toBe("nextLeave");
   });
 });

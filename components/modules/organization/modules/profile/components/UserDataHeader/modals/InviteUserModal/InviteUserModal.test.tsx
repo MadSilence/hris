@@ -53,7 +53,7 @@ describe("InviteUserModal", () => {
   it("sends now with the address typed into it", async () => {
     const { onClose, onInvited } = renderModal();
 
-    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
     await waitFor(() =>

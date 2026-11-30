@@ -4,14 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { useCanAccess } from "@/components/auth";
 import type { HandbookSection } from "@/models/hub";
 import { useHandbook } from "../hooks";
-import { BackLink, HubAskBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
+import { HubAskBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
+import BackLink from "@/components/layout/BackLink";
 
 /** A section's first pages: those waiting for the reader first, then the editor's order (CP01). */
 export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T[] => [
@@ -77,7 +77,7 @@ export const HandbookContainer: React.FC = () => {
 
   return (
     <HubPage>
-      <BackLink href="/hub" label={t("home.title")} />
+      <BackLink parent={{ href: "/hub", label: t("home.title") }} />
       <HubTitle className="mt-3">{t("handbook.title")}</HubTitle>
       {data && (
         <p className="mt-1.5 text-body text-secondary">
@@ -108,8 +108,7 @@ export const HandbookContainer: React.FC = () => {
             line={t("handbook.emptyLine")}
             action={
               canEdit ? (
-                <Button type="button" onClick={() => router.push("/hub/manage/pages")}>
-                  <Icon icon={Add01Icon} size="sm" />
+                <Button glyph="add" type="button" onClick={() => router.push("/hub/manage/pages")}>
                   {t("handbook.addPage")}
                 </Button>
               ) : undefined

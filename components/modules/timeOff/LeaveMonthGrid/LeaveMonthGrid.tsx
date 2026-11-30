@@ -35,6 +35,8 @@ type MonthProps = {
   onStep?: (by: -1 | 1) => void;
   onDayClick?: (iso: string) => void;
   onDayHover?: (iso: string | null) => void;
+  /** Six week rows whatever the month (QA27): a month of five weeks leaves its last row blank, so nothing moves. */
+  sixRows?: boolean;
   className?: string;
 };
 
@@ -65,6 +67,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   onStep,
   onDayClick,
   onDayHover,
+  sixRows = false,
   className,
 }) => {
   const t = useTranslations("leave");
@@ -162,6 +165,9 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
             })}
           </div>
         ))}
+        {sixRows
+          ? Array.from({ length: Math.max(0, 6 - weeks.length) }, (_, i) => <div key={`blank-${i}`} aria-hidden className={cell} />)
+          : null}
       </div>
     </div>
   );

@@ -79,6 +79,7 @@ export const holdWithUndo = async ({
   payload,
   message,
   invalidate,
+  quietRefusal = false,
 }: {
   kind: HeldActionKind;
   /** The id the direct endpoint takes in its path. */
@@ -89,11 +90,16 @@ export const holdWithUndo = async ({
   message: string;
   /** Re-reads what the kind changes for the reader. */
   invalidate: Invalidate;
+  /**
+   * A refusal is the caller's to show — a window that stays open with its own red line (the task window's TN4) — so
+   * no card slides in. Resolves `false` as usual.
+   */
+  quietRefusal?: boolean;
 }): Promise<boolean> => {
   const held = await call(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }));
   if (held === null) return false;
   if (held.status !== ActionStatus.SUCCESS || !held.data) {
-    showActionError(held);
+    if (!quietRefusal) showActionError(held);
     return false;
   }
   const { id, windowMs } = held.data;

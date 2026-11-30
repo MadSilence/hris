@@ -1,104 +1,71 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Label } from "@/components/desact/label";
-import { Textarea } from "@/components/desact/textarea";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { useDecideAnyway } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway";
-import type { DecideAnywayDecision } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/actions/decideAnywayTimeOffRequestAction";
+import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
 type Props = {
   requestId: string;
-  requesterName?: string | null;
-  /** Called after the decision went through, for the caller to refresh what it shows. */
+  /** The request as the Decline window names it: "Decline Adaeze’s time off?", the policy and the dates. */
+  target: Omit<DeclineTarget, "requestId">;
+  /** The first name of the approver the request waits on ("Kasper hasn’t answered yet"); null when not known. */
+  waitingOn?: string | null;
+  /** Called after the decision went through, for the caller to refresh or close what it shows. */
   onDecided?: () => void | Promise<unknown>;
-  size?: "sm" | "md";
+  /** A refusal of Approve, which has no window of its own to show it in. */
+  onError?: (message: string) => void;
 };
 
 /**
- * Approve Anyway / Reject Anyway — an administrator deciding over the approval chain, whatever steps
- * are still open (DECISIONS.md § "Owner decisions of 2026-10-16", item 6). Shown only where the backend
- * said the reader may (`canDecideAnyway`); the backend checks again and journals it as an override. Rejecting takes
- * an optional comment the person is shown, as any decline (AQ-13).
- *
- * Both open a confirmation: it skips people who were asked and have not answered, which is exactly the
- * kind of act that should not happen by a stray click. The dialog stays open while it runs and while it
- * fails, so a refusal is read where it was asked (`ACTIONS_AND_MENUS.md` § 7).
+ * An administrator deciding instead of the approver waited on (DECISIONS.md § "Owner decisions of 2026-10-16",
+ * item 6; the designers' QA29, approved by Ulia 30 Nov): the approver's own footer (Q30c) — Decline · Approve on the
+ * right — under one quiet line, "Kasper hasn’t answered yet. You can decide instead." Approve acts at once ("Time off
+ * approved"); Decline opens the one Decline window (AQ-13) with its optional comment ("Time off declined"). The word
+ * "Reject" is never shown. Shown only where the backend said the reader may (`canDecideAnyway`); the backend checks
+ * again and journals it as an override.
  */
-export const DecideAnywayControls: React.FC<Props> = ({ requestId, requesterName, onDecided, size = "sm" }) => {
+export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError }) => {
   const t = useTranslations("timeOff");
+  const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
-  const [open, setOpen] = useState<DecideAnywayDecision | null>(null);
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const reasonId = useId();
-  const who = requesterName?.trim() || t("decision.anyway.thisPerson");
+  const [declineOpen, setDeclineOpen] = useState(false);
 
-  const close = () => {
-    setOpen(null);
-    setReason("");
-    setError(null);
-  };
-
-  const confirm = async () => {
-    if (!open) return;
-    setError(null);
+  const approve = async () => {
     try {
-      await decide.mutateAsync({
-        requestId,
-        decision: open,
-        comment: open === "REJECT" && reason.trim() ? reason.trim() : undefined,
-      });
-      close();
+      await decide.mutateAsync({ requestId, decision: "APPROVE" });
+      showSuccess(tLeave("full.approvedToast"));
       await onDecided?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("decision.anyway.failed"));
+      onError?.(messageForError(e));
     }
   };
 
   return (
     <>
-      <Button type="button" variant="secondary" size={size} onClick={() => setOpen("APPROVE")} disabled={decide.isPending}>
-        {t("decision.anyway.approve")}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size={size}
-        className="text-tertiary hover:text-danger-text"
-        onClick={() => setOpen("REJECT")}
-        disabled={decide.isPending}
-      >
-        {t("decision.anyway.reject")}
-      </Button>
+      <p className="w-full text-label font-normal text-secondary">
+        {waitingOn?.trim()
+          ? t("decision.anyway.waitingOn", { name: waitingOn.trim() })
+          : t("decision.anyway.waitingOnPlain")}
+      </p>
+      <span className="ml-auto flex items-center gap-2">
+        <Button type="button" variant="secondary" disabled={decide.isPending} onClick={() => setDeclineOpen(true)}>
+          {tLeave("full.decline")}
+        </Button>
+        <Button type="button" variant="approve" loading={decide.isPending && !declineOpen} onClick={() => void approve()}>
+          {tLeave("full.approve")}
+        </Button>
+      </span>
 
-      <ConfirmActionModal
-        isOpen={open !== null}
-        title={open === "REJECT" ? t("decision.anyway.rejectTitle") : t("decision.anyway.approveTitle")}
-        description={
-          open === "REJECT"
-            ? t("decision.anyway.rejectDescription", { who })
-            : t("decision.anyway.approveDescription", { who })
-        }
-        confirmLabel={open === "REJECT" ? t("decision.anyway.reject") : t("decision.anyway.approve")}
-        destructive={open === "REJECT"}
-        isLoading={decide.isPending}
-        errorMessage={error}
-        onConfirmAction={confirm}
-        onCancelAction={close}
-      >
-        {open === "REJECT" && (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={reasonId} className="gap-1.5 text-label font-medium text-secondary">
-              {t("decision.anyway.comment")}
-              {" "}<span className="font-normal text-tertiary">{t("decision.anyway.optional")}</span>
-            </Label>
-            <Textarea id={reasonId} rows={2} className="min-h-14" value={reason} onChange={(e) => setReason(e.currentTarget.value)} autoFocus />
-          </div>
-        )}
-      </ConfirmActionModal>
+      <DeclineLeaveDialog
+        target={declineOpen ? { requestId, ...target } : null}
+        onClose={() => setDeclineOpen(false)}
+        submit={(comment) => decide.mutateAsync({ requestId, decision: "REJECT", comment })}
+        onDeclined={onDecided}
+      />
     </>
   );
 };

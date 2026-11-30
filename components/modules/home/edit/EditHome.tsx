@@ -33,6 +33,7 @@ import type { HomeWidgetDefinition } from "@/components/modules/home/widgets";
 import { useSaveHomeSettings } from "@/components/modules/home/hooks";
 import { WidgetCell, WidgetGrid } from "@/components/modules/home/components/WidgetGrid";
 import { HomeBand } from "@/components/modules/home/components/HomeHeader";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 
 type Placed = PlacedWidget<HomeWidgetDefinition>;
 
@@ -680,7 +681,8 @@ export const EditHome: React.FC<{
         )}
         {!term && <p className="text-hint leading-5 text-tertiary">{t("edit.hint")}</p>}
         {term && found.length > 0 && <p className="text-label font-semibold text-secondary">{t("edit.found", { count: found.length })}</p>}
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {/* QA21: the cut edge fades (RULES-2026-11-30 § 5). */}
+        <ScrollFade className="flex min-h-0 flex-1 flex-col">
           {term && found.length === 0 ? (
             // E13: centred in the list's area.
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
@@ -698,7 +700,7 @@ export const EditHome: React.FC<{
           ) : (
             <ul className="flex flex-col divide-y divide-divider">{listed.map(row)}</ul>
           )}
-        </div>
+        </ScrollFade>
       </aside>
 
       {ghost}

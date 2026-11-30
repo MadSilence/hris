@@ -1,4 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 import type {
   BackupCodesDTO,
   EnrolmentStartDTO,
@@ -6,6 +7,7 @@ import type {
   SecuritySettingsDTO,
   SecuritySettingsUpdate,
   StepUpRequest,
+  TwoStepCoveragePageDTO,
 } from "@/api/modules/mfa/dto";
 
 /** `/auth/mfa`, `/auth/step-up`, `/users/{id}/mfa/reset` and `/company/security-settings`. */
@@ -75,6 +77,19 @@ export class HrisApiMfaClient {
 
   public async securitySettings(): Promise<SecuritySettingsDTO> {
     return hrisApiClient.get<SecuritySettingsDTO>("/company/security-settings");
+  }
+
+  /** Who the two-step requirement covers, and whether each has a factor (B3); a roster page, by first name. */
+  public async securityCoverage(params: { q?: string | null; cursor?: string | null; limit?: number }): Promise<TwoStepCoveragePageDTO> {
+    const search = new URLSearchParams();
+    if (params.q) search.set("q", params.q);
+    if (params.cursor) search.set("cursor", params.cursor);
+    if (params.limit != null) search.set("limit", String(params.limit));
+    const query = search.toString();
+    const page = await hrisApiClient.get<TwoStepCoveragePageDTO>(
+      `/company/security-settings/coverage${query ? `?${query}` : ""}`,
+    );
+    return { ...page, items: page.items.map((item) => ({ ...item, avatarUrl: resolveBackendAssetUrl(item.avatarUrl) })) };
   }
 
   public async updateSecuritySettings(body: SecuritySettingsUpdate): Promise<SecuritySettingsDTO> {

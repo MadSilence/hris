@@ -112,7 +112,7 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
           line={t("handbook.emptyLine")}
           action={
             manager ? (
-              <Button type="button" variant="secondary" loading={adding} onClick={onAddPage}>
+              <Button glyph="add" type="button" variant="secondary" loading={adding} onClick={onAddPage}>
                 {t("handbook.addPage")}
               </Button>
             ) : undefined
@@ -276,7 +276,7 @@ export const HubHomeContainer: React.FC = () => {
                   <Button type="button" onClick={() => router.push("/hub/manage/posts?new=1")}>
                     {t("home.emptyWrite")}
                   </Button>
-                  <Button type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
+                  <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
                     {t("home.emptyAddPage")}
                   </Button>
                 </div>

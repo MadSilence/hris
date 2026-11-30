@@ -9,9 +9,10 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
 import type { PostCard } from "@/models/hub";
 import { useHubHome, useHubPosts } from "../hooks";
-import { BackLink, HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
+import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
 import { useFeedScope } from "./HomeParts";
 import { FeedScopeSwitch } from "./HubHomeContainer";
+import BackLink from "@/components/layout/BackLink";
 
 type MonthGroup = { key: string; posts: PostCard[] };
 
@@ -71,7 +72,7 @@ export const NewsContainer: React.FC = () => {
 
   return (
     <HubPage width="column">
-      <BackLink href="/hub" label={t("home.title")} />
+      <BackLink parent={{ href: "/hub", label: t("home.title") }} />
       <div className="mt-3 flex items-center gap-4">
         <HubTitle>{t("news.title")}</HubTitle>
         {/* The toolbar search, 240 × 32, as on Automations (the designers' round 2, RC8). */}

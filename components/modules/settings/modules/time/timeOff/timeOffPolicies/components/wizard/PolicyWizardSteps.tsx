@@ -2,7 +2,7 @@
 
 import { FC, ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
@@ -859,8 +859,7 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
                 </div>
               ))}
             </div>
-            <Button type="button" variant="secondary" size="sm" className="mt-1 gap-1.5" onClick={addApprover}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" variant="secondary" size="sm" className="mt-1" onClick={addApprover}>
               {t("policyWizard.approvals.addStep")}
             </Button>
             <p className="text-hint text-tertiary">
@@ -1162,8 +1161,7 @@ export const TenureStep: FC<StepProps> = ({ values, set }) => {
         ))}
       </div>
 
-      <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={addRow}>
-        <Icon icon={Add01Icon} size="sm" />
+      <Button glyph="add" type="button" variant="secondary" size="sm" onClick={addRow}>
         {t("policyWizard.tenure.add")}
       </Button>
     </div>
@@ -1359,24 +1357,22 @@ export const RestrictionsStep: FC<StepProps> = ({ values, set }) => {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button
+        <Button glyph="add"
           type="button"
           variant="secondary"
           size="sm"
-          className="gap-1.5"
+
           onClick={() => addRow(TimeOffRestrictionType.Blackout)}
         >
-          <Icon icon={Add01Icon} size="sm" />
           {t("policyWizard.restrictions.addBlackout")}
         </Button>
-        <Button
+        <Button glyph="add"
           type="button"
           variant="secondary"
           size="sm"
-          className="gap-1.5"
+
           onClick={() => addRow(TimeOffRestrictionType.CoverageCap)}
         >
-          <Icon icon={Add01Icon} size="sm" />
           {t("policyWizard.restrictions.addCoverage")}
         </Button>
       </div>

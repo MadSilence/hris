@@ -118,9 +118,7 @@
   },
   "pages": {
     "processesTitle": "Процессы",
-    "processesDescription": "Идущие пребординги, онбординги и оффбординги.",
-    "tasksTitle": "Задачи",
-    "tasksDescription": "То, что назначено вам."
+    "processesDescription": "Идущие пребординги, онбординги и оффбординги."
   },
   "preboarding": {
     "linkIncomplete": "Ссылка неполная. Откройте её из письма ещё раз.",
@@ -138,6 +136,7 @@
     "toDo": "Нужно сделать",
     "meta": "{kind} · {due}",
     "metaDate": "{kind} · {due} · до {date}",
+    "metaFixed": "{kind} · до {date}",
     "fileUnavailable": "Этот файл больше недоступен.",
     "fileOf": "Файл: {category}",
     "askQuestion": "Задать вопрос"
@@ -235,11 +234,6 @@
     "signingDeclined": "{name} отказал(ась) подписывать: «{comment}»",
     "signingDeclinedNoComment": "{name} отказал(ась) подписывать"
   },
-  "myTasks": {
-    "showDone": "Показать выполненные",
-    "emptyTitle": "Дел нет",
-    "emptyDescription": "Вы со всем справились."
-  },
   "comments": {
     "loadFailed": "Не удалось загрузить комментарии.",
     "loading": "Загружаем комментарии…",
@@ -276,7 +270,6 @@
     "material": "материал",
     "link": "Ссылка",
     "linkName": "Название ссылки",
-    "namePlaceholder": "Название (необязательно)",
     "addLink": "Добавить ссылку",
     "attachFile": "Приложить файл"
   },

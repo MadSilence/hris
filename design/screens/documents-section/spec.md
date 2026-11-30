@@ -154,3 +154,13 @@ The list shows 6 rows, then scrolls inside. Next with nothing picked is never di
 ### Built from the designers' answers of 2026-11-20 (2026-11-23)
 - AQ-18 accepted as built: Expiring is always in the switch, "0" included, for every reader (a person on their own
   documents too, `documents-tab`), and with none it shows D09's empty state — nothing changed in code.
+
+### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B8) — not walked yet
+- **The strip's second line** (D06): "Senior product designer · Design" after the name, 14/20 tertiary — the picked
+  person's job and department come with the Person menu (`/documents/section/facets`, `jobName` and `departmentName`
+  on the picked person only), each **left out** for a reader who may not see `sys:job` / `sys:department` (the People
+  table's rule). With neither, the strip shows the name alone.
+- **Photos in the rows:** every person in the four views is their photo, or initials on their colour without one —
+  All documents and Expiring (`personAvatarUrl`), Out for signature's About and the signer whose turn it is
+  (`personAvatarUrl`, the signer's `avatarUrl`), Requests' uploader and Asked by (`uploaderAvatarUrl`,
+  `askedByAvatarUrl`). The Person menu's people carry `avatarUrl` too; the menu itself still draws no avatars.

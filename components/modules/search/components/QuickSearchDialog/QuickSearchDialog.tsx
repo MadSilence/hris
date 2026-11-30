@@ -1,5 +1,6 @@
 "use client";
 
+import { navigationOptions } from "@/lib/navigation/postLink";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -96,7 +97,8 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
 
   const go = (href: string) => {
     handleOpenChange(false);
-    router.push(href);
+    // A post opens in a dialog over the page one was on, which keeps its scroll (company-hub-post-dialog).
+    router.push(href, navigationOptions(href));
   };
 
   const handleTermChange = (value: string) => {

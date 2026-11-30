@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Delete02Icon, FileImportIcon, FolderAddIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, FileImportIcon, FolderAddIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from "@/components/desact/dropdown-menu";
@@ -60,8 +60,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
         {canEdit && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button">
-                <Icon icon={Add01Icon} size="sm" />
+              <Button glyph="add" type="button">
                 {t("documents.container.add")}
               </Button>
             </DropdownMenuTrigger>

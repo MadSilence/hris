@@ -46,7 +46,6 @@
     "selected": "выбрано: {count}"
   },
   "person": {
-    "back": "Назад к учёту времени",
     "openProfile": "Открыть профиль",
     "totals": "Итоги за период",
     "from": "С",
@@ -91,7 +90,6 @@
     "inTotal": "Всего {duration}",
     "perDay": "{perDay} в день · всего {total}",
     "note": "Примечание",
-    "optional": "(необязательно)",
     "notePlaceholder": "Над чем вы работали?",
     "quickFill": "Быстрое заполнение",
     "logDuration": "Учесть {duration}",

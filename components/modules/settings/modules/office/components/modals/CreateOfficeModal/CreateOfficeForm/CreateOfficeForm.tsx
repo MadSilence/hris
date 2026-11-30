@@ -11,7 +11,7 @@ import { DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 
 export type CreateOfficeFormValues = {
@@ -193,7 +193,7 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="office-description">{tCommon("fields.description")}</Label>
+              <Label htmlFor="office-description">{tCommon("fields.description")}<OptionalMark /></Label>
               <Input
                 id="office-description"
                 value={formik.values.description}
@@ -206,7 +206,7 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="office-email">{tCommon("fields.email")}</Label>
+                <Label htmlFor="office-email">{tCommon("fields.email")}<OptionalMark /></Label>
                 <Input
                   id="office-email"
                   value={formik.values.email}
@@ -222,7 +222,7 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="office-phone">{t("phone")}</Label>
+                <Label htmlFor="office-phone">{t("phone")}<OptionalMark /></Label>
                 <Input
                   id="office-phone"
                   value={formik.values.phone}

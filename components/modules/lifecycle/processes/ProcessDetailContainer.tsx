@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Archive02Icon, ArchiveArrowUpIcon, CalendarLock01Icon, CancelCircleIcon, Delete02Icon, Link01Icon, TickDouble02Icon, Unlink01Icon, UserSettings01Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, CalendarLock01Icon, CancelCircleIcon, Delete02Icon, Link01Icon, Unlink01Icon, UserSettings01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
@@ -115,8 +115,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
         <PermissionGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="EDIT">
           <div className="flex items-center gap-2">
             {open && (
-              <Button type="button" variant="secondary" className="gap-1.5" onClick={() => setDialog("complete")}>
-                <Icon icon={TickDouble02Icon} size="sm" />
+              <Button glyph="complete" type="button" variant="secondary" onClick={() => setDialog("complete")}>
                 {t("processDetail.markComplete")}
               </Button>
             )}
@@ -216,7 +215,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-section-title">{t("processDetail.tasks")}</h2>
           {open && canEdit && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => { setTaskOf(null); setDialog("task"); }}>
+            <Button glyph="add" type="button" variant="secondary" size="sm" onClick={() => { setTaskOf(null); setDialog("task"); }}>
               {t("shared.addTask")}
             </Button>
           )}

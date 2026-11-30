@@ -105,8 +105,7 @@ export function AddPlaceholderNode({ data }: NodeProps<AddPlaceholderFlowNode>) 
           )}
         >
           <span className="text-body text-secondary">{data.dropTarget ? t("addStep.drop") : t("canvas.nextStepTitle")}</span>
-          <Button type="button" variant="secondary" size="sm" className="nodrag" onClick={data.onAdd}>
-            <Icon icon={Add01Icon} size="sm" />
+          <Button glyph="add" type="button" variant="secondary" size="sm" className="nodrag" onClick={data.onAdd}>
             {t("canvas.emptyPath")}
           </Button>
         </div>

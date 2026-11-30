@@ -16,6 +16,7 @@ import { useDateFormatter } from "@/lib/date";
 import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
 import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { requestDocumentsAction } from "../actions";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** Whom to ask: picked rows, or everyone the People table holds for its filters ("Select all N matching"). */
 export type RequestManyTarget =
@@ -161,11 +162,11 @@ export function RequestManyDialog({
             <FieldError>{whatError}</FieldError>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="request-many-due">{t("requests.dueBy")}</Label>
+            <Label htmlFor="request-many-due">{t("requests.dueBy")}<OptionalMark /></Label>
             <DatePicker id="request-many-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="request-many-note">{t("requests.note")}</Label>
+            <Label htmlFor="request-many-note">{t("requests.note")}<OptionalMark /></Label>
             <Textarea id="request-many-note" value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
           <FormError message={formError} />

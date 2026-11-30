@@ -2,8 +2,6 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
@@ -68,8 +66,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) =
           <p className="text-body text-tertiary">{t("schedule.description")}</p>
         </div>
         {canEdit && (
-          <Button type="button" onClick={() => setAdding(true)} >
-            <Icon icon={Add01Icon} size="sm" />
+          <Button glyph="add" type="button" onClick={() => setAdding(true)} >
             {t("schedule.add")}
           </Button>
         )}

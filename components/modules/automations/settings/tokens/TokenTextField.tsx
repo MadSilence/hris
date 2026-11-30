@@ -330,15 +330,14 @@ export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFi
         </PopoverContent>
       </Popover>
       {insertButton && !disabled && (
-        <Button
+        <Button glyph="add"
           type="button"
           variant="ghost"
           size="sm"
-          className="w-fit gap-1.5 px-2 text-secondary"
+          className="w-fit px-2 text-secondary"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => openList(false)}
         >
-          <Icon icon={Add01Icon} size="sm" />
           {t("tokens.insert")}
         </Button>
       )}

@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** A request for a document: a DOCUMENT task outside any process — what documents-requests R07 shows. */
 export const isDocumentRequest = (task: Task) => task.kind === "DOCUMENT" && task.processId === null && task.status === "OPEN";
@@ -240,7 +241,7 @@ function UploadForRequestDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="request-date">
-                {t("requests.upload.validUntil")} <span className="font-normal text-tertiary">{t("expiry.optional")}</span>
+                {t("requests.upload.validUntil")}<OptionalMark />
               </Label>
               <DatePicker id="request-date" value={date} onChange={setDate} />
             </div>

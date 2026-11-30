@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cancel01Icon, UserAdd01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -160,8 +160,7 @@ export function TeamPeopleTab({
         </div>
         <PermissionGate resource="ORG.TEAM" action="EDIT">
           {!isArchived && (
-            <Button type="button" size="sm" onClick={() => setAssignOpen(true)} className="mt-1 gap-1.5">
-              <Icon icon={UserAdd01Icon} size="sm" />
+            <Button glyph="add" type="button" size="sm" onClick={() => setAssignOpen(true)} className="mt-1">
               {tShared("addMember")}
             </Button>
           )}
@@ -180,8 +179,7 @@ export function TeamPeopleTab({
         <HistoryToggle showing={showHistory} onChange={setShowHistory} />
         <PermissionGate resource="ORG.TEAM" action="EDIT">
           {!isArchived && (
-            <Button type="button" size="sm" onClick={() => setAssignOpen(true)} className="flex-none gap-1.5">
-              <Icon icon={UserAdd01Icon} size="sm" />
+            <Button glyph="add" type="button" size="sm" onClick={() => setAssignOpen(true)} className="flex-none">
               {tShared("addMember")}
             </Button>
           )}

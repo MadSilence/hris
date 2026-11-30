@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, ArrowLeft01Icon, ArrowRight01Icon, Bookmark01Icon, Copy01Icon, Delete02Icon, Link01Icon, PencilEdit02Icon, Share01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon, Bookmark01Icon, Copy01Icon, Delete02Icon, Link01Icon, PencilEdit02Icon, Share01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -202,8 +202,7 @@ export default function PeopleViewsPanel({
             {t("views.panel.saveCopy")}
           </Button>
         ) : null}
-        <Button type="button" size="sm" variant="secondary" onClick={openSaveAs} disabled={busy} className="justify-start gap-2">
-          <Icon icon={Add01Icon} size="sm" />
+        <Button glyph="add" type="button" size="sm" variant="secondary" onClick={openSaveAs} disabled={busy} className="justify-start">
           {t("views.panel.saveAsNew")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCopyLink} className="justify-start gap-2">

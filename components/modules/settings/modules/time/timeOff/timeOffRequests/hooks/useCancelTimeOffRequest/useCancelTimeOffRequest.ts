@@ -9,7 +9,6 @@ import {
 
 export const useCancelTimeOffRequest = () => {
   const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  // TODO: invalidate affected balance after cancellation (balance is restored on cancel)
   const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
 
   return useMutation({

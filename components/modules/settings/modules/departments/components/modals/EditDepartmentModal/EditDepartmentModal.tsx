@@ -16,7 +16,7 @@ import {
   type PickedUser,
 } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import type { DepartmentTreeNode } from "@/models/departments";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
@@ -120,7 +120,7 @@ export function EditDepartmentModal({ open, onClose, department, parentOptions }
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-dept-code">{tShared("code")}</Label>
+            <Label htmlFor="edit-dept-code">{tShared("code")}<OptionalMark /></Label>
             <Input
               id="edit-dept-code"
               name="code"
@@ -130,7 +130,7 @@ export function EditDepartmentModal({ open, onClose, department, parentOptions }
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-dept-description">{tCommon("fields.description")}</Label>
+            <Label htmlFor="edit-dept-description">{tCommon("fields.description")}<OptionalMark /></Label>
             <Input
               id="edit-dept-description"
               name="description"

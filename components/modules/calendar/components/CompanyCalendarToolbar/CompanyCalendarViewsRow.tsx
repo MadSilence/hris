@@ -2,7 +2,7 @@
 
 import { FC, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, ArrowDown01Icon, DragDropVerticalIcon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, DragDropVerticalIcon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -298,8 +298,7 @@ export const CompanyCalendarViewsRow: FC<Props> = ({
               setSaveOpen(false);
             }}
             trigger={
-              <Button type="button" variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
-                <Icon icon={Add01Icon} size="sm" />
+              <Button glyph="add" type="button" variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
                 {t("views.saveAsView")}
               </Button>
             }

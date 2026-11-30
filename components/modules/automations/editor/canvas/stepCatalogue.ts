@@ -2,10 +2,12 @@ import type { AutomationStepType } from "@/models/automations";
 
 /**
  * The Add a step list (D2): four groups, in the design's order. "Assign or unassign" is one entry — the step's own
- * fields pick which (UNASSIGN is never listed on its own).
+ * fields pick which (UNASSIGN is never listed on its own). SEND_SURVEY is not offered: there is no survey module and
+ * every run skips it (NOT_CONNECTED). A rule that already holds one keeps it, with its "not connected" mark
+ * (FIXES_AND_FOUNDATION_PLAN.md A8).
  */
 export const STEP_GROUPS: { key: "ask" | "tell" | "change" | "flow"; types: AutomationStepType[] }[] = [
-  { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT", "SEND_SURVEY"] },
+  { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT"] },
   { key: "tell", types: ["NOTIFY", "SEND_EMAIL"] },
   { key: "change", types: ["ASSIGN", "GRANT_TIME_OFF_POLICY"] },
   { key: "flow", types: ["WAIT_UNTIL", "SPLIT"] },

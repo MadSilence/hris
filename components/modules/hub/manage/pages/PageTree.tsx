@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import {
-  Add01Icon,
+  PlusSignIcon,
   ArrowDown01Icon,
   ArrowRight01Icon,
   Copy01Icon,
@@ -293,7 +293,7 @@ const SectionBlock: React.FC<{
                 aria-label={t("manage.pages.addToSection")}
                 onClick={() => handlers.onAddPage(section.id)}
               >
-                <Icon icon={Add01Icon} size="sm" />
+                <Icon icon={PlusSignIcon} size="sm" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t("manage.pages.addToSection")}</TooltipContent>

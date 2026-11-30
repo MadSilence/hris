@@ -298,7 +298,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
           </DialogHeader>
           <div className="mt-4 space-y-4">
             <div className="space-y-1.5">
-              <RequiredLabel htmlFor="calibration-rating">{t("calibration.col.finalRating")}</RequiredLabel>
+              <RequiredLabel htmlFor="calibration-rating" required>{t("calibration.col.finalRating")}</RequiredLabel>
               <Select value={rating} onValueChange={setRating}>
                 <SelectTrigger id="calibration-rating"><SelectValue placeholder={t("calibration.adjust.selectRating")} /></SelectTrigger>
                 <SelectContent>
@@ -312,7 +312,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
               </FieldError>
             </div>
             <div className="space-y-1.5">
-              <RequiredLabel htmlFor="calibration-reason">{t("write.declineDialog.reason")}</RequiredLabel>
+              <RequiredLabel htmlFor="calibration-reason" required>{t("write.declineDialog.reason")}</RequiredLabel>
               <Textarea id="calibration-reason" value={reason} maxLength={2000} rows={3}
                 onChange={(e) => setReason(e.target.value)} placeholder={t("calibration.adjust.reasonPlaceholder")} />
               <FieldError>{tried && !reason.trim() ? tCommon("validation.required") : null}</FieldError>

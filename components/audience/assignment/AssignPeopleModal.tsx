@@ -384,7 +384,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
                 <div className="flex flex-wrap gap-4 rounded-control border border-divider px-4 py-3">
                   <label className="flex flex-col gap-1 text-body">
                     <span className="text-tertiary">{t("audience.assign.effectiveFromRequired")}</span>
-                    <DatePicker value={effectiveFrom} onChange={setEffectiveFrom} ariaLabel={t("audience.assign.effectiveFrom")} className="w-44" />
+                    <DatePicker clearable={false} value={effectiveFrom} onChange={setEffectiveFrom} ariaLabel={t("audience.assign.effectiveFrom")} className="w-44" />
                     <FieldError>{tried && needsDate ? tCommon("validation.required") : null}</FieldError>
                   </label>
                   <label className="flex flex-col gap-1 text-body">

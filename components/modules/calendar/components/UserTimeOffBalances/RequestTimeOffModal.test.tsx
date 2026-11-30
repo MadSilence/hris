@@ -86,6 +86,35 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
   });
 
+  it("shows one balance row per period when the request reaches into the next one (B6)", () => {
+    duration.mockReturnValue(
+      partialMock({
+        data: {
+          amount: 5,
+          countingMode: TimeOffPolicyCountingMode.WorkingDays,
+          halfDayHolidays: [],
+          periods: [
+            { periodStart: "2026-01-01", periodEnd: "2026-12-31", amount: 3, available: 2 },
+            { periodStart: "2027-01-01", periodEnd: "2027-12-31", amount: 2, available: 25 },
+          ],
+        },
+        isError: false,
+      }),
+    );
+    open({ initialStartDate: "2026-12-29", initialEndDate: "2027-01-04" });
+
+    const rows = document.querySelectorAll(".rounded-tint");
+    expect(rows).toHaveLength(2);
+    // The old period is short on its own — what the new one holds does not make up for it.
+    expect(rows[0]).toHaveAttribute("data-short", "true");
+    expect(rows[0]).toHaveTextContent("This period, until 31 Dec 2026");
+    expect(rows[0]).toHaveTextContent("-1");
+    expect(rows[1]).not.toHaveAttribute("data-short");
+    expect(rows[1]).toHaveTextContent("Next period, from 1 Jan 2027");
+    expect(rows[1]).toHaveTextContent("23");
+    expect(screen.getByRole("button", { name: "Request 5 days" })).toBeInTheDocument();
+  });
+
   it("says the count failed rather than shimmering for ever", () => {
     duration.mockReturnValue(partialMock({ data: undefined, isError: true }));
     open();

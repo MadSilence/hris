@@ -102,3 +102,23 @@ Q-41 (the company-wide requests list, for D04) blocks nothing here.
   no shared chip field exists yet); the Home card's own look (R6, Home's widget); hiding a folder whose files are all
   hidden from the person (R10 — needs the backend's folder listing to know it); R7c's "Saved with your Identity
   documents" strip (the task carries no category name).
+
+### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B9) — not walked yet
+- **R10:** on their own tab a person no longer meets a folder whose files are all hidden from them. The backend's
+  folder listing leaves it out (`DocumentGetService.withoutHiddenOnly`, with `DocumentOwnerVisibilityFilter.restricts`):
+  a folder that holds files at any depth, every one HR-only, is not listed for its person; an empty folder stays, and
+  whoever sees the hidden files still sees every folder.
+- **Still not built:** the chip people field with several uploaders (R3, R5) — a question: a request has one uploader
+  today, and several needs the answer to what "several" means (one task each, or one task the first upload closes).
+
+### Built 2026-11-30 (the owner's answer to R3/R5: option c) — not walked yet
+- **R03, R5: "Who should upload it" is the chip people field** — the automations' and hub's `PeoplePicker`
+  (`components/modules/automations/settings/people`), one pick, avatar chips: typing in the field is the search, no
+  search box inside a menu. The list opens with **The person** (their name under it), then **People** with their
+  avatar and office. The pick is one chip, the person by default; its × clears the field, and Send request then says
+  "Pick who should upload it." under the field (`requests.needWho`). Picking The person puts them back as the chip.
+- **One uploader per request** — the owner's answer (2026-11-30): the model does not change, so "several people"
+  is not offered here; asking many people stays the People table's R10 window.
+- **Differs from the design:** no tick beside the current pick in the list (the shared picker draws none in single
+  mode; the chip shows the pick); "The person" leaves the list once the typed letters do not match "The person", as
+  every role row in the shared picker does; the People rows say the office only (the people search sends no job).

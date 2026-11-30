@@ -16,6 +16,7 @@ import { useDateFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { updateDocumentExpiryAction } from "../actions";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
  * The Expires cell (documents-expiry X01, X1): just the date — 14/20 500 amber with an hourglass 14 when it is soon,
@@ -88,7 +89,7 @@ export function EditExpiryDialog({
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="expiry-date">
-            {t("expiry.validUntil")} <span className="font-normal text-tertiary">{t("expiry.optional")}</span>
+            {t("expiry.validUntil")}<OptionalMark />
           </Label>
           <DatePicker id="expiry-date" value={date} onChange={setDate} />
           <p className="text-hint text-tertiary">

@@ -207,7 +207,7 @@
     "link": "My time off",
     "label": "Time off",
     "days": "{amount} {unit, select, hours {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}}",
-    "mainWord": "{unit, select, hours {{count, plural, one {{name} hour} other {{name} hours}}} other {{count, plural, one {{name} day} other {{name} days}}}}",
+    "mainWord": "{unit, select, hours {{count, plural, one {hour left} other {hours left}}} other {{count, plural, one {day left} other {days left}}}} · {name}",
     "left": "{unit, select, hours {{count, plural, one {<b>{amount}</b> hour left} other {<b>{amount}</b> hours left}}} other {{count, plural, one {<b>{amount}</b> day left} other {<b>{amount}</b> days left}}}}",
     "noLimit": "No limit",
     "comingUp": "Coming up",

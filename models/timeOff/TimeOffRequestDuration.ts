@@ -6,4 +6,20 @@ export type TimeOffRequestDuration = {
   countingMode: TimeOffPolicyCountingMode;
   /** The picked days that are half-day holidays: each costs half a day (U5, Q13h). */
   halfDayHolidays?: string[];
+  /**
+   * A range that reaches into the next balance period is split by date between the two (B6): one entry per period —
+   * what the request takes from it and what it has before. Empty or absent inside one period.
+   */
+  periods?: TimeOffRequestPeriodPart[];
+};
+
+/** One balance period's share of a request split across the boundary. */
+export type TimeOffRequestPeriodPart = {
+  periodStart: string;
+  /** Null for an unbounded period. */
+  periodEnd: string | null;
+  /** What the request takes from this period. */
+  amount: number;
+  /** What the period has before it: its balance less what waits — for a period not opened yet, its entitlement. */
+  available: number;
 };

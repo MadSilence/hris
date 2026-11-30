@@ -14,7 +14,7 @@ import { Label } from "@/components/desact/label";
 import { Badge } from "@/components/desact/badge";
 import { cn } from "@/lib/cn";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { LEAVE_TYPE_CATEGORY_KEYS } from "../../LeaveTypeCategoryChip/LeaveTypeCategoryChip";
 
@@ -135,7 +135,7 @@ export const LeaveTypeForm: FC<Props> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="leave-type-description">{t("leaveTypes.form.description")}</Label>
+            <Label htmlFor="leave-type-description">{t("leaveTypes.form.description")}<OptionalMark /></Label>
             <Input
               id="leave-type-description"
               value={formik.values.description}

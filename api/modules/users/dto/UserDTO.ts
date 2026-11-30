@@ -28,7 +28,7 @@ export type UserDTO = {
   office?: { id: string; name: string } | null;
   legalEntity?: { id: string; name: string } | null;
   calendars?: { id: string; name: string; year: number }[];
-  manager?: { id: string; name: string } | null;
+  manager?: { id: string; name: string; avatarUrl?: string | null } | null;
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;

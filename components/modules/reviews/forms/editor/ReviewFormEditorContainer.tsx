@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Heading01Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Heading01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -290,8 +290,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
             <div className="flex flex-wrap gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="secondary" className="gap-1.5">
-                    <Icon icon={Add01Icon} size="sm" />
+                  <Button glyph="add" type="button" variant="secondary" >
                     {t("editor.addQuestion")}
                   </Button>
                 </DropdownMenuTrigger>

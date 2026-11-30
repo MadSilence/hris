@@ -10,6 +10,7 @@ import { useDebouncedValue } from "@/components/modules/organization/modules/pro
 import type { ManagePostRow, PostStatusFilter } from "@/models/hub";
 import { useManagePosts } from "../../hooks";
 import { HubLoadError, HubSegmented, LoadingBlock, SkeletonRows } from "../../shared";
+import { ViewLabel } from "@/components/modules/signing/components/DocumentPieces";
 import { ManageFrame } from "../ManageFrame";
 import { ManagePostRowView } from "./PostRow";
 import { PostEditorDialog } from "./PostEditorDialog";
@@ -72,7 +73,7 @@ export const PostsContainer: React.FC = () => {
   return (
     <ManageFrame
       actions={
-        <Button type="button" onClick={dialog.openNew}>
+        <Button glyph="add" type="button" onClick={dialog.openNew}>
           {t("manage.newPost")}
         </Button>
       }
@@ -83,11 +84,12 @@ export const PostsContainer: React.FC = () => {
             aria-label={t("manage.tabs.posts")}
             value={status}
             onChange={setStatus}
+            // QA44: each count in its own pill, as every view switch (DT8) — none until the list is there (FIXES U1).
             options={[
-              { value: "ALL", label: loaded ? t("manage.posts.all", { count: counts.ALL }) : t("manage.posts.allLabel") },
-              { value: "PUBLISHED", label: loaded ? t("manage.posts.published", { count: counts.PUBLISHED }) : t("manage.status.published") },
-              { value: "SCHEDULED", label: loaded ? t("manage.posts.scheduled", { count: counts.SCHEDULED }) : t("manage.status.scheduled") },
-              { value: "DRAFT", label: loaded ? t("manage.posts.drafts", { count: counts.DRAFT }) : t("manage.posts.draftsLabel") },
+              { value: "ALL", label: <ViewLabel label={t("manage.posts.allLabel")} count={loaded ? counts.ALL : undefined} /> },
+              { value: "PUBLISHED", label: <ViewLabel label={t("manage.status.published")} count={loaded ? counts.PUBLISHED : undefined} /> },
+              { value: "SCHEDULED", label: <ViewLabel label={t("manage.status.scheduled")} count={loaded ? counts.SCHEDULED : undefined} /> },
+              { value: "DRAFT", label: <ViewLabel label={t("manage.posts.draftsLabel")} count={loaded ? counts.DRAFT : undefined} /> },
             ]}
           />
           <SearchBox className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.posts.search")} />
@@ -102,7 +104,8 @@ export const PostsContainer: React.FC = () => {
           q ? (
             <NoResults title={t("manage.nothingMatches", { text: q })} hint="" />
           ) : (
-            <EmptyState compact scene="announcements" title={emptyTab} description="" />
+            // QA44: centred in the free area under the filters, the title 18/26 and, for Drafts, its line.
+            <EmptyState scene="announcements" title={emptyTab} description={status === "DRAFT" ? t("manage.posts.noDraftsLine") : ""} />
           )
         ) : (
           <ul className="flex flex-col">

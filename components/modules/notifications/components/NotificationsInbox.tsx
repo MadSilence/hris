@@ -1,5 +1,6 @@
 "use client";
 
+import { navigationOptions } from "@/lib/navigation/postLink";
 import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -42,6 +43,7 @@ import {
 } from "@/components/modules/notifications/utils/inboxFilters";
 import { requestIdOf } from "@/components/modules/timeOff/lib/requestLink";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
+import PageTitle from "@/components/layout/PageTitle";
 
 const ALL_CATEGORIES = "__all__";
 
@@ -268,7 +270,8 @@ export const NotificationsInbox: FC = () => {
     if (requestId) {
       router.push(leaveHref(requestId));
     } else if (href) {
-      router.push(href);
+      // A post opens in a dialog over the inbox (company-hub-post-dialog).
+      router.push(href, navigationOptions(href));
     }
   };
 
@@ -291,7 +294,7 @@ export const NotificationsInbox: FC = () => {
       <div className="shrink-0 space-y-4">
       <section className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-page-title text-primary">{t("inbox.title")}</h1>
+          <PageTitle>{t("inbox.title")}</PageTitle>
           {/* Nothing is known before the first answer, so the line says nothing rather than "caught up". */}
           {isLoading ? (
             <div aria-hidden className="mt-2 h-4 w-28 shimmer rounded-tag bg-mist" />

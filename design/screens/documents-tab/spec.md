@@ -160,3 +160,15 @@ None blocks this.
   the menu's accent hover (DT11 — the kit's menu, product-wide); (the toast's place over the content and its accent Undo, DT17, was built product-wide on 2026-11-23 —
   `lib/feedback/undoToast`, `AppShell`'s Toaster); the 24 between the tab row and the toolbar (`ProfileShell` keeps
   its 32, batch 3's T1).
+
+### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B11) — not walked yet
+- **DT11, the menu's accent hover**, in the kit's menu and so product-wide: the item under the pointer or the keys is
+  accent-subtle with its label and its icon in the accent; a dangerous item stays red.
+- **DT24** was built product-wide on 2026-11-23 (`SearchBox`'s ×; "Clear search" left the empty states, C10).
+- **Not built:** DT5's 24 between the tab row and the toolbar — Time off and Notes draw 40 under the same tab row and
+  `ProfileShell` keeps one gap (32) for every tab, so the number is a question.
+
+### Built 2026-11-30 (the owner's answer to DT5) — not walked yet
+- **DT5: one gap under the profile's tab row, 40, for every tab** — the owner's call between Documents' 24 and Time
+  off's and Notes' 40. `ProfileShell` gives it (`pb-10`, the system's 40); Notes' own 8 on top is gone, so it is 40
+  there too. No other tab adds space of its own above its content.

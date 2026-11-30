@@ -229,7 +229,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
               </div>
               <div className="space-y-1">
                 <RequiredLabel htmlFor={dueId} required>{t("builder.kind.dueOn")}</RequiredLabel>
-                <DatePicker id={dueId} value={dates[k.kind]?.dueOn ?? ""}
+                <DatePicker clearable={false} id={dueId} value={dates[k.kind]?.dueOn ?? ""}
                   onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], dueOn: v } })} />
               </div>
             </div>
@@ -238,7 +238,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
           {releases && (
             <div className="max-w-xs space-y-1">
               <RequiredLabel htmlFor="dates-release" required>{t("builder.results.releaseDate")}</RequiredLabel>
-              <DatePicker id="dates-release" value={release} onChange={setRelease} />
+              <DatePicker clearable={false} id="dates-release" value={release} onChange={setRelease} />
             </div>
           )}
         </div>

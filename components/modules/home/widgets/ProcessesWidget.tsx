@@ -9,6 +9,8 @@ import type { ProcessSummary } from "@/models/lifecycle";
 import { useLifecycleProcesses } from "@/components/modules/lifecycle/hooks";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Calendar03Icon, Login03Icon } from "@hugeicons/core-free-icons";
+import { PROCESS_VISUALS } from "@/components/modules/tasks/components/processVisuals";
 import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
 import {
   CounterPill,
@@ -29,11 +31,15 @@ const CHIP = "leading-5 font-medium";
 
 const IN_FLIGHT = new Set<ProcessSummary["status"]>(["PLANNED", "IN_PROGRESS", "PARTIALLY_FAILED"]);
 
-/** The bar's colour by type: onboarding the accent, offboarding Ink at 70 %, preboarding Scheduled teal. */
+/**
+ * The bar's colour by type — the process colours, product-wide (home-processes HW09, the `--process-*` tokens): one
+ * balanced trio, onboarding #4BAE76, offboarding #E3AA48, preboarding #5B8FE0, on the Mist track. The same three the
+ * Tasks tab's process lines use.
+ */
 const BAR = {
-  ONBOARDING: "bg-accent",
-  OFFBOARDING: "bg-primary/70",
-  PREBOARDING: "bg-status-scheduled-fill",
+  ONBOARDING: PROCESS_VISUALS.ONBOARDING.bar,
+  OFFBOARDING: PROCESS_VISUALS.OFFBOARDING.bar,
+  PREBOARDING: PROCESS_VISUALS.PREBOARDING.bar,
 } as const satisfies Record<ProcessSummary["type"], string>;
 
 const addDays = (iso: string, days: number) => {
@@ -127,7 +133,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
               <span className="relative h-1.5 min-w-0 flex-1 rounded-pill bg-mist" aria-hidden>
                 <span className={cn("absolute inset-y-0 left-0 rounded-pill", BAR[p.type])} style={{ width: `${share}%` }} />
                 <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${share}%` }}>
-                  <PersonFace name={name} size={28} />
+                  <PersonFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
                 </span>
               </span>
               <span className="shrink-0 text-body tabular-nums text-secondary">{t("processes.progress", { done, total: p.taskCount })}</span>
@@ -151,7 +157,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
               tabIndex={preview ? -1 : undefined}
               className={TWO_LINE_ROW.row}
             >
-              <PersonFace name={name} size={28} />
+              <PersonFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={TWO_LINE_ROW.name}>{name}</span>
                 <span className={lineClass(p)}>{typeLine(p)}</span>
@@ -186,8 +192,9 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
       <WidgetScroll>{size === "L" ? lanes : rows}</WidgetScroll>
       {size === "L" && (
         <div className="flex flex-wrap gap-2">
-          {onboarding > 0 && <StatusBadge status="in-progress" className={CHIP} label={t("processes.chips.onboarding", { count: onboarding })} />}
-          {nextWeek > 0 && <StatusBadge status="scheduled" className={CHIP} label={t("processes.chips.startsNextWeek", { count: nextWeek })} />}
+          {/* HW09: onboarding in the approved green with Login03, "starts next week" in the in-progress blue with Calendar03. */}
+          {onboarding > 0 && <StatusBadge status="approved" icon={Login03Icon} className={CHIP} label={t("processes.chips.onboarding", { count: onboarding })} />}
+          {nextWeek > 0 && <StatusBadge status="in-progress" icon={Calendar03Icon} className={CHIP} label={t("processes.chips.startsNextWeek", { count: nextWeek })} />}
           {overdue > 0 && <StatusBadge status="pending" className={CHIP} label={t("processes.chips.overdue", { count: overdue })} />}
         </div>
       )}

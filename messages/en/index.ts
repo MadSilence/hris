@@ -32,6 +32,7 @@ import demo from "./demo.json";
 import signing from "./signing.json";
 import leave from "./leave.json";
 import notes from "./notes.json";
+import tasks from "./tasks.json";
 
 const en = {
   common,
@@ -62,6 +63,7 @@ const en = {
   signing,
   leave,
   notes,
+  tasks,
 };
 
 export default en;

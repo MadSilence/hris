@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Add01Icon, FileImportIcon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 
@@ -15,9 +14,12 @@ import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { PeoplePicker } from "@/components/modules/automations/settings";
+import { useUser } from "@/components/hooks/useUser/useUser";
+import type { RecipientSpec } from "@/models/automations";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 import { useDateFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
@@ -25,6 +27,10 @@ import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
 import { requestDocumentsAction, withdrawRequestsAction } from "../actions";
 import { ExpiryCell } from "./ExpiryPieces";
 import { FileTypeTile } from "./DocumentPieces";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
+
+/** The field offers "The person" above People, and no roles: a request is uploaded by one person. */
+const WHO_CATALOG = { recipientKinds: ["PERSON" as const], roles: [] };
 
 const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
@@ -38,6 +44,9 @@ const isFlagged = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expirySt
  * **Request documents** — tick the files to replace (the expiring and expired ones ticked already), or "Something else"
  * typed in its own row — then who uploads it, a due date and a note written from what is ticked until the reader edits
  * it. 560 wide, everything inside its 512 (R3). One request per document; the toast's Undo withdraws them all (R04).
+ *
+ * <p>Who uploads it is the chip people field (R03, R5): typing in the field is the search, "The person" first, then
+ * People; the pick is one chip and its × clears the field. One uploader per request — the model's (the owner, 2026-11-30).
  */
 export function RequestDocumentsDialog({
   open,
@@ -67,7 +76,11 @@ export function RequestDocumentsDialog({
   );
   const [other, setOther] = React.useState(false);
   const [otherTitle, setOtherTitle] = React.useState("");
-  const [uploader, setUploader] = React.useState<PickedUser | null>(null);
+  // Who uploads: the person by default; null once the chip is removed, and then the field asks for someone.
+  const [uploaderId, setUploaderId] = React.useState<string | null>(person.id);
+  const [whoError, setWhoError] = React.useState<string | null>(null);
+  const otherUploaderId = uploaderId && uploaderId !== person.id ? uploaderId : "";
+  const { data: uploaderUser } = useUser(otherUploaderId);
   const [due, setDue] = React.useState("");
   const [noteEdited, setNoteEdited] = React.useState(false);
   const [noteText, setNoteText] = React.useState("");
@@ -95,14 +108,15 @@ export function RequestDocumentsDialog({
   })();
   const note = noteEdited ? noteText : suggested;
 
-  const uploaderFirst = uploader && uploader.id !== person.id ? firstNameOf(uploader.firstName ?? "") || firstName : firstName;
+  const uploaderFirst = otherUploaderId ? firstNameOf(uploaderUser?.firstName ?? "") || firstName : firstName;
+  const whoValue: RecipientSpec[] = uploaderId ? [{ kind: "USER", userId: uploaderId }] : [];
 
   const submit = async () => {
     const base = {
       userIds: [person.id],
       note: note.trim() || null,
       dueDate: due || null,
-      uploaderId: uploader && uploader.id !== person.id ? uploader.id : null,
+      uploaderId: otherUploaderId || null,
     };
     const payloads: DocumentRequestPayload[] = picked.map((d) => ({
       ...base,
@@ -112,10 +126,9 @@ export function RequestDocumentsDialog({
       replacesDocumentId: d.id,
     }));
     if (other && otherTitle.trim()) payloads.push({ ...base, categoryId: null, folderId: null, title: otherTitle.trim() });
-    if (payloads.length === 0) {
-      setWhatError(t("requests.needWhat"));
-      return;
-    }
+    if (payloads.length === 0) setWhatError(t("requests.needWhat"));
+    if (!uploaderId) setWhoError(t("requests.needWho"));
+    if (payloads.length === 0 || !uploaderId) return;
     setBusy(true);
     setFormError(null);
     const r = await requestDocumentsAction(payloads);
@@ -125,16 +138,15 @@ export function RequestDocumentsDialog({
       return;
     }
     const taskIds = r.data.taskIds;
-    // R04 (R2): who it went to, and Undo in the accent.
-    toast(t("requests.sentTo", { name: uploaderFirst }), {
-      action: {
-        label: t("requests.undo"),
-        onClick: async () => {
-          const back = await withdrawRequestsAction(taskIds);
-          if (back.status === ActionStatus.SUCCESS) showSuccess(t("requests.withdrawnToast"));
-          else showActionError(back);
-          onSentAction();
-        },
+    // R04 (R2): who it went to, and Undo in the accent — the card every success toast is, with the green check (T09,
+    // QA39). A refused withdrawal is the ordinary error card.
+    showUndoToast({
+      message: t("requests.sentTo", { name: uploaderFirst }),
+      onUndo: async () => {
+        const back = await withdrawRequestsAction(taskIds);
+        onSentAction();
+        if (back.status !== ActionStatus.SUCCESS) throw new Error(back.errorMessage ?? undefined);
+        showSuccess(t("requests.withdrawnToast"));
       },
     });
     onSentAction();
@@ -222,17 +234,32 @@ export function RequestDocumentsDialog({
             </fieldset>
           )}
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label>{t("requests.who")}</Label>
-            <UserPickerField value={uploader ?? { id: person.id, firstName: person.name }} onChange={setUploader} />
+            <Label htmlFor="request-who">{t("requests.who")}</Label>
+            <PeoplePicker
+              id="request-who"
+              chip="avatar"
+              mode="single"
+              catalog={WHO_CATALOG}
+              value={whoValue}
+              invalid={Boolean(whoError)}
+              roleHint={(r) => (r.kind === "PERSON" ? person.name : undefined)}
+              onChange={(next) => {
+                const pick = next[0];
+                setWhoError(null);
+                // "The person" is stored as the person themselves, so the chip reads their name (R03).
+                setUploaderId(!pick ? null : pick.kind === "PERSON" ? person.id : (pick.userId ?? null));
+              }}
+            />
+            <FieldError>{whoError}</FieldError>
           </div>
           <div className="flex w-[250px] max-w-full flex-col gap-1.5">
             <Label htmlFor="request-due">
-              {t("requests.dueBy")} <span className="font-normal text-tertiary">{t("expiry.optional")}</span>
+              {t("requests.dueBy")}<OptionalMark />
             </Label>
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-note">{t("requests.note")}</Label>
+            <Label htmlFor="request-note">{t("requests.note")}<OptionalMark /></Label>
             <Textarea
               id="request-note"
               className="h-[72px] min-h-[72px]"

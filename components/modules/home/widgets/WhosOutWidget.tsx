@@ -77,7 +77,8 @@ const workWeek = (iso: string, weekStartsOn: number) => {
 export const isOnlyToday = (person: WhosOutPerson, today: string): boolean =>
   person.firstDay === today && (person.lastDay === undefined ? person.endDate : person.lastDay) === today;
 
-const typeOf = (person: WhosOutPerson, away: string) => person.leaveTypeName ?? away;
+// The policy's own name (QA33); the leave type where the policy is not disclosed.
+const typeOf = (person: WhosOutPerson, away: string) => person.policyName ?? person.leaveTypeName ?? away;
 
 /**
  * The leave goes on after the week (O6): read from its own last working day — the server cuts `endDate` to the window it

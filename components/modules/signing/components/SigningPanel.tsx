@@ -26,6 +26,7 @@ import { cn } from "@/lib/cn";
 import type { EnvelopeDTO, EnvelopeSignerDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import { cancelSigningAction, remindSigningAction } from "../actions";
 import { useSigningHistory } from "../hooks/useSigning";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 const DAY = 86_400_000;
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
@@ -449,7 +450,7 @@ export function CancelSigningDialog({
         <p className="text-body text-secondary">{body}</p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cancel-comment">
-            {t("cancel.commentLabel")} <span className="font-normal text-tertiary">{t("cancel.optional")}</span>
+            {t("cancel.commentLabel")}<OptionalMark />
           </Label>
           <Textarea id="cancel-comment" value={comment} placeholder={t("cancel.placeholder")} onChange={(e) => setComment(e.target.value)} />
         </div>

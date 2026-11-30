@@ -19,7 +19,14 @@
     "myPreferences": "Мои настройки",
     "changePassword": "Сменить пароль",
     "signOut": "Выйти",
-    "documents": "Документы"
+    "documents": "Документы",
+    "chat": "Чат",
+    "personal": "Личное",
+    "company": "Компания"
+  },
+  "chat": {
+    "unavailableTitle": "Чат пока недоступен",
+    "unavailableLine": "Мы это делаем — настраивать пока нечего."
   },
   "public": {
     "nav": {

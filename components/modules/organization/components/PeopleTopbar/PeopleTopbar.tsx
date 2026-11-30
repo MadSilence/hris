@@ -3,7 +3,7 @@
 import { FilterChip } from "@/components/ui/FilterChip";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Add01Icon, LayoutThreeColumnIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { LayoutThreeColumnIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -158,8 +158,7 @@ export default function PeopleTopbar({
 
         {onAddPersonAction ? (
           <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
-            <Button type="button" className="gap-1.5" onClick={onAddPersonAction}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" onClick={onAddPersonAction}>
               {t("addPerson.title")}
             </Button>
           </PermissionGate>

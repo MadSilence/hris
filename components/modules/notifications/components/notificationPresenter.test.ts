@@ -95,6 +95,8 @@ const REGISTERED_TYPES = [
   "HELD_ACTION_FAILED",
   "PERSON_NOTE_MENTIONED",
   "PERSON_NOTE_TASK_ASSIGNED",
+  "TASK_ASSIGNED",
+  "TASK_DUE_MOVED",
 ];
 
 describe("presentNotification", () => {

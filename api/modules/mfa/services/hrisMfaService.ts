@@ -62,6 +62,10 @@ export class HrisMfaService {
     return hrisApiMfaClient.securitySettings();
   }
 
+  public securityCoverage(params: { q?: string | null; cursor?: string | null; limit?: number }) {
+    return hrisApiMfaClient.securityCoverage(params);
+  }
+
   public updateSecuritySettings(body: SecuritySettingsUpdate) {
     return hrisApiMfaClient.updateSecuritySettings(body);
   }

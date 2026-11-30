@@ -37,6 +37,11 @@ export type PeoplePickerProps = {
    * 20, padding 0 6 0 4, × 14 (the hub's K2 and O6).
    */
   chip?: "compact" | "avatar";
+  /**
+   * The words under a role row in place of the automations' own — a field outside the automations says what "The
+   * person" is there (documents-requests R03: the person's name).
+   */
+  roleHint?: (r: RecipientSpec) => string | undefined;
 };
 
 const fullName = (u: { firstName?: string | null; lastName?: string | null; email?: string | null }) =>
@@ -102,6 +107,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   disabled,
   placeholder,
   chip = "compact",
+  roleHint: hintOverride,
 }) => {
   const t = useTranslations("automationsSettings");
   const label = useRecipientLabel(catalog);
@@ -250,7 +256,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
                       <span className="truncate">
                         <Bolded text={label(r)} query={query} />
                       </span>
-                      <span className="truncate text-hint text-tertiary">{roleHint(t, r)}</span>
+                      <span className="truncate text-hint text-tertiary">{hintOverride?.(r) ?? roleHint(t, r)}</span>
                     </span>
                   </div>
                 );

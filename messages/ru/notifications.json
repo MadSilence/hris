@@ -466,6 +466,14 @@
       "title": "Вас упомянули",
       "message": "{author} упомянул(а) вас в заметке о сотруднике: {person}."
     },
+    "taskAssigned": {
+      "title": "Задача для вас",
+      "message": "{author} поставил(а) вам задачу «{task}»{hasPerson, select, yes { — про: {person}} other {}}.{hasDue, select, yes { Срок — {due}.} other {}}"
+    },
+    "taskDueMoved": {
+      "title": "Срок задачи перенесён",
+      "message": "{author} перенёс(ла) срок задачи «{task}»{hasPerson, select, yes { (про: {person})} other {}} {hasPrevious, select, yes {с {previous} } other {}}на {hasDue, select, yes {{due}} other {другой день}}."
+    },
     "noteTask": {
       "title": "Задача для вас",
       "message": "{task}{hasPerson, select, yes { — про: {person}} other {}}, от: {author}.{hasDue, select, yes { Срок — {due}.} other {}}"

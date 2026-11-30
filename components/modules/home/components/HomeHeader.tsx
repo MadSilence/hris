@@ -152,6 +152,7 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
  */
 export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = ({ style, faded }) => {
   const t = useTranslations("home");
+  const tNav = useTranslations("navigation");
   const dates = useShortDates();
   const { user } = useCurrentUser();
   const settings = useUserSettings();
@@ -172,7 +173,11 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
       <p className={cn("text-body font-medium", style === "COLOUR" ? "on-band-tint" : "text-accent-text")}>
         {inBrowser ? dates.long(today, { weekday: true, hideYear: true }) : " "}
       </p>
-      <h1 className={cn("text-home-greeting break-words", style === "COLOUR" ? "on-band" : "text-primary")}>
+      {/* A back link on the next screen names Home, not the greeting (QA43). */}
+      <h1
+        data-back-label={tNav("menu.home")}
+        className={cn("text-home-greeting break-words", style === "COLOUR" ? "on-band" : "text-primary")}
+      >
         {t("greeting.line", { part: inBrowser ? greetingFor(hour) : "welcome", hasName: name ? "yes" : "no", name: name ?? "" })}
       </h1>
     </div>

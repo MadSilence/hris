@@ -1,5 +1,6 @@
 "use client";
 
+import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -98,7 +99,8 @@ export const SavedPopover: React.FC<{ count: number }> = ({ count }) => {
             {(saved.data ?? []).map((item) => (
               <li key={`${item.type}-${item.id}`}>
                 <Link
-                  href={item.type === "POST" ? `/hub/news/${item.id}` : `/hub/handbook/${item.id}`}
+                  href={item.type === "POST" ? postHref(item.id) : `/hub/handbook/${item.id}`}
+                  scroll={item.type !== "POST"}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-3 rounded-control px-2 py-2 no-underline hover:bg-subtle"
                 >

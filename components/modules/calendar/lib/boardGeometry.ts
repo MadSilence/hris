@@ -48,8 +48,16 @@ export const indexOfISO = (start: Date, iso: string): number => daysBetween(star
 /** The run of days the board holds: from `start`, `length` days. */
 export type BoardRange = { start: Date; length: number };
 
-/** Where the board lands: the first day of the company's week that holds `anchor`. */
-export const landingDay = (anchor: Date, weekStartsOn: number): Date => startOfWeek(anchor, weekStartsOn);
+/** How many days a month board shows before today when it lands (N01, QA11: today is the 4th day shown). */
+export const DAYS_BEFORE_TODAY = 3;
+
+/**
+ * Where the board lands — its first day on screen. A month: three days before `anchor`, so today is the 4th day shown
+ * with the days just gone beside it (N01, QA11). A week: the first day of the company's week that holds `anchor`, as
+ * seven days fill the board.
+ */
+export const landingDay = (anchor: Date, weekStartsOn: number, scale: BoardScale = "month"): Date =>
+  scale === "week" ? startOfWeek(anchor, weekStartsOn) : addDays(anchor, -DAYS_BEFORE_TODAY);
 
 /** The days loaded when the board opens on `anchor`. */
 export const initialRange = (anchor: Date, weekStartsOn: number): BoardRange => ({

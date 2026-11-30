@@ -171,7 +171,7 @@ describe("QuickSearchDialog", () => {
     fireEvent.keyDown(input, { key: "ArrowDown" });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(push).toHaveBeenCalledWith("/organization/people/p2/personal");
+    expect(push).toHaveBeenCalledWith("/organization/people/p2/personal", undefined);
     await waitFor(() => expect(screen.queryByPlaceholderText("Search")).not.toBeInTheDocument());
   });
 
@@ -182,7 +182,7 @@ describe("QuickSearchDialog", () => {
 
     fireEvent.click(await screen.findByText("Annual Leave"));
 
-    expect(push).toHaveBeenCalledWith("/settings/time/leave-type/lt1/policies/pol1");
+    expect(push).toHaveBeenCalledWith("/settings/time/leave-type/lt1/policies/pol1", undefined);
   });
 
   it("says so when nothing matches", async () => {

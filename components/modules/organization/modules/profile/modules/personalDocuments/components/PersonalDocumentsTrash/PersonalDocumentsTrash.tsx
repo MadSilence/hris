@@ -24,8 +24,8 @@ import {
 import {
   useInvalidateDocumentsContentQuery,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
-import { useDateFormatter } from "@/lib/date";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
+import { useShortDates } from "@/lib/date";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { DocumentName, FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
@@ -34,6 +34,7 @@ import {
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/PurgeDocumentModal";
 import { NodRing } from "@/components/desact/nod";
 import { FormError } from "@/components/feedback/FormError";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 
 const trashKey = (userId: string) => ["DOCUMENTS_TRASH", userId];
 
@@ -58,7 +59,7 @@ export const PersonalDocumentsTrash: FC<{
   folderNames?: Map<string, string>;
 }> = ({ userId, search = "", trail, folderNames }) => {
   const t = useTranslations("organization");
-  const formatDisplayDate = useDateFormatter();
+  const shortDates = useShortDates();
   const tCommon = useTranslations("common");
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
@@ -183,17 +184,17 @@ export const PersonalDocumentsTrash: FC<{
       {rows.length === 0 ? (
         <NoResults title={t("documents.container.noResultsTitle", { query: search.trim() })} hint={t("documents.container.noResultsHint")} />
       ) : (
-      <Table className="table-fixed">
+      <DataTable checkboxWidth={32} fixedWidths={[192, 160, 144]}>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-8">
+            <TableHead className="w-8" {...stickyColumn("check")}>
               <Checkbox
                 aria-label={t("documents.table.selectAll")}
                 checked={rows.every((r) => picked.has(r.id)) ? true : rows.some((r) => picked.has(r.id)) ? "indeterminate" : false}
                 onCheckedChange={() => setPicked(rows.every((r) => picked.has(r.id)) ? new Set() : new Set(rows.map((r) => r.id)))}
               />
             </TableHead>
-            <TableHead>{tCommon("fields.name")}</TableHead>
+            <TableHead {...stickyColumn("name")}>{tCommon("fields.name")}</TableHead>
             <TableHead className="w-48">{t("documents.trash.wasIn")}</TableHead>
             <TableHead className="w-40">{t("documents.trash.movedToTrash")}</TableHead>
             <TableHead className="w-36" />
@@ -203,18 +204,22 @@ export const PersonalDocumentsTrash: FC<{
           {rows.map((document) => {
             const folder = document.folderId ? folderNames?.get(document.folderId) : undefined;
             return (
-              <TableRow key={document.id} className={cn("group/row h-12", picked.has(document.id) && "bg-accent-subtle")}>
-                <TableCell className="w-8">
+              <TableRow
+                key={document.id}
+                data-state={picked.has(document.id) ? "selected" : undefined}
+                className={cn("group/row h-12", picked.has(document.id) && "bg-accent-subtle")}
+              >
+                <TableCell className="w-8" {...stickyColumn("check")}>
                   <Checkbox
                     aria-label={t("documents.table.select", { name: document.name })}
                     checked={picked.has(document.id)}
                     onCheckedChange={() => togglePicked(document.id)}
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell {...stickyColumn("name")}>
                   <div className="flex min-w-0 items-center gap-3">
                     <FileTypeTile mimeType={document.mimeType} name={document.name} />
-                    <DocumentName name={document.name} className="group-hover/row:bg-transparent group-hover/row:shadow-none" />
+                    <DocumentName name={document.name} className="group-hover/row:before:bg-transparent group-hover/row:before:shadow-none" />
                   </div>
                 </TableCell>
                 <TableCell className="text-secondary">
@@ -228,7 +233,8 @@ export const PersonalDocumentsTrash: FC<{
                   )}
                 </TableCell>
                 <TableCell className="tabular-nums text-tertiary">
-                  {formatDisplayDate(document.deletedAt ?? document.createdAt, { style: "medium" })}
+                  {/* "30 Nov" — the year only for another year (QA9). */}
+                  {shortDates.date(document.deletedAt ?? document.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">
                   {/* Restore on hover (T10), and always to the keyboard; Delete forever in ⋯, confirmed. */}
@@ -260,7 +266,7 @@ export const PersonalDocumentsTrash: FC<{
             );
           })}
         </TableBody>
-      </Table>
+      </DataTable>
       )}
 
       {/* Erasing is irreversible: a selection is confirmed like a single file. */}

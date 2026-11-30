@@ -80,7 +80,7 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
   if (TICKABLE.has(kind)) {
     return (
       <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <Button type="button" size="sm" variant="approve" disabled={busy} onClick={() => run(() => completeMyTaskAction({ id: source.id }))}>
+        <Button glyph="complete" type="button" size="sm" variant="approve" disabled={busy} onClick={() => run(() => completeMyTaskAction({ id: source.id }))}>
           {t("actions.markDone")}
         </Button>
       </div>

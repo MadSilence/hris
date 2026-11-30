@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { LOCALES, languageOf, type Language } from "@/i18n/locales";
+import { DEFAULT_LOCALE, OFFERED_LANGUAGES, languageOf, languagesOffered, type Language } from "@/i18n/locales";
 
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
@@ -94,7 +94,9 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   const [people, setPeople] = React.useState<number>(PEOPLE_STOPS[0]);
   // The language this screen is already in — the browser's, on a company with no answer yet.
   const locale = useLocale();
-  const [language, setLanguage] = React.useState<Language>(languageOf(locale));
+  // A new company starts in a language we offer (O6), even when the browser's own is one we only keep in the code.
+  const [language, setLanguage] = React.useState<Language>(
+    OFFERED_LANGUAGES.includes(languageOf(locale)) ? languageOf(locale) : DEFAULT_LOCALE);
   const [errors, setErrors] = React.useState<Errors>({});
   const [submitting, setSubmitting] = React.useState(false);
 
@@ -289,7 +291,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {LOCALES.map((code) => (
+                {languagesOffered(language).map((code) => (
                   <SelectItem key={code} value={code}>
                     {tCommon(`language.${code}`)}
                   </SelectItem>

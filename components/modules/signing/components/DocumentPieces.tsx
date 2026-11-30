@@ -16,6 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
+import { TruncatedText } from "@/components/ui/DataTable";
 
 /*
  * The pieces every Documents list draws the same way (the designers' package of 2026-11-19: the file-type tile, the
@@ -95,19 +96,21 @@ export function ViewLabel({ icon, label, count }: { icon?: IconSvgElement; label
 /**
  * A document's name in a row (the owner's A11, 2026-11-20): one click opens it, and while the row is hovered the name
  * lifts the way a person chip's does — a white pill with the level-1 shadow — so the row reads as clickable. A long
- * name ends in … and says itself in full on hover (DS10).
+ * name ends in … and says itself in full in the light tooltip on hover, only when it is cut (DS10, QA23).
  */
 export function DocumentName({ name, className }: { name: string; className?: string }) {
+  // The pill reaches 6 past each side by `::before`, never by negative margins inside a shrinking item — those cut the
+  // name 12 px short with room to spare (QA3).
   return (
     <span
-      title={name}
       className={cn(
-        "-mx-1.5 min-w-0 truncate rounded-control px-1.5 py-0.5 text-body font-medium text-primary transition-colors",
-        "group-hover/row:bg-card group-hover/row:shadow-card",
+        "relative isolate inline-flex min-w-0 max-w-full py-0.5 text-body font-medium text-primary",
+        "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-1.5 before:-z-10 before:rounded-control before:transition-colors before:content-['']",
+        "group-hover/row:before:bg-card group-hover/row:before:shadow-card",
         className,
       )}
     >
-      {name}
+      <TruncatedText text={name} />
     </span>
   );
 }

@@ -183,14 +183,12 @@
   "cancel": {
     "title": "Cancel this signing?",
     "body": "Nobody can sign it any more. The document stays as it was.",
-    "comment": "Comment (optional)",
     "placeholder": "For example: sent the wrong version",
     "keep": "Keep it",
     "confirm": "Cancel signing",
     "done": "Signing canceled",
     "bodySigned": "Nobody can sign it any more. {count, plural, one {{names}’s signature is dropped} other {The signatures of {names} are dropped}}; the document stays as it was.",
-    "commentLabel": "Comment",
-    "optional": "(optional)"
+    "commentLabel": "Comment"
   },
   "history": {
     "title": "Signing history",
@@ -307,6 +305,7 @@
     "undo": "Undo",
     "withdrawn": "Request withdrawn.",
     "needWhat": "Pick a document or say what you need.",
+    "needWho": "Pick who should upload it.",
     "box": {
       "askedBy": "Asked by {name}",
       "due": "Due {date}",
@@ -357,7 +356,6 @@
     "reminderHint": "{name} and whoever manages their documents get a reminder before it expires.",
     "saved": "Expiry date saved",
     "title": "Expiry date",
-    "optional": "(optional)",
     "reminderHintDays": "{name} and whoever manages their documents get a reminder {days, plural, one {# day} other {# days}} before."
   },
   "category": {

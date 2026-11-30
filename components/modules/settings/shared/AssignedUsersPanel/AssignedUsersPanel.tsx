@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/desact/table";
-import { Add01Icon, Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { AccessDenied } from "@/components/auth/AccessDenied";
@@ -54,6 +54,8 @@ export interface AssignedUsersPanelProps {
   query?: string;
   onQueryChange?: (value: string) => void;
   secondaryColumn?: { header: string; render: (user: AssignedUser) => ReactNode };
+  /** The empty list's words, where "nobody assigned yet" is not what it means (a list nobody assigns to). */
+  empty?: { title: string; description: string };
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -98,6 +100,7 @@ export default function AssignedUsersPanel({
   onExport,
   assign,
   secondaryColumn,
+  empty,
   fillParent = false,
   isArchived = false,
 }: AssignedUsersPanelProps) {
@@ -160,11 +163,10 @@ export default function AssignedUsersPanel({
   // Nothing is shown disabled: with no way to assign there is no button, and on an archived record it says why when
   // pressed.
   const assignButton = assign ? (
-    <Button type="button"
-      className="gap-1.5"
+    <Button glyph="add" type="button"
+
       onClick={() => (isArchived ? explain(t("shared.assignedPanel.archived")) : setAssignOpen(true))}
     >
-      <Icon icon={Add01Icon} size="sm" />
       {t("shared.assignedPanel.assign")}
     </Button>
   ) : null;
@@ -251,10 +253,10 @@ export default function AssignedUsersPanel({
           <ListEmptyState
             query={searching ? q : ""}
             scene="people"
-            title={limited && (total ?? 0) > 0 ? t("shared.assignedPanel.emptyHiddenTitle") : t("shared.assignedPanel.emptyTitle")}
+            title={limited && (total ?? 0) > 0 ? t("shared.assignedPanel.emptyHiddenTitle") : (empty?.title ?? t("shared.assignedPanel.emptyTitle"))}
             description={limited && (total ?? 0) > 0
               ? t("shared.assignedPanel.emptyHiddenDescription")
-              : t("shared.assignedPanel.emptyDescription")}
+              : (empty?.description ?? t("shared.assignedPanel.emptyDescription"))}
             /* An archived record takes no new people, so the block is a panel rather than a
                button — a control that cannot work is not offered. */
             onCreate={assign && !isArchived ? () => setAssignOpen(true) : undefined}

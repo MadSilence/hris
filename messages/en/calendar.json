@@ -87,7 +87,6 @@
   "request": {
     "title": "Request time off",
     "titleFor": "Request time off for {name}",
-    "note": "Note <muted>(optional)</muted>",
     "notePlaceholder": "Anything your manager should know",
     "coverage": {
       "submitted": "Your request was submitted.",
@@ -104,6 +103,8 @@
   "userCalendar": {
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
+    "day": "{weekday}, {date}",
+    "dayWithEvents": "{day}: {events}",
     "legend": {
       "holiday": "Public holiday",
       "approved": "Time off — approved",

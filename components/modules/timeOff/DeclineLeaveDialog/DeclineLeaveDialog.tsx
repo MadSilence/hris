@@ -13,6 +13,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useRejectTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useRejectTimeOffRequest";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 export type DeclineTarget = {
   requestId: string;
@@ -38,7 +39,12 @@ export const DeclineLeaveDialog: React.FC<{
   onClose: () => void;
   /** After the decline went through, for the caller to refresh or close what it shows. */
   onDeclined?: () => void | Promise<unknown>;
-}> = ({ target, onClose, onDeclined }) => {
+  /**
+   * How the decline is sent, when it is not the approver's own — an administrator deciding instead of the approver
+   * waited on (QA29) goes over the chain. The window, its words and its toast are the same.
+   */
+  submit?: (comment: string | undefined) => Promise<unknown>;
+}> = ({ target, onClose, onDeclined, submit }) => {
   const t = useTranslations("leave");
   const tCommon = useTranslations("common");
   const tCalendar = useTranslations("calendar");
@@ -47,6 +53,8 @@ export const DeclineLeaveDialog: React.FC<{
   const invalidateNotifications = useInvalidateNotifications();
   const [comment, setComment] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
+  const pending = reject.isPending || submitting;
   const commentId = React.useId();
 
   React.useEffect(() => {
@@ -59,20 +67,27 @@ export const DeclineLeaveDialog: React.FC<{
     setError(null);
     try {
       const text = comment.trim();
-      await reject.mutateAsync({ requestId: target.requestId, ...(text ? { comment: text } : {}) });
+      if (submit) {
+        setSubmitting(true);
+        await submit(text || undefined);
+      } else {
+        await reject.mutateAsync({ requestId: target.requestId, ...(text ? { comment: text } : {}) });
+      }
       invalidateNotifications();
       showSuccess(t("full.declinedToast"));
       await onDeclined?.();
       onClose();
     } catch (e) {
       setError(messageForError(e));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const name = target?.firstName?.trim() || null;
 
   return (
-    <Dialog open={target !== null} onOpenChange={(open) => { if (!open && !reject.isPending) onClose(); }}>
+    <Dialog open={target !== null} onOpenChange={(open) => { if (!open && !pending) onClose(); }}>
       <DialogContent size="sm" aria-describedby={undefined} className="gap-5">
         <DialogHeader className="gap-3">
           <DialogTitle className="font-heading">
@@ -93,8 +108,7 @@ export const DeclineLeaveDialog: React.FC<{
 
         <div>
           <Label htmlFor={commentId} className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-            {t("decline.comment")}
-            {" "}<span className="font-normal text-tertiary">{t("request.optional")}</span>
+            {t("decline.comment")}<OptionalMark />
           </Label>
           <Textarea
             id={commentId}
@@ -104,17 +118,17 @@ export const DeclineLeaveDialog: React.FC<{
             placeholder={name ? t("decline.placeholder", { name }) : t("decline.placeholderPlain")}
             value={comment}
             onChange={(e) => setComment(e.currentTarget.value)}
-            disabled={reject.isPending}
+            disabled={pending}
           />
         </div>
 
         <FormError message={error} />
 
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={reject.isPending}>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
             {tCommon("actions.cancel")}
           </Button>
-          <Button type="button" variant="destructive-confirm" loading={reject.isPending} onClick={() => void decline()}>
+          <Button type="button" variant="destructive-confirm" loading={pending} onClick={() => void decline()}>
             {t("full.decline")}
           </Button>
         </DialogFooter>

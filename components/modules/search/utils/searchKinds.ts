@@ -1,3 +1,4 @@
+import { postHref } from "@/lib/navigation/postLink";
 import type { SearchItem, SearchKind } from "@/models/search";
 
 /** Group headings, sentence case (`ui/NAMING.md` § 1) — keys of the `search` catalogue. */
@@ -39,6 +40,6 @@ export const searchItemHref = (kind: SearchKind, item: SearchItem): string | nul
     case "HUB_PAGE":
       return `/hub/handbook/${item.id}`;
     case "HUB_POST":
-      return `/hub/news/${item.id}`;
+      return postHref(item.id);
   }
 };

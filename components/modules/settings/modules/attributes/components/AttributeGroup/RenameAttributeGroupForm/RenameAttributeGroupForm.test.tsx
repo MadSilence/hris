@@ -35,7 +35,7 @@ describe("RenameAttributeGroupForm", () => {
     renderForm();
 
     expect(screen.getByLabelText(/name your section/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^description$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^description optional$/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe("RenameAttributeGroupForm", () => {
     renderForm();
 
     expect(screen.getByLabelText(/name your section/i)).toHaveValue("Uniform");
-    expect(screen.getByLabelText(/^description$/i)).toHaveValue("Sizes for the kit order");
+    expect(screen.getByLabelText(/^description optional$/i)).toHaveValue("Sizes for the kit order");
   });
 
   it("closes without sending when Save is pressed with nothing changed", async () => {
@@ -100,7 +100,7 @@ describe("RenameAttributeGroupForm", () => {
 
     renderForm({ onSubmitAction, initialDescription: "" });
 
-    await user.click(screen.getByLabelText(/^description$/i));
+    await user.click(screen.getByLabelText(/^description optional$/i));
     await user.paste("x".repeat(1001));
     await user.click(screen.getByRole("button", { name: /save/i }));
 
@@ -119,8 +119,8 @@ describe("RenameAttributeGroupForm", () => {
 
     await user.clear(screen.getByLabelText(/name your section/i));
     await user.type(screen.getByLabelText(/name your section/i), " HR Info ");
-    await user.clear(screen.getByLabelText(/^description$/i));
-    await user.type(screen.getByLabelText(/^description$/i), " Who to call ");
+    await user.clear(screen.getByLabelText(/^description optional$/i));
+    await user.type(screen.getByLabelText(/^description optional$/i), " Who to call ");
     await user.click(screen.getByRole("button", { name: /save/i }));
 
     await waitFor(() => {
@@ -137,7 +137,7 @@ describe("RenameAttributeGroupForm", () => {
 
     renderForm({ onSubmitAction });
 
-    await user.clear(screen.getByLabelText(/^description$/i));
+    await user.clear(screen.getByLabelText(/^description optional$/i));
     await user.click(screen.getByRole("button", { name: /save/i }));
 
     await waitFor(() => {
@@ -204,7 +204,7 @@ describe("RenameAttributeGroupForm", () => {
     });
 
     expect(screen.getByLabelText(/name your section/i)).toBeDisabled();
-    expect(screen.getByLabelText(/^description$/i)).toBeDisabled();
+    expect(screen.getByLabelText(/^description optional$/i)).toBeDisabled();
     expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
 

@@ -3,7 +3,7 @@
 import { FC } from "react";
 import { useTranslations } from "next-intl";
 import { useDisplayLanguage } from "@/lib/date";
-import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Input } from "@/components/desact/input";
@@ -124,8 +124,7 @@ export const ObjectRecordsEditor: FC<{
           </div>
         </div>
       ))}
-      <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={() => onChange([...records, {}])}>
-        <Icon icon={Add01Icon} size="sm" />
+      <Button glyph="add" type="button" variant="secondary" size="sm" onClick={() => onChange([...records, {}])}>
         {tCommon("actions.add")}
       </Button>
     </div>

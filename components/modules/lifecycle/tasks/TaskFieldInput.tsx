@@ -87,7 +87,7 @@ export function TaskFieldInput({ field, value, onChange, disabled }: {
       return (
         <div className="space-y-1.5">
           {label}
-          <DatePicker id={id} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} ariaLabel={name} />
+          <DatePicker id={id} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} ariaLabel={name} clearable={!field.isRequired} />
         </div>
       );
     default:

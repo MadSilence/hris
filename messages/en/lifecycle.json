@@ -118,9 +118,7 @@
   },
   "pages": {
     "processesTitle": "Processes",
-    "processesDescription": "Preboarding, onboarding and offboarding under way.",
-    "tasksTitle": "Tasks",
-    "tasksDescription": "What is assigned to you."
+    "processesDescription": "Preboarding, onboarding and offboarding under way."
   },
   "preboarding": {
     "linkIncomplete": "This link is incomplete. Open it from your email again.",
@@ -138,6 +136,7 @@
     "toDo": "To do",
     "meta": "{kind} · {due}",
     "metaDate": "{kind} · {due} · by {date}",
+    "metaFixed": "{kind} · by {date}",
     "fileUnavailable": "This file is not available any more.",
     "fileOf": "File: {category}",
     "askQuestion": "Ask a question"
@@ -235,11 +234,6 @@
     "signingDeclined": "{name} declined to sign: “{comment}”",
     "signingDeclinedNoComment": "{name} declined to sign"
   },
-  "myTasks": {
-    "showDone": "Show done",
-    "emptyTitle": "Nothing to do",
-    "emptyDescription": "You’re all caught up."
-  },
   "comments": {
     "loadFailed": "The comments could not be loaded.",
     "loading": "Loading comments…",
@@ -276,7 +270,6 @@
     "material": "material",
     "link": "Link",
     "linkName": "Link name",
-    "namePlaceholder": "Name (optional)",
     "addLink": "Add link",
     "attachFile": "Attach file"
   },

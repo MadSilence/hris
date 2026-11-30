@@ -39,6 +39,7 @@ import { balanceUnit, lengthOf, requestUnitOf } from "@/components/modules/timeO
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
+import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
@@ -107,7 +108,8 @@ export const LeaveRequestDialog: React.FC<Props> = ({ requestId, onClose, onBack
   <Dialog open={requestId !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent
       aria-describedby={undefined}
-      className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-leave-dialog p-8 sm:max-w-[680px]"
+      frame="simple"
+      className="sm:max-w-[680px]"
     >
       {requestId ? <LeaveRequestBody key={requestId} requestId={requestId} onClose={onClose} onBack={onBack} /> : null}
     </DialogContent>
@@ -146,6 +148,17 @@ const LeaveRequestBody: React.FC<{
   const [cancelOpen, setCancelOpen] = React.useState(false);
   const [declineOpen, setDeclineOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
+
+  // "Declined by {full name}" (QA30): the step that declined names its approver to whoever reads the steps; the reader
+  // who declined is themselves; anyone else — the requester, who is shown no steps — reads the person by id.
+  const declined = context.data?.request.status === TimeOffRequestStatus.Rejected ? context.data : null;
+  const declinedStepName = declined
+    ? [...declined.steps].reverse().find((s) => s.state === "DECLINED")?.decidedByName ?? null
+    : null;
+  const rejecterId = declined && !declinedStepName && declined.request.rejectedBy !== me ? declined.request.rejectedBy ?? "" : "";
+  const { data: rejecter } = useUser(rejecterId);
+  // The requester's photo, not initials, wherever their face is drawn (QA28); initials only when there is none.
+  const { data: requester } = useUser(requesterId);
 
   if (context.isLoading) {
     return (
@@ -243,7 +256,7 @@ const LeaveRequestBody: React.FC<{
     if (answeringCancel) {
       return {
         tone: "pending",
-        face: <Face name={requesterName} className="size-9" />,
+        face: <Face name={requesterName} url={requester?.avatarUrl} className="size-9" />,
         title: t("full.asksToCancel", { name: firstName ?? "" }),
         sub: t("full.daysGoBack", {
           count: request.requestedAmount,
@@ -268,7 +281,15 @@ const LeaveRequestBody: React.FC<{
         title: approvedNames ? t("full.approvedBy", { name: approvedNames }) : t("full.approved"), sub: at };
     }
     if (request.status === TimeOffRequestStatus.Rejected) {
-      return { tone: "declined", face: null, title: t("full.declined"), sub: request.rejectionReason };
+      const byName = declinedStepName
+        ?? (request.rejectedBy && request.rejectedBy === me && meUser ? `${meUser.firstName} ${meUser.lastName}`.trim() : null)
+        ?? (rejecter ? `${rejecter.firstName ?? ""} ${rejecter.lastName ?? ""}`.trim() || null : null);
+      return {
+        tone: "declined",
+        face: null,
+        title: byName ? t("full.declinedBy", { name: byName }) : t("full.declined"),
+        sub: request.rejectionReason ? t("full.comment", { text: request.rejectionReason }) : null,
+      };
     }
     if (cancellationPending) {
       return { tone: "pending", face: <ClockFace />, title: t("full.cancellationRequested"), sub: request.cancellationReason };
@@ -330,10 +351,20 @@ const LeaveRequestBody: React.FC<{
       );
     }
     if (canDecideAnyway) {
+      // QA29: the approver's footer for an administrator who is not the approver, naming the one waited on.
+      const waitingStep = steps.find((s) => s.state === "NOW");
+      const waitingName = waitingStep ? waitingStep.reassignedToName ?? waitingStep.askedUserName : null;
       return (
-        <span className="flex flex-wrap items-center gap-2">
-          <DecideAnywayControls requestId={request.id} requesterName={requesterName} onDecided={refresh} />
-        </span>
+        <DecideAnywayControls
+          requestId={request.id}
+          target={{ startDate: request.startDate, endDate: request.endDate, policyName: policy?.name, policyColor: policy?.color, firstName }}
+          waitingOn={waitingName?.split(" ")[0] ?? null}
+          onError={setError}
+          onDecided={async () => {
+            await refresh();
+            onClose();
+          }}
+        />
       );
     }
     return null;
@@ -414,7 +445,7 @@ const LeaveRequestBody: React.FC<{
 
       {bubble ? (
         <div className="mt-4 flex items-start gap-3">
-          <Face name={requesterName} className="size-7" />
+          <Face name={requesterName} url={requester?.avatarUrl} className="size-7" />
           <p className="rounded-card bg-mist px-3 py-2 text-body whitespace-pre-line text-primary">{bubble}</p>
         </div>
       ) : null}

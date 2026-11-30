@@ -8,6 +8,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type {
+  CreateTaskRequest,
   LifecycleFile,
   Process,
   TaskAddRequest,
@@ -103,6 +104,13 @@ export async function answerQuestionnaireAction(
   input: { id: string; answers: Record<string, unknown> },
 ): Promise<ActionResult<Task>> {
   return run("answerQuestionnaireAction", () => hrisApiLifecycleService.answerQuestionnaire(input.id, input.answers));
+}
+// The Tasks tab and page (LIFECYCLE_PROCESSES.md § 4.12)
+export async function createTaskAction(input: CreateTaskRequest): Promise<ActionResult<{ id: string }>> {
+  return run("createTaskAction", () => hrisApiLifecycleService.createTask(input));
+}
+export async function moveTaskDueAction(input: { id: string; dueDate: string }): Promise<ActionResult<Task>> {
+  return run("moveTaskDueAction", () => hrisApiLifecycleService.moveTaskDue(input.id, input.dueDate));
 }
 export async function addTaskCommentAction(input: { id: string; body: string }): Promise<ActionResult<TaskComment[]>> {
   return run("addTaskCommentAction", () => hrisApiLifecycleService.addTaskComment(input.id, input.body));

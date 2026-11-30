@@ -8,13 +8,13 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
-import { cn } from "@/lib/cn";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 
 const UPCOMING = 3;
@@ -160,14 +160,6 @@ export const TimeOffSidePanel: FC<{
     [requests, todayISO],
   );
 
-  // The fade under a list that scrolls: only while there is more below.
-  const listRef = useRef<HTMLDivElement>(null);
-  const [moreBelow, setMoreBelow] = useState(false);
-  const measure = () => {
-    const el = listRef.current;
-    if (el) setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
-  };
-  useEffect(measure, [ordered]);
 
   return (
     <>
@@ -178,13 +170,10 @@ export const TimeOffSidePanel: FC<{
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
         ) : (
-          <div
-            ref={listRef}
-            onScroll={measure}
-            className={cn("scroll-thumb -mr-2 max-h-[345px] overflow-y-auto pr-2", moreBelow && "[mask-image:linear-gradient(to_bottom,black_calc(100%-32px),transparent)]")}
-          >
+          // The fade on the side where there is more (RULES-2026-11-30 § 5).
+          <ScrollFade className="-mr-2 max-h-[345px] pr-2">
             {ordered.map((s) => <BalanceRow key={s.policyId} standing={s} onOpen={() => onOpenBalance(s.policyId)} />)}
-          </div>
+          </ScrollFade>
         )}
       </section>
 

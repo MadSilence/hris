@@ -24,7 +24,7 @@ import {
   preboardingFieldsAction,
 } from "@/components/modules/lifecycle/actions/preboardingActions";
 import { requiresFile, type Material, type PreboardingPage } from "@/models/lifecycle";
-import { describeDue } from "@/components/modules/lifecycle/i18n";
+import { describeDue, isFixedDue } from "@/components/modules/lifecycle/i18n";
 import { TaskFieldInput } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
 import { TaskMaterials, saveBlob } from "@/components/modules/lifecycle/tasks/TaskMaterials";
@@ -108,13 +108,15 @@ export function PreboardingPageContainer({ token, initialPage, preview, onOpenFi
                   {task.status === "DONE" && <StatusBadge status="active" label={t("shared.done")} />}
                 </div>
                 <p className="text-hint text-tertiary">
-                  {task.dueDate
+                  {task.dueDate && isFixedDue(task.dueKind, task.offsetDays)
+                    ? t("preboarding.metaFixed", { kind: t(`taskKind.${task.kind}`), date: formatDisplayDate(task.dueDate, { style: "medium" }) })
+                    : task.dueDate
                     ? t("preboarding.metaDate", {
                       kind: t(`taskKind.${task.kind}`),
-                      due: describeDue(t, task.dueKind, null),
+                      due: describeDue(t, task.dueKind, task.offsetDays),
                       date: formatDisplayDate(task.dueDate, { style: "medium" }),
                     })
-                    : t("preboarding.meta", { kind: t(`taskKind.${task.kind}`), due: describeDue(t, task.dueKind, null) })}
+                    : t("preboarding.meta", { kind: t(`taskKind.${task.kind}`), due: describeDue(t, task.dueKind, task.offsetDays) })}
                 </p>
                 {task.description && <p className="mt-1 whitespace-pre-wrap text-body text-tertiary">{task.description}</p>}
                 <TaskMaterials materials={task.materials ?? []} onOpenFile={onOpenFile ?? openFile(token, t("preboarding.fileUnavailable"))} />

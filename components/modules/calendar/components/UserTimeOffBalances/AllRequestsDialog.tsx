@@ -17,6 +17,7 @@ import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { CancelLeaveRequestDialog, useLeaveStatus } from "@/components/modules/timeOff";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 
 const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
 const ALL = "ALL";
@@ -151,7 +152,7 @@ export const AllRequestsDialog: FC<{
             />
           </div>
 
-          <div className="scroll-thumb max-h-[520px] min-h-0 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+          <ScrollFade className="max-h-[520px] min-h-0 pb-6">
             {filtered.length === 0 ? (
               <p className="py-6 text-center text-body text-tertiary">{filteredOut ? t("all.emptyFiltered") : t("all.empty")}</p>
             ) : null}
@@ -164,13 +165,14 @@ export const AllRequestsDialog: FC<{
             {[...byYear.entries()].map(([year, rows]) => (
               <section key={year}>
                 <p className="flex items-center gap-2.5 pt-4 pb-1">
-                  <span className="inline-flex h-[22px] items-center rounded-pill bg-mist px-2 text-hint font-semibold text-secondary">{year}</span>
+                  {/* A group label: 12/16 500 grey, no pill (RULES-2026-11-30 § 13). */}
+                  <span className="text-hint font-medium text-tertiary">{year}</span>
                   <span className="text-label font-normal text-tertiary">{t("history.yearTaken", { length: yearTaken(rows) })}</span>
                 </p>
                 {rows.map(row)}
               </section>
             ))}
-          </div>
+          </ScrollFade>
         </DialogContent>
       </Dialog>
 

@@ -10,7 +10,8 @@ import { Icon } from "./icon";
 /*
  * Menus (SPEC § 13.7, and the designers' Automations fixes A11 of 2026-11-18, product-wide): radius 10, a hairline,
  * the level-2 shadow, 4 px of padding and 2 px between rows; items are 32 px, padding 0 8, radius 8, 10 px between a
- * 16 px Ink icon and the 14/20 text, and take the accent's subtle tint on hover. A dangerous item
+ * 16 px Ink icon and the 14/20 text, and take the accent's subtle tint on hover, the label and the icon turning the
+ * accent (the documents package's DT11, 2026-11-19). A dangerous item
  * (`variant="destructive"`) is red, icon and text, last in the menu, after a divider line with 4 px above and below
  * (§ 4.6).
  */
@@ -20,6 +21,10 @@ const menuSurface =
 const menuItem = cn(
   "relative flex h-8 shrink-0 cursor-default items-center gap-2.5 rounded-control px-2 text-body whitespace-nowrap outline-hidden select-none",
   "focus:bg-accent-subtle data-[highlighted]:bg-accent-subtle",
+  // DT11 (documents S01-Menu): the item under the pointer or the keys takes the accent, its label and an icon that
+  // names no colour of its own; a dangerous item stays red.
+  "data-[highlighted]:not-data-[variant=destructive]:text-accent-text",
+  "data-[highlighted]:not-data-[variant=destructive]:[&_svg:not([class*='text-'])]:text-accent-text",
   "data-[disabled]:pointer-events-none data-[disabled]:text-disabled",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-primary",
 );

@@ -16,13 +16,15 @@ import { unwrapHub, useInvalidateHub } from "../hooks";
 /**
  * Save / unsave a post or a page: toggles at once, with an Undo toast — "Saved" / "Removed from saved" (Home's
  * rule 11). The mark is the reader's own; the hub's counts refresh after. Saved is the same `bookmark-02` filled with the
- * accent, no checkmark (FIXES A17); `large` is the 20 px secondary icon of a page or a post (F6).
+ * accent, no checkmark (FIXES A17); `large` is the 20 px secondary icon of a page or a post (F6); `dialog` is the post
+ * dialog's bare 36 key — radius 8, no border, Mist on hover, the icon 20 (company-hub-post-dialog).
  */
-export const SaveButton: React.FC<{ type: SavedType; id: string; saved: boolean; large?: boolean; className?: string }> = ({
+export const SaveButton: React.FC<{ type: SavedType; id: string; saved: boolean; large?: boolean; dialog?: boolean; className?: string }> = ({
   type,
   id,
   saved,
   large = false,
+  dialog = false,
   className,
 }) => {
   const t = useTranslations("hub");
@@ -59,13 +61,13 @@ export const SaveButton: React.FC<{ type: SavedType; id: string; saved: boolean;
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size={dialog ? "icon" : "icon-sm"}
           aria-label={label}
           aria-pressed={on}
           onClick={toggle}
-          className={cn(on ? "text-accent" : large ? "text-secondary hover:text-primary" : "text-tertiary hover:text-secondary", className)}
+          className={cn(on ? "text-accent" : large || dialog ? "text-secondary hover:text-primary" : "text-tertiary hover:text-secondary", className)}
         >
-          <Icon icon={Bookmark02Icon} size={large ? "md" : "sm"} className={on ? "fill-current" : undefined} />
+          <Icon icon={Bookmark02Icon} size={large || dialog ? "md" : "sm"} className={on ? "fill-current" : undefined} />
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

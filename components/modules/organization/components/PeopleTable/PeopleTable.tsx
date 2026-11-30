@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 import { Checkbox } from "@/components/desact/checkbox";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import { SampleBadge } from "@/components/modules/demo";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Badge } from "@/components/desact/badge";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PeopleTableSkeleton } from "@/components/modules/organization/components/PeopleTable/PeopleTableSkeleton";
@@ -17,10 +16,14 @@ import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attribu
 import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
 import { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
-import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
+import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import { sortKeyForColumn } from "@/components/modules/organization/components/PeopleTable/peopleSort";
-import { columnWidthClass } from "@/components/modules/organization/components/PeopleTable/peopleColumns";
+import { columnWidthClass, columnWidthPx } from "@/components/modules/organization/components/PeopleTable/peopleColumns";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
+
+/** The Name column — both names in one (there is no Last name column). */
+const NAME_COLUMN = "sys:first_name";
 
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
@@ -128,7 +131,7 @@ export default function PeopleTable({
 
   const renderCell = (row: Row, colId: string) => {
     // The name column carries both names; there is no separate Last name column any more.
-    if (colId === "sys:first_name") {
+    if (colId === NAME_COLUMN) {
       const name =
         [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.email || "Unnamed";
 
@@ -147,21 +150,14 @@ export default function PeopleTable({
       // tooltip (the designers' fix PE1). The cell keeps its own right padding.
       return (
         <div className="flex min-w-0 items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="flex min-w-0">
-                <UserChip
-                  id={row.id}
-                  name={name}
-                  avatarUrl={row.avatarUrl}
-                  firstName={row.firstName}
-                  lastName={row.lastName}
-                  className="min-w-0"
-                />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{name}</TooltipContent>
-          </Tooltip>
+          <UserChip
+            id={row.id}
+            name={name}
+            avatarUrl={row.avatarUrl}
+            firstName={row.firstName}
+            lastName={row.lastName}
+            className="min-w-0"
+          />
           <SampleBadge className="flex-none" />
         </div>
       );
@@ -206,6 +202,8 @@ export default function PeopleTable({
         case "job":
           return <span>{row.jobName}</span>;
         // Derived from the position the person holds — there is no grade on a person.
+        // The column id is `sys:level`; "job_level" alone never matched, so the cell was always empty.
+        case "level":
         case "job_level":
           return <RefValue value={row.level} />;
         case "department":
@@ -226,6 +224,9 @@ export default function PeopleTable({
           );
         case "policy":
           return <RefList values={row.policies} />;
+        // Computed (TwoStepSql), read-only: a factor in use, and whether the requirement covers the person.
+        case "two_step":
+          return <TwoStepBadge state={row.twoStep} size="sm" />;
         case "manager":
           return <PersonValue value={row.manager} />;
 
@@ -312,15 +313,33 @@ export default function PeopleTable({
     );
   }
 
+  // QA23: Name never under 240; when the columns need more than the window, the table scrolls sideways with the checkbox
+  // and Name held still — Name only while it is the first column, which is where it belongs.
+  const nameFirst = visibleColumns[0]?.id === NAME_COLUMN;
+  const widths = visibleColumns.map((column) => columnWidthPx(column.id));
+  const stickyName = (id: string) => (nameFirst && id === NAME_COLUMN ? stickyColumn("name") : {});
+
   return (
-    <div
-      ref={scrollRef}
-      className="min-h-0 flex-1 overflow-auto bg-page"
+    <DataTable
+      scroll="both"
+      scrollRef={scrollRef}
+      frameClassName="min-h-0 flex-1 bg-page"
+      checkboxWidth={48}
+      fixedWidths={widths.filter((w): w is number => w !== undefined)}
+      flexibleColumns={widths.filter((w) => w === undefined).length}
+      after={
+        <>
+          {/* Infinite-scroll sentinel + loading indicator */}
+          <div ref={sentinelRef} />
+          {isLoadingMore ? (
+            <div className="py-3 text-center text-body text-tertiary">{t("table.loadingMore")}</div>
+          ) : null}
+        </>
+      }
     >
-      <table className="w-full caption-bottom text-body table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-page [&_tr]:border-divider">
           <TableRow>
-            <TableHead className="w-12">
+            <TableHead className="w-12" {...stickyColumn("check")}>
               <Checkbox
                 checked={allChecked ? true : someChecked ? "indeterminate" : false}
                 onCheckedChange={(checked) => onToggleAllOnPage?.(pageIds, checked === true)}
@@ -339,6 +358,7 @@ export default function PeopleTable({
               return (
                 <TableHead
                   key={column.id}
+                  {...stickyName(column.id)}
                   onClick={() => sortKey && toggleSort(sortKey)}
                   title={isSortable ? column.label : undefined}
                   className={cn("truncate", columnWidthClass(column.id), isSortable && "cursor-pointer select-none")}
@@ -374,7 +394,7 @@ export default function PeopleTable({
                 data-state={checked ? "selected" : undefined}
                 className="border-divider hover:bg-subtle [&_td]:py-2"
               >
-                <TableCell className="w-12">
+                <TableCell className="w-12" {...stickyColumn("check")}>
                   <Checkbox
                     checked={checked}
                     onCheckedChange={(v) => onToggleOne?.(row.id, v === true)}
@@ -383,7 +403,7 @@ export default function PeopleTable({
                 </TableCell>
 
                 {visibleColumns.map((column) => (
-                  <TableCell key={column.id} className="truncate">
+                  <TableCell key={column.id} className="truncate" {...stickyName(column.id)}>
                     {renderCell(row, column.id)}
                   </TableCell>
                 ))}
@@ -391,14 +411,7 @@ export default function PeopleTable({
             );
           })}
         </TableBody>
-      </table>
-
-      {/* Infinite-scroll sentinel + loading indicator */}
-      <div ref={sentinelRef} />
-      {isLoadingMore ? (
-        <div className="py-3 text-center text-body text-tertiary">{t("table.loadingMore")}</div>
-      ) : null}
-    </div>
+    </DataTable>
   );
 }
 

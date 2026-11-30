@@ -81,7 +81,7 @@ export function QuestionnaireForm({ taskId, questions, onSubmit, preview }: {
               <div key={q.id} className="space-y-1.5">
                 {label}
                 <DatePicker id={id} value={typeof value === "string" ? value : ""} onChange={(v) => set(q.id, v)}
-                  disabled={busy} ariaLabel={q.label} />
+                  disabled={busy} ariaLabel={q.label} clearable={!q.required} />
               </div>
             );
           case "YES_NO":

@@ -10,6 +10,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess, ResourceCode } from "@/models/access";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
+import PageTitle from "@/components/layout/PageTitle";
 
 type Tab = {
   id: "overview" | "me" | "forms";
@@ -61,8 +62,9 @@ export default function ReviewsLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <div>
-        <h1 className="text-page-title text-primary">{t("layout.title")}</h1>
+      {/* 24 of the column's gap + 4: the tabs sit 28 under the title block (F1). */}
+      <div className="mb-1">
+        <PageTitle>{t("layout.title")}</PageTitle>
         <p className="mt-1 text-body text-tertiary">{t(`layout.tabs.${activeTab.id}.description`)}</p>
       </div>
 

@@ -14,8 +14,7 @@ import {
   SignatureIcon,
   StarIcon,
   TaskDone01Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+  } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -54,6 +53,7 @@ import {
 import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
 import { agreementLineKey, buildDeck, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
+import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 
 /** The most dashes under the title; past it, the counter alone. */
 const MAX_DASHES = 9;
@@ -205,6 +205,16 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
 /** A leave type's name inside a sentence: "vacation", "parental leave" (widgets A9) — company data, lower-cased only. */
 const typeWord = (name: string | null | undefined, locale: string | undefined) => (name ? name.toLocaleLowerCase(locale) : "");
 
+/**
+ * The request's policy by its own name — "wants 3 days of annual leave" (QA33: one leave, one name, the one the
+ * profile and the request say); the leave type's name only while the policies have not arrived or the policy is gone.
+ */
+const usePolicyName = (context: { request: { policyId: string }; leaveTypeName?: string | null } | undefined) => {
+  const policies = useTimeOffPolicies();
+  if (!context) return null;
+  return (policies.data ?? []).find((p) => p.id === context.request.policyId)?.name ?? context.leaveTypeName ?? null;
+};
+
 /** Whole days from `from` to `to`, both ISO dates. */
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
@@ -253,6 +263,7 @@ const DecisionCard: React.FC<{
   const { userId } = useCurrentUser();
   const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const context = useDecisionContext(card.kind === "TIME_OFF" || card.kind === "CANCELLATION" ? card.request.id : null);
+  const policyName = usePolicyName(context.data);
   const leaveHref = useLeaveRequestHref();
   const [declining, setDeclining] = useState(false);
   const tab = preview ? -1 : undefined;
@@ -266,7 +277,7 @@ const DecisionCard: React.FC<{
 
   if (card.kind === "TIME_OFF" || card.kind === "CANCELLATION") {
     const days = tTimeOff("amount.days", dayAmountArgs(card.request.requestedAmount));
-    const type = typeWord(context.data?.leaveTypeName, locale);
+    const type = typeWord(policyName, locale);
     const name = context.data?.requesterName ?? t("card.unnamed");
     header = (
       <CardHeader
@@ -390,8 +401,7 @@ const DecisionCard: React.FC<{
     }
     actions =
       card.kind === "TASK" && TICKABLE_KINDS.has(task.kind) ? (
-        <Button type="button" size="sm" tabIndex={tab} onClick={onDone}>
-          <Icon icon={Tick02Icon} size="sm" />
+        <Button glyph="complete" type="button" size="sm" tabIndex={tab} onClick={onDone}>
           {t("waitingOnYou.markDone")}
         </Button>
       ) : (
@@ -518,7 +528,7 @@ const DecisionCard: React.FC<{
                 requestId: card.request.id,
                 startDate: card.request.startDate,
                 endDate: card.request.endDate,
-                policyName: context.data?.leaveTypeName ?? null,
+                policyName,
                 firstName: context.data?.requesterName?.split(" ")[0] ?? null,
               }
             : null}
@@ -697,6 +707,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
   const locale = useDisplayLocale();
   const leave = card.kind === "TIME_OFF" || card.kind === "CANCELLATION";
   const context = useDecisionContext(leave ? card.request.id : null);
+  const policyName = usePolicyName(context.data);
   const leaveHref = useLeaveRequestHref();
   const name = leave
     ? context.data?.requesterName ?? t("card.unnamed")
@@ -708,7 +719,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
           ? card.envelope.title
           : card.task.title;
   // W3: "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
-  const type = leave ? typeWord(context.data?.leaveTypeName, locale) : "";
+  const type = leave ? typeWord(policyName, locale) : "";
   const line = leave
     ? t("waitingOnYou.rowLine", {
         cancel: card.kind === "CANCELLATION" ? "yes" : "no",

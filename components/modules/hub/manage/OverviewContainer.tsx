@@ -3,9 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { FileAddIcon, Megaphone01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import type { Overview, OverviewPage } from "@/models/hub";
@@ -121,12 +119,10 @@ export const OverviewContainer: React.FC = () => {
     <ManageFrame
       actions={
         <>
-          <Button type="button" variant="secondary" className="gap-1.5" onClick={dialog.openNew}>
-            <Icon icon={Megaphone01Icon} size="sm" />
+          <Button glyph="add" type="button" variant="secondary" onClick={dialog.openNew}>
             {t("manage.newPost")}
           </Button>
-          <Button type="button" variant="secondary" className="gap-1.5" loading={newPage.busy} onClick={() => void newPage.create()}>
-            <Icon icon={FileAddIcon} size="sm" />
+          <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
             {t("manage.newPage")}
           </Button>
           {newPage.dialog}

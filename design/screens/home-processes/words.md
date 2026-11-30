@@ -1,0 +1,79 @@
+# Home › Processes widget — every string, state by state
+
+Generated from the board exports (visible text and aria-labels); the sidebar and the profile header are left out. Product strings are the UI; names, task titles and dates are sample content. Board notes (HW09) are notes, not UI.
+
+## HW09-ProcessesWidget
+
+- Company
+- Processes
+- Onboarding, offboarding and preboarding in progress: who is where, and what is late.
+- Who sees it
+- HR and admins; managers see only processes of their reports.
+- Data
+- Processes: running instances, steps done / total, overdue steps.
+- Click
+- Click a person → their process. “All processes” → Processes.
+- Sizes
+- Small · Medium · Large
+- Notes
+- Bar colour = process type (onboarding green, offboarding warm yellow (Bronze), preboarding blue — the same colours as the process lines on the profile (30 Nov)). Overdue in Pending amber text, never red.
+- 3
+- in progress
+- 1 overdue
+- Small
+- 254 × 160
+- All
+- AM
+- Anna Miller
+- Onboarding
+- 4/12
+- KW
+- Kate Wilson
+- Offboarding · 1 overdue
+- 5/9
+- DC
+- David Clark
+- Preboarding · starts 16 Nov
+- 2/8
+- Medium
+- 254 × 344
+- All processes
+- Preboarding · 16 Nov
+- 2 onboarding
+- 1 starts next week
+- Large
+- 532 × 344
+- States
+- Loading
+- over 2 s: skeleton; under 2 s: nothing
+- Nothing in progress
+- Onboarding and offboarding show up here once they start.
+- Empty
+- Couldn’t load processes
+- Check your connection.
+- Try again
+- Error
+- the page stays; only this card
+- 7
+- JT
+- John Taylor
+- 9/12
+- RJ
+- Rūta Jonaitė
+- 1/12
+- LB
+- Lina Butkutė
+- Preboarding · 23 Nov
+- 4/8
+- PV
+- Paulius Vaitkus
+- Offboarding
+- 2/9
+- Many · Medium
+- the list scrolls inside, the card never grows
+- 3 onboarding
+- 2 start soon
+- Many · Large
+- the list scrolls and fades out above the status chips; the chips stay at the bottom
+- Onboarding: a ring person stepping toward an open door with a welcome mat  (label)
+- Something went wrong: a ring broken into two arcs  (label)

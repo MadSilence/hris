@@ -8,7 +8,8 @@ import { CompanyCalendarBoardContainer } from "@/components/modules/calendar/com
 export default function CalendarPage() {
   return (
     <PageGate resource="PEOPLE.CALENDAR" action="VIEW">
-      <div className="flex h-[calc(100cqh-6rem)] flex-col">
+      {/* Exactly the area inside the page's padding: the board bleeds through the bottom padding to the window's edge. */}
+      <div className="flex h-[calc(100cqh-var(--page-padding-narrow)*2)] flex-col xl:h-[calc(100cqh-var(--page-padding)*2)]">
         <Suspense fallback={null}>
           <CompanyCalendarBoardContainer />
         </Suspense>

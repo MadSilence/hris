@@ -33,7 +33,7 @@ describe("CreateGroupForm", () => {
     renderForm();
 
     expect(screen.getByLabelText(/name your section/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^description$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^description optional$/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^add$/i })).toBeInTheDocument();
   });
@@ -76,7 +76,7 @@ describe("CreateGroupForm", () => {
     renderForm({ onSubmitAction });
 
     await user.type(screen.getByLabelText(/name your section/i), " HR Info ");
-    await user.type(screen.getByLabelText(/^description$/i), " Who to call ");
+    await user.type(screen.getByLabelText(/^description optional$/i), " Who to call ");
     await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     await waitFor(() => {
@@ -94,7 +94,7 @@ describe("CreateGroupForm", () => {
     renderForm({ onSubmitAction });
 
     await user.type(screen.getByLabelText(/name your section/i), "HR Info");
-    await user.click(screen.getByLabelText(/^description$/i));
+    await user.click(screen.getByLabelText(/^description optional$/i));
     await user.paste("x".repeat(1001));
     await user.click(screen.getByRole("button", { name: /^add$/i }));
 

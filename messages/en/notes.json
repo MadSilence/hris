@@ -57,7 +57,7 @@
     "linkCopied": "Link copied",
     "taskCreated": "Task created",
     "open": "Open",
-    "copyFailed": "Couldn’t copy the link: the browser didn’t allow it. Copy it from the address bar after opening the note."
+    "copyFailed": "Couldn’t copy the link"
   },
   "task": {
     "title": "Make it a task",
@@ -67,7 +67,6 @@
     "for": "For",
     "you": "{name} (you)",
     "due": "Due",
-    "optional": "(optional)",
     "noDueDate": "No due date",
     "cancel": "Cancel",
     "create": "Create task",

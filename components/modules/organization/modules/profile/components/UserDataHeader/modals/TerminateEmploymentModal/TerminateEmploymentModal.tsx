@@ -41,7 +41,7 @@ import {
 } from "./LeaverDecisionsStep";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { dateToISO, useDateFormatter } from "@/lib/date";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { InlineAlert } from "@/components/desact/alert";
 
 const REASONS = [
@@ -174,7 +174,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <RequiredLabel htmlFor="last-working-day" required>{t("profile.scheduled.lastWorkingDay")}</RequiredLabel>
-              <DatePicker
+              <DatePicker clearable={false}
                 id="last-working-day"
                 value={lastWorkingDay}
                 disabled={isLoading}
@@ -235,7 +235,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="termination-note">{t("profile.terminate.note")}</Label>
+            <Label htmlFor="termination-note">{t("profile.terminate.note")}<OptionalMark /></Label>
             <Textarea
               id="termination-note"
               rows={2}

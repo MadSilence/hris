@@ -466,6 +466,14 @@
       "title": "You were mentioned",
       "message": "{author} mentioned you in a note about {person}."
     },
+    "taskAssigned": {
+      "title": "A task for you",
+      "message": "{author} gave you “{task}”{hasPerson, select, yes { about {person}} other {}}.{hasDue, select, yes { Due {due}.} other {}}"
+    },
+    "taskDueMoved": {
+      "title": "A due date moved",
+      "message": "{author} moved “{task}”{hasPerson, select, yes { about {person}} other {}} {hasPrevious, select, yes {from {previous} } other {}}to {hasDue, select, yes {{due}} other {another day}}."
+    },
     "noteTask": {
       "title": "A task for you",
       "message": "{task}{hasPerson, select, yes { — about {person}} other {}}, from {author}.{hasDue, select, yes { Due {due}.} other {}}"

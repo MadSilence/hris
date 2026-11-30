@@ -33,6 +33,7 @@ import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calend
 import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 type Props = {
   isOpen: boolean;
@@ -59,8 +60,9 @@ type Props = {
  * off" — no calendar-day guess that then changes under the reader. Opened on one's own waiting request (`editing`,
  * W13) it is titled "Edit dates" and its button reads "Save".
  *
- * Not in it, as drawn: no "now" figure, no repeated dates, no "also off". Splitting a request across years and
- * counting in weeks wait on AQ-14; the coverage warning after sending stays as it was.
+ * Not in it, as drawn: no "now" figure, no repeated dates, no "also off". A request reaching into the next balance
+ * period is split by date (B6) and the balance row becomes one row per period; counting in weeks waits on AQ-14; the
+ * coverage warning after sending stays as it was.
  */
 export const RequestTimeOffModal: FC<Props> = ({
   isOpen,
@@ -150,7 +152,21 @@ export const RequestTimeOffModal: FC<Props> = ({
   const after = available - days;
   // A half-day holiday among the picked days costs half a day (U5, Q13h) — the server says which they are.
   const halfDays = picked ? (durationPreview?.halfDayHolidays ?? []) : [];
-  const short = !unlimited && days > 0 && after < 0;
+  // A range reaching into the next balance period is split by date between the two (B6): each period is charged its
+  // own days and judged on its own balance. The server says what each gives and has; a waiting request being edited
+  // gets its own share back on each side, as it does on one.
+  const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p, i) => {
+    const own = editing?.status === "PENDING"
+      ? i === 0
+        ? editing.requestedAmount - (editing.nextPeriodAmount ?? 0)
+        : (editing.nextPeriodAmount ?? 0)
+      : 0;
+    const periodAfter = p.available + own - p.amount;
+    return { ...p, after: periodAfter, short: !unlimited && p.amount > 0 && periodAfter < 0 };
+  });
+  const short = periodRows.length === 2
+    ? periodRows.some((p) => p.short)
+    : !unlimited && days > 0 && after < 0;
 
   const { data: approvers } = useTimeOffApproverPreview(assignmentId || undefined);
   const firstApprover = approvers?.deciders[0];
@@ -271,6 +287,29 @@ export const RequestTimeOffModal: FC<Props> = ({
         />
       );
     }
+    if (periodRows.length === 2) {
+      // Across the period boundary the request is split by date (B6): each period shows what it gives and what is
+      // left of it after, under its own line.
+      return (
+        <div className="flex flex-col gap-2">
+          {periodRows.map((p, i) => (
+            <LeaveBalanceRow
+              key={p.periodStart}
+              change={lengthOf(t, p.amount, unit, "−")}
+              note={i === 0
+                ? t("request.periodUntil", { date: formatDisplayDate(p.periodEnd ?? p.periodStart, { style: "medium" }) })
+                : t("request.periodFrom", { date: formatDisplayDate(p.periodStart, { style: "medium" }) })}
+              noLimit={unlimited ? t("noLimit") : undefined}
+              short={p.short}
+              value={formatDayAmount(p.after)}
+              unit={p.short
+                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
+                : t("leftAfter", { unit: bUnit, count: p.after })}
+            />
+          ))}
+        </div>
+      );
+    }
     return (
       <LeaveBalanceRow
         change={lengthOf(t, days, unit, "−")}
@@ -284,12 +323,10 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onCloseAction(); }}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-leave-dialog p-8 sm:max-w-[520px]"
-      >
+      {/* The policy select opens closed (QA26): the window takes the focus itself, not its first field. */}
+      <DialogContent aria-describedby={undefined} frame="simple" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="font-heading text-section-title">
+          <DialogTitle>
             {editing
               ? t("request.editTitle")
               : forName
@@ -339,6 +376,7 @@ export const RequestTimeOffModal: FC<Props> = ({
             onStep={step}
             onDayClick={sending ? undefined : pickDay}
             onDayHover={awaitingEnd ? setHovered : undefined}
+            sixRows
           />
           <FieldError>{fieldErrors.dates}</FieldError>
         </div>
@@ -355,8 +393,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
         <div className="mt-4">
           <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-            {t("request.note")}
-            {" "}<span className="font-normal text-tertiary">{t("request.optional")}</span>
+            {t("request.note")}<OptionalMark />
           </Label>
           <Textarea
             id="req-reason"

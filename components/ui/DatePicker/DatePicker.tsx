@@ -5,7 +5,7 @@ import { useRef, useState, type FC } from "react";
 import { Calendar04Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
-import { dateToISO, isoToDate, useDateFormatter, useDateParser } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, useDateParser, useShortDates } from "@/lib/date";
 import { Calendar } from "@/components/desact/calendar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
@@ -30,6 +30,8 @@ type Props = {
   clearable?: boolean;
   invalid?: boolean;
   ariaLabel?: string;
+  /** Shows the date with its weekday, the short style: "Mon, 30 Nov" (Adjust balance, QA14 / Q21b). */
+  withWeekday?: boolean;
   className?: string;
 };
 
@@ -66,10 +68,12 @@ export const DatePicker: FC<Props> = ({
   clearable = true,
   invalid = false,
   ariaLabel,
+  withWeekday = false,
   className,
 }) => {
   const t = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
+  const shortDates = useShortDates();
   const parse = useDateParser();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
@@ -79,7 +83,9 @@ export const DatePicker: FC<Props> = ({
   const selected = value && isValidISO(value) ? isoToDate(value) : undefined;
   const isDisabled = outsideBounds(min, max);
   const typedDate = typed !== null ? parse(typed) : null;
-  const shown = selected ? formatDisplayDate(selected, { style: "medium" }) : "";
+  const shown = selected
+    ? withWeekday ? shortDates.date(selected, { weekday: true }) : formatDisplayDate(selected, { style: "medium" })
+    : "";
 
   const commit = (next: string) => {
     setTyped(null);

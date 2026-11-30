@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { cn } from "@/lib/cn";
+import { TruncatedText } from "@/components/ui/DataTable";
 
 export interface UserChipProps {
   id?: string | null;
@@ -48,11 +49,16 @@ export default function UserChip({
         {avatarUrl ? <AvatarImage src={avatarUrl} alt={name}/> : null}
         <AvatarFallback name={name || [firstName, lastName].filter(Boolean).join(" ") || email}>{initials}</AvatarFallback>
       </Avatar>
-      <span className="truncate text-body font-medium text-primary">{name}</span>
+      {/* Cut with … only when there is no room, and then whole in a light tooltip (QA23). */}
+      <TruncatedText text={name} className="text-body font-medium text-primary" />
     </>
   );
 
-  const base = "inline-flex max-w-full items-center gap-2 rounded-control -mx-1.5 px-1.5 py-1";
+  // The hover pill reaches 6 past each side without moving the content — drawn by `::before`, not by negative margins:
+  // `-mx-1.5 px-1.5` inside a shrinking flex item cut every name 12 px short even with room (QA3).
+  const base = "relative isolate inline-flex max-w-full items-center gap-2 py-1";
+  const pill =
+    "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-1.5 before:-z-10 before:rounded-control before:transition-colors before:content-['']";
 
   if (!id) {
     return <span className={cn(base, className)}>{inner}</span>;
@@ -61,7 +67,7 @@ export default function UserChip({
   return (
     <Link
       href={`/organization/people/${id}/personal`}
-      className={cn(base, "no-underline transition-colors hover:bg-card hover:shadow-card", className)}
+      className={cn(base, pill, "no-underline hover:before:bg-card hover:before:shadow-card", className)}
       onClick={(e) => e.stopPropagation()}
     >
       {inner}

@@ -124,3 +124,10 @@ item 6. Code: `components/modules/settings/modules/documentCategories` (with a t
   category; with "move" both move to the target. Running processes keep their copy; the journal line carries the
   counts. Not walked.
 - **Differs:** the select is the product's searchable select, not a native one; the dialog is the md width (520).
+
+### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B11) — not walked yet
+- **X9, the list:** frameless, rows 56 with a hairline under each (padding 0 8, gap 16), the name 14/20 500 in a 220
+  column, the rules on the same line 14/20 tertiary, ⋯ at the end; the skeleton has the same shape.
+- **X9's page frame, answered 2026-11-30 (the owner): the shared settings frame stays** — nothing to build. The
+  board's own frame ("Settings · People" over the title, no back button, no description, no search, Add on the title
+  row) is not built: every settings page keeps today's (`SettingsPageHeader`, `PageDescription`, the toolbar).

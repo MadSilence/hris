@@ -216,7 +216,7 @@ export function UserDetailPanel({
                   </Button>
                 </>
               ) : (
-                <Button
+                <Button glyph="add"
                   type="button"
                   variant="secondary"
                   size="sm"

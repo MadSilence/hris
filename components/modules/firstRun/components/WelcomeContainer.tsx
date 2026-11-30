@@ -20,7 +20,6 @@ import {
 } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { AuthBack } from "@/components/modules/auth/layout";
-import { withStepUp } from "@/components/modules/mfa/stepUp";
 import { SIGN_IN_OVERVIEW_QK, SetPasswordDialog } from "@/components/modules/identity/components/SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { completeWelcomeAction, updateUserSettingsAction } from "@/components/modules/firstRun/actions";
@@ -198,14 +197,13 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
           returned={returned}
           onNextAction={() => go(1)}
           onRefreshAction={() => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK })}
+          // No "confirm it is you" on the Welcome (O3, QA31): the server asks it only once the Welcome is done.
           post={(provider) =>
-            withStepUp(() =>
-              internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
-                purpose: "CONNECT",
-                provider,
-                returnTo: "/welcome",
-              }),
-            )}
+            internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
+              purpose: "CONNECT",
+              provider,
+              returnTo: "/welcome",
+            })}
         />
       )}
 
@@ -477,7 +475,7 @@ function PreferencesStep({
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <Button type="button" size="lg" className="w-full" onClick={finish} loading={busy}>
+        <Button glyph="complete" type="button" size="lg" className="w-full" onClick={finish} loading={busy}>
           {t("welcome.finish")}
         </Button>
         <SkipButton onClick={skip} disabled={busy} />

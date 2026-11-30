@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * somebody lands, never what they may do; every endpoint behind it still answers for itself, and a
  * failure to reach the backend opens the gate rather than closing it.
  */
-export default async function AppLayout({ children }: { children: ReactNode }) {
+export default async function AppLayout({ children, modal }: { children: ReactNode; modal: ReactNode }) {
   const { setupNeeded, welcomeNeeded } = await hrisFirstRunService.getFirstRunState();
 
   // The company first: a person welcomed into a company with nothing in it would be asked to fill in
@@ -42,5 +42,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (setupNeeded) redirect("/setup");
   if (welcomeNeeded) redirect("/welcome");
 
-  return <AppShell>{children}</AppShell>;
+  // `modal` is the `@modal` slot: a news post opened from inside the app, drawn over the page under it.
+  return (
+    <AppShell>
+      {children}
+      {modal}
+    </AppShell>
+  );
 }

@@ -2,7 +2,7 @@
 
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Archive02Icon, ArchiveArrowUpIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -78,8 +78,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
   const hasLeaveTypes = leaveTypes.length > 0;
 
   const addButton = (
-    <Button type="button" className="gap-1.5" onClick={onCreateAction}>
-      <Icon icon={Add01Icon} size="sm" />
+    <Button glyph="add" type="button" onClick={onCreateAction}>
       {t("leaveTypes.list.add")}
     </Button>
   );

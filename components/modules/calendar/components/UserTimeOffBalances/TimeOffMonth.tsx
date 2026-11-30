@@ -183,7 +183,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   );
 
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-col lg:h-full lg:min-h-0">
       <div className="flex h-8 items-center gap-1">
         <Button type="button" variant="ghost" size="icon-sm" aria-label={t("month.previous")} onClick={() => step(-1)}
                 className="text-secondary">
@@ -208,12 +208,13 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
         ))}
       </div>
 
-      <div className="border border-divider">
+      {/* QA13: on a wide window the weeks share the height left — 5 or 6 alike — never under two lanes of pills. */}
+      <div className="border border-divider lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto">
         {weeks.map((week, w) => {
           const { segments, more } = layoutWeek(week, shown, w === 0, w === weeks.length - 1);
           const weekBand = band ? bandIn(week, band) : null;
           return (
-            <div key={week[0].iso} className="relative grid h-28 grid-cols-7">
+            <div key={week[0].iso} className="relative grid h-28 grid-cols-7 lg:h-auto lg:min-h-26 lg:flex-1 lg:basis-0">
               {week.map((c, col) => {
                 const names = holidays.get(c.iso);
                 const off = isNonWorking(isoToDate(c.iso));

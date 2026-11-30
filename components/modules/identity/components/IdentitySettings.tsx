@@ -469,6 +469,10 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       {c.scimEnabled && (
         <>
           <CopyField label={t("identity.scim.baseUrl")} value={c.scimBaseUrl} />
+          {/* B4: shown, never reconciled — the provider never writes a person's email here (A5). */}
+          {c.emailDriftCount > 0 && (
+            <p className="text-body text-secondary">{t("identity.scim.emailDrift", { count: c.emailDriftCount })}</p>
+          )}
           {tokens.isLoading ? (
             <Skeleton className="h-16 w-full" />
           ) : (

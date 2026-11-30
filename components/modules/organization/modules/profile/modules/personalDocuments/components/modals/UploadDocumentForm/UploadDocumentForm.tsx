@@ -4,17 +4,25 @@ import { DatePicker } from "@/components/ui/DatePicker";
 
 import { FC, FormEvent, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, Cancel01Icon, CheckmarkCircle02Icon, CloudUploadIcon, FileTextIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import {
+  Alert02Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Upload01Icon,
+  Upload04Icon,
+  ViewIcon,
+  ViewOffSlashIcon,
+} from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { DialogFooter } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { NodRing } from "@/components/desact/nod";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
 import { cn } from "@/lib/cn";
 import { formatBytes } from "../../../utils/formatBytes";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 
@@ -108,6 +116,8 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   const [tried, setTried] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
   const needsDate = categories.find((c) => c.id === categoryId)?.requiresExpiry === true;
+  // M3-ManyFiles: past a few files the drop area is one row and the list takes the room.
+  const compactZone = files.length > 3;
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming || incoming.length === 0) return;
@@ -155,11 +165,14 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      {/* M3: the files on the left, where they go on the right. */}
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0 space-y-2">
-          <RequiredLabel required>{t("documents.upload.files")}</RequiredLabel>
-
+      {/* M3 (DT14): the files on the left, where they go on the right — a column of 300. */}
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          {/*
+            The drop area (M3): 1 px dashed, the subtle fill, a round upload tile, "Drop files here" / "or choose them" —
+            no label and no button; the whole area is the button. With many files it shrinks to one row ("Drop more
+            files", M3-ManyFiles) and the list scrolls inside.
+          */}
           <div
             role="button"
             tabIndex={0}
@@ -187,13 +200,14 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               addFiles(e.dataTransfer.files);
             }}
             className={cn(
-              "flex min-h-[180px] items-center justify-center rounded-card border-2 border-dashed p-6 text-center transition-all",
-              isLoading
-                ? "cursor-not-allowed opacity-60"
-                : "cursor-pointer hover:border-field hover:bg-subtle/50",
-              isDragging ? "border-accent-ring bg-accent-subtle" : "border-field",
+              "flex rounded-card border border-dashed transition-colors",
+              compactZone
+                ? "items-center gap-3.5 px-4 py-4 text-left"
+                : "min-h-[180px] flex-1 flex-col items-center justify-center gap-2 px-4 py-7 text-center",
+              isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-field-hover",
+              isDragging ? "border-accent-ring bg-accent-subtle" : "border-field bg-subtle",
             )}
- >
+          >
             <input
               ref={inputRef}
               aria-label={t("documents.upload.files")}
@@ -206,50 +220,36 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                 e.currentTarget.value = "";
               }}
             />
-
-            <div className="flex w-full max-w-md flex-col items-center">
-              {isDragging ? (
-                <>
-                  <Icon icon={CloudUploadIcon} size="lg" className="mb-4 text-secondary" />
-                  <p className="mb-2 font-medium text-primary">{t("documents.upload.dropTitle")}</p>
-                  <p className="text-body text-secondary">{t("documents.upload.dropHint")}</p>
-                </>
-              ) : (
-                <>
-                  <Icon icon={CloudUploadIcon} size="lg" className="mb-4 text-tertiary" />
-                  <p className="mb-2 font-medium text-primary">{t("documents.upload.dragTitle")}</p>
-                  <p className="mb-4 text-body text-tertiary">{t("documents.upload.dragHint")}</p>
-
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={isLoading}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      inputRef.current?.click();
-                    }}
- >
-                    <Icon icon={Upload01Icon} size="sm" />
-                    {t("documents.upload.chooseFiles")}
-                  </Button>
-                </>
+            <span
+              aria-hidden
+              className={cn(
+                "grid flex-none place-items-center rounded-pill bg-card text-accent-text shadow-raised",
+                compactZone ? "size-10" : "size-14",
               )}
-            </div>
+            >
+              <Icon icon={Upload04Icon} />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-body font-medium text-primary">
+                {files.length > 0 ? t("documents.upload.dropMore") : t("documents.upload.dropHere")}
+              </span>
+              <span className="text-hint text-secondary">{t("documents.upload.orChoose")}</span>
+            </span>
           </div>
 
           {files.length > 0 && (
-            <ul className="max-h-64 divide-y divide-divider overflow-y-auto rounded-control border border-divider">
+            <ul className="max-h-[304px] overflow-y-auto rounded-card border border-divider">
               {files.map((file, index) => {
                 const status = statuses[uploadFileKey(file)];
                 return (
                 <li
                   key={`${file.name}-${file.size}-${file.lastModified}`}
-                  className="flex items-center gap-3 px-3 py-2"
- >
-                  <Icon icon={FileTextIcon} size="sm" className="shrink-0 text-tertiary" />
+                  className="flex items-center gap-3 border-t border-divider px-3 py-2.5 first:border-t-0"
+                >
+                  {/* The file's type tile, as every Documents list draws it (DT14). */}
+                  <FileTypeTile mimeType={file.type} name={file.name} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-body" title={file.name}>{shortenFileName(file.name)}</span>
+                    <span className="truncate text-body font-medium text-primary" title={file.name}>{shortenFileName(file.name)}</span>
                     {status?.state === "failed" && (
                       <span className="text-hint text-status-declined-text">{status.message}</span>
                     )}
@@ -269,11 +269,11 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 shrink-0"
+                    className="h-7 w-7 shrink-0 text-tertiary"
                     aria-label={t("documents.upload.removeFile", { name: file.name })}
                     disabled={isLoading}
                     onClick={() => removeFile(index)}
- >
+                  >
                     <Icon icon={Cancel01Icon} size="sm" />
                   </Button>
                   )}
@@ -294,7 +294,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <SearchableSelect
             aria-label={t("documents.upload.folder")}
             options={[
-              { value: ROOT_FOLDER_ID, label: tCommon("values.none") },
+              { value: ROOT_FOLDER_ID, label: t("documents.views.LOOSE") },
               ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
             ]}
             value={folderId || null}
@@ -309,7 +309,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
         {categories.length > 0 && (
           <div className="space-y-2">
             <Label>
-              {t("documents.upload.category")} <span className="font-normal text-tertiary">{tSigning("expiry.optional")}</span>
+              {t("documents.upload.category")}<OptionalMark />
             </Label>
 
             <SearchableSelect
@@ -333,7 +333,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
         <div className="space-y-2">
           <Label htmlFor="upload-valid-until">
             {tSigning("expiry.validUntil")}
-            {!needsDate && <> <span className="font-normal text-tertiary">{tSigning("expiry.optional")}</span></>}
+            {!needsDate && <><OptionalMark /></>}
           </Label>
           <DatePicker
             id="upload-valid-until"
@@ -348,26 +348,50 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <FieldError>{dateError}</FieldError>
         </div>
 
-        <div className="space-y-2">
-          <Label>{t("documents.upload.visibility")}</Label>
+        <div className="space-y-2.5">
+          <Label id="upload-who-can-see">{t("documents.upload.visibility")}</Label>
 
-          {/* Who can see (M3): the two words the list says — Visible, Hidden; with the person's name when it is theirs. */}
-          <SegmentedControl
-            aria-label={t("documents.upload.visibility")}
-            value={visibility}
-            onChange={(v: DocumentVisibility) => setVisibility(v)}
-            disabled={isLoading}
-            options={[
+          {/*
+            Who can see (M3, DT14): two stacked options in a Mist track, each with its eye — Hidden first, and picked by
+            default when filing into somebody else's documents; the person's first name when the files are theirs.
+          */}
+          <div
+            role="radiogroup"
+            aria-labelledby="upload-who-can-see"
+            className="flex flex-col gap-[3px] rounded-control bg-mist p-[3px]"
+          >
+            {([
               {
-                value: "VISIBLE_TO_EMPLOYEE",
-                label: personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible"),
-              },
-              {
-                value: "HR_ONLY",
+                value: "HR_ONLY" as const,
+                icon: ViewOffSlashIcon,
                 label: personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden"),
               },
-            ]}
-          />
+              {
+                value: "VISIBLE_TO_EMPLOYEE" as const,
+                icon: ViewIcon,
+                label: personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible"),
+              },
+            ]).map((option) => {
+              const on = visibility === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={isLoading}
+                  onClick={() => setVisibility(option.value)}
+                  className={cn(
+                    "flex h-[34px] items-center gap-2 rounded-tag px-3 text-left text-label font-medium transition-colors",
+                    on ? "bg-card text-primary shadow-raised" : "text-secondary hover:text-primary",
+                  )}
+                >
+                  <Icon icon={option.icon} size="sm" className="text-tertiary" />
+                  <span className="truncate">{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
           {personFirstName && visibility === "HR_ONLY" && (
             <p className="text-hint text-tertiary">{t("documents.upload.onlyPeople", { name: personFirstName })}</p>
           )}

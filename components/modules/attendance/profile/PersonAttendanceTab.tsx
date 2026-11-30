@@ -33,6 +33,7 @@ import {
 } from "@/components/modules/attendance/hooks";
 import { monthOf, monthPeriod, spanMinutes } from "@/components/modules/attendance/lib";
 import { Illustration } from "@/components/illustrations";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 type Props = { userId: string };
 type Draft = { from: string; to: string; description: string };
@@ -362,7 +363,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId }) => {
 
               <div className="space-y-2">
                 <Label htmlFor="attendance-description">
-                  {t("log.note")} <span className="font-normal text-tertiary">{t("log.optional")}</span>
+                  {t("log.note")}<OptionalMark />
                 </Label>
                 <Textarea
                   id="attendance-description"

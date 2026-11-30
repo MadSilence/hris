@@ -9,6 +9,7 @@ import { NodRing } from "@/components/desact/nod";
 import { hubFileUrl } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { HUB_IMAGE_ACCEPT, uploadHubImage } from "../../document";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
  * A post's cover (CM05): a 96 high drop area with a dashed border — "Add a cover image (optional)" — and, with an
@@ -83,10 +84,10 @@ export const CoverField: React.FC<{ value: string | null; onChange: (fileId: str
         )}
       >
         {busy ? <NodRing size="sm" /> : <Icon icon={Image01Icon} size="md" className="text-tertiary" />}
-        {/* "Add a cover image" 14/20 tertiary, then " (optional)" 12/16 (FIXES L4). */}
+        {/* "Add a cover image" 14/20 tertiary, then "Optional" 12/16 (FIXES L4; RULES-2026-11-30 § 9). */}
         <span>
           {t("post.addCover")}
-          <span className="text-hint">{t("post.optional")}</span>
+          <OptionalMark />
         </span>
       </button>
       {picker}

@@ -18,6 +18,8 @@ import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+// No "confirm it is you" on these acts (O3, QA31) but over a protected account: the server still asks then, and
+// `withStepUpAction` answers that one case — on anybody else it is a plain call.
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { unlinkPersonFromProviderAction } from "@/components/modules/identity/actions";
 import { tryEmailAgainAction } from "@/components/modules/email/actions";

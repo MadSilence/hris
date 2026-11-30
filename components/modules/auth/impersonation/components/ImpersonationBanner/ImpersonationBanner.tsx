@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert02Icon } from "@hugeicons/core-free-icons";
+import { ViewIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -16,20 +16,15 @@ export function ImpersonationBanner() {
 
   if (!isImpersonating) return null;
 
-  const fullName = user
-    ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()
-    : "";
-
-  const displayName = fullName || user?.email || t("impersonation.thisUser");
+  // The first name (QA40: "You’re viewing noddo as Adaeze"); the email only when the profile has no name.
+  const displayName = user?.firstName?.trim() || user?.email || t("impersonation.thisUser");
 
   return (
-    // A page banner states the state of the whole page, and stays neutral (SPEC § 13.7).
-    <div className="flex items-center justify-between gap-4 border-b border-divider bg-mist px-6 py-3 text-body text-primary">
+    // QA40: the band in the light company colour — accent-subtle, accent words, no border — with the eye.
+    <div className="flex items-center justify-between gap-4 bg-accent-subtle px-6 py-3 text-body font-medium text-accent-text">
       <div className="flex min-w-0 items-center gap-2">
-        <Icon icon={Alert02Icon} size="sm" className="shrink-0" />
-        <span className="truncate">
-          {t.rich("impersonation.viewingAs", { name: displayName, b: (chunks) => <strong>{chunks}</strong> })}
-        </span>
+        <Icon icon={ViewIcon} size="sm" className="shrink-0" />
+        <span className="truncate">{t("impersonation.viewingAs", { name: displayName })}</span>
       </div>
 
       <Button type="button"

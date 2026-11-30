@@ -1,6 +1,12 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
+  CompletedTasksPage,
+  CreateTaskRequest,
   LifecycleFile,
+  PersonProcessSummary,
+  PersonTasks,
+  TasksPage,
+  TasksView,
   PreboardingPage,
   QuestionnaireResponse,
   TaskAddRequest,
@@ -18,6 +24,16 @@ import type {
   TemplateSummary,
   TemplateWrite,
 } from "@/models/lifecycle";
+
+/** `?a=1&b=2` from the arguments that are set; "" when none is. */
+const query = (args: Record<string, string | number | null | undefined>): string => {
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(args)) {
+    if (value !== null && value !== undefined && value !== "") q.set(key, String(value));
+  }
+  const qs = q.toString();
+  return qs ? `?${qs}` : "";
+};
 
 /** Backend URLs for templates, processes, tasks and the preboarding page. No logic. */
 export class HrisApiLifecycleClient {
@@ -107,6 +123,29 @@ export class HrisApiLifecycleClient {
   }
   completeMyTask(id: string, documentId?: string | null) {
     return hrisApiClient.post<Task>(`/tasks/${id}/complete`, { documentId: documentId ?? null });
+  }
+  /** The profile's Tasks tab (LIFECYCLE_PROCESSES.md § 4.12). */
+  personTasks(userId: string, assignee?: string | null) {
+    return hrisApiClient.get<PersonTasks>(`/users/${userId}/tasks${query({ assignee })}`);
+  }
+  personCompletedTasks(userId: string, args: { assignee?: string | null; page?: number; size?: number }) {
+    return hrisApiClient.get<CompletedTasksPage>(`/users/${userId}/tasks/completed${query(args)}`);
+  }
+  processSummary(userId: string) {
+    return hrisApiClient.get<PersonProcessSummary[]>(`/users/${userId}/process-summary`);
+  }
+  /** The sidebar page. */
+  tasksPage(args: { view: TasksView; person?: string | null; assignee?: string | null }) {
+    return hrisApiClient.get<TasksPage>(`/tasks${query(args)}`);
+  }
+  completedTasks(args: { view: TasksView; person?: string | null; assignee?: string | null; page?: number; size?: number }) {
+    return hrisApiClient.get<CompletedTasksPage>(`/tasks/completed${query(args)}`);
+  }
+  createTask(body: CreateTaskRequest) {
+    return hrisApiClient.post<{ id: string }>("/tasks/create", body as unknown as Record<string, unknown>);
+  }
+  moveTaskDue(id: string, dueDate: string) {
+    return hrisApiClient.patch<Task>(`/tasks/${id}/due`, { dueDate });
   }
   answerQuestionnaire(id: string, answers: Record<string, unknown>) {
     return hrisApiClient.post<Task>(`/tasks/${id}/questionnaire`, { answers });

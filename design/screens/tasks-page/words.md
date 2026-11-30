@@ -1,0 +1,470 @@
+# Tasks page (sidebar) — every string, state by state
+
+Generated from the board exports (visible text and aria-labels); the sidebar and the profile header are left out. Product strings are the UI; names, task titles and dates are sample content. Board notes (HW09) are notes, not UI.
+
+## TP1-MyTasks
+
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Welcome meeting
+- AM
+- Anna Miller
+- ·
+- Tue, 24 Nov
+- Record the right to work
+- Collect the laptop
+- DC
+- David Clark
+- Mon, 23 Nov
+- Today
+- 2
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- Tomorrow
+- 1
+- Thu 26
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- MJ
+- Mary Johnson
+- Coming up
+- 4
+- Next week · 30 Nov – 6 Dec
+- Turn off David’s accounts
+- Offboarding
+- Mon 30 Nov
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- Renew the work permit
+- Documents
+- JT
+- John Taylor
+- Mon 21 Dec
+
+## TP2-AllTasks
+
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Assignee:
+- Completed
+- Add task
+- Overdue
+- 5
+- AM
+- Complete your profile
+- Anna Miller
+- ·
+- Tue, 24 Nov
+- Welcome meeting
+- Record the right to work
+- Collect the laptop
+- David Clark
+- Mon, 23 Nov
+- DC
+- Return the access card
+- Today
+- 3
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- MJ
+- Sign the contract change
+- Mary Johnson
+- Tomorrow
+- 2
+- Thu 26
+- Read the employee handbook
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- Write the handover notes
+- Coming up
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Turn off David’s accounts
+- Offboarding
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- JT
+- Renew the work permit
+- Documents
+- John Taylor
+- Mon 21 Dec
+
+## TP3-Employee
+
+- Tasks
+- Completed
+- Add task
+- Overdue
+- 1
+- Complete your profile
+- Tue, 24 Nov
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- This week
+- to Sun 29
+- Pick your benefits
+- Coming up
+- 2
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- January 2027
+- Security training
+- Onboarding
+- Wed 20 Jan
+
+## TP4-AddTask
+
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Welcome meeting
+- AM
+- Anna Miller
+- ·
+- Tue, 24 Nov
+- Record the right to work
+- Collect the laptop
+- DC
+- David Clark
+- Mon, 23 Nov
+- Today
+- 2
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- Tomorrow
+- 1
+- Thu 26
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- MJ
+- Mary Johnson
+- Coming up
+- 4
+- Next week · 30 Nov – 6 Dec
+- Turn off David’s accounts
+- Offboarding
+- Mon 30 Nov
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- Renew the work permit
+- Documents
+- JT
+- John Taylor
+- Mon 21 Dec
+- Add a task
+- Task
+- What needs to be done
+- About
+- Pick a person
+- The task shows on this person’s profile.
+- Who does it
+- EB
+- Emma Brown (you)
+- Due
+- Pick a date
+- Cancel
+
+## TP5-PersonMenu
+
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Person
+- Search people
+- Anna Miller
+- 9
+- Alice Baker
+- 3
+- Ben Carter
+- 2
+- David Clark
+- 8
+- John Taylor
+- Mary Johnson
+- Oliver Hill
+- 1
+- Sofia Lind
+- Assignee:
+- Completed
+- Add task
+- Overdue
+- 5
+- AM
+- Complete your profile
+- ·
+- Tue, 24 Nov
+- Welcome meeting
+- Record the right to work
+- Collect the laptop
+- Mon, 23 Nov
+- DC
+- Return the access card
+- Today
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- MJ
+- Sign the contract change
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- Write the handover notes
+- Coming up
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Turn off David’s accounts
+- Offboarding
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- JT
+- Renew the work permit
+- Documents
+- Mon 21 Dec
+
+## TP6-PersonPicked
+
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Mary Johnson
+- Completed
+- Add task
+- Overdue
+- 0
+- Nothing due
+- Today
+- Wed 25
+- Tomorrow
+- Thu 26
+- This week
+- 1
+- to Sun 29
+- Order a second monitor
+- MJ
+- Coming up
+- Nothing coming up for Mary.
+
+## TP7-Completed
+
+- Tasks
+- My tasks
+- Completed
+- 11 tasks
+- Task
+- From
+- Person
+- This month
+- Add a photo
+- Onboarding
+- AM
+- Anna Miller
+- 23 Nov
+- Upload the signed offer
+- Signing
+- Create her accounts
+- DC
+- David Clark
+- 20 Nov
+- Prepare the workstation and accounts
+- 18 Nov
+- Book the welcome lunch
+- 10 Nov
+- Send the offer for signing
+- LN
+- Lena Novak
+- 2 Nov
+- October
+- Reference check
+- From a note
+- 30 Oct
+- Second interview notes
+- 21 Oct
+- Order the laptop
+- 13 Oct
+- September
+- Agree the start date
+- 28 Sep
+- December 2025
+- Sign the offer letter
+- 18 Dec 2025
+
+## TP8-Empty
+
+- Tasks
+- My tasks
+- 0
+- All tasks
+- 31
+- Completed
+- Add task
+- Nothing on your list
+- Tasks you need to do show up here — from onboarding, offboarding, documents and the ones you add.
+
+## TP9-Loading
+
+- Tasks
+- My tasks
+- All tasks
+
+## TP10-Error
+
+- Tasks
+- My tasks
+- All tasks
+- We couldn’t load your tasks
+- Nothing is lost. Try again in a moment.
+- Try again
+- Something went wrong: a ring broken into two arcs  (label)
+
+## TP11-LongAndMany
+
+- Tasks
+- My tasks
+- 27
+- All tasks
+- 31
+- Person:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 5
+- Welcome meeting
+- AM
+- Anna Miller
+- ·
+- Tue, 24 Nov
+- Collect the laptop and the access card from the reception desk
+- DC
+- David Clark
+- Mon, 23 Nov
+- Record the right to work
+- MO
+- Maximiliana Oberstrasse-Lindqvist
+- Book the exit interview
+- Order a desk
+- Today
+- 4
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- Introduce her to the team
+- Check the payroll details
+- Tomorrow
+- 1
+- Thu 26
+- Read the employee handbook and sign that you have read it
+- This week
+- 3
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- MJ
+- Mary Johnson
+- Write the handover notes
+- Coming up
+- 10
+- Next week · 30 Nov – 6 Dec
+- Turn off David’s accounts
+- Offboarding
+- Mon 30 Nov
+- Set up the pension for Maximiliana and send the forms to the provider
+- Onboarding
+- Tue 1 Dec
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- Renew the work permit
+- Documents
+- JT
+- John Taylor
+- Mon 21 Dec
+- Send the holiday schedule
+- Wed 23 Dec
+- January 2027
+- Book the 60-day check-in
+- Fri 29 Jan
+- February 2027
+- Book the 90-day check-in
+- Mon 22 Feb
+- That’s everything planned.

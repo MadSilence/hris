@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Alert02Icon, Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { ListToolbar } from "@/components/ui/ListToolbar";
@@ -77,8 +77,7 @@ export function LifecycleTemplatesContainer({ type }: Props) {
         archived={archivedCount > 0 ? { count: archivedCount, showing: showArchived, onChange: setShowArchived } : undefined}
         primary={
           <PermissionGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="EDIT">
-            <Button type="button" className="gap-1.5" onClick={() => setAdding(true)}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" onClick={() => setAdding(true)}>
               {t("templates.addTemplate")}
             </Button>
           </PermissionGate>

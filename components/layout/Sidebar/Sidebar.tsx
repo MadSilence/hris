@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type FC } from "react";
+import React, { useEffect, useState, type FC } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Key01Icon,
@@ -33,12 +33,20 @@ import {
 import { RowAction } from "@/components/ui/RowActionsMenu";
 import { Company } from "@/models/company";
 
+export type NavGroup = "personal" | "company";
+
 export type NavItem = {
   label: string;
   href: string;
   icon: IconSvgElement;
   badge?: number;
+  /** The sidebar's group (sidebar spec, 2026-11-30): none for Home and Chat on top, then *Personal* and *Company*. */
+  group?: NavGroup;
+  /** Label and icon always in `--accent-text` — Chat (D3). This is not the selected state, which still adds its fill. */
+  accent?: boolean;
 };
+
+const GROUP_ORDER: NavGroup[] = ["personal", "company"];
 
 export type SidebarProfile = {
   id: string;
@@ -51,6 +59,8 @@ type SidebarProps = {
   collapsed?: boolean;
   onToggle?: () => void;
   topItems: NavItem[];
+  /** The groups' labels, "Personal" and "Company". A label whose items are all hidden is not drawn. */
+  groupLabels?: Record<NavGroup, string>;
   bottomItems: NavItem[];
   profile: SidebarProfile;
   company?: Company;
@@ -101,6 +111,7 @@ const AppSidebar: FC<SidebarProps> = ({
   collapsed = false,
   onToggle,
   topItems,
+  groupLabels,
   bottomItems,
   profile,
   company,
@@ -135,7 +146,12 @@ const AppSidebar: FC<SidebarProps> = ({
 
     return (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
+        <SidebarMenuButton
+          asChild
+          isActive={active}
+          tooltip={item.label}
+          className={item.accent ? "text-accent-text [&>svg]:text-accent-text group-data-[state=collapsed]:[&>svg]:text-accent-text" : undefined}
+        >
           <Link href={item.href} aria-current={active ? "page" : undefined}>
             <Icon icon={item.icon} />
             <span>{item.label}</span>
@@ -154,6 +170,13 @@ const AppSidebar: FC<SidebarProps> = ({
   };
 
   const companyName = company?.name ?? "";
+
+  // Home and Chat first, then each group under its label — 16 above it, 4 below, as the menu's own gap (D1). Folded, the
+  // labels go and the icons keep the order.
+  const ungrouped = topItems.filter((item) => !item.group);
+  const groups = GROUP_ORDER.map((group) => ({ group, items: topItems.filter((item) => item.group === group) })).filter(
+    ({ items }) => items.length > 0,
+  );
 
   return (
     // Peeking, the column keeps its folded width: the open sidebar is absolute in the shell's row and lies over the page.
@@ -201,10 +224,17 @@ const AppSidebar: FC<SidebarProps> = ({
 
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip={t("menu.search")} onClick={onSearch} className="font-normal text-tertiary">
+              {/* Search as a field (D2): 36 high, no fill, 1 px `--border-field`, radius 8, padding 0 10, the icon and
+                  "Search" 14/20 400 tertiary, the shortcut as plain hint text — no chip. 12 under it before Home. Folded,
+                  the plain icon key as before. */}
+              <SidebarMenuButton
+                tooltip={t("menu.search")}
+                onClick={onSearch}
+                className="mb-3 h-9 border border-field bg-transparent px-2.5 font-normal text-tertiary [&>svg]:text-tertiary group-data-[state=collapsed]:mb-0 group-data-[state=collapsed]:border-0"
+              >
                 <Icon icon={Search01Icon} />
                 <span>{t("menu.search")}</span>
-                <kbd className="ml-auto font-sans text-hint text-tertiary group-data-[state=collapsed]:hidden">
+                <kbd className="ml-auto border-0 bg-transparent p-0 font-sans text-hint text-tertiary group-data-[state=collapsed]:hidden">
                   {searchShortcut}
                 </kbd>
               </SidebarMenuButton>
@@ -213,7 +243,23 @@ const AppSidebar: FC<SidebarProps> = ({
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarMenu>{topItems.map(renderItem)}</SidebarMenu>
+          <SidebarMenu>
+            {ungrouped.map(renderItem)}
+            {groups.map(({ group, items }) => (
+              <React.Fragment key={group}>
+                {groupLabels && (
+                  <li
+                    role="presentation"
+                    data-slot="sidebar-group-label"
+                    className="mt-3 truncate px-2 text-hint font-medium text-tertiary group-data-[state=collapsed]:hidden"
+                  >
+                    {groupLabels[group]}
+                  </li>
+                )}
+                {items.map(renderItem)}
+              </React.Fragment>
+            ))}
+          </SidebarMenu>
         </SidebarContent>
 
         <SidebarFooter className="gap-3 group-data-[state=collapsed]:pb-5">

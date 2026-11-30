@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Add01Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -40,11 +40,10 @@ export default function AssignedUsersTableHeader({
         {onShowHistoryChange ? <HistoryToggle showing={showHistory} onChange={onShowHistoryChange}/> : null}
         {/* Assigning roles is gated by PEOPLE.PROFILE MANAGE on the backend, not ROLES.ROLE. */}
         <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
-          <Button type="button"
+          <Button glyph="add" type="button"
             onClick={() => (cannotAssignReason ? explain(cannotAssignReason) : onAssignClick?.())}
-            className="gap-1.5"
+
           >
-            <Icon icon={Add01Icon} size="sm" />
             {t("roles.assigned.assign")}
           </Button>
         </PermissionGate>

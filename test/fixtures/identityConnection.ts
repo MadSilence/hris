@@ -30,6 +30,7 @@ export const identityConnection = (over: Partial<IdentityConnectionDTO> = {}): I
   secretExpiresAt: null,
   samlCertificateExpiresAt: null,
   linkedCount: 0,
+  emailDriftCount: 0,
   version: 1,
   ...over,
 });

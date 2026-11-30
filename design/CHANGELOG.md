@@ -4,6 +4,38 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-11-30** — **Tasks built** from your package of 30 Nov (`screens/profile-tasks`, `screens/tasks-page`,
+  `screens/home-processes`, all `built`; what differs is each "Built"; not walked yet, pictures owed): the profile's
+  Tasks tab, the sidebar page `/tasks`, the task window and the add-task window, the header slot "Onboarding · 4 of 12".
+  New shared components **`ProcessLine`, `TaskCard`, `TaskRow`, `TaskDialog`** (`components/modules/tasks`). New
+  tokens: the **process colours `--process-*`** (bars #4BAE76 / #E3AA48 / #5B8FE0, lines in-progress / approved /
+  Bronze), a radius role **`rounded-task-column`** (14) and two type roles, **`text-task-title`** (24/30 600 −0.015em,
+  Inter Tight) and **`text-task-body`** (15/22) — please add them to the package. "Last day" in the header is the Bronze
+  pill now. Open with you: the 40 px column fade (we use the 24 px mask), a hand-made task's source, the kinds the
+  window does not draw (G3).
+- **2026-11-30** — **The news post dialog and the new sidebar built** from your package of 30 Nov
+  (`screens/company-hub-post-dialog`, `screens/sidebar`, both `built`; what differs is each "Built"; not walked yet,
+  pictures owed): a post opens over the page one was on (Back or × returns to it), a direct link over the News list,
+  the old post page gone; the sidebar's Personal / Company groups, Search as a field, Chat in the accent with its
+  coming-soon page. New type role **`text-hub-sheet-title`** (28/34, the post on a phone) — please add it to the
+  package. Reports waits for its screens before it joins the sidebar. Manage hub: the tabs are the segmented track
+  (QA42), Drafts' empty state centred with its line and the counts in pills (QA44), every add control the bare plus (QA45).
+- **2026-11-30** — **The owner's answers to four of those questions** (not walked yet):
+  - **40 under the profile's tab row, for every tab** (DT5): `ProfileShell` gives it, Notes no longer adds its own;
+  - **"Who should upload it" is the chip people field** (R03, R5) — the shared people picker, typing is the search,
+    The person first; **one uploader per request** stays (several people is the People table's window, R10);
+  - the row pill **stays 12/16** (S4) and the categories page **keeps the shared settings frame** (X9) — nothing built.
+- **2026-11-30** — **What the 19 Nov build left, documents and profile** (not walked yet):
+  - **the menu's accent hover, product-wide** (DT11): the item under the pointer or the keys is accent-subtle with its
+    label and icon in the accent; a dangerous item stays red (`components/desact/dropdown-menu`, `rules/` synced);
+  - the Documents section draws **photos** in every row, and the one-person strip says "Senior product designer ·
+    Design" (D06) — each part only for a reader who may see it;
+  - a folder whose files are all hidden from its person is **hidden from them** (R10);
+  - Settings › Document categories: the **frameless list** of X07 (rows 56, the rules on the name's line). The page's
+    own frame — breadcrumb, no back button, no search, Add on the title row (X9) — is not built: every settings page
+    shares the frame, so it is a question;
+  - not built, questions for you: the 24 vs 40 under the profile's tab row (DT5 says 24, Time off and Notes 40); the
+    row pill at 11/16 (S4 — the system has no 11 px type); the chip people field with several uploaders (R3, R5).
 - **2026-11-27** — **Profile → Notes built** from your package of 27 Nov (`screens/profile-notes`, status `built`; what
   differs is its "Built"). Three new components as you named them — the **note composer**, the **note**, the **task
   link chip**. For the package: please add **`--accent-faint`** (accent 3 % over white — the pinned note's tint, now

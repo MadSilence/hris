@@ -18,7 +18,7 @@ import {
   type PickedUser,
 } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import type { TeamTreeNode } from "@/models/teams";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 
@@ -87,11 +87,11 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
             {formik.touched.name && formik.errors.name && <FieldError>{formik.errors.name}</FieldError>}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="team-code">{tShared("code")}</Label>
+            <Label htmlFor="team-code">{tShared("code")}<OptionalMark /></Label>
             <Input id="team-code" name="code" value={formik.values.code} onChange={formik.handleChange} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="team-description">{tCommon("fields.description")}</Label>
+            <Label htmlFor="team-description">{tCommon("fields.description")}<OptionalMark /></Label>
             <Input id="team-description" name="description" value={formik.values.description} onChange={formik.handleChange} />
           </div>
           <div className="space-y-1.5">

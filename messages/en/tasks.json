@@ -1,0 +1,135 @@
+{
+  "processLine": {
+    "starts": "starts {date}",
+    "lastDay": "last day {date}",
+    "finished": "finished {date}",
+    "progress": "{done} of {total} done",
+    "overdue": "{count} overdue",
+    "open": "Open"
+  },
+  "header": {
+    "progress": "{process} · {done} of {total}"
+  },
+  "bar": {
+    "allTasks": "All tasks",
+    "yourTasks": "Your tasks",
+    "assignee": "Assignee:",
+    "person": "Person:",
+    "everyone": "Everyone",
+    "completed": "Completed",
+    "addTask": "Add task",
+    "clearFilter": "Clear the filter"
+  },
+  "menu": {
+    "assignee": "Assignee",
+    "person": "Person",
+    "you": "You",
+    "searchPeople": "Search people",
+    "noMatch": "No one matches"
+  },
+  "columns": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "thisWeek": "This week",
+    "toDay": "to {day}",
+    "nothingDue": "Nothing due"
+  },
+  "card": {
+    "after": "after {tasks}",
+    "onlyCanTick": "Only {name} can tick this",
+    "tick": "Mark “{title}” done",
+    "waiting": "Waiting for another task",
+    "moveDue": "Move the due date"
+  },
+  "comingUp": {
+    "title": "Coming up",
+    "nextWeek": "Next week · {range}",
+    "noDate": "No date",
+    "end": "That’s everything planned for {name}.",
+    "endPage": "That’s everything planned.",
+    "filterNothing": "Nothing coming up for {name}."
+  },
+  "source": {
+    "PREBOARDING": "Preboarding",
+    "ONBOARDING": "Onboarding",
+    "OFFBOARDING": "Offboarding",
+    "SIGNING": "Signing",
+    "NOTE": "From a note",
+    "DOCUMENT_REQUEST": "Documents",
+    "APPROVAL": "Approval",
+    "REVIEW": "Review",
+    "AUTOMATION": "Automation"
+  },
+  "completed": {
+    "title": "Completed",
+    "count": "{count, plural, one {# task} other {# tasks}}",
+    "task": "Task",
+    "from": "From",
+    "doneBy": "Done by",
+    "person": "Person",
+    "completedOn": "Completed",
+    "thisMonth": "This month",
+    "done": "Done",
+    "emptyTitle": "Nothing completed yet",
+    "emptyDescription": "Tasks show up here once they’re done."
+  },
+  "empty": {
+    "title": "No tasks for {name}",
+    "description": "Tasks from onboarding, offboarding and documents show up here."
+  },
+  "error": {
+    "title": "We couldn’t load the tasks",
+    "pageTitle": "We couldn’t load your tasks",
+    "description": "Nothing is lost. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "window": {
+    "due": "Due {date}",
+    "dueLate": "Due {date} · {count, plural, one {# day late} other {# days late}}",
+    "saveAndMarkDone": "Save and mark done",
+    "markDone": "Mark done",
+    "doesThis": "<b>{name}</b> does this",
+    "opensAfter": "Opens after <link>{task}</link> is done.",
+    "failed": "We couldn’t mark it done. Nothing is lost — try again.",
+    "sign": "Open to sign",
+    "fillThis": "Fill this in"
+  },
+  "add": {
+    "titleFor": "Add a task for {name}",
+    "title": "Add a task",
+    "task": "Task",
+    "taskPlaceholder": "What needs to be done",
+    "about": "About",
+    "aboutPlaceholder": "Pick a person",
+    "aboutHint": "The task shows on this person’s profile.",
+    "who": "Who does it",
+    "you": "{name} (you)",
+    "due": "Due",
+    "duePlaceholder": "Pick a date",
+    "cancel": "Cancel",
+    "submit": "Add task",
+    "titleRequired": "Write what needs to be done",
+    "dueRequired": "Pick a due date",
+    "aboutRequired": "Pick a person"
+  },
+  "move": {
+    "title": "Move to",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nextMonday": "Next Monday",
+    "pick": "Pick a date"
+  },
+  "toast": {
+    "done": "Task done",
+    "added": "Task added",
+    "moved": "Moved to {date}"
+  },
+  "page": {
+    "title": "Tasks",
+    "myTasks": "My tasks",
+    "allTasks": "All tasks",
+    "emptyTitle": "Nothing on your list",
+    "emptyDescription": "Tasks you need to do show up here — from onboarding, offboarding, documents and the ones you add."
+  }
+}

@@ -93,6 +93,7 @@ export function TemplatePreviewDialog({ open, type, name, items, onCloseAction }
       description: i.description || null,
       status: "OPEN",
       dueKind: i.dueKind,
+      offsetDays: i.offsetDays ?? null,
       dueDate: dueOf(i),
       fields: i.kind === "FILL_FIELDS" ? fieldsOf(i) : null,
       categoryName: categoryName(i.categoryId),

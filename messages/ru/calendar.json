@@ -87,7 +87,6 @@
   "request": {
     "title": "Заявка на отсутствие",
     "titleFor": "Заявка на отсутствие: {name}",
-    "note": "Комментарий <muted>(необязательно)</muted>",
     "notePlaceholder": "Что стоит знать вашему руководителю",
     "coverage": {
       "submitted": "Заявка отправлена.",
@@ -104,6 +103,8 @@
   "userCalendar": {
     "previousMonth": "Предыдущий месяц",
     "nextMonth": "Следующий месяц",
+    "day": "{weekday}, {date}",
+    "dayWithEvents": "{day}: {events}",
     "legend": {
       "holiday": "Праздничный день",
       "approved": "Отсутствие — согласовано",

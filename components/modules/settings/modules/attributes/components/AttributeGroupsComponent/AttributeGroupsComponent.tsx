@@ -437,7 +437,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
 
           {/* A section with its fields, ready-made (TEMPLATES_DESIGN.md § 4.3): the field sets of the catalogue. */}
           <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">
-            <Button asChild variant="secondary">
+            <Button glyph="add" asChild variant="secondary">
               <Link href="/settings/general/templates?kind=FIELD_SET" className="no-underline">
                 {t("addFromLibrary")}
               </Link>
@@ -445,8 +445,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
           </PermissionGate>
 
           <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">
-            <Button type="button" className="gap-1.5" onClick={onCreateGroup}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" onClick={onCreateGroup}>
               {t("addSection")}
             </Button>
           </PermissionGate>

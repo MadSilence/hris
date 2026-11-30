@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -163,8 +163,7 @@ export const PublishPageDialog: React.FC<{
                   </li>
                 ))}
               </ul>
-              <Button type="button" variant="ghost" size="sm" className="w-fit gap-1.5" onClick={() => setPoints((all) => [...all, ""])}>
-                <Icon icon={Add01Icon} size="sm" />
+              <Button glyph="add" type="button" variant="ghost" size="sm" className="w-fit" onClick={() => setPoints((all) => [...all, ""])}>
                 {t("editor.addPoint")}
               </Button>
             </div>

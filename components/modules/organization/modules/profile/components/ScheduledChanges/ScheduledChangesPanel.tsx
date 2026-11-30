@@ -175,8 +175,8 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
       >
         {moving && (
           <div className="grid gap-1.5">
-            {/* Pre-filled and cannot be emptied, so no asterisk (FORMS_AND_FIELDS.md § 1). */}
-            <RequiredLabel htmlFor="scheduled-change-date">{rescheduleDateLabelOf(t, moving)}</RequiredLabel>
+            {/* Pre-filled and cannot be emptied, so no mark (FORMS_AND_FIELDS.md § 1). */}
+            <RequiredLabel htmlFor="scheduled-change-date" required>{rescheduleDateLabelOf(t, moving)}</RequiredLabel>
             <DatePicker
               id="scheduled-change-date"
               value={date}

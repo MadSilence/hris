@@ -201,7 +201,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
               {(preview?.hireDateRequired || fieldErrors.hireDate) && (
                 <div className="space-y-1.5">
                   <RequiredLabel htmlFor="start-hire-date" required>{t("start.hireDate")}</RequiredLabel>
-                  <DatePicker id="start-hire-date" value={hireDate} onChange={setHireDate} ariaLabel={t("start.hireDate")} />
+                  <DatePicker clearable={false} id="start-hire-date" value={hireDate} onChange={setHireDate} ariaLabel={t("start.hireDate")} />
                   <p className="text-hint text-tertiary">{t("start.hireDateHint")}</p>
                   {fieldErrors.hireDate && <FieldError>{fieldErrors.hireDate}</FieldError>}
                 </div>

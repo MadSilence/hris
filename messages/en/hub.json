@@ -59,7 +59,9 @@
     "error": "Couldn't load the news",
     "noMatch": "No news matches this",
     "forMeEmptyTitle": "Nothing just for you yet",
-    "forMeEmptyAction": "See everything"
+    "forMeEmptyAction": "See everything",
+    "postErrorTitle": "We couldn’t load this post",
+    "postErrorLine": "Nothing is lost. Try again in a moment."
   },
   "handbook": {
     "title": "Handbook",
@@ -148,8 +150,7 @@
     "seeWho": "See who",
     "noOne": "No one matches these filters",
     "discardTitle": "Discard changes?",
-    "discardLine": "The changes to who sees it will be lost.",
-    "optional": " (optional)"
+    "discardLine": "The changes to who sees it will be lost."
   },
   "editor": {
     "bold": "Bold",
@@ -246,7 +247,6 @@
     "view": "View",
     "discardTitle": "Discard this post?",
     "discardLine": "What you wrote will be lost.",
-    "optional": " (optional)",
     "addFilter": "Add filter",
     "removeFilter": "Remove {filter}"
   },
@@ -376,14 +376,11 @@
       "reminded": "{count, plural, one {Reminded # person} other {Reminded # people}}"
     },
     "posts": {
-      "all": "All · {count}",
-      "published": "Published · {count}",
-      "scheduled": "Scheduled · {count}",
-      "drafts": "Drafts · {count}",
       "search": "Search posts",
       "emptyTitle": "No posts yet",
       "emptyLine": "Write the first one for your team.",
       "noDrafts": "No drafts",
+      "noDraftsLine": "Posts you start and don’t publish wait here.",
       "noScheduled": "No scheduled posts",
       "noPublished": "Nothing published yet",
       "error": "Couldn't load posts",

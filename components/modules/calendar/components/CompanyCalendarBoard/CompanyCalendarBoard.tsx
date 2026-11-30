@@ -258,7 +258,9 @@ export const CompanyCalendarBoard: FC<Props> = ({
   return (
     <BoardContext.Provider value={context}>
       <div
-        className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-divider bg-card"
+        // No frame (N01, QA12): the board runs full-bleed under one hairline — the container takes it past the page's
+        // padding to the sidebar, the window's right edge and its bottom.
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-divider bg-card"
         style={{ ["--holiday-tint" as string]: "color-mix(in srgb, var(--accent) 9%, transparent)" }}
       >
         <div ref={scrollRef} data-calendar-scroll="" onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">

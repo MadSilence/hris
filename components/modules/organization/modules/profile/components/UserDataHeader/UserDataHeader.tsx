@@ -28,7 +28,8 @@ import { leaveClasses } from "@/lib/theme/leave";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
 import { ManageAccountDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog";
 import { usePersonAbsenceSummary } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
-import { accountPillOf, nameStatusOf, setActiveDescriptionKey, type AccountPill, type NameStatus, type ReturnDays } from "./headerStatus";
+import { PROCESS_VISUALS, useProcessSummary } from "@/components/modules/tasks";
+import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey, type AccountPill, type MenuStatus, type NameStatus, type ReturnDays } from "./headerStatus";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
@@ -62,6 +63,7 @@ import {
   useUserScheduledChanges,
 } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
 
 export type UserDataHeaderProps = {
@@ -106,6 +108,10 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // "Back" and the next leave (R12) are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
+  // Starts, Last day and "Onboarding · 4 of 12" are for whoever may see the person's processes (the Tasks package's
+  // header slot): the server's answer on this person, and the process lines it reads.
+  const seesProcesses = ((userProp ?? userFetched)?.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("VIEW");
+  const { data: processSummaries } = useProcessSummary(userId, seesProcesses);
   // "Back {first working day}" counts as the leave card does (W14): the company's week and the person's holidays,
   // asked only while they are off.
   const { company } = useCompanyData();
@@ -247,15 +253,13 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
    * The ⋯ per status (AQ-08, U8): a person is Draft (not invited yet), Joining (invited), Active (also with a last
    * day ahead) or Inactive (archived — by hand, or after the last day). Every item is shown only where it can act.
    */
-  const menuStatus: "draft" | "joining" | "active" | "inactive" =
+  const menuStatus: MenuStatus =
     isArchived ? "inactive" : isDraft ? "draft" : isInvited ? "joining" : "active";
   const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
-  // Preboarding is for somebody with no account; onboarding for somebody who is in the system.
-  const mayPreboard = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "joining");
-  const mayOnboard = canManageProfiles && !isOwnProfile && (menuStatus === "joining" || menuStatus === "active");
-  // An offboarding counts from the last working day, so it needs the termination recorded — before or after
-  // the day itself (DECISIONS.md § "Lifecycle tasks", D1).
-  const mayOffboard = canManageProfiles && !isOwnProfile && menuStatus === "active" && Boolean(user.terminationDate);
+  // "Start …" follows PEOPLE.LIFECYCLE_PROCESSES EDIT on this person, not the profile right (processStartsOf).
+  const { preboarding: mayPreboard, onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
+    menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
+  });
   // BLOCK is scoped on the person, so the server's per-target answer decides — not "do I hold it anywhere". Never on
   // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account (R13); a draft
   // has no account to manage.
@@ -283,15 +287,14 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayPreboard || mayOnboard ||
     secondGroup || mayDelete;
 
+  // The second fact is the person's team (QA7, QR3) — never the department.
   const teamFact = user.teams && user.teams.length > 0
     ? { label: t("profile.header.teams", { count: user.teams.length }), value: user.teams.map((team) => team.name).join(", ") }
-    : user.department?.name
-      ? { label: t("profile.header.department"), value: user.department.name }
-      : null;
+    : null;
   const tenure = tenureOf(t, user.hireDate);
   // Before the first day the fact reads "—", with no tooltip (QR3); with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
-  const nameStatus = nameStatusOf(user, absences, undefined, returnDays);
+  const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
   const accountPill = accountPillOf(user);
 
   const rawAvatarUrl =
@@ -356,11 +359,18 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   label={t("profile.header.manager")}
                   mark={
                     <Avatar className="size-9">
-                      <AvatarFallback name={user.manager.name} className="text-hint">{initialsOf(user.manager.name)}</AvatarFallback>
+                      {user.manager.avatarUrl ? <AvatarImage src={user.manager.avatarUrl} alt={user.manager.name} /> : null}
+                      {/* Initials 600 (the avatar rule, QA6). */}
+                      <AvatarFallback name={user.manager.name} className="text-hint font-semibold">
+                        {initialsOf(user.manager.name)}
+                      </AvatarFallback>
                     </Avatar>
                   }
                 >
-                  <Link href={`/organization/people/${user.manager.id}`} className="text-primary no-underline hover:underline">
+                  <Link
+                    href={`/organization/people/${user.manager.id}`}
+                    className="inline-block max-w-full truncate align-top text-primary no-underline hover:underline"
+                  >
                     {user.manager.name}
                   </Link>
                 </HeaderFact>
@@ -374,7 +384,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 <HeaderFact label={t("profile.header.withUs")} mark={<FactIcon icon={Calendar03Icon} />}>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span tabIndex={0} className="cursor-default outline-none" suppressHydrationWarning>{tenure}</span>
+                      <span tabIndex={0} className="inline-block max-w-full truncate align-top cursor-default outline-none" suppressHydrationWarning>{tenure}</span>
                     </TooltipTrigger>
                     <TooltipContent>
                       {t("profile.header.since", { date: shortDates.date(user.hireDate) })}
@@ -773,6 +783,8 @@ function HeaderFact({ label, mark, children }: { label: string; mark: React.Reac
       {mark}
       <div className="min-w-0">
         <p className="text-hint text-tertiary">{label}</p>
+        {/* Label → value 2 for every fact (QA6): a link or a tooltip's span inside is a block of the line's height,
+            so an inline box no longer sits lower than plain text. */}
         <div className="mt-0.5 truncate text-body font-medium text-primary">{children}</div>
       </div>
     </div>
@@ -796,17 +808,21 @@ function FactIcon({ icon }: { icon: React.ComponentProps<typeof Icon>["icon"] })
 function NameStatusMark({ status, userId }: { status: NameStatus; userId: string }) {
   const t = useTranslations("organization");
   const dates = useShortDates();
+  // The next leave's link leaves the tab below like a tab click does, so it asks first about an unsaved draft (B10).
+  const { guardLink } = useProfileEditGuard();
   switch (status.kind) {
     case "starts":
       return <StatusBadge status="scheduled" label={t("profile.header.starts", { date: dates.date(status.date, { weekday: true }) })} />;
     case "lastDay":
+      // The offboarding's Bronze (the Tasks package, header slot) — the process colour, product-wide.
       return (
-        <StatusBadge
-          status="pending"
-          icon={Logout03Icon}
-          label={t("profile.header.lastDay", { date: dates.date(status.date, { weekday: true }) })}
-        />
+        <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.OFFBOARDING.line)}>
+          <Icon icon={Logout03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.OFFBOARDING.iconClass)} />
+          {t("profile.header.lastDay", { date: dates.date(status.date, { weekday: true }) })}
+        </span>
       );
+    case "onboarding":
+      return <OnboardingStatusMark done={status.done} total={status.total} />;
     case "back": {
       const leave = leaveClasses(status.color ?? "gray");
       return (
@@ -821,9 +837,11 @@ function NameStatusMark({ status, userId }: { status: NameStatus; userId: string
     }
     case "nextLeave": {
       const leave = leaveClasses(status.color ?? "gray");
+      const href = `/organization/people/${encodeURIComponent(userId)}/time-off`;
       return (
         <Link
-          href={`/organization/people/${encodeURIComponent(userId)}/time-off`}
+          href={href}
+          onClick={(e) => guardLink(e, href)}
           className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-secondary no-underline hover:underline"
         >
           <span aria-hidden className={cn("size-2 rounded-pill", leave.edge)} />
@@ -835,6 +853,18 @@ function NameStatusMark({ status, userId }: { status: NameStatus; userId: string
       );
     }
   }
+}
+
+/** "Onboarding · 4 of 12" in the onboarding's green with Login03 (the Tasks package, header slot). */
+function OnboardingStatusMark({ done, total }: { done: number; total: number }) {
+  const tTasks = useTranslations("tasks");
+  const tLifecycle = useTranslations("lifecycle");
+  return (
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.ONBOARDING.line)}>
+      <Icon icon={Login03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.ONBOARDING.iconClass)} />
+      {tTasks("header.progress", { process: tLifecycle("processType.ONBOARDING"), done, total })}
+    </span>
+  );
 }
 
 /** The account, always on the right (QR3s): the shared status chip, Locked and Login paused included. */

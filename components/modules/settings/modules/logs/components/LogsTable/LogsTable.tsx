@@ -1,6 +1,6 @@
 "use client";
 
-import { displayLocale, threeLetterMonths, twelveHourClock, useDisplayLocale } from "@/lib/date";
+import { useShortDates, useTimeFormatter } from "@/lib/date";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -42,7 +42,8 @@ export const LogsTable: React.FC<{
   query: string;
 }> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, query }) => {
   const t = useTranslations("settings.logs.table");
-  const locale = useDisplayLocale();
+  const shortDates = useShortDates();
+  const time = useTimeFormatter();
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
   const scroller = React.useRef<HTMLDivElement | null>(null);
   const sentinel = React.useRef<HTMLDivElement | null>(null);
@@ -119,7 +120,7 @@ export const LogsTable: React.FC<{
                     aria-expanded={open}
                   >
                     <TableCell className="whitespace-nowrap text-body text-tertiary">
-                      {formatWhen(row.createdAt, locale)}
+                      {formatWhen(row.createdAt, shortDates.date, time)}
                     </TableCell>
 
                     <TableCell>
@@ -222,8 +223,10 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const tCommon = useTranslations("common");
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const changes = metadata.changes as Record<string, unknown> | undefined;
+  const exported = exportFacts(metadata);
+  const shown = exported ? EXPORT_KEYS : [];
   const rest = Object.fromEntries(
-    Object.entries(metadata).filter(([key]) => key !== "changes" && key !== "traceId"),
+    Object.entries(metadata).filter(([key]) => key !== "changes" && key !== "traceId" && !shown.includes(key)),
   );
 
   return (
@@ -240,6 +243,16 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
         <Fact label={t("objectId")} value={row.objectId}/>
         <Fact label={t("device")} value={row.userAgent}/>
       </dl>
+
+      {exported && (
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
+          <Fact label={t("export.format")} value={exported.format}/>
+          <Fact label={t("export.rows")} value={String(exported.rows)}/>
+          {exported.sheets.map(([code, count]) => (
+            <Fact key={code} label={t("export.sheetRows", { sheet: sheetLabel(code, t) })} value={String(count)}/>
+          ))}
+        </dl>
+      )}
 
       {row.mentions && row.mentions.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-8 gap-y-1 text-hint sm:grid-cols-2">
@@ -310,22 +323,61 @@ const mentionLabel = (key: string, t: DetailTranslator): string => {
   return labelKey ? t(labelKey) : humanise(key.replace(/Id/, ""));
 };
 
+/**
+ * What an export carried (`ExportAuditService`): the format, the main sheet's rows, and every other sheet's
+ * count beside them by the sheet's code — `{ "permissions": 120 }`. Null for any row that is not an export.
+ */
+const EXPORT_KEYS = ["format", "rows", "sheets"];
+
+type ExportFacts = { format: string; rows: number; sheets: Array<[string, number]> };
+
+export const exportFacts = (metadata: Record<string, unknown>): ExportFacts | null => {
+  const { format, rows, sheets } = metadata;
+  if (typeof format !== "string" || typeof rows !== "number") return null;
+  const others = sheets && typeof sheets === "object" && !Array.isArray(sheets)
+    ? Object.entries(sheets as Record<string, unknown>)
+      .filter((entry): entry is [string, number] => typeof entry[1] === "number")
+    : [];
+  return { format, rows, sheets: others };
+};
+
+const SHEET_LABELS = {
+  summary: "export.sheets.summary",
+  entries: "export.sheets.entries",
+  sections: "export.sheets.sections",
+  attributes: "export.sheets.attributes",
+  options: "export.sheets.options",
+  holidays: "export.sheets.holidays",
+  assignedUsers: "export.sheets.assignedUsers",
+  assignedPeople: "export.sheets.assignedPeople",
+  people: "export.sheets.people",
+  permissions: "export.sheets.permissions",
+  generalInformation: "export.sheets.generalInformation",
+  structure: "export.sheets.structure",
+} as const;
+
+const sheetLabel = (code: string, t: DetailTranslator): string => {
+  const labelKey: (typeof SHEET_LABELS)[keyof typeof SHEET_LABELS] | undefined =
+    SHEET_LABELS[code as keyof typeof SHEET_LABELS];
+  return labelKey ? t(labelKey) : humanise(code.replace(/([a-z])([A-Z])/g, "$1_$2"));
+};
+
 const humanise = (code: string | null): string => {
   if (!code) return "—";
   const spaced = code.replace(/_/g, " ").toLowerCase();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };
 
-/** The company's own clock is the backend's job; this only has to be readable and stable. */
-const formatWhen = (iso: string, locale?: string): string => {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return threeLetterMonths(date.toLocaleString(locale ?? displayLocale(), {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    // The company's clock: 12-hour in the US, 24-hour elsewhere (lib/date.ts `formatTime`).
-    hourCycle: twelveHourClock({ language: locale }) ? "h12" : "h23",
-  }));
+/**
+ * "30 Nov, 08:34" (QA41): the short date in the company's order — the year only for another year — and the company's
+ * clock, "Nov 30, 8:34 AM" in the US.
+ */
+const formatWhen = (
+  iso: string,
+  date: (value: Date) => string,
+  time: (value: Date) => string,
+): string => {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  return `${date(at)}, ${time(at)}`;
 };

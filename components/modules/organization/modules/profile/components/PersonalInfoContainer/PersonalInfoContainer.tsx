@@ -31,6 +31,7 @@ import { ProfileSectionCard, SectionEditButton } from "./components/ProfileSecti
 import { useSWRConfig } from "swr";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { PositionHistoryPanel } from "@/components/modules/organization/modules/profile/components/PositionHistoryPanel";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -391,13 +392,15 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setSaveError(null);
     try {
       // One request for every open block: the server checks each field it carries before writing
-      // any, and refuses the whole save if one of them may not be written.
-      const res = await updateUserAction({
+      // any, and refuses the whole save if one of them may not be written. A change of one's own email asks
+      // "confirm it is you" and then confirms by a link to the new address; an admin's change of somebody else's
+      // applies at once (O4, QA32) — but over a protected account, where the server asks too.
+      const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
         version: openedAtVersion,
         ...system,
         ...(Object.keys(attributes).length > 0 ? { attributes } : {}),
-      });
+      }));
       if (res.status === ActionStatus.SUCCESS) {
         setInitialValues(draftValues);
         closeAll();

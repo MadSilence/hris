@@ -19,6 +19,13 @@ const offsetText = (t: LifecycleT, n: number, leaving: boolean): string => {
 };
 
 /**
+ * A task whose date somebody moved by hand (`PATCH /tasks/{id}/due`, LIFECYCLE_PROCESSES.md § 4.12): `OFFSET` with no
+ * offset — that day, which a rebase leaves. It is said by its date alone, never "On the start day".
+ */
+export const isFixedDue = (dueKind: DueKind, offsetDays: number | null | undefined): boolean =>
+  dueKind === "OFFSET" && (offsetDays === null || offsetDays === undefined);
+
+/**
  * "7 days before start", "On the start day", "3 days after start", "By the start day" — or, for an offboarding,
  * counted from the last working day: "By the last day", "2 days after the last day".
  */

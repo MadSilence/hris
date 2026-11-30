@@ -21,7 +21,7 @@ import {
   type NodeMouseHandler,
   type OnNodeDrag,
 } from "@xyflow/react";
-import { Add01Icon, Alert02Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Alert02Icon, } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
@@ -178,8 +178,7 @@ function LaneHeaders({ layout, readOnly, onAdd, onAddPerson }: {
         <div className="absolute left-0 right-0 px-3 pt-2" style={{ top: y + layout.height * zoom }}>
           <Popover open={picking} onOpenChange={setPicking}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-secondary">
-                <Icon icon={UserAdd01Icon} size="sm" />
+              <Button glyph="add" type="button" variant="ghost" size="sm" className="text-secondary">
                 {t("canvas.addPerson")}
               </Button>
             </PopoverTrigger>

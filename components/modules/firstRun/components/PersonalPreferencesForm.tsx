@@ -21,7 +21,7 @@ import { updateUserSettingsAction } from "@/components/modules/firstRun/actions"
 import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/firstRun/hooks";
 import { setDisplayPreferences } from "@/lib/date";
 import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
-import { LOCALES, toLanguage } from "@/i18n/locales";
+import { languagesOffered, toLanguage } from "@/i18n/locales";
 
 /**
  * Not the shared `NONE_VALUE`: there is no "no value" state here. Everybody reads times in some zone,
@@ -111,7 +111,7 @@ export function LanguageSelect({
       </SelectTrigger>
       <SelectContent>
         {followLabel && <SelectItem value={FOLLOW_COMPANY}>{followLabel}</SelectItem>}
-        {LOCALES.map((code) => (
+        {languagesOffered(value).map((code) => (
           <SelectItem key={code} value={code}>{tCommon(`language.${code}`)}</SelectItem>
         ))}
       </SelectContent>
@@ -176,7 +176,7 @@ export const PersonalPreferencesForm: React.FC = () => {
   return (
     <form onSubmit={save} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <RequiredLabel htmlFor="settings-timezone">{t("preferences.timeZone.label")}</RequiredLabel>
+        <RequiredLabel htmlFor="settings-timezone" required>{t("preferences.timeZone.label")}</RequiredLabel>
         <TimeZoneSelect
           id="settings-timezone"
           value={timeZone}
@@ -190,7 +190,7 @@ export const PersonalPreferencesForm: React.FC = () => {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <RequiredLabel htmlFor="settings-language">{t("preferences.language.label")}</RequiredLabel>
+        <RequiredLabel htmlFor="settings-language" required>{t("preferences.language.label")}</RequiredLabel>
         <LanguageSelect
           id="settings-language"
           value={language}

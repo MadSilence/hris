@@ -1,0 +1,76 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { moveTaskDueAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
+import type { Task } from "@/models/lifecycle";
+import { daysBetween } from "../lib/buckets";
+import { useTaskDates } from "../lib/taskDates";
+import { useInvalidateTasks } from "./useTasksQueries";
+
+/**
+ * What a card, a row and the task window do: **done** is held on the server with Undo (`TASK_COMPLETE`,
+ * HELD_ACTIONS.md) — the card leaves its column at once, because the server already reads it as done for its author,
+ * and the toast says "Task done" + Undo; an admin ticking somebody else's task goes the same way, the server taking
+ * the on-behalf path (O8). **Moving a date** is direct: logged, the assignee told, "Moved to Wed 25".
+ */
+export const useTaskActions = (today: string | undefined) => {
+  const t = useTranslations("tasks");
+  const dates = useTaskDates();
+  const invalidate = useInvalidateTasks();
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
+
+  const mark = (id: string, on: boolean) =>
+    setBusy((now) => {
+      const next = new Set(now);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  /** Resolves true once held; false when refused (shown by a card, or by the caller with `quiet`). */
+  const complete = async (task: Task, options?: { documentId?: string | null; quiet?: boolean }): Promise<boolean> => {
+    mark(task.id, true);
+    try {
+      return await holdWithUndo({
+        kind: "TASK_COMPLETE",
+        targetId: task.id,
+        // `POST /tasks/{id}/complete`'s own body.
+        payload: { documentId: options?.documentId ?? null },
+        message: t("toast.done"),
+        invalidate,
+        quietRefusal: options?.quiet,
+      });
+    } finally {
+      mark(task.id, false);
+    }
+  };
+
+  /** "Wed 25" for a day within a week of today, the full date otherwise. */
+  const movedWord = (dueDate: string) => {
+    const ahead = today ? daysBetween(today, dueDate) : Infinity;
+    return ahead >= 0 && ahead < 7 ? dates.day(dueDate) : dates.due(dueDate);
+  };
+
+  const move = async (task: Task, dueDate: string): Promise<boolean> => {
+    if (task.dueDate === dueDate) return true;
+    mark(task.id, true);
+    try {
+      const res = await moveTaskDueAction({ id: task.id, dueDate });
+      if (res.status !== ActionStatus.SUCCESS) {
+        showActionError(res);
+        return false;
+      }
+      showSuccess(t("toast.moved", { date: movedWord(dueDate) }));
+      await invalidate();
+      return true;
+    } finally {
+      mark(task.id, false);
+    }
+  };
+
+  return { complete, move, busy, invalidate };
+};

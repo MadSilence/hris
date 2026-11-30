@@ -12,7 +12,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/desact/select";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
@@ -173,7 +173,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
               <Input id="process-task-title" value={form.title} disabled={busy} onChange={(e) => patch({ title: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="process-task-description">{tCommon("fields.description")}</Label>
+              <Label htmlFor="process-task-description">{tCommon("fields.description")}<OptionalMark /></Label>
               <Textarea id="process-task-description" value={form.description} disabled={busy}
                 onChange={(e) => patch({ description: e.target.value })} />
             </div>
@@ -209,7 +209,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="process-task-due">{t("processTask.due")}</Label>
+              <Label htmlFor="process-task-due">{t("processTask.due")}<OptionalMark /></Label>
               <DatePicker id="process-task-due" value={form.dueDate} onChange={(v) => patch({ dueDate: v })} disabled={busy} ariaLabel={t("processTask.due")} />
             </div>
 

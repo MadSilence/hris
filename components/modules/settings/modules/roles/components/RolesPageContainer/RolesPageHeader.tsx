@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Button } from "@/components/desact/button";
-import { Add01Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { AddRoleModal } from "@/components/modules/settings/modules/roles/components/RolesPageContainer/modals/AddRoleModal";
 import { ExportRolesModal } from "@/components/modules/settings/modules/roles/components/RolesPageContainer/modals/ExportRolesModal";
@@ -45,8 +45,7 @@ export default function RolesPageHeader({
     <>
       <div className="flex items-center gap-2">
         <PermissionGate resource="ROLES.ROLE" action="EDIT">
-          <Button type="button" onClick={() => setAddOpen(true)} className="gap-1.5">
-            <Icon icon={Add01Icon} size="sm" />
+          <Button glyph="add" type="button" onClick={() => setAddOpen(true)} >
             {t("roles.page.addRole")}
           </Button>
         </PermissionGate>

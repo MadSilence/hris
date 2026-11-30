@@ -252,7 +252,15 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       return;
     }
     showUndoToast({
-      message: t("documents.table.movedToTrash", { name: document.name }),
+      // One line: the name is cut, "moved to trash" stays whole (T09, QA37).
+      message: (
+        <span className="flex min-w-0 whitespace-pre">
+          {t.rich("documents.table.movedToTrash", {
+            name: document.name,
+            cut: (chunks) => <span className="min-w-0 truncate">{chunks}</span>,
+          })}
+        </span>
+      ),
       onUndo: async () => {
         const result = await restoreDocumentAction({ userId, documentId: document.id });
         if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage);
@@ -601,6 +609,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   onSendForSignature={hasEditPermission && !isOwnSpace ? (document) => setSendState({ document, again: null }) : undefined}
                   onOpenSigning={(document) => setSigningState(document)}
                   onRequestNew={hasEditPermission && !isOwnSpace ? (document) => setRequestState({ replacing: document }) : undefined}
+                  requestNewOnRow={atRoot && !isFiltered && view === "EXPIRING"}
                   onEditExpiry={canEdit ? (document) => setExpiryState(document) : undefined}
                   getDownloadUrl={documentService.getPersonalDocumentDownloadUrl}
                   selectedIds={new Set(selectedIds)}
@@ -619,6 +628,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                         label: c === "expires" ? tSigning("expiry.expires") : c === "visibility" ? t("documents.table.whoCanSee") : t(`documents.table.${c}`),
                       }))}
                       hidden={hiddenColumns}
+                      hiddenByDefault={DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT}
                       onChange={(next) => void setHiddenColumns(next)}
                     />
                   }

@@ -2,7 +2,10 @@ import * as React from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+
 import { cn } from "@/lib/cn";
+import { Icon } from "./icon";
 import { ApproveRing, NodRing } from "./nod";
 
 /*
@@ -18,6 +21,9 @@ import { ApproveRing, NodRing } from "./nod";
  *   link                 inside text, "View all"
  *
  * Heights 32 / 36 / 44; an icon button is square and always carries an accessible name and a tooltip.
+ * `glyph` puts the product's one mark before the label (RULES-2026-11-30 § 8): `"add"` the Hugeicons plus-sign on every
+ * add / create button ("New post", "Add person"), `"complete"` tick-02 on every complete / finish button ("Mark done",
+ * "Finish") — the bare glyph at 16, 6 px from the label, in the button's text colour, never in a circle.
  * `loading` shows one nodding ring and ignores a second click. Given `loadingLabel` ("Saving…") the button
  * also swaps its label by itself and keeps its width: both labels, ring included, sit in one grid cell from the
  * start, the one not showing invisible and hidden from assistive technology, so nothing moves.
@@ -72,10 +78,16 @@ export interface ButtonProps
   loading?: boolean;
   /** What the button reads while `loading` ("Saving…"). Reserves the wider of the two labels; ignored with `asChild`. */
   loadingLabel?: React.ReactNode;
+  /** The mark before the label: a plus on an add / create button, a tick on a complete / finish one (rule § 8). */
+  glyph?: ButtonGlyph;
 }
 
+export type ButtonGlyph = "add" | "complete";
+
+const GLYPHS = { add: PlusSignIcon, complete: Tick02Icon } as const;
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, loadingLabel, children, onClick, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading = false, loadingLabel, glyph, children, onClick, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     const approve = variant === "approve";
     const stacked = !asChild && loadingLabel !== undefined;
@@ -87,15 +99,18 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-variant={variant ?? "primary"}
         data-loading={loading || undefined}
         aria-busy={loading || undefined}
-        className={cn(buttonVariants({ variant, size, className }))}
+        data-glyph={glyph}
+        className={cn(buttonVariants({ variant, size }), glyph && "gap-1.5", className)}
         onClick={loading ? undefined : onClick}
         {...props}
  >
         {loading && !approve && !stacked && <NodRing size="sm" label="" className="text-current" />}
         {approve && <ApproveRing />}
+        {glyph && !stacked && !loading && <Icon icon={GLYPHS[glyph]} size="sm" />}
         {stacked ? (
           <span className="inline-grid place-items-center">
-            <span aria-hidden={loading || undefined} className={cn(STACKED_LABEL, loading && "invisible")}>
+            <span aria-hidden={loading || undefined} className={cn(STACKED_LABEL, glyph && "gap-1.5", loading && "invisible")}>
+              {glyph && <Icon icon={GLYPHS[glyph]} size="sm" />}
               {children}
             </span>
             <span aria-hidden={!loading || undefined} className={cn(STACKED_LABEL, !loading && "invisible")}>

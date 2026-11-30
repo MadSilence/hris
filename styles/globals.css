@@ -97,6 +97,34 @@
 }
 
 /*
+ * Process colours, product-wide (the Tasks package of 2026-11-30, "Changes to SPEC" 2; home-processes HW09): a bar
+ * (`--process-*`, Home › Processes) and a line (`-bg` / `-text` / `-icon`, the Tasks tab's process lines and the
+ * header slot). Preboarding is the in-progress blue, onboarding the approved green, offboarding the leave Bronze. The
+ * bars are one balanced trio: #4BAE76 is new, #E3AA48 is Bronze lifted to the same weight, #5B8FE0 the Ocean edge.
+ * The dark bars are ours, lifted for a dark card.
+ */
+:root {
+  --process-preboarding: #5B8FE0;
+  --process-onboarding: #4BAE76;
+  --process-offboarding: #E3AA48;
+  --process-preboarding-bg: var(--status-in-progress-bg);
+  --process-preboarding-text: var(--status-in-progress-text);
+  --process-preboarding-icon: var(--status-in-progress-icon);
+  --process-onboarding-bg: var(--status-approved-bg);
+  --process-onboarding-text: var(--status-approved-text);
+  --process-onboarding-icon: var(--status-approved-icon);
+  --process-offboarding-bg: var(--leave-bronze-fill);
+  --process-offboarding-text: var(--leave-bronze-text);
+  --process-offboarding-icon: var(--leave-bronze-edge);
+}
+
+[data-theme="dark"] {
+  --process-preboarding: #61A7FF;
+  --process-onboarding: #5FC08A;
+  --process-offboarding: #E8B256;
+}
+
+/*
  * `reference` — the theme names below are the package's own custom properties, so Tailwind must not emit a
  * second definition of them; `inline` — a utility reads the property directly (`bg-accent` →
  * `var(--accent)`), so it follows `data-accent` and `data-theme` wherever they are set.
@@ -278,6 +306,20 @@
   --color-leave-gray-edge: var(--leave-gray-edge);
   --color-leave-gray-text: var(--leave-gray-text);
 
+  /* Process colours (see the `--process-*` block above) */
+  --color-process-preboarding: var(--process-preboarding);
+  --color-process-onboarding: var(--process-onboarding);
+  --color-process-offboarding: var(--process-offboarding);
+  --color-process-preboarding-bg: var(--process-preboarding-bg);
+  --color-process-preboarding-text: var(--process-preboarding-text);
+  --color-process-preboarding-icon: var(--process-preboarding-icon);
+  --color-process-onboarding-bg: var(--process-onboarding-bg);
+  --color-process-onboarding-text: var(--process-onboarding-text);
+  --color-process-onboarding-icon: var(--process-onboarding-icon);
+  --color-process-offboarding-bg: var(--process-offboarding-bg);
+  --color-process-offboarding-text: var(--process-offboarding-text);
+  --color-process-offboarding-icon: var(--process-offboarding-icon);
+
   /* Charts (SPEC § 15) */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -327,8 +369,11 @@
   --radius-widget: 28px;
   --radius-ai-box: 18px;
   --radius-tint: 12px;
-  /* The time off request dialogs (profile-time-off Q13, Q30: 520 and 680 wide, radius 24 — approved by Ulia). */
-  --radius-leave-dialog: 24px;
+  /* The simple window (RULES-2026-11-30 § 10; first drawn as the time off request dialogs, profile-time-off Q13, Q30:
+     520 wide, radius 24 — approved by Ulia). `DialogContent frame="simple"`. */
+  --radius-simple-dialog: 24px;
+  /* A Tasks column (the Tasks package of 2026-11-30, profile-tasks § Layout 3): 310 high, Mist-subtle, radius 14. */
+  --radius-task-column: 14px;
 
   /* Depth (SPEC § 7): level 0 … level 4 */
   --shadow-card: var(--shadow-0);
@@ -368,6 +413,17 @@
   --text-page-title--line-height: 32px;
   --text-page-title--letter-spacing: -0.02em;
   --text-page-title--font-weight: 600;
+  /* A sidebar (top-level) page's title (RULES-2026-11-30, tasks-page "Changes to SPEC" 1): 32/40. `page-title` stays
+     24/32 for settings headers, sub-pages and dialogs. Drawn through `PageTitle` (components/layout/PageTitle). */
+  --text-page-title-lg: 32px;
+  --text-page-title-lg--line-height: 40px;
+  --text-page-title-lg--letter-spacing: -0.02em;
+  --text-page-title-lg--font-weight: 600;
+  /* A simple window's title (RULES-2026-11-30 § 10, as "Request time off"): Inter Tight 22/30 600, −0.015em. */
+  --text-dialog-title: 22px;
+  --text-dialog-title--line-height: 30px;
+  --text-dialog-title--letter-spacing: -0.015em;
+  --text-dialog-title--font-weight: 600;
   --text-section-title: 18px;
   --text-section-title--line-height: 26px;
   --text-section-title--letter-spacing: -0.01em;
@@ -485,12 +541,24 @@
   --text-hub-doc-title--line-height: 44px;
   --text-hub-doc-title--letter-spacing: -0.02em;
   --text-hub-doc-title--font-weight: 600;
+  /* A post on a phone (company-hub-post-dialog N8): Inter Tight 28/34 600. */
+  --text-hub-sheet-title: 28px;
+  --text-hub-sheet-title--line-height: 34px;
+  --text-hub-sheet-title--letter-spacing: -0.02em;
+  --text-hub-sheet-title--font-weight: 600;
   --text-hub-heading: 22px;
   --text-hub-heading--line-height: 28px;
   --text-hub-heading--letter-spacing: -0.01em;
   --text-hub-heading--font-weight: 600;
   --text-hub-reading: 15px;
   --text-hub-reading--line-height: 26px;
+  /* The task window (profile-tasks § "Task window"): the task 24/30 600 Inter Tight, its due line and body 15/22. */
+  --text-task-title: 24px;
+  --text-task-title--line-height: 30px;
+  --text-task-title--letter-spacing: -0.015em;
+  --text-task-title--font-weight: 600;
+  --text-task-body: 15px;
+  --text-task-body--line-height: 22px;
   --text-hub-stat: 36px;
   --text-hub-stat--line-height: 36px;
   --text-hub-stat--letter-spacing: -0.02em;
@@ -571,6 +639,8 @@
   /* Inter Tight from 18 px up, Inter below (SPEC § 5). */
   .text-greeting,
   .text-page-title,
+  .text-page-title-lg,
+  .text-dialog-title,
   .text-section-title,
   .text-number,
   .text-home-greeting,
@@ -590,6 +660,7 @@
   .text-auth-display,
   .text-hub-title,
   .text-hub-doc-title,
+  .text-hub-sheet-title,
   .text-hub-heading,
   .text-hub-pinned,
   .text-hub-stat,
@@ -771,10 +842,36 @@
     scrollbar-color: var(--border-field) transparent;
   }
 }
-/* A list inside a widget fades at its bottom edge where it scrolls (PRODUCT-RULES 12). */
-@utility widget-fade {
-  mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent 100%);
+/* Scrolling content never ends with a hard cut (RULES-2026-11-30 § 5; it grew out of Home's `widget-fade`, PRODUCT-RULES
+   12, which it replaced): the cut edge fades over 24 px, on the side
+   where there is more — top, bottom, or both — and not at all once the end is reached. `useScrollFade` (or
+   `<ScrollFade>`, components/ui/ScrollFade) sets `data-fade-top` / `data-fade-bottom` on the scrolling element. */
+@utility scroll-fade {
+  --scroll-fade-top: 0px;
+  --scroll-fade-bottom: 0px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black var(--scroll-fade-top),
+    black calc(100% - var(--scroll-fade-bottom)),
+    transparent 100%
+  );
+  &[data-fade-top] { --scroll-fade-top: 24px; }
+  &[data-fade-bottom] { --scroll-fade-bottom: 24px; }
 }
+
+/* A list of records in a table (`DataTable`, components/ui/DataTable; QA23): when it scrolls sideways the row checkbox
+   and the Name column stay put. A sticky cell paints the surface behind itself, and the row's own hover or selection
+   colour when it has one (every row colour is opaque), so nothing scrolls through it; Name draws a hairline on its
+   right edge while something is under it. */
+.data-table { --data-table-surface: var(--surface-page); }
+.data-table[data-surface="card"] { --data-table-surface: var(--surface-card); }
+.data-table [data-sticky] { position: sticky; z-index: 1; background-color: var(--data-table-surface); }
+.data-table [data-sticky="check"] { left: 0; }
+.data-table [data-sticky="name"] { left: var(--data-table-check, 0px); }
+.data-table tr:hover > [data-sticky] { background-color: var(--surface-row-hover); }
+.data-table tr[data-state="selected"] > [data-sticky] { background-color: var(--accent-subtle); }
+.data-table[data-scrolled-x] [data-sticky="name"] { box-shadow: inset -1px 0 0 var(--border-divider); }
 
 /* Home's deck: a card leaves to the right on Approve, to the left on Skip (SPEC § 11 timings). */
 @keyframes deck-approve {
@@ -883,14 +980,16 @@
 .auth-split { flex-direction: column; }
 @media (min-width: 768px) {
   .auth-split { flex-direction: row; }
-  .auth-split .auth-pane { display: flex; zoom: var(--auth-grow); }
+  .auth-split .auth-pane { display: flex; width: calc(520px * var(--auth-grow)); }
+  .auth-split .auth-pane .auth-rings { zoom: var(--auth-grow); }
   .auth-split .auth-strip { display: none; }
 }
-/* Growing on wide windows (first-run-grow, AQ-20): a colour pane — this 520 one, the first-experience card's 600 —
-   is its 1280 size × window ÷ 1280, never smaller, and stops at 1920; everything in it (the heading, the line under
-   it, the rings, the orbit) scales with it. `tan(atan2(100vw, 1280px))` is the window ÷ 1280 as a plain number,
-   which `zoom` needs (a length cannot be divided by a length in calc yet). Inside Appearance's preview the pane is
-   drawn at its 1280 size: the window there is not the preview's. */
+/* Growing on wide windows (first-run-grow, AQ-20; corrected by RULES-2026-11-30 § 14, W4): a colour pane — this 520
+   one, the first-experience card's 600 — is its 1280 size × window ÷ 1280, never smaller, and stops at 1920; **only
+   the decorative art in it grows** (the ring grid, the orbit) by the same factor. The logo tile, the company name,
+   "powered by noddo", the slogan and its line stay at their drawn size, and so does the padding. `tan(atan2(100vw,
+   1280px))` is the window ÷ 1280 as a plain number, which `zoom` needs (a length cannot be divided by a length in calc
+   yet). Inside Appearance's preview the pane is drawn at its 1280 size: the window there is not the preview's. */
 .auth-split, .auth-first { --auth-grow: clamp(1, tan(atan2(100vw, 1280px)), 1.5); }
 .appearance-frame .auth-split { --auth-grow: 1; }
 
@@ -1147,17 +1246,18 @@
   .auth-first-wordmark { display: block; }
   .auth-first[data-long="true"] .auth-main-mid { align-items: center; }
   .auth-first-card {
-    display: flex; flex: none; width: 600px; margin: 12px; border-radius: var(--radius-panel); padding: 56px 48px 40px;
+    display: flex; flex: none; margin: 12px; border-radius: var(--radius-panel); padding: 56px 48px 40px;
     flex-direction: column; align-items: center; text-align: center; background: var(--wine-700); color: #FFFFFF;
-    /* AQ-20: the card grows with the window (RB1g: 802 at 1710); its 12 margin does not — zoom would scale it too. */
-    zoom: var(--auth-grow); margin: calc(12px / var(--auth-grow));
+    /* AQ-20: the card grows with the window (RB1g: 802 at 1710); its 12 margin, its text and its padding do not — only
+       the orbit inside (RULES-2026-11-30 § 14). */
+    width: calc(600px * var(--auth-grow));
   }
 }
 .auth-first-slogan { margin: 0; font: 600 44px/46px var(--font-heading); letter-spacing: -0.035em; }
 .auth-first-slogan span { color: var(--rose); }
 .auth-first-sub { margin: 14px 0 0; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, .78); }
 /* 500 × 440 under the slogan (B5): a fixed ratio and no shrinking, so a short window or a flex pass cannot fold it away. */
-.auth-orbit { flex: none; display: block; width: 100%; max-width: 500px; aspect-ratio: 500 / 440; height: auto; margin: auto 0; overflow: visible; }
+.auth-orbit { flex: none; display: block; width: 100%; max-width: calc(500px * var(--auth-grow, 1)); aspect-ratio: 500 / 440; height: auto; margin: auto 0; overflow: visible; }
 .auth-orbit-outer, .auth-orbit-inner { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-dasharray: 3 6; }
 .auth-orbit-outer { stroke-opacity: .3; animation: auth-orbit-cw 20s linear infinite; }
 .auth-orbit-inner { stroke-opacity: .18; animation: auth-orbit-ccw 20s linear infinite; }

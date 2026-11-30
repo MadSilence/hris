@@ -3,8 +3,6 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Add01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
@@ -217,8 +215,7 @@ export const DelegateApprovalsSection: React.FC = () => {
               </div>
             </form>
           ) : (
-            <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={startAdding}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" variant="secondary" size="sm" onClick={startAdding}>
               {t("delegations.form.add")}
             </Button>
           )}

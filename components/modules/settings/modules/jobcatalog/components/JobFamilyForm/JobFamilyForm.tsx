@@ -10,7 +10,7 @@ import { DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 
 /** Matches the column and the backend's JobTextRules. */
@@ -124,7 +124,7 @@ export const JobFamilyForm: FC<JobFamilyFormProps> = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="job-family-description">{tCommon("fields.description")}</Label>
+          <Label htmlFor="job-family-description">{tCommon("fields.description")}<OptionalMark /></Label>
 
           <Textarea
             id="job-family-description"

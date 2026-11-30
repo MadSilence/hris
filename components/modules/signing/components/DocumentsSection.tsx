@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { Label } from "@/components/desact/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { Skeleton } from "@/components/desact/skeleton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -49,10 +49,10 @@ import {
   unstarPersonalDocumentAction,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/unstarPersonalDocumentAction";
 import { useIsDemo } from "@/components/modules/demo";
-import { useDateFormatter, useShortDates } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
-import type { EnvelopeDTO, SectionDocumentRow, SectionSort } from "@/api/modules/signing/dto";
+import type { EnvelopeDTO, SectionDocumentRow, SectionFacet, SectionSort } from "@/api/modules/signing/dto";
 import {
   type SectionFilters,
   useSectionCounts,
@@ -70,6 +70,8 @@ import { PickDocumentDialog } from "./PickDocumentDialog";
 import { ExpiryCell } from "./ExpiryPieces";
 import { DocumentName, FileTypeTile, SortHeader, ViewLabel, VisibilityCell, isRowClick } from "./DocumentPieces";
 import { useQueryClient } from "@tanstack/react-query";
+import PageTitle from "@/components/layout/PageTitle";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
@@ -90,13 +92,15 @@ const W = {
   due: "w-[136px]",
   status: "w-[168px]",
 } as const;
+/** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it (QA23). */
+const PX = { check: 32, person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
 
-/** A person in a cell (D01, D04): avatar 22 and the name, 14/18. */
-function PersonCell({ name }: { name: string | null | undefined }) {
+/** A person in a cell (D01, D04): avatar 22 — their photo, or initials on their colour — and the name, 14/18. */
+function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
   if (!name) return <span className="text-tertiary">—</span>;
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <PersonAvatar name={name} size={22} />
+      <PersonAvatar name={name} avatarUrl={avatarUrl} size={22} />
       <span className="truncate text-body leading-[18px] text-primary">{name}</span>
     </span>
   );
@@ -113,7 +117,6 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const t = useTranslations("signing");
   const tOrg = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const formatDate = useDateFormatter();
   const dates = useShortDates();
   const router = useRouter();
   const pathname = usePathname();
@@ -159,11 +162,15 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const categories = facets.data?.categories ?? [];
   const personName = (id: string) => people.find((p) => p.id === id)?.name ?? "";
   const categoryName = (id: string) => categories.find((c) => c.id === id)?.name ?? "";
-  const onePerson = personIds.length === 1 ? { id: personIds[0], name: personName(personIds[0]) } : null;
+  const onePerson: SectionFacet | null = personIds.length === 1
+    ? (people.find((p) => p.id === personIds[0]) ?? { id: personIds[0], name: "", count: 0 })
+    : null;
+  // D06 (B8): "Senior product designer · Design" — each part only when the reader may see it.
+  const onePersonRole = [onePerson?.jobName, onePerson?.departmentName].filter(Boolean).join(" · ");
 
   const sortBy = (by: SectionSort) => setSort((s) => ({ by, asc: s.by === by ? !s.asc : by !== "UPLOADED" }));
-  const head = (by: SectionSort, label: string, className?: string) => (
-    <TableHead className={className}>
+  const head = (by: SectionSort, label: string, className?: string, sticky?: ReturnType<typeof stickyColumn>) => (
+    <TableHead className={className} {...sticky}>
       <SortHeader label={label} active={sort.by === by} ascending={sort.asc} onClick={() => sortBy(by)} />
     </TableHead>
   );
@@ -228,17 +235,20 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               }]}
             />
           )}
-          <Table className="table-fixed">
+          <DataTable
+            checkboxWidth={PX.check}
+            fixedWidths={[PX.person, PX.category, PX.expires, PX.visibility, PX.uploaded, PX.actions]}
+          >
             <TableHeader>
               <TableRow>
-                <TableHead className={W.check}>
+                <TableHead className={W.check} {...stickyColumn("check")}>
                   <Checkbox
                     aria-label={tOrg("documents.table.selectAll")}
                     checked={ids.length > 0 && picked.length === ids.length ? true : picked.length > 0 ? "indeterminate" : false}
                     onCheckedChange={() => setSelected(picked.length === ids.length ? new Set() : new Set(ids))}
                   />
                 </TableHead>
-                {head("NAME", t("section.cols.name"))}
+                {head("NAME", t("section.cols.name"), undefined, stickyColumn("name"))}
                 {head("PERSON", t("section.cols.person"), W.person)}
                 {head("CATEGORY", t("section.cols.category"), W.category)}
                 {head("EXPIRES", t("section.cols.expires"), W.expires)}
@@ -262,7 +272,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     }
                   }}
                 >
-                  <TableCell className={W.check} data-row-control>
+                  <TableCell className={W.check} data-row-control {...stickyColumn("check")}>
                     <Checkbox
                       aria-label={tOrg("documents.table.select", { name: r.document.name })}
                       checked={selected.has(r.document.id)}
@@ -276,14 +286,14 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                       }
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell {...stickyColumn("name")}>
                     <span className="flex min-w-0 items-center gap-3">
                       <FileTypeTile mimeType={r.document.mimeType} name={r.document.name} />
                       <DocumentName name={r.document.name} />
                       {r.document.signedAt && <Icon icon={SignatureIcon} size="sm" className="size-3.5 shrink-0 text-status-approved-icon" />}
                     </span>
                   </TableCell>
-                  <TableCell><PersonCell name={r.personName} /></TableCell>
+                  <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                   <TableCell>
                     {r.document.categoryName ? <TagChip color={null} size="sm">{r.document.categoryName}</TagChip> : <span className="text-tertiary">—</span>}
                   </TableCell>
@@ -291,7 +301,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                   <TableCell>
                     <VisibilityCell hidden={r.document.visibility === "HR_ONLY"} label={r.document.visibility === "HR_ONLY" ? t("section.hidden") : t("section.visible")} />
                   </TableCell>
-                  <TableCell className="tabular-nums text-tertiary">{formatDate(r.document.createdAt, { style: "medium" })}</TableCell>
+                  <TableCell className="tabular-nums text-tertiary">{dates.date(r.document.createdAt)}</TableCell>
                   <TableCell className="text-right" data-row-control>
                     <RowQuickActions
                       document={r.document}
@@ -305,7 +315,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </DataTable>
           {documents.hasNextPage && (
             <InfiniteSentinel onReachAction={() => void documents.fetchNextPage()} busy={documents.isFetchingNextPage} label={t("section.loadMore")} />
           )}
@@ -317,10 +327,10 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       const rows = expiring.data ?? [];
       if (!expiring.isLoading && rows.length === 0) return empty("documents", t("section.empty.expiring"), t("section.empty.expiringBody"));
       return (
-        <Table className="table-fixed">
+        <DataTable fixedWidths={[PX.person, PX.category, PX.expires, PX.uploaded, PX.action]}>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("section.cols.name")}</TableHead>
+              <TableHead {...stickyColumn("name")}>{t("section.cols.name")}</TableHead>
               <TableHead className={W.person}>{t("section.cols.person")}</TableHead>
               <TableHead className={W.category}>{t("section.cols.category")}</TableHead>
               {fixedHead(t("section.cols.expires"), W.expires)}
@@ -336,18 +346,18 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                 className="group/row h-12 cursor-pointer"
                 onClick={(e) => isRowClick(e) && setPreview(r)}
               >
-                <TableCell>
+                <TableCell {...stickyColumn("name")}>
                   <span className="flex min-w-0 items-center gap-3">
                     <FileTypeTile mimeType={r.document.mimeType} name={r.document.name} />
                     <DocumentName name={r.document.name} />
                   </span>
                 </TableCell>
-                <TableCell><PersonCell name={r.personName} /></TableCell>
+                <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                 <TableCell>
                   {r.document.categoryName ? <TagChip color={null} size="sm">{r.document.categoryName}</TagChip> : <span className="text-tertiary">—</span>}
                 </TableCell>
                 <TableCell><ExpiryCell document={r.document} /></TableCell>
-                <TableCell className="tabular-nums text-tertiary">{formatDate(r.document.createdAt, { style: "medium" })}</TableCell>
+                <TableCell className="tabular-nums text-tertiary">{dates.date(r.document.createdAt)}</TableCell>
                 <TableCell className="text-right" data-row-control>
                   {/* D02 (DS16): once asked, the row says so; until then, on hover, a secondary 32 button asks. */}
                   {r.askedOn ? (
@@ -370,7 +380,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </DataTable>
       );
     }
     if (view === "signing") {
@@ -386,10 +396,10 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         ));
       }
       return (
-        <Table className="table-fixed">
+        <DataTable fixedWidths={[PX.person, PX.waitingFor, PX.due, PX.status]}>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("section.cols.document")}</TableHead>
+              <TableHead {...stickyColumn("name")}>{t("section.cols.document")}</TableHead>
               <TableHead className={W.person}>{t("section.cols.about")}</TableHead>
               <TableHead className="w-[232px]">{t("section.cols.waitingFor")}</TableHead>
               {fixedHead(t("section.cols.due"), W.due)}
@@ -404,13 +414,13 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               const days = daysFromToday(e.expiresAt);
               return (
                 <TableRow key={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && setSigning(e)}>
-                  <TableCell>
+                  <TableCell {...stickyColumn("name")}>
                     <span className="flex min-w-0 items-center gap-3">
                       <FileTypeTile mimeType="application/pdf" name={e.title} />
                       <DocumentName name={e.title} />
                     </span>
                   </TableCell>
-                  <TableCell><PersonCell name={r.personName} /></TableCell>
+                  <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                   <TableCell>
                     {e.status === "SENT" && turn ? (
                       <span className="flex min-w-0 items-center gap-2">
@@ -419,7 +429,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                             <Icon icon={UserIcon} size="sm" className="size-3" />
                           </span>
                         ) : (
-                          <PersonAvatar name={turn.name} size={22} />
+                          <PersonAvatar name={turn.name} avatarUrl={turn.avatarUrl} size={22} />
                         )}
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-body leading-[18px] text-primary">{turn.name}</span>
@@ -454,7 +464,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               );
             })}
           </TableBody>
-        </Table>
+        </DataTable>
       );
     }
     if (requests.isError) return failed(requests.error, () => void requests.refetch());
@@ -469,10 +479,10 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       ));
     }
     return (
-      <Table className="table-fixed">
+      <DataTable fixedWidths={[PX.person, PX.person, PX.due, PX.requestStatus]}>
         <TableHeader>
           <TableRow>
-            <TableHead>{t("section.cols.what")}</TableHead>
+            <TableHead {...stickyColumn("name")}>{t("section.cols.what")}</TableHead>
             <TableHead className={W.person}>{t("section.cols.whoUploads")}</TableHead>
             <TableHead className={W.person}>{t("section.cols.askedBy")}</TableHead>
             {fixedHead(t("section.cols.due"), W.due)}
@@ -484,7 +494,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             const days = r.dueDate ? daysFromToday(r.dueDate) : null;
             return (
               <TableRow key={r.taskId} className="group/row h-14 cursor-pointer" onClick={(e) => isRowClick(e) && router.push(`/organization/people/${r.personId}/documents`)}>
-                <TableCell>
+                <TableCell {...stickyColumn("name")}>
                   {/* D04 (DS17): the request tile, and "Upload: Passport" on one line. */}
                   <span className="flex min-w-0 items-center gap-3">
                     <span className="grid size-7 flex-none place-items-center rounded-control bg-accent-subtle text-accent-text">
@@ -493,8 +503,13 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     <DocumentName name={t("section.upload", { what: r.title.replace(/\.[^.]+$/, "") })} />
                   </span>
                 </TableCell>
-                <TableCell><PersonCell name={r.uploaderName ?? r.personName} /></TableCell>
-                <TableCell><PersonCell name={r.askedByName} /></TableCell>
+                <TableCell>
+                  <PersonCell
+                    name={r.uploaderName ?? r.personName}
+                    avatarUrl={r.uploaderName ? r.uploaderAvatarUrl : r.personAvatarUrl}
+                  />
+                </TableCell>
+                <TableCell><PersonCell name={r.askedByName} avatarUrl={r.askedByAvatarUrl} /></TableCell>
                 <TableCell>
                   {r.dueDate && days !== null ? (
                     <span className="flex flex-col tabular-nums">
@@ -517,14 +532,14 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             );
           })}
         </TableBody>
-      </Table>
+      </DataTable>
     );
   })();
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-page-title text-primary">{t("section.title")}</h1>
+        <PageTitle>{t("section.title")}</PageTitle>
         <p className="text-body text-secondary">{t("section.subtitle")}</p>
       </div>
       {/* D01 (DS1): the switch as wide as its labels; three views with their icons; every count in its pill, kept while
@@ -576,8 +591,9 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       {/* D06 (DS9): one person picked — a quiet strip with Open profile right after the name. */}
       {onePerson && (
         <div className="-mb-2 flex items-center gap-2.5 rounded-card bg-subtle px-3.5 py-2.5">
-          <PersonAvatar name={onePerson.name} size={22} />
+          <PersonAvatar name={onePerson.name} avatarUrl={onePerson.avatarUrl} size={22} />
           <span className="text-body font-semibold text-primary">{onePerson.name}</span>
+          {onePersonRole && <span className="truncate text-body text-tertiary">{onePersonRole}</span>}
           <Button asChild variant="ghost" size="sm" className="text-accent-text">
             <Link href={`/organization/people/${onePerson.id}/documents`}>
               {t("section.openProfile")}
@@ -717,7 +733,9 @@ function RowQuickActions({
         <Icon icon={StarIcon} size="sm" className={document.isStarred ? "fill-current text-status-pending-icon" : "text-secondary"} />
       </button>
       {/* Download is the row's own hover action, always visible on touch — never copied in here (U11). */}
+      {/* ⋯ on hover too (V2-List, QA8); on touch, and while its menu is open, it stays. */}
       {onSend || onRequest ? (
+      <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
       <RowActionsMenu label={tOrg("documents.table.actions")} stopPropagation>
         {onSend && (
           <RowAction icon={<Icon icon={SignatureIcon} size="sm" />} onClick={onSend}>
@@ -730,6 +748,7 @@ function RowQuickActions({
           </RowAction>
         )}
       </RowActionsMenu>
+      </span>
       ) : null}
     </div>
   );

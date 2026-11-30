@@ -130,6 +130,8 @@ Page padding 32 48. The content is 920 wide, left-aligned.
 6. **Loading more:** 20 posts per load. More load when the reader nears the end (a `NodRing` in the list while they load, SPEC § 12).
 
 ### One post (`/hub/news/{id}`)
+> **Replaced 2026-11-30 by `company-hub-post-dialog`** — a post opens in a dialog over the page one was on; the separate post page is gone. What follows is kept for the record.
+
 Not a separate frame. It is the reading layout of CP02 (`company-hub-page`), without the agree bar and without the version line. It has:
 - the cover image full width, radius 20, when there is one;
 - the title;

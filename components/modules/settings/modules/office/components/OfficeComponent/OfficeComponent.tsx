@@ -9,7 +9,7 @@ import type { CreateOfficeActionInput } from "@/components/modules/settings/modu
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import { Button } from "@/components/desact/button";
-import { Add01Icon, Archive02Icon, ArchiveArrowUpIcon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { ListToolbar } from "@/components/ui/ListToolbar";
@@ -177,8 +177,7 @@ export const OfficeComponent: FC<Props> = ({
           }
           primary={
             <PermissionGate resource="ORG.OFFICE" action="EDIT">
-              <Button type="button" onClick={openCreate} className="gap-1.5">
-                <Icon icon={Add01Icon} size="sm" />
+              <Button glyph="add" type="button" onClick={openCreate} >
                 {t("list.add")}
               </Button>
             </PermissionGate>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
@@ -25,14 +25,6 @@ export const HubPage: React.FC<{ children: React.ReactNode; width?: "full" | "co
   <div className={cn("flex min-h-[calc(100cqh_-_2_*_var(--page-padding))] flex-col xl:px-4", width === "column" && "max-w-[952px]", className)}>
     {children}
   </div>
-);
-
-/** "Company hub" with the arrow: 13/20 500 accent, the arrow 16 accent, 4 apart (FIXES A4). */
-export const BackLink: React.FC<{ href: string; label: string }> = ({ href, label }) => (
-  <Link href={href} className="inline-flex w-fit items-center gap-1 text-hub-small font-medium text-accent no-underline hover:underline">
-    <Icon icon={ArrowLeft01Icon} size="sm" />
-    {label}
-  </Link>
 );
 
 /** Breadcrumbs (CP02, CM08): every item an accent link, the last included; "/" 12/16 tertiary; 6 apart (FIXES A5). */

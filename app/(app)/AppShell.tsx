@@ -4,6 +4,7 @@ import React, { ReactNode, useCallback, useEffect, useMemo, useState } from "rea
 import { useTranslations } from "next-intl";
 import Sidebar, { NavItem } from "@/components/layout/Sidebar/Sidebar";
 import {
+  AiMagicIcon,
   Calendar03Icon,
   CheckListIcon,
   Clock01Icon,
@@ -41,6 +42,7 @@ import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
 import { cn } from "@/lib/cn";
+import { NavigationTrail } from "@/components/layout/BackLink";
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
@@ -93,18 +95,18 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   // Settings hub is visible when the hub would offer the user at least one item.
   const seesSettings = settingsGroups.some((group) => group.items.some((item) => canSeeSettingsItem(access, item)));
 
+  // The order and the two groups of the sidebar spec (D1, 2026-11-30): Home and Chat on top, then *Personal* — what is
+  // about me — and *Company*. Each item keeps its own gate; a group whose items are all hidden loses its label too.
+  // Reports joins *Company* when its screens exist (the designers' brief is still out) — an item must lead somewhere.
   const allTopItems: (NavItem & { resources?: ResourceCode[]; widerThanSelf?: boolean; action?: AccessAction })[] = [
     { label: t("menu.home"), href: "/dashboard", icon: Home01Icon },
-    { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0 },
-    // Beside the inbox: where tasks assigned to me land, a preboarding's included once the person
-    // registers (LIFECYCLE_PROCESSES.md § 5.3). Everyone has one.
-    { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon },
-    // The company hub (COMPANY_HUB_DESIGN.md): everybody reads it; what each person sees is each item's audience.
-    { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon },
-    { label: t("menu.organization"), href: "/organization/people", icon: UserGroupIcon, resources: ["PEOPLE.PROFILE"] },
-    // Everyone's documents (documents-section, Q-41): only for those whose view of people's documents reaches past
-    // themselves; an employee's own are on their profile.
-    { label: t("menu.documents"), href: "/documents", icon: File01Icon, resources: ["PEOPLE.DOCUMENTS"], widerThanSelf: true },
+    // The general AI chat is not drawn yet: the item opens the coming-soon page, always in the accent (D3).
+    { label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true },
+    { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
+    // Where tasks assigned to me land, a preboarding's included once the person registers
+    // (LIFECYCLE_PROCESSES.md § 5.3). Everyone has one.
+    { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon, group: "personal" },
+    { label: t("menu.organization"), href: "/organization/people", icon: UserGroupIcon, resources: ["PEOPLE.PROFILE"], group: "company" },
     {
       label: t("menu.calendar"),
       href: "/calendar",
@@ -113,17 +115,23 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       // A grant that reaches nobody but yourself builds a board with one row; the item is offered
       // only when the scope reaches further. `canAccess` without a scope passed on any grant at all.
       widerThanSelf: true,
+      group: "company",
     },
     // The company's attendance, for those who manage it (MANAGE). Everybody logs their own time on
     // their profile; the overview is not theirs to see.
-    { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE" },
-    { label: t("menu.processes"), href: "/processes", icon: WorkflowSquare03Icon, resources: ["PEOPLE.LIFECYCLE_PROCESSES"] },
+    { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE", group: "company" },
+    // The company hub (COMPANY_HUB_DESIGN.md): everybody reads it; what each person sees is each item's audience.
+    { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon, group: "company" },
+    // Everyone's documents (documents-section, Q-41): only for those whose view of people's documents reaches past
+    // themselves; an employee's own are on their profile.
+    { label: t("menu.documents"), href: "/documents", icon: File01Icon, resources: ["PEOPLE.DOCUMENTS"], widerThanSelf: true, group: "company" },
+    { label: t("menu.processes"), href: "/processes", icon: WorkflowSquare03Icon, resources: ["PEOPLE.LIFECYCLE_PROCESSES"], group: "company" },
     // Performance reviews (REVIEWS_DESIGN.md § 12.1): everybody's — anybody may have a review to write or to read.
     // Overview sends somebody who does not run cycles on to My Reviews.
-    { label: t("menu.reviews"), href: "/reviews", icon: StarIcon },
+    { label: t("menu.reviews"), href: "/reviews", icon: StarIcon, group: "company" },
     // Automations left Settings for the main navigation (AUTOMATIONS_REDESIGN_PLAN batch 8); the right keeps its
     // code (K11). Viewers see the list without actions.
-    { label: t("menu.automations"), href: "/automations", icon: FlashIcon, resources: ["SETTINGS.AUTOMATIONS"] },
+    { label: t("menu.automations"), href: "/automations", icon: FlashIcon, resources: ["SETTINGS.AUTOMATIONS"], group: "company" },
   ];
 
   const allBottomItems: (NavItem & { resources?: ResourceCode[] })[] = seesSettings
@@ -173,6 +181,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         // expand button in the folded column; the open sidebar's own button unfolds it.
         peekOnHover={canvas ? !canvasUnfolded : collapsed}
         topItems={top}
+        groupLabels={{ personal: t("menu.personal"), company: t("menu.company") }}
         bottomItems={bottom}
         profile={profile}
         company={company}
@@ -220,6 +229,11 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
       {/* A time off request opened over whatever page carries `?leaveRequest=` (AQ-12 b). */}
       <LeaveRequestHost/>
+
+      {/* The trail every back link returns along (QA43); `useSearchParams` needs its own Suspense boundary. */}
+      <React.Suspense fallback={null}>
+        <NavigationTrail/>
+      </React.Suspense>
 
       {/* Toasts sit at the content's bottom-left, 32 in from its edge — never over the sidebar (T09, DT17). The
           sidebar's width follows its fold; on a phone (sonner's own breakpoint) the sidebar is gone. */}

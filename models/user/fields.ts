@@ -182,6 +182,8 @@ export type UsersSearchItemDTO = {
   calendars?: CalendarRefDTO[];
   /** `sys:policy`: the time off policies held now. Absent when the reader may not see the field. */
   policies?: RefDTO[];
+  /** `sys:two_step`: ON / ON_REQUIRED / OFF / OFF_REQUIRED (`models/user/twoStep`). Absent when the reader may not see it. */
+  twoStep?: string | null;
   manager?: PersonRefDTO | null;
   // Employment lifecycle columns on `users`.
   hireDate?: string | null;

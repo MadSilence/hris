@@ -3,7 +3,7 @@
 import React, { Fragment } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, UserIcon } from "@hugeicons/core-free-icons";
+import { UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -19,6 +19,7 @@ import { formatAmounts } from "@/components/modules/attendance/lib";
 import { WorkSchedulePanel } from "@/components/modules/attendance/schedule";
 import { PeriodControl } from "@/components/modules/attendance/overview/PeriodControl";
 import { useAttendanceView } from "@/components/modules/attendance/overview";
+import BackLink from "@/components/layout/BackLink";
 
 type Props = { userId: string };
 
@@ -63,6 +64,7 @@ export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
   const locale = useDisplayLocale();
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
+  const tNav = useTranslations("navigation");
   const { view, setMonth, setRange } = useAttendanceView();
   const log = useAttendanceLog(userId, view.period);
   const capabilities = useAttendanceCapabilities(userId);
@@ -78,15 +80,10 @@ export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
 
   return (
     <div className="space-y-6">
+      {/* The one back link (QA43): the screen one came from, or the overview with its period and filters. */}
+      <BackLink parent={{ href: backHref, label: tNav("menu.attendance") }} />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link
-            href={backHref}
-            aria-label={t("person.back")}
-            className="no-underline grid h-10 w-10 place-items-center rounded-pill border bg-card hover:bg-subtle active:translate-y-px"
-          >
-            <Icon icon={ArrowLeft01Icon} size="sm" />
-          </Link>
           {person ? (
             <>
               <Avatar className="h-10 w-10">

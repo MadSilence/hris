@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { formatAccountStatus, formatUserStatus, isActiveStatus, isProspectiveStatus } from "@/models/user/status";
+import { formatTwoStep, isTwoStepState, type TwoStepState } from "@/models/user/twoStep";
 
 /**
  * The one status chip (SPEC § 4.5, § 13.4): a 24 px pill, a 14 px icon and a 12/16 semibold word on the
@@ -195,4 +196,21 @@ export const AccountStatusBadge: React.FC<{ accountStatus?: string | null; size?
   if (!tone) return null;
 
   return <StatusBadge status={tone} label={formatAccountStatus(tCommon, code)} size={size} />;
+};
+
+const TWO_STEP_TONES: Record<TwoStepState, StatusTone> = {
+  ON: "approved",
+  ON_REQUIRED: "approved",
+  OFF: "inactive",
+  OFF_REQUIRED: "pending",
+};
+
+/**
+ * A person's two-step login (`sys:two_step`, MFA_DESIGN.md § 6): On is Approved, as on the profile's Security section;
+ * Off is Inactive; required and not set up waits on the person — Pending — until their next login.
+ */
+export const TwoStepBadge: React.FC<{ state?: string | null; size?: "sm" | "md" }> = ({ state, size }) => {
+  const tCommon = useTranslations("common");
+  if (!isTwoStepState(state)) return null;
+  return <StatusBadge status={TWO_STEP_TONES[state]} label={formatTwoStep(tCommon, state)} size={size} />;
 };

@@ -2,8 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import React, { useMemo, useState } from "react";
-import { Add01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 
@@ -60,8 +58,7 @@ export const JobLevel: React.FC<JobLevelProps> = ({
 
   const addButton = (
     <PermissionGate resource="JOBS.LEVEL_GROUP" action="EDIT">
-      <Button type="button" className="shrink-0 gap-1.5" onClick={onCreateGroup}>
-        <Icon icon={Add01Icon} size="sm" />
+      <Button glyph="add" type="button" className="shrink-0" onClick={onCreateGroup}>
         {t("addTrack")}
       </Button>
     </PermissionGate>

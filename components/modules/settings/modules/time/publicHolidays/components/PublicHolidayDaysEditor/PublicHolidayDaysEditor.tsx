@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -199,7 +199,7 @@ export const PublicHolidayDaysEditor: FC<Props> = ({
         </table>
       )}
 
-      <Button
+      <Button glyph="add"
         type="button"
         variant="secondary"
         size="sm"
@@ -207,7 +207,6 @@ export const PublicHolidayDaysEditor: FC<Props> = ({
         onClick={handleAdd}
         className="mt-2"
       >
-        <Icon icon={Add01Icon} size="sm" />
         {t("publicHolidays.days.add")}
       </Button>
     </div>

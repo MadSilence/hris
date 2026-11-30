@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Alert02Icon, HourglassIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, HourglassIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/desact/button";
@@ -63,8 +63,7 @@ export function TemplateTaskListView({ type, items, lanes, selectedKey, readOnly
     <div className="space-y-6 px-1" data-test="template-list-view">
       {!readOnly && (
         <div className="flex justify-end">
-          <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={onAddAction}>
-            <Icon icon={Add01Icon} size="sm" />
+          <Button glyph="add" type="button" variant="secondary" size="sm" onClick={onAddAction}>
             {t("shared.addTask")}
           </Button>
         </div>

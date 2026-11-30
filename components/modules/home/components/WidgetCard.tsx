@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 
 /**
  * One widget on Home (`home-widgets` § System): white, radius 28, no border, the soft shadow; a title in Inter Tight
@@ -141,9 +142,12 @@ export const TWO_LINE_ROW = {
   line: "block truncate text-hint leading-[18px] text-tertiary",
 } as const;
 
-/** A list that scrolls inside the card, with a fade at its bottom edge and a thin thumb (PRODUCT-RULES 12). */
+/**
+ * A list that scrolls inside the card, with a thin thumb and the scroll fade on the side where there is more
+ * (PRODUCT-RULES 12; RULES-2026-11-30 § 5 — gone at the end).
+ */
 export const WidgetScroll: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-  <div className={cn("widget-fade min-h-0 flex-1 overflow-y-auto pb-4 [scrollbar-width:thin]", className)}>{children}</div>
+  <ScrollFade className={cn("min-h-0 flex-1 pb-4", className)}>{children}</ScrollFade>
 );
 
 /** Nothing for the first two seconds, then the skeleton (SPEC § 12): a quick read never flashes a shape. */

@@ -231,28 +231,25 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.getByPlaceholderText("For example: laptop found")).toBeInTheDocument();
   });
 
-  it("resets two-step login in one window, the password red when it does not match (AQ-06, U3)", async () => {
+  it("resets two-step login with the tick alone — no password (O2, QA31)", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", []);
-    responses.set("/auth/mfa", { enrolled: false, required: false, backupCodesLeft: 0, rememberAllowed: false, trustedDevices: [] });
-    responses.set("/me/sign-in", { hasPassword: true, accounts: [], offered: [], passwordRemovable: false });
-    resetUserMfaAction.mockResolvedValueOnce({ status: "ERROR", code: "AUTH00004", errorMessage: "x" });
+    resetUserMfaAction.mockResolvedValueOnce({ status: "ERROR", code: "AUTH00032", errorMessage: "Tick it" });
     resetUserMfaAction.mockResolvedValueOnce({ status: "SUCCESS" });
     show(["BLOCK"]);
 
     fireEvent.click(await screen.findByRole("button", { name: "Reset" }));
     expect(await screen.findByText("Reset Reza’s two-step login?")).toBeInTheDocument();
-    const field = await screen.findByLabelText("Your password");
-    fireEvent.change(field, { target: { value: "wrong" } });
+    expect(screen.queryByLabelText("Your password")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Reset" }).at(-1)!);
+    expect(await screen.findByText("Tick it")).toBeInTheDocument();
+    expect(resetUserMfaAction).toHaveBeenCalledWith("u1", false);
+
     fireEvent.click(screen.getByLabelText("I checked it’s really Reza, another way than email"));
     fireEvent.click(screen.getAllByRole("button", { name: "Reset" }).at(-1)!);
-
-    expect(await screen.findByText("That password doesn’t match")).toBeInTheDocument();
-    expect(resetUserMfaAction).toHaveBeenCalledWith("u1", true, { password: "wrong" });
-
-    fireEvent.change(field, { target: { value: "right" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "Reset" }).at(-1)!);
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Two-step login reset"));
+    expect(resetUserMfaAction).toHaveBeenLastCalledWith("u1", true);
   });
 
   it("offers no Reset of two-step login the server would refuse — a protected account to a non-owner", async () => {

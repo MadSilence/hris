@@ -1,3 +1,4 @@
+import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatDisplayDate, formatShortDate, formatShortRange } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
@@ -1000,6 +1001,35 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         icon: Notification01Icon,
         href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
       };
+    // A task written by hand with Add task (LIFECYCLE_PROCESSES.md § 4.12), and a due date somebody moved (O9).
+    case "TASK_ASSIGNED":
+      return {
+        title: t("presenter.taskAssigned.title"),
+        message: t("presenter.taskAssigned.message", {
+          task: str(p.taskTitle) || t("fallback.ATask"),
+          hasPerson: has(p.personName),
+          person: str(p.personName),
+          author: str(p.authorName) || t("fallback.somebody"),
+          ...dueOn(p.dueDate, language),
+        }),
+        icon: CheckListIcon,
+        href: "/tasks",
+      };
+    case "TASK_DUE_MOVED":
+      return {
+        title: t("presenter.taskDueMoved.title"),
+        message: t("presenter.taskDueMoved.message", {
+          task: str(p.taskTitle) || t("fallback.ATask"),
+          hasPerson: has(p.personName),
+          person: str(p.personName),
+          author: str(p.authorName) || t("fallback.somebody"),
+          ...dueOn(p.dueDate, language),
+          hasPrevious: has(p.previousDueDate),
+          previous: sentenceDate(p.previousDueDate, language),
+        }),
+        icon: CheckListIcon,
+        href: "/tasks",
+      };
     case "PERSON_NOTE_TASK_ASSIGNED":
       return {
         title: t("presenter.noteTask.title"),
@@ -1018,7 +1048,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.hubPostPublished.title"),
         message: t("presenter.hubPostPublished.message", { author: str(p.authorName) || t("fallback.aPerson"), title: str(p.postTitle) }),
         icon: Notification01Icon,
-        href: str(p.postId) ? `/hub/news/${str(p.postId)}` : "/hub/news",
+        href: str(p.postId) ? postHref(str(p.postId)) : "/hub/news",
       };
     case "TEAM_MEMBER_JOINING":
     case "TEAM_MEMBER_LEAVING": {

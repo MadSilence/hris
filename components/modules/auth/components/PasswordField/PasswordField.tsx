@@ -25,7 +25,6 @@ export function PasswordField({
   autoComplete = "current-password",
   autoFocus = false,
   disabled = false,
-  required = false,
 }: {
   id: string;
   label: string;
@@ -37,7 +36,10 @@ export function PasswordField({
   autoComplete?: "current-password" | "new-password";
   autoFocus?: boolean;
   disabled?: boolean;
-  /** The grey asterisk of every required field (FORMS_AND_FIELDS § 1) — B2a's password is one. */
+  /**
+   * Kept for the callers: a password field is always required, so it never carries "Optional" and nothing marks it
+   * (FORMS_AND_FIELDS § 1, reversed 2026-11-30).
+   */
   required?: boolean;
 }) {
   const t = useTranslations("auth");
@@ -45,7 +47,7 @@ export function PasswordField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <RequiredLabel htmlFor={id} required={required}>{label}</RequiredLabel>
+        <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
         {aside}
       </div>
       <div className="relative">

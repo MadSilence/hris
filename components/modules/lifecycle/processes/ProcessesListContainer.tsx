@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { useLifecycleProcesses } from "@/components/modules/lifecycle/hooks";
 import { ProcessStatusBadge } from "./ProcessStatusBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
  * nothing, and this page is where that is noticed (design § 3.1).
  */
 export function ProcessesListContainer() {
-  const formatDisplayDate = useDateFormatter();
+  const shortDates = useShortDates();
   const t = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -77,7 +77,8 @@ export function ProcessesListContainer() {
                   <div>{t(`processType.${p.type}`)}</div>
                   <div className="text-hint text-tertiary">{p.templateName}</div>
                 </TableCell>
-                <TableCell>{formatDisplayDate(p.anchorDate)}</TableCell>
+                {/* "28 Nov" (QA19): the year only for another year. */}
+                <TableCell>{shortDates.date(p.anchorDate)}</TableCell>
                 <TableCell>{p.manager?.name}</TableCell>
                 <TableCell>
                   <span>{p.taskCount - p.openTaskCount} / {p.taskCount}</span>

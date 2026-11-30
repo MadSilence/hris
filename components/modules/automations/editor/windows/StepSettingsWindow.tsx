@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { RowAction, RowActionDestructive } from "@/components/ui/RowActionsMenu";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 
 export type StepMenuProps = {
   skipped: boolean;
@@ -100,7 +101,7 @@ export const StepSettingsWindow: React.FC<{
           <Icon icon={Cancel01Icon} size="sm" />
         </Button>
       </header>
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pt-4 pb-5">{children}</div>
+      <ScrollFade className="flex min-h-0 flex-col gap-4 px-5 pt-4 pb-5">{children}</ScrollFade>
     </section>
   );
 };

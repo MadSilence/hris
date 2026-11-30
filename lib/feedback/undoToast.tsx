@@ -28,8 +28,11 @@ export const showUndoToast = ({
   message,
   onUndo,
 }: {
-  /** What just happened, in the past tense: "Annual Leave archived". */
-  message: string;
+  /**
+   * What just happened, in the past tense: "Annual Leave archived". A node when part of it must give way first — a long
+   * name is cut, the verb kept (T09, QA37).
+   */
+  message: React.ReactNode;
   /** Puts it back. Its failure is surfaced as an ordinary error card. */
   onUndo: () => void | Promise<unknown>;
 }) => {
@@ -65,7 +68,7 @@ export const UNDO_WINDOW_MS = 5000;
  * icon on it, no close button, no bar. It goes on its own when its window ends.
  */
 export const UndoCard: React.FC<{
-  message: string;
+  message: React.ReactNode;
   onUndo: () => void;
 }> = ({ message, onUndo }) => {
   const t = useTranslations("common");

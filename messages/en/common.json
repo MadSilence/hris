@@ -314,5 +314,11 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "failed": "We couldn’t show this document. Download it instead."
+  },
+  "twoStep": {
+    "on": "On",
+    "onRequired": "On, required",
+    "off": "Off",
+    "offRequired": "Required, not set up"
   }
 }

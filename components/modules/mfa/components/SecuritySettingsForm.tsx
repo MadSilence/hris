@@ -13,7 +13,8 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { MfaRequirement, SecuritySettingsDTO } from "@/api/modules/mfa/dto";
-import { SECURITY_SETTINGS_QK, useSecuritySettings } from "@/components/modules/mfa/hooks";
+import { SECURITY_COVERAGE_QK, SECURITY_SETTINGS_QK, useSecuritySettings } from "@/components/modules/mfa/hooks";
+import { TwoStepCoverageList } from "./TwoStepCoverageList";
 import { updateSecuritySettingsAction } from "@/components/modules/mfa/actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAccess } from "@/components/auth/useAccess";
@@ -84,6 +85,7 @@ export const SecuritySettingsForm: React.FC = () => {
     if (res.status === ActionStatus.SUCCESS) {
       setDraft({});
       queryClient.setQueryData(SECURITY_SETTINGS_QK, res.data);
+      void queryClient.invalidateQueries({ queryKey: SECURITY_COVERAGE_QK });
       showSuccess(t("mfa.security.saved"));
     } else {
       setError(res.errorMessage ?? null);
@@ -95,59 +97,63 @@ export const SecuritySettingsForm: React.FC = () => {
     : [...IDLE, { minutes: s.sessionIdleMinutes, unit: "minutes" as const, count: s.sessionIdleMinutes }];
 
   return (
-    <div className="max-w-xl space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="security-mfa-required">{t("mfa.security.requiredFor")}</Label>
-        <Select {...lockedSelect} value={s.mfaRequired} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}>
-          <SelectTrigger id="security-mfa-required"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {(Object.keys(REQUIREMENT) as MfaRequirement[]).map((r) => (
-              <SelectItem key={r} value={r}>{t(REQUIREMENT[r])}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-hint text-tertiary">
-          {t("mfa.security.privilegedHint", { count: s.privilegedCount })}
-          {settings.data!.requiredWithoutFactor > 0 && (
-            <>{" "}{t("mfa.security.withoutFactor", { count: settings.data!.requiredWithoutFactor })}</>
+    <>
+      <div className="max-w-xl space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="security-mfa-required">{t("mfa.security.requiredFor")}</Label>
+          <Select {...lockedSelect} value={s.mfaRequired} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}>
+            <SelectTrigger id="security-mfa-required"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {(Object.keys(REQUIREMENT) as MfaRequirement[]).map((r) => (
+                <SelectItem key={r} value={r}>{t(REQUIREMENT[r])}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-hint text-tertiary">
+            {t("mfa.security.privilegedHint", { count: s.privilegedCount })}
+            {settings.data!.requiredWithoutFactor > 0 && (
+              <>{" "}{t("mfa.security.withoutFactor", { count: settings.data!.requiredWithoutFactor })}</>
+            )}
+            {" "}{t("mfa.security.raiseHint")}
+          </p>
+        </div>
+  
+        <div className="space-y-2">
+          <Label htmlFor="security-remember">{t("mfa.security.rememberFor")}</Label>
+          <Select {...lockedSelect} value={String(s.mfaRememberDays)} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}>
+            <SelectTrigger id="security-remember"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {REMEMBER.map((d) => (
+                <SelectItem key={d} value={String(d)}>{d === 0 ? t("mfa.security.rememberNever") : tCommon("time.days", { count: d })}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-hint text-tertiary">{t("mfa.security.ownersAlwaysAsked")}</p>
+        </div>
+  
+        <div className="space-y-2">
+          <Label htmlFor="security-idle">{t("mfa.security.idleFor")}</Label>
+          <Select {...lockedSelect} value={String(s.sessionIdleMinutes)} onValueChange={(v) => setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}>
+            <SelectTrigger id="security-idle"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {idleOptions.map((o) => (
+                <SelectItem key={o.minutes} value={String(o.minutes)}>{tCommon(UNIT_KEY[o.unit], { count: o.count })}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-hint text-tertiary">{t("mfa.security.absoluteLimit")}</p>
+        </div>
+  
+        <FormError message={error} />
+        <div className="flex gap-2">
+          <Button type="button" onClick={save} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
+          {dirty && (
+            <Button type="button" variant="secondary" onClick={() => setDraft({})} disabled={busy}>{tCommon("actions.cancel")}</Button>
           )}
-          {" "}{t("mfa.security.raiseHint")}
-        </p>
+        </div>
       </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="security-remember">{t("mfa.security.rememberFor")}</Label>
-        <Select {...lockedSelect} value={String(s.mfaRememberDays)} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}>
-          <SelectTrigger id="security-remember"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {REMEMBER.map((d) => (
-              <SelectItem key={d} value={String(d)}>{d === 0 ? t("mfa.security.rememberNever") : tCommon("time.days", { count: d })}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-hint text-tertiary">{t("mfa.security.ownersAlwaysAsked")}</p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="security-idle">{t("mfa.security.idleFor")}</Label>
-        <Select {...lockedSelect} value={String(s.sessionIdleMinutes)} onValueChange={(v) => setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}>
-          <SelectTrigger id="security-idle"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {idleOptions.map((o) => (
-              <SelectItem key={o.minutes} value={String(o.minutes)}>{tCommon(UNIT_KEY[o.unit], { count: o.count })}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-hint text-tertiary">{t("mfa.security.absoluteLimit")}</p>
-      </div>
-
-      <FormError message={error} />
-      <div className="flex gap-2">
-        <Button type="button" onClick={save} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
-        {dirty && (
-          <Button type="button" variant="secondary" onClick={() => setDraft({})} disabled={busy}>{tCommon("actions.cancel")}</Button>
-        )}
-      </div>
-    </div>
+      {/* Who the saved setting covers, and whether each has a factor (B3) — not drawn while it covers nobody. */}
+      {settings.data!.mfaRequired !== "NOBODY" && <TwoStepCoverageList />}
+    </>
   );
 };

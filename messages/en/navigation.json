@@ -19,7 +19,14 @@
     "myPreferences": "My preferences",
     "changePassword": "Change password",
     "signOut": "Log out",
-    "documents": "Documents"
+    "documents": "Documents",
+    "chat": "Chat",
+    "personal": "Personal",
+    "company": "Company"
+  },
+  "chat": {
+    "unavailableTitle": "Chat is not available yet",
+    "unavailableLine": "We’re building it — nothing to set up yet."
   },
   "public": {
     "nav": {

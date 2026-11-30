@@ -81,7 +81,7 @@ export function TaskList({
   return (
     <ul className="divide-y divide-divider rounded-control border border-divider">
       {tasks.map((task) => (
-        <TaskRow
+        <TaskListRow
           key={task.id}
           task={task}
           showAssignee={showAssignee}
@@ -102,7 +102,7 @@ export function TaskList({
   );
 }
 
-function TaskRow({
+function TaskListRow({
   task, showAssignee, showSubject, viewerId, onCompleteAction, canComplete, mine, onChangedAction, onEditAction, onCancelAction, busy, preview,
   signing,
 }: {
@@ -369,7 +369,7 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
     if (!onCompleteAction || !canComplete) return null;
     return (
       <div className="mt-3">
-        <Button type="button" size="sm" variant="secondary" disabled={disabled}
+        <Button glyph="complete" type="button" size="sm" variant="secondary" disabled={disabled}
           onClick={() => !previewed() && run(async () => { await onCompleteAction(task); })}>
           {task.kind === "ACKNOWLEDGE" ? t("shared.iHaveReadIt") : t("shared.markDone")}
         </Button>
@@ -475,7 +475,8 @@ async function loadComments(taskId: string): Promise<{ status: ActionStatus; dat
   }
 }
 
-async function openFile(material: Material) {
+/** Opens a material file a task carries — the task window reuses it. */
+export async function openFile(material: Material) {
   if (!material.fileId) return;
   try {
     const res = await internalApiClient.fetch(`/lifecycle/files/${material.fileId}/download`, { method: "GET" });

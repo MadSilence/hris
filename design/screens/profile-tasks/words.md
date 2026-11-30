@@ -1,0 +1,2122 @@
+# Employee profile › Tasks — every string, state by state
+
+Generated from the board exports (visible text and aria-labels); the sidebar and the profile header are left out. Product strings are the UI; names, task titles and dates are sample content. Board notes (HW09) are notes, not UI.
+
+## TG01-Tab
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG02-Done
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 5 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 10
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- 1
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Emma
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Task done
+- Undo
+
+## TG03-Offboarding
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Offboarding
+- ·
+- last day Fri, 18 Dec
+- 2 of 10 done
+- 1 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG04-Completed
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- finished Fri, 18 Dec
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG05-Own
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Your tasks
+- 3
+- Completed
+- Add task
+- Overdue
+- 1
+- Complete your profile
+- AM
+- Anna ·
+- Tue, 24 Nov
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+
+## TG05b-OwnAdmin
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Complete your profile
+- AM
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG06-Empty
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Completed
+- Add task
+- No tasks for Anna
+- Tasks from onboarding, offboarding and documents show up here.
+
+## TG07-Many
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 19
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 10
+- AM
+- Complete your profile
+- Anna Miller ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Set up payroll details
+- Mon, 23 Nov
+- Add an emergency contact
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- 0
+- Thu 26
+- Nothing due
+- This week
+- 3
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Read the employee handbook
+- Anna
+- Book the IT induction
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG08-Loading
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- All tasks
+
+## TG09-Error
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- We couldn’t load the tasks
+- Nothing is lost. Try again in a moment.
+- Try again
+- Something went wrong: a ring broken into two arcs  (label)
+
+## TG10-DoneList
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- All tasks
+- Completed
+- 11 tasks
+- Task
+- From
+- Done by
+- This month
+- Add a photo
+- Onboarding
+- AM
+- Anna Miller
+- 23 Nov
+- Upload the signed offer
+- Signing
+- Create her accounts
+- EB
+- Emma Brown
+- 20 Nov
+- Prepare the workstation and accounts
+- 18 Nov
+- Book the welcome lunch
+- 10 Nov
+- Send the offer for signing
+- LN
+- Lena Novak
+- 2 Nov
+- October
+- Reference check
+- From a note
+- 30 Oct
+- Second interview notes
+- 21 Oct
+- Order the laptop
+- 13 Oct
+- September
+- Agree the start date
+- 28 Sep
+- December 2025
+- Sign the offer letter
+- 18 Dec 2025
+
+## TG11-Preboarding
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Preboarding
+- ·
+- starts Tue, 1 Dec
+- 2 of 5 done
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG14-AllProcesses
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- On the Tasks tab — one line per running process (each opens its page)
+- Preboarding · blue
+- Preboarding
+- ·
+- starts Tue, 1 Dec
+- 2 of 5 done
+- Open ›
+- Onboarding · green
+- Onboarding
+- 4 of 12 done
+- 3 overdue
+- Offboarding · yellow
+- Offboarding
+- last day Fri, 18 Dec
+- 2 of 10 done
+- 1 overdue
+- Finished (7 days)
+- finished Fri, 18 Dec
+- In the header, next to the name — one at a time, the first that applies
+- 1 · Before the first day
+- Starts Tue, 1 Dec
+- 2 · Offboarding (notice given)
+- Last day Fri, 18 Dec
+- 3 · Off right now
+- Off until Fri, 20 Nov (policy colour, as approved)
+- 4 · Onboarding running
+- Onboarding · 4 of 12
+- 5 · Time off within 14 days
+- Annual leave · 16–20 Nov (quiet text, as approved)
+- Finished, own profile (not admin)
+- Nothing
+- Who sees 1, 2 and 4
+- Only people with access to this person’s process: admins, superadmins, HR — and the manager only if they have that access. Everyone else, and the person (unless admin), sees none of them
+
+## TG15-ColumnCases
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 12
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 0
+- Nothing due
+- Today
+- 4
+- Wed 25
+- Send the welcome pack
+- EB
+- Emma
+- Prepare the first-day agenda
+- Introduce her to the team
+- Share the onboarding plan
+- Tomorrow
+- 2
+- Thu 26
+- AM
+- Read the employee handbook
+- Anna
+- Set up her laptop
+- Anna Miller
+- This week
+- 1
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG16-Admin
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Complete your profile
+- AM
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG17-AssigneeMenu
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Assignee
+- You
+- 5
+- Anna Miller
+- 4
+- Lena Novak
+- 1
+- John Taylor
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG17b-AssigneeMany
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 19
+- Assignee:
+- Everyone
+- Assignee
+- Search people
+- You
+- 6
+- Anna Miller
+- 4
+- Alice Baker
+- 2
+- Ben Carter
+- 1
+- Lena Novak
+- John Taylor
+- Nora Price
+- Oliver Hill
+- Sofia Lind
+- Completed
+- Add task
+- Overdue
+- 3
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TG18-AssigneePicked
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 4
+- Assignee:
+- Anna
+- Completed
+- Add task
+- Overdue
+- 1
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- This week
+- to Sun 29
+- Coming up
+- 2
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+
+## TI04-CompletedEmpty
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- All tasks
+- Completed
+- Nothing completed yet
+- Tasks show up here once they’re done.
+
+## TI05-FilterNothing
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 0
+- Assignee:
+- Lena
+- Completed
+- Add task
+- Overdue
+- Nothing due
+- Today
+- Wed 25
+- Tomorrow
+- Thu 26
+- This week
+- to Sun 29
+- Coming up
+- Nothing coming up for Lena.
+
+## TI06-LongNames
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile and upload a recent photo for the company directory and the badge
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook and the information security policy before the end of your first week
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract, the confidentiality agreement and the equipment handover form
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TL1-Simple-Fill
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Due Tue, 24 Nov · 1 day late
+- Visa type
+- Permanent resident
+- Permit expiry
+- Pick a date
+- Save and mark done
+
+## TL2-Simple-Todo
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Book the welcome lunch
+- Due Fri, 27 Nov
+- Pick a place near the office for Anna and the team on her first Friday.
+- Mark done
+
+## TL3-Simple-Theirs
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Due Tue, 24 Nov · 1 day late
+- Anna adds her phone, home address and an emergency contact.
+- does this
+
+## TL4-AddTask
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Add a task for Anna
+- Task
+- What needs to be done
+- Who does it
+- Anna Miller
+- Due
+- Pick a date
+- Cancel
+
+## TM1-AddTaskButton
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+
+## TM2-TaskAdded
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 12
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- 2
+- Thu 26
+- Order the welcome flowers
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Task added
+
+## TM3-QuickDates
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Move to
+- Next Monday
+- 30 Nov
+- Pick a date
+
+## TM4-WaitingTask
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Due Sat, 28 Nov
+- A short talk about how the first week went.
+- Opens after
+- is done.
+
+## TN1-AdminTheirs
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Due Tue, 24 Nov · 1 day late
+- Anna adds her phone, home address and an emergency contact.
+- does this
+- Mark done
+
+## TN2-AddTaskError
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Add a task for Anna
+- Task
+- What needs to be done
+- Write what needs to be done
+- Who does it
+- Anna Miller
+- Due
+- Pick a date
+- Pick a due date
+- Cancel
+
+## TN3-PickDate
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Add a task for Anna
+- Task
+- Order the welcome flowers
+- Who does it
+- Anna Miller
+- Due
+- Fri, 27 Nov
+- November
+- 2026
+- Mo
+- Tu
+- We
+- Th
+- Fr
+- Sa
+- Su
+- 2
+- 4
+- 6
+- 7
+- 8
+- 9
+- 10
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- Clear
+- Cancel
+
+## TN4-MarkDoneError
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- 5
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- January – February 2027
+- Choose your benefits
+- Fri 15 Jan
+- Book the 90-day check-in
+- Mon 22 Feb
+- Due Tue, 24 Nov · 1 day late
+- Visa type
+- Permanent resident
+- Permit expiry
+- Sat, 31 Dec 2027
+- We couldn’t mark it done. Nothing is lost — try again.
+- Save and mark done
+
+## TO1-OwnAddTask
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Your tasks
+- 3
+- Completed
+- Add task
+- Overdue
+- 1
+- Complete your profile
+- AM
+- Anna ·
+- Tue, 24 Nov
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+
+## TO2-OwnAddTaskWindow
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Your tasks
+- 3
+- Completed
+- Add task
+- Overdue
+- 1
+- Complete your profile
+- AM
+- Anna ·
+- Tue, 24 Nov
+- Today
+- 0
+- Wed 25
+- Nothing due
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- Add a task
+- Task
+- What needs to be done
+- Due
+- Pick a date
+- Cancel
+
+## TO3-NoAccess
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Public profile — as it is designed
+
+## TO4-ComingUpLong
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Onboarding
+- ·
+- 4 of 12 done
+- 3 overdue
+- Open ›
+- All tasks
+- 11
+- Assignee:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Only Anna can tick this
+- AM
+- Complete your profile
+- Anna ·
+- Tue, 24 Nov
+- Welcome meeting
+- EB
+- Emma ·
+- Record the right to work
+- Today
+- 1
+- Wed 25
+- Send the welcome pack
+- Emma
+- Tomorrow
+- Thu 26
+- Read the employee handbook
+- Anna
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- Emma · after Welcome meeting
+- Coming up
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Order a second monitor
+- From a note
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Fri 18 Dec
+- Set up her pension
+- Mon 21 Dec
+- Send the holiday schedule
+- Wed 23 Dec
+- January 2027
+- Choose your benefits
+- Fri 15 Jan
+- Security training
+- Wed 20 Jan
+- Book the 60-day check-in
+- Fri 29 Jan
+- February 2027
+- Book the 90-day check-in
+- Mon 22 Feb
+- Renew the parking pass
+- Fri 26 Feb
+- March 2027
+- Update the emergency contact
+- Mon 15 Mar
+- That’s everything planned for Anna.

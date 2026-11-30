@@ -196,12 +196,7 @@
       "unblockPlaceholder": "For example: laptop found",
       "unblocked": "Account unblocked",
       "mfaTitle": "Reset {name}’s two-step login?",
-      "mfaText": "{name} sets it up again the next time they log in. {mode, select, password {Enter your password to go on.} code {Enter a code from your authenticator app to go on.} other {Enter the code we sent to you to go on.}}",
-      "mfaYourPassword": "Your password",
-      "mfaEmailCode": "Enter the code we sent to you",
-      "mfaAppCode": "Code from your authenticator app",
-      "mfaEnterCode": "Enter the code.",
-      "mfaWrongPassword": "That password doesn’t match"
+      "mfaText": "{name} sets it up again the next time they log in."
     },
     "delete": {
       "description": "This deletes <b>{name}</b> and their history, and cannot be undone.",
@@ -211,7 +206,7 @@
       "deletedTitle": "Deleted with the profile",
       "requestsAndBalances": "{requests, plural, one {# leave request} other {# leave requests}}, {balances, plural, one {# balance} other {# balances}} and their history",
       "assignments": "{policyAssignments, plural, one {# policy assignment} other {# policy assignments}}, {assignmentRecords, plural, one {# assignment record} other {# assignment records}}, {jobHistory, plural, one {# job history entry} other {# job history entries}}",
-      "processes": "{count, plural, one {# preboarding or onboarding process} other {# preboarding and onboarding processes}} run for them",
+      "processes": "{count, plural, one {# preboarding, onboarding or offboarding process} other {# preboarding, onboarding and offboarding processes}} run for them",
       "keptTitle": "Kept",
       "documents": "{count, plural, one {# document goes} other {# documents go}} to the trash, not straight to erasure",
       "approvals": "{count, plural, one {# approval they signed} other {# approvals they signed}} in other people's requests, with their name",
@@ -255,7 +250,7 @@
       "processItem": "{process} of {name}",
       "processesHint": "Unchosen, they go to {name}, their manager, with the tasks that come with them.",
       "processesHintNone": "Unchosen, they stay without an onboarding manager until somebody sets one: this person has no manager.",
-      "title": "Decisions Waiting on {name}",
+      "title": "Decisions waiting on {name}",
       "description": "Handed on when the termination takes effect, with anything that arrives before then.",
       "more": "and {count} more",
       "reassignTo": "Reassign to…"
@@ -475,7 +470,7 @@
       "unstar": "Unstar",
       "actions": "Document actions",
       "move": "Move",
-      "movedToTrash": "{name} moved to trash",
+      "movedToTrash": "<cut>{name}</cut> moved to trash",
       "visibilityFailed": "Could not change who can see it.",
       "selectAll": "Select all",
       "select": "Select {name}",
@@ -583,7 +578,7 @@
       "chooseFiles": "Choose files",
       "removeFile": "Remove {name}",
       "folder": "Folder",
-      "visibility": "Who can see this",
+      "visibility": "Who can see",
       "category": "Category",
       "selectCategory": "Select category",
       "submit": "{count, plural, =0 {Upload} =1 {Upload} other {Upload # files}}",
@@ -594,6 +589,7 @@
       "toPerson": "To {name}’s documents",
       "dropHere": "Drop files here",
       "orChoose": "or choose them",
+      "dropMore": "Drop more files",
       "noCategory": "No category",
       "onlyPeople": "Only people with access to {name}’s documents see them.",
       "needsDate": "Your company asks for an expiry date on {category}."

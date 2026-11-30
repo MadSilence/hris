@@ -21,7 +21,7 @@ import { Icon } from "@/components/desact/icon";
 import { TagChip } from "@/components/ui/TagChip";
 import { Checkbox } from "@/components/desact/checkbox";
 import { cn } from "@/lib/cn";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import {
   DropdownMenuItem,
   DropdownMenuSub,
@@ -45,7 +45,9 @@ import type {
   DocumentSortField,
 } from "../../hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { formatBytes } from "../../utils/formatBytes";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
+import { Button } from "@/components/desact/button";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 
 type PersonalDocumentsFilesTableProps = {
   documents: DocumentDTO[];
@@ -73,6 +75,11 @@ type PersonalDocumentsFilesTableProps = {
   onOpenSigning?: (document: DocumentDTO) => void;
   /** "Request the new one" on a file that is expiring or expired (documents-requests R01). */
   onRequestNew?: (document: DocumentDTO) => void;
+  /**
+   * The Expiring view (X02 / D02, QA36): "Request the new one" is a secondary 32 button at the row's end on hover, not
+   * only an item in the ⋯.
+   */
+  requestNewOnRow?: boolean;
   /** Edit expiry date (documents-expiry X03, X04); not on a signed file. */
   onEditExpiry?: (document: DocumentDTO) => void;
   /** Columns this reader hid (T22–T23): "category", "visibility", "expires", "size", "uploaded". The name always stays. */
@@ -121,10 +128,12 @@ const Head: React.FC<{
   sort: DocumentSort;
   onSortChange: (sort: DocumentSort) => void;
   className?: string;
-}> = ({ field, label, sort, onSortChange, className }) => {
+  /** The Name column: held still when the table scrolls sideways (QA23). */
+  sticky?: boolean;
+}> = ({ field, label, sort, onSortChange, className, sticky = false }) => {
   const active = sort.field === field;
   return (
-    <TableHead className={className}>
+    <TableHead className={className} {...(sticky ? stickyColumn("name") : {})}>
       <SortHeader
         label={label}
         active={active}
@@ -148,7 +157,10 @@ const W = {
   size: "w-24",
   uploaded: "w-[120px]",
   actions: "w-28",
+  actionsWide: "w-[248px]",
 } as const;
+/** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it (QA23). */
+const PX = { check: 32, folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
 
 export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTableProps> = ({
   documents,
@@ -169,6 +181,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   onSendForSignature,
   onOpenSigning,
   onRequestNew,
+  requestNewOnRow = false,
   onEditExpiry,
   hiddenColumns = [],
   columnPicker,
@@ -180,7 +193,8 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
     !hiddenColumns.includes(key) && (key !== "visibility" || showVisibility);
   const tSigning = useTranslations("signing");
   const t = useTranslations("organization");
-  const formatDisplayDate = useDateFormatter();
+  const shortDates = useShortDates();
+  const wideActions = requestNewOnRow && Boolean(onRequestNew);
   const tCommon = useTranslations("common");
 
   if (!documents.length) return null;
@@ -188,12 +202,18 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   const hiddenLabel = personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden");
   const visibleLabel = personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible");
 
+  const fixedWidths = [
+    folderNames ? PX.folder : 0,
+    ...(["category", "expires", "visibility", "size", "uploaded"] as const).map((key) => (shows(key) ? PX[key] : 0)),
+    wideActions ? PX.actionsWide : PX.actions,
+  ];
+
   return (
-    <Table className="table-fixed">
+    <DataTable checkboxWidth={selectedIds ? PX.check : undefined} fixedWidths={fixedWidths}>
       <TableHeader>
         <TableRow>
           {selectedIds && (
-            <TableHead className={W.check}>
+            <TableHead className={W.check} {...stickyColumn("check")}>
               <Checkbox
                 aria-label={t("documents.table.selectAll")}
                 checked={
@@ -207,14 +227,14 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               />
             </TableHead>
           )}
-          <Head field="name" label={tCommon("fields.name")} sort={sort} onSortChange={onSortChange}/>
+          <Head field="name" label={tCommon("fields.name")} sort={sort} onSortChange={onSortChange} sticky/>
           {folderNames && <TableHead className={W.folder}>{t("documents.table.folder")}</TableHead>}
           {shows("category") && <Head className={W.category} field="category" label={t("documents.table.category")} sort={sort} onSortChange={onSortChange}/>}
           {shows("expires") && <Head className={W.expires} field="expiresOn" label={tSigning("expiry.expires")} sort={sort} onSortChange={onSortChange}/>}
           {shows("visibility") && <Head className={W.visibility} field="visibility" label={t("documents.table.whoCanSee")} sort={sort} onSortChange={onSortChange}/>}
           {shows("size") && <Head className={W.size} field="size" label={t("documents.table.size")} sort={sort} onSortChange={onSortChange}/>}
           {shows("uploaded") && <Head className={W.uploaded} field="createdAt" label={t("documents.table.uploaded")} sort={sort} onSortChange={onSortChange}/>}
-          <TableHead className={cn(W.actions, "text-right")}>{columnPicker}</TableHead>
+          <TableHead className={cn(wideActions ? W.actionsWide : W.actions, "text-right")}>{columnPicker}</TableHead>
         </TableRow>
       </TableHeader>
 
@@ -251,7 +271,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             }}
           >
             {selectedIds && (
-              <TableCell className={W.check} data-row-control>
+              <TableCell className={W.check} data-row-control {...stickyColumn("check")}>
                 <Checkbox
                   aria-label={t("documents.table.select", { name: document.name })}
                   checked={selectedIds.has(document.id)}
@@ -259,7 +279,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                 />
               </TableCell>
             )}
-            <TableCell>
+            <TableCell {...stickyColumn("name")}>
               <div className="flex min-w-0 items-center gap-3">
                 <FileTypeTile mimeType={document.mimeType} name={document.name} />
                 <DocumentName name={document.name} />
@@ -304,12 +324,24 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             {shows("size") && <TableCell className="tabular-nums text-tertiary">{formatBytes(document.sizeBytes)}</TableCell>}
 
             {shows("uploaded") && (
-              <TableCell className="tabular-nums text-tertiary">{formatDisplayDate(document.createdAt, { style: "medium" })}</TableCell>
+              <TableCell className="tabular-nums text-tertiary">{/* "30 Nov" — the year only for another year (QA9). */}
+                {shortDates.date(document.createdAt)}</TableCell>
             )}
 
             {/* Quick actions on hover (V2-List): Download, Star, then the menu, always reachable by keyboard. */}
             <TableCell className="text-right" data-row-control>
               <div className="flex items-center justify-end gap-0.5">
+              {wideActions && onRequestNew && (document.expiryState === "EXPIRING" || document.expiryState === "EXPIRED") && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="mr-1 opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
+                  onClick={() => onRequestNew(document)}
+                >
+                  {tSigning("requests.newOne")}
+                </Button>
+              )}
               <a
                 href={getDownloadUrl(document.id)}
                 download
@@ -345,6 +377,8 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               onMove ||
               onChangeVisibility ||
               onDelete ? (
+              // ⋯ on hover too, like Download and Star (V2-List, QA8); on touch, and while its menu is open, it stays.
+              <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
               <RowActionsMenu label={t("documents.table.actions")} className="min-w-[230px]" stopPropagation>
                 {/*
                   S01-Menu: Rename · Edit expiry date · Send for signature · Move to… · Who can see › · — Move to trash.
@@ -408,6 +442,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                   </RowActionDestructive>
                 ) : null}
               </RowActionsMenu>
+              </span>
               ) : null}
               </div>
             </TableCell>
@@ -416,6 +451,6 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
           );
         })}
       </TableBody>
-    </Table>
+    </DataTable>
   );
 };

@@ -190,16 +190,9 @@ Written out as DQ-22 in `handoffs/2026-11-19-questions-to-design/QUESTIONS-2026-
 Written out in `handoffs/2026-11-20-answers-to-design/ANSWERS-2026-11-20.md`: what was accepted (with what each acceptance removes, marked ⚠), where our rule stays (dates by country, no print), and AQ-01 – AQ-20.
 **Blocks:** manage-account (AQ-06 – AQ-08), the Decline dialog (AQ-13), the requester's view of Q30 (AQ-04)
 
-## Q-72 — A comma after the weekday, and two calls from the walk · company-calendar, profile-time-off, profile-header · from code · 2026-11-23
-- **The comma.** Our date rule (SPEC § 1, the Home widgets fix A5) writes one date with its weekday as "Mon, 14 Dec";
-  the calendar boards draw "Mon 14 Dec". Which one wins? Nothing changes until you answer.
-- **For your information — the profile ⋯ keeps ours, not AQ-08's.** *Start onboarding* stays for Active and Joining
-  (onboarding is for anybody already in the system, a transfer or a returner too), and *Start offboarding* appears
-  only once a last day is recorded (an offboarding counts from the last day, so without one it has nothing to count
-  from).
-- **For your information — *Edit dates*.** The request window opened from *Edit dates* is titled "Edit dates" and its
-  button reads "Save" (the spec said only "the request window filled in"). Tell us if you meant otherwise.
-- Also settled by the owner and built: a month is always three letters ("Sep", never "Sept"); "Back {first working
-  day}" is the one way to say when somebody returns, the status pill included.
-
+## Q-73 — Answers and questions on the two packages of 30 Nov · profile-tasks, tasks-page, company-hub-post-dialog, sidebar, manage-account · from code · 2026-11-30
+Written out in `handoffs/2026-11-30-answers-to-design/ANSWERS-2026-11-30.md`: the owner's decisions where the package
+reversed one (the lock stays; step-up kept in three more places; comments kept on the process page), the defaults
+taken for task access and due dates, and six questions (the fade, the dialog radius, Clear, a hand-made task's label,
+the week's end for the US, the undrawn task kinds).
 **Blocks:** nothing

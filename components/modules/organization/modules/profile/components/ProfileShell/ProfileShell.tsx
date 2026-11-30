@@ -23,7 +23,8 @@ export function ProfileShell({ userId, user, children }: Props) {
             <UserDataHeader userId={userId} user={user}/>
           </header>
 
-          <nav className="pb-8">
+          {/* DT5 (the owner, 2026-11-30): one 40 gap under the tab row for every tab; no tab adds its own on top. */}
+          <nav className="pb-10">
             <ProfileTabsNav userId={userId} capabilities={user.capabilities} managerId={user.manager?.id ?? null}/>
           </nav>
         </div>

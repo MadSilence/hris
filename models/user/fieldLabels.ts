@@ -3,6 +3,7 @@ import type { useTranslations } from "next-intl";
 import type { FieldDTO } from "@/models/user/fields";
 import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
 import { USER_STATUS_KEYS } from "@/models/user/status";
+import { formatTwoStep } from "@/models/user/twoStep";
 
 type AccessT = ReturnType<typeof useTranslations<"access">>;
 type CommonT = ReturnType<typeof useTranslations<"common">>;
@@ -40,6 +41,7 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:calendar": "systemFields.calendar",
   "sys:role": "systemFields.role",
   "sys:policy": "systemFields.policy",
+  "sys:two_step": "systemFields.twoStep",
 } as const;
 
 /** The registry's group names, as the backend sends them. */
@@ -63,6 +65,9 @@ const localizeOptions = (
     return field.options.map((o) =>
       has(USER_STATUS_KEYS, o.value) ? { ...o, label: tCommon(USER_STATUS_KEYS[o.value]) } : o,
     );
+  }
+  if (field.id === "sys:two_step") {
+    return field.options.map((o) => ({ ...o, label: formatTwoStep(tCommon, o.value) }));
   }
   if (field.id === "sys:employment_type") {
     return field.options.map((o) => {

@@ -1,10 +1,11 @@
 "use client";
 
+import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Add01Icon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
+import { PlusSignIcon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
@@ -116,7 +117,7 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
           onClick={onOpen}
           className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-dashed border-field px-3 text-label text-secondary transition-colors hover:border-strong hover:text-primary"
         >
-          <Icon icon={Add01Icon} size="sm" className="size-3.5" />
+          <Icon icon={PlusSignIcon} size="sm" className="size-3.5" />
           {t("post.addFilter")}
         </button>
         {resolved.isFetching && <NodRing size="sm" />}
@@ -285,7 +286,7 @@ export const PostForm: React.FC<{
       if (published) toast.success(t("post.savedChanges"));
       else if (then === "DRAFT") toast.success(t("post.draftSaved"));
       else if (then === "SCHEDULE" && when) toast.success(t("post.scheduledToast", when));
-      else toast.success(t("post.published"), { action: { label: t("post.view"), onClick: () => router.push(`/hub/news/${id}`) } });
+      else toast.success(t("post.published"), { action: { label: t("post.view"), onClick: () => router.push(postHref(id), { scroll: false }) } });
     } catch (error) {
       setFormError(error instanceof Error ? error.message : null);
     } finally {

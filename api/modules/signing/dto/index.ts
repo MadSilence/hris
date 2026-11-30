@@ -101,7 +101,8 @@ export type SignatureSubmission = { code: string; signedName: string; browserTok
 
 export type SectionSort = "NAME" | "PERSON" | "CATEGORY" | "EXPIRES" | "UPLOADED";
 
-export type SectionDocumentRow = { document: DocumentDTO; personId: string; personName: string };
+/** A file and whose it is; the person's photo is null when they have none (B8). */
+export type SectionDocumentRow = { document: DocumentDTO; personId: string; personName: string; personAvatarUrl?: string | null };
 
 export type SectionDocumentsPage = { rows: SectionDocumentRow[]; total: number };
 
@@ -117,7 +118,13 @@ export type SectionDocumentsQuery = SectionFilterQuery & {
   size?: number;
 };
 
-export type SectionSigningRow = { envelope: EnvelopeDTO; personName: string; categoryId: string | null };
+export type SectionSigningRow = {
+  envelope: EnvelopeDTO;
+  personName: string;
+  categoryId: string | null;
+  /** The photo of the person the signing is about (B8). */
+  personAvatarUrl?: string | null;
+};
 
 export type DocumentRequestStatus = "WAITING" | "OVERDUE" | "UPLOADED";
 
@@ -135,19 +142,34 @@ export type DocumentRequestRow = {
   status: DocumentRequestStatus;
   uploadedAt: string | null;
   documentId: string | null;
+  /** The photos of the three people the row names (B8); null for somebody with none. */
+  personAvatarUrl?: string | null;
+  uploaderAvatarUrl?: string | null;
+  askedByAvatarUrl?: string | null;
 };
 
 export type SectionCounts = { all: number; expiring: number; signing: number; requests: number };
 
 export type ExpiringRow = { document: DocumentDTO; personId: string; personName: string };
 
-/** One choice of the Person or Category filter, with how many documents it holds (D05, DS7, DS8). */
-export type SectionFacet = { id: string; name: string; count: number };
+/**
+ * One choice of the Person or Category filter, with how many documents it holds (D05, DS7, DS8). A person carries their
+ * photo; a picked person also their job and department for the strip (D06, B8) — each absent when the reader may not
+ * see that field.
+ */
+export type SectionFacet = {
+  id: string;
+  name: string;
+  count: number;
+  avatarUrl?: string | null;
+  jobName?: string | null;
+  departmentName?: string | null;
+};
 
 export type SectionFacets = { people: SectionFacet[]; categories: SectionFacet[] };
 
 /** An Expiring row of the section (D02): with the day it was asked for again, while that request is open (DS16). */
-export type SectionExpiringRow = ExpiringRow & { askedOn: string | null };
+export type SectionExpiringRow = ExpiringRow & { askedOn: string | null; personAvatarUrl?: string | null };
 
 // ── requests (R02–R10) ───────────────────────────────────────────────────────────────────────────────────────────
 

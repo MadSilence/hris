@@ -40,7 +40,24 @@ export type ProcessStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "PARTIALLY
 /** Why a named person cannot take a task. */
 export type AssigneeProblem = "MISSING" | "LEFT" | "NOT_STARTED_DRAFT";
 
-export type Ref = { id: string; name: string | null };
+/** A person or a thing a task names. A person (subject, assignee, completedBy, requestedBy) also carries their first name and photo. */
+export type Ref = { id: string; name: string | null; firstName?: string | null; avatarUrl?: string | null };
+
+/**
+ * Where a task comes from — the "From" of the Tasks tab, the Tasks page and their Completed lists (LIFECYCLE_PROCESSES.md
+ * § 4.12). Worked out by the server on read.
+ */
+export type TaskSource =
+  | "PREBOARDING"
+  | "ONBOARDING"
+  | "OFFBOARDING"
+  | "SIGNING"
+  | "NOTE"
+  | "DOCUMENT_REQUEST"
+  | "MANUAL"
+  | "APPROVAL"
+  | "REVIEW"
+  | "AUTOMATION";
 
 /** A file (uploaded to `/lifecycle/files`) or a link HR attaches to a task for whoever does it. */
 export type Material = {
@@ -187,7 +204,61 @@ export type Task = {
   envelopeId?: string | null;
   /** A document request (no process): who asked — the box says "Asked by …" (R07). */
   requestedBy?: Ref | null;
+  /** Where it comes from (§ 4.12). Sent on every task; optional only for the older fixtures. */
+  source?: TaskSource;
+  /** The reader may do it now — its assignee, or MANAGE over its person (O8). */
+  canComplete?: boolean;
+  /** The reader may move its due date (O9). */
+  canMoveDue?: boolean;
+  /** DONE: who did it. */
+  completedBy?: Ref | null;
 };
+
+/** A person in a filter menu — Assignee or Person — with how many of the listed tasks are theirs. */
+export type TaskPersonFacet = { id: string; name: string; firstName: string | null; avatarUrl: string | null; count: number };
+
+/** One process of a person in one line: running ones, and a completed one for 7 days after it finished. */
+export type PersonProcessSummary = {
+  id: string;
+  type: ProcessType;
+  status: ProcessStatus;
+  done: number;
+  total: number;
+  overdue: number;
+  startDate: string | null;
+  lastDay: string | null;
+  finishedOn: string | null;
+};
+
+/** `GET /users/{userId}/tasks`: the open and waiting tasks about one person the reader may see. */
+export type PersonTasks = {
+  today: string;
+  viewer: { seesProcesses: boolean; canAdd: boolean; assigneeLocked: boolean };
+  total: number;
+  tasks: Task[];
+  assignees: TaskPersonFacet[];
+  processes: PersonProcessSummary[];
+  completedCount: number;
+};
+
+export type TasksView = "MINE" | "ALL";
+
+/** `GET /tasks`: the sidebar page. `counts.all` is null for a reader with no All tasks tab. */
+export type TasksPage = {
+  today: string;
+  view: TasksView;
+  counts: { mine: number; all: number | null };
+  canSeeAll: boolean;
+  tasks: Task[];
+  people: TaskPersonFacet[];
+  assignees: TaskPersonFacet[];
+};
+
+/** A page of done tasks, the latest first. */
+export type CompletedTasksPage = { items: Task[]; total: number; page: number; size: number };
+
+/** `POST /tasks/create`. `assigneeUserId` null: the writer. */
+export type CreateTaskRequest = { title: string; subjectUserId: string; assigneeUserId: string | null; dueDate: string };
 
 export type TaskComment = {
   id: string;
@@ -340,6 +411,8 @@ export type PreboardingPage = {
     description: string | null;
     status: TaskStatus;
     dueKind: DueKind;
+    /** Days from the start date — "3 days after start"; null for "by the start day". */
+    offsetDays: number | null;
     dueDate: string | null;
     fields: {
       id: string;

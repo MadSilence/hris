@@ -31,6 +31,11 @@ const eslintConfig = [
   },
   {
     rules: {
+      // Off since 2026-11-30: the `@modal` slot's `[...catchAll]` page (it keeps the news-post dialog from crashing
+      // Next's router, `app/(app)/@modal/[...catchAll]/page.tsx`) matches every address, so the rule began to call
+      // each `<a>` an internal page — the deliberate full loads to `/login` and the auth `/api/…` starts among them.
+      // In-app links go through `Link` by convention; the rule could not tell those apart any more.
+      "@next/next/no-html-link-for-pages": "off",
       // The codebase already marks a deliberately-unused binding with a leading underscore —
       // route handlers that ignore `req`, destructures that drop audit columns. Honour that
       // convention so the rule reports only the genuinely leftover ones.

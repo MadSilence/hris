@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
@@ -173,17 +174,20 @@ export function ColorRings({
             })}
           </p>
         ) : null}
-        {adjusted ? <Quiet>{t("adjusted")}</Quiet> : null}
+        {adjusted ? <Quiet tone="info">{t("adjusted")}</Quiet> : null}
         {close ? <Quiet>{t("closeToApproved")}</Quiet> : null}
       </div>
     </div>
   );
 }
 
-/** A quiet line under the rings: 14 icon, 13/18 tertiary. Nothing is blocked. */
-function Quiet({ children }: { children: React.ReactNode }) {
+/**
+ * A quiet line under the rings: 14 icon, 13/18 tertiary. Nothing is blocked. "A little darker" is said in the
+ * status-info blue, its icon too (QA18, L3-Adjusted).
+ */
+function Quiet({ children, tone }: { children: React.ReactNode; tone?: "info" }) {
   return (
-    <p className="m-0 flex items-start gap-1.5 text-label font-normal text-tertiary">
+    <p className={cn("m-0 flex items-start gap-1.5 text-label font-normal", tone === "info" ? "text-status-info-text" : "text-tertiary")}>
       <Icon icon={InformationCircleIcon} size="sm" className="mt-px shrink-0" />
       <span>{children}</span>
     </p>

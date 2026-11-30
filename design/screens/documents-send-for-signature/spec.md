@@ -145,3 +145,7 @@ Q-31, Q-32, Q-33, Q-34 — none blocks the drawing.
     copy". The wiring in `PersonalDocumentsContainer` / `DocumentsSection` (`cancelInFooter`, `footerAction`,
     `managerId`, `signedCopy`) belongs to the documents tab's own round.
   - The row's pill text size (S4, 11/16) is the shared `StatusBadge`'s and was not changed.
+
+- **S4, still not built (2026-11-30):** the system has no 11/16 type role — SPEC § 13 gives a status pill 12/16 600 —
+  so the row pill's size is a question rather than a one-off size.
+- **S4, answered 2026-11-30 (the owner):** the row pill stays at 12/16 — SPEC § 13's status pill. Nothing to build.

@@ -8,6 +8,7 @@ import { GitBranchIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
+import PageTitle from "@/components/layout/PageTitle";
 
 // Each tab titles the page itself: the two are separate pages that share a tab strip, not one page
 // with a title covering both.
@@ -37,9 +38,10 @@ export default function OrganizationLayout({ children }: { children: React.React
 
   return (
     <div className="flex h-[calc(100cqh-96px)] min-h-0 flex-col gap-10">
-      <section className="flex flex-none flex-col gap-4">
+      {/* 28 between the title and the tabs (F1). */}
+      <section className="flex flex-none flex-col gap-7">
         <div className="flex flex-col gap-1">
-          <h1 className="text-greeting">{t(activeTab.labelKey)}</h1>
+          <PageTitle>{t(activeTab.labelKey)}</PageTitle>
           <p className="max-w-2xl text-body text-tertiary">{t(activeTab.descriptionKey)}</p>
         </div>
 

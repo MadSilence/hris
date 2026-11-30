@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
-import { useDisplayLocale, useShortDates } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import {
   formatDayAmount,
   TimeOffPolicyUnit,
@@ -123,7 +123,6 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const policies = useTimeOffPolicies();
   const requests = useTimeOffRequestsByUser({ userId: userId ?? "" });
   const requestTimeOff = useRequestTimeOff();
-  const locale = useDisplayLocale();
   const title = t("widgets.timeOff.title");
   const myTimeOff = userId ? `/organization/people/${userId}/time-off` : "/time-off";
 
@@ -174,13 +173,13 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       b: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
     });
   };
-  // The leave type's name, never the policy's (A9): "vacation days", "Sick leave".
-  const typeName = (policy: TimeOffPolicy | undefined) => policy?.leaveTypeName || policy?.name || "";
+  // The policy's own name (QA33, replacing A9's leave type): "23 days left · Annual leave", "Sick leave".
+  const typeName = (policy: TimeOffPolicy | undefined) => policy?.name || policy?.leaveTypeName || "";
   const upcoming = (requests.data ?? [])
     .filter((r) => HOLDING.has(r.status) && r.endDate >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const mainWord = t("timeOff.mainWord", {
-    name: typeName(mainPolicy).toLocaleLowerCase(locale),
+    name: typeName(mainPolicy),
     count: main.currentBalance,
     unit: unitOf(mainPolicy),
   });

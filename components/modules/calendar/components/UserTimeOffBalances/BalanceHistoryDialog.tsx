@@ -48,6 +48,10 @@ const ICON: Record<TimeOffBalanceTransactionType, IconSvgElement> = {
 type Row = { tx: EmployeeTimeOffBalanceTransactionDTO; running: number };
 type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
 
+/** The reasons the backend writes as codes (`BalanceLedgerReasons`). */
+const LEDGER_REASONS = ["YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "CARRIED_OVER", "OPENING_ADJUSTMENT"] as const;
+type LedgerReason = (typeof LEDGER_REASONS)[number];
+
 /**
  * **A policy's balance history** (profile-time-off Q20, Q21, Q22, Q32), opened from a balance row: 800 wide; the
  * policy as the title (no person's name — the profile says whose); a grey card with what is left and **Adjust
@@ -101,8 +105,14 @@ export const BalanceHistoryDialog: FC<{
   const waiting = requests.filter((r) => r.policyId === policy?.id && r.status === TimeOffRequestStatus.Pending);
   const tookAny = history.some((p) => p.rows.some((r) => r.tx.type === TimeOffBalanceTransactionType.Usage));
 
+  // A reason the system wrote is a code the screen translates (QA16, `BalanceLedgerReasons`); one somebody typed, or
+  // one written before the codes, is shown as it is.
+  const reasonOf = (raw: string | null | undefined): string | null | undefined =>
+    raw && (LEDGER_REASONS as readonly string[]).includes(raw) ? t(`history.reasons.${raw as LedgerReason}`) : raw;
+
   const what = (row: Row, balance: EmployeeTimeOffBalance): ReactNode => {
     const { tx } = row;
+    const reason = reasonOf(tx.reason);
     switch (tx.type) {
       case TimeOffBalanceTransactionType.Usage: {
         const r = tx.sourceRef ? requestsById.get(tx.sourceRef) : undefined;
@@ -112,15 +122,15 @@ export const BalanceHistoryDialog: FC<{
       }
       case TimeOffBalanceTransactionType.Adjustment:
         if (tx.createdByName) {
-          return tx.reason
-            ? t("history.adjustedBy", { name: tx.createdByName, reason: tx.reason })
+          return reason
+            ? t("history.adjustedBy", { name: tx.createdByName, reason })
             : t("history.adjustedByPlain", { name: tx.createdByName });
         }
-        return tx.reason ? t("history.adjustment", { reason: tx.reason }) : t("history.adjustmentPlain");
+        return reason ? t("history.adjustment", { reason }) : t("history.adjustmentPlain");
       case TimeOffBalanceTransactionType.Carryover:
         return t("history.carriedOver", { year: String(balance.year - 1) });
       case TimeOffBalanceTransactionType.Accrual:
-        return tx.reason ?? t("history.allowance");
+        return reason ?? t("history.allowance");
       case TimeOffBalanceTransactionType.Expiry:
         return t("history.expiry");
       case TimeOffBalanceTransactionType.Reversal:
@@ -332,6 +342,7 @@ const AdjustForm: FC<{
             onChange={(v) => { setEffectiveDate(v); setDateError(null); }}
             disabled={adjust.isPending}
             clearable={false}
+            withWeekday
             invalid={Boolean(dateError) || (tried && !effectiveDate)}
           />
           <FieldError>{dateError ?? (tried && !effectiveDate ? tCommon("validation.required") : null)}</FieldError>

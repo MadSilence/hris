@@ -29,7 +29,7 @@ import { timeZoneChoices } from "@/lib/timeZones";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
-import { LOCALES, type Language } from "@/i18n/locales";
+import { languagesOffered, type Language } from "@/i18n/locales";
 import { FormError } from "@/components/feedback/FormError";
 
 type Saved = { version?: number } | undefined;
@@ -380,7 +380,7 @@ export const CompanyProfileSettingsComponent: FC<Props> = ({
               </SelectTrigger>
 
               <SelectContent>
-                {LOCALES.map((code: Language) => (
+                {languagesOffered(language).map((code: Language) => (
                   <SelectItem key={code} value={code}>
                     {tCommon(`language.${code}`)}
                   </SelectItem>

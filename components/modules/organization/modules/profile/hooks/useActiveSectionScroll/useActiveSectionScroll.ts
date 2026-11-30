@@ -10,6 +10,8 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
   const [activeId, setActiveId] = useState<string | null>(sectionIds[0] ?? null);
   const sectionsRef = useRef<Record<string, HTMLElement | null>>({});
   const rafRef = useRef<number | null>(null);
+  /** A section picked in the list stays lit while it is in view, until the reader scrolls by hand. */
+  const pickedRef = useRef<string | null>(null);
 
   const registerSection = useCallback((id: string, el: HTMLElement | null) => {
     sectionsRef.current[id] = el;
@@ -21,6 +23,7 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
       const node = sectionsRef.current[id];
       if (!container || !node) return;
 
+      pickedRef.current = id;
       container.scrollTo({ top: node.offsetTop - offsetTop, behavior: "smooth" });
       setActiveId(id);
     },
@@ -37,28 +40,45 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
         const current = container.scrollTop;
-        let bestId: string | null = null;
-        let bestDelta = Number.POSITIVE_INFINITY;
-
-        for (const id of sectionIds) {
-          const el = sectionsRef.current[id];
-          if (!el) continue;
-          const delta = Math.abs(el.offsetTop - offsetTop - current);
-          if (delta < bestDelta) {
-            bestDelta = delta;
-            bestId = id;
+        const picked = pickedRef.current ? sectionsRef.current[pickedRef.current] : null;
+        if (picked && picked.offsetTop < current + container.clientHeight && picked.offsetTop + picked.offsetHeight > current) {
+          setActiveId(pickedRef.current);
+          return;
+        }
+        // The section in view (QA35): the last one whose top has reached the top of the area. A short last section
+        // never reaches it — at the bottom of the scroll the last section is the one in view.
+        const present = sectionIds.filter((id) => sectionsRef.current[id]);
+        const atBottom = current + container.clientHeight >= container.scrollHeight - 2;
+        let bestId: string | null = present[0] ?? null;
+        if (atBottom && current > 0) {
+          bestId = present[present.length - 1] ?? bestId;
+        } else {
+          for (const id of present) {
+            const el = sectionsRef.current[id]!;
+            if (el.offsetTop - offsetTop <= current + 16) bestId = id;
           }
         }
         if (bestId) setActiveId(bestId);
       });
     };
 
+    // Scrolling by hand lets go of a section picked in the list.
+    const release = () => {
+      pickedRef.current = null;
+    };
+
     container.addEventListener("scroll", onScroll, { passive: true });
+    container.addEventListener("wheel", release, { passive: true });
+    container.addEventListener("touchstart", release, { passive: true });
+    container.addEventListener("keydown", release);
     window.addEventListener("resize", onScroll);
     onScroll();
 
     return () => {
       container.removeEventListener("scroll", onScroll);
+      container.removeEventListener("wheel", release);
+      container.removeEventListener("touchstart", release);
+      container.removeEventListener("keydown", release);
       window.removeEventListener("resize", onScroll);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };

@@ -13,6 +13,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { uploadLifecycleFileAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Material } from "@/models/lifecycle";
 import { FilePickButton } from "./FilePickButton";
+import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 const isWebAddress = (url: string) => {
   try {
@@ -101,8 +102,9 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
             <Label htmlFor={`${idPrefix}-link`} className="text-hint">{t("materials.link")}</Label>
             <Input id={`${idPrefix}-link`} placeholder="https://" value={url} onChange={(e) => { setUrl(e.target.value); setLinkError(null); }} disabled={busy} />
             <FieldError>{linkError}</FieldError>
-            <Input aria-label={t("materials.linkName")} placeholder={t("materials.namePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
-            <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={addLink}>{t("materials.addLink")}</Button>
+            <Label htmlFor={`${idPrefix}-link-name`} className="pt-1 text-hint">{t("materials.linkName")}<OptionalMark /></Label>
+            <Input id={`${idPrefix}-link-name`} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
+            <Button glyph="add" type="button" size="sm" variant="secondary" disabled={busy} onClick={addLink}>{t("materials.addLink")}</Button>
           </div>
           <div className="space-y-1">
             <Label htmlFor={`${idPrefix}-file`} className="text-hint">{t("shared.file")}</Label>

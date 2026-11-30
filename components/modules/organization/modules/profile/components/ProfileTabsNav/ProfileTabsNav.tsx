@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import {
   useProfileEditGuard,
 } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
@@ -19,10 +18,12 @@ type TabDef = {
   resource?: ResourceCode;
   /** Shown also to the person and to their line manager, whatever their rights. */
   personAndManager?: boolean;
+  /** Shown also to the person themself, whatever their rights. */
+  self?: boolean;
 };
 
 /**
- * The order is the owner's. Public Profile, Salary and Tasks are UI only for now — each opens
+ * The order is the owner's. Public Profile and Salary are UI only for now — each opens
  * `ProfileComingSoonTab` — and carry no resource: they are ungated until there is something behind them
  * worth a permission. Notes is built (2026-11-27): `PEOPLE.NOTES` on the person, or the person themself once a note
  * is shown to them — the server answers both in the capabilities, and there is no locked state (N15, spec "Where"). Forms carries none either: it shows the person's answered questionnaires, and the
@@ -39,7 +40,9 @@ const TABS: TabDef[] = [
   // The person, their line manager and REVIEWS.RESULT holders (DECISIONS.md § "Performance reviews — the second
   // sitting", Q6); each sees a different part, and the backend answers which (REVIEWS_DESIGN.md § 12.6).
   { id: "reviews", labelKey: "reviews", resource: "REVIEWS.RESULT", personAndManager: true },
-  { id: "tasks", labelKey: "tasks" },
+  // Whoever may see the person's processes, and the person for the tasks they do themselves (profile-tasks, TO3:
+  // a colleague without access has no Tasks tab at all). The server answers what each of them sees (§ 4.12).
+  { id: "tasks", labelKey: "tasks", resource: "PEOPLE.LIFECYCLE_PROCESSES", self: true },
   { id: "notes", labelKey: "notes", resource: "PEOPLE.NOTES" },
 ];
 
@@ -57,14 +60,13 @@ type Props = {
 
 export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
   const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const { user: viewer } = useCurrentUser();
   const pathname = usePathname();
   const router = useRouter();
   const base = `/organization/people/${userId}`;
 
-  const { isDirty } = useProfileEditGuard();
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  // An unsaved draft below asks before a tab is left (the question lives in `ProfileEditGuardProvider`).
+  const { guardLink } = useProfileEditGuard();
 
   /**
    * One lookup, no reasoning. Own profile, System Owner and every scope shape are already accounted
@@ -74,8 +76,9 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
     (capabilities?.[resource] ?? []).includes("VIEW");
 
   const personOrManager = Boolean(viewer?.id) && (viewer?.id === userId || viewer?.id === managerId);
+  const isSelf = Boolean(viewer?.id) && viewer?.id === userId;
   const visibleTabs = TABS.filter((tab) =>
-    !tab.resource || canSeeTab(tab.resource) || (tab.personAndManager && personOrManager));
+    !tab.resource || canSeeTab(tab.resource) || (tab.personAndManager && personOrManager) || (tab.self && isSelf));
 
   const active =
     visibleTabs.find((tab) => pathname === `${base}/${tab.id}`)?.id ?? "personal";
@@ -87,7 +90,7 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
   const hiddenByAddress =
     requested !== undefined &&
     capabilities !== undefined &&
-    (!requested.personAndManager || Boolean(viewer?.id)) &&
+    (!(requested.personAndManager || requested.self) || Boolean(viewer?.id)) &&
     !visibleTabs.includes(requested);
   const firstVisible = visibleTabs[0]?.id;
   useEffect(() => {
@@ -95,47 +98,24 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
   }, [hiddenByAddress, firstVisible, base, router]);
 
   return (
-    <>
-      <Tabs value={active} className="w-full">
-        <TabsList>
-          {visibleTabs.map((tab) => {
-            const href = `${base}/${tab.id}`;
+    <Tabs value={active} className="w-full">
+      <TabsList>
+        {visibleTabs.map((tab) => {
+          const href = `${base}/${tab.id}`;
 
-            return (
-              <TabsTrigger key={tab.id} value={tab.id} asChild>
-                <Link
-                  href={href}
-                  className="no-underline"
-                  onClick={(e) => {
-                    // Switching tabs unmounts the editor, so an unsaved draft would vanish silently.
-                    if (isDirty && href !== pathname) {
-                      e.preventDefault();
-                      setPendingHref(href);
-                    }
-                  }}
-                >
-                  {t(`profile.tabs.${tab.labelKey}`)}
-                </Link>
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
-      </Tabs>
-
-      <ConfirmCancelModal
-        isOpen={!!pendingHref}
-        // The owner's wording (person-profile plan 9.3): the question is about leaving, not discarding.
-        title={t("profile.leaveGuard.title")}
-        description={t("profile.leaveGuard.description")}
-        cancelText={tCommon("actions.keepEditing")}
-        confirmText={t("profile.leaveGuard.confirm")}
-        onCancelAction={() => setPendingHref(null)}
-        onConfirmAction={() => {
-          const href = pendingHref;
-          setPendingHref(null);
-          if (href) router.push(href);
-        }}
-      />
-    </>
+          return (
+            <TabsTrigger key={tab.id} value={tab.id} asChild>
+              <Link
+                href={href}
+                className="no-underline"
+                onClick={(e) => guardLink(e, href)}
+              >
+                {t(`profile.tabs.${tab.labelKey}`)}
+              </Link>
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }

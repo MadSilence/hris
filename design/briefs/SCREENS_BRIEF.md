@@ -471,6 +471,9 @@ Categories: Onboarding, People, Celebrations, Compliance, Time off, Offboarding.
 
 # Part C — Preboarding, Onboarding, Offboarding
 
+> **Replaced 2026-11-27 by `LIFECYCLE_BRIEF.md`**, which is checked against today's code (the Sign task, the
+> 2026-11-02 rework). Read that one; this part is kept only until the redesign is drawn.
+
 Three **processes**: a set of tasks for a person, made from a **template**, run around a date — the
 hire date (preboarding, onboarding) or the last working day (offboarding). The rework of 2026-11-02
 is tested but **not yet walked** by a person.

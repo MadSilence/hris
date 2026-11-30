@@ -19,7 +19,8 @@ export function useStartImpersonation() {
 
   return useMutation({
     mutationFn: async ({ targetUserId }: { targetUserId: string }) => {
-      // Becoming somebody else asks "confirm it is you" first (MFA_DESIGN.md § 3.5); the start is replayed.
+      // No password to log in as somebody (O3, QA24): the server asks "confirm it is you" only when the person is a
+      // protected account, and `withStepUp` answers that one case and replays the start.
       return withStepUp(() => internalApiClient.post<StartResponse>("/auth/impersonate/start", { targetUserId }));
     },
 

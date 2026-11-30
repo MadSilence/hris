@@ -19,10 +19,11 @@ import type { DraftWrite, HubAudience, PageEdit, PublishRequest } from "@/models
 import { publishHubPageAction, saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
 import { PageBodyEditor } from "../../document";
 import { HubActionError, hubQueryKeys, unwrapHub, useAudienceResolve, useInvalidateHub, usePageEdit, usePageTree } from "../../hooks";
-import { BackLink, HubReadError, hubIcon, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
+import { HubReadError, hubIcon, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
 import { AudienceDialog, HubPeopleField } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
 import { PublishPageDialog } from "./PublishPageDialog";
+import BackLink from "@/components/layout/BackLink";
 
 /** The editor's text, saved as the draft on every pause (1 s). */
 type Draft = { title: string; icon: string | null; color: string | null; body: string; mustRead: boolean; agreeBy: string | null };
@@ -207,7 +208,7 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
     // Page padding 24 48 32; the editor bar 36 high at the top; the column left-aligned, 720 (FIXES M1, M2).
     <div className="-mt-2 flex flex-col xl:px-4">
       <div className="sticky top-0 z-20 flex h-9 items-center gap-1.5 bg-page">
-        <BackLink href="/hub/manage/pages" label={t("manage.tabs.pages")} />
+        <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
         {props.sectionName && (
           <>
             <span aria-hidden className="text-hint text-tertiary">
@@ -436,7 +437,7 @@ export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
     return (
       <div className="-mt-2 flex flex-col xl:px-4">
         <div className="flex h-9 items-center">
-          <BackLink href="/hub/manage/pages" label={t("manage.tabs.pages")} />
+          <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
         </div>
         <LoadingBlock
           className="mt-6 w-full max-w-[720px]"

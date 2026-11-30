@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Add01Icon, ArrowDown02Icon, ArrowUp02Icon, Cancel01Icon, Copy01Icon, Delete02Icon, Heading01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown02Icon, ArrowUp02Icon, Cancel01Icon, Copy01Icon, Delete02Icon, Heading01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -231,8 +231,7 @@ function OptionCells({ options, disabled, onChange }: {
         </div>
       ))}
       {!disabled && (
-        <Button type="button" variant="ghost" size="sm" className="gap-1 text-secondary" onClick={() => onChange([...shown, ""])}>
-          <Icon icon={Add01Icon} size="sm" />
+        <Button glyph="add" type="button" variant="ghost" size="sm" className="text-secondary" onClick={() => onChange([...shown, ""])}>
           {t("editor.question.addOption")}
         </Button>
       )}

@@ -178,8 +178,7 @@ export const JobFamilyComponent: FC<JobFamilyComponentProps> = ({
         }
         primary={
           <PermissionGate resource="JOBS.FAMILY" action="EDIT">
-            <Button type="button" className="gap-1.5" onClick={onCreateFamily}>
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" onClick={onCreateFamily}>
               {t("toolbar.addFamily")}
             </Button>
           </PermissionGate>

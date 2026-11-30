@@ -10,6 +10,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { ActivityTab, isActivityChip } from "@/components/modules/automations/activity";
 import { AutomationsListContainer } from "./AutomationsListContainer";
 import { NewAutomationDialog } from "./NewAutomationDialog";
+import PageTitle from "@/components/layout/PageTitle";
 
 type Tab = "automations" | "activity";
 
@@ -52,16 +53,16 @@ export const AutomationsPage: React.FC = () => {
   };
 
   return (
-    // Header → 20 → tabs → 20 → toolbar → 20 → grid (A4).
+    // Header → 28 → tabs → 20 → toolbar → 20 → grid (A4; 28 under a sidebar page's title, F1).
     <div className="flex w-full flex-col gap-5">
-      <header className="flex items-center justify-between gap-4">
+      <header className="mb-2 flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-page-title text-primary">{t("page.title")}</h1>
+          <PageTitle>{t("page.title")}</PageTitle>
           <p className="text-body text-tertiary">{t("page.description")}</p>
           {!canManage ? <p className="mt-2 text-body text-tertiary">{t("page.viewOnly")}</p> : null}
         </div>
         {canManage && tab === "automations" ? (
-          <Button type="button" onClick={() => openNew(false)}>
+          <Button glyph="add" type="button" onClick={() => openNew(false)}>
             {t("page.add")}
           </Button>
         ) : null}

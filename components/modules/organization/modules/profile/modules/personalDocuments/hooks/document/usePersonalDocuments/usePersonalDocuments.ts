@@ -89,7 +89,16 @@ export const folderNamesOf = (
 export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   const [search, setSearch] = React.useState("");
   const [sort, setSort] = React.useState<DocumentSort>({ field: "createdAt", dir: "desc" });
-  const [view, setView] = React.useState<DocumentsView>("LOOSE");
+  const [view, setViewState] = React.useState<DocumentsView>("LOOSE");
+  /**
+   * The Expiring view reads soonest first (documents-expiry X02) and says so in its header — Expires in Ink with its
+   * chevron (QA36); leaving it gives the table its own order back. The reader may re-sort inside it.
+   */
+  const setView = React.useCallback((next: DocumentsView) => {
+    if (next === "EXPIRING" && view !== "EXPIRING") setSort({ field: "expiresOn", dir: "asc" });
+    if (next !== "EXPIRING" && view === "EXPIRING") setSort({ field: "createdAt", dir: "desc" });
+    setViewState(next);
+  }, [view]);
   const [currentFolderId, setCurrentFolderId] = React.useState<string | null>(null);
   const [breadcrumbs, setBreadcrumbs] = React.useState<BreadcrumbItem[]>([
     { id: null, name: "Documents" },
@@ -148,9 +157,7 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     };
     const filtered = filterDocumentsFiles(data?.documents ?? [], search)
       .filter(inView);
-    // The Expiring view reads soonest first (documents-expiry X02), whatever the table was sorted by.
-    const order: DocumentSort = atRoot && view === "EXPIRING" && !search.trim() ? { field: "expiresOn", dir: "asc" } : sort;
-    return [...filtered].sort((a, b) => compareDocuments(a, b, order));
+    return [...filtered].sort((a, b) => compareDocuments(a, b, sort));
   }, [atRoot, view, data?.documents, search, sort]);
 
   const openFolder = React.useCallback((folder: DocumentFolderDTO) => {

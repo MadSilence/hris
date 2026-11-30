@@ -14,6 +14,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdo
  * A label naming the choice on top (12/16 500, tertiary, 8 10 4), a hairline under it (6 in from each side), then the
  * options one per row (32 high, 0 10, 14/20 Ink); **the picked one is in the accent, 500, with a tick on the right**.
  * No check column on the left, no icons. Action menus (⋯ — Edit, Duplicate, Delete) are `RowActionsMenu`, not this.
+ * **With a search field** (`search`, a long list — "Search people"), the field sits under the label and **there is no
+ * hairline under the label** (RULES-2026-11-30, the Tasks package's rule 7); the caller filters `options` itself.
  *
  * Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 10.
  */
@@ -28,18 +30,34 @@ type ChoiceMenuContentProps<T> = {
   onChange: (value: T) => void;
   align?: "start" | "center" | "end";
   className?: string;
+  /**
+   * A search field under the label, for a long list. Its keys stay in the field (the menu's own typeahead would take
+   * them); Escape still closes the menu and ↓ moves into the options. Replaces the hairline under the label.
+   */
+  search?: React.ReactNode;
 };
 
 /** A value as the radio group's string; `null` is "none", whatever the caller calls it. */
 const keyOf = (value: unknown) => (value === null || value === undefined ? "\u0000none" : String(value));
 
-export function ChoiceMenuContent<T>({ label, options, value, onChange, align = "start", className }: ChoiceMenuContentProps<T>) {
+export function ChoiceMenuContent<T>({ label, options, value, onChange, align = "start", className, search }: ChoiceMenuContentProps<T>) {
   return (
     <DropdownMenuContent align={align} className={cn("w-60", className)} data-slot="choice-menu">
       <DropdownMenuPrimitive.Label className="shrink-0 px-2.5 pt-2 pb-1 text-hint font-medium text-tertiary">
         {label}
       </DropdownMenuPrimitive.Label>
-      <DropdownMenuPrimitive.Separator className="mx-1.5 mb-1 h-px shrink-0 bg-divider" />
+      {search ? (
+        <div
+          className="shrink-0 px-1.5 pb-1"
+          onKeyDown={(e) => {
+            if (e.key !== "Escape" && e.key !== "ArrowDown" && e.key !== "Tab") e.stopPropagation();
+          }}
+        >
+          {search}
+        </div>
+      ) : (
+        <DropdownMenuPrimitive.Separator className="mx-1.5 mb-1 h-px shrink-0 bg-divider" />
+      )}
       <DropdownMenuPrimitive.RadioGroup
         value={keyOf(value)}
         onValueChange={(key) => {

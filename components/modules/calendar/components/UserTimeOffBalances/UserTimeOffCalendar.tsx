@@ -26,6 +26,7 @@ import { RequestTimeOffModal } from "./RequestTimeOffModal";
 import { AssignTimeOffPolicyModal } from "./AssignTimeOffPolicyModal";
 import { TimeOffSidePanel } from "./TimeOffSidePanel";
 import { TimeOffMonth } from "./TimeOffMonth";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 import { AllRequestsDialog } from "./AllRequestsDialog";
 
@@ -101,15 +102,16 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
   return (
     <>
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-5">
+      {/* One working view (QA13, RULES-2026-11-30 § 7): on a wide window the tab fits it and never scrolls — the card
+          scrolls inside, with the fade, and the month's weeks share the height that is left. */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:h-full lg:grid-cols-[340px_minmax(0,1fr)] lg:items-stretch">
+        <ScrollFade className="flex flex-col gap-5 lg:min-h-0">
           <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5">
             {!loadingCard && !balancesQuery.error && !hasBalances ? (
               <NoPolicy firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
             ) : (
               <>
-                <Button type="button" className="w-full" onClick={() => setRequest({ open: true })}>
-                  <Icon icon={Add01Icon} size="sm" />
+                <Button glyph="add" type="button" className="w-full" onClick={() => setRequest({ open: true })}>
                   {t("tab.request")}
                 </Button>
                 {balancesQuery.error ? (
@@ -144,7 +146,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               </button>
             </PermissionGate>
           ) : null}
-        </div>
+        </ScrollFade>
 
         {monthError ? (
           <ErrorState
@@ -251,8 +253,7 @@ const NoPolicy: FC<{ firstName: string | null; own: boolean; onAssign: () => voi
       </p>
       {!own ? (
         <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
-          <Button type="button" className="mt-4" onClick={onAssign}>
-            <Icon icon={Add01Icon} size="sm" />
+          <Button glyph="add" type="button" className="mt-4" onClick={onAssign}>
             {t("tab.assignPolicy")}
           </Button>
         </PermissionGate>

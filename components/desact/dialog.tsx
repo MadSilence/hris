@@ -12,7 +12,13 @@ import { Icon } from "./icon";
  * A dialog (SPEC § 13.7): a short, blocking task. Radius 20, the level-3 shadow, 24 px of padding, over the
  * Ink scrim. Three widths — `sm` 400 (a confirmation), `md` 560 (a form, the default), `lg` 800 (a complex
  * picker). It fades in and does not animate out (the reason is in styles/globals.css).
+ *
+ * `frame="simple"` is the simple window of RULES-2026-11-30 § 10 (drawn first as "Request time off", profile-time-off
+ * Q13): 520 wide, radius 24, 32 inside, no gap of its own (the content spaces itself), scrolling inside the window when
+ * it is taller, and its `DialogTitle` in Inter Tight 22/30 600 −0.015em (`text-dialog-title`). A wider simple window
+ * passes its own `sm:max-w-[…]` (the request in full, 680).
  */
+const DialogFrameContext = React.createContext<"default" | "simple">("default");
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -52,10 +58,15 @@ export const dialogWidths = {
 type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   hideClose?: boolean;
   size?: keyof typeof dialogWidths;
+  /** `simple`: the simple window — 520 / radius 24 / padding 32, the 22/30 title (RULES-2026-11-30 § 10). */
+  frame?: "default" | "simple";
 };
 
+const SIMPLE_FRAME = "max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
+
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, hideClose, size = "md", ...props }, ref) => (
+  ({ className, children, hideClose, size = "md", frame = "default", ...props }, ref) => (
+    <DialogFrameContext.Provider value={frame}>
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
@@ -69,6 +80,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
           // global focus outline drew an accent frame round the whole dialog (the designers' login fix P2).
           "outline-none focus:outline-none focus-visible:outline-none",
           dialogWidths[size],
+          frame === "simple" && SIMPLE_FRAME,
           className,
         )}
         {...props}
@@ -84,6 +96,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         )}
       </DialogPrimitive.Content>
     </DialogPortal>
+    </DialogFrameContext.Provider>
   ),
 );
 DialogContent.displayName = DialogPrimitive.Content.displayName;
@@ -108,7 +121,14 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-section-title text-primary", className)} {...props} />;
+  const frame = React.useContext(DialogFrameContext);
+  return (
+    <DialogPrimitive.Title
+      data-slot="dialog-title"
+      className={cn(frame === "simple" ? "text-dialog-title" : "text-section-title", "text-primary", className)}
+      {...props}
+    />
+  );
 }
 
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {

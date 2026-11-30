@@ -12,7 +12,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Add01Icon, Archive02Icon, ArchiveArrowUpIcon, CloudDownloadIcon, Copy01Icon, Delete02Icon, Download01Icon, FileAddIcon, PowerIcon, PowerOffIcon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, CloudDownloadIcon, Copy01Icon, Delete02Icon, Download01Icon, FileAddIcon, PowerIcon, PowerOffIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -250,8 +250,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const addCalendarMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" className="gap-1.5">
-          <Icon icon={Add01Icon} size="sm" />
+        <Button glyph="add" type="button" >
           {t("publicHolidays.list.addCalendar")}
         </Button>
       </DropdownMenuTrigger>

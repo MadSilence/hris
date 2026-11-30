@@ -31,8 +31,9 @@ describe("ProfileTabsNav", () => {
     replace.mockReset();
   });
 
-  // Public profile, Salary, Forms and Tasks carry no resource yet. Notes does since 2026-11-27 (PEOPLE.NOTES).
-  const UNGATED = ["Public profile", "Personal info", "Salary", "Forms", "Tasks"];
+  // Public profile, Salary and Forms carry no resource yet. Notes does since 2026-11-27 (PEOPLE.NOTES), Tasks since
+  // 2026-11-30 (PEOPLE.LIFECYCLE_PROCESSES, or one's own profile).
+  const UNGATED = ["Public profile", "Personal info", "Salary", "Forms"];
 
   const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
 
@@ -44,6 +45,7 @@ describe("ProfileTabsNav", () => {
           "PEOPLE.DOCUMENTS": ["VIEW"],
           "PEOPLE.TIME_OFF": ["VIEW", "EDIT"],
           "PEOPLE.NOTES": ["VIEW"],
+          "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"],
         }}
       />
     );
@@ -63,7 +65,7 @@ describe("ProfileTabsNav", () => {
     );
 
     expect(tabNames()).toEqual([
-      "Public profile", "Personal info", "Documents", "Salary", "Forms", "Tasks",
+      "Public profile", "Personal info", "Documents", "Salary", "Forms",
     ]);
   });
 
@@ -88,6 +90,19 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).not.toContain("Notes");
     rerender(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.NOTES": ["VIEW"] }}/>);
     expect(tabNames()).toContain("Notes");
+  });
+
+  // TO3: a colleague without access to the person's processes has no Tasks tab; the person themself always has it.
+  it("shows Tasks to whoever sees the person's processes and to the person, nobody else", () => {
+    const { unmount } = render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
+    expect(tabNames()).not.toContain("Tasks");
+    unmount();
+    const second = render(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"] }}/>);
+    expect(tabNames()).toContain("Tasks");
+    second.unmount();
+    viewerId = "u1";
+    render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
+    expect(tabNames()).toContain("Tasks");
   });
 
   // Q6: Reviews shows to the person, their line manager and REVIEWS.RESULT holders — nobody else.

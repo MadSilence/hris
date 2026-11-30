@@ -12,16 +12,8 @@
   },
   "decision": {
     "anyway": {
-      "thisPerson": "this person",
-      "failed": "The request could not be decided.",
-      "approve": "Approve anyway",
-      "reject": "Reject anyway",
-      "approveTitle": "Approve anyway?",
-      "rejectTitle": "Reject anyway?",
-      "approveDescription": "The request of {who} is approved now, whatever approval steps are still open. It is recorded as an override.",
-      "rejectDescription": "The request of {who} is rejected now, over the approvers who have not answered yet. It is recorded as an override.",
-      "comment": "Comment",
-      "optional": "Optional"
+      "waitingOn": "{name} hasn’t answered yet. You can decide instead.",
+      "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead."
     }
   },
   "delegations": {

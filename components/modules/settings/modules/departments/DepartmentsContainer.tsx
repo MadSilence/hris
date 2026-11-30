@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { CanvasLoading, CanvasMessage } from "@/components/ui/Canvas";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Add01Icon, ArrowLeft01Icon, ArrowRight01Icon, Download01Icon, GridViewIcon, HierarchyIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon, Download01Icon, GridViewIcon, HierarchyIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
   DndContext,
@@ -513,8 +513,7 @@ export default function DepartmentsContainer() {
           <Illustration scene="team-and-org" className="mb-4" />
           <span>{t("container.empty")}</span>
           <PermissionGate resource="ORG.DEPARTMENT" action="EDIT">
-            <Button type="button" size="sm" onClick={() => setCreateParentId(null)} className="mt-3 gap-1.5">
-              <Icon icon={Add01Icon} size="sm" />
+            <Button glyph="add" type="button" size="sm" onClick={() => setCreateParentId(null)} className="mt-3">
               {t("container.createFirst")}
             </Button>
           </PermissionGate>
@@ -685,11 +684,10 @@ export default function DepartmentsContainer() {
 
         <div className="ml-auto flex flex-none items-center gap-3">
           <PermissionGate resource="ORG.DEPARTMENT" action="EDIT">
-            <Button
-              type="button" className="gap-1.5"
+            <Button glyph="add"
+              type="button"
               onClick={() => setCreateParentId(defaultNewParentId)}
             >
-              <Icon icon={Add01Icon} size="sm" />
               {tCommon("actions.add")}
             </Button>
           </PermissionGate>
