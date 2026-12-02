@@ -14,7 +14,8 @@ type Props = {
   returnTo: string;
   notice: "passwordChanged" | "loggedOut" | "codeOtherBrowser" | "codeExpired" | null;
   failure: { kind: "sso" } | { kind: "provider"; provider: SharedProvider } | null;
-  changeCompanyHref: string;
+  /** "Log in to another one" — null while the root is closed (`config/rootSite.ts`), and then the line is not drawn. */
+  changeCompanyHref: string | null;
 };
 
 export default function CompanyLoginScreen(props: Props) {

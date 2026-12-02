@@ -11,13 +11,15 @@ const root = { kind: "root" } as const;
 const acme = { kind: "company", subdomain: "acme" } as const;
 const SIGNED_IN = true;
 const SIGNED_OUT = false;
+/** The root site opened with `APP_ROOT_SITE_OPEN=true`; closed is the default (`config/rootSite.ts`). */
+const OPEN = true;
 
-describe("routeForHost — the root", () => {
+describe("routeForHost — the root, opened", () => {
   it.each(["/", "/login", "/pricing", "/signup", "/signup/verify", "/signup/company", "/login/find", "/login/problem",
     "/login/unknown", "/about"])(
     "shows %s",
     (path) => {
-      expect(routeForHost(root, path, "", SIGNED_OUT)).toEqual({ type: "next" });
+      expect(routeForHost(root, path, "", SIGNED_OUT, OPEN)).toEqual({ type: "next" });
     },
   );
 
@@ -26,17 +28,48 @@ describe("routeForHost — the root", () => {
     ["/trial", "?provider=GOOGLE", "/signup?provider=GOOGLE"],
     ["/trial/company", "", "/signup/company"],
   ])("sends the trial's old address %s%s to %s", (path, search, to) => {
-    expect(routeForHost(root, path, search, SIGNED_OUT)).toEqual({ type: "redirect", to });
+    expect(routeForHost(root, path, search, SIGNED_OUT, OPEN)).toEqual({ type: "redirect", to });
   });
 
   it.each(["/dashboard", "/organization/people", "/settings/general/company", "/invite", "/login/reset",
     "/login/forgot", "/preboarding", COMPANY_LOGIN_ROUTE, LEAVE_FOR_ROOT_ROUTE])(
     "sends %s to step 1, because it belongs to a company — with a session or without",
     (path) => {
-      expect(routeForHost(root, path, "", SIGNED_OUT)).toEqual({ type: "redirect", to: "/login" });
-      expect(routeForHost(root, path, "", SIGNED_IN)).toEqual({ type: "redirect", to: "/login" });
+      expect(routeForHost(root, path, "", SIGNED_OUT, OPEN)).toEqual({ type: "redirect", to: "/login" });
+      expect(routeForHost(root, path, "", SIGNED_IN, OPEN)).toEqual({ type: "redirect", to: "/login" });
     },
   );
+});
+
+describe("routeForHost — the root, closed (the default)", () => {
+  it.each(["/", "/login", "/login?another=1", "/pricing", "/about", "/products", "/solutions", "/signup", "/signup/verify",
+    "/signup/company", "/trial", "/trial/company", "/login/find", "/login/problem", "/login/unknown", "/dashboard",
+    "/invite", "/login/reset", COMPANY_LOGIN_ROUTE, LEAVE_FOR_ROOT_ROUTE, "/anything"])(
+    "answers %s with 404, with a session or without",
+    (path) => {
+      expect(routeForHost(root, path, "", SIGNED_OUT)).toEqual({ type: "notFound" });
+      expect(routeForHost(root, path, "", SIGNED_IN)).toEqual({ type: "notFound" });
+    },
+  );
+});
+
+describe("routeForHost — a company's address, the root closed (the default)", () => {
+  it.each(["/pricing", "/signup", "/trial", "/login/find", "/login/problem", "/login/unknown", "/about",
+    `${LEAVE_FOR_ROOT_ROUTE}/pricing`])(
+    "answers the root's %s with 404 instead of sending the browser to the root",
+    (path) => {
+      expect(routeForHost(acme, path, "?address=acme", SIGNED_OUT)).toEqual({ type: "notFound" });
+      expect(routeForHost(acme, path, "", SIGNED_IN)).toEqual({ type: "notFound" });
+    },
+  );
+
+  it("keeps the company's own login, its steps and the app exactly as before", () => {
+    expect(routeForHost(acme, "/login", "", SIGNED_OUT)).toEqual({ type: "rewrite", pathname: COMPANY_LOGIN_ROUTE });
+    expect(routeForHost(acme, "/login/forgot", "", SIGNED_OUT)).toEqual({ type: "rewrite", pathname: `${COMPANY_LOGIN_ROUTE}/forgot` });
+    expect(routeForHost(acme, "/", "", SIGNED_IN)).toEqual({ type: "redirect", to: "/dashboard" });
+    expect(routeForHost(acme, "/dashboard", "", SIGNED_IN)).toEqual({ type: "next" });
+    expect(routeForHost(acme, "/invite", "?token=x", SIGNED_OUT)).toEqual({ type: "next" });
+  });
 });
 
 describe("routeForHost — a company's address", () => {
@@ -63,8 +96,8 @@ describe("routeForHost — a company's address", () => {
     Not a redirect: Next turns a middleware Location on its own origin into a relative one, and locally
     the root is that origin — `acme.localhost:3000/pricing` answered `Location: /pricing` in a loop.
   */
-  it.each(["/pricing", "/signup", "/trial", "/login/find", "/login/problem", "/login/unknown"])("sends %s to the root through a route handler", (path) => {
-    const route = routeForHost(acme, path, "?token=x", SIGNED_OUT);
+  it.each(["/pricing", "/signup", "/trial", "/login/find", "/login/problem", "/login/unknown"])("sends %s to the opened root through a route handler", (path) => {
+    const route = routeForHost(acme, path, "?token=x", SIGNED_OUT, OPEN);
 
     expect(route).toEqual({ type: "rewrite", pathname: `${LEAVE_FOR_ROOT_ROUTE}${path}` });
     expect(rootDestination(`${LEAVE_FOR_ROOT_ROUTE}${path}`, "?token=x", web)).toBe(`http://localhost:3000${path}?token=x`);

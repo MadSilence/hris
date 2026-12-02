@@ -11,11 +11,18 @@ import { type HostKind, rootOrigin, type WebAddressConfig } from "./companyAddre
  *   page asked for on the root has no company to belong to, so it goes to `/login`.
  * - **A company's address** holds its login, its token pages and the app. The landing pages belong to the
  *   root and go there; `/` is the app.
+ *
+ * **The root site is closed by default** (2026-12-02, `NEED_TO_DISCUSS.md` § 50): until the owner opens it, the root
+ * answers a bare 404 to every page — the landing, the trial, "Log in to your company" and its steps — and a company's
+ * address answers 404 to the root's pages instead of sending the browser there. Only the BFF and the static files stay
+ * on the root (emails take their images from it, and the providers' return address is the `auth` host's `/api`).
+ * `APP_ROOT_SITE_OPEN=true` brings the whole table below back unchanged (`config/rootSite.ts`).
  */
 export type HostRoute =
   | { type: "next" }
   | { type: "redirect"; to: string }
-  | { type: "rewrite"; pathname: string };
+  | { type: "rewrite"; pathname: string }
+  | { type: "notFound" };
 
 /**
  * Pages that exist only on the root. Matched as a path or a path prefix. `/signup` is the trial (sign-in-registration);
@@ -76,10 +83,17 @@ const matches = (pathname: string, paths: string[]): boolean =>
  * a token is still good, and what it may do, stays the backend's answer, and a refused one still ends on
  * the login through the API client's 401 path.
  */
-export const routeForHost = (host: HostKind, pathname: string, search: string, hasSession: boolean): HostRoute => {
+export const routeForHost = (
+  host: HostKind,
+  pathname: string,
+  search: string,
+  hasSession: boolean,
+  rootSiteOpen = false,
+): HostRoute => {
   if (matches(pathname, EITHER_PATHS)) return { type: "next" };
 
   if (host.kind === "root") {
+    if (!rootSiteOpen) return { type: "notFound" };
     if (matches(pathname, [OLD_TRIAL])) return { type: "redirect", to: `${SIGNUP}${pathname.slice(OLD_TRIAL.length)}${search}` };
     if (pathname === "/" || pathname === "/login" || matches(pathname, ROOT_ONLY_PATHS)) return { type: "next" };
     return { type: "redirect", to: "/login" };
@@ -87,8 +101,12 @@ export const routeForHost = (host: HostKind, pathname: string, search: string, h
 
   if (pathname === "/") return { type: "redirect", to: hasSession ? APP_HOME : "/login" };
   // The destination travels in the path: Next keeps a request's own query across a rewrite and drops one
-  // the rewrite tries to set.
-  if (matches(pathname, ROOT_ONLY_PATHS)) return { type: "rewrite", pathname: `${LEAVE_FOR_ROOT_ROUTE}${pathname}` };
+  // the rewrite tries to set. With the root closed there is nowhere to send it — and `/login/unknown`, where the login
+  // of an address no company holds goes, must not become a redirect back to that login.
+  if (matches(pathname, ROOT_ONLY_PATHS)) {
+    return rootSiteOpen ? { type: "rewrite", pathname: `${LEAVE_FOR_ROOT_ROUTE}${pathname}` } : { type: "notFound" };
+  }
+  if (!rootSiteOpen && matches(pathname, [LEAVE_FOR_ROOT_ROUTE])) return { type: "notFound" };
   // The company's login and every step of it (`/login/forgot`, `/login/second-step`, …) live under one route of
   // their own; `/login/find` is the root's and has already gone there above.
   if (pathname === "/login" || pathname.startsWith("/login/")) {

@@ -44,6 +44,16 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/login/forgot");
   });
 
+  it("offers 'Log in to another one' only while the root is open", () => {
+    loginAction(jest.fn());
+    const { unmount } = render(<LoginContainer {...base} />);
+    expect(screen.getByRole("link", { name: "Log in to another one" })).toHaveAttribute("href", base.changeCompanyHref);
+    unmount();
+
+    render(<LoginContainer {...base} changeCompanyHref={null} />);
+    expect(screen.queryByText(/Not your company\?/)).not.toBeInTheDocument();
+  });
+
   it("C2: Google and Microsoft come first, then 'or', then the form", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} providers={["GOOGLE", "MICROSOFT"]} />);

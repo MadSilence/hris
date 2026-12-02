@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { parseHost, requestHost, routeForHost } from "@/lib/companyAddress";
+import { rootSiteOpen } from "@/config/rootSite";
 import { contentSecurityPolicy, createNonce, NONCE_HEADER } from "@/lib/security";
 
 // The session's own cookies — `sessionCookies.ts`. The marker is not one: a script can remove it.
@@ -22,9 +23,14 @@ export function proxy(request: NextRequest) {
   const rootDomain = process.env.APP_ROOT_DOMAIN || "localhost:3000";
   const { pathname, search } = request.nextUrl;
   const hasSession = SESSION_COOKIES.some((name) => Boolean(request.cookies.get(name)?.value));
-  const route = routeForHost(parseHost(requestHost(request.headers), rootDomain), pathname, search, hasSession);
+  const route = routeForHost(
+    parseHost(requestHost(request.headers), rootDomain), pathname, search, hasSession, rootSiteOpen(),
+  );
 
   switch (route.type) {
+    case "notFound":
+      // A bare 404, not the app's not-found page: a closed root shows a stranger nothing of the product.
+      return new NextResponse("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     case "redirect":
       // Always a path on this same host. Behind a proxy `request.url` names the server's own address
       // (localhost:3000), so the origin is built from the host the browser asked for.

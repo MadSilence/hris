@@ -46,7 +46,8 @@ type Props = {
   notice?: "passwordChanged" | "loggedOut" | "codeOtherBrowser" | "codeExpired" | null;
   /** A provider sent the person back refused: one sentence, the reason in the journal. */
   failure?: { kind: "sso" } | { kind: "provider"; provider: SharedProvider } | null;
-  changeCompanyHref: string;
+  /** Null while the root is closed: "Not your company?" has nowhere to go, and is not drawn. */
+  changeCompanyHref: string | null;
   /** Prefilled after a password change (C8). */
   email?: string;
 };
@@ -348,7 +349,7 @@ export default function LoginContainer({
       </a>
     );
 
-  const foot = (
+  const foot = changeCompanyHref && (
     <p className="text-body text-secondary">
       {t.rich("company.notYourCompany", {
         link: (chunks) => <a href={changeCompanyHref} className="text-accent-text underline-offset-4 hover:underline">{chunks}</a>,

@@ -2,6 +2,7 @@ import CompanyLoginScreen from "@/components/modules/auth/components/CompanyLogi
 import { ssoService } from "@/api/modules/sso";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import publicConfig from "@/config/publicConfig";
+import { rootSiteOpen } from "@/config/rootSite";
 import { rootOrigin, safeReturnPath } from "@/lib/companyAddress";
 
 type Props = {
@@ -32,7 +33,8 @@ export default async function CompanyLoginPage({ searchParams }: Props) {
       notice={passwordChanged === "1" ? "passwordChanged" : reason === "ended" ? "loggedOut"
         : code === "other-browser" ? "codeOtherBrowser" : code === "expired" ? "codeExpired" : null}
       failure={ssoResult === "failed" ? { kind: "sso" } : failedProvider ? { kind: "provider", provider: failedProvider } : null}
-      changeCompanyHref={`${rootOrigin(publicConfig.web)}/login?another=1`}
+      // "Log in to another one" leads to the root, which is closed unless opened (`config/rootSite.ts`).
+      changeCompanyHref={rootSiteOpen() ? `${rootOrigin(publicConfig.web)}/login?another=1` : null}
     />
   );
 }

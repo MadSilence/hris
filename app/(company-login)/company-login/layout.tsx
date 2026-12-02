@@ -8,7 +8,8 @@ import { companyExists, currentCompanySubdomain } from "@/api/modules/companyAdd
  * no form is drawn for it — "Log in to no-such-company" was (the designers' login fix R3). The browser goes to the
  * root's "Log in to your company" with the address typed in and "We can’t find that company…" under it: `/login/unknown`
  * is a root page, so on this host the middleware sends it on to the root (`hostRouting.ts` — a redirect straight to the
- * root's own origin would be made relative).
+ * root's own origin would be made relative). While the root is closed (`config/rootSite.ts`) the middleware answers
+ * `/login/unknown` with a bare 404, so an address no company holds shows nothing at all.
  *
  * When the backend cannot answer the page renders as before: an outage must not send a real company's people away.
  */
