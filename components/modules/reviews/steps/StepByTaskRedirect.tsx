@@ -14,6 +14,6 @@ export function StepByTaskRedirect({ taskId }: { taskId: string }) {
   useEffect(() => {
     if (found.data) router.replace(stepHref(found.data.kind, found.data.participantId));
   }, [found.data, router]);
-  if (found.error) return <div className="mx-auto max-w-3xl"><ErrorState error={found.error} /></div>;
-  return <Skeleton className="mx-auto h-64 w-full max-w-3xl rounded-popover" aria-busy="true" />;
+  if (found.error) return <div className="max-w-3xl"><ErrorState error={found.error} /></div>;
+  return <Skeleton className="h-64 w-full max-w-3xl rounded-popover" aria-busy="true" />;
 }

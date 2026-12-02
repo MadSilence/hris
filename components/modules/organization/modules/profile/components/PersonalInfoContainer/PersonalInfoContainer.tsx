@@ -96,7 +96,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const { data: scheduledChanges } = useUserScheduledChanges(user?.id ?? "");
   // Whose decision each assigned value is: "From rule: …", or a hand value holding a rule off.
   const { data: provenance } = useAssignmentProvenance(user?.id ?? "");
-  // The run log is behind SETTINGS.AUTOMATIONS (AUTOMATIONS_DESIGN.md § 9.11), so the profile's copy is too.
+  // The run log is behind SETTINGS.AUTOMATIONS (AUTOMATIONS.md § 9), so the profile's copy is too.
   const canSeeAutomationRuns = useCanAccess("SETTINGS.AUTOMATIONS", "VIEW");
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);

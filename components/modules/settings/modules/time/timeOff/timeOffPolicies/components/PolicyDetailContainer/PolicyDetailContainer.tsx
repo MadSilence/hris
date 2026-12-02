@@ -193,7 +193,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
 
   if (isLoading || !policy) {
     return (
-      <div className="px-8 pt-2">
+      <div>
         <SettingsPageHeader title={t("policies.detail.fallbackTitle")} backHref={listHref} />
         <Skeleton className="mt-6 h-40 w-full rounded-control" />
       </div>
@@ -205,8 +205,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   const isDraft = policy.status === TimeOffPolicyStatus.Draft;
 
   return (
-    <div className="flex h-[calc(100cqh-6rem)] flex-col overflow-hidden">
-      <div className="shrink-0 px-8 pt-2">
+    <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
+      <div className="shrink-0">
         <SettingsPageHeader title={policy.name} backHref={listHref} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
@@ -261,7 +261,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col px-8 pt-5">
+      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col pt-5">
         <TabsList className="flex-none">
           <TabsTrigger value="overview">{t("policies.detail.tabOverview")}</TabsTrigger>
           <TabsTrigger value="assignments" className="gap-1.5">

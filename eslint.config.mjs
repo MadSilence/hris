@@ -1,21 +1,15 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+// Next 16's own flat configs (HARDENING_PLAN 3.3): `FlatCompat` over the legacy "next/…" names is gone with `next lint`.
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 
 const RAW_HUE =
   "/(^|[\\s:])(bg|text|border|ring|fill|stroke|from|to|via|divide|outline|decoration|placeholder|accent|caret|shadow)(-[a-z]+)?-(brown|gray|slate|zinc|neutral|stone|red|rose|pink|fuchsia|purple|violet|indigo|green|emerald|lime|amber|yellow|orange|blue|sky|cyan|teal|success|danger|warning|info)-[0-9]/";
 const RAW_HUE_MESSAGE =
   "Use a role of the noddo design system (text-secondary, bg-subtle, bg-accent, bg-status-approved-bg, a tag colour…) instead of a palette step — styles/globals.css lists them.";
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextVitals,
+  ...nextTs,
   {
     ignores: [
       "node_modules/**",
@@ -36,6 +30,18 @@ const eslintConfig = [
       // each `<a>` an internal page — the deliberate full loads to `/login` and the auth `/api/…` starts among them.
       // In-app links go through `Link` by convention; the rule could not tell those apart any more.
       "@next/next/no-html-link-for-pages": "off",
+      // eslint-plugin-react-hooks 7 (with eslint-config-next 16, 2026-12-01) brought the React Compiler's rules as
+      // errors: 205 findings over code written for React without the compiler — setState in an effect, a ref read
+      // in render, a function used above its declaration, JSX inside an RSC page's try. None is a fault at run time
+      // without the compiler, and the compiler is not on. They are off until adopting it is its own piece of work
+      // (development_plan/HARDENING_PLAN.md § 5, 5.7); rules-of-hooks and exhaustive-deps stay as they were.
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/error-boundaries": "off",
+      "react-hooks/preserve-manual-memoization": "off",
+      "react-hooks/purity": "off",
+      "react-hooks/use-memo": "off",
       // The codebase already marks a deliberately-unused binding with a leading underscore —
       // route handlers that ignore `req`, destructures that drop audit columns. Honour that
       // convention so the rule reports only the genuinely leftover ones.

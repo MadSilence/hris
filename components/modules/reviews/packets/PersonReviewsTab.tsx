@@ -19,18 +19,18 @@ export function PersonReviewsTab({ userId }: { userId: string }) {
   const t = useTranslations("reviews");
   const formatDisplayDate = useDateFormatter();
   const reviews = usePersonReviews(userId);
-  if (reviews.error) return <div className="px-8"><ErrorState error={reviews.error} /></div>;
-  if (!reviews.data) return <div className="px-8"><Skeleton className="h-40 w-full rounded-popover" aria-busy="true" /></div>;
+  if (reviews.error) return <div><ErrorState error={reviews.error} /></div>;
+  if (!reviews.data) return <div><Skeleton className="h-40 w-full rounded-popover" aria-busy="true" /></div>;
   if (reviews.data.length === 0) {
     return (
-      <div className="px-8">
+      <div>
         <EmptyState scene="reviews-and-one-on-ones" title={t("personTab.empty.title")}
           description={t("personTab.empty.description")} />
       </div>
     );
   }
   return (
-    <ul className="space-y-2 px-8">
+    <ul className="space-y-2">
       {reviews.data.map((p) => (
         <li key={p.participantId}>
           <Link href={`/reviews/packets/${p.participantId}`}

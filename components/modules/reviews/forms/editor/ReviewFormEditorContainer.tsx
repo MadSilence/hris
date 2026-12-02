@@ -91,10 +91,10 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const problems = useMemo(() => (draft ? problemsOf(draft.questions, t) : {}), [draft, t]);
   const problemCount = Object.keys(problems).length;
 
-  if (form.error) return <div className="mx-auto max-w-4xl"><ErrorState error={form.error} /></div>;
+  if (form.error) return <div className="max-w-4xl"><ErrorState error={form.error} /></div>;
   if (!draft || !form.data) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4" aria-busy="true">
+      <div className="max-w-4xl space-y-4" aria-busy="true">
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-32 w-full rounded-popover" />
         <Skeleton className="h-40 w-full rounded-popover" />
@@ -172,7 +172,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const numbers = draft.questions.map((q) => (q.type === "SECTION" ? null : ++number));
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-16">
+    <Tabs value={tab} onValueChange={setTab} className="flex w-full max-w-4xl flex-col gap-6 pb-16">
       <StickyPageBar className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <SettingsPageHeader title={form.data.name} backHref={FORMS_HREF} className="min-w-0 flex-1" />

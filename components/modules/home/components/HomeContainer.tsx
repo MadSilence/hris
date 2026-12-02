@@ -65,13 +65,14 @@ export const HomeContainer: React.FC = () => {
     <HomeRequestTimeOffProvider>
       {/*
         * The band runs under the page's own padding, edge to edge — always the full width of the page, never the
-        * container's. Home's own padding is 56 (48 at 1280); inside it the header and the grid share one container,
+        * container's. Home's sides are the page margin (PM1: 48, 32 under 1280), its top and foot its own 56 (48 under
+        * 1280); inside it the header and the grid share one container,
         * the full width up to 1200 and centred beyond (the designers' Home fixes, Part 3). Narrow is the container
         * under 1000 px: three columns, and the AI box under the greeting.
         */}
-      <div className="relative -mx-(--page-padding-narrow) -mt-(--page-padding-narrow) xl:-mx-(--page-padding) xl:-mt-(--page-padding)">
+      <div className="relative -mx-(--page-padding-narrow) -mt-(--page-padding-y) xl:-mx-(--page-padding)">
         <HomeBand style={header} />
-        <div className="relative px-14 pt-14 pb-14 max-[1281px]:px-12 max-[1281px]:pt-12">
+        <div className="relative px-(--page-padding-narrow) pt-12 pb-14 xl:px-(--page-padding) xl:pt-14">
         <div className="@container mx-auto flex w-full max-w-[1200px] flex-col">
           <div className="flex justify-end">
             <ProfileMenu style={header} />

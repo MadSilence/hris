@@ -356,6 +356,10 @@
       "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} other {Ваш ответ не применён}}",
       "noReason": "Его не удалось применить."
     },
+    "datedRoleFailed": {
+      "title": "Роль не выдана",
+      "message": "{hasRole, select, yes {Роль «{role}»} other {Роль}}, запланированная для: {target} — с сегодняшнего дня, не выдана: у вас больше нет права её выдавать, или роль изменилась. Выдайте её снова, если она ещё нужна."
+    },
     "invitationFailed": {
       "title": "Приглашение не отправлено",
       "message": "Запланированное приглашение для: {target} — не удалось отправить. Откройте профиль, чтобы пригласить снова."
@@ -506,7 +510,7 @@
     },
     "sharedWithYou": {
       "title": "С вами поделились",
-      "message": "{hasActor, select, yes {{actor}: } other {}}{kind, select, report {отчёт} other {представление людей}}{hasName, select, yes { «{name}»} other {}} — теперь доступно вам."
+      "message": "{hasActor, select, yes {{actor}: } other {}}отчёт{hasName, select, yes { «{name}»} other {}} — теперь доступно вам."
     }
   },
   "unsubscribe": {

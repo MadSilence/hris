@@ -13,16 +13,16 @@ import { cn } from "@/lib/cn";
 import { HubLoadError } from "./HubStates";
 
 /**
- * A hub page: the shell's 32 px padding plus 16 at the sides, so the hub keeps Home's calmer 48 (company-hub,
- * Changes to SPEC 2). `width` is CH02/CH03's 920 column, or full. It reaches the bottom of the viewport, so a state
- * can sit in the centre of the free area under the title (FIXES S2, U1, U4–U6) and CP02's agree bar at its foot (F4).
+ * A hub page: on the shell's own margins and nothing more — 48 at the sides since the product-wide margin (PM1)
+ * made every page as calm as the hub was (company-hub, Changes to SPEC 2). `width` is CH02/CH03's 920 column, or
+ * full. It reaches the bottom of the viewport, so a state can sit in the centre of the free area under the title (FIXES S2, U1, U4–U6) and CP02's agree bar at its foot (F4).
  */
 export const HubPage: React.FC<{ children: React.ReactNode; width?: "full" | "column"; className?: string }> = ({
   children,
   width = "full",
   className,
 }) => (
-  <div className={cn("flex min-h-[calc(100cqh_-_2_*_var(--page-padding))] flex-col xl:px-4", width === "column" && "max-w-[952px]", className)}>
+  <div className={cn("flex min-h-(--page-fill-height) flex-col", width === "column" && "max-w-[920px]", className)}>
     {children}
   </div>
 );

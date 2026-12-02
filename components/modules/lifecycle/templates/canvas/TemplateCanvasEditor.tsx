@@ -310,10 +310,10 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
     writeViewPreference(next);
   };
 
-  if (error) return <div className="px-8"><ErrorState error={error} /></div>;
+  if (error) return <div><ErrorState error={error} /></div>;
   if (isLoading || !draft) {
     return (
-      <div className="space-y-4 px-8" aria-busy="true">
+      <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-10 w-80" />
         <Skeleton className="h-[420px] w-full rounded-popover" />
       </div>
@@ -332,8 +332,8 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
   return (
     // Exactly the window, less the settings page's own padding (6rem): taller, and the page scrolled a little,
     // carrying the whole editor with it.
-    <div className="flex h-[calc(100cqh-6rem)] min-h-[560px] flex-col gap-4">
-      <header className="flex flex-wrap items-center gap-3 px-8">
+    <div className="flex h-(--page-fill-height) min-h-[560px] flex-col gap-4">
+      <header className="flex flex-wrap items-center gap-3">
         <Link
           href={listHref(type)}
           aria-label={t("editor.backTo", { type })}
@@ -398,13 +398,13 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
         )}
       </header>
 
-      <div className="space-y-1 px-8 pb-4">
+      <div className="space-y-1 pb-4">
         <p className="text-body text-tertiary/90">{t(INTRO[type])}</p>
         {!readOnly && <p className="text-body text-tertiary">{t("editor.howTo")}</p>}
       </div>
 
       {((saveState === "failed" && saveError) || notice || refusal || archived || misplacedSign) && (
-        <div className="space-y-2 px-8">
+        <div className="space-y-2">
           {/* A draft that cannot be saved yet says nothing — it is half-typed, and the panel shows what is
               missing; only a save the server refused is an error. */}
           {saveState === "failed" && <FormError message={saveError} />}
@@ -424,7 +424,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 gap-0 px-8 pb-6">
+      <div className="flex min-h-0 flex-1 gap-0 pb-6">
         <div className="relative min-w-0 flex-1 overflow-y-auto">
           {view === "canvas" ? (
             <div className="relative h-full min-h-[320px]">

@@ -14,3 +14,23 @@ describe("SelectionBar", () => {
     expect(container.firstElementChild).toBe(screen.getByRole("region"));
   });
 });
+
+describe("SelectionBar — People's bar (H07)", () => {
+  it("leads with a partial checkbox and ends with ×, both of which clear", () => {
+    const onClear = jest.fn();
+    render(
+      <SelectionBar
+        lead="checkbox"
+        count={3}
+        onClear={onClear}
+        extra={<button type="button">Select all 245</button>}
+        actions={[{ key: "star", label: "Star", icon: StarIcon, onClick: () => undefined }]}
+      />,
+    );
+    const clears = screen.getAllByRole("button", { name: "Clear selection" }).concat(screen.getAllByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toHaveAttribute("data-state", "indeterminate");
+    expect(screen.getByText("3 selected")).toBeInTheDocument();
+    clears.forEach((el) => el.click());
+    expect(onClear).toHaveBeenCalledTimes(clears.length);
+  });
+});

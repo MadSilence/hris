@@ -43,7 +43,7 @@ export default function SettingsJobCatalogLayout({
 
   return (
     <div className="space-y-6">
-      <div className="px-8 space-y-4">
+      <div className="space-y-4">
         {/* The page is titled by the tab it is on — it must not claim to be one of its own children. */}
         <SettingsPageHeader title={t(activeTab.titleKey)} backHref="/settings"/>
 
@@ -52,7 +52,7 @@ export default function SettingsJobCatalogLayout({
         </PageDescription>
       </div>
 
-      <div className="px-8">
+      <div>
         <Tabs value={activeTab.id} className="w-full">
           <TabsList>
             {tabs.map((tab) => {
@@ -76,7 +76,7 @@ export default function SettingsJobCatalogLayout({
         </Tabs>
       </div>
 
-      <div className="px-8">{children}</div>
+      <div>{children}</div>
     </div>
   );
 }

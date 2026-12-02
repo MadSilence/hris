@@ -205,8 +205,9 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   const owner = props.owner?.name ? props.owner : (ownerResolve.data?.people.find((p) => p.id === props.owner?.id) ?? props.owner);
 
   return (
-    // Page padding 24 48 32; the editor bar 36 high at the top; the column left-aligned, 720 (FIXES M1, M2).
-    <div className="-mt-2 flex flex-col xl:px-4">
+    // Page padding 24 at the top (the shell's 32 less 8), the sides the shell's own 48 (PM1); the editor bar 36 high at
+    // the top; the column left-aligned, 720 (FIXES M1, M2).
+    <div className="-mt-2 flex flex-col">
       <div className="sticky top-0 z-20 flex h-9 items-center gap-1.5 bg-page">
         <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
         {props.sectionName && (
@@ -435,7 +436,7 @@ export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
   if (page.isLoading) {
     // The bar draws at once; the column waits with a ring, then a skeleton (FIXES U3).
     return (
-      <div className="-mt-2 flex flex-col xl:px-4">
+      <div className="-mt-2 flex flex-col">
         <div className="flex h-9 items-center">
           <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
         </div>

@@ -1,0 +1,1765 @@
+# Words — people-list
+
+Every string drawn on the boards, per frame, in reading order (from the measurements; sidebar left out). Names, jobs, teams, dates and counts are sample data — the spec says which parts are data. Sentence case, US English, no period on toasts.
+
+## H01-Default
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H02-SortImport
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H03-SortedDept
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Active
+- Sales lead
+- —
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Alice Morgan
+- AM
+- Inactive
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- Head of people
+- SB
+- Sophie Baker
+- People partner
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+
+## H04-GroupMenu
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Group by
+- None
+- Department
+- Team
+- Office
+- Drafts
+- Columns
+- Name
+- Job title
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H05-Grouped
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group:
+- Team
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- Design
+- 4
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- Active
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- 2
+- AM
+- Alice Morgan
+- Head of people
+- SB
+- Sophie Baker
+- People partner
+- Platform
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- John Smith
+- JS
+- CE
+- Chloe Evans
+- QA engineer
+- Engineering manager
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- Sales lead
+- Data
+- 1
+- DH
+- Daniel Hughes
+- Data analyst
+
+## H06-GroupFolded
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group:
+- Team
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- Design
+- 4
+- 2
+- Platform
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- John Smith
+- JS
+- Active
+- CE
+- Chloe Evans
+- QA engineer
+- Engineering manager
+- —
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- Sales lead
+- Data
+- 1
+- Finance
+- GW
+- George Wilson
+- Finance lead
+- Alice Morgan
+- AM
+- Inactive
+
+## H07-Selected
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- 3 selected
+- Select all 245
+- Edit
+- Request documents
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H08-View
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 2
+- Team
+- Design
+- Office
+- Vilnius
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- Active
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+
+## H09-ManyViews
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Platform
+- 22
+- Edinburgh office
+- 41
+- 14 more
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+- New joiners
+- 12
+- Managers
+- 19
+- 14
+- Marketing
+- 9
+- 6
+- Legal
+- Contractors
+- 17
+- Interns
+- 5
+- Web App Squad
+- 7
+
+## H10-ReorderViews
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Platform
+- 22
+- Edinburgh office
+- 41
+- 14 more
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+- New joiners
+- 12
+- 14
+- Marketing
+- 9
+- 6
+- Legal
+- Contractors
+- 17
+- Interns
+- 5
+- Web App Squad
+- 7
+- Managers
+- 19
+
+## H11-SaveView
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 2
+- Team
+- Design
+- Office
+- Vilnius
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- Active
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- Cancel
+- Save view
+
+## H12-Share
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 2
+- Team
+- Design
+- Office
+- Vilnius
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- Active
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- Share this view
+- The link opens the list as you see it now:
+- People see only what they have access to.
+- Copy link
+
+## H13-LinkCopied
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 2
+- Team
+- Design
+- Office
+- Vilnius
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- Active
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- Link copied
+
+## H14-FilterOpen
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Team
+- Design
+- Office
+- Vilnius
+- Status
+- Active
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- is
+- and
+- Add a condition
+- Reset
+- Apply
+- Joining
+- Inactive
+
+## H15-ManyFilters
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 12
+- Team
+- Design
+- Office
+- Vilnius
+- Status
+- Active
+- +9 more
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Mary Johnson
+- MJ
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+
+## H16-Drafts
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AF
+- Amy Fox
+- Marketing manager
+- Commercial
+- Tom Harris
+- TH
+- Draft
+- LG
+- Leo Grant
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- NR
+- Nina Ross
+- Recruiter
+- Alice Morgan
+- AM
+
+## H17-Columns
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- Email
+- Office
+- Start date
+- Employment type
+- Created
+- Updated
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H18-Loading
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+
+## H19-Empty
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- No people yet
+- Add your first teammate — it takes a minute.
+
+## H20-NoResults
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Kristofer
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- No one found
+- Check the spelling or try another name.
+
+## H21-NoMatch
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- 2
+- Team
+- Design
+- Office
+- Vilnius
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- Status
+- No one matches these filters
+- Change a filter or clear them all.
+
+## H22-Error
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- We couldn’t load the list
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## H23-NoAccess
+
+- Organization
+- Not available to you
+- Ask an admin of your company for access.
+
+## H24-Long
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AK
+- Alexandra Konstantinopoulou-Vasilakopoulou
+- Senior people operations and workplace experience partner
+- Alice Morgan
+- AM
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- —
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+
+## H25-Air13
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+
+## H26-MoreOpen
+
+- Organization
+- Share
+- Export table
+- Import people
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- John Smith
+- JS
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- Mary Johnson
+- MJ
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- Tom Harris
+- TH
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead

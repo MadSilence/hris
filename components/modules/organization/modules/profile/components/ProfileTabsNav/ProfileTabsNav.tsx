@@ -23,9 +23,8 @@ type TabDef = {
 };
 
 /**
- * The order is the owner's. Public Profile and Salary are UI only for now — each opens
- * `ProfileComingSoonTab` — and carry no resource: they are ungated until there is something behind them
- * worth a permission. Notes is built (2026-11-27): `PEOPLE.NOTES` on the person, or the person themself once a note
+ * The order is the owner's. Public Profile is UI only for now — it opens `ProfileComingSoonTab` — and carries no
+ * resource: it is ungated until there is something behind it worth a permission. Salary is built (2026-12-01). Notes is built (2026-11-27): `PEOPLE.NOTES` on the person, or the person themself once a note
  * is shown to them — the server answers both in the capabilities, and there is no locked state (N15, spec "Where"). Forms carries none either: it shows the person's answered questionnaires, and the
  * backend gives the processes right all of them and the person what they answered themself.
  */
@@ -34,7 +33,9 @@ const TABS: TabDef[] = [
   { id: "personal", labelKey: "personal" },
   { id: "documents", labelKey: "documents", resource: "PEOPLE.DOCUMENTS" },
   { id: "time-off", labelKey: "timeOff", resource: "PEOPLE.TIME_OFF" },
-  { id: "salary", labelKey: "salary" },
+  // Its own right (SA5): PEOPLE.SALARY on the person — a manager without it has no Salary tab (SK24). The person always
+  // sees their own, the short view (SK18; SALARY_DESIGN.md § 6.3) — the server answers which view.
+  { id: "salary", labelKey: "salary", resource: "PEOPLE.SALARY", self: true },
   { id: "attendance", labelKey: "attendance", resource: "PEOPLE.ATTENDANCE" },
   { id: "forms", labelKey: "forms" },
   // The person, their line manager and REVIEWS.RESULT holders (DECISIONS.md § "Performance reviews — the second

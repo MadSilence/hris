@@ -132,13 +132,6 @@
       "unavailableDescription": "Your access does not include this person's employment details."
     }
   },
-  "rate": {
-    "title": "Hourly rate",
-    "description": "The money field Attendance prices logged time from. A person's rate is copied into each entry when the time is logged, so a later change never re-prices a day already logged. Amounts are shown only to people who may see this field.",
-    "field": "Hourly rate field",
-    "hidden": "A field you cannot see",
-    "saved": "Hourly rate field saved"
-  },
   "workday": {
     "title": "Working day",
     "description": "When a company working day starts, and how long it is. Attendance expects the length of everybody without a personal schedule — anything beyond it is overtime — and Log hours' Full day and Half day start at this time.",

@@ -25,7 +25,7 @@ export const PeopleImportContainer: React.FC = () => {
 
   if (current.isLoading) {
     return (
-      <div className="flex max-w-3xl flex-col gap-3 px-8">
+      <div className="flex max-w-3xl flex-col gap-3">
         <Skeleton className="h-6 w-1/2" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -38,7 +38,7 @@ export const PeopleImportContainer: React.FC = () => {
   }
   if (current.error) {
     return (
-      <div className="px-8">
+      <div>
         <ErrorState error={current.error} onRetry={() => void current.refetch()} />
       </div>
     );
@@ -49,7 +49,7 @@ export const PeopleImportContainer: React.FC = () => {
   const showUpload = anImport === null || anImport.status === "DISCARDED" || (over && startedNew === anImport.id);
 
   return (
-    <div className="flex w-full flex-col gap-6 overflow-auto px-8 pb-10">
+    <div className="flex w-full flex-col gap-6 overflow-auto pb-10">
       {showUpload && <UploadStep />}
       {!showUpload && anImport && (anImport.status === "UPLOADED" || anImport.status === "MAPPED") && (
         <MapStep key={`${anImport.id}-${anImport.checkedAt ?? "unchecked"}`} anImport={anImport} />

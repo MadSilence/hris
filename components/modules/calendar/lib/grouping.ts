@@ -1,65 +1,36 @@
 import type { CompanyCalendarGroup, CompanyCalendarGrouping } from "@/models/calendar";
+import {
+  PEOPLE_GROUPINGS,
+  availableGroupings as availablePeopleGroupings,
+  bandTitle,
+  groupingLabel as peopleGroupingLabel,
+  parseGrouping,
+  type CommonTranslator,
+} from "@/components/ui/Grouping";
 import type { FieldDTO } from "@/models/user/fields";
-import type { CalendarTranslator } from "@/components/modules/calendar/lib/i18n";
 
 /**
- * Row grouping on the company calendar — the pure half, so it can be tested without a board.
- *
- * One dimension at a time: department, team or office. Each is a registry field, and grouping by it
- * prints its value on every header, so it is offered only where the reader could filter by it — a
- * company-wide VIEW on the field. The server enforces the same rule; this only keeps the menu honest.
+ * Row grouping on the company calendar — the board's half. The dimensions, their names and who may group by which are
+ * shared with the People table (`components/ui/Grouping`); what is the board's own is its groups as the server counts
+ * them.
  */
 
-export const CALENDAR_GROUPINGS: readonly CompanyCalendarGrouping[] = ["DEPARTMENT", "TEAM", "OFFICE"];
+export const CALENDAR_GROUPINGS: readonly CompanyCalendarGrouping[] = PEOPLE_GROUPINGS;
 
-const FIELD_ID: Record<CompanyCalendarGrouping, string> = {
-  DEPARTMENT: "sys:department",
-  TEAM: "sys:team",
-  OFFICE: "sys:office",
-};
+export const groupingLabel = (t: CommonTranslator, grouping: CompanyCalendarGrouping): string => peopleGroupingLabel(t, grouping);
 
-const LABEL = {
-  DEPARTMENT: "grouping.department",
-  TEAM: "grouping.team",
-  OFFICE: "grouping.office",
-} as const satisfies Record<CompanyCalendarGrouping, string>;
+/** A saved view's `grouping`, read defensively — see `parseGrouping`. */
+export const parseCalendarGrouping = (value: unknown): CompanyCalendarGrouping | null => parseGrouping(value);
 
-const NO_VALUE = {
-  DEPARTMENT: "grouping.noDepartment",
-  TEAM: "grouping.noTeam",
-  OFFICE: "grouping.noOffice",
-} as const satisfies Record<CompanyCalendarGrouping, string>;
-
-export const groupingLabel = (t: CalendarTranslator, grouping: CompanyCalendarGrouping): string => t(LABEL[grouping]);
-
-/**
- * A saved view's `grouping`, read defensively. The payload is stored JSON that nothing on the server
- * checks, so an unknown value — or none, from a view saved before grouping existed — reads as flat.
- */
-export const parseCalendarGrouping = (value: unknown): CompanyCalendarGrouping | null =>
-  typeof value === "string" && (CALENDAR_GROUPINGS as readonly string[]).includes(value)
-    ? (value as CompanyCalendarGrouping)
-    : null;
-
-/**
- * The groupings this reader may use: the field must be in their catalogue with a company-wide read.
- * Until the catalogue has loaded nothing is offered — offering and then withdrawing an option is
- * worse than a menu that fills in a moment later.
- */
-export const availableGroupings = (fields: FieldDTO[] | undefined): CompanyCalendarGrouping[] => {
-  if (!fields) return [];
-  return CALENDAR_GROUPINGS.filter((g) => {
-    const field = fields.find((f) => f.id === FIELD_ID[g]);
-    return Boolean(field && (field.viewScopes ?? []).includes("COMPANY"));
-  });
-};
+/** The groupings this reader may use — see the shared `availableGroupings`. */
+export const availableGroupings = (fields: FieldDTO[] | undefined): CompanyCalendarGrouping[] => availablePeopleGroupings(fields);
 
 /** The header text. The "no value" group is named after the dimension: "No team", never "None". */
 export const groupTitle = (
-  t: CalendarTranslator,
+  t: CommonTranslator,
   grouping: CompanyCalendarGrouping,
   group: CompanyCalendarGroup,
-): string => (group.id === null ? t(NO_VALUE[grouping]) : group.name?.trim() || t("grouping.untitled"));
+): string => bandTitle(t, grouping, group.id, group.name);
 
 /** A stable key per group — the "no value" group has no id of its own. */
 export const groupKey = (group: Pick<CompanyCalendarGroup, "id">): string => group.id ?? "__none__";

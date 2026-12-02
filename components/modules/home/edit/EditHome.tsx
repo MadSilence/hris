@@ -40,8 +40,7 @@ type Placed = PlacedWidget<HomeWidgetDefinition>;
 /** Home's grid in true pixels: rows of 160, a gap of 24 (Part 3). */
 const ROW = 160;
 const GAP = 24;
-/** Home's padding on either side of its container, and the widest the container gets (Part 3). */
-const HOME_PADDING = 56;
+/** The widest Home's container gets (Part 3). Its padding on either side is the page margin (PM1), read from the page. */
 const HOME_MAX = 1200;
 /** The panel is 480 wide and the edit bar stops 40 short of it (E2). */
 const PANEL = 480;
@@ -224,8 +223,11 @@ const useMeasures = () => {
       const page = root.current?.clientWidth ?? 0;
       const barWidth = barRef.current?.clientWidth ?? 0;
       if (!page || !barWidth) return;
-      // Home's content: the page less its padding, at most 1200 — the page here is `main` with the panel's room.
-      setMeasures({ barWidth, homeWidth: Math.min(HOME_MAX, page - 2 * HOME_PADDING) });
+      // Home's content: the page less its margins, at most 1200 — the page here is `main` with the panel's room. The
+      // margin is the edit bar's column's left padding, the page margin token at this width.
+      const column = barRef.current?.parentElement;
+      const margin = column ? parseFloat(getComputedStyle(column).paddingLeft) || 0 : 0;
+      setMeasures({ barWidth, homeWidth: Math.min(HOME_MAX, page - 2 * margin) });
     };
     read();
     const observer = new ResizeObserver(read);
@@ -592,13 +594,13 @@ export const EditHome: React.FC<{
     <div
       ref={root}
       className={cn(
-        "relative -mx-(--page-padding-narrow) -mt-(--page-padding-narrow) min-h-[100cqh] xl:-mx-(--page-padding) xl:-mt-(--page-padding)",
+        "relative -mx-(--page-padding-narrow) -mt-(--page-padding-y) min-h-[100cqh] xl:-mx-(--page-padding)",
         dragging && "cursor-grabbing select-none",
       )}
       style={{ paddingRight: PANEL }}
     >
       <HomeBand style={header} height={bandHeight} />
-      <div className="relative flex flex-col gap-10 pt-10 pr-10" style={{ paddingLeft: HOME_PADDING }}>
+      <div className="relative flex flex-col gap-10 pt-10 pr-10 pl-(--page-padding-narrow) xl:pl-(--page-padding)">
         <div ref={barRef} className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-6">
             <div className="flex flex-col gap-0.5">

@@ -2,7 +2,7 @@ import { type HostKind, rootOrigin, type WebAddressConfig } from "./companyAddre
 
 /**
  * Which page a host shows for a path. Pure, so the whole table is testable without a Next runtime;
- * `middleware.ts` only carries it out.
+ * `proxy.ts` only carries it out.
  *
  * **Routing, not a security check.** It decides what a host shows, never who may see it
  * (`hris/CLAUDE.md` § "Security model").
@@ -32,7 +32,7 @@ export const SIGNUP = "/signup";
 
 /**
  * Reachable on either host: the BFF, the refusal page, and the home-screen icon — the only icon whose address
- * has no extension, so the matcher in `middleware.ts` does not wave it through by itself.
+ * has no extension, so the matcher in `proxy.ts` does not wave it through by itself.
  */
 const EITHER_PATHS = ["/api", "/403", "/apple-icon"];
 

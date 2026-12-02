@@ -1,27 +1,27 @@
-import { bulkTargetFor, heldCountFor, offersAllMatching } from "./selection";
+import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import type { FilterDTO } from "@/models/user/fields";
 
 const archived: FilterDTO[] = [{ field: "sys:status", op: "eq", value: "ARCHIVED" }];
 
-describe("Select All N Matching", () => {
-  it("is offered once every loaded row is held and the table holds more", () => {
-    expect(offersAllMatching(["a", "b"], new Set(["a", "b"]), 312, false)).toBe(true);
+describe("Select all N", () => {
+  it("is offered from the first tick when the table holds more", () => {
+    expect(offersAllMatching(new Set(["a"]), 312, false)).toBe(true);
   });
 
-  it("is not offered while a loaded row is left out", () => {
-    expect(offersAllMatching(["a", "b"], new Set(["a"]), 312, false)).toBe(false);
+  it("is not offered with nobody held", () => {
+    expect(offersAllMatching(new Set(), 312, false)).toBe(false);
   });
 
-  it("is not offered when the loaded rows are the whole table", () => {
-    expect(offersAllMatching(["a", "b"], new Set(["a", "b"]), 2, false)).toBe(false);
+  it("is not offered when the held rows are the whole table", () => {
+    expect(offersAllMatching(new Set(["a", "b"]), 2, false)).toBe(false);
   });
 
   it("waits for the count rather than guessing it", () => {
-    expect(offersAllMatching(["a", "b"], new Set(["a", "b"]), null, false)).toBe(false);
+    expect(offersAllMatching(new Set(["a", "b"]), null, false)).toBe(false);
   });
 
   it("stays up once the whole set is chosen, to say so and to clear it", () => {
-    expect(offersAllMatching(["a", "b"], new Set(["a", "b"]), 2, true)).toBe(true);
+    expect(offersAllMatching(new Set(["a", "b"]), 2, true)).toBe(true);
   });
 });
 
@@ -42,5 +42,17 @@ describe("what a bulk edit is sent", () => {
   it("confirms the count of the whole set, not of the rows loaded", () => {
     expect(heldCountFor(true, new Set(["a", "b"]), 312)).toBe(312);
     expect(heldCountFor(false, new Set(["a", "b"]), 312)).toBe(2);
+  });
+});
+
+describe("the rows shown ticked", () => {
+  // The walk of 2026-12-02: "All 60 selected" sat over one ticked row and a half-ticked header.
+  it("ticks every loaded row once the whole set is chosen", () => {
+    expect([...shownSelection(true, ["a", "b", "c"], new Set(["a"]))]).toEqual(["a", "b", "c"]);
+  });
+
+  it("ticks only the rows held otherwise", () => {
+    const held = new Set(["a"]);
+    expect(shownSelection(false, ["a", "b", "c"], held)).toBe(held);
   });
 });

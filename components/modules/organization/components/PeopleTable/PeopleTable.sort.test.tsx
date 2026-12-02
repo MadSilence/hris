@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import PeopleTable from "./PeopleTable";
+
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 import type { FieldDTO } from "@/models/user/fields";
 import { AttributeType } from "@/models/attribute";
 
@@ -53,7 +55,7 @@ describe("PeopleTable — sorting by an attribute column", () => {
     const onSortChange = jest.fn();
     renderTable(onSortChange, { fieldId: NUMBER_ATTR, dir: "asc" });
 
-    expect(screen.getByText("↑")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Salary band" })).toHaveAttribute("aria-sort", "ascending");
     fireEvent.click(screen.getByText("Salary band"));
 
     expect(onSortChange).toHaveBeenCalledWith({ fieldId: NUMBER_ATTR, dir: "desc" });

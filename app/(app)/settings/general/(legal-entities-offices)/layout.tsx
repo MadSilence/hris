@@ -76,7 +76,7 @@ export default function LegalEntitiesAndOfficesLayout({
       fallback={<AccessDenied/>}
     >
       <div className="space-y-6">
-        <div className="px-8 space-y-4">
+        <div className="space-y-4">
           <SettingsPageHeader title={t(activeTab.titleKey)} backHref="/settings"/>
 
           <PageDescription className="text-body text-tertiary/90">
@@ -84,7 +84,7 @@ export default function LegalEntitiesAndOfficesLayout({
           </PageDescription>
         </div>
 
-        <div className="px-8">
+        <div>
           <Tabs value={activeTab.id} className="w-full">
             <TabsList>
               {visibleTabs.map((tab) => {
@@ -108,7 +108,7 @@ export default function LegalEntitiesAndOfficesLayout({
           </Tabs>
         </div>
 
-        <div className="px-8">{children}</div>
+        <div>{children}</div>
       </div>
     </PermissionGate>
   );

@@ -211,7 +211,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
   if (!user) {
     return (
-      <div className="px-8">
+      <div>
         <header className="py-6">
           <div className="grid grid-cols-[auto_1fr_auto] items-center gap-6">
             <div className="w-28 h-28 rounded-pill bg-mist shimmer"/>

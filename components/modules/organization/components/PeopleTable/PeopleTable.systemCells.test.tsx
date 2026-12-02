@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 
 import PeopleTable from "./PeopleTable";
+
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 
 const row = (over: Partial<UsersSearchItemDTO>): UsersSearchItemDTO => ({

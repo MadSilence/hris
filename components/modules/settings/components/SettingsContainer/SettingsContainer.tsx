@@ -21,8 +21,8 @@ const SettingsContainer: React.FC = () => {
 
   return (
     <div>
-      <header className="pt-3">
-        <div className="max-w-screen-xl mx-auto px-6 py-4">
+      <header>
+        <div className="max-w-screen-xl pb-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <div className="min-w-0">
@@ -34,7 +34,7 @@ const SettingsContainer: React.FC = () => {
         </div>
       </header>
 
-      <div className="max-w-screen-xl mx-auto px-6 py-6 grid gap-6">
+      <div className="max-w-screen-xl py-6 grid gap-6">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
           {visibleGroups.map((group) => (
             <SettingsCard

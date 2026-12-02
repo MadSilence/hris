@@ -4,6 +4,24 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-02** — **The 1 Dec screens walked against your measurements, pictures in each `screens/<name>/built/`.**
+  Brought to the boards: People's and Salary's column titles row is 40 (it was 18), Group's icon is Layers, Salary's
+  search is 36, the Pay periods window has your two column grids (salaried and hourly). Four questions added to
+  `handoffs/2026-12-01-answers-to-design/` (10–13): the page title 24 or 32, sorting by Department, "Today," in a date
+  field, and how to read the pictures.
+- **2026-12-01** — **Your two packages of 1 Dec built** (`screens/people-list`, `profile-salary`, `salary-page`,
+  `pay-periods`, all `built`; what differs is each "Built"; not walked yet, pictures owed; questions Q-74):
+  Organization › People in the calendar's structure — saved views personal, shared by link; the calendar's views row,
+  Share popover and Group are now **shared components** (`components/ui/SavedViews`, `components/ui/Grouping`) used by
+  the calendar, People and Salary. **Salary**: the profile tab, the sidebar page `/salary`, the Pay periods window; new
+  shared pieces `CurrencyMenu`, `StepChart`, `PinnedTotal`, `RowBreakdown`, `CurrencyPills` and the one Hide amounts
+  switch (`components/modules/salary`). **Page margins 48 / 32 under 1280, the title 32 from the top** everywhere
+  (`--page-padding` 48, `--page-padding-narrow` 32, a new `--page-padding-y` 32 — please carry the token values into
+  the package); column titles without the vertical line. The selection bar keeps the company colour on People too.
+- **2026-12-01** — **A new notification, "Role not given"** (`DATED_ROLE_FAILED`, `briefs/NOTIFICATIONS_BRIEF.md`): a role
+  scheduled from a later day that was not given on its day — usually because whoever scheduled it may no longer give
+  roles — is told to them, like "Invitation not sent", with the same alert icon. An automation's "Wait until a field is
+  filled" now offers **Date of birth**.
 - **2026-11-30** — **Tasks built** from your package of 30 Nov (`screens/profile-tasks`, `screens/tasks-page`,
   `screens/home-processes`, all `built`; what differs is each "Built"; not walked yet, pictures owed): the profile's
   Tasks tab, the sidebar page `/tasks`, the task window and the add-task window, the header slot "Onboarding · 4 of 12".

@@ -140,7 +140,7 @@ export const NotificationPreferences: FC = () => {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto px-8 pb-8">
+    <div className="h-full min-h-0 overflow-y-auto pb-8">
       {isLoading ? (
         <div className="flex flex-col gap-2">
           {[...Array(3)].map((_, i) => (

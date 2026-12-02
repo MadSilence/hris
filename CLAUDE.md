@@ -136,16 +136,18 @@ the trial (`(claude)/technical_documentation/COMPANY_ADDRESSES.md`).
 
 - **Read the host through `lib/companyAddress`** (`parseHost`, `requestHost`) — on the server via
   `currentCompanySubdomain()` in `api/modules/companyAddress`. Never take the company from a request body.
-- **`middleware.ts` routes by host; it is not a security check.** Its table is `hostRouting.ts`. It also
+- **`proxy.ts` routes by host; it is not a security check** (Next 16's name for the middleware; it runs on Node, not the Edge). Its table is `hostRouting.ts`. It also
   sends a request with **no session cookie at all** to `/login?next=…` before an app page renders —
   presence only; whether a token is good stays the backend's answer. The login follows `next` only
   through `safeReturnPath`.
-- **Every call to Java carries the browser's `X-Forwarded-For` and `User-Agent`**
-  (`hrisApiClient.callerHeaders`); Java believes them only from `APP_TRUSTED_PROXIES`.
+- **Every call to Java carries the caller's address and `User-Agent`** (`hrisApiClient.callerHeaders`); Java believes
+  them only from `APP_TRUSTED_PROXIES`. The address is the one **our own proxy** appended to `X-Forwarded-For` —
+  `APP_PROXY_HOPS` says how many stand in front of Next; what the browser wrote is never forwarded, and with no proxy
+  (unset, as locally) no address is sent at all (HARDENING_PLAN 1.2).
 - **Browser calls stay relative** (`/api/…`). An absolute origin is a different origin on every company.
-- **Two Next traps, both met live:** a middleware redirect to the server's own origin (locally the root)
+- **Two Next traps, both met live:** a proxy (middleware) redirect to the server's own origin (locally the root)
   is turned into a relative one — leave for the root through `/leave-for-root/<path>`; and a route
-  handler's `request.url` is the URL *before* a middleware rewrite.
+  handler's `request.url` is the URL *before* a proxy rewrite.
 
 ## Security model (do not add a third check)
 
@@ -301,7 +303,8 @@ Two things that are easy to get wrong:
 - Always use:
   - `SettingsPageHeader`
   - `PageDescription` (where present in nearby modules)
-- Keep consistent spacing (`px-6` / `px-8`, proper vertical rhythm)
+- No side padding of the page's own: the shell's margin (48, 32 under 1280) is the left line every page starts on
+  (PM1, `DESIGN_SYSTEM.md` § 7); keep a proper vertical rhythm
 - **Placement of `SettingsPageHeader`** varies: some modules render it inside the presentational Component, others place it directly in the
   `app/` page file. When unsure, inspect the closest similar settings module and match its placement.
 

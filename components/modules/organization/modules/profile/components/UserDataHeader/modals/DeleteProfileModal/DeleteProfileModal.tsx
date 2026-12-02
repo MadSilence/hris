@@ -88,6 +88,10 @@ export const DeleteProfileModal: FC<Props> = ({
                 })}
               </li>
               <li>{t("profile.delete.processes", { count: impact.processesDeleted })}</li>
+              {/* DELETION.md's second exception: the salary record goes with the person (SALARY_DESIGN.md § 8.3). */}
+              {(impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0 ? (
+                <li>{t("profile.delete.salary", { changes: impact.salaryChanges ?? 0, periods: impact.payPeriods ?? 0 })}</li>
+              ) : null}
             </ul>
             <p className="m-0 font-medium">{t("profile.delete.keptTitle")}</p>
             <ul className="m-0 list-disc space-y-0.5 pl-5 text-tertiary">

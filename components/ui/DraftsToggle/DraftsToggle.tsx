@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { UserEdit01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { Icon } from "@/components/desact/icon";
 import { FilterChip } from "@/components/ui/FilterChip";
 
 /**
- * Switches the people directory between the employees and the people nobody has started yet.
+ * Switches the people directory between the employees and the people nobody has started yet — "Drafts 3", an outlined
+ * chip; on, the accent's subtle tint with its ring and text (the People package of 2026-12-01, P11, H16).
  *
  * <p>The twin of `ArchivedToggle`, and deliberately the same shape: a view, not a filter. A draft is
  * not an employee with a flag on — it has no account, no employment and no unit — so it belongs in
@@ -33,9 +32,8 @@ export const DraftsToggle: React.FC<{
   if (count === 0) return null;
 
   return (
-    <FilterChip selected={showingDrafts} onClick={() => onChange(!showingDrafts)}>
-      {!showingDrafts && <Icon icon={UserEdit01Icon} size="sm" />}
-      {t("toggles.drafts", { count })}
+    <FilterChip selected={showingDrafts} tone="accent" count={count} onClick={() => onChange(!showingDrafts)}>
+      {t("toggles.drafts")}
     </FilterChip>
   );
 };

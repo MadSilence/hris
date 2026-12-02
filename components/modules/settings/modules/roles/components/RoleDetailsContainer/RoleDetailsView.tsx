@@ -28,7 +28,7 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
   const assignedCount = assignedLoading ? undefined : assignedUsers.length;
 
   return (
-    <div className="px-8 space-y-4">
+    <div className="space-y-4">
 
       <Tabs defaultValue="assigned" className="w-full">
         <TabsList>

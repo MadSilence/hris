@@ -39,7 +39,7 @@ function TemplatesSettings() {
         { resource: "REVIEWS.FORM", action: "VIEW" },
       ]}
     >
-      <div className="space-y-6 px-8 pb-10">
+      <div className="space-y-6 pb-10">
         <div className="space-y-4">
           <SettingsPageHeader title={t("menu.items.templates")} backHref="/settings"/>
           <PageDescription className="text-body text-tertiary/90">

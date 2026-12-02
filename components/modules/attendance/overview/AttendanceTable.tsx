@@ -9,6 +9,7 @@ import { formatMinutes, type AttendanceReportRow } from "@/models/attendance";
 import { formatAmounts } from "@/components/modules/attendance/lib";
 import type { Messages } from "@/i18n/messages";
 import { useDisplayLocale } from "@/lib/date";
+import { useRowWindow } from "@/components/ui/DataTable";
 
 type Props = {
   rows: AttendanceReportRow[];
@@ -74,6 +75,9 @@ export const AttendanceTable: React.FC<Props> = ({
   const sentinel = useRef<HTMLDivElement | null>(null);
   const columns = attendanceColumns(rows);
   const locale = useDisplayLocale();
+  // Only the rows near the viewport are drawn once a long overview has been scrolled far (HARDENING_PLAN 5.4).
+  const frame = useRef<HTMLDivElement | null>(null);
+  const shown = useRowWindow(isLoading ? 0 : rows.length, frame);
 
   useEffect(() => {
     const node = sentinel.current;
@@ -86,7 +90,7 @@ export const AttendanceTable: React.FC<Props> = ({
   }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto rounded-control border border-divider bg-card">
+    <div ref={frame} className="min-h-0 flex-1 overflow-auto rounded-control border border-divider bg-card">
       <Table className="table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-card">
           <TableRow>
@@ -112,9 +116,12 @@ export const AttendanceTable: React.FC<Props> = ({
                   <TableCell colSpan={columns.length + 1}>{empty}</TableCell>
                 </TableRow>
               )
-              : rows.map((row) => (
+              : [
+                shown.before > 0 ? <tr key="before" aria-hidden="true" style={{ height: shown.before }} /> : null,
+                ...rows.slice(shown.start, shown.end).map((row, i) => (
                 <TableRow
                   key={row.person.id}
+                  ref={i === 0 ? shown.measure : undefined}
                   className="cursor-pointer"
                   tabIndex={0}
                   onClick={() => onOpen(row)}
@@ -135,7 +142,9 @@ export const AttendanceTable: React.FC<Props> = ({
                     <TableCell key={column.key} className="text-right tabular-nums">{column.value(row, locale)}</TableCell>
                   ))}
                 </TableRow>
-              ))}
+                )),
+                shown.after > 0 ? <tr key="after" aria-hidden="true" style={{ height: shown.after }} /> : null,
+              ]}
         </TableBody>
       </Table>
       {hasNextPage && (

@@ -29,7 +29,7 @@ import {
   CompanyCalendarToolbar,
   usePersonField,
 } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar";
-import { CompanyCalendarViewsRow, type ViewPill } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarViewsRow";
+import { ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
 import { CompanyCalendarShare } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarShare";
 import { CompanyCalendarExport } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport";
 import {
@@ -76,6 +76,7 @@ const teamFilter = (teamIds: string[]): FilterDTO[] => [{ field: "sys:team", op:
  */
 export const CompanyCalendarBoardContainer: FC = () => {
   const t = useTranslations("calendar");
+  const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
   // The address is read once, on load; from then on the board writes it.
   const [initial] = useState(() => parseCalendarUrl(searchParams ?? new URLSearchParams()));
@@ -253,12 +254,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
   );
 
   // ── Views: "Everyone" and "My team" are built in; the reader's own are stored, in their order ──
-  const builtIns = useMemo<ViewPill[]>(
+  const builtIns = useMemo<ViewPill<CalendarView>[]>(
     () => [
-      { id: BUILT_IN_VIEWS.everyone, name: t("views.everyone") },
+      { id: BUILT_IN_VIEWS.everyone, name: tCommon("savedViews.everyone") },
       ...(myTeamIds.length > 0 ? [{ id: BUILT_IN_VIEWS.myTeam, name: t("views.myTeam") }] : []),
     ],
-    [t, myTeamIds.length],
+    [t, tCommon, myTeamIds.length],
   );
   const savedViews = useMemo(() => views ?? [], [views]);
   // The count beside each view (B5): the people its filters show, within the reader's own scope.
@@ -468,7 +469,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       </section>
 
       <div className="flex-none pt-4">
-        <CompanyCalendarViewsRow
+        <ViewsRow
           builtIns={builtIns}
           views={savedViews}
           activeId={activeView}
@@ -501,7 +502,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       </div>
 
       {/* Full-bleed (N01, QA12): past the page's padding left, right and below, 6 under the toolbar. */}
-      <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-narrow) mt-1.5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding) xl:-mb-(--page-padding)">
+      <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-1.5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
         <CompanyCalendarBoard
           range={range}
           scale={scale}

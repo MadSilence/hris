@@ -83,7 +83,7 @@ type Props = {
    */
   scheduledChanges?: ScheduledChange[];
   /**
-   * Whose decision each assigned value is — by hand or by which live rule (AUTOMATIONS_DESIGN.md § 7).
+   * Whose decision each assigned value is — by hand or by which live rule (AUTOMATIONS.md § 7).
    * Undefined while it loads; nothing is drawn then.
    */
   provenance?: AssignmentProvenance[];

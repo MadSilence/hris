@@ -356,6 +356,10 @@
       "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_REMIND {The reminder about {target} wasn't sent} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
+    "datedRoleFailed": {
+      "title": "Role not given",
+      "message": "{hasRole, select, yes {The role {role}} other {A role}} scheduled for {target} from today was not given — you may no longer give it, or the role changed. Give it again if it is still needed."
+    },
     "invitationFailed": {
       "title": "Invitation not sent",
       "message": "The invitation scheduled for {target} could not be sent. Open their profile to invite them again."
@@ -506,7 +510,7 @@
     },
     "sharedWithYou": {
       "title": "Shared with you",
-      "message": "{hasActor, select, yes {{actor} shared} other {Somebody shared}} {kind, select, report {a report} other {a view of people}}{hasName, select, yes { “{name}”} other {}} with you."
+      "message": "{hasActor, select, yes {{actor} shared} other {Somebody shared}} a report{hasName, select, yes { “{name}”} other {}} with you."
     }
   },
   "unsubscribe": {

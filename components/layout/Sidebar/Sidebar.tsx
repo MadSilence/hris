@@ -202,9 +202,14 @@ const AppSidebar: FC<SidebarProps> = ({
               {company?.companyLogo ? (
                 // The company's logo is primary (SPEC § 2): up to 160 × 32 expanded, a 32 px mark collapsed.
                 // eslint-disable-next-line @next/next/no-img-element
+                // Not next/image: an upload of unknown size from the company's address. Sized and decoded off the main
+                // thread instead, so the shell neither shifts nor waits for it (HARDENING_PLAN 5.5).
                 <img
                   src={company.companyLogo}
                   alt={companyName}
+                  height={32}
+                  width={160}
+                  decoding="async"
                   className="h-8 max-w-40 object-contain object-left group-data-[state=collapsed]:size-8 group-data-[state=collapsed]:object-cover"
                 />
               ) : (

@@ -148,7 +148,7 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
 
   if (!office) {
     return (
-      <div className="px-8 py-6 text-body text-tertiary">
+      <div className="py-6 text-body text-tertiary">
         {t("details.notFound")}
       </div>
     );
@@ -223,7 +223,7 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
   };
 
   return (
-    <div className="space-y-6 px-8">
+    <div className="space-y-6">
       <SettingsPageHeader
         title={office.name}
         backHref="/settings/general/offices"

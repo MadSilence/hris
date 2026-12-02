@@ -196,3 +196,10 @@ reversed one (the lock stays; step-up kept in three more places; comments kept o
 taken for task access and due dates, and six questions (the fade, the dialog radius, Clear, a hand-made task's label,
 the week's end for the US, the undrawn task kinds).
 **Blocks:** nothing
+
+## Q-74 — Answers and questions on the two packages of 1 Dec · people-list, profile-salary, salary-page, pay-periods · from code · 2026-12-01
+Written out in `handoffs/2026-12-01-answers-to-design/ANSWERS-2026-12-01.md`: the owner took both packages as drawn
+(views personal and shared by link; Salary built; the 48 margin product-wide), and nine questions — People's 32 insets
+against the 48 rule, the selection bar's colour, the Salary windows' size, an extra's Details, bonus vs allowance, a late
+correction, "Base salary" ÷ 12, the screens still owed, and the small differences kept.
+**Blocks:** nothing

@@ -2,6 +2,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { ColumnItem } from "@/models/userTable";
 import type { ViewPayload, ViewSort } from "@/models/peopleView";
 import { isSortKeyAvailable } from "@/components/modules/organization/components/PeopleTable/peopleSort";
+import { parseGrouping, type PeopleGrouping } from "@/components/ui/Grouping";
 
 const PINNED_COLUMN_ID = "sys:first_name";
 
@@ -9,11 +10,13 @@ export function extractPayload(
   visibleColumns: ColumnItem[],
   filters: FilterDTO[],
   sort: ViewSort,
+  grouping: PeopleGrouping | null = null,
 ): ViewPayload {
   return {
     columns: visibleColumns.map((c) => c.id),
     filters: filters ?? [],
     sort: sort ?? null,
+    grouping,
   };
 }
 
@@ -21,6 +24,8 @@ export type AppliedView = {
   columns: ColumnItem[];
   filters: FilterDTO[];
   sort: ViewSort;
+  /** Flat for a view saved before People could group, or one whose stored value is not a grouping. */
+  grouping: PeopleGrouping | null;
   dropped: number;
 };
 
@@ -83,13 +88,7 @@ export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[]): A
     columns,
     filters: keptFilters,
     sort,
+    grouping: parseGrouping(payload.grouping),
     dropped: droppedCols + droppedFilters + droppedSort,
   };
-}
-
-export function payloadsEqual(a: ViewPayload | null, b: ViewPayload | null): boolean {
-  if (!a || !b) return false;
-  const norm = (p: ViewPayload) =>
-    JSON.stringify({ columns: p.columns ?? [], filters: p.filters ?? [], sort: p.sort ?? null });
-  return norm(a) === norm(b);
 }

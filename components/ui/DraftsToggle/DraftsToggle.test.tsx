@@ -14,7 +14,7 @@ describe("DraftsToggle", () => {
   it("names the number so the reader knows what they are opening", () => {
     render(<DraftsToggle count={3} showingDrafts={false} onChange={jest.fn()} />);
 
-    expect(screen.getByRole("button", { name: /drafts \(3\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Drafts 3" })).toBeInTheDocument();
   });
 
   it("leaves the drafts view when the last draft goes", () => {

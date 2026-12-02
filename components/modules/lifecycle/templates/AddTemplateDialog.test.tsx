@@ -11,6 +11,14 @@ const renderDialog = () => {
 };
 
 describe("AddTemplateDialog", () => {
+  it("counts an offboarding's timeline from the last day, the others' from the start day", () => {
+    const { unmount } = render(<AddTemplateDialog open type="OFFBOARDING" onCloseAction={jest.fn()} onAddedAction={jest.fn()} />);
+    expect(screen.getByText(/timeline from the last day/)).toBeInTheDocument();
+    unmount();
+    renderDialog();
+    expect(screen.getByText(/timeline from the start day/)).toBeInTheDocument();
+  });
+
   it("closes on Escape at once while nothing is typed", () => {
     const { onClose } = renderDialog();
     fireEvent.keyDown(screen.getByLabelText(/Name/), { key: "Escape" });

@@ -22,7 +22,10 @@ export function UserProvider({ children, userId, initialUser }: Props) {
         fallback: { [`/api/users/${userId}`]: initialUser },
         dedupingInterval: 30_000,
         revalidateOnFocus: false,
-        revalidateIfStale: true,
+        // The layout read this person on the server a moment ago and handed it over as the fallback: reading it again
+        // on mount was the same request twice (HARDENING_PLAN 5.5). A key with no data is still read on mount, and
+        // `mutate()` after a save always reads.
+        revalidateIfStale: false,
       }}
     >
       {children}

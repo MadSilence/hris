@@ -1,0 +1,282 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { dateToISO, isoToDate, useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { cn } from "@/lib/cn";
+import { useMoney } from "../hideAmounts";
+import { formatAxisMoney } from "../lib/money";
+import { salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
+
+/** One step of the history: from its date, this amount; `percent` against the step before, none across currencies. */
+export type StepPoint = {
+  date: string;
+  amount: number;
+  currency: string;
+  percent: number | null;
+  scheduled?: boolean;
+};
+
+export type StepRange = "THREE_YEARS" | "ALL";
+
+const HEIGHT = 207;
+const M = { top: 26, right: 14, bottom: 30, left: 44 };
+const DAY = 86_400_000;
+const AMOUNT_W = 64;
+/** Room for "£4,170 scheduled · +1.7%" at 11 px semibold. */
+const SCHEDULED_W = 150;
+const DATE_W = 64;
+
+const time = (iso: string) => isoToDate(iso).getTime();
+
+/** The history is longer than three years: the switch "3 years · All" shows, opening on 3 years (SK16b). */
+export const spansMoreThanThreeYears = (points: StepPoint[], today: string): boolean =>
+  points.length > 0 && time(today) - time(points[0].date) > 3 * 365.25 * DAY;
+
+/**
+ * Salary history (SK01, SK07, SK16, SK16b; SPEC § 15): a step line — the amount holds until the next change. The axis
+ * is the person's own min and max with room, 3–5 round steps, never from zero ({@link salaryAxis}). Each change has
+ * its amount above its dot and its % beside its riser; labels that would collide are skipped, the current one always
+ * shows. A scheduled change continues as a dashed step. **All** draws every step with small dots, amounts on the first
+ * and the current one only, the axis in years, and a tooltip on hover. Hidden amounts keep the shape and lose every
+ * number (SK03).
+ */
+export function StepChart({
+  points,
+  today,
+  range,
+  hourly = false,
+}: {
+  points: StepPoint[];
+  /** The company's today, `yyyy-MM-dd` — where "Now" stands. */
+  today: string;
+  range: StepRange;
+  hourly?: boolean;
+}) {
+  const t = useTranslations("salary");
+  const locale = useDisplayLocale();
+  const formatDate = useDateFormatter();
+  const { money, percent, hidden } = useMoney();
+  const gradientId = useId();
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(640);
+  const [hover, setHover] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const model = useMemo(() => {
+    const done = points.filter((p) => !p.scheduled);
+    const ahead = points.find((p) => p.scheduled) ?? null;
+    const nowT = time(today);
+    const all = range === "ALL";
+    const threeYearsAgo = nowT - 3 * 365.25 * DAY;
+    // In 3 years the line starts at the left edge with the salary in force then (SK16b).
+    let shown = done;
+    if (!all && done.length > 0 && time(done[0].date) < threeYearsAgo) {
+      const before = done.filter((p) => time(p.date) <= threeYearsAgo);
+      const inForce = before[before.length - 1];
+      const startIso = dateToISO(new Date(threeYearsAgo));
+      shown = [{ ...inForce, date: startIso, percent: null }, ...done.filter((p) => time(p.date) > threeYearsAgo)];
+    }
+    const startT = shown.length ? time(shown[0].date) : nowT;
+    const endT = ahead ? Math.max(time(ahead.date), nowT) + 45 * DAY : nowT;
+    const axis = salaryAxis([...shown, ...(ahead ? [ahead] : [])].map((p) => p.amount));
+    return { shown, ahead, startT, endT, nowT, axis, all };
+  }, [points, today, range]);
+
+  const { shown, ahead, startT, endT, nowT, axis, all } = model;
+  const innerW = width - M.left - M.right;
+  const innerH = HEIGHT - M.top - M.bottom;
+  const x = (tms: number) => M.left + ((tms - startT) / Math.max(endT - startT, DAY)) * innerW;
+  const y = (amount: number) => M.top + (1 - (amount - axis.min) / Math.max(axis.max - axis.min, 1)) * innerH;
+
+  if (shown.length === 0) return <div ref={boxRef} className="h-[207px]" />;
+
+  const xs = shown.map((p) => x(time(p.date)));
+  const ys = shown.map((p) => y(p.amount));
+  const nowX = x(nowT);
+  const last = shown.length - 1;
+
+  // The line: flat to the next change, then up (or down) to it; on to Now; a scheduled change dashed beyond.
+  let path = `M ${xs[0]} ${ys[0]}`;
+  for (let i = 1; i < shown.length; i++) path += ` H ${xs[i]} V ${ys[i]}`;
+  path += ` H ${nowX}`;
+  const area = `${path} V ${M.top + innerH} H ${xs[0]} Z`;
+  const aheadX = ahead ? x(time(ahead.date)) : null;
+  const aheadY = ahead ? y(ahead.amount) : null;
+
+  // Labels: every change's amount above its dot (All: the first and the current only), colliding ones skipped.
+  const amountShown = all
+    ? shown.map((_, i) => i === 0 || i === last)
+    : visibleLabels(xs, AMOUNT_W, last);
+  const monthLabel = (iso: string) => {
+    const d = isoToDate(iso);
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(d).replace(/\.$/, "");
+  };
+  const ticksX: { x: number; label: string; key: string; accent?: boolean }[] = all
+    ? yearTicks(startT, endT).map((yr) => ({ x: x(new Date(yr, 0, 1).getTime()), label: String(yr), key: `y${yr}` }))
+    : shown.map((p, i) => ({ x: xs[i], label: monthLabel(p.date), key: p.date }));
+  const nowTick = { x: nowX, label: t("history.now"), key: "now" };
+  const aheadTick = ahead && aheadX !== null ? { x: aheadX, label: monthLabel(ahead.date), key: "ahead" } : null;
+  const allTicks = [...ticksX, nowTick, ...(aheadTick ? [aheadTick] : [])];
+  const dateShown = visibleLabels(allTicks.map((tk) => tk.x), DATE_W, ticksX.length);
+  const scheduledAnchor =
+    ahead && aheadX !== null && aheadY !== null
+      ? scheduledLabelAnchor(
+          { x: aheadX, y: aheadY - 10 },
+          SCHEDULED_W,
+          { left: xs[last] + 6, right: xs[last] + 6 + AMOUNT_W, y: ys[last] - 9 },
+          width - M.right,
+        )
+      : null;
+
+  const hovered = all && hover !== null ? shown[hover] : null;
+  const unit = (m: string) => (hourly ? t("history.tooltipHourly", { amount: m }) : t("history.tooltipAmount", { amount: m }));
+
+  return (
+    <div ref={boxRef} className="relative w-full">
+      <svg
+        role="img"
+        aria-label={t("history.chartLabel", { from: formatDate(shown[0].date), to: t("history.now") })}
+        width={width}
+        height={HEIGHT}
+        className="block overflow-visible"
+        onMouseLeave={() => setHover(null)}
+        onMouseMove={(e) => {
+          if (!all || hidden) return;
+          const box = e.currentTarget.getBoundingClientRect();
+          const px = e.clientX - box.left;
+          let best = 0;
+          xs.forEach((v, i) => {
+            if (Math.abs(v - px) < Math.abs(xs[best] - px)) best = i;
+          });
+          setHover(best);
+        }}
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" className="[stop-color:var(--chart-1)]" stopOpacity={0.12} />
+            <stop offset="100%" className="[stop-color:var(--chart-1)]" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+
+        {/* The axis: gridlines as dashed hairlines, labels on the left; never from zero. */}
+        {axis.ticks.map((v) => (
+          <g key={v}>
+            <line x1={M.left} x2={width - M.right} y1={y(v)} y2={y(v)} className="stroke-divider" strokeDasharray="3 3" />
+            {hidden ? null : (
+              <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize={10} className="fill-tertiary">
+                {formatAxisMoney(v, shown[0].currency, locale)}
+              </text>
+            )}
+          </g>
+        ))}
+
+        <path d={area} fill={gradientFill(gradientId)} stroke="none" />
+        <path d={path} fill="none" className="stroke-chart-1" strokeWidth={2} strokeLinejoin="round" />
+        {ahead && aheadX !== null && aheadY !== null ? (
+          <>
+            <line x1={nowX} x2={nowX} y1={M.top} y2={M.top + innerH} className="stroke-divider" strokeDasharray="2 3" />
+            <path
+              d={`M ${nowX} ${ys[last]} H ${aheadX} V ${aheadY} H ${width - M.right}`}
+              fill="none"
+              className="stroke-chart-1"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+            />
+            <circle cx={aheadX} cy={aheadY} r={4} className="fill-card stroke-chart-1" strokeWidth={1.5} strokeDasharray="2 2" />
+            {hidden || scheduledAnchor === null ? null : (
+              <text
+                x={scheduledAnchor === "end" ? aheadX : aheadX + 6}
+                y={aheadY - 10}
+                textAnchor={scheduledAnchor}
+                fontSize={11}
+                className="fill-accent-text font-semibold"
+              >
+                {t("history.scheduledPoint", {
+                  amount: money({ amount: ahead.amount, currency: ahead.currency }),
+                  percent: ahead.percent === null ? "" : `+${percent(ahead.percent)}`,
+                })}
+              </text>
+            )}
+          </>
+        ) : null}
+
+        {shown.map((p, i) => {
+          const current = i === last;
+          const r = all ? (current ? 3.5 : 2.5) : current ? 4.5 : 3.5;
+          return (
+            <g key={`${p.date}-${i}`}>
+              <circle
+                cx={xs[i]}
+                cy={ys[i]}
+                r={r}
+                className={cn(current ? "fill-chart-1" : "fill-card", "stroke-chart-1")}
+                strokeWidth={1.5}
+              />
+              {!hidden && amountShown[i] ? (
+                <text
+                  x={xs[i] + (i === 0 ? 8 : 6)}
+                  y={ys[i] - 9}
+                  fontSize={11}
+                  className={cn("font-semibold", current ? "fill-accent-text" : "fill-primary")}
+                >
+                  {money({ amount: p.amount, currency: p.currency })}
+                </text>
+              ) : null}
+              {!hidden && !all && p.percent !== null && i > 0 && amountShown[i] ? (
+                <text x={xs[i] + 6} y={(ys[i] + ys[i - 1]) / 2 + 4} fontSize={10} className="fill-accent-text font-semibold">
+                  {p.percent > 0 ? "+" : "−"}
+                  {percent(p.percent)}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {allTicks.map((tk, i) =>
+          dateShown[i] ? (
+            <text key={tk.key} x={tk.x} y={HEIGHT - 8} textAnchor="middle" fontSize={10} className="fill-tertiary">
+              {tk.label}
+            </text>
+          ) : null,
+        )}
+      </svg>
+
+      {hovered && hover !== null ? (
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute z-10 max-w-60 -translate-x-1/2 rounded-popover border border-divider bg-overlay px-3 py-2 text-hint text-secondary shadow-popover"
+          style={{ left: xs[hover], top: Math.max(0, ys[hover] - 72) }}
+        >
+          <p className="font-medium text-primary">{unit(money({ amount: hovered.amount, currency: hovered.currency }))}</p>
+          {hover > 0 && hovered.percent !== null ? (
+            <p>
+              {t(hovered.percent >= 0 ? "history.tooltipChange" : "history.tooltipCut", {
+                percent: percent(hovered.percent),
+                amount: money({ amount: shown[hover - 1].amount, currency: shown[hover - 1].currency }),
+              })}
+            </p>
+          ) : null}
+          <p>{formatDate(hovered.date)}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** An SVG paint server reference — a CSS function, not words. */
+const gradientFill = (id: string): string => ["url(#", id, ")"].join("");
+
+/** The years whose first day falls inside the range. */
+const yearTicks = (startT: number, endT: number): number[] => {
+  const out: number[] = [];
+  for (let yr = new Date(startT).getFullYear() + 1; new Date(yr, 0, 1).getTime() <= endT; yr++) out.push(yr);
+  return out;
+};

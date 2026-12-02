@@ -23,7 +23,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
  * people clipped at the bottom of a block.
  */
 export const CARD_W = 100;
-export const CARD_H = 96;
+import { CARD_H } from "../canvasConstants";
+export { CARD_H };
 export const CARD_GAP = 8;
 export const CHIP_COLS = 3;
 export const CHIP_ROWS = 4;

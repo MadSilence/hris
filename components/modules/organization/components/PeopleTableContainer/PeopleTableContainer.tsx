@@ -1,20 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { useIsDemo } from "@/components/modules/demo";
 import { SelectionBar } from "@/components/ui/SelectionBar";
-import { File01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Download04Icon, File01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 import { RequestManyDialog } from "@/components/modules/signing/components/RequestManyDialog";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Icon } from "@/components/desact/icon";
+import { Button } from "@/components/desact/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/desact/dropdown-menu";
 
-import PeopleTable from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import PeopleTable, { PeopleGrid, PeopleSkeletonRow } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import {
+  PeopleGroupedRows,
+  usePeopleGroups,
+} from "@/components/modules/organization/components/PeopleTable/PeopleGroupedRows";
 import PeopleTopbar from "@/components/modules/organization/components/PeopleTopbar/PeopleTopbar";
-import PeopleViewsPanel from "@/components/modules/organization/components/PeopleViews/PeopleViewsPanel";
+import { PeopleExport } from "@/components/modules/organization/components/PeopleTopbar/components/PeopleExport";
 import BulkEditModal, { type BulkEditTarget } from "@/components/modules/organization/components/BulkEdit/BulkEditModal";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
+import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
+import { OrganizationNoAccess } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
 import type { FieldDTO, FilterDTO, UsersSearchRequest } from "@/models/user/fields";
@@ -22,19 +38,16 @@ import type { ColumnItem } from "@/models/userTable";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { usePeopleSearchCount } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
-import { bulkTargetFor, heldCountFor, offersAllMatching } from "./selection";
+import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import { useDraftCount } from "@/components/modules/organization/hooks/useDraftCount";
 import {
-  usePeopleViews,
+  usePeopleViewCounts,
   usePeopleViewMutations,
+  usePeopleViews,
 } from "@/components/modules/organization/components/PeopleViews/hooks/usePeopleViews";
-import {
-  applyPayload,
-  extractPayload,
-  payloadsEqual,
-} from "@/components/modules/organization/components/PeopleViews/utils/viewPayload";
+import { applyPayload, extractPayload } from "@/components/modules/organization/components/PeopleViews/utils/viewPayload";
 import {
   decodeTableState,
   encodeTableState,
@@ -42,23 +55,29 @@ import {
   urlStateToPayload,
   type TableStateDefaults,
 } from "@/components/modules/organization/components/PeopleViews/utils/tableUrlState";
-import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { ShareFilterChips, ShareViewPill, ShareViewPopover, ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
+import { availableGroupings, type PeopleGrouping } from "@/components/ui/Grouping";
 import { ForbiddenError } from "@/components/clients/exceptions";
+import { showError } from "@/lib/errors/errorToast";
+import { explain } from "@/lib/feedback/explainToast";
 
 const PAGE_SIZE = 100;
 
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
 
-const DEFAULT_ON = new Set(["sys:first_name", "sys:status", "sys:email", "sys:created_at", "sys:updated_at"]);
+/** The default columns (P14): Name · Job title · Department · Team · Manager · Status. The rest only through Columns. */
+const DEFAULT_COLUMNS = ["sys:first_name", "sys:job", "sys:department", "sys:team", "sys:manager", "sys:status"];
+const DEFAULT_SORT: SortState = { fieldId: "first_name", dir: "asc" };
+
+/** "Everyone" — built in, always first, never stored. */
+const EVERYONE = "everyone";
+const NO_COLLAPSED: ReadonlySet<string> = new Set();
 
 /**
- * The name column carries both names — the cell renders "First Last" as one chip — so the table
- * offers a single **Name** column and drops the separate Last name one. Only the *column* list is
- * trimmed: filters, bulk edit and the profile still address the two fields separately, which is what
- * their labels in the field registry are for.
+ * The name column carries both names — the cell renders "First Last" as one — so the table offers a single **Name**
+ * column and drops the separate Last name one. Only the *column* list is trimmed: filters, bulk edit and the profile
+ * still address the two fields separately, which is what their labels in the field registry are for.
  */
 const NAME_COLUMN_ID = "sys:first_name";
 const LAST_NAME_FIELD_ID = "sys:last_name";
@@ -73,23 +92,47 @@ const columnLabel = (f: FieldDTO, nameLabel: string): string =>
 const isColumnVisible = (f: FieldDTO): boolean =>
   (f.isSystem && f.configurable === false) || (f.viewScopes ?? []).includes("COMPANY");
 
+/** The columns in the default order, each labelled; the rest after them, off. */
+const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] => {
+  const byId = new Map(visible.map((f) => [f.id, f]));
+  const on = DEFAULT_COLUMNS.filter((id) => byId.has(id)).map((id) => byId.get(id)!);
+  const off = visible.filter((f) => !DEFAULT_COLUMNS.includes(f.id));
+  const toColumn = (f: FieldDTO, checked: boolean): ColumnItem => ({
+    id: f.id,
+    label: columnLabel(f, nameLabel),
+    checked: checked || f.id === NAME_COLUMN_ID,
+    group: f.isSystem ? "system" : "other",
+  });
+  return [...on.map((f) => toColumn(f, true)), ...off.map((f) => toColumn(f, false))];
+};
+
+/**
+ * Organization › People (`hris/design/screens/people-list`, H01–H26): the frame with Share · ⋯ · Add person, the
+ * calendar's views row, the toolbar or — while people are picked — the selection bar, and the table, flat or grouped.
+ * The state between them is also the page's address (`tableUrlState.ts`): a link opens the same view, filters,
+ * search, sort, grouping, columns and segment, within the receiver's own access.
+ */
 const PeopleTableContainer: React.FC = () => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const tSigning = useTranslations("signing");
   const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
   const nameLabel = tCommon("fields.personName");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [toolbarRef, toolbarHeight] = useLastHeight();
-  // First name, not last: the table shows one Name column and it sorts by first name, so a default
-  // of last_name left the list in an order no header could explain or undo.
-  const [sort, setSort] = useState<SortState>({ fieldId: "first_name", dir: "asc" });
+  // First name, not last: the table shows one Name column and it sorts by first name.
+  const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [filters, setFilters] = useState<FilterDTO[]>([]);
   const [query, setQuery] = useState("");
+  const [grouping, setGrouping] = useState<PeopleGrouping | null>(null);
+  // Which groups are folded. Not saved with a view and reset whenever the grouping changes.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(NO_COLLAPSED);
   /**
    * A view, not a filter: the drafts are a separate segment of the directory, so the employee list
-   * and its total never quietly grow by people nobody has started. Everything else — the search box,
-   * the columns, the filters, the sort — applies to whichever segment is open.
+   * and its total never quietly grow by people nobody has started.
    */
   const [showDrafts, setShowDrafts] = useState(false);
   // A demo's directory can hide its sample people (DEMO_PLAN.md 4.3); a live company has none to hide.
@@ -100,9 +143,15 @@ const PeopleTableContainer: React.FC = () => {
   const debouncedQ = useDebouncedValue(query.trim(), 300);
   const qForApi = debouncedQ.length >= 2 ? debouncedQ : undefined;
 
+  // ── Selection ──
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  // "Select All N Matching": the operation then targets the table's whole set, not the ids held.
+  // "Select all N": the operation then targets the table's whole set, not the ids held.
   const [allMatching, setAllMatching] = useState(false);
+
+  const clearSelection = useCallback(() => {
+    setAllMatching(false);
+    setSelectedIds(new Set());
+  }, []);
 
   const toggleOne = useCallback((id: string, checked: boolean) => {
     setAllMatching(false);
@@ -114,7 +163,7 @@ const PeopleTableContainer: React.FC = () => {
     });
   }, []);
 
-  const toggleAllOnPage = useCallback((ids: string[], checked: boolean) => {
+  const toggleAll = useCallback((ids: string[], checked: boolean) => {
     if (!checked) setAllMatching(false);
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -124,47 +173,37 @@ const PeopleTableContainer: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    setSelectedIds(new Set());
-    setAllMatching(false);
-  }, [debouncedQ, filters, sort?.fieldId, sort?.dir, showDrafts]);
+    clearSelection();
+  }, [debouncedQ, filters, sort?.fieldId, sort?.dir, showDrafts, grouping, clearSelection]);
 
+  // ── Columns ──
   const { data: fieldsData, isLoading: fieldsLoading, error: fieldsError } = useUserFields();
+  const visibleFields = useMemo(() => (fieldsData ?? []).filter(isColumnVisible).filter(isColumnOffered), [fieldsData]);
+  const groupingOptions = useMemo(() => availableGroupings(fieldsData), [fieldsData]);
 
   const [columns, setColumns] = useState<ColumnItem[]>([]);
 
   useEffect(() => {
     if (!fieldsData) return;
-
-    const visible = fieldsData.filter(isColumnVisible).filter(isColumnOffered);
-    const toColumn = (f: FieldDTO): ColumnItem => ({
-      id: f.id,
-      label: columnLabel(f, nameLabel),
-      checked: DEFAULT_ON.has(f.id) || f.id === NAME_COLUMN_ID,
-      group: f.isSystem ? "system" : "other",
-    });
-
     setColumns((prev) => {
-      if (!prev.length) return visible.map(toColumn);
-
-      const visibleById = new Map(visible.map((f) => [f.id, f]));
-      const kept = prev
-        .filter((c) => visibleById.has(c.id))
-        .map((c) => ({ ...c, label: columnLabel(visibleById.get(c.id)!, nameLabel) }));
+      if (!prev.length) return defaultColumns(visibleFields, nameLabel);
+      const byId = new Map(visibleFields.map((f) => [f.id, f]));
+      const kept = prev.filter((c) => byId.has(c.id)).map((c) => ({ ...c, label: columnLabel(byId.get(c.id)!, nameLabel) }));
       const known = new Set(kept.map((c) => c.id));
-      const added = visible.filter((f) => !known.has(f.id)).map(toColumn);
+      const added = visibleFields
+        .filter((f) => !known.has(f.id))
+        .map((f): ColumnItem => ({ id: f.id, label: columnLabel(f, nameLabel), checked: false, group: f.isSystem ? "system" : "other" }));
       return [...kept, ...added];
     });
-  }, [fieldsData, nameLabel]);
+  }, [fieldsData, visibleFields, nameLabel]);
 
-  const onColumnsChange = useCallback((next: ColumnItem[]) => {
-    setColumns(next);
-  }, []);
-
+  const visibleColumns = useMemo(() => columns.filter((c) => c.checked), [columns]);
   const selectedAttrFields = useMemo(
-    () => columns.filter((c) => c.checked && c.id.startsWith("attr:")).map((c) => c.id),
-    [columns]
+    () => visibleColumns.filter((c) => c.id.startsWith("attr:")).map((c) => c.id),
+    [visibleColumns],
   );
 
+  // ── The search ──
   const params = useMemo<Omit<UsersSearchRequest, "cursor">>(
     () => ({
       limit: PAGE_SIZE,
@@ -176,209 +215,131 @@ const PeopleTableContainer: React.FC = () => {
       drafts: showDrafts ? "ONLY" : null,
       samples: isDemo && hideSamples ? "EXCLUDE" : null,
     }),
-    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, isDemo, hideSamples]
+    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, isDemo, hideSamples],
   );
 
+  const { items, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = usePeopleSearchInfinite(
+    params,
+    grouping === null,
+  );
   const {
-    items,
-    isLoading,
-    error,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = usePeopleSearchInfinite(params);
+    groups,
+    isLoading: groupsLoading,
+    error: groupsError,
+    refetch: refetchGroups,
+  } = usePeopleGroups(grouping, params);
 
-  // Every loaded row is held and the table has more: offer the whole set, the way a mail client does.
-  // The count is asked only then, and it is the backend's TABLE count — the set the edit will write.
-  const loadedIds = useMemo(() => items.map((u) => u.id), [items]);
-  const allLoadedSelected = loadedIds.length > 0 && loadedIds.every((id) => selectedIds.has(id));
-  const { data: matching } = usePeopleSearchCount(params, allLoadedSelected && (Boolean(hasNextPage) || allMatching));
+  // Each group's loaded rows, so the header checkbox takes everybody on screen when the list is grouped.
+  const [groupRows, setGroupRows] = useState<Record<string, string[]>>({});
+  const onGroupRows = useCallback((key: string, ids: string[]) => {
+    setGroupRows((prev) => (prev[key]?.join() === ids.join() ? prev : { ...prev, [key]: ids }));
+  }, []);
+  const loadedIds = useMemo(
+    () => (grouping === null ? items.map((u) => u.id) : Array.from(new Set(Object.values(groupRows).flat()))),
+    [grouping, items, groupRows],
+  );
+
+  // The N of "Select all N" — the backend's TABLE count, the set the edit will write. Asked once anybody is held.
+  const { data: matching } = usePeopleSearchCount(params, selectedIds.size > 0 || allMatching);
   const matchingCount = matching?.count ?? null;
-  const offerAllMatching = offersAllMatching(loadedIds, selectedIds, matchingCount, allMatching);
-
-  const onSortChange = useCallback((next: SortState) => {
-    setSort(next);
-  }, []);
-
-  const onQueryChange = useCallback((v: string) => {
-    setQuery(v);
-  }, []);
-
-  const onFiltersChange = useCallback((next: FilterDTO[]) => {
-    setFilters(next);
-  }, []);
+  const offerAllMatching = offersAllMatching(selectedIds, matchingCount, allMatching);
 
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const visibleColumns = useMemo(() => columns.filter((c) => c.checked), [columns]);
-
-  const searchParams = useSearchParams();
-
-  const { data: views = [], isLoading: viewsLoading } = usePeopleViews();
+  // ── Views: "Everyone" is built in; the reader's own are stored, in their order ──
+  const { data: views } = usePeopleViews();
+  const savedViews = useMemo(() => views ?? [], [views]);
   const viewMutations = usePeopleViewMutations();
-
-  const [panelCollapsed, setPanelCollapsed] = useState(true);
-  const [activeView, setActiveView] = useState<{ id: string; name: string; payload: ViewPayload } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 4000);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  const currentPayload = useMemo(
-    () => extractPayload(visibleColumns, filters, sort),
-    [visibleColumns, filters, sort],
+  const [activeView, setActiveView] = useState<string | null>(EVERYONE);
+  const builtIns = useMemo<ViewPill<PeopleView>[]>(() => [{ id: EVERYONE, name: tCommon("savedViews.everyone") }], [tCommon]);
+  const viewCounts = usePeopleViewCounts(
+    useMemo(
+      () => [
+        { id: EVERYONE, filters: [] as FilterDTO[] },
+        ...savedViews.map((v) => ({ id: v.id, filters: v.payload?.filters ?? [] })),
+      ],
+      [savedViews],
+    ),
   );
-  const dirty = activeView ? !payloadsEqual(currentPayload, activeView.payload) : false;
+
+  const tableDefaults = useMemo<TableStateDefaults>(
+    () => ({ columns: defaultColumns(visibleFields, nameLabel).filter((c) => c.checked).map((c) => c.id), sort: DEFAULT_SORT }),
+    [visibleFields, nameLabel],
+  );
+
+  const changeGrouping = useCallback((next: PeopleGrouping | null) => {
+    setGrouping(next);
+    setCollapsed(NO_COLLAPSED);
+  }, []);
 
   /**
-   * `hiddenByServer` is how many fields the backend took out of a saved view before sending it — it
-   * never sends their ids. `applyPayload` drops whatever else this reader cannot use, and either one
-   * is worth the same short note.
+   * Applies a definition — a view's or a link's — through `applyPayload`, which drops whatever this reader cannot use.
+   * `hiddenByServer` is how many fields the backend took out of a saved view before sending it; either one is worth
+   * the same short note.
    */
   const applyConfig = useCallback(
-    (payload: ViewPayload, hiddenByServer = 0): ViewPayload => {
-      const visible = (fieldsData ?? []).filter(isColumnVisible).filter(isColumnOffered);
-      const applied = applyPayload(payload, visible);
-      setColumns(applied.columns);
+    (payload: ViewPayload, hiddenByServer = 0) => {
+      const applied = applyPayload(payload, visibleFields);
+      setColumns(applied.columns.map((c) => (c.id === NAME_COLUMN_ID ? { ...c, label: nameLabel } : c)));
       setFilters(applied.filters);
       setSort(applied.sort);
-      setNotice(
-        applied.dropped + hiddenByServer > 0
-          ? t("table.notice.fieldsHidden")
-          : null,
-      );
-      return {
-        columns: applied.columns.filter((c) => c.checked).map((c) => c.id),
-        filters: applied.filters,
-        sort: applied.sort,
-      };
+      changeGrouping(applied.grouping && groupingOptions.includes(applied.grouping) ? applied.grouping : null);
+      if (applied.dropped + hiddenByServer > 0) explain(t("table.notice.fieldsHidden"));
     },
-    [fieldsData, t],
+    [visibleFields, nameLabel, changeGrouping, groupingOptions, t],
   );
 
-  const onApplyView = useCallback(
-    (view: PeopleView) => {
-      const effective = applyConfig(view.payload, view.hiddenFieldCount ?? 0);
-      setActiveView({ id: view.id, name: view.name, payload: effective });
+  const applyView = useCallback(
+    (id: string) => {
+      setActiveView(id);
+      if (id === EVERYONE) {
+        applyConfig({ columns: tableDefaults.columns, filters: [], sort: DEFAULT_SORT, grouping: null });
+        return;
+      }
+      const view = savedViews.find((v) => v.id === id);
+      if (view) applyConfig(view.payload, view.hiddenFieldCount ?? 0);
     },
-    [applyConfig],
+    [applyConfig, savedViews, tableDefaults.columns],
   );
 
-  const tableDefaults = useMemo<TableStateDefaults>(() => {
-    const visible = (fieldsData ?? []).filter(isColumnVisible).filter(isColumnOffered);
-    return {
-      columns: visible.filter((f) => DEFAULT_ON.has(f.id) || f.id === NAME_COLUMN_ID).map((f) => f.id),
-      sort: { fieldId: "first_name", dir: "asc" },
-    };
-  }, [fieldsData]);
+  // Editing the filters by hand detaches from the view whose filters they were (as the calendar).
+  const changeFilters = useCallback((next: FilterDTO[]) => {
+    setFilters(next);
+    setActiveView(next.length === 0 ? EVERYONE : null);
+  }, []);
 
-  const onApplyDefault = useCallback(() => {
-    applyConfig({ columns: tableDefaults.columns, filters: [], sort: tableDefaults.sort });
-    setActiveView(null);
-  }, [applyConfig, tableDefaults]);
-
-  const onSaveAs = useCallback(
-    (name: string) => {
-      const payload = currentPayload;
-      viewMutations.create.mutate(
-        { name, payload },
-        { onSuccess: (created) => setActiveView({ id: created.id, name: created.name, payload }) },
-      );
-    },
-    [currentPayload, viewMutations.create],
-  );
-
-  const onUpdateActive = useCallback(() => {
-    if (!activeView) return;
-    const payload = currentPayload;
-    viewMutations.update.mutate(
-      { id: activeView.id, name: activeView.name, payload },
-      { onSuccess: () => setActiveView((prev) => (prev ? { ...prev, payload } : prev)) },
-    );
-  }, [activeView, currentPayload, viewMutations.update]);
-
-  const onRename = useCallback(
-    (view: PeopleView, name: string) => {
-      viewMutations.update.mutate(
-        { id: view.id, name, payload: view.payload },
-        {
-          onSuccess: () =>
-            setActiveView((prev) => (prev && prev.id === view.id ? { ...prev, name } : prev)),
-        },
-      );
-    },
-    [viewMutations.update],
-  );
-
-  /** "Duplicate" on one's own view; "Save a Copy" on a shared one, which then becomes the open view. */
-  const onDuplicate = useCallback(
-    (view: PeopleView) =>
-      viewMutations.duplicate.mutate(view.id, {
-        onSuccess: (created) => {
-          if ((view.access ?? "OWNER") === "OWNER") return;
-          setActiveView((prev) =>
-            prev?.id === view.id ? { id: created.id, name: created.name, payload: prev.payload } : prev,
-          );
-          setNotice(t("table.notice.savedCopy", { name: created.name }));
-        },
-      }),
-    [viewMutations.duplicate, t],
-  );
-
-  /**
-   * Save a Copy of the open view when it is shared to view only. With changes on screen the copy is
-   * what is on screen — copying the stored definition would throw them away.
-   */
-  const onSaveActiveCopy = useCallback(() => {
-    if (!activeView) return;
-    const source = views.find((v) => v.id === activeView.id);
-    if (source && !dirty) {
-      onDuplicate(source);
-      return;
-    }
-    const payload = currentPayload;
+  const saveView = (name: string) =>
     viewMutations.create.mutate(
-      { name: activeView.name, payload },
-      {
-        onSuccess: (created) => {
-          setActiveView({ id: created.id, name: created.name, payload });
-          setNotice(t("table.notice.savedCopy", { name: created.name }));
-        },
-      },
+      { name, payload: extractPayload(visibleColumns, filters, sort, grouping) },
+      { onSuccess: (created) => setActiveView(created.id), onError: showError },
     );
-  }, [activeView, currentPayload, dirty, onDuplicate, t, viewMutations.create, views]);
-
-  // Delete always confirms (ACTIONS_AND_MENUS.md) — a view can be shared, and its people lose it too.
-  const [deletingView, setDeletingView] = useState<PeopleView | null>(null);
-  const onDelete = useCallback((view: PeopleView) => setDeletingView(view), []);
-  const confirmDelete = useCallback(() => {
-    if (!deletingView) return;
-    const id = deletingView.id;
-    viewMutations.remove.mutate(id, {
+  const renameView = (view: PeopleView, name: string) =>
+    viewMutations.rename.mutate({ id: view.id, name }, { onError: showError });
+  const deleteView = (view: PeopleView) =>
+    viewMutations.remove.mutate(view.id, {
       onSuccess: () => {
-        setActiveView((prev) => (prev?.id === id ? null : prev));
-        setDeletingView(null);
+        if (view.id === activeView) applyView(EVERYONE);
       },
+      onError: showError,
     });
-  }, [deletingView, viewMutations.remove]);
+  const reorderViews = (ids: string[]) => viewMutations.reorder.mutate(ids, { onError: showError });
 
-  const onCopyLink = useCallback(() => {
-    void navigator.clipboard?.writeText(window.location.href).catch(() => {});
-    setNotice(t("table.notice.linkCopied"));
-  }, [t]);
+  const toggleGroup = useCallback((key: string) => {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
-  // The table's state lives in the address (`tableUrlState.ts`): read once when the field catalogue
-  // has arrived — through `applyConfig`, so a column the reader may not see is dropped like any view's —
-  // and written back as the table changes. `replaceState`, not a navigation: a history entry per
-  // keystroke would make Back useless, and Next keeps `useSearchParams` in step with it.
-  // `urlReady` is state, not only the ref, so the first write waits for the render that holds what was read.
+  // ── The address follows the table: read once when the field catalogue has arrived, written back as it changes ──
+  // `replaceState`, not a navigation: a history entry per keystroke would make Back useless.
   const urlReadRef = useRef(false);
   const [urlReady, setUrlReady] = useState(false);
+  const [linkedView, setLinkedView] = useState<string | null>(null);
   useEffect(() => {
     if (urlReadRef.current || !fieldsData) return;
     urlReadRef.current = true;
@@ -388,170 +349,293 @@ const PeopleTableContainer: React.FC = () => {
     applyConfig(urlStateToPayload(state, tableDefaults));
     setQuery(state.q);
     setShowDrafts(state.drafts);
+    setActiveView(state.view ?? (state.filters.length ? null : EVERYONE));
+    setLinkedView(state.view);
   }, [fieldsData, searchParams, applyConfig, tableDefaults]);
+
+  // A link names a view by id: it is a pill only for its author; anybody else keeps the link's state and no pill.
+  useEffect(() => {
+    if (!linkedView || !views) return;
+    if (!views.some((v) => v.id === linkedView)) setActiveView(null);
+    setLinkedView(null);
+  }, [linkedView, views]);
+
+  const urlQuery = useMemo(
+    () =>
+      encodeTableState(
+        {
+          columns: visibleColumns.map((c) => c.id),
+          filters,
+          sort,
+          q: debouncedQ,
+          drafts: showDrafts,
+          view: activeView === EVERYONE ? null : activeView,
+          grouping,
+        },
+        tableDefaults,
+      ),
+    [visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults],
+  );
 
   useEffect(() => {
     if (!urlReady || !fieldsData) return;
     const next = encodeTableState(
-      { columns: currentPayload.columns, filters, sort, q: debouncedQ, drafts: showDrafts },
+      {
+        columns: visibleColumns.map((c) => c.id),
+        filters,
+        sort,
+        q: debouncedQ,
+        drafts: showDrafts,
+        view: activeView === EVERYONE ? null : activeView,
+        grouping,
+      },
       tableDefaults,
       new URLSearchParams(window.location.search),
     );
     const current = window.location.search.replace(/^\?/, "");
     if (next === current) return;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
-  }, [urlReady, fieldsData, currentPayload.columns, filters, sort, debouncedQ, showDrafts, tableDefaults]);
+  }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults]);
 
-  const viewsBusy = viewMutations.create.isPending || viewMutations.update.isPending;
-
+  // ── Bulk actions ──
   const [bulkOpen, setBulkOpen] = useState(false);
   const [requestManyOpen, setRequestManyOpen] = useState(false);
-
-  // Selection lives in one place now: the header checkbox picks everyone up or puts everyone down,
-  // and the Edit button in the topbar appears while anyone is held. The old action bar said the same
-  // thing a third time and cost a row of screen.
   const bulkTarget: BulkEditTarget = bulkTargetFor(allMatching, selectedIds, { filters, q: params.q, drafts: params.drafts });
   const heldCount = heldCountFor(allMatching, selectedIds, matchingCount);
 
-  const onBulkApplied = useCallback(() => {
-    setSelectedIds(new Set());
-    setAllMatching(false);
-  }, []);
+  const activeName =
+    activeView === null ? null : [...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null;
+
+  const actions = (
+    <>
+      <ShareViewPopover href={() => `${pathname}${urlQuery ? `?${urlQuery}` : ""}`} description={t("views.shareKeeps")}>
+        {activeName ? <ShareViewPill name={activeName} /> : null}
+        <ShareFilterChips fields={fieldsData} filters={filters} />
+      </ShareViewPopover>
+      <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="icon" aria-label={tCommon("actions.moreActions")}>
+              <Icon icon={MoreHorizontalIcon} size="sm" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-50">
+            <DropdownMenuItem onSelect={() => setExportOpen(true)}>
+              <Icon icon={Download04Icon} size="sm" />
+              {t("page.exportTable")}
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/settings/general/import" className="no-underline">
+                <Icon icon={Upload01Icon} size="sm" />
+                {t("page.importPeople")}
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
+          {t("addPerson.title")}
+        </Button>
+      </PermissionGate>
+    </>
+  );
+
+  const shownIds = useMemo(() => shownSelection(allMatching, loadedIds, selectedIds), [allMatching, loadedIds, selectedIds]);
+  // Unticking one row of the whole set goes back to the rows on screen, less that one.
+  const toggleShown = useCallback(
+    (id: string, checked: boolean) => {
+      if (allMatching) setSelectedIds(new Set(loadedIds));
+      toggleOne(id, checked);
+    },
+    [allMatching, loadedIds, toggleOne],
+  );
 
   // Below every hook on purpose: an early return here would render fewer hooks than the previous
   // pass and break their order. A refusal is still an answer, so it gets a screen, not a crash.
-  //
-  // `fieldsError` used to `throw` from the middle of this function instead \u2014 which reaches
-  // `app/(app)/error.tsx`, a boundary that ignores the message on purpose, so a coded refusal about
-  // the column set arrived as "Something went wrong" and took the whole page with it.
-  const failure = error ?? fieldsError;
-  if (failure instanceof ForbiddenError) return <AccessDenied/>;
-  if (failure) return <ErrorState error={failure} />;
+  const listError = grouping === null ? error : groupsError;
+  const failure = listError ?? fieldsError;
+  if (failure instanceof ForbiddenError) return <OrganizationNoAccess />;
+
+  const loading = fieldsLoading || (grouping === null ? isLoading : groupsLoading);
+  const empty = !loading && (grouping === null ? items.length === 0 : groups.length === 0);
+  const nobodyYet = empty && !qForApi && filters.length === 0 && !showDrafts;
+
+  // The states sit in the free area under the column titles (P25, H19–H22).
+  const overlay = failure ? (
+    <EmptyState
+      fill
+      scene="something-broke"
+      title={t("states.errorTitle")}
+      description={t("states.errorHint")}
+      action={
+        <Button type="button" variant="secondary" onClick={() => void (grouping === null ? refetch() : refetchGroups())}>
+          {t("states.tryAgain")}
+        </Button>
+      }
+    />
+  ) : empty ? (
+    qForApi ? (
+      <EmptyState fill scene="no-results" title={t("states.noResultsTitle")} description={t("states.noResultsHint")} />
+    ) : filters.length > 0 ? (
+      <EmptyState
+        fill
+        scene="no-match"
+        title={t("states.noMatchTitle")}
+        description={t("states.noMatchHint")}
+        action={
+          <Button type="button" variant="secondary" onClick={() => changeFilters([])}>
+            {t("states.clearAll")}
+          </Button>
+        }
+      />
+    ) : nobodyYet ? (
+      <EmptyState
+        fill
+        scene="people"
+        title={t("table.empty.title")}
+        description={t("table.empty.description")}
+        action={
+          <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+            <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
+              {t("addPerson.title")}
+            </Button>
+          </PermissionGate>
+        }
+      />
+    ) : (
+      <EmptyState fill scene="no-results" title={t("states.noResultsTitle")} description="" />
+    )
+  ) : undefined;
+
+  const allLoadedHeld = loadedIds.length > 0 && loadedIds.every((id) => shownIds.has(id));
+  const someLoadedHeld = !allLoadedHeld && loadedIds.some((id) => shownIds.has(id));
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 gap-4">
-      {/* min-w-0: the table column shrinks to the window and its own frame scrolls sideways, so the checkbox and Name
-          stay put (QA23); without it the page scrolled instead and the sticky columns went with it (walk 2026-11-30). */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        {notice ? (
-          <div className="flex items-center justify-between gap-3 rounded-tag border border-divider bg-subtle px-3 py-1.5 text-hint text-tertiary">
-            <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              aria-label={t("table.dismiss")}
-              className="shrink-0 text-tertiary hover:text-primary"
-            >
-              ×
-            </button>
-          </div>
-        ) : null}
-
-        {/* While people are picked, the Mist bar takes the toolbar's place (the owner, 2026-11-05, D2); "select all
-            matching" rides in it. */}
-        {/* The bar's slot keeps the toolbar's height — on a narrow window the toolbar wraps, and a shorter bar moved the
-            rows under the pointer (WALK_QUESTIONS § 52). */}
-        {heldCount > 0 ? (
-          <div className="flex-none" style={toolbarHeight ? { minHeight: toolbarHeight } : undefined}>
-          <SelectionBar
-            count={heldCount}
-            onClear={() => {
-              setAllMatching(false);
-              setSelectedIds(new Set());
-            }}
-            // "Select all N matching" only when the header checkbox took the page and the filter holds more; then
-            // "All N selected" and a way back (the designers' answer 1.2).
-            label={allMatching ? t("table.selection.allSelected", { count: matchingCount ?? heldCount }) : undefined}
-            extra={offerAllMatching && !allMatching ? (
-              <button
-                type="button"
-                onClick={() => setAllMatching(true)}
-                className="text-label text-accent-text underline-offset-2 hover:underline"
-              >
-                {t("table.selection.selectAllMatching", { count: matchingCount ?? 0 })}
-              </button>
-            ) : allMatching ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setAllMatching(false);
-                  setSelectedIds(new Set());
-                }}
-                className="text-label text-accent-text underline-offset-2 hover:underline"
-              >
-                {t("table.selection.clearSelection")}
-              </button>
-            ) : null}
-            actions={[
-              { key: "edit", label: tCommon("actions.edit"), icon: PencilEdit02Icon, onClick: () => setBulkOpen(true) },
-              // R10: ask everyone picked to upload a document — offered to those who may edit others' documents.
-              ...(canRequestDocuments
-                ? [{ key: "request", label: tSigning("requests.documents"), icon: File01Icon, onClick: () => setRequestManyOpen(true) }]
-                : []),
-            ]}
-          />
-          </div>
-        ) : (
-          <div ref={toolbarRef} className="flex-none">
-          <PeopleTopbar
-            sort={sort}
-            selectedCount={heldCount}
-            onEditSelectedAction={() => setBulkOpen(true)}
-            onAddPersonAction={() => setAddPersonOpen(true)}
-            query={query}
-            onQueryChangeAction={onQueryChange}
-            columns={columns}
-            onColumnsChangeAction={onColumnsChange}
-            filters={filters}
-            onFiltersChangeAction={onFiltersChange}
-            fields={fieldsData ?? []}
-            drafts={{
-              count: draftCount?.count ?? 0,
-              showing: showDrafts,
-              onChange: setShowDrafts,
-            }}
-            samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
-          />
-          </div>
-        )}
-
-        <PeopleTable
-          data={items}
-          isLoading={isLoading || fieldsLoading}
-          hasMore={Boolean(hasNextPage)}
-          isLoadingMore={isFetchingNextPage}
-          onLoadMore={loadMore}
-          sort={sort}
-          onSortChange={onSortChange}
-          selectedIds={selectedIds}
-          onToggleOne={toggleOne}
-          onToggleAllOnPage={toggleAllOnPage}
-          fieldsMeta={fieldsData ?? []}
-          visibleColumns={visibleColumns}
-          query={debouncedQ}
-          filtered={filters.length > 0}
-          onClearFilters={() => onFiltersChange([])}
+    <OrganizationFrame actions={actions}>
+      <div className="mt-9 flex-none">
+        <ViewsRow
+          builtIns={builtIns}
+          views={savedViews}
+          activeId={activeView}
+          counts={viewCounts}
+          onPick={applyView}
+          onSave={saveView}
+          onRename={renameView}
+          onDelete={deleteView}
+          onReorder={reorderViews}
+          busy={viewMutations.create.isPending || viewMutations.remove.isPending || viewMutations.rename.isPending}
         />
       </div>
 
-      <PeopleViewsPanel
-        collapsed={panelCollapsed}
-        onToggleCollapsed={() => setPanelCollapsed((c) => !c)}
-        views={views}
-        isLoading={viewsLoading}
-        activeViewId={activeView?.id ?? null}
-        dirty={dirty}
-        busy={viewsBusy}
-        onApplyDefault={onApplyDefault}
-        onApplyView={onApplyView}
-        onSaveAs={onSaveAs}
-        onUpdateActive={onUpdateActive}
-        onRename={onRename}
-        onDuplicate={onDuplicate}
-        onDelete={onDelete}
-        onCopyLink={onCopyLink}
-        onSaveActiveCopy={onSaveActiveCopy}
-      />
+      {/* While people are picked, the Documents bar (T05) takes the toolbar's place; its slot keeps the toolbar's last
+          height — on a narrow window the toolbar wraps, and a shorter bar moved the rows under the pointer
+          (WALK_QUESTIONS § 52). */}
+      <div className="mt-5 flex-none">
+        {heldCount > 0 ? (
+          <div style={toolbarHeight ? { minHeight: toolbarHeight } : undefined}>
+            <SelectionBar
+              lead="checkbox"
+              count={heldCount}
+              onClear={clearSelection}
+              label={allMatching ? t("table.selection.allSelected", { count: matchingCount ?? heldCount }) : undefined}
+              extra={
+                offerAllMatching && !allMatching ? (
+                  <button
+                    type="button"
+                    onClick={() => setAllMatching(true)}
+                    className="text-body font-medium text-accent-text underline-offset-2 hover:underline"
+                  >
+                    {t("table.selection.selectAllMatching", { count: matchingCount ?? 0 })}
+                  </button>
+                ) : allMatching ? (
+                  <button
+                    type="button"
+                    onClick={clearSelection}
+                    className="text-body font-medium text-accent-text underline-offset-2 hover:underline"
+                  >
+                    {t("table.selection.clearSelection")}
+                  </button>
+                ) : null
+              }
+              actions={[
+                { key: "edit", label: tCommon("actions.edit"), icon: PencilEdit02Icon, onClick: () => setBulkOpen(true) },
+                // R10: ask everyone picked to upload a document — offered to those who may edit others' documents.
+                ...(canRequestDocuments
+                  ? [{ key: "request", label: tSigning("requests.documents"), icon: File01Icon, onClick: () => setRequestManyOpen(true) }]
+                  : []),
+              ]}
+            />
+          </div>
+        ) : (
+          <div ref={toolbarRef}>
+            <PeopleTopbar
+              query={query}
+              onQueryChangeAction={setQuery}
+              columns={columns}
+              onColumnsChangeAction={setColumns}
+              filters={filters}
+              onFiltersChangeAction={changeFilters}
+              fields={fieldsData ?? []}
+              grouping={grouping}
+              groupingOptions={groupingOptions}
+              onGroupingChangeAction={changeGrouping}
+              drafts={{ count: draftCount?.count ?? 0, showing: showDrafts, onChange: setShowDrafts }}
+              samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Full width between the page's edges and down to its foot (P15, PM3); 20 under the toolbar. */}
+      <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
+        {grouping === null ? (
+          <PeopleTable
+            data={items}
+            isLoading={loading}
+            hasMore={Boolean(hasNextPage)}
+            isLoadingMore={isFetchingNextPage}
+            onLoadMore={loadMore}
+            sort={sort}
+            onSortChange={setSort}
+            selectedIds={shownIds}
+            onToggleOne={toggleShown}
+            onToggleAllOnPage={toggleAll}
+            fieldsMeta={fieldsData ?? []}
+            visibleColumns={visibleColumns}
+            overlay={overlay}
+          />
+        ) : (
+          <PeopleGrid
+            visibleColumns={visibleColumns}
+            fieldsMeta={fieldsData ?? []}
+            sort={sort}
+            onSortChange={setSort}
+            headerChecked={allLoadedHeld ? true : someLoadedHeld ? "indeterminate" : false}
+            onToggleAll={(checked) => toggleAll(loadedIds, checked)}
+            headerDisabled={loadedIds.length === 0}
+            overlay={loading ? undefined : overlay}
+          >
+            {loading ? (
+              Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)
+            ) : (
+              <>
+                <PeopleGroupedRows
+                  grouping={grouping}
+                  groups={groups}
+                  params={params}
+                  visibleColumns={visibleColumns}
+                  fieldsMeta={fieldsData ?? []}
+                  selectedIds={shownIds}
+                  onToggleOne={toggleShown}
+                  collapsed={collapsed}
+                  onToggleGroup={toggleGroup}
+                  onRows={onGroupRows}
+                />
+                <div aria-hidden className="h-18 flex-none" />
+              </>
+            )}
+          </PeopleGrid>
+        )}
+      </div>
 
       <BulkEditModal
         isOpen={bulkOpen}
@@ -559,7 +643,7 @@ const PeopleTableContainer: React.FC = () => {
         target={bulkTarget}
         count={heldCount}
         fields={fieldsData ?? []}
-        onApplied={onBulkApplied}
+        onApplied={clearSelection}
       />
 
       {requestManyOpen && (
@@ -572,20 +656,18 @@ const PeopleTableContainer: React.FC = () => {
         />
       )}
 
-      <AddPersonModal open={addPersonOpen} onCloseAction={() => setAddPersonOpen(false)} />
-
-      <ConfirmActionModal
-        isOpen={deletingView !== null}
-        title={t("table.deleteView.title")}
-        description={deletingView ? t("table.deleteView.description", { name: deletingView.name }) : ""}
-        confirmLabel={tCommon("actions.delete")}
-        destructive
-        isLoading={viewMutations.remove.isPending}
-        errorMessage={viewMutations.remove.error ? messageForError(viewMutations.remove.error) : null}
-        onCancelAction={() => setDeletingView(null)}
-        onConfirmAction={confirmDelete}
+      <PeopleExport
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        columns={columns}
+        filters={filters}
+        query={query}
+        showingDrafts={showDrafts}
+        sort={sort}
       />
-    </div>
+
+      <AddPersonModal open={addPersonOpen} onCloseAction={() => setAddPersonOpen(false)} />
+    </OrganizationFrame>
   );
 };
 

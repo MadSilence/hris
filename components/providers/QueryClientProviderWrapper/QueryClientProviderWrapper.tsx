@@ -35,6 +35,11 @@ const QueryClientProviderWrapper: React.FC<QueryClientProviderWrapperProps> = ({
         defaultOptions: {
           queries: {
             refetchOnWindowFocus: false,
+            /* Ten seconds before a read counts as old (HARDENING_PLAN 5.5): a tab opened again, a panel remounted, two
+               components asking for the same thing at once read it once — not on every mount, as with 0. Short enough that
+               somebody else's change shows on the next visit; one's own writes invalidate what they change, and the reads
+               that must always be fresh (impact counts before a delete, …) set their own 0. */
+            staleTime: 10_000,
             /* A refusal is an answer, not a hiccup: retrying a 404 or a 403 three times with backoff
                only delays the state that explains it — a deleted process sat on a blank skeleton for
                ten seconds before saying "Not found". Server faults are still worth retrying. */

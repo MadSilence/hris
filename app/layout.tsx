@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleBridge } from "@/components/providers/LocaleBridge";
+import { rootMessages } from "@/i18n/AreaMessages";
 
 /** A page names itself; the product's name follows (SPEC § 2: "Acme · noddo" inside a workspace). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,7 +32,7 @@ type AppRootLayoutProps = {
  */
 const AppRootLayout: React.FC<AppRootLayoutProps> = async ({ children }) => {
   // `locale`: the reader's language (I18N.md § 5) — `lang` tells the browser and assistive tech what it is reading.
-  const [env, workspace, locale] = await Promise.all([getPublicEnv(), workspaceAccent(), getLocale()]);
+  const [env, workspace, locale, messages] = await Promise.all([getPublicEnv(), workspaceAccent(), getLocale(), rootMessages()]);
   const accent = accentAttributes(workspace);
 
   return (
@@ -45,8 +46,9 @@ const AppRootLayout: React.FC<AppRootLayoutProps> = async ({ children }) => {
       suppressHydrationWarning
     >
     <body>
-    {/* Inherits the locale and the catalogue from `i18n/request.ts`. */}
-    <NextIntlClientProvider>
+    {/* The locale from `i18n/request.ts`; of the catalogue only what the shells read — each area adds its own
+        (`i18n/AreaMessages`, HARDENING_PLAN 5.6). */}
+    <NextIntlClientProvider messages={messages}>
       <LocaleBridge/>
       <AppProviders env={env}>{children}</AppProviders>
     </NextIntlClientProvider>

@@ -168,7 +168,14 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
     <div
       data-test="calendar-row"
       className="group/row relative flex border-b border-divider hover:bg-row-hover/60"
-      style={{ height, width: NAME_COL + dayCount * dayW }}
+      // A row off screen is not laid out or painted (HARDENING_PLAN 5.4) — the board's endless list stays light. Its
+      // size is set, so the scroll height does not move; the leave card opens in a portal, outside the row's clip.
+      style={{
+        height,
+        width: NAME_COL + dayCount * dayW,
+        contentVisibility: "auto",
+        containIntrinsicSize: `${NAME_COL + dayCount * dayW}px ${height}px`,
+      }}
     >
       {/* The board is full-bleed (QA12): the name starts at the page's own left edge, the padding in from the sidebar. */}
       <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-(--page-padding-narrow) group-hover/row:bg-row-hover xl:pl-(--page-padding)" style={{ width: NAME_COL }}>

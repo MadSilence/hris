@@ -21,10 +21,15 @@ type FilterChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria
   /** A number after the word, already formatted. A chip with a count has no check. */
   count?: React.ReactNode;
   noCheck?: boolean;
+  /**
+   * `accent` — picked in the accent's subtle tint with its ring and text, the word 500 and the count tertiary (People's
+   * Drafts and Hide samples, the package of 2026-12-01, P11, P13). `ink`, the default, turns Ink.
+   */
+  tone?: "ink" | "accent";
 };
 
 export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
-  ({ selected = false, withArrow = false, count, noCheck = false, className, children, type = "button", ...props }, ref) => (
+  ({ selected = false, withArrow = false, count, noCheck = false, tone = "ink", className, children, type = "button", ...props }, ref) => (
     <button
       ref={ref}
       type={type}
@@ -34,17 +39,19 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
         "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill border px-3 text-label whitespace-nowrap",
         "transition-colors duration-(--duration-hover)",
         selected
-          ? "border-inverse bg-inverse text-on-inverse hover:bg-inverse/90"
-          : "border-field bg-card text-primary hover:border-strong hover:bg-subtle",
+          ? tone === "accent"
+            ? "border-accent-ring bg-accent-subtle text-accent-text"
+            : "border-inverse bg-inverse text-on-inverse hover:bg-inverse/90"
+          : cn("border-field bg-card hover:border-strong hover:bg-subtle", tone === "accent" ? "text-secondary" : "text-primary"),
         "disabled:pointer-events-none disabled:border-field disabled:bg-subtle disabled:text-disabled",
         className,
       )}
       {...props}
     >
-      {selected && !withArrow && count === undefined && !noCheck && <Icon icon={Tick02Icon} size="sm" className="size-3.5" />}
+      {selected && tone === "ink" && !withArrow && count === undefined && !noCheck && <Icon icon={Tick02Icon} size="sm" className="size-3.5" />}
       {children}
       {count !== undefined && (
-        <span data-slot="filter-chip-count" className={cn("font-normal", selected ? "text-field" : "text-tertiary")}>
+        <span data-slot="filter-chip-count" className={cn("font-normal", selected && tone === "ink" ? "text-field" : "text-tertiary")}>
           {count}
         </span>
       )}

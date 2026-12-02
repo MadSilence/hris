@@ -22,7 +22,10 @@ export type CompanySettingsDTO = {
   dailyNormMinutes?: number;
   /** When a working day starts, in minutes after midnight (540 = 09:00). */
   workdayStartMinutes?: number;
-  attendanceRateAttributeId?: string | null;
+  /** The currency a person's first salary is pre-set to; null: none chosen (SALARY_DESIGN.md § 3.6). */
+  defaultCurrency?: string | null;
+  /** The pay cycle — `MONTHLY`, the only one drawn. Read only. */
+  payCycle?: string;
   /** 0 for a company whose settings row has not been written yet. */
   version?: number;
 };
@@ -46,10 +49,10 @@ export type UpdateCompanySettingsRequest = {
   /** When a working day starts, in minutes after midnight. Left out, the stored value stays. */
   workdayStartMinutes?: number | null;
   /**
-   * The MONEY field Attendance prices logged time from. Left out, the stored choice stays — the Company
-   * form does not carry it; `{ attributeId: null }` means no money in Attendance.
+   * The company's default currency, one of `GET /currencies`. Left out, the stored value stays — no form carries it
+   * yet; an empty string clears it.
    */
-  attendanceRate?: { attributeId: string | null } | null;
+  defaultCurrency?: string | null;
   /** The version the form was opened with; a stale one is refused with E00409. */
   version?: number;
 };

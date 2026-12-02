@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { showUndoToast, UNDO_WINDOW_MS } from "./undoToast";
 
 const showError = jest.fn();
@@ -13,6 +13,14 @@ const renderToaster = () => render(<Toaster />);
 describe("showUndoToast", () => {
   beforeEach(() => {
     showError.mockClear();
+  });
+
+  // sonner 2.0.8 replays every toast still active to a newly mounted Toaster: without this, a test pressed the
+  // previous test's card.
+  afterEach(() => {
+    act(() => {
+      toast.dismiss();
+    });
   });
 
   it("says what happened and offers to undo it", async () => {

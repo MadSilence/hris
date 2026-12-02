@@ -40,11 +40,8 @@ import {
   useMovePersonToTeam,
   type TeamMoveMode,
 } from "@/components/modules/settings/modules/teams/hooks/useMovePersonToTeam/useMovePersonToTeam";
-import { TeamCanvas } from "@/components/modules/settings/modules/teams/components/TeamCanvas";
-import { COMPANY_NODE_ID } from "@/components/modules/settings/modules/teams/components/TeamCanvas/CompanyNode";
-import { TeamBlocksView } from "@/components/modules/settings/modules/teams/components/TeamBlocksView/TeamBlocksView";
+import { CARD_H, COMPANY_NODE_ID } from "@/components/modules/settings/modules/teams/components/canvasConstants";
 import type { TeamBlocksHandlers } from "@/components/modules/settings/modules/teams/components/TeamBlocksView/TeamBlocksContext";
-import { CARD_H } from "@/components/modules/settings/modules/teams/components/TeamBlocksView/TeamBlockNode";
 import {
   TeamSearchBar,
   type TeamSearchMode,
@@ -70,6 +67,20 @@ import {
 import type { TeamPerson, TeamTreeNode } from "@/models/teams";
 import type { TeamPersonHit } from "@/components/modules/settings/modules/teams/components/TeamSearchBar/TeamSearchBar";
 import { Illustration } from "@/components/illustrations";
+import dynamic from "next/dynamic";
+
+// The canvases carry xyflow: loaded apart, so the page around them is not held back by it (HARDENING_PLAN 5.5).
+const TeamCanvas = dynamic(
+  () => import("@/components/modules/settings/modules/teams/components/TeamCanvas").then((m) => m.TeamCanvas),
+  { ssr: false },
+);
+const TeamBlocksView = dynamic(
+  () =>
+    import("@/components/modules/settings/modules/teams/components/TeamBlocksView/TeamBlocksView").then(
+      (m) => m.TeamBlocksView,
+    ),
+  { ssr: false },
+);
 
 /** Mirrors MAX_DEPTH on the backend: a deeper drop is refused before the request is made. */
 const MAX_DEPTH = 10;

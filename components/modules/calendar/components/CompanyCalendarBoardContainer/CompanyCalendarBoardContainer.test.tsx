@@ -13,7 +13,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import type { CalendarView } from "@/models/calendarView";
 import type { CompanyCalendarAbsence, CompanyCalendarGrouping } from "@/models/calendar";
 import type { LeaveDecisions } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
-import type { ViewPill } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarViewsRow";
+import type { ViewPill } from "@/components/ui/SavedViews";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 
 let search = new URLSearchParams();
@@ -90,8 +90,8 @@ jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/Compa
     </div>
   ),
 }));
-jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarViewsRow", () => ({
-  CompanyCalendarViewsRow: (props: ViewsDouble) => (
+jest.mock("@/components/ui/SavedViews", () => ({
+  ViewsRow: (props: ViewsDouble) => (
     <div>
       <span data-test="active">{props.activeId ?? "none"}</span>
       <span data-test="builtins">{props.builtIns.map((b) => b.name).join(",")}</span>

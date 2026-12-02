@@ -52,6 +52,31 @@ function supportedValues(kind: "currency" | "timeZone"): string[] {
   }
 }
 
+/**
+ * Codes that are never money (SALARY_DESIGN.md § 3.6, SA8): RUB, the precious metals, units of account, fund and
+ * testing codes. The currency options leave them out even before the backend's list has arrived — the backend refuses
+ * them on write either way, and the list it serves (`setAllowedCurrencies`) is what the options are once it is here.
+ */
+const NEVER_MONEY = new Set([
+  "RUB", "XAU", "XAG", "XPT", "XPD", "XDR", "XSU", "XUA", "XBA", "XBB", "XBC", "XBD", "XTS", "XXX",
+  "BOV", "CHE", "CHW", "CLF", "COU", "MXV", "USN", "UYI", "UYW",
+]);
+
+/** The backend's list of currencies money may be written in (`GET /currencies`), once it has been read. */
+let allowedCurrencyCodes: string[] | null = null;
+
+/** Hands the catalogue the served list (`useAllowedCurrencies`); the currency options are rebuilt from it. */
+export function setAllowedCurrencies(codes: string[]): void {
+  allowedCurrencyCodes = codes.filter((c) => !NEVER_MONEY.has(c));
+  for (const key of [...cache.keys()]) if (key.startsWith(`${AttributeType.CURRENCY}:`)) cache.delete(key);
+}
+
+function currencyCodes(): string[] {
+  if (allowedCurrencyCodes && allowedCurrencyCodes.length > 0) return allowedCurrencyCodes;
+  const codes = supportedValues("currency").filter((c) => !NEVER_MONEY.has(c));
+  return codes.length > 0 ? codes : ["USD", "EUR", "GBP"];
+}
+
 function dedupeSort(options: CatalogOption[]): CatalogOption[] {
   const seen = new Set<string>();
   const out: CatalogOption[] = [];
@@ -90,10 +115,8 @@ function buildOptions(type: AttributeType, language?: string): CatalogOption[] {
       return dedupeSort(list.map((z) => ({ value: z, label: z })));
     }
     case AttributeType.CURRENCY: {
-      const codes = supportedValues("currency");
-      const list = codes.length > 0 ? codes : ["USD", "EUR", "GBP"];
       return dedupeSort(
-        list.map((code) => {
+        currencyCodes().map((code) => {
           const name = displayName("currency", code);
           return { value: code, label: name ? `${code} — ${name}` : code };
         }),

@@ -1,0 +1,164 @@
+import * as React from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { SalaryOverviewDTO } from "@/models/salary";
+import { ForbiddenError } from "@/components/clients/exceptions";
+import { resetAmountsHidden } from "../hideAmounts";
+import { SalaryTab } from "./SalaryTab";
+
+jest.mock("next/link", () => ({
+  __esModule: true,
+  default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+jest.mock("@/components/modules/salary/actions/salaryActions", () => ({}));
+
+jest.mock("@/components/hooks/useUser/useUser", () => ({
+  useUser: () => ({ data: { id: "kate", firstName: "Kate", lastName: "Wilson" } }),
+}));
+
+type OverviewResult = { data?: SalaryOverviewDTO; isLoading: boolean; error: unknown; refetch: () => void };
+let overviewResult: OverviewResult;
+const idle = { mutateAsync: jest.fn(), isPending: false, error: null, reset: jest.fn() };
+
+jest.mock("../hooks/useSalaryQueries", () => ({
+  useSalaryOverview: () => overviewResult,
+  useSalaryChanges: () => ({ data: undefined, isLoading: true, error: null, refetch: jest.fn() }),
+  usePayPeriods: () => ({ data: undefined, isLoading: true, error: null, refetch: jest.fn() }),
+  useCreateSalaryChange: () => idle,
+  useUpdateSalaryChange: () => idle,
+  useDeleteSalaryChange: () => idle,
+  useCreateSalaryExtra: () => idle,
+  useUpdateSalaryExtra: () => idle,
+  useDeleteSalaryExtra: () => idle,
+  SalaryActionError: class extends Error {},
+}));
+
+const row = { id: "s1", amount: 4200, currency: "EUR", basis: "MONTH" as const, effectiveFrom: "2026-04-01", reason: null, note: null, createdBy: null, createdAt: null, version: 0 };
+
+const full = (over: Partial<SalaryOverviewDTO> = {}): SalaryOverviewDTO => ({
+  view: "FULL",
+  canEdit: true,
+  current: row,
+  monthly: { amount: 4200, currency: "EUR" },
+  yearly: { amount: 50400, currency: "EUR" },
+  hourly: null,
+  lastChange: { effectiveFrom: "2026-04-01", kind: "RAISE", percent: 10.5 },
+  scheduled: null,
+  history: [
+    { effectiveFrom: "2025-10-01", amount: 3800, currency: "EUR", basis: "MONTH", kind: "RAISE", percent: 8.6, scheduled: false },
+    { effectiveFrom: "2026-04-01", amount: 4200, currency: "EUR", basis: "MONTH", kind: "RAISE", percent: 10.5, scheduled: false },
+  ],
+  extras: [
+    {
+      id: "e1", name: "Lunch card", detail: "Pluxee · topped up monthly", kind: "ALLOWANCE", frequency: "MONTH", amount: 120, currency: "EUR",
+      percent: null, percentOf: null, from: "2026-01-01", until: null, yearly: { amount: 1440, currency: "EUR" }, nextPayment: null, lastPaid: null, version: 0,
+    },
+  ],
+  extrasYearly: [{ amount: 1440, currency: "EUR" }],
+  currentPeriod: [],
+  hasPayPeriods: false,
+  defaultCurrency: "EUR",
+  ...over,
+});
+
+const own = (): SalaryOverviewDTO => ({
+  ...full(),
+  view: "OWN",
+  canEdit: false,
+  lastChange: null,
+  scheduled: null,
+  extras: [],
+  extrasYearly: [],
+  currentPeriod: [],
+  defaultCurrency: null,
+});
+
+const show = (data: SalaryOverviewDTO) => {
+  overviewResult = { data, isLoading: false, error: null, refetch: jest.fn() };
+  return render(<SalaryTab userId="kate" />);
+};
+
+beforeEach(() => act(() => resetAmountsHidden()));
+
+describe("Profile › Salary", () => {
+  it("opens with every amount hidden, and Show amounts shows them for the visit (SK03)", () => {
+    show(full());
+    expect(screen.getAllByText("€ ••••").length).toBeGreaterThan(1);
+    expect(screen.queryAllByText(/€4,200|€120/)).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getAllByText("€4,200").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("€ ••••")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Hide amounts" })).toBeInTheDocument();
+  });
+
+  it("shows the full tab to whoever holds the right: last change, extras, Change salary, All changes (SK01)", () => {
+    show(full());
+    expect(screen.getByText("· last change")).toBeInTheDocument();
+    expect(screen.getByText("On top of salary")).toBeInTheDocument();
+    expect(screen.getByText("Lunch card")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Change salary" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /All changes/ })).toBeInTheDocument();
+    expect(screen.getByText("Salary history")).toBeInTheDocument();
+  });
+
+  it("gives the person the short view of their own salary — nothing else (SK18)", () => {
+    show(own());
+    expect(screen.getByText("Salary history")).toBeInTheDocument();
+    expect(screen.queryByText("· last change")).not.toBeInTheDocument();
+    expect(screen.queryByText("On top of salary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change salary" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /All changes/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Hour" })).not.toBeInTheDocument();
+  });
+
+  it("offers nothing to change without the right to edit", () => {
+    show(full({ canEdit: false }));
+    expect(screen.queryByRole("button", { name: "Change salary" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+  });
+
+  it("with nothing on top, puts a quiet Add a bonus or allowance in the panel instead of the card (SK22)", () => {
+    show(full({ extras: [], extrasYearly: [] }));
+    expect(screen.queryByText("On top of salary")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add a bonus or allowance" })).toBeInTheDocument();
+  });
+
+  it("says there is no salary yet, with Add salary only for whoever may add one (SK17)", () => {
+    const { unmount } = show(full({ current: null, monthly: null, yearly: null, history: [] }));
+    expect(screen.getByText("No salary yet")).toBeInTheDocument();
+    expect(screen.getByText("Add Kate’s salary to see their pay and how it changes.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add salary" })).toBeInTheDocument();
+    unmount();
+    show(full({ current: null, monthly: null, yearly: null, history: [], canEdit: false }));
+    expect(screen.queryByRole("button", { name: "Add salary" })).not.toBeInTheDocument();
+  });
+
+  it("says it could not load, with Try again (SK20)", () => {
+    overviewResult = { isLoading: false, error: new Error("boom"), refetch: jest.fn() };
+    render(<SalaryTab userId="kate" />);
+    expect(screen.getByText("We couldn’t load the salary")).toBeInTheDocument();
+  });
+
+  it("answers a refusal as a refusal, not a failure", () => {
+    overviewResult = { isLoading: false, error: new ForbiddenError("no"), refetch: jest.fn() };
+    render(<SalaryTab userId="kate" />);
+    expect(screen.queryByText("We couldn’t load the salary")).not.toBeInTheDocument();
+  });
+
+  it("shows the current pay period only for somebody counted against attendance (SK01, SK15)", () => {
+    // The walk of 2026-12-02: the card stood for people who log no time, against SK15.
+    const period = (tracksAttendance: boolean) => ({
+      periodStart: "2026-12-01", periodEnd: "2026-12-31", status: "OPEN" as const, currency: "EUR", basis: "MONTH" as const,
+      salary: 4200, takenOff: 0, added: 0, toBePaid: 4200, loggedMinutes: null, hourlyRate: null, tracksAttendance, lines: [],
+    });
+    const { unmount } = show(full({ currentPeriod: [period(false)] }));
+    expect(screen.queryByText("Current pay period")).not.toBeInTheDocument();
+    unmount();
+    show(full({ currentPeriod: [period(true)] }));
+    expect(screen.getByText("Current pay period")).toBeInTheDocument();
+  });
+});

@@ -290,7 +290,7 @@ export const NotificationsInbox: FC = () => {
           : t("inbox.empty.none");
 
   return (
-    <div className="mx-auto flex h-[calc(100cqh-6rem)] w-full max-w-5xl flex-col gap-4 overflow-hidden">
+    <div className="flex h-(--page-fill-height) w-full max-w-5xl flex-col gap-4 overflow-hidden">
       <div className="shrink-0 space-y-4">
       <section className="flex items-end justify-between gap-4">
         <div>

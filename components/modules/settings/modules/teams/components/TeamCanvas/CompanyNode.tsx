@@ -10,7 +10,8 @@ import { cn } from "@/lib/cn";
 
 import { useTeamCanvas } from "./TeamCanvasContext";
 
-export const COMPANY_NODE_ID = "__company_root__";
+import { COMPANY_NODE_ID } from "../canvasConstants";
+export { COMPANY_NODE_ID };
 
 export type CompanyNodeData = {
   name: string;

@@ -49,7 +49,9 @@ const CurrentUserProvider = ({ children }: { children: React.ReactNode }) => {
     isValidating: isIdentityValidating,
     mutate: mutateIdentity,
   } = useSWR<CurrentUserIdentity>("/api/users/me", fetcher, {
-    dedupingInterval: 0,
+    // SWR's default, not 0: with 0 every mount after hydration read both again (HARDENING_PLAN 5.1). A refresh after
+    // logging in as somebody is `mutate()`, which deduplication never holds back.
+    dedupingInterval: 2_000,
     revalidateOnFocus: false,
   });
 
@@ -62,7 +64,7 @@ const CurrentUserProvider = ({ children }: { children: React.ReactNode }) => {
     isValidating: isUserValidating,
     mutate: mutateUser,
   } = useSWR<User>(userId ? `/api/users/${userId}` : null, fetcher, {
-    dedupingInterval: 0,
+    dedupingInterval: 2_000,
     revalidateOnFocus: false,
   });
 

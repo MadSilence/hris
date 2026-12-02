@@ -320,6 +320,7 @@
       "hireDate": "Hire date",
       "probationEnd": "End of probation",
       "terminationDate": "Termination date",
+      "dateOfBirth": "Date of birth",
       "manager": "Manager",
       "job": "Job title",
       "office": "Office",

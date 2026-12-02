@@ -1,32 +1,22 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type {
-  PeopleView,
-  PeopleViewShare,
-  ShareGrantee,
-  SharePermission,
-  SharePreview,
-  ViewPayload,
-} from "@/models/peopleView";
+import type { PeopleView, ViewPayload } from "@/models/peopleView";
+import type { FilterDTO } from "@/models/user/fields";
+import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import {
   createViewAction,
   deleteViewAction,
-  duplicateViewAction,
-  shareViewAction,
-  unshareViewAction,
-  updateViewAction,
-  updateViewShareAction,
+  renameViewAction,
+  reorderViewsAction,
   type ViewActionResult,
 } from "@/components/modules/organization/components/PeopleViews/actions/peopleViewActions";
 
 export const PEOPLE_VIEWS_QK = ["PEOPLE_VIEWS"];
-export const PEOPLE_VIEW_SHARES_QK = "PEOPLE_VIEW_SHARES";
-export const PEOPLE_VIEW_SHARE_PREVIEW_QK = "PEOPLE_VIEW_SHARE_PREVIEW";
 
-/** The caller's own views and the ones shared with them, each already stripped to their access. */
+/** The reader's own views, in the order they put them, each already stripped to their field access. */
 export const usePeopleViews = () => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<PeopleView[]>({
@@ -36,30 +26,7 @@ export const usePeopleViews = () => {
   });
 };
 
-/** Who a view is shared with. Its owner's question only. */
-export const usePeopleViewShares = (viewId: string | null) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<PeopleViewShare[]>({
-    queryKey: [PEOPLE_VIEW_SHARES_QK, viewId],
-    queryFn: () => internalApiClient.get<PeopleViewShare[]>(`/people-views/${viewId}/shares`),
-    enabled: !!viewId,
-  });
-};
-
-/**
- * The warning before sharing: who of the people these grantees reach will not see which column.
- * Asked again whenever the pending grantees change; nothing is shared by asking.
- */
-export const useSharePreview = (viewId: string | null, grantees: Pick<ShareGrantee, "granteeType" | "granteeId">[]) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<SharePreview>({
-    queryKey: [PEOPLE_VIEW_SHARE_PREVIEW_QK, viewId, grantees],
-    queryFn: () => internalApiClient.post<SharePreview>(`/people-views/${viewId}/shares/preview`, { grantees }),
-    enabled: !!viewId && grantees.length > 0,
-    placeholderData: keepPreviousData,
-  });
-};
-
+/** Turns the action envelope into a rejected mutation, which is what react-query needs. */
 function unwrap<T>(result: ViewActionResult<T>): T {
   if (result.status !== ActionStatus.SUCCESS) {
     throw new Error(result.errorMessage ?? "Action failed");
@@ -70,23 +37,14 @@ function unwrap<T>(result: ViewActionResult<T>): T {
 export const usePeopleViewMutations = () => {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: PEOPLE_VIEWS_QK });
-  const invalidateShares = (viewId: string) =>
-    queryClient.invalidateQueries({ queryKey: [PEOPLE_VIEW_SHARES_QK, viewId] });
 
   const create = useMutation({
-    mutationFn: (vars: { name: string; payload: ViewPayload }) =>
-      createViewAction(vars.name, vars.payload).then(unwrap),
+    mutationFn: (vars: { name: string; payload: ViewPayload }) => createViewAction(vars.name, vars.payload).then(unwrap),
     onSuccess: invalidate,
   });
 
-  const update = useMutation({
-    mutationFn: (vars: { id: string; name: string; payload: ViewPayload }) =>
-      updateViewAction(vars.id, vars.name, vars.payload).then(unwrap),
-    onSuccess: invalidate,
-  });
-
-  const duplicate = useMutation({
-    mutationFn: (id: string) => duplicateViewAction(id).then(unwrap),
+  const rename = useMutation({
+    mutationFn: (vars: { id: string; name: string }) => renameViewAction(vars.id, vars.name).then(unwrap),
     onSuccess: invalidate,
   });
 
@@ -95,23 +53,52 @@ export const usePeopleViewMutations = () => {
     onSuccess: invalidate,
   });
 
-  const share = useMutation({
-    mutationFn: (vars: { viewId: string; grantees: ShareGrantee[] }) =>
-      shareViewAction(vars.viewId, vars.grantees).then(unwrap),
-    onSuccess: (_data, vars) => invalidateShares(vars.viewId),
+  /**
+   * Drop saves the order at once. The row moves before the answer — a pill that jumps back while the request is out
+   * reads as a refusal — and a real refusal puts the old order back.
+   */
+  const reorder = useMutation({
+    mutationFn: (ids: string[]) => reorderViewsAction(ids).then(unwrap),
+    onMutate: async (ids: string[]) => {
+      await queryClient.cancelQueries({ queryKey: PEOPLE_VIEWS_QK });
+      const previous = queryClient.getQueryData<PeopleView[]>(PEOPLE_VIEWS_QK);
+      if (previous) {
+        const byId = new Map(previous.map((v) => [v.id, v]));
+        const next = ids.map((id) => byId.get(id)).filter((v): v is PeopleView => v !== undefined);
+        queryClient.setQueryData(PEOPLE_VIEWS_QK, [...next, ...previous.filter((v) => !ids.includes(v.id))]);
+      }
+      return { previous };
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.previous) queryClient.setQueryData(PEOPLE_VIEWS_QK, context.previous);
+    },
+    onSuccess: (views) => queryClient.setQueryData(PEOPLE_VIEWS_QK, views),
   });
 
-  const updateShare = useMutation({
-    mutationFn: (vars: { viewId: string; shareId: string; permission: SharePermission }) =>
-      updateViewShareAction(vars.viewId, vars.shareId, vars.permission).then(unwrap),
-    onSuccess: (_data, vars) => invalidateShares(vars.viewId),
-  });
+  return { create, rename, remove, reorder };
+};
 
-  const unshare = useMutation({
-    mutationFn: (vars: { viewId: string; shareId: string }) =>
-      unshareViewAction(vars.viewId, vars.shareId).then(unwrap),
-    onSuccess: (_data, vars) => invalidateShares(vars.viewId),
+/**
+ * The count beside each view (H01): the people its filters show, within the reader's own scope — the table's count, so
+ * the number matches what the view opens to. One read per distinct set of filters; a count the server refuses is
+ * simply not shown.
+ */
+export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[]): Record<string, number> => {
+  const { internalApiClient } = useAppDataContext();
+  const results = useQueries({
+    queries: views.map((view) => {
+      const body = { q: null, filters: view.filters.length ? view.filters : null, drafts: null };
+      return {
+        queryKey: [PEOPLE_SEARCH_QK, "count", body],
+        queryFn: () => internalApiClient.post<{ count: number }>("/users/search/count", body),
+        staleTime: 60_000,
+      };
+    }),
   });
-
-  return { create, update, duplicate, remove, share, updateShare, unshare };
+  const counts: Record<string, number> = {};
+  views.forEach((view, i) => {
+    const total = results[i]?.data?.count;
+    if (typeof total === "number") counts[view.id] = total;
+  });
+  return counts;
 };

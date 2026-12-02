@@ -44,8 +44,8 @@ export function PacketContainer({ participantId }: { participantId: string }) {
   const [sendingBack, setSendingBack] = useState(false);
   const [sendBackComment, setSendBackComment] = useState("");
 
-  if (packet.error) return <div className="mx-auto max-w-4xl"><ErrorState error={packet.error} /></div>;
-  if (!packet.data) return <Skeleton className="mx-auto h-96 w-full max-w-4xl rounded-popover" aria-busy="true" />;
+  if (packet.error) return <div className="max-w-4xl"><ErrorState error={packet.error} /></div>;
+  if (!packet.data) return <Skeleton className="h-96 w-full max-w-4xl rounded-popover" aria-busy="true" />;
   const p = packet.data;
   const isSubject = user?.id === p.subject.userId;
   // Somebody who runs cycles may share on the manager's behalf (A5); the manager shares their own.
@@ -66,7 +66,7 @@ export function PacketContainer({ participantId }: { participantId: string }) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-4xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <SettingsPageHeader title={isSubject ? t("packet.yourReview") : p.subject.name} backHref={isSubject ? "/reviews/me" : undefined}
           className="min-w-0 flex-1" />

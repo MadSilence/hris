@@ -236,8 +236,8 @@ export function PublicHolidayCalendarNewPage() {
 
   if (isFirstTemplateLoad) {
     return (
-      <div className="flex h-[calc(100cqh-6rem)] flex-col overflow-hidden">
-        <div className="shrink-0 px-8 pt-2">
+      <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
+        <div className="shrink-0">
           <SettingsPageHeader
             title={t("publicHolidays.newCalendar.title")}
             backHref="/settings/time/public-holidays"
@@ -252,9 +252,9 @@ export function PublicHolidayCalendarNewPage() {
   }
 
   return (
-    <div className="flex h-[calc(100cqh-6rem)] flex-col overflow-hidden">
+    <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
       {/* Everything above the day list stays put; only the list below scrolls. */}
-      <div className="shrink-0 px-8 pt-2">
+      <div className="shrink-0">
         <div className="flex items-center justify-between gap-4">
           <SettingsPageHeader
             title={t("publicHolidays.newCalendar.title")}
@@ -312,7 +312,7 @@ export function PublicHolidayCalendarNewPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-6">
         {previewFailed && draftHolidays.length === 0 ? (
           /*
             "Add your first holiday day below" is an invitation, and an invitation is the wrong

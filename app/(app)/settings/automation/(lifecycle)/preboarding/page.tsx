@@ -4,7 +4,7 @@ import { LifecycleTemplatesContainer } from "@/components/modules/lifecycle/temp
 
 const PreboardingTemplatesSettingsPage: FC = () => (
   <PageGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="VIEW">
-    <div className="px-8">
+    <div>
       <LifecycleTemplatesContainer type="PREBOARDING"/>
     </div>
   </PageGate>

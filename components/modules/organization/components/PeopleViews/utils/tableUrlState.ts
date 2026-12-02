@@ -1,9 +1,10 @@
 import type { FilterDTO } from "@/models/user/fields";
 import type { ViewPayload, ViewSort } from "@/models/peopleView";
+import { parseGrouping, type PeopleGrouping } from "@/components/ui/Grouping";
 
 /**
- * The People table's state in the page's own URL, so "send me what you are looking at" is a plain link
- * (`PEOPLE_TABLE.md` § "Saved views and sharing" — the share-by-token link this replaces was retired with it).
+ * The People table's state in the page's own URL, so "send me what you are looking at" is a plain link — Share this
+ * view copies it (`PEOPLE_TABLE.md` § "Saved views and sharing"; a view is its author's alone, SV1–SV3).
  *
  * The link carries a definition, never data, and never anybody's access: whoever opens it gets the
  * table under their own, because the reader applies it through `applyPayload` like any saved view —
@@ -18,6 +19,11 @@ import type { ViewPayload, ViewSort } from "@/models/peopleView";
  * | `sort`   | `<sort key>:<asc or desc>`              |
  * | `q`      | the search box                          |
  * | `drafts` | `1` while the Drafts segment is open    |
+ * | `view`   | the picked saved view's id              |
+ * | `group`  | DEPARTMENT, TEAM or OFFICE               |
+ *
+ * The view is named for the reader's own pill only: whoever opens a link to somebody else's view gets its state
+ * from the other parameters and no pill (the id is not theirs).
  */
 export type TableUrlState = {
   columns: string[] | null;
@@ -25,9 +31,11 @@ export type TableUrlState = {
   sort: ViewSort | undefined;
   q: string;
   drafts: boolean;
+  view: string | null;
+  grouping: PeopleGrouping | null;
 };
 
-export const TABLE_URL_PARAMS = ["cols", "f", "sort", "q", "drafts"] as const;
+export const TABLE_URL_PARAMS = ["cols", "f", "sort", "q", "drafts", "view", "group"] as const;
 
 type ReadableParams = Pick<URLSearchParams, "get">;
 
@@ -46,7 +54,15 @@ const sameSort = (a: ViewSort, b: ViewSort) =>
  * string, without the leading `?`. A part equal to the default is removed rather than written.
  */
 export function encodeTableState(
-  state: { columns: string[]; filters: FilterDTO[]; sort: ViewSort; q: string; drafts: boolean },
+  state: {
+    columns: string[];
+    filters: FilterDTO[];
+    sort: ViewSort;
+    q: string;
+    drafts: boolean;
+    view?: string | null;
+    grouping?: PeopleGrouping | null;
+  },
   defaults: TableStateDefaults,
   base?: ReadableParams & { toString(): string },
 ): string {
@@ -61,6 +77,8 @@ export function encodeTableState(
   const q = state.q.trim();
   if (q) params.set("q", q);
   if (state.drafts) params.set("drafts", "1");
+  if (state.view) params.set("view", state.view);
+  if (state.grouping) params.set("group", state.grouping);
   return params.toString();
 }
 
@@ -108,6 +126,8 @@ export function decodeTableState(params: ReadableParams): TableUrlState {
     sort,
     q: params.get("q") ?? "",
     drafts: params.get("drafts") === "1",
+    view: params.get("view") || null,
+    grouping: parseGrouping(params.get("group")),
   };
 }
 
@@ -122,5 +142,6 @@ export function urlStateToPayload(state: TableUrlState, defaults: TableStateDefa
     columns: state.columns ?? defaults.columns,
     filters: state.filters,
     sort: state.sort === undefined ? defaults.sort : state.sort,
+    grouping: state.grouping,
   };
 }

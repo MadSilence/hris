@@ -376,7 +376,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
     calendar.sourceType !== PublicHolidayCalendarSourceType.Manual && !!calendar.sourceExternalId;
 
   return (
-    <div className="flex h-[calc(100cqh-6rem)] flex-col gap-5 overflow-hidden px-8 pt-2">
+    <div className="flex h-(--page-fill-height) flex-col gap-5 overflow-hidden">
       {/* Header + status + description */}
       <div className="flex flex-none flex-col gap-3">
         <div className="flex items-center justify-between gap-4">

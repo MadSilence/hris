@@ -35,7 +35,10 @@ import { monthOf, monthPeriod, spanMinutes } from "@/components/modules/attendan
 import { Illustration } from "@/components/illustrations";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
-type Props = { userId: string };
+/** `initialMonth` (`YYYY-MM`) opens the tab on that month — a pay period's "Open attendance" passes its own. */
+type Props = { userId: string; initialMonth?: string };
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 type Draft = { from: string; to: string; description: string };
 
 const EMPTY: Draft = { from: "", to: "", description: "" };
@@ -113,14 +116,14 @@ export const formatDuration = (minutes: number, t: AttendanceTranslator): string
   return m === 0 ? t("log.duration.hours", { h }) : t("log.duration.hoursMinutes", { h, m });
 };
 
-export const PersonAttendanceTab: FC<Props> = ({ userId }) => {
+export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
   const formatDisplayDate = useDateFormatter();
   const formatTime = useTimeFormatter();
   const shortDates = useShortDates();
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const todayISO = useMemo(() => dateToISO(new Date()), []);
-  const [month, setMonth] = useState(monthOf(todayISO));
+  const [month, setMonth] = useState(initialMonth && MONTH.test(initialMonth) ? initialMonth : monthOf(todayISO));
   // Today is picked when the tab opens; × in the panel's head clears the pick (the designers' profile fixes A3).
   const [range, setRange] = useState<{ start: string; end: string } | null>({ start: todayISO, end: todayISO });
   const [draft, setDraft] = useState<Draft>(EMPTY);

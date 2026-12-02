@@ -92,7 +92,7 @@ export default function RolesPageView({
   const [addOpen, setAddOpen] = React.useState(false);
   const t = useTranslations("settings");
   return (
-    <Card className="flex h-full min-h-0 flex-col border-0 gap-3 px-8 pt-2">
+    <Card className="flex h-full min-h-0 flex-col border-0 gap-3">
       <CardHeader className="px-0 py-0 shrink-0">
         <div className="space-y-3">
           <Tabs value={view} onValueChange={(v) => onViewChange(v as RolesTableView)}>

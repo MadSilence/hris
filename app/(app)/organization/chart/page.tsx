@@ -4,19 +4,24 @@ import React, { Suspense } from "react";
 
 import OrgChartContainer from "@/components/modules/organization/orgChart/OrgChartContainer";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
-import { AccessDenied } from "@/components/auth/AccessDenied";
+import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
+import { OrganizationNoAccess } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
 export default function OrganizationChartPage() {
   const { loading } = useAccess();
   const canViewPeople = useCanAccess("PEOPLE.PROFILE", "VIEW");
 
   if (loading) return null;
-  if (!canViewPeople) return <AccessDenied/>;
+  if (!canViewPeople) return <OrganizationNoAccess/>;
 
   // The container reads `?person=`; a static route must keep useSearchParams under a Suspense boundary.
   return (
-    <Suspense fallback={null}>
-      <OrgChartContainer/>
-    </Suspense>
+    <OrganizationFrame>
+      <div className="mt-9 flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={null}>
+          <OrgChartContainer/>
+        </Suspense>
+      </div>
+    </OrganizationFrame>
   );
 }

@@ -1,0 +1,333 @@
+"use client";
+
+import { useEffect, useId, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/desact/button";
+import { Dialog, DialogContent, DialogDescription } from "@/components/desact/dialog";
+import { FieldError } from "@/components/desact/field-error";
+import { Icon } from "@/components/desact/icon";
+import { Textarea } from "@/components/desact/textarea";
+import { Banner, InlineAlert } from "@/components/desact/alert";
+import { ChoiceMenu } from "@/components/desact/choice-menu";
+import { FormError } from "@/components/feedback/FormError";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { dateToISO, useDateFormatter } from "@/lib/date";
+import { cn } from "@/lib/cn";
+import type { SalaryBasis, SalaryReason, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
+import { useMoney } from "../hideAmounts";
+import { MoneyInput, parseAmount } from "../components/MoneyInput";
+import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
+import { SalaryActionError, useCreateSalaryChange, useUpdateSalaryChange } from "../hooks/useSalaryQueries";
+
+/** SK06's seven, in that order. */
+export const SALARY_REASONS: SalaryReason[] = [
+  "ANNUAL_REVIEW",
+  "PROMOTION",
+  "NEW_ROLE",
+  "MARKET_ADJUSTMENT",
+  "CHANGE_OF_HOURS",
+  "CORRECTION",
+  "OTHER",
+];
+
+/** A change's percentage against the salary it follows, rounded half-up to one decimal — as the server does (§ 3.3). */
+export const changePercent = (before: number, after: number): number => Math.round(((after - before) / before) * 1000) / 10;
+
+export type ChangeMode = { kind: "new" } | { kind: "first" } | { kind: "edit"; change: SalaryScheduledDTO };
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  userId: string;
+  firstName: string;
+  mode: ChangeMode;
+  current: SalaryRowDTO | null;
+  scheduled: SalaryScheduledDTO | null;
+  /** The company's currency, pre-set for a person's first salary (SK25, C8). */
+  defaultCurrency: string | null;
+};
+
+/**
+ * Change salary (SK04, SK05, SK06, SK25), Add salary (SK17's action) and Edit scheduled change (SK08) — one window.
+ * New monthly salary with its currency; From, today by default — a date ahead turns the button into "Schedule the
+ * change"; the change live (old → new, %, a year; across currencies "New currency", never a %); Why, a single-choice
+ * menu (not asked on the first salary, which reads "Start"); Note, optional. A second change ahead replaces the first
+ * after a warning (Q3).
+ */
+export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency }: Props) {
+  const t = useTranslations("salary");
+  const formatDate = useDateFormatter();
+  const { money, percent } = useMoney();
+  const today = dateToISO(new Date());
+  const ids = { amount: useId(), from: useId(), why: useId(), note: useId() };
+  const create = useCreateSalaryChange(userId);
+  const update = useUpdateSalaryChange(userId);
+
+  const initial = useMemo(() => {
+    if (mode.kind === "edit") {
+      const c = mode.change;
+      return { amount: String(c.amount), currency: c.currency, basis: c.basis, from: c.effectiveFrom, reason: c.reason, note: c.note ?? "" };
+    }
+    return {
+      amount: "",
+      currency: current?.currency ?? defaultCurrency,
+      basis: (current?.basis ?? "MONTH") as SalaryBasis,
+      from: today,
+      reason: null as SalaryReason | null,
+      note: "",
+    };
+  }, [mode, current, defaultCurrency, today]);
+
+  const [amount, setAmount] = useState(initial.amount);
+  const [currency, setCurrency] = useState<string | null>(initial.currency);
+  const [basis, setBasis] = useState<SalaryBasis>(initial.basis);
+  const [from, setFrom] = useState(initial.from);
+  const [reason, setReason] = useState<SalaryReason | null>(initial.reason);
+  const [note, setNote] = useState(initial.note);
+  const [tried, setTried] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setAmount(initial.amount);
+    setCurrency(initial.currency);
+    setBasis(initial.basis);
+    setFrom(initial.from);
+    setReason(initial.reason);
+    setNote(initial.note);
+    setTried(false);
+    setServerError(null);
+    setFieldErrors({});
+  }, [open, initial]);
+
+  const first = mode.kind === "first" || current === null;
+  const parsed = parseAmount(amount);
+  const ahead = from > today;
+  const dirty =
+    amount !== initial.amount || currency !== initial.currency || from !== initial.from || reason !== initial.reason || note !== initial.note;
+  // Edit keeps its own row; a new change ahead with another already scheduled replaces it, and says so first (Q3).
+  const replacing = mode.kind === "new" && ahead && scheduled !== null;
+  const busy = create.isPending || update.isPending;
+
+  const errors = {
+    amount: tried && parsed === null ? t("change.enterAmount") : fieldErrors.amount,
+    currency: tried && !currency ? t("change.pickCurrency") : fieldErrors.currency,
+    from: tried && !from ? t("change.pickDate") : fieldErrors.effectiveFrom,
+    reason: tried && !first && !reason ? t("change.pickReason") : fieldErrors.reason,
+    note: fieldErrors.note,
+  };
+
+  const requestClose = () => {
+    if (busy) return;
+    if (dirty) setConfirmClose(true);
+    else onOpenChange(false);
+  };
+
+  const submit = async () => {
+    setTried(true);
+    setServerError(null);
+    setFieldErrors({});
+    if (parsed === null || !currency || !from || (!first && !reason)) return;
+    const body = {
+      amount: parsed,
+      currency,
+      basis,
+      effectiveFrom: from,
+      reason: first ? null : reason,
+      note: note.trim() || null,
+    };
+    try {
+      if (mode.kind === "edit") {
+        await update.mutateAsync({ userId, changeId: mode.change.id, version: mode.change.version, ...body });
+        showSuccess(from > today ? t("change.toastScheduled") : t("change.toastChanged"));
+      } else {
+        const result = await create.mutateAsync({ userId, ...body, replaceScheduled: replacing });
+        showSuccess(first ? t("change.toastAdded") : result.scheduled ? t("change.toastScheduled") : t("change.toastChanged"));
+      }
+      onOpenChange(false);
+    } catch (error) {
+      if (error instanceof SalaryActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+        setFieldErrors(error.fieldErrors);
+      } else {
+        setServerError(error instanceof Error ? error.message : null);
+      }
+    }
+  };
+
+  const before = current ? { amount: current.amount, currency: current.currency } : null;
+  const after = parsed !== null && currency ? { amount: parsed, currency } : null;
+  const sameCurrency = before && after && before.currency === after.currency && current?.basis === basis;
+  const pct = sameCurrency && before && after ? changePercent(before.amount, after.amount) : null;
+  const yearly = after && basis === "MONTH" ? money({ amount: after.amount * 12, currency: after.currency }) : null;
+
+  const info = (() => {
+    if (!after) return null;
+    const amountText = money(after);
+    if (first) return t("change.infoFirst", { name: firstName, amount: amountText, date: formatDate(from) });
+    const currentText = before ? money(before) : "";
+    if (before && after.currency !== before.currency) {
+      return t("change.infoNewCurrency", { name: firstName, currency: after.currency, date: formatDate(from), current: currentText });
+    }
+    if (ahead) return t("change.infoScheduled", { date: formatDate(from), name: firstName, current: currentText });
+    if (from === today) return t("change.infoToday", { name: firstName, amount: amountText, date: formatDate(from, { hideYear: true }) });
+    return t("change.infoPast", { name: firstName, amount: amountText, date: formatDate(from) });
+  })();
+
+  const title = mode.kind === "edit" ? t("change.editTitle") : first ? t("change.firstTitle") : t("change.title");
+  const amountLabel = first
+    ? basis === "HOUR" ? t("change.firstHourly") : t("change.firstMonthly")
+    : basis === "HOUR" ? t("change.newHourly") : t("change.newMonthly");
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
+        <DialogContent frame="simple">
+          <form
+            noValidate
+            className="flex flex-col gap-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <SalaryDialogHeader title={title} />
+            <DialogDescription className="sr-only">{title}</DialogDescription>
+            <FormError message={serverError} />
+
+            {first ? (
+              <div className="flex flex-col gap-1.5">
+                <RequiredLabel required>{t("change.paidBy")}</RequiredLabel>
+                <SegmentedControl<SalaryBasis>
+                  aria-label={t("change.paidBy")}
+                  value={basis}
+                  onChange={setBasis}
+                  options={[
+                    { value: "MONTH", label: t("change.basis.MONTH") },
+                    { value: "HOUR", label: t("change.basis.HOUR") },
+                  ]}
+                />
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <RequiredLabel htmlFor={ids.amount} required>{amountLabel}</RequiredLabel>
+                <MoneyInput
+                  id={ids.amount}
+                  amount={amount}
+                  onAmountChange={setAmount}
+                  currency={currency}
+                  onCurrencyChange={setCurrency}
+                  invalid={Boolean(errors.amount || errors.currency)}
+                  currencyLabel={t("currency.label")}
+                />
+                <FieldError>{errors.amount ?? errors.currency}</FieldError>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <RequiredLabel htmlFor={ids.from} required>{t("change.from")}</RequiredLabel>
+                <DatePicker id={ids.from} value={from} onChange={setFrom} clearable={false} invalid={Boolean(errors.from)} />
+                <FieldError>{errors.from}</FieldError>
+              </div>
+            </div>
+
+            {!first && before && after ? (
+              <div className="flex items-center gap-3 rounded-task-column bg-accent-subtle px-4 py-3.5">
+                <span className="text-body text-tertiary line-through">{money(before)}</span>
+                <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
+                <span className="font-heading text-section-title text-primary tabular-nums">{money(after)}</span>
+                {pct !== null && pct !== 0 ? (
+                  <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
+                    {pct > 0 ? "↑" : "↓"} {percent(pct)}
+                  </span>
+                ) : !sameCurrency ? (
+                  <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
+                    {t("panel.newCurrency")}
+                  </span>
+                ) : null}
+                <span className="flex-1" />
+                {yearly ? <span className="text-label font-normal text-secondary">{t("change.perYear", { amount: yearly })}</span> : null}
+              </div>
+            ) : null}
+
+            {first ? null : (
+              <div className="flex flex-col gap-1.5">
+                <RequiredLabel htmlFor={ids.why} required>{t("change.why")}</RequiredLabel>
+                <ChoiceMenu<SalaryReason | null>
+                  label={t("change.why")}
+                  className="w-(--radix-dropdown-menu-trigger-width)"
+                  options={SALARY_REASONS.map((r) => ({ value: r, label: t(`change.reason.${r}`) }))}
+                  value={reason}
+                  onChange={setReason}
+                  trigger={
+                    <button
+                      id={ids.why}
+                      type="button"
+                      className={cn(
+                        "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-left text-body outline-none",
+                        "hover:border-field-hover focus-visible:border-accent focus-visible:shadow-focus",
+                        errors.reason && "border-danger",
+                      )}
+                    >
+                      <span className={cn("min-w-0 flex-1 truncate", reason ? "text-primary" : "text-tertiary")}>
+                        {reason ? t(`change.reason.${reason}`) : t("change.pickReason")}
+                      </span>
+                      <Icon icon={ArrowDown01Icon} size="sm" className="text-primary" />
+                    </button>
+                  }
+                />
+                <FieldError>{errors.reason}</FieldError>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-1.5">
+              <RequiredLabel htmlFor={ids.note}>{t("change.note")}</RequiredLabel>
+              <Textarea
+                id={ids.note}
+                value={note}
+                onChange={(e) => setNote(e.currentTarget.value)}
+                placeholder={t("change.notePlaceholder")}
+                rows={3}
+                aria-invalid={Boolean(errors.note) || undefined}
+              />
+              <FieldError>{errors.note}</FieldError>
+            </div>
+
+            {replacing && scheduled ? (
+              <InlineAlert tone="pending">
+                {t("change.replaces", {
+                  amount: money({ amount: scheduled.amount, currency: scheduled.currency }),
+                  date: formatDate(scheduled.effectiveFrom),
+                })}
+              </InlineAlert>
+            ) : null}
+            {info ? <Banner className="text-label">{info}</Banner> : null}
+
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={requestClose}>
+                {t("change.cancel")}
+              </Button>
+              <Button type="submit" loading={busy}>
+                {ahead ? t("change.schedule") : t("change.save")}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <ConfirmCancelModal
+        isOpen={confirmClose}
+        onCancelAction={() => setConfirmClose(false)}
+        onConfirmAction={() => {
+          setConfirmClose(false);
+          onOpenChange(false);
+        }}
+      />
+    </>
+  );
+}

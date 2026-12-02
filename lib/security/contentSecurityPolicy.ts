@@ -1,5 +1,5 @@
 /**
- * The page's Content Security Policy (PRODUCTION_READINESS_DESIGN.md S5). `middleware.ts` makes a fresh nonce for
+ * The page's Content Security Policy (PRODUCTION_READINESS_DESIGN.md S5). `proxy.ts` makes a fresh nonce for
  * every request and sends this policy on the request — where Next reads it and puts the nonce on every script it
  * renders — and on the response, where the browser enforces it.
  *

@@ -50,18 +50,37 @@ const incomingHeaders = async (): Promise<HeaderReader | null> => {
  * counted everybody together — ten mistyped sign-ins anywhere refused every unknown address for half an
  * hour — and the journal recorded this server as the author of every action.
  *
- * `x-forwarded-for` is passed on as the chain it arrived with (Next fills it with the socket's address
- * when a request has none; a proxy in front appends to it). **The backend trusts it only from this
- * server** — `server.tomcat.remoteip.internal-proxies` in `application.yml` — so a caller reaching Java
- * directly cannot choose the address it is counted under.
+ * **The address is taken only from our own proxies** (HARDENING_PLAN 1.2). Next fills `x-forwarded-for` from the
+ * socket *only when the request has none*, so a header the browser wrote itself reaches this code untouched — passing
+ * the chain on let anybody choose the address the sign-in limits count. A proxy of ours appends the address it saw;
+ * `APP_PROXY_HOPS` says how many of them stand in front of this server, and the address sent is the one the farthest
+ * of them saw — `chain[length − hops]`. Everything left of it was written by the caller and is dropped. With no
+ * proxy (`APP_PROXY_HOPS` unset or 0, as locally) nothing in the header can be trusted and none is sent: the backend
+ * then counts this server's own address, one caller for everybody — set the hops in every deployment.
+ *
+ * The backend trusts the header only from this server — `server.tomcat.remoteip.internal-proxies` in
+ * `application.yml` — so a caller reaching Java directly cannot choose its address either.
  */
-export const callerHeaders = (incoming: HeaderReader | null): Record<string, string> => {
-  const forwarded = incoming?.get("x-forwarded-for")?.trim();
+export const callerHeaders = (
+  incoming: HeaderReader | null,
+  proxyHops: number = proxyHopsFromEnv(),
+): Record<string, string> => {
+  const chain = (incoming?.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const client = proxyHops > 0 && chain.length >= proxyHops ? chain[chain.length - proxyHops] : undefined;
   const userAgent = incoming?.get("user-agent")?.trim();
   return {
-    ...(forwarded ? { "X-Forwarded-For": forwarded } : {}),
+    ...(client ? { "X-Forwarded-For": client } : {}),
     ...(userAgent ? { "User-Agent": userAgent } : {}),
   };
+};
+
+/** How many proxies of ours stand in front of this server; anything that is not a whole number counts as none. */
+export const proxyHopsFromEnv = (): number => {
+  const hops = Number(process.env.APP_PROXY_HOPS ?? 0);
+  return Number.isInteger(hops) && hops > 0 ? hops : 0;
 };
 
 export class HrisApiClient {

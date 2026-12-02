@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { buildPeopleExportRequest, PeopleExport, PeopleExportProps } from "./PeopleExport";
 import { ForbiddenError, ServerError } from "@/components/clients/exceptions";
@@ -27,10 +28,15 @@ const props = (overrides: Partial<PeopleExportProps> = {}): PeopleExportProps =>
   ...overrides,
 });
 
+/** The menu item that opens the dialog is the page's; here the dialog starts open and closes as the page would. */
+const Harness = () => {
+  const [open, setOpen] = useState(true);
+  return <PeopleExport {...props()} open={open} onOpenChange={setOpen} />;
+};
+
 const openAndExport = async (toggleAll = false) => {
   const user = userEvent.setup();
-  render(<PeopleExport {...props()} />);
-  await user.click(screen.getByLabelText("Export people"));
+  render(<Harness />);
   if (toggleAll) await user.click(screen.getByRole("switch", { name: "Export all columns" }));
   await user.click(screen.getByRole("button", { name: "Export" }));
 };

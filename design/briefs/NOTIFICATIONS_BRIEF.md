@@ -308,6 +308,7 @@ occasions; each occasion is its own row. Where nobody is told, § 5.11 says so.
 | A person's account is locked after failed sign-ins | **Account locked** | The person's manager, and everyone who may block this person. *The person themselves gets an email, not an inbox line* | No | Now · fixed | — / the person |
 | MFA is reset for somebody; the company's MFA rule changes; the SSO connection is changed; a SCIM token is issued; the identity provider's group-to-role mapping changes; SCIM was refused blocking somebody | **Login security changed** | Every Admin and every System Owner | No | Now · fixed | — / the person or Settings → Login and SSO |
 | A scheduled invitation could not be sent | **Invitation not sent** | Whoever scheduled it | No | Now · fixed | — / the person |
+| A role scheduled from a later day was not given on the day (the scheduler may no longer give it) | **Role not given** | Whoever scheduled it | No | Now · fixed | — / the person |
 
 ### 5.6 Documents and signing (category *Documents*)
 

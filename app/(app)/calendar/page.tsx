@@ -9,7 +9,7 @@ export default function CalendarPage() {
   return (
     <PageGate resource="PEOPLE.CALENDAR" action="VIEW">
       {/* Exactly the area inside the page's padding: the board bleeds through the bottom padding to the window's edge. */}
-      <div className="flex h-[calc(100cqh-var(--page-padding-narrow)*2)] flex-col xl:h-[calc(100cqh-var(--page-padding)*2)]">
+      <div className="flex h-(--page-fill-height) flex-col">
         <Suspense fallback={null}>
           <CompanyCalendarBoardContainer />
         </Suspense>

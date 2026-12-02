@@ -74,10 +74,10 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
     return map;
   }, [data]);
 
-  if (overview.error) return <div className="mx-auto max-w-6xl"><ErrorState error={overview.error} /></div>;
+  if (overview.error) return <div className="max-w-6xl"><ErrorState error={overview.error} /></div>;
   if (!data) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4" aria-busy="true">
+      <div className="max-w-6xl space-y-4" aria-busy="true">
         <Skeleton className="h-10 w-80" />
         <Skeleton className="h-24 w-full rounded-popover" />
         <Skeleton className="h-64 w-full rounded-popover" />
@@ -107,7 +107,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
   const managerShares = c.sharingMode === "MANAGER_SHARES";
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-6xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <SettingsPageHeader title={c.name} backHref="/reviews" className="min-w-0 flex-1" />
         <CycleStatusBadge status={c.status} />

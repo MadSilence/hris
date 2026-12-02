@@ -294,7 +294,7 @@
     "descriptionReview": "Check who does what and when. Anything marked needs a decision before the process can start.",
     "template": "Template",
     "chooseTemplate": "Choose a template.",
-    "noTemplates": "There are no {type, select, PREBOARDING {preboarding} ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Preboarding & Onboarding.",
+    "noTemplates": "There are no {type, select, PREBOARDING {preboarding} ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Preboarding, onboarding & offboarding.",
     "managerHint": "Follows the process through. Anybody who works here can be one.",
     "hireDate": "Hire date",
     "hireDateHint": "Every task is dated from it. It is saved on the profile.",
@@ -325,7 +325,7 @@
   },
   "addTemplate": {
     "title": "{type, select, PREBOARDING {Add preboarding template} ONBOARDING {Add onboarding template} other {Add offboarding template}}",
-    "description": "Name it here; its tasks are laid out on a timeline from the start day, which opens next.",
+    "description": "Name it here; its tasks are laid out on a timeline from {type, select, OFFBOARDING {the last day} other {the start day}}, which opens next.",
     "enterName": "Enter a name.",
     "adding": "Adding…"
   },

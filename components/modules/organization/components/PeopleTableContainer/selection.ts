@@ -4,17 +4,16 @@ import type { DraftVisibility, FilterDTO } from "@/models/user/fields";
 type TableQuery = { filters: FilterDTO[]; q?: string | null; drafts?: DraftVisibility | null };
 
 /**
- * Whether to offer "Select All N Matching": every loaded row is held and the table holds more than
- * that — or the whole set is already chosen, so the strip says so and offers to clear it.
+ * Whether to offer "Select all N" (H07): anybody is held and the table holds more than that — or the whole set is
+ * already chosen, so the bar says so and offers to clear it. The bar offers it from the first tick, as drawn; it used
+ * to wait until every loaded row was held.
  */
 export function offersAllMatching(
-  loadedIds: string[],
   selectedIds: ReadonlySet<string>,
   matchingCount: number | null,
   allMatching: boolean,
 ): boolean {
-  const allLoadedHeld = loadedIds.length > 0 && loadedIds.every((id) => selectedIds.has(id));
-  return allLoadedHeld && matchingCount != null && (allMatching || matchingCount > selectedIds.size);
+  return selectedIds.size > 0 && matchingCount != null && (allMatching || matchingCount > selectedIds.size);
 }
 
 /**
@@ -26,6 +25,18 @@ export function bulkTargetFor(allMatching: boolean, selectedIds: ReadonlySet<str
   return allMatching
     ? { kind: "segment", filters: query.filters, q: query.q ?? null, drafts: query.drafts ?? null }
     : { kind: "ids", userIds: Array.from(selectedIds) };
+}
+
+/**
+ * The rows shown ticked. Once "Select all N" is taken every loaded row is held (H07: selected rows on the accent plate),
+ * not only the ones ticked by hand — the walk of 2026-12-02 found "All 60 selected" over one ticked row.
+ */
+export function shownSelection(
+  allMatching: boolean,
+  loadedIds: readonly string[],
+  selectedIds: Set<string>,
+): Set<string> {
+  return allMatching ? new Set(loadedIds) : selectedIds;
 }
 
 /** The number the topbar and the confirmation show. */

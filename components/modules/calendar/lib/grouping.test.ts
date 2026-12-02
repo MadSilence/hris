@@ -10,9 +10,9 @@ import {
 import type { FieldDTO } from "@/models/user/fields";
 import { partialMock } from "@/test/types";
 import { translatorFor } from "@/test/nextIntl";
-import type { CalendarTranslator } from "@/components/modules/calendar/lib/i18n";
+import type { CommonTranslator } from "@/components/ui/Grouping";
 
-const t = translatorFor("calendar") as unknown as CalendarTranslator;
+const t = translatorFor("common") as unknown as CommonTranslator;
 
 const field = (id: string, viewScopes: string[] | null): FieldDTO =>
   partialMock<FieldDTO>({ id, key: id, label: id, isSystem: true, level: "READ", viewScopes });

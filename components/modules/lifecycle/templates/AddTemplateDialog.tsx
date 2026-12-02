@@ -80,7 +80,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
           <form onSubmit={submit} className="space-y-4">
             <DialogHeader>
               <DialogTitle>{t("addTemplate.title", { type })}</DialogTitle>
-              <DialogDescription>{t("addTemplate.description")}</DialogDescription>
+              <DialogDescription>{t("addTemplate.description", { type })}</DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
               <RequiredLabel htmlFor="new-template-name" required>{tCommon("fields.name")}</RequiredLabel>

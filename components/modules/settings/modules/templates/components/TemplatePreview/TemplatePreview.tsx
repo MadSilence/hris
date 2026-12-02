@@ -111,7 +111,7 @@ export const TemplatePreview: React.FC<{ templateKey: string }> = ({ templateKey
 
   const data = preview.data;
   return (
-    <div className="space-y-6 px-8 pb-10">
+    <div className="space-y-6 pb-10">
       <div className="space-y-4">
         <SettingsPageHeader title={data?.title ?? t("templates.preview.fallbackTitle")} backHref={BACK}/>
         {data && (
@@ -377,7 +377,7 @@ const TemplateResult: React.FC<{ applicationId: string }> = ({ applicationId }) 
   const { data, error, refetch } = useTemplateApplication(applicationId);
   const t = useTranslations("settings");
   return (
-    <div className="space-y-6 px-8 pb-10">
+    <div className="space-y-6 pb-10">
       <div className="space-y-4">
         <SettingsPageHeader title={data ? t("templates.result.title", { title: data.templateTitle }) : t("templates.result.fallbackTitle")} backHref={BACK}/>
         <PageDescription className="text-body text-tertiary/90">

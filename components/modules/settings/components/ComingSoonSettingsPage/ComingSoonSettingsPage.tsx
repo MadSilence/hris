@@ -25,7 +25,7 @@ type Props = {
 export const ComingSoonSettingsPage: React.FC<Props> = ({ title, withHeader = true }) => {
   const t = useTranslations("settings");
   return (
-  <div className="flex flex-col gap-6 px-8">
+  <div className="flex flex-col gap-6">
     {withHeader ? <SettingsPageHeader title={title} backHref="/settings" /> : null}
     <EmptyState
       scene="coming-soon"

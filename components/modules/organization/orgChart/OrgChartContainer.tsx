@@ -12,11 +12,17 @@ import { useOrgChart } from "@/components/modules/organization/orgChart/hooks/us
 import { useSetManager } from "@/components/modules/organization/orgChart/hooks/useSetManager";
 import { useInsertManagerAbove } from "@/components/modules/organization/orgChart/hooks/useInsertManagerAbove";
 import { buildOrgForest, type OrgTreeNode } from "@/components/modules/organization/orgChart/utils/buildOrgTree";
-import { OrgChartCanvas } from "@/components/modules/organization/orgChart/components/OrgChartCanvas";
 import { UserDetailPanel } from "@/components/modules/organization/orgChart/components/UserDetailPanel/UserDetailPanel";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { Illustration } from "@/components/illustrations";
+import dynamic from "next/dynamic";
+
+// The chart carries xyflow: loaded apart, so the page around it is not held back by it (HARDENING_PLAN 5.5).
+const OrgChartCanvas = dynamic(
+  () => import("@/components/modules/organization/orgChart/components/OrgChartCanvas").then((m) => m.OrgChartCanvas),
+  { ssr: false },
+);
 
 export default function OrgChartContainer() {
   const t = useTranslations("organization");

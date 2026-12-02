@@ -13,7 +13,7 @@ export default function SubscriptionSettingsPage() {
   const t = useTranslations("demo.goLive");
   return (
     <PageGate resource="SETTINGS.BILLING" action="MANAGE">
-      <div className="space-y-6 px-8">
+      <div className="space-y-6">
         <SettingsPageHeader title={t("title")} backHref="/settings" />
         <GoLiveContainer />
       </div>

@@ -2,10 +2,6 @@
 
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
-
-import { Button } from "@/components/desact/button";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +10,6 @@ import {
   DialogTitle,
 } from "@/components/desact/dialog";
 import { Switch } from "@/components/desact/switch";
-import { PermissionGate } from "@/components/auth/PermissionGate";
 import { FormError } from "@/components/feedback/FormError";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -78,17 +73,18 @@ export const buildPeopleExportRequest = (
 };
 
 /**
- * Export in the People toolbar: an icon button, then the format dialog every other export uses, with
- * one addition — the "all columns" switch.
- *
- * Offered only to a caller holding `PEOPLE.PROFILE EDIT`, because that is what the backend demands
- * (DECISIONS.md § "Carrying data out of the building is an EDIT") and a control that can only be
- * refused is not offered (EXPORT.md). The gate is UX; the refusal is the server's.
+ * Export table (the ⋯ menu of the People page, H26): the format dialog every other export uses, with one addition —
+ * the "all columns" switch. The menu item that opens it is offered only to a caller holding `PEOPLE.PROFILE EDIT`,
+ * because that is what the backend demands (DECISIONS.md § "Carrying data out of the building is an EDIT") and a
+ * control that can only be refused is not offered (EXPORT.md). The gate is UX; the refusal is the server's.
  */
-export const PeopleExport: FC<PeopleExportProps> = (props) => {
+export const PeopleExport: FC<PeopleExportProps & { open: boolean; onOpenChange: (open: boolean) => void }> = ({
+  open,
+  onOpenChange: setOpen,
+  ...props
+}) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const [open, setOpen] = useState(false);
   const [allColumns, setAllColumns] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -132,16 +128,6 @@ export const PeopleExport: FC<PeopleExportProps> = (props) => {
   };
 
   return (
-    <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
-      <Button type="button"
-        size="icon"
-        variant="secondary"
-        aria-label={t("export.title")}
-        onClick={() => setOpen(true)}
-      >
-        <Icon icon={Download01Icon} size="sm" />
-      </Button>
-
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -182,6 +168,5 @@ export const PeopleExport: FC<PeopleExportProps> = (props) => {
           />
         </DialogContent>
       </Dialog>
-    </PermissionGate>
   );
 };

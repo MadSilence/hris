@@ -53,6 +53,9 @@ export function useOrgChartFlow({ roots, collapsed, selectedId }: Args): FlowGra
         id: user.id,
         type: "user",
         position: { x: point.x, y: point.y },
+        // Known sizes: with only the visible nodes drawn (OrgChartCanvas), fitView still frames the ones it never measured.
+        width: NODE_W,
+        height: NODE_H,
         data: {
           user,
           childCount: point.data.children?.length ?? 0,

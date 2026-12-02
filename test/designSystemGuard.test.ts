@@ -169,3 +169,15 @@ describe("the noddo design system", () => {
     }
   });
 });
+
+describe("custom variants", () => {
+  /**
+   * The one-line form `@custom-variant x (@media a, b)` splits at the comma: the second query becomes a selector that
+   * matches nothing. `touch:` lost its coarse-pointer half that way until 2026-12-01 (HARDENING_PLAN 3.3).
+   */
+  it("write a media list in the block form", () => {
+    const css = fs.readFileSync(path.join(ROOT, "styles", "globals.css"), "utf8");
+    const oneLine = css.split("\n").filter((line) => /^@custom-variant [\w-]+ \(@media [^;]*,[^;]*\);/.test(line.trim()));
+    expect(oneLine).toEqual([]);
+  });
+});

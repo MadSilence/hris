@@ -631,7 +631,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: processId ? `/processes/${processId}` : null,
       };
     }
-    // Automations (AUTOMATIONS_DESIGN.md § 4–6). A rule's own message is the author's text, rendered
+    // Automations (AUTOMATIONS.md §§ 4–6, 11). A rule's own message is the author's text, rendered
     // for this person by the engine; the failures, the pause and a wait that ran out are about the automation, and go to
     // its owner (or whom the step names); an approval reminder goes to the approver.
     case "AUTOMATION_MESSAGE": {
@@ -723,6 +723,16 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.invitationFailed.title"),
         message: t("presenter.invitationFailed.message", { target: person }),
+        icon: Alert02Icon,
+        href: userId ? `/organization/people/${userId}` : null,
+      };
+    }
+    case "DATED_ROLE_FAILED": {
+      // A role scheduled from a later day that was not given on the day — told to whoever scheduled it.
+      const userId = str(p.userId);
+      return {
+        title: t("presenter.datedRoleFailed.title"),
+        message: t("presenter.datedRoleFailed.message", { hasRole: p.roleName ? "yes" : "no", role: str(p.roleName), target: person }),
         icon: Alert02Icon,
         href: userId ? `/organization/people/${userId}` : null,
       };
@@ -1091,18 +1101,18 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "SHARED_WITH_YOU": {
-      const report = str(p.kind) === "REPORT";
+      // Only a report is shared now: saved People views became their owner's alone on 2026-12-01 (SV1–SV4), and the
+      // notifications about a shared view were removed with the grants.
       return {
         title: t("presenter.sharedWithYou.title"),
         message: t("presenter.sharedWithYou.message", {
           ...by(p),
-          kind: report ? "report" : "view",
           hasName: has(p.name),
           name: str(p.name),
         }),
         icon: FileTextIcon,
-        // A saved view opens in People; reports have no screen yet (they wait for the designers).
-        href: report ? null : "/organization/people",
+        // Reports have no screen yet (they wait for the designers).
+        href: null,
       };
     }
     case "HELD_ACTION_FAILED": {

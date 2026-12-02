@@ -57,10 +57,10 @@ export function CalibrationContainer({ sessionId }: { sessionId: string }) {
   const [adjusting, setAdjusting] = useState<CalibrationRow | null>(null);
   const [closing, setClosing] = useState(false);
 
-  if (session.error) return <div className="mx-auto max-w-6xl"><ErrorState error={session.error} /></div>;
+  if (session.error) return <div className="max-w-6xl"><ErrorState error={session.error} /></div>;
   if (!session.data) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4" aria-busy="true">
+      <div className="max-w-6xl space-y-4" aria-busy="true">
         <Skeleton className="h-10 w-80" />
         <Skeleton className="h-64 w-full rounded-popover" />
       </div>
@@ -78,7 +78,7 @@ export function CalibrationContainer({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-6xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <SettingsPageHeader title={s.name} backHref={`/reviews/cycles/${s.cycleId}`} className="min-w-0 flex-1" />
         <CalibrationStatusBadge status={s.status} />

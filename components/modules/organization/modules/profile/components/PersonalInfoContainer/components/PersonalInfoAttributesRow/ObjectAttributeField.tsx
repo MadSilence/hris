@@ -13,6 +13,7 @@ import { AttributeType } from "@/models/attribute";
 import { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
 import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
 
 function inputType(t: AttributeType): string {
   if (t === AttributeType.NUMBER) return "number";
@@ -32,6 +33,8 @@ const RecordFieldsEditor: FC<{
 }> = ({ fields, record, onChange }) => {
   const t = useTranslations("organization");
   const language = useDisplayLanguage();
+  // A MONEY field's currency options are the backend's list (SALARY_DESIGN.md § 3.6): read once, handed to the catalogue.
+  useAllowedCurrencies();
   return (
   <div className="grid gap-2 sm:grid-cols-2">
     {fields.map((f) => {

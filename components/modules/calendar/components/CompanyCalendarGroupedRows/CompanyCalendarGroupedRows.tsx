@@ -2,8 +2,7 @@
 
 import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
+import { GroupBandLabel } from "@/components/ui/Grouping";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import {
   useCompanyCalendarAbsences,
@@ -103,7 +102,6 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
   onToggle,
   requestFor,
 }) => {
-  const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const { geometry, registry } = useBoard();
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -197,7 +195,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
     onToggle();
   };
 
-  const title = groupTitle(t, grouping, group);
+  const title = groupTitle(tCommon, grouping, group);
   const failed = peopleFailed || marksFailed || absencesFailed;
   const waiting = !collapsed && (!nearScreen || (isLoading && users.length === 0));
   const width = NAME_COL + geometry.dayCount * geometry.dayW;
@@ -224,15 +222,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
           className="sticky left-0 flex h-full items-center gap-2 bg-card pr-3 pl-[calc(var(--page-padding-narrow)+8px)] text-left outline-none focus-visible:shadow-focus xl:pl-[calc(var(--page-padding)+8px)]"
           style={{ width: NAME_COL }}
         >
-          <Icon
-            icon={ArrowDown01Icon}
-            size="sm"
-            className={cn("size-3.5 shrink-0 text-secondary transition-transform duration-(--duration-menu)", collapsed && "-rotate-90")}
-          />
-          <span className="min-w-0 truncate text-body font-semibold text-accent-text">{title}</span>
-          <span className="text-label font-normal text-tertiary" aria-label={tCommon("people.count", { count: group.count })}>
-            {group.count}
-          </span>
+          <GroupBandLabel title={title} count={group.count} collapsed={collapsed} />
         </button>
       </div>
 

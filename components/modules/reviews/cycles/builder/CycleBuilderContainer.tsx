@@ -141,10 +141,10 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
     }
   };
 
-  if (forms.error) return <div className="mx-auto max-w-4xl"><ErrorState error={forms.error} /></div>;
+  if (forms.error) return <div className="max-w-4xl"><ErrorState error={forms.error} /></div>;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-4xl flex-col gap-6 pb-16">
       <StickyPageBar className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
           <SettingsPageHeader title={cycle ? cycle.name : t("builder.newCycle")} backHref="/reviews" className="min-w-0 flex-1" />

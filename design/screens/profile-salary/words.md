@@ -1,0 +1,2122 @@
+# Employee profile › Salary tab — every string, state by state
+
+Generated from the board exports (visible text and aria-labels); the sidebar and the profile header are left out. Product strings are the UI; names, amounts and dates are sample content.
+
+## SK01-Tab
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK03-Hidden
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Show amounts
+- Month
+- Year
+- Hour
+- € ••••
+- a month
+- ↑ ••%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- last year
+- Home office
+- Everyone at Acme · with salary
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- Learning budget
+- Courses and books
+- Sport
+- Gym or classes
+- Phone
+- Up to
+- a month · with salary
+- Health insurance
+- Family plan · paid by Acme
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- 4 h overtime
+- 4 h ×
+- To be paid
+- Salary history
+- All changes ›
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+
+## SK04-ChangeToday
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- New monthly salary
+- EUR
+- 4,500
+- From
+- Today, 30 Nov 2026
+- €4,500
+- ↑ 7.1%
+- €54,000 a year
+- Why
+- Annual review
+- Note
+- (optional)
+- Only people who manage salaries see this
+- Kate’s salary is €4,500 from today. This pay period is worked out with the new amount from 30 Nov.
+- Cancel
+- Save
+- Close  (label)
+
+## SK05-ChangePlanned
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- New monthly salary
+- EUR
+- 4,500
+- From
+- 1 Apr 2027
+- €4,500
+- ↑ 7.1%
+- €54,000 a year
+- Why
+- Annual review
+- Note
+- (optional)
+- Only people who manage salaries see this
+- Scheduled for 1 Apr 2027. Until then Kate keeps €4,200.
+- Cancel
+- Schedule the change
+- Close  (label)
+
+## SK06-Why
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- New monthly salary
+- EUR
+- 4,500
+- From
+- 1 Apr 2027
+- €4,500
+- ↑ 7.1%
+- €54,000 a year
+- Why
+- Annual review
+- Note
+- (optional)
+- Only people who manage salaries see this
+- Scheduled for 1 Apr 2027. Until then Kate keeps €4,200.
+- Promotion
+- New role or duties
+- Market adjustment
+- Change of hours
+- Correction
+- Other
+- Cancel
+- Schedule the change
+- Close  (label)
+
+## SK07-Planned
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- €4,500 from 1 Apr 2027
+- · scheduled
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- €5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- Apr 2027
+- €3,300
+- €3,500
+- €3,800
+- €4,500 scheduled · +7.1%
+
+## SK08-PlannedMenu
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Edit scheduled change
+- Cancel scheduled change
+- €4,500 from 1 Apr 2027
+- · scheduled
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- €5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- Apr 2027
+- €3,300
+- €3,500
+- €3,800
+- €4,500 scheduled · +7.1%
+
+## SK09-AddExtra
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- Add a bonus or allowance
+- What
+- How often
+- Every month
+- Every quarter
+- Every year
+- Once
+- Amount
+- EUR
+- 120
+- Use a percentage instead
+- From
+- 1 Dec 2026
+- Until
+- (optional)
+- No end date
+- €1,440 a year. Paid with Kate’s salary from December.
+- Cancel
+- Close  (label)
+
+## SK09b-CurrencyMenu
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- Add a bonus or allowance
+- What
+- Housing allowance
+- How often
+- Every month
+- Every quarter
+- Every year
+- Once
+- Amount
+- EUR
+- 500
+- Use a percentage instead
+- From
+- 1 Dec 2026
+- Until
+- (optional)
+- No end date
+- €6,000 a year. Paid with Kate’s salary from December.
+- Search currencies
+- Euro
+- USD
+- US dollar
+- AED
+- UAE dirham
+- AUD
+- Australian dollar
+- BGN
+- Bulgarian lev
+- BRL
+- Brazilian real
+- CAD
+- Canadian dollar
+- CHF
+- Swiss franc
+- CNY
+- Chinese yuan
+- CZK
+- Czech koruna
+- DKK
+- Danish krone
+- GBP
+- British pound
+- GEL
+- Georgian lari
+- Cancel
+- Close  (label)
+
+## SK10-AddBonusPercent
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- Add a bonus or allowance
+- What
+- How often
+- Every month
+- Every quarter
+- Every year
+- Once
+- Amount
+- 10
+- %
+- of yearly salary
+- Use an amount instead
+- From
+- 1 Jan 2026
+- Until
+- (optional)
+- No end date
+- €5,040 at today’s salary. Worked out from Kate’s salary on the day it is paid.
+- Cancel
+- Close  (label)
+
+## SK10b-PercentOfMenu
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- Add a bonus or allowance
+- What
+- How often
+- Every month
+- Every quarter
+- Every year
+- Once
+- Amount
+- 10
+- %
+- of yearly salary
+- Use an amount instead
+- From
+- 1 Jan 2026
+- Until
+- (optional)
+- No end date
+- €5,040 at today’s salary. Worked out from Kate’s salary on the day it is paid.
+- Percentage of
+- Yearly salary
+- Cancel
+- Close  (label)
+
+## SK11-ExtraMenu
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Edit
+- Remove
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK13-AllChanges
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- All changes
+- All
+- 2027
+- 2026
+- 2025
+- 2024
+- 2023
+- 1 Apr 2027
+- €4,500
+- ↑ 7.1%
+- Annual review
+- Scheduled
+- LN
+- Lena Novak
+- 1 Apr 2026
+- “Strong year — led the design system work and onboarded two juniors.”
+- 1 Oct 2025
+- ↑ 8.6%
+- Promotion
+- “Moved to Product designer, P2.”
+- 1 Jun 2024
+- ↑ 6.1%
+- Market adjustment
+- MJ
+- Mary Johnson
+- 17 Jul 2023
+- Start
+- Close  (label)
+
+## SK13b-AllChangesHidden
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Show amounts
+- Month
+- Year
+- Hour
+- € ••••
+- a month
+- ↑ ••%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- last year
+- Home office
+- Everyone at Acme · with salary
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- Learning budget
+- Courses and books
+- Sport
+- Gym or classes
+- Phone
+- Up to
+- a month · with salary
+- Health insurance
+- Family plan · paid by Acme
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- 4 h overtime
+- 4 h ×
+- To be paid
+- Salary history
+- All changes ›
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- All changes
+- All
+- 2027
+- 2026
+- 2025
+- 2024
+- 2023
+- 1 Apr 2027
+- Annual review
+- Scheduled
+- LN
+- Lena Novak
+- 1 Apr 2026
+- “Strong year — led the design system work and onboarded two juniors.”
+- 1 Oct 2025
+- Promotion
+- “Moved to Product designer, P2.”
+- 1 Jun 2024
+- Market adjustment
+- MJ
+- Mary Johnson
+- 17 Jul 2023
+- Start
+- Close  (label)
+
+## SK13c-AllChangesLongName
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- All changes
+- All
+- 2027
+- 2026
+- 2025
+- 2024
+- 2023
+- 1 Apr 2027
+- €4,500
+- ↑ 7.1%
+- Annual review
+- Scheduled
+- LN
+- Lena Novak
+- 1 Apr 2026
+- “Strong year — led the design system work and onboarded two juniors.”
+- 1 Oct 2025
+- ↑ 8.6%
+- Promotion
+- “Moved to Product designer, P2.”
+- MO
+- Maximiliana Oberstrasse-Lindqvist
+- 1 Jun 2024
+- ↑ 6.1%
+- Market adjustment
+- 17 Jul 2023
+- Start
+- Close  (label)
+
+## SK14-Hourly
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Hour
+- Month
+- Year
+- €30
+- an hour
+- ↑ 7%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- Add a bonus or allowance
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Logged hours
+- 59:15 × €30
+- €1,778
+- To be paid
+- Salary history
+- All changes ›
+- €27
+- €28
+- €29
+- €31
+- Mar 2025
+- Apr 2026
+- Now
+- +7.1%
+
+## SK15-NoAttendance
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK16-ManyChanges
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- 3 years
+- All
+- All changes ›
+- €1k
+- €2k
+- €3k
+- €4k
+- €5k
+- Now
+- €1,800
+- 2018
+- 2019
+- 2020
+- 2021
+- 2022
+- 2023
+- 2024
+- 2025
+- €3,200 a month
+- ↑ 6.7% from €3,000
+- 1 Mar 2023
+
+## SK16b-Many3Years
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- 3 years
+- All
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jan 2023
+- Sep 2023
+- May 2024
+- Jan 2025
+- Sep 2025
+- Feb 2026
+- Now
+- +6.2%
+- +5.9%
+- +5.6%
+- +5.3%
+- +5%
+- €3,200
+- €3,400
+- €3,600
+- €3,800
+- €4,000
+
+## SK17-Empty
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- No salary yet
+- Add Kate’s salary to see her pay and how it changes.
+- Add salary
+- Payroll: two fanned banknotes with an inner frame and an accent oval  (label)
+
+## SK18-Own
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- €4,200
+- a month
+- Salary history
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK19-Loading
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+
+## SK20-Error
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- We couldn’t load the salary
+- Nothing is lost. Try again in a moment.
+- Try again
+- Something went wrong: a ring broken into two arcs  (label)
+
+## SK21-LongNames
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Monthly meal and grocery allowance for the Vilnius office team
+- Pluxee card · topped up on the first working day of every month
+- €120
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK22-NothingOnTop
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- Add a bonus or allowance
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK23-PayPeriodMany
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- Unpaid leave
+- Mon 23 Nov
+- −€210
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- Weekend work
+- Sat 7 Nov · 6 h
+- +€146
+- with salary, this quarter
+- +€150
+- Pluxee
+- +€120
+- up to €30
+- +€30
+- Referral bonus
+- hired Alex Moore
+- +€500
+- Correction
+- October overtime
+- +€49
+- To be paid
+- €4,662
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+
+## SK24-NoAccess
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Public profile — as it is designed
+
+## SK25-ChangeCurrency
+
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- ↑ 10.5%
+- on 1 Apr 2026
+- · last change
+- Change salary
+- On top of salary
+- 7
+- €8,020
+- a year
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Attendance ›
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes ›
+- €3k
+- €3.5k
+- €4k
+- €4.5k
+- Jul 2023
+- Jun 2024
+- Oct 2025
+- Apr 2026
+- Now
+- +6.1%
+- +8.6%
+- +10.5%
+- €3,300
+- €3,500
+- €3,800
+- New monthly salary
+- MDL
+- 85,000
+- From
+- 1 Dec 2026
+- MDL 85,000
+- New currency
+- MDL 1,020,000 a year
+- Why
+- Annual review
+- Note
+- (optional)
+- Only people who manage salaries see this
+- le
+- BGN
+- Bulgarian lev
+- Moldovan leu
+- RON
+- Romanian leu
+- Kate is paid in MDL from 1 Dec 2026. Until then she keeps €4,200.
+- Cancel
+- Schedule the change
+- Close  (label)

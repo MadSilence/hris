@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider/AppDataProvider";
 import { InternalApiClient } from "@/components/clients/apiClient";
@@ -101,19 +101,33 @@ async function fetchMeAccess(internalApiClient: InternalApiClient): Promise<Effe
   }
 }
 
+const noSubscription = () => () => {};
+
+/** `false` on the server and during hydration, `true` after — so a value read from the browser cannot mismatch. */
+const useHydrated = () => useSyncExternalStore(noSubscription, () => true, () => false);
+
 export function useAccess() {
   const { internalApiClient } = useAppDataContext();
+  const hydrated = useHydrated();
+  // The last answer this browser was given (HARDENING_PLAN 5.1): pages draw from it at once while `/me/access` is
+  // asked again, instead of a skeleton until it answers. Only after hydration — the server never has it, and a first
+  // client render that differs from the server's is a hydration error. UI gating only: Java decides every request.
+  const cached = useMemo(() => (hydrated ? loadFromStorage().payload : null), [hydrated]);
 
   const query = useQuery<EffectiveAccess | null>({
     queryKey: accessQueryKeys.meAccess(),
     queryFn: () => fetchMeAccess(internalApiClient),
     staleTime: 60_000,
     retry: false,
+    placeholderData: cached ?? undefined,
   });
 
+  // While React hydrates, answer what the server answered — "not known yet" — even when the query already holds data.
+  // A page under a Suspense boundary (`loading.tsx`) hydrates late, after the sidebar has read /me/access: drawing
+  // the page then, against the server's skeleton, was a hydration error on every gated page (found 2026-12-01).
   return {
-    access: query.data ?? null,
-    loading: query.isLoading,
+    access: hydrated ? query.data ?? null : null,
+    loading: !hydrated || query.isLoading,
     error: query.error,
     /**
      * We do not know what this person may do, as opposed to knowing they may not.
@@ -122,7 +136,7 @@ export function useAccess() {
      * permission". With the backend down that put "403 Access denied" on every page, which is a
      * confident answer to a question we could not ask.
      */
-    unavailable: !!query.error && !query.data,
+    unavailable: hydrated && !!query.error && !query.data,
     refresh: query.refetch,
   };
 }

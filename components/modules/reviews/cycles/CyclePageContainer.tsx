@@ -10,8 +10,8 @@ import { CycleRunContainer } from "./run/CycleRunContainer";
 /** One cycle: a draft opens in its builder, a launched or closed one on its run page. */
 export function CyclePageContainer({ cycleId }: { cycleId: string }) {
   const cycle = useReviewCycle(cycleId);
-  if (cycle.error) return <div className="mx-auto max-w-4xl"><ErrorState error={cycle.error} /></div>;
-  if (!cycle.data) return <Skeleton className="mx-auto h-64 w-full max-w-4xl rounded-popover" aria-busy="true" />;
+  if (cycle.error) return <div className="max-w-4xl"><ErrorState error={cycle.error} /></div>;
+  if (!cycle.data) return <Skeleton className="h-64 w-full max-w-4xl rounded-popover" aria-busy="true" />;
   return cycle.data.status === "DRAFT"
     ? <CycleBuilderContainer cycle={cycle.data} />
     : <CycleRunContainer cycleId={cycleId} />;

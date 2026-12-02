@@ -7,12 +7,16 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   distDir: ".next-dev",
   poweredByHeader: false,
+  // Next 16.4 matches routes strictly: the `@modal` slot of the `(app)` group counts as a slot of the root, so every
+  // page outside `(app)` — login, welcome, signing, preboarding — was "not a complete route" and answered 404 (the walk
+  // of 2026-12-01). Loose matching is Next 15's behaviour; restructuring the slot is WALK_QUESTIONS § 54.
+  deprecated: { looseRouteMatching: true },
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
-          // The Content-Security-Policy is not here: it carries a nonce made per request, so `middleware.ts` sets it
+          // The Content-Security-Policy is not here: it carries a nonce made per request, so `proxy.ts` sets it
           // (`lib/security`), `frame-ancestors 'none'` included. This header keeps the same rule for older browsers
           // and for the files the middleware does not see.
           { key: "X-Frame-Options", value: "DENY" },

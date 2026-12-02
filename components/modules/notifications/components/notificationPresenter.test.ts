@@ -52,6 +52,7 @@ const REGISTERED_TYPES = [
   "LIFECYCLE_TASK_OVERDUE",
   "LIFECYCLE_TASK_COMMENTED",
   "INVITATION_FAILED",
+  "DATED_ROLE_FAILED",
   "ROLE_ACCESS_CHANGED",
   "ROLE_HOLDERS_CHANGED",
   "ACCOUNT_LOCKED",
@@ -154,6 +155,22 @@ describe("presentNotification", () => {
       );
 
       expect(view.message).toMatch(/2 days went back to your balance\.$/);
+    });
+  });
+
+  describe("DATED_ROLE_FAILED", () => {
+    it("names the role and the person, and opens their profile", () => {
+      const named = presentNotification(
+        notification({ type: "DATED_ROLE_FAILED", params: { roleId: "r1", roleName: "Admin", userId: "u1", targetName: "Bo Li" } }),
+      );
+      const unnamed = presentNotification(notification({ type: "DATED_ROLE_FAILED", params: { targetName: "Bo Li" } }));
+
+      expect(named.title).toBe("Role not given");
+      expect(named.message).toBe(
+        "The role Admin scheduled for Bo Li from today was not given — you may no longer give it, or the role changed. Give it again if it is still needed.",
+      );
+      expect(named.href).toBe("/organization/people/u1");
+      expect(unnamed.message).toMatch(/^A role scheduled for Bo Li/);
     });
   });
 

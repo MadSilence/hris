@@ -8,6 +8,7 @@ import {
   Calendar03Icon,
   CheckListIcon,
   Clock01Icon,
+  Money03Icon,
   FlashIcon,
   Home01Icon,
   InboxIcon,
@@ -120,6 +121,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     // The company's attendance, for those who manage it (MANAGE). Everybody logs their own time on
     // their profile; the overview is not theirs to see.
     { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE", group: "company" },
+    // Everyone's pay (salary-page, SA6): the salary right, reaching past oneself — one's own salary is on one's profile.
+    { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
     // The company hub (COMPANY_HUB_DESIGN.md): everybody reads it; what each person sees is each item's audience.
     { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon, group: "company" },
     // Everyone's documents (documents-section, Q-41): only for those whose view of people's documents reaches past
@@ -195,7 +198,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       />
 
         {/* `main` is a size container: a page that fills the area under the banners measures it in `cqh`
-            (`h-[calc(100cqh-6rem)]`), never in `dvh`/`svh`, which counts the banner too and made the page scroll by its
+            (`h-(--page-fill-height)`, `styles/globals.css`), never in `dvh`/`svh`, which counts the banner too and made the page scroll by its
             height (RC9). */}
         <main
           className={cn(
@@ -203,13 +206,14 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
             bleed ? "overflow-hidden" : "overflow-auto",
           )}
         >
-          {/* Page padding (SPEC § 6): 32 px, 24 below a 1280 px viewport; none on a canvas page. One element either
-              way, so switching the mode never remounts the page. */}
+          {/* Page margins (PM1, `DESIGN_SYSTEM.md` § 7): 48 left and right, 32 below a 1280 px viewport; 32 top and
+              bottom at every width, so a title starts 32 from the top; none on a canvas page. One element either way,
+              so switching the mode never remounts the page. */}
           <div
             className={
               bleed
                 ? "h-full"
-                : "px-(--page-padding-narrow) py-(--page-padding-narrow) xl:px-(--page-padding) xl:py-(--page-padding)"
+                : "px-(--page-padding-narrow) py-(--page-padding-y) xl:px-(--page-padding)"
             }
           >
             {children}

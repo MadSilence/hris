@@ -9,8 +9,10 @@ export type CompanySettings = {
   dailyNormMinutes?: number;
   /** When a company working day starts, in minutes after midnight — Log hours' presets start here. */
   workdayStartMinutes?: number;
-  /** The MONEY field Attendance prices logged time from. Null: no money in Attendance. */
-  attendanceRateAttributeId?: string | null;
+  /** The currency a person's first salary is pre-set to (SA8, C8). Null: none chosen. */
+  defaultCurrency?: string | null;
+  /** The pay cycle: `MONTHLY`, the only one drawn. */
+  payCycle?: string;
   /** Sent back by the settings form. 0 while the company has no settings row yet. */
   version?: number;
 };

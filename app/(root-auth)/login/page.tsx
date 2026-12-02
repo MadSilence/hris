@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * `/login` on the root: "Log in to your company" (sign-in-root A1, A2). A company's own `/login` is a different page —
- * `middleware.ts` renders it from `/company-login`.
+ * `proxy.ts` renders it from `/company-login`.
  *
  * A server page, so the remembered company is read here and handed down with its public name and logo (A2) — the same
  * read its own login page makes, for the one address this browser already knows. `another` is set by "Not your

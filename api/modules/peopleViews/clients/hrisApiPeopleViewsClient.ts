@@ -1,56 +1,31 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import type {
-  PeopleView,
-  PeopleViewShare,
-  ShareGrantee,
-  SharePermission,
-  SharePreview,
-  ViewPayload,
-} from "@/models/peopleView";
+import type { PeopleView, ViewPayload } from "@/models/peopleView";
 
 export type PeopleViewUpsert = { name: string; payload: ViewPayload };
 
-export type SharePreviewGrantee = Pick<ShareGrantee, "granteeType" | "granteeId">;
-
+/** The reader's own People views (`/people-views`) — the calendar's shape: list, create, rename / update, reorder, delete. */
 class HrisApiPeopleViewsClient {
+  private readonly BASE_PATH = "/people-views";
+
   public list(): Promise<PeopleView[]> {
-    return hrisApiClient.get<PeopleView[]>("/people-views");
+    return hrisApiClient.get<PeopleView[]>(this.BASE_PATH);
   }
 
   public create(body: PeopleViewUpsert): Promise<PeopleView> {
-    return hrisApiClient.post<PeopleView>("/people-views", body as unknown as Record<string, unknown>);
+    return hrisApiClient.post<PeopleView>(`${this.BASE_PATH}/create`, { name: body.name, payload: body.payload });
   }
 
-  public update(id: string, body: PeopleViewUpsert): Promise<PeopleView> {
-    return hrisApiClient.put<PeopleView>(`/people-views/${id}`, body);
+  public update(id: string, body: Partial<PeopleViewUpsert>): Promise<PeopleView> {
+    return hrisApiClient.patch<PeopleView, Partial<PeopleViewUpsert>>(`${this.BASE_PATH}/${id}`, body);
   }
 
-  public duplicate(id: string): Promise<PeopleView> {
-    return hrisApiClient.post<PeopleView>(`/people-views/${id}/duplicate`);
+  /** Puts the caller's views in this order; answers the whole row in its new order. */
+  public reorder(ids: string[]): Promise<PeopleView[]> {
+    return hrisApiClient.post<PeopleView[]>(`${this.BASE_PATH}/reorder`, { ids });
   }
 
   public remove(id: string): Promise<void> {
-    return hrisApiClient.delete<void>(`/people-views/${id}`);
-  }
-
-  public listShares(id: string): Promise<PeopleViewShare[]> {
-    return hrisApiClient.get<PeopleViewShare[]>(`/people-views/${id}/shares`);
-  }
-
-  public share(id: string, grantees: ShareGrantee[]): Promise<PeopleViewShare[]> {
-    return hrisApiClient.post<PeopleViewShare[]>(`/people-views/${id}/shares`, { grantees });
-  }
-
-  public previewShare(id: string, grantees: SharePreviewGrantee[]): Promise<SharePreview> {
-    return hrisApiClient.post<SharePreview>(`/people-views/${id}/shares/preview`, { grantees });
-  }
-
-  public updateShare(id: string, shareId: string, permission: SharePermission): Promise<PeopleViewShare> {
-    return hrisApiClient.put<PeopleViewShare>(`/people-views/${id}/shares/${shareId}`, { permission });
-  }
-
-  public unshare(id: string, shareId: string): Promise<void> {
-    return hrisApiClient.delete<void>(`/people-views/${id}/shares/${shareId}`);
+    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
   }
 }
 

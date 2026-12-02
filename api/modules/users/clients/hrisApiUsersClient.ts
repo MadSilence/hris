@@ -80,6 +80,10 @@ export type PersonDeleteImpactDTO = {
   approvalsSignedForOthers: number;
   directReports: number;
   reportsMoveTo: string | null;
+  /** Salary rows that go with the person (SALARY_DESIGN.md § 8.3); the dialog's words for them are Part E's. */
+  salaryChanges?: number;
+  /** Closed pay periods stored for the person, which go too. */
+  payPeriods?: number;
 };
 
 /** A new person needs a first and last name; everything else is optional and a draft is the result. */

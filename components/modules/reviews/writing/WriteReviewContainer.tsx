@@ -98,8 +98,8 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, touched]);
 
-  if (review.error) return <div className="mx-auto max-w-3xl"><ErrorState error={review.error} /></div>;
-  if (!w) return <Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-popover" aria-busy="true" />;
+  if (review.error) return <div className="max-w-3xl"><ErrorState error={review.error} /></div>;
+  if (!w) return <Skeleton className="h-96 w-full max-w-3xl rounded-popover" aria-busy="true" />;
 
   const submit = async () => {
     setError(null);
@@ -130,7 +130,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   const hasContext = w.context.length > 0 || w.peersHeldBack > 0 || w.upwardHeldBack > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-6xl flex-col gap-6 pb-16">
       <StickyPageBar className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <SettingsPageHeader title={t(REVIEW_KIND_KEYS[w.kind])} backHref="/reviews/me" className="min-w-0 flex-1" />

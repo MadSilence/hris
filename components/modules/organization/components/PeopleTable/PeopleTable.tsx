@@ -1,43 +1,238 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/cn";
+import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
-import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
-import { SampleBadge } from "@/components/modules/demo";
-import { Badge } from "@/components/desact/badge";
-import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
-import { PeopleTableSkeleton } from "@/components/modules/organization/components/PeopleTable/PeopleTableSkeleton";
-import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
-import { AttributeType } from "@/models/attribute/AttributeType";
-import { catalogLabel } from "@/models/attribute/managedCatalogs";
-import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
-import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
-import { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
-import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
-import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
+import { useRowWindow } from "@/components/ui/DataTable";
+import { useScrollFade } from "@/components/ui/ScrollFade/useScrollFade";
+import { cn } from "@/lib/cn";
+import type { UsersSearchItemDTO } from "@/models/user/fields";
+import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { sortKeyForColumn } from "@/components/modules/organization/components/PeopleTable/peopleSort";
-import { columnWidthClass, columnWidthPx } from "@/components/modules/organization/components/PeopleTable/peopleColumns";
-import { DataTable, stickyColumn } from "@/components/ui/DataTable";
-import { ListEmptyState } from "@/components/feedback/ListEmptyState";
-
-/** The Name column — both names in one (there is no Last name column). */
-const NAME_COLUMN = "sys:first_name";
+import {
+  columnIcon,
+  gridMinWidth,
+  gridTemplate,
+} from "@/components/modules/organization/components/PeopleTable/peopleColumns";
+import {
+  NAME_COLUMN,
+  PeopleCell,
+  profileHref,
+} from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
-
-// One search result. Aliased rather than redeclared: the local copy had drifted from the DTO
-// (nullability of the name fields), which is what forced the `as any` at the call site.
 type Row = UsersSearchItemDTO;
 
+export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
 
-type ColumnItem = {
-  id: string;
-  label: string;
-  checked: boolean;
-  group?: "system" | "other";
+/** The row checkbox at rest (P21): 1 px border-field, not the kit's 1.5 px strong one; ticked and partial as the kit. */
+export const ROW_CHECKBOX = "border border-field";
+
+/**
+ * The People table (the package of 2026-12-01, P14–P23; the margin rule PM3) — no frame, no line above the column
+ * titles, full width between the page's edges. One CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in
+ * `globals.css`: titles 40 with a 14 px icon, rows 48, lines inset to the page's edges, the hover and selected plates,
+ * the vertical line after Name in the rows only. The titles stay on top while the list scrolls; the bottom fades; a
+ * narrow window scrolls sideways with the checkbox and Name held (QA23).
+ */
+export const PeopleGrid: React.FC<{
+  visibleColumns: PeopleColumn[];
+  fieldsMeta?: FieldMeta[];
+  sort?: SortState;
+  onSortChange?: (next: SortState) => void;
+  /** The header checkbox: the rows loaded, ticked, partly ticked. */
+  headerChecked?: boolean | "indeterminate";
+  onToggleAll?: (checked: boolean) => void;
+  headerDisabled?: boolean;
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
+  /** Instead of rows: a state centred in the free area under the column titles (P25). */
+  overlay?: React.ReactNode;
+  children?: React.ReactNode;
+}> = ({
+  visibleColumns,
+  fieldsMeta,
+  sort = null,
+  onSortChange,
+  headerChecked = false,
+  onToggleAll,
+  headerDisabled,
+  scrollRef,
+  overlay,
+  children,
+}) => {
+  const t = useTranslations("organization");
+  const fadeRef = useScrollFade<HTMLDivElement>();
+  const ownRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      ownRef.current = el;
+      fadeRef(el);
+      if (scrollRef) (scrollRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+    },
+    [fadeRef, scrollRef],
+  );
+
+  // The checkbox and Name paint the page behind themselves only while something is scrolled under them.
+  useEffect(() => {
+    const el = ownRef.current;
+    if (!el) return;
+    const update = () => el.toggleAttribute("data-scrolled-x", el.scrollLeft > 0);
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    return () => el.removeEventListener("scroll", update);
+  }, []);
+
+  const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
+  const ids = visibleColumns.map((c) => c.id);
+  const template = gridTemplate(ids);
+  // QA23: Name and the checkbox are held only while Name is the first column, which is where it belongs.
+  const nameFirst = ids[0] === NAME_COLUMN;
+
+  // As Documents (P22): a title toggles A–Z / Z–A; another column starts at A–Z.
+  const toggleSort = (sortKey: string) =>
+    onSortChange?.({ fieldId: sortKey, dir: sort?.fieldId === sortKey && sort.dir === "asc" ? "desc" : "asc" });
+
+  return (
+    <div
+      ref={setRef}
+      role="table"
+      aria-label={t("layout.people.title")}
+      className="people-grid scroll-thumb @container relative flex min-h-0 flex-1 flex-col overflow-auto"
+    >
+      <div
+        className="flex min-h-full flex-col"
+        style={{ minWidth: `calc(${gridMinWidth(ids)}px + 2 * var(--edge))` }}
+      >
+        <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
+          <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
+            <Checkbox
+              className={ROW_CHECKBOX}
+              checked={headerChecked}
+              onCheckedChange={(checked) => onToggleAll?.(checked === true)}
+              aria-label={t("table.selectAll")}
+              disabled={headerDisabled}
+            />
+          </span>
+          {visibleColumns.map((column) => {
+            const sortKey = sortKeyForColumn(column.id, metaById.get(column.id));
+            const active = !!sort && !!sortKey && sort.fieldId === sortKey;
+            return (
+              <span
+                key={column.id}
+                role="columnheader"
+                aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
+                data-sticky={nameFirst && column.id === NAME_COLUMN ? "name" : undefined}
+                onClick={() => sortKey && toggleSort(sortKey)}
+                className={cn(
+                  "group/head flex h-full items-center gap-1.5 px-3 text-label whitespace-nowrap",
+                  active ? "text-primary" : "text-tertiary",
+                  sortKey && "cursor-pointer select-none hover:text-secondary",
+                )}
+              >
+                <Icon icon={columnIcon(column.id)} size="sm" className="size-3.5 shrink-0" />
+                <span className="truncate">{column.label}</span>
+                {active ? (
+                  <Icon icon={sort.dir === "asc" ? ArrowUp01Icon : ArrowDown01Icon} size="sm" className="size-3.5 shrink-0" />
+                ) : sortKey ? (
+                  <Icon
+                    icon={ArrowUp01Icon}
+                    size="sm"
+                    className="size-3.5 shrink-0 text-tertiary opacity-0 group-hover/head:opacity-100"
+                  />
+                ) : null}
+              </span>
+            );
+          })}
+        </div>
+
+        {overlay ? (
+          // Sticky to the left edge and as wide as the window, so a state is centred in what the reader sees.
+          <div className="sticky left-0 flex min-h-0 w-[100cqw] flex-1 flex-col">{overlay}</div>
+        ) : (
+          <div role="rowgroup">{children}</div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/** One person (P17–P20): 48 high; a click on the row opens the profile, the checkbox and links keep their own. */
+export const PeopleRow = React.forwardRef<
+  HTMLDivElement,
+  {
+    row: Row;
+    visibleColumns: PeopleColumn[];
+    metaById: Map<string, FieldMeta>;
+    checked: boolean;
+    onToggle?: (id: string, checked: boolean) => void;
+  }
+>(({ row, visibleColumns, metaById, checked, onToggle }, ref) => {
+  const t = useTranslations("organization");
+  const router = useRouter();
+  const ids = visibleColumns.map((c) => c.id);
+  const nameFirst = ids[0] === NAME_COLUMN;
+  return (
+    <div
+      ref={ref}
+      role="row"
+      data-grid-row="body"
+      data-selected={checked || undefined}
+      className="group/row cursor-pointer"
+      style={{ gridTemplateColumns: gridTemplate(ids) }}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a,button,[role=checkbox]")) return;
+        router.push(profileHref(row.id));
+      }}
+    >
+      <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
+        <Checkbox
+          className={ROW_CHECKBOX}
+          checked={checked}
+          onCheckedChange={(v) => onToggle?.(row.id, v === true)}
+          aria-label={t("table.selectRow")}
+        />
+      </span>
+      {visibleColumns.map((column) => (
+        <span
+          key={column.id}
+          role="cell"
+          data-col={column.id === NAME_COLUMN ? "name" : undefined}
+          data-sticky={nameFirst && column.id === NAME_COLUMN ? "name" : undefined}
+          className="flex min-w-0 items-center px-3 text-body text-primary"
+        >
+          <PeopleCell row={row} colId={column.id} meta={metaById.get(column.id)} />
+        </span>
+      ))}
+    </div>
+  );
+});
+PeopleRow.displayName = "PeopleRow";
+
+const BAR = "h-2.5 shimmer rounded-pill bg-mist";
+const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
+
+/** A row while the list loads (P26, H18): the checkbox, a circle and a bar in Name, a bar per cell. */
+export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
+  const ids = visibleColumns.map((c) => c.id);
+  return (
+    <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids) }}>
+      <span className="flex items-center justify-center">
+        <span className="block size-4 rounded-glyph border border-field bg-card" />
+      </span>
+      {ids.map((id, col) => (
+        <span key={id} className="flex items-center gap-2.5 px-3">
+          {id === NAME_COLUMN || id === "sys:manager" ? (
+            <span className={cn("shrink-0 shimmer rounded-pill bg-mist", id === NAME_COLUMN ? "size-7" : "size-5")} />
+          ) : null}
+          <span className={cn(BAR, SKELETON_BARS[(index + col) % SKELETON_BARS.length])} />
+        </span>
+      ))}
+    </div>
+  );
 };
 
 type PeopleTableProps = {
@@ -52,20 +247,14 @@ type PeopleTableProps = {
   onToggleOne?: (id: string, checked: boolean) => void;
   onToggleAllOnPage?: (ids: string[], checked: boolean) => void;
   fieldsMeta?: FieldMeta[];
-  visibleColumns: ColumnItem[];
-  /** The search box's text and whether a filter is on — they decide which empty screen an empty page is. */
-  query?: string;
-  filtered?: boolean;
-  /** Takes every filter off — the filtered empty screen's "Clear all". */
-  onClearFilters?: () => void;
+  visibleColumns: PeopleColumn[];
+  /** Instead of rows: the empty, no-results, no-match or error state (P25). */
+  overlay?: React.ReactNode;
 };
 
-// Was `toISOString().slice(0,10)`, which converts to UTC and therefore showed Created/Updated as a
-// different day to different readers.
-// The short style, the month as a word and the order by the company's country, no year in the current one — "23 Jul
-// 2021", "19 Nov" (the designers' round 2, PE3).
-const formatDate = (iso: string | null | undefined, formatDisplayDate: (value: string) => string) => (iso ? formatDisplayDate(iso) : "");
+const NO_SELECTION: Set<string> = new Set();
 
+/** The flat list: every row of the search, paged endlessly. The grouped list is `PeopleGroupedRows` in the same grid. */
 export default function PeopleTable({
   data = [],
   isLoading = false,
@@ -74,426 +263,71 @@ export default function PeopleTable({
   onLoadMore,
   sort = { fieldId: "first_name", dir: "asc" },
   onSortChange,
-  selectedIds = new Set(),
+  selectedIds = NO_SELECTION,
   onToggleOne,
   onToggleAllOnPage,
-  query,
-  filtered,
-  onClearFilters,
   fieldsMeta,
   visibleColumns,
+  overlay,
 }: PeopleTableProps) {
-  const active = sort;
-
-  const t = useTranslations("organization");
-  const formatDisplayDate = useShortDates().date;
-  const locale = useDisplayLocale();
-  const displayLanguage = useDisplayLanguage();
-  const tCommon = useTranslations("common");
-  const metaById = useMemo(() => {
-    const map = new Map<string, FieldMeta>();
-    for (const f of fieldsMeta ?? []) map.set(f.id, f);
-    return map;
-  }, [fieldsMeta]);
-
+  const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const pageIds = useMemo(() => data.map((r) => r.id), [data]);
-
   const allChecked = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const someChecked = !allChecked && pageIds.some((id) => selectedIds.has(id));
 
   // Infinite scroll: load the next page when the sentinel nears the bottom of the scroll area.
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = scrollRef.current;
     const target = sentinelRef.current;
-    if (!root || !target || !hasMore) return;
-    const obs = new IntersectionObserver(
-      (entries) => entries[0]?.isIntersecting && onLoadMore?.(),
-      { root, rootMargin: "300px" },
-    );
+    if (!root || !target || !hasMore || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver((entries) => entries[0]?.isIntersecting && onLoadMore?.(), {
+      root,
+      rootMargin: "300px",
+    });
     obs.observe(target);
     return () => obs.disconnect();
   }, [hasMore, onLoadMore, data.length]);
 
-  const toggleSort = (sortKey: string) => {
-    if (!onSortChange) return;
-    if (!active || active.fieldId !== sortKey) {
-      onSortChange({ fieldId: sortKey, dir: "asc" });
-      return;
-    }
-    if (active.dir === "asc") {
-      onSortChange({ fieldId: sortKey, dir: "desc" });
-      return;
-    }
-    onSortChange(null);
-  };
-
-  const renderCell = (row: Row, colId: string) => {
-    // The name column carries both names; there is no separate Last name column any more.
-    if (colId === NAME_COLUMN) {
-      const name =
-        [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.email || "Unnamed";
-
-      const chip = (
-        <UserChip
-          id={row.id}
-          name={name}
-          avatarUrl={row.avatarUrl}
-          firstName={row.firstName}
-          lastName={row.lastName}
-        />
-      );
-      // A person the company's example made, or added in a demo: deleted when it goes live (DEMO_PLAN.md 4.3).
-      if (!row.isSample) return chip;
-      // The chip is always whole, 8 after the name; the name in front of it gives way with … and its full self in a
-      // tooltip (the designers' fix PE1). The cell keeps its own right padding.
-      return (
-        <div className="flex min-w-0 items-center gap-2">
-          <UserChip
-            id={row.id}
-            name={name}
-            avatarUrl={row.avatarUrl}
-            firstName={row.firstName}
-            lastName={row.lastName}
-            className="min-w-0"
-          />
-          <SampleBadge className="flex-none" />
-        </div>
-      );
-    }
-
-    const sysKey = sysKeyFromId(colId);
-
-    if (sysKey) {
-      switch (sysKey) {
-        case "email":
-          return <span>{row.email}</span>;
-        case "status":
-          // Two axes, side by side: employment first, then the account, and the second one only
-          // when it has something to say. Without it "Not Started" covered a person starting on
-          // Monday, a person who has not accepted their invitation, and a draft nobody has begun.
-          return (
-            <div className="flex flex-wrap items-center gap-1">
-              <UserStatusBadge status={row.status}/>
-              <AccountStatusBadge accountStatus={row.accountStatus}/>
-            </div>
-          );
-        case "created_at":
-          return <span className="text-tertiary">{formatDate(row.createdAt, formatDisplayDate)}</span>;
-        case "updated_at":
-          return <span className="text-tertiary">{formatDate(row.updatedAt, formatDisplayDate)}</span>;
-        case "last_name":
-          return <span>{row.lastName}</span>;
-        case "first_name":
-          return <span>{row.firstName}</span>;
-        case "hire_date":
-          return <span className="text-tertiary">{formatDate(row.hireDate, formatDisplayDate)}</span>;
-        case "employment_type":
-          return <span>{row.employmentType}</span>;
-        case "probation_end":
-          return <span className="text-tertiary">{formatDate(row.probationEnd, formatDisplayDate)}</span>;
-        case "termination_date":
-          return <span className="text-tertiary">{formatDate(row.terminationDate, formatDisplayDate)}</span>;
-        case "date_of_birth":
-          return <span className="text-tertiary">{formatDate(row.dateOfBirth, formatDisplayDate)}</span>;
-
-        // ── References to other entities ────────────────────────────────────────────────
-        case "job":
-          return <span>{row.jobName}</span>;
-        // Derived from the position the person holds — there is no grade on a person.
-        // The column id is `sys:level`; "job_level" alone never matched, so the cell was always empty.
-        case "level":
-        case "job_level":
-          return <RefValue value={row.level} />;
-        case "department":
-          return <RefValue value={row.department} />;
-        case "office":
-          return <RefValue value={row.office} />;
-        case "legal_entity":
-          return <RefValue value={row.legalEntity} />;
-        case "team":
-          return <RefList values={row.teams} />;
-        case "role":
-          return <RefList values={row.roles} />;
-        case "calendar":
-          return (
-            <RefList
-              values={row.calendars?.map((c) => ({ id: c.id, name: c.name }))}
-            />
-          );
-        case "policy":
-          return <RefList values={row.policies} />;
-        // Computed (TwoStepSql), read-only: a factor in use, and whether the requirement covers the person.
-        case "two_step":
-          return <TwoStepBadge state={row.twoStep} size="sm" />;
-        case "manager":
-          return <PersonValue value={row.manager} />;
-
-        default:
-          return null;
-      }
-    }
-
-    const val = row.custom?.[colId];
-    const meta = metaById.get(colId);
-    if (!meta) return null;
-
-    // A sensitive value the reader may not see arrives as the mask. It is drawn as absent-but-present,
-    // muted and labelled, rather than as text that looks like somebody typed dots.
-    if (isMaskedValue(val) || (meta.type === "SELECT" && isMaskedValue(optionValueLabel(val)))) {
-      return (
-        <span className="text-tertiary" title={t("table.maskedValue")}>
-          {typeof val === "string" ? val : optionValueLabel(val)}
-        </span>
-      );
-    }
-
-    switch (meta.type) {
-      // A PERSON attribute stores a user id and the backend resolves it to {id, name, avatarUrl};
-      // it is a person like any other, so it gets the same chip as the Name and Manager columns.
-      case "PERSON":
-        return <PersonValue value={asPersonRef(val)} raw={val} />;
-
-      case "TEXT":
-      case "EMAIL":
-      case "URL":
-        return <span>{valueToString(val)}</span>;
-
-      // Stored as the English name; read in the reader's language when it is one (WALK_QUESTIONS § 27 (b)).
-      case "COUNTRY":
-      case "LANGUAGE":
-        return <span>{catalogLabel(meta.type as AttributeType, valueToString(val) ?? "", displayLanguage)}</span>;
-
-      // An option is a pair: the id it is matched by, and the text it is read by.
-      case "SELECT":
-        return <span>{optionValueLabel(val)}</span>;
-
-      case "CHECKBOX":
-        return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label="checked" />;
-
-      case "NUMBER": {
-        const n = typeof val === "number" ? val : Number(val);
-        return Number.isNaN(n) ? null : <span>{Intl.NumberFormat(locale).format(n)}</span>;
-      }
-
-      case "DATE": {
-        const s = typeof val === "string" ? val : null;
-        return <span className="text-tertiary">{formatDate(s, formatDisplayDate)}</span>;
-      }
-
-      case "MULTI_SELECT": {
-        const arr = Array.isArray(val)
-          ? val.map((v) => optionValueLabel(v)).filter((s): s is string => s != null)
-          : [];
-        if (!arr.length) return null;
-        return (
-          <span className="text-tertiary">{arr.join(", ")}</span>
-        );
-      }
-
-      // Stored as a list of records; the cell used to print it as JSON.
-      case "MONEY":
-      case "ADDRESS":
-      case "OBJECT": {
-        const summary = objectValueSummary(tCommon, meta.type, val, undefined, locale);
-        return summary ? <span title={summary}>{summary}</span> : null;
-      }
-
-      default:
-        return <span>{valueToString(val)}</span>;
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-0 flex-1 overflow-hidden bg-page">
-        <PeopleTableSkeleton columns={visibleColumns} />
-      </div>
-    );
-  }
-
-  // QA23: Name never under 240; when the columns need more than the window, the table scrolls sideways with the checkbox
-  // and Name held still — Name only while it is the first column, which is where it belongs.
-  const nameFirst = visibleColumns[0]?.id === NAME_COLUMN;
-  const widths = visibleColumns.map((column) => columnWidthPx(column.id));
-  const stickyName = (id: string) => (nameFirst && id === NAME_COLUMN ? stickyColumn("name") : {});
+  // Only the rows near the viewport are drawn once a long list has been scrolled far (HARDENING_PLAN 5.4).
+  const rows = useRowWindow(data.length, scrollRef);
 
   return (
-    <DataTable
-      scroll="both"
+    <PeopleGrid
+      visibleColumns={visibleColumns}
+      fieldsMeta={fieldsMeta}
+      sort={sort}
+      onSortChange={onSortChange}
+      headerChecked={allChecked ? true : someChecked ? "indeterminate" : false}
+      onToggleAll={(checked) => onToggleAllOnPage?.(pageIds, checked)}
+      headerDisabled={pageIds.length === 0}
       scrollRef={scrollRef}
-      frameClassName="min-h-0 flex-1 bg-page"
-      checkboxWidth={48}
-      fixedWidths={widths.filter((w): w is number => w !== undefined)}
-      flexibleColumns={widths.filter((w) => w === undefined).length}
-      after={
-        <>
-          {/* Infinite-scroll sentinel + loading indicator */}
-          <div ref={sentinelRef} />
-          {isLoadingMore ? (
-            <div className="py-3 text-center text-body text-tertiary">{t("table.loadingMore")}</div>
-          ) : null}
-        </>
-      }
+      overlay={isLoading ? undefined : overlay}
     >
-        <TableHeader className="sticky top-0 z-10 bg-page [&_tr]:border-divider">
-          <TableRow>
-            <TableHead className="w-12" {...stickyColumn("check")}>
-              <Checkbox
-                checked={allChecked ? true : someChecked ? "indeterminate" : false}
-                onCheckedChange={(checked) => onToggleAllOnPage?.(pageIds, checked === true)}
-                aria-label={t("table.selectAll")}
-                disabled={pageIds.length === 0}
-              />
-            </TableHead>
-
-            {visibleColumns.map((column) => {
-              // A system column sorts by its bare key, a custom attribute by `attr:<id>` — and only
-              // where the backend marks the field `sortable`.
-              const sortKey = sortKeyForColumn(column.id, metaById.get(column.id));
-              const isSortable = !!sortKey;
-              const isActive = !!active && !!sortKey && active.fieldId === sortKey;
-
-              return (
-                <TableHead
-                  key={column.id}
-                  {...stickyName(column.id)}
-                  onClick={() => sortKey && toggleSort(sortKey)}
-                  title={isSortable ? column.label : undefined}
-                  className={cn("truncate", columnWidthClass(column.id), isSortable && "cursor-pointer select-none")}
-                >
-                  <span className="inline-flex max-w-full items-center gap-1 align-middle text-primary">
-                    <span className="truncate">{column.label}</span>
-                    {isActive ? (
-                      <span className="shrink-0 text-tertiary" aria-hidden>
-                        {active.dir === "asc" ? "↑" : "↓"}
-                      </span>
-                    ) : null}
-                  </span>
-                </TableHead>
-              );
-            })}
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {data.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={visibleColumns.length + 1}>
-                <PeopleEmptyState query={query} filtered={filtered} onClearFilters={onClearFilters} />
-              </TableCell>
-            </TableRow>
-          ) : null}
-
-          {data.map((row) => {
-            const checked = selectedIds.has(row.id);
-            return (
-              <TableRow
-                key={row.id}
-                data-state={checked ? "selected" : undefined}
-                className="border-divider hover:bg-subtle [&_td]:py-2"
-              >
-                <TableCell className="w-12" {...stickyColumn("check")}>
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={(v) => onToggleOne?.(row.id, v === true)}
-                    aria-label={t("table.selectRow")}
-                  />
-                </TableCell>
-
-                {visibleColumns.map((column) => (
-                  <TableCell key={column.id} className="truncate" {...stickyName(column.id)}>
-                    {renderCell(row, column.id)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            );
-          })}
-        </TableBody>
-    </DataTable>
+      {isLoading ? (
+        Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)
+      ) : (
+        <>
+          {rows.before > 0 ? <div aria-hidden style={{ height: rows.before }} /> : null}
+          {data.slice(rows.start, rows.end).map((row, i) => (
+            <PeopleRow
+              key={row.id}
+              ref={i === 0 ? rows.measure : undefined}
+              row={row}
+              visibleColumns={visibleColumns}
+              metaById={metaById}
+              checked={selectedIds.has(row.id)}
+              onToggle={onToggleOne}
+            />
+          ))}
+          {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
+          <div ref={sentinelRef} />
+          {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
+          {/* Room for the 72 px fade, so the last row can be read once scrolled to (P23). */}
+          <div aria-hidden className="h-18 flex-none" />
+        </>
+      )}
+    </PeopleGrid>
   );
-}
-
-
-/** Nobody yet, the search missed, or a filter left nobody — the shared ladder decides which. */
-const PeopleEmptyState: React.FC<{
-  query?: string;
-  filtered?: boolean;
-  onClearFilters?: () => void;
-}> = ({ query, filtered, onClearFilters }) => {
-  const t = useTranslations("organization");
-  return (
-    <ListEmptyState
-      query={query}
-      filtered={filtered}
-      noMatchTitle={t("table.empty.noMatch")}
-      onClearFilters={onClearFilters}
-      scene="people"
-      title={t("table.empty.title")}
-      description={t("table.empty.description")}
-    />
-  );
-};
-
-function sysKeyFromId(id: string): string | null {
-  if (!id.startsWith("sys:")) return null;
-  return id.slice(4) || null;
-}
-
-
-/**
- * A person in a cell: chip with avatar and a link to the profile, like the Name column.
- *
- * `raw` is the fallback for a value the backend could not resolve — a deleted user, or free text
- * typed before the attribute validated its input. Showing it beats showing a dash: at least the
- * person editing can see what is in there.
- */
-const PersonValue: React.FC<{ value?: PersonRefDTO | null; raw?: unknown }> = ({ value, raw }) => {
-  if (value) {
-    return <UserChip id={value.id} name={value.name} avatarUrl={value.avatarUrl} />;
-  }
-
-  const fallback = raw == null ? null : valueToString(raw);
-  return <span className={fallback ? "text-tertiary" : ""}>{fallback}</span>;
-};
-
-/** The resolved shape the backend sends for a PERSON attribute, or null if it is still raw. */
-function asPersonRef(value: unknown): PersonRefDTO | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-
-  const candidate = value as { id?: unknown; name?: unknown; avatarUrl?: unknown };
-  if (typeof candidate.id !== "string" || typeof candidate.name !== "string") return null;
-
-  return {
-    id: candidate.id,
-    name: candidate.name,
-    avatarUrl: typeof candidate.avatarUrl === "string" ? candidate.avatarUrl : null,
-  };
-}
-
-/** A single-valued reference (office, department, legal entity). */
-const RefValue: React.FC<{ value?: RefDTO | null }> = ({ value }) =>
-  value ? <span>{value.name}</span> : null;
-
-/** A multi-valued reference (teams, roles, calendars) — chips, so a long list stays scannable. */
-const RefList: React.FC<{ values?: RefDTO[] }> = ({ values }) => {
-  if (!values?.length) return null;
-
-  return (
-    <div className="flex flex-wrap gap-1">
-      {values.map((v) => (
-        <Badge key={v.id} variant="neutral" className="font-normal">
-          {v.name}
-        </Badge>
-      ))}
-    </div>
-  );
-};
-
-function valueToString(v: unknown): string | null {
-  if (v == null) return null;
-  if (Array.isArray(v)) return v.map(String).join(", ");
-  if (typeof v === "object") return JSON.stringify(v);
-  return String(v);
 }

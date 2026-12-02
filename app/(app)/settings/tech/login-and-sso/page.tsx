@@ -15,7 +15,7 @@ export default function LoginSsoSettingsPage() {
   const t = useTranslations("settings");
   const canIdentity = useCanAccess("SETTINGS.IDENTITY", "MANAGE");
   return (
-    <div className="flex flex-col gap-6 px-8">
+    <div className="flex flex-col gap-6">
       <SettingsPageHeader title={t("menu.items.loginSso")} backHref="/settings" />
       <PageDescription>{t("loginSso.description")}</PageDescription>
       <section className="space-y-4">

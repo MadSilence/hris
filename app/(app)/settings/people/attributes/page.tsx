@@ -11,7 +11,7 @@ const AttributesSettingsPage = async () => {
   return (
   <PageGate resource="PEOPLE.ATTRIBUTES" action="VIEW">
     <div className="space-y-6">
-      <div className="px-8 space-y-4">
+      <div className="space-y-4">
         <SettingsPageHeader title={t("title")} backHref="/settings"/>
 
         <PageDescription className="text-body text-tertiary/90">
@@ -19,7 +19,7 @@ const AttributesSettingsPage = async () => {
         </PageDescription>
       </div>
 
-      <div className="px-8">
+      <div>
         <PersonFieldsTabs/>
       </div>
     </div>

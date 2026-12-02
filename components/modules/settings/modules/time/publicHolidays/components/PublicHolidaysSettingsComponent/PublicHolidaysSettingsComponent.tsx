@@ -275,8 +275,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
 
   return (
     <>
-      <div className="flex h-[calc(100cqh-6rem)] flex-col overflow-hidden">
-        <div className="shrink-0 px-8 pt-2">
+      <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
+        <div className="shrink-0">
           <div className="space-y-2">
             <SettingsPageHeader title={t("publicHolidays.list.title")} backHref="/settings" />
             <PageDescription className="text-body text-tertiary/90">
@@ -308,7 +308,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
           />
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
+        <div className="flex min-h-0 flex-1 flex-col pb-6">
           {!isLoading && !hasCalendars ? (
             <ListEmptyState
               scene="calendar"

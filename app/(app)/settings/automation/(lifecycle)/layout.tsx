@@ -82,7 +82,7 @@ export default function LifecycleSettingsLayout({ children }: { children: ReactN
       fallback={<AccessDenied/>}
     >
       <div className="space-y-6">
-        <div className="px-8 space-y-4">
+        <div className="space-y-4">
           <SettingsPageHeader title={t(activeTab.labelKey)} backHref="/settings"/>
 
           <PageDescription className="text-body text-tertiary/90">
@@ -90,7 +90,7 @@ export default function LifecycleSettingsLayout({ children }: { children: ReactN
           </PageDescription>
         </div>
 
-        <div className="px-8">
+        <div>
           <Tabs value={activeTab.id} className="w-full">
             <TabsList>
               {visibleTabs.map((tab) => {

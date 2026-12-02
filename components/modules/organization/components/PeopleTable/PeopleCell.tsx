@@ -1,0 +1,222 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Checkbox } from "@/components/desact/checkbox";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
+import { SampleBadge } from "@/components/modules/demo";
+import { TruncatedText } from "@/components/ui/DataTable";
+import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
+import { cn } from "@/lib/cn";
+import { AttributeType } from "@/models/attribute/AttributeType";
+import { catalogLabel } from "@/models/attribute/managedCatalogs";
+import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
+import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
+import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
+import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
+import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
+
+/** The Name column — both names in one (there is no Last name column). */
+export const NAME_COLUMN = "sys:first_name";
+
+export const profileHref = (id: string) => `/organization/people/${id}/personal`;
+
+export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "email">): string =>
+  [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.email || "";
+
+const initialsOf = (name: string): string => {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const raw = words.length >= 2 ? words[0][0] + words[1][0] : name.trim().slice(0, 2);
+  return (raw || "—").toUpperCase();
+};
+
+/** A face: the photo, or the initials on the name's tag colour (SPEC § 8). 28 in Name, 20 in Manager (P18, P19). */
+export const PersonAvatar: React.FC<{ name: string; avatarUrl?: string | null; size: "row" | "ref" }> = ({
+  name,
+  avatarUrl,
+  size,
+}) => (
+  <Avatar className={size === "row" ? "size-7" : "size-5"}>
+    {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
+    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
+  </Avatar>
+);
+
+/** "—" in tertiary: a cell with nothing in it, said rather than left blank (Manager, P19). */
+const Nobody: React.FC = () => <span className="text-tertiary">—</span>;
+
+const Text: React.FC<{ value?: string | null; dim?: boolean }> = ({ value, dim }) =>
+  value ? <TruncatedText text={value} className={cn("block", dim && "text-tertiary")} /> : null;
+
+/** A person in a cell — the Manager column and a PERSON attribute: avatar 20 and the full name (P19). */
+const PersonValue: React.FC<{ value?: PersonRefDTO | null; raw?: unknown }> = ({ value, raw }) => {
+  if (value) {
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        <PersonAvatar name={value.name} avatarUrl={value.avatarUrl} size="ref" />
+        <TruncatedText text={value.name} />
+      </span>
+    );
+  }
+  // A value the backend could not resolve — a deleted user, free text typed before the attribute validated its input.
+  const fallback = raw == null ? null : valueToString(raw);
+  return fallback ? <Text value={fallback} dim /> : <Nobody />;
+};
+
+/** The resolved shape the backend sends for a PERSON attribute, or null if it is still raw. */
+function asPersonRef(value: unknown): PersonRefDTO | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const candidate = value as { id?: unknown; name?: unknown; avatarUrl?: unknown };
+  if (typeof candidate.id !== "string" || typeof candidate.name !== "string") return null;
+  return {
+    id: candidate.id,
+    name: candidate.name,
+    avatarUrl: typeof candidate.avatarUrl === "string" ? candidate.avatarUrl : null,
+  };
+}
+
+const refNames = (values?: RefDTO[] | null): string | null =>
+  values?.length ? values.map((v) => v.name).join(", ") : null;
+
+function valueToString(v: unknown): string | null {
+  if (v == null) return null;
+  if (Array.isArray(v)) return v.map(String).join(", ");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+/** The Name cell (P18): avatar 28 and the name 14/20 500, cut with … and whole in a tooltip; the demo's Sample chip. */
+export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
+  const name = fullName(row);
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <PersonAvatar name={name} avatarUrl={row.avatarUrl} size="row" />
+      <Link
+        href={profileHref(row.id)}
+        className="min-w-0 text-body font-medium text-primary no-underline group-hover/row:text-accent-text"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <TruncatedText text={name} className="block" />
+      </Link>
+      {row.isSample ? <SampleBadge className="flex-none" /> : null}
+    </span>
+  );
+};
+
+/** One cell of a row, by its column. */
+export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta?: FieldMeta }> = ({ row, colId, meta }) => {
+  const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
+  const dates = useShortDates();
+  const locale = useDisplayLocale();
+  const displayLanguage = useDisplayLanguage();
+  const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
+
+  if (colId === NAME_COLUMN) return <NameCell row={row} />;
+
+  if (colId.startsWith("sys:")) {
+    switch (colId.slice(4)) {
+      case "email":
+        return <Text value={row.email} />;
+      case "status":
+        // Two axes, side by side: employment for everyone (Active too, P20), then the account only when it has
+        // something to say — Invited, Blocked, Draft.
+        return (
+          <span className="flex items-center gap-1.5">
+            <UserStatusBadge status={row.status} />
+            <AccountStatusBadge accountStatus={row.accountStatus} />
+          </span>
+        );
+      case "created_at":
+        return date(row.createdAt);
+      case "updated_at":
+        return date(row.updatedAt);
+      case "last_name":
+        return <Text value={row.lastName} />;
+      case "hire_date":
+        return date(row.hireDate);
+      case "employment_type":
+        return <Text value={row.employmentType} />;
+      case "probation_end":
+        return date(row.probationEnd);
+      case "termination_date":
+        return date(row.terminationDate);
+      case "date_of_birth":
+        return date(row.dateOfBirth);
+      case "job":
+        return <Text value={row.jobName} />;
+      // Derived from the position the person holds — there is no grade on a person.
+      case "level":
+      case "job_level":
+        return <Text value={row.level?.name} />;
+      case "department":
+        return <Text value={row.department?.name} />;
+      case "office":
+        return <Text value={row.office?.name} />;
+      case "legal_entity":
+        return <Text value={row.legalEntity?.name} />;
+      case "team":
+        return <Text value={refNames(row.teams)} />;
+      case "role":
+        return <Text value={refNames(row.roles)} />;
+      case "calendar":
+        return <Text value={refNames(row.calendars)} />;
+      case "policy":
+        return <Text value={refNames(row.policies)} />;
+      // Computed (TwoStepSql), read-only: a factor in use, and whether the requirement covers the person.
+      case "two_step":
+        return <TwoStepBadge state={row.twoStep} size="sm" />;
+      case "manager":
+        return <PersonValue value={row.manager} />;
+      default:
+        return null;
+    }
+  }
+
+  const val = row.custom?.[colId];
+  if (!meta) return null;
+
+  // A sensitive value the reader may not see arrives as the mask: drawn as absent-but-present, muted and labelled.
+  if (isMaskedValue(val) || (meta.type === "SELECT" && isMaskedValue(optionValueLabel(val)))) {
+    return (
+      <span className="truncate text-tertiary" title={t("table.maskedValue")}>
+        {typeof val === "string" ? val : optionValueLabel(val)}
+      </span>
+    );
+  }
+
+  switch (meta.type) {
+    case "PERSON":
+      return <PersonValue value={asPersonRef(val)} raw={val} />;
+    case "TEXT":
+    case "EMAIL":
+    case "URL":
+      return <Text value={valueToString(val)} />;
+    // Stored as the English name; read in the reader's language when it is one (WALK_QUESTIONS § 27 (b)).
+    case "COUNTRY":
+    case "LANGUAGE":
+      return <Text value={catalogLabel(meta.type as AttributeType, valueToString(val) ?? "", displayLanguage)} />;
+    case "SELECT":
+      return <Text value={optionValueLabel(val)} />;
+    case "CHECKBOX":
+      return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label={meta.label ?? colId} />;
+    case "NUMBER": {
+      const n = typeof val === "number" ? val : Number(val);
+      return val == null || Number.isNaN(n) ? null : <Text value={Intl.NumberFormat(locale).format(n)} />;
+    }
+    case "DATE":
+      return date(typeof val === "string" ? val : null);
+    case "MULTI_SELECT": {
+      const arr = Array.isArray(val) ? val.map((v) => optionValueLabel(v)).filter((s): s is string => s != null) : [];
+      return arr.length ? <Text value={arr.join(", ")} /> : null;
+    }
+    // Stored as a list of records; the cell used to print it as JSON.
+    case "MONEY":
+    case "ADDRESS":
+    case "OBJECT":
+      return <Text value={objectValueSummary(tCommon, meta.type, val, undefined, locale)} />;
+    default:
+      return <Text value={valueToString(val)} />;
+  }
+};

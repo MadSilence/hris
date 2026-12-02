@@ -34,8 +34,8 @@ const nameOf = (u: PickedUser, fallback: string) => [u.firstName, u.lastName].fi
  */
 export function NominationContainer({ participantId }: { participantId: string }) {
   const nomination = useReviewNomination(participantId);
-  if (nomination.error) return <div className="mx-auto max-w-3xl"><ErrorState error={nomination.error} /></div>;
-  if (!nomination.data) return <Skeleton className="mx-auto h-64 w-full max-w-3xl rounded-popover" aria-busy="true" />;
+  if (nomination.error) return <div className="max-w-3xl"><ErrorState error={nomination.error} /></div>;
+  if (!nomination.data) return <Skeleton className="h-64 w-full max-w-3xl rounded-popover" aria-busy="true" />;
   return <NominationView n={nomination.data} />;
 }
 
@@ -93,7 +93,7 @@ function NominationView({ n }: { n: Nomination }) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-16">
+    <div className="flex w-full max-w-3xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <SettingsPageHeader title={title} backHref="/reviews/me" className="min-w-0 flex-1" />
         <StatusBadge status={n.status === "APPROVED" ? "active" : "draft"} label={t(REVIEW_NOMINATION_STATUS_KEYS[n.status])} />

@@ -23,9 +23,13 @@ export const FILLABLE = [
   "sys:office",
   "sys:legal_entity",
   "sys:department",
+  "sys:date_of_birth",
 ] as const;
 type Fillable = (typeof FILLABLE)[number];
-const FILLABLE_KEY: Record<Fillable, "hireDate" | "probationEnd" | "terminationDate" | "manager" | "job" | "office" | "legalEntity" | "department"> = {
+const FILLABLE_KEY: Record<
+  Fillable,
+  "hireDate" | "probationEnd" | "terminationDate" | "manager" | "job" | "office" | "legalEntity" | "department" | "dateOfBirth"
+> = {
   "sys:hire_date": "hireDate",
   "sys:probation_end": "probationEnd",
   "sys:termination_date": "terminationDate",
@@ -34,6 +38,9 @@ const FILLABLE_KEY: Record<Fillable, "hireDate" | "probationEnd" | "terminationD
   "sys:office": "office",
   "sys:legal_entity": "legalEntity",
   "sys:department": "department",
+  // Offered to wait for, not to watch change (NEED_TO_DISCUSS § 41, answered 2026-12-01): preboarding can wait for a
+  // newcomer's birthday before HR's payroll step.
+  "sys:date_of_birth": "dateOfBirth",
 };
 
 /** A fillable field's name. */

@@ -4,7 +4,7 @@ import { LifecycleTemplatesContainer } from "@/components/modules/lifecycle/temp
 
 const OnboardingTemplatesSettingsPage: FC = () => (
   <PageGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="VIEW">
-    <div className="px-8">
+    <div>
       <LifecycleTemplatesContainer type="ONBOARDING"/>
     </div>
   </PageGate>

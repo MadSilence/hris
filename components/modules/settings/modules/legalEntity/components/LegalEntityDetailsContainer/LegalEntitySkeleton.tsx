@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Separator } from "@/components/desact/separator";
 
 export const LegalEntitySkeleton = () => (
-  <div className="space-y-8 px-8">
+  <div className="space-y-8">
     <div className="flex items-center gap-4">
       <Skeleton className="h-10 w-10 rounded-pill"/>
       <Skeleton className="h-9 w-64"/>

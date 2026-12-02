@@ -2,11 +2,7 @@
 
 import { FC, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Cancel01Icon, LayoutTable01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { DropdownMenu, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
-import { ChoiceMenuContent } from "@/components/desact/choice-menu";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { FilterPopover } from "@/components/audience/FilterPopover";
@@ -14,7 +10,7 @@ import { AppliedFilterChip } from "@/components/audience/AppliedFilterChips";
 import type { AudienceField } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
-import { groupingLabel } from "@/components/modules/calendar/lib/grouping";
+import { GroupControl, filterChipsShown } from "@/components/ui/Grouping";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
 
 /**
@@ -35,7 +31,7 @@ export const usePersonField = (): AudienceField => {
  * takes it — so the conditions fold into "+N more" earlier here than the three of the shared rule.
  */
 export const calendarChipsShown = ({ grouped, person }: { grouped: boolean; person: boolean }): number =>
-  Math.max(0, 1 - (grouped ? 1 : 0) - (person ? 1 : 0));
+  filterChipsShown(1, { grouped, person });
 
 type Props = {
   query: string;
@@ -135,73 +131,5 @@ export const CompanyCalendarToolbar: FC<Props> = ({
         ]}
       />
     </div>
-  );
-};
-
-/**
- * Group (N06c, N07). Ungrouped: a ghost **Group ▾**. Grouped: a picked pill — accent-subtle, a 1 px accent ring, 32
- * high — "Group:" and the dimension in accent with ▾ (the menu), a short divider and × (ungroups). The menu opens
- * right under it, right edges aligned, 220 wide: "Group by" over None · Department · Team · Office, the picked one in
- * accent with a tick. One dimension at a time, offered only where the reader could filter by it.
- */
-const GroupControl: FC<{
-  grouping: CompanyCalendarGrouping | null;
-  options: CompanyCalendarGrouping[];
-  onChange: (next: CompanyCalendarGrouping | null) => void;
-}> = ({ grouping, options, onChange }) => {
-  const t = useTranslations("calendar");
-  const tCommon = useTranslations("common");
-  const menu = (
-    <ChoiceMenuContent
-      align="end"
-      className="w-55"
-      label={t("toolbar.groupBy")}
-      options={([null, ...options] as (CompanyCalendarGrouping | null)[]).map((option) => ({
-        value: option,
-        label: option ? groupingLabel(t, option) : tCommon("values.none"),
-      }))}
-      value={grouping}
-      onChange={onChange}
-    />
-  );
-
-  if (grouping === null) {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" className="text-secondary">
-            <Icon icon={LayoutTable01Icon} size="sm" />
-            {t("toolbar.group")}
-            <Icon icon={ArrowDown01Icon} size="sm" />
-          </Button>
-        </DropdownMenuTrigger>
-        {menu}
-      </DropdownMenu>
-    );
-  }
-
-  return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-accent-subtle px-3 ring-1 ring-accent-ring">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button type="button" className="inline-flex items-center gap-1.5 text-label outline-none focus-visible:underline">
-            <Icon icon={LayoutTable01Icon} size="sm" className="size-3.5 text-accent-text" />
-            <span className="font-normal text-secondary">{t("toolbar.groupPicked")}</span>
-            <span className="font-medium text-accent-text">{groupingLabel(t, grouping)}</span>
-            <Icon icon={ArrowDown01Icon} size="sm" className="size-3.5 text-accent-text" />
-          </button>
-        </DropdownMenuTrigger>
-        {menu}
-      </DropdownMenu>
-      <span aria-hidden className="h-3.5 w-px bg-accent-ring" />
-      <button
-        type="button"
-        aria-label={t("toolbar.ungroup")}
-        onClick={() => onChange(null)}
-        className="flex rounded-pill text-accent-text outline-none focus-visible:shadow-focus"
-      >
-        <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
-      </button>
-    </span>
   );
 };

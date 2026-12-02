@@ -80,7 +80,7 @@ export const TasksPageContainer: React.FC = () => {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1360px] flex-col pb-10">
+    <div className="flex w-full max-w-[1360px] flex-col pb-10">
       <PageTitle>{t("page.title")}</PageTitle>
       {tabs}
 

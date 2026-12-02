@@ -7,7 +7,7 @@ export default async function ProcessPage({ params }: Props) {
   const { id } = await params;
   return (
     <PageGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="VIEW">
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="w-full max-w-6xl">
         <ProcessDetailContainer processId={id} />
       </div>
     </PageGate>

@@ -7,6 +7,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { Cancel01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
+import { Checkbox } from "@/components/desact/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
 
@@ -44,7 +45,14 @@ export const SelectionBar: React.FC<{
   /** Beside the count — "Select all 214 matching" in People. */
   extra?: React.ReactNode;
   actions: SelectionAction[];
-}> = ({ count, onClear, label, extra, actions }) => {
+  /**
+   * `checkbox` — People's bar (the package of 2026-12-01, H07, P24): a partial checkbox first (it clears), "3 selected",
+   * a short divider before `extra`, × last. `close`, the default, is the Documents bar: × first. Both take the company
+   * colour on the border and the shadow — one bar product-wide (`DESIGN_SYSTEM.md` § 7), not the neutral hairline H07
+   * draws.
+   */
+  lead?: "close" | "checkbox";
+}> = ({ count, onClear, label, extra, actions, lead = "close" }) => {
   const t = useTranslations("common");
   const bar = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -105,16 +113,25 @@ export const SelectionBar: React.FC<{
         role="region"
         aria-label={t("selection.selected", { count })}
         className={cn(
-          "sticky top-0 z-20 flex h-12 items-center gap-1 rounded-popover border border-accent-ring bg-card px-2 shadow-selection transition-shadow",
+          "sticky top-0 z-20 flex h-12 items-center gap-1 rounded-popover border bg-card transition-shadow",
+          "border-accent-ring shadow-selection",
+          lead === "checkbox" ? "pr-2 pl-4" : "px-2",
           stuck && "shadow-popover",
         )}
       >
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}
-                className="hover:bg-mist">
-          <Icon icon={Cancel01Icon} size="sm" />
-        </Button>
-        <span className="text-label text-primary tabular-nums">{label ?? t("selection.selected", { count })}</span>
-        {extra ? <span className="ml-2 flex items-center gap-2">{extra}</span> : null}
+        {lead === "checkbox" ? (
+          <Checkbox checked="indeterminate" onCheckedChange={onClear} aria-label={t("selection.clear")} />
+        ) : (
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}
+                  className="hover:bg-mist">
+            <Icon icon={Cancel01Icon} size="sm" />
+          </Button>
+        )}
+        <span className={cn("text-primary tabular-nums", lead === "checkbox" ? "ml-2.5 text-body font-medium" : "text-label")}>
+          {label ?? t("selection.selected", { count })}
+        </span>
+        {extra && lead === "checkbox" ? <span aria-hidden className="mx-2 h-5 w-px bg-divider" /> : null}
+        {extra ? <span className={cn("flex items-center gap-2", lead === "close" && "ml-2")}>{extra}</span> : null}
         <span className="flex-1" />
         <div className="flex items-center gap-1">
           {shown.map((action) => (
@@ -147,6 +164,12 @@ export const SelectionBar: React.FC<{
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {lead === "checkbox" ? (
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}
+                    className="hover:bg-mist">
+              <Icon icon={Cancel01Icon} size="sm" />
+            </Button>
+          ) : null}
         </div>
       </div>
     </>

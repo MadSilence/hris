@@ -5,7 +5,7 @@ type Context = { params: Promise<{ path: string[] }> };
 
 /**
  * A root page asked for on a company's address — `/pricing`, `/signup` — sent to the root.
- * `middleware.ts` rewrites those requests to `/leave-for-root/<the path>`; see `LEAVE_FOR_ROOT_ROUTE` for
+ * `proxy.ts` rewrites those requests to `/leave-for-root/<the path>`; see `LEAVE_FOR_ROOT_ROUTE` for
  * why this is a route handler rather than a redirect in the middleware.
  *
  * The path comes from the route's own segments: `request.url` here is still the URL the browser asked for,

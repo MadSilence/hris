@@ -63,6 +63,8 @@ export type AttendanceLogDay = {
   loggedMinutes: number;
   overtimeMinutes: number;
   entries: AttendanceEntry[];
+  /** On leave: whether the leave is paid; null when not on leave (a pay period takes an unpaid day off). */
+  paidLeave?: boolean | null;
 };
 
 export type AttendanceLog = {

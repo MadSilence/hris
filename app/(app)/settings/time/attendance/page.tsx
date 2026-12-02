@@ -3,14 +3,13 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import PageDescription from "@/components/ui/PageDescription/PageDescription";
 import { PageGate } from "@/components/auth/PageGate";
 import {
-  AttendanceRateField,
   CompanyWorkdayNorm,
   WorkScheduleSettingsContainer,
 } from "@/components/modules/attendance/schedule";
 
 /**
- * Attendance settings: how long a company working day is, which money field prices logged time, and the
- * personal schedules that override the working day.
+ * Attendance settings: how long a company working day is, and the personal schedules that override it. Logged time
+ * is priced from the salary record (an hourly salary in force on the day), not from a field chosen here.
  * Logged time itself lives on the Attendance page and the person profile; this is the norm behind it.
  */
 const AttendanceSettingsPage = async () => {
@@ -18,7 +17,7 @@ const AttendanceSettingsPage = async () => {
   return (
   <PageGate resource="PEOPLE.PROFILE" action="VIEW">
     <div className="space-y-6">
-      <div className="px-8 space-y-4">
+      <div className="space-y-4">
         <SettingsPageHeader title={t("settingsPages.attendance.title")} backHref="/settings"/>
 
         <PageDescription className="text-body text-tertiary/90">
@@ -26,9 +25,8 @@ const AttendanceSettingsPage = async () => {
         </PageDescription>
       </div>
 
-      <div className="space-y-10 px-8">
+      <div className="space-y-10">
         <CompanyWorkdayNorm/>
-        <AttendanceRateField/>
         <WorkScheduleSettingsContainer/>
       </div>
     </div>

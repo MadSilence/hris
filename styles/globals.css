@@ -18,7 +18,14 @@
  * appears on hover on a desktop is always visible here, `opacity-0 group-hover:opacity-100 touch:opacity-100`, and is
  * never copied into a ⋯ instead (`technical_documentation/ui/ACTIONS_AND_MENUS.md` § 11).
  */
-@custom-variant touch (@media (hover: none), (pointer: coarse));
+/* The block form: the one-line form splits at the comma, so "(pointer: coarse)" became a selector that matched nothing
+   and a coarse pointer on a device that can also hover never got the always-visible actions (found by Turbopack's CSS
+   check, 2026-12-01). */
+@custom-variant touch {
+  @media (hover: none), (pointer: coarse) {
+    @slot;
+  }
+}
 
 /*
  * The package names the families ("Inter"); next/font serves them under generated names
@@ -28,6 +35,21 @@
   --font-text: var(--font-family-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-heading: var(--font-family-inter-tight), "Inter Tight", var(--font-family-inter), system-ui, sans-serif;
   --font-mono: var(--font-family-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * The page margins (PM1, the designers' product-wide rule of 2026-12-01; `technical_documentation/ui/DESIGN_SYSTEM.md`
+ * § 7). The sides are the package's `--page-padding` (48) and `--page-padding-narrow` (32, below 1280). The top is not:
+ * a sidebar page's title starts 32 from the top at every width, so the shell's vertical inset is its own value, and the
+ * bottom keeps it. An owner exception, so here and not in `noddo/tokens.css`.
+ *
+ * `--page-fill-height` is the height of a page that fills the area under the banners: the shell's size container
+ * (`main`, so `cqh`) less both vertical insets — `h-(--page-fill-height)`, never a typed `6rem`. A custom property is
+ * not resolved where it is declared, so `100cqh` is measured on the element that uses it.
+ */
+:root {
+  --page-padding-y: 32px;
+  --page-fill-height: calc(100cqh - 2 * var(--page-padding-y));
 }
 
 /*
@@ -863,7 +885,7 @@
 /* A list of records in a table (`DataTable`, components/ui/DataTable; QA23): when it scrolls sideways the row checkbox
    and the Name column stay put. A sticky cell paints the surface behind itself, and the row's own hover or selection
    colour when it has one (every row colour is opaque), so nothing scrolls through it; Name draws a hairline on its
-   right edge while something is under it. */
+   right edge while something is under it — in the rows only, never in the column titles (PM2). */
 .data-table { --data-table-surface: var(--surface-page); }
 .data-table[data-surface="card"] { --data-table-surface: var(--surface-card); }
 .data-table [data-sticky] { position: sticky; z-index: 1; background-color: var(--data-table-surface); }
@@ -871,7 +893,50 @@
 .data-table [data-sticky="name"] { left: var(--data-table-check, 0px); }
 .data-table tr:hover > [data-sticky] { background-color: var(--surface-row-hover); }
 .data-table tr[data-state="selected"] > [data-sticky] { background-color: var(--accent-subtle); }
-.data-table[data-scrolled-x] [data-sticky="name"] { box-shadow: inset -1px 0 0 var(--border-divider); }
+.data-table[data-scrolled-x] td[data-sticky="name"] { box-shadow: inset -1px 0 0 var(--border-divider); }
+
+/* The People table (`PeopleTable`, the package of 2026-12-01 P15–P24 with the margin rule PM3): full width between the
+   page's edges, no frame. A row is one grid — the checkbox sits on the page's left line (`--edge`, 48, 32 under 1280),
+   the content ends on the right one; its line is inset to those edges, the hover and selected plates 12 further out (36
+   in). Name draws its vertical line in the rows only, never in the column titles (PM2). The checkbox and Name stay put
+   when the table scrolls sideways (QA23) and paint the page, or the row's plate, behind themselves while something is
+   under them. The bottom fades over 72 px while there is more below (P23). */
+.people-grid { --edge: var(--page-padding-narrow); }
+@media (min-width: 1280px) { .people-grid { --edge: var(--page-padding); } }
+.people-grid[data-fade-bottom] { mask-image: linear-gradient(to bottom, black calc(100% - 72px), transparent 100%); }
+.people-grid [data-grid-row] {
+  position: relative; display: grid; align-items: center; padding: 0 var(--edge) 0 calc(var(--edge) - 12px);
+}
+.people-grid [data-grid-row] > * { position: relative; min-width: 0; }
+.people-grid [data-grid-row]::after {
+  content: ""; position: absolute; left: var(--edge); right: var(--edge); bottom: 0; height: 1px;
+  background: var(--border-divider); pointer-events: none;
+}
+/* `flex: none`: the rows sit in a flex column that overflows — without it the titles' 40 shrank to their text, 18 (the walk
+   of 2026-12-02). */
+.people-grid [data-grid-row="head"] { position: sticky; top: 0; z-index: 3; height: 40px; flex: none; background: var(--surface-page); }
+.people-grid [data-grid-row="body"] { height: 48px; flex: none; }
+.people-grid [data-grid-row="body"]::before {
+  content: ""; position: absolute; inset: 0 calc(var(--edge) - 12px); border-radius: var(--radius-popover);
+  pointer-events: none;
+}
+.people-grid [data-grid-row="body"]:hover::before { background: var(--surface-subtle); }
+.people-grid [data-grid-row="body"][data-selected]::before { background: var(--accent-subtle); border-radius: var(--radius-control); }
+.people-grid [data-grid-row="body"] > [data-col="name"] { align-self: stretch; box-shadow: inset -1px 0 0 var(--border-divider); }
+.people-grid [data-sticky] { position: sticky; z-index: 1; }
+.people-grid [data-sticky="check"] { left: calc(var(--edge) - 12px); }
+.people-grid [data-sticky="name"] { left: calc(var(--edge) + 28px); }
+.people-grid[data-scrolled-x] [data-grid-row="head"] > [data-sticky],
+.people-grid[data-scrolled-x] [data-grid-row="body"] > [data-sticky] { background: var(--surface-page); }
+.people-grid[data-scrolled-x] [data-grid-row="body"]:hover > [data-sticky] { background: var(--surface-subtle); }
+.people-grid[data-scrolled-x] [data-grid-row="body"][data-selected] > [data-sticky] { background: var(--accent-subtle); }
+.people-grid [data-grid-band] {
+  display: flex; align-items: center; gap: 8px; height: 32px; margin: -1px var(--edge) 0; padding: 0 12px;
+  border-top: 2px solid var(--border-divider); border-bottom: 2px solid var(--border-divider); position: relative;
+  background: var(--surface-page);
+}
+.people-grid [data-grid-band] { width: calc(100% - 2 * var(--edge)); }
+.people-grid [data-grid-section][data-collapsed] + [data-grid-section] > [data-grid-band] { border-top: 0; margin-top: 0; }
 
 /* Home's deck: a card leaves to the right on Approve, to the left on Skip (SPEC § 11 timings). */
 @keyframes deck-approve {
@@ -1027,11 +1092,13 @@
 .appearance-heading { margin: 0; font: 600 44px/46px var(--font-heading); letter-spacing: -0.035em; overflow-wrap: anywhere; }
 .appearance-step-number { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 9999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 12px; line-height: 22px; font-weight: 600; }
-/* The page (L1): the column 40 from the sidebar, 420 wide, the stage 56 after it and to the window's edges. The column
-   fits 1440 x 932 under a banner: on a short window its gaps close up before anything is pushed under Save (AP1). */
-.appearance-page { display: flex; height: 100%; min-height: 0; gap: 56px; padding-left: 40px; }
+/* The page (L1): the column on the page margin (PM1: 48, 32 under 1280 — L1 drew 40), 420 wide, the stage 56 after it
+   and to the window's edges. The column fits 1440 x 932 under a banner: on a short window its gaps close up before
+   anything is pushed under Save (AP1). */
+.appearance-page { display: flex; height: 100%; min-height: 0; gap: 56px; padding-left: var(--page-padding-narrow); }
+@media (min-width: 1280px) { .appearance-page { padding-left: var(--page-padding); } }
 .appearance-column { width: 420px; flex: none; display: flex; flex-direction: column; min-height: 0; }
-.appearance-steps { display: flex; flex-direction: column; gap: 32px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 24px; }
+.appearance-steps { display: flex; flex-direction: column; gap: 32px; flex: 1; min-height: 0; overflow-y: auto; padding-top: var(--page-padding-y); }
 .appearance-intro { display: flex; flex-direction: column; gap: 12px; }
 .appearance-intro > :first-child { margin-bottom: 10px; }
 .appearance-save { display: flex; align-items: center; gap: 12px; padding: 24px 0 32px; }

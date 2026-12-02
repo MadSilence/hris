@@ -190,6 +190,14 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: PERSONAL_SCOPES,
       },
       {
+        // Mirrors ResourceRegistry: a person's salary (SA5) — View reads the whole record, Edit changes it. The person
+        // always reads their own short view without it, and nobody but a System Owner changes their own.
+        code: "PEOPLE.SALARY",
+        messageKey: "peopleSalary",
+        supportedActions: ["VIEW", "EDIT"],
+        supportedScopes: PERSONAL_SCOPES,
+      },
+      {
         code: "REPORTS.REPORT",
         messageKey: "reportsReport",
         supportedActions: ALL_ACTIONS,

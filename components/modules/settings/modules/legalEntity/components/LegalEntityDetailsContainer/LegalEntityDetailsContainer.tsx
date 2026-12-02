@@ -139,14 +139,14 @@ export default function LegalEntityDetailsContainer({
 
   if (isLoading) {
     return (
-      <div className="px-8">
+      <div>
         <LegalEntitySkeleton/>
       </div>
     );
   }
 
   if (!entity) {
-    return <div className="px-8 py-6 text-body text-tertiary">{tPlaces("notFound")}</div>;
+    return <div className="py-6 text-body text-tertiary">{tPlaces("notFound")}</div>;
   }
 
   const current = values ?? mapEntity(entity);
@@ -211,7 +211,7 @@ export default function LegalEntityDetailsContainer({
   };
 
   return (
-    <div className="space-y-6 px-8">
+    <div className="space-y-6">
       <SettingsPageHeader
         title={entity.name}
         backHref="/settings/general/legal-entities"

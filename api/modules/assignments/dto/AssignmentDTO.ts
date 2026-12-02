@@ -28,7 +28,7 @@ export type AssignmentSkipReason =
   | "USER_NOT_FOUND"
   | "DOMAIN_ERROR"
   | "INVALID_TARGET"
-  /** A live rule left a value set by hand alone (AUTOMATIONS_DESIGN.md § 7). */
+  /** A live rule left a value set by hand alone (AUTOMATIONS.md § 7). */
   | "HAND_OVERRIDE"
   /** Another live rule already sets this single-valued field for the person. */
   | "RULE_CONFLICT";

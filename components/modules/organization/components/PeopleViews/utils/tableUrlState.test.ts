@@ -18,13 +18,15 @@ const filters: FilterDTO[] = [
 ];
 
 describe("tableUrlState", () => {
-  it("round-trips columns, filters, sort, search and the drafts segment", () => {
+  it("round-trips columns, filters, sort, search, the drafts segment, the view and the grouping", () => {
     const state = {
       columns: ["sys:first_name", "attr:1234", "sys:email"],
       filters,
       sort: { fieldId: "attr:1234", dir: "desc" as const },
       q: "  anna ",
       drafts: true,
+      view: "v-1",
+      grouping: "TEAM" as const,
     };
 
     const query = encodeTableState(state, defaults);
@@ -35,6 +37,7 @@ describe("tableUrlState", () => {
       columns: state.columns,
       filters,
       sort: state.sort,
+      grouping: "TEAM",
     });
   });
 
@@ -73,12 +76,18 @@ describe("tableUrlState", () => {
   });
 
   it("falls back to the default for a part that does not parse, rather than refusing the link", () => {
-    const decoded = decodeTableState(new URLSearchParams("f=%7Bnot-json&sort=hire_date:sideways&cols="));
+    const decoded = decodeTableState(new URLSearchParams("f=%7Bnot-json&sort=hire_date:sideways&cols=&group=SALARY"));
 
     expect(decoded.filters).toEqual([]);
     expect(decoded.sort).toBeUndefined();
     expect(decoded.columns).toBeNull();
-    expect(urlStateToPayload(decoded, defaults)).toEqual({ columns: defaults.columns, filters: [], sort: defaults.sort });
+    expect(decoded.grouping).toBeNull();
+    expect(urlStateToPayload(decoded, defaults)).toEqual({
+      columns: defaults.columns,
+      filters: [],
+      sort: defaults.sort,
+      grouping: null,
+    });
   });
 
   it("drops a filter that is not shaped like one", () => {

@@ -37,11 +37,8 @@ import {
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
 import { useMovePersonToDepartment } from "@/components/modules/settings/modules/departments/hooks/useMovePersonToDepartment/useMovePersonToDepartment";
-import { DepartmentCanvas } from "@/components/modules/settings/modules/departments/components/DepartmentCanvas";
-import { COMPANY_NODE_ID } from "@/components/modules/settings/modules/departments/components/DepartmentCanvas/CompanyNode";
-import { DepartmentBlocksView } from "@/components/modules/settings/modules/departments/components/DepartmentBlocksView/DepartmentBlocksView";
+import { CARD_H, COMPANY_NODE_ID } from "@/components/modules/settings/modules/departments/components/canvasConstants";
 import type { DepartmentBlocksHandlers } from "@/components/modules/settings/modules/departments/components/DepartmentBlocksView/DepartmentBlocksContext";
-import { CARD_H } from "@/components/modules/settings/modules/departments/components/DepartmentBlocksView/DepartmentBlockNode";
 import {
   DepartmentSearchBar,
   type DepartmentSearchMode,
@@ -66,6 +63,20 @@ import {
 } from "@/components/modules/settings/shared/ExportOrgTreeModal";
 import type { DepartmentPerson, DepartmentTreeNode } from "@/models/departments";
 import { Illustration } from "@/components/illustrations";
+import dynamic from "next/dynamic";
+
+// The canvases carry xyflow: loaded apart, so the page around them is not held back by it (HARDENING_PLAN 5.5).
+const DepartmentCanvas = dynamic(
+  () => import("@/components/modules/settings/modules/departments/components/DepartmentCanvas").then((m) => m.DepartmentCanvas),
+  { ssr: false },
+);
+const DepartmentBlocksView = dynamic(
+  () =>
+    import("@/components/modules/settings/modules/departments/components/DepartmentBlocksView/DepartmentBlocksView").then(
+      (m) => m.DepartmentBlocksView,
+    ),
+  { ssr: false },
+);
 
 /** Mirrors MAX_DEPTH on the backend: a deeper drop is refused before the request is made. */
 const MAX_DEPTH = 10;

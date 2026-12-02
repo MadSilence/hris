@@ -8,7 +8,7 @@ const DocumentCategoriesSettingsPage = () => (
   <PageGate
     resource="PEOPLE.DOCUMENT_CATEGORIES"
     action="MANAGE">
-    <div className="px-8">
+    <div>
       <DocumentCategoriesContainer/>
     </div>
   </PageGate>

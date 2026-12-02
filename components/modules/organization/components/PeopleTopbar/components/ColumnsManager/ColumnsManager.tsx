@@ -2,12 +2,11 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DragDropVerticalIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { DragDropVerticalIcon, LockIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Input } from "@/components/desact/input";
 import { Checkbox } from "@/components/desact/checkbox";
-import { Badge } from "@/components/desact/badge";
 
 import { ReorderableList } from "@/components/utils/ReorderableList/ReorderableList";
 import type { SortableApi } from "@/components/utils/SortableRow";
@@ -25,7 +24,9 @@ type ColumnsManagerProps = {
 };
 
 /**
- * Chosen columns sit at the top, in the order the table uses, and only they can be dragged: order
+ * Columns (H17): a 240-wide popover titled "Columns" — a handle, a checkbox and the name per row; **Name is always on**,
+ * a lock where its handle would be. A search field stands under the title for a company with many attributes (the
+ * board draws six system columns; a long list is not drawn). Chosen columns sit at the top, in the order the table uses, and only they can be dragged: order
  * means nothing for a column that is not shown, and a grip handle on one is an invitation to a
  * change that does not happen.
  */
@@ -52,8 +53,6 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
     };
   }, [columns, pinnedId]);
 
-  const selectedCount = pinned.length + draggable.length;
-
   const visibleDraggable = draggable.filter(matches);
   const visibleHidden = hidden.filter(matches);
   const nothingFound = query && !pinned.some(matches) && !visibleDraggable.length && !visibleHidden.length;
@@ -65,7 +64,7 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
       <div
         ref={sortable?.setNodeRef}
         style={sortable?.style}
-        className="flex items-center gap-2 rounded-control px-1.5 py-1.5 hover:bg-mist/60"
+        className="flex h-8 items-center gap-2.5 rounded-control px-2.5 text-body hover:bg-row-hover"
       >
         {sortable ? (
           <button
@@ -91,14 +90,18 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
         <span className="flex-1 truncate text-body text-primary" title={item.label}>
           {item.label}
         </span>
+        {isPinned ? (
+          <Icon icon={LockIcon} size="sm" className="size-3.5 shrink-0 text-tertiary" aria-label={t("columns.locked")} />
+        ) : null}
       </div>
     );
   };
 
   return (
-    <div className="flex w-[280px] flex-col gap-2">
-      <div className="relative">
-        <Icon icon={Search01Icon} size="sm" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-tertiary" />
+    <div className="flex w-full flex-col gap-1">
+      <div className="px-2.5 pt-2 pb-1 text-hint font-medium text-tertiary">{t("columns.title")}</div>
+      <div className="relative px-1">
+        <Icon icon={Search01Icon} size="sm" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary" />
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -106,13 +109,6 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
           className="h-9 pl-8"
           aria-label={t("columns.search")}
         />
-      </div>
-
-      <div className="flex items-center justify-between px-1 text-hint font-medium text-tertiary">
-        <span>{t("columns.shown")}</span>
-        <Badge variant="neutral" className="font-normal">
-          {selectedCount}
-        </Badge>
       </div>
 
       <div className="max-h-[320px] overflow-y-auto">

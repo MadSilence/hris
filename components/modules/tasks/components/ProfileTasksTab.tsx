@@ -61,7 +61,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
 
   if (showCompleted) {
     return (
-      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 pt-1">
+      <div className="flex w-full max-w-[1360px] flex-col gap-5 pt-1">
         <CompletedTrail parent={t("bar.allTasks")} count={data?.completedCount ?? null} onBack={() => setShowCompleted(false)} />
         <CompletedView today={data?.today} columns={["doneBy"]} query={completed} />
       </div>
@@ -95,7 +95,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1360px] flex-col pb-10">
+    <div className="flex w-full max-w-[1360px] flex-col pb-10">
       {data && data.processes.length > 0 && (
         <div className="mb-[18px] flex flex-wrap gap-x-2.5 gap-y-2">
           {data.processes.map((process) => (

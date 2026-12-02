@@ -1,0 +1,2084 @@
+# Sidebar › Salary page — every string, state by state
+
+Generated from the board exports (visible text and aria-labels); the sidebar and the profile header are left out. Product strings are the UI; names, amounts and dates are sample content.
+
+## PP12-PageRowOpen
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- AB
+- Anouk Bakker
+- €4,550
+- €3,900
+- —
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- November
+- Unpaid leave
+- 13–14 Nov · 2 days × €200
+- Overtime
+- 3:15 h × €25
+- +€81
+- Bonus
+- Q3 sales target
+- +€200
+- Allowance
+- Remote work
+- +€70
+- Open salary
+- Open attendance
+- All pay periods
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+
+## PP13-PageWindow
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- AB
+- Anouk Bakker
+- €4,550
+- €3,900
+- —
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- November
+- Unpaid leave
+- 13–14 Nov · 2 days × €200
+- Overtime
+- 3:15 h × €25
+- +€81
+- Bonus
+- Q3 sales target
+- +€200
+- Allowance
+- Remote work
+- +€70
+- Open salary
+- Open attendance
+- All pay periods
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Kate Wilson · Pay periods
+- 2026
+- 2025
+- 2024
+- 1–31 Oct
+- €4,351
+- +€151
+- 1–30 Sep
+- 1–31 Aug
+- 1–31 Jul
+- 1–30 Jun
+- €4,470
+- 1–31 May
+- €4,161
+- −€190
+- 1–30 Apr
+- 1–31 Mar
+- €7,745
+- +€3,945
+- 1–28 Feb
+- €3,920
+- +€120
+- 1–31 Jan
+- Total 2026
+- €50,122
+- €45,000
+- −€590
+- +€5,712
+- Close  (label)
+
+## PP14-ManyCurrencies
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 412
+- EUR
+- 180
+- USD
+- 96
+- GBP
+- 41
+- 27 more
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- —
+- +MDL 1,500
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- NP
+- Nora Price
+- $6,400
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 180 people
+- €742,310
+- €701,900
+- −€12,480
+- +€52,890
+- Total USD
+- 96 people
+- $588,200
+- $560,000
+- −$4,100
+- +$32,300
+- Total GBP
+- 41 people
+- £201,450
+- £196,800
+- −£2,050
+- +£6,700
+- Show all 30 currencies
+
+## PP15-AllCurrencies
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 412
+- EUR
+- 180
+- USD
+- 96
+- GBP
+- 41
+- 27 more
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- —
+- +MDL 1,500
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- NP
+- Nora Price
+- $6,400
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 180 people
+- €742,310
+- €701,900
+- −€12,480
+- +€52,890
+- Total USD
+- 96 people
+- $588,200
+- $560,000
+- −$4,100
+- +$32,300
+- Total GBP
+- 41 people
+- £201,450
+- £196,800
+- −£2,050
+- +£6,700
+- Show all 30 currencies
+- Totals by currency
+- To be paid for 1–30 Nov · 30 currencies · most people first
+- Search currencies
+- Currency
+- People
+- PLN
+- 22 people
+- zł 412,800
+- RON
+- 14 people
+- lei 168,300
+- MDL
+- 11 people
+- MDL 512,000
+- CHF
+- 8 people
+- CHF 71,900
+- SEK
+- 7 people
+- kr 298,400
+- CZK
+- 6 people
+- Kč 401,000
+- NOK
+- 5 people
+- kr 236,500
+- DKK
+- 4 people
+- kr 172,000
+- HUF
+- Ft 3,120,000
+- BGN
+- 3 people
+- лв 18,900
+- TRY
+- ₺ 412,000
+- Close  (label)
+
+## SL01-Opens
+
+- Salary
+- Show amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL ••••
+- —
+- AM
+- Anna Miller
+- € ••••
+- Anouk Bakker
+- DC
+- David Clark
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Ion Rusu
+- JT
+- John Taylor
+- $ ••••
+- KA
+- Karen Andersen
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- NP
+- Nora Price
+- OH
+- Oliver Hill
+- SA
+- Sana Ahmed
+- SL
+- Sofia Lind
+- an hour
+- Total EUR
+- 12 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## SL02-Shown
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- —
+- +MDL 1,500
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- NP
+- Nora Price
+- $6,400
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Total USD
+- 3 people
+- $23,700
+- $22,400
+- +$1,300
+- Total MDL
+- 2 people
+- MDL 80,167
+- MDL 80,500
+
+## SL03-RowOpen
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- AB
+- Anouk Bakker
+- €4,550
+- €3,900
+- —
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- November
+- Unpaid leave
+- 13–14 Nov · 2 days × €200
+- Overtime
+- 3:15 h × €25
+- +€81
+- Bonus
+- Q3 sales target
+- +€200
+- Allowance
+- Remote work
+- +€70
+- Open salary
+- Open attendance
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+
+## SL04-HourlyOpen
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- AB
+- Anouk Bakker
+- €4,550
+- €3,900
+- —
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Hours
+- 1–30 Nov · logged
+- 59:15 h
+- Rate
+- an hour
+- €30
+- Open salary
+- Open attendance
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+
+## SL05-NoAttendanceOpen
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- AB
+- Anouk Bakker
+- €4,550
+- €3,900
+- —
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- KA
+- Karen Andersen
+- €5,200
+- November
+- Open salary
+- Open attendance
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+
+## SL06-Folded
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group:
+- Currency
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- —
+- +$100
+- NP
+- Nora Price
+- $6,400
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- +MDL 1,500
+- IR
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Total USD
+- 3 people
+- $23,700
+- $22,400
+- +$1,300
+- Total MDL
+- 2 people
+- MDL 80,167
+- MDL 80,500
+
+## SL07-GroupMenu
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- Group by
+- None
+- Currency
+- Department
+- Team
+- Office
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- —
+- +MDL 1,500
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- NP
+- Nora Price
+- $6,400
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Total USD
+- 3 people
+- $23,700
+- $22,400
+- +$1,300
+- Total MDL
+- 2 people
+- MDL 80,167
+- MDL 80,500
+
+## SL08-ByTeam
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group:
+- Team
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- Design
+- IR
+- Inga Ruiz
+- €3,800
+- —
+- KW
+- Kate Wilson
+- €4,151
+- €4,200
+- −€400
+- +€351
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- Engineering
+- 5
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- +MDL 1,500
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- NP
+- Nora Price
+- $6,400
+- Marketing
+- KA
+- Karen Andersen
+- €5,200
+- MV
+- Marius Vaitkus
+- €3,400
+- Sales
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- Support
+- 4
+- AM
+- Anna Miller
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Total USD
+- 3 people
+- $23,700
+- $22,400
+- +$1,300
+- Total MDL
+- 2 people
+- MDL 80,167
+- MDL 80,500
+
+## SL09-NoResults
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Zoe
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- Nothing called “Zoe”
+- Try a different word.
+- No results: an empty list of dashed rows and a magnifying glass  (label)
+
+## SL10-NoMatch
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- 1
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- No people match
+- Try fewer filters.
+- Clear all
+- No results: an empty list of dashed rows and a magnifying glass  (label)
+
+## SL11-Loading
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- Person
+- To be paid
+- Taken off
+- Added
+
+## SL12-Empty
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- 1–30 Nov
+- Person
+- To be paid
+- Taken off
+- Added
+- No salaries yet
+- Add a salary on a person’s profile, and it shows up here.
+- Open People
+- Payroll: two fanned banknotes with an inner frame and an accent oval  (label)
+
+## SL13-Error
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- Person
+- To be paid
+- Taken off
+- Added
+- We couldn’t load salaries
+- Nothing is lost. Try again in a moment.
+- Try again
+- Something went wrong: a ring broken into two arcs  (label)
+
+## SL14-NoAccess
+
+- Salary
+- Not available to you
+- Ask an admin of your company for access.
+
+## SL15-LongName
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 18
+- EUR
+- 13
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL 43,500
+- MDL 42,000
+- —
+- +MDL 1,500
+- AM
+- Anna Miller
+- €4,151
+- €4,200
+- −€400
+- +€351
+- Anouk Bakker
+- €4,550
+- €3,900
+- +€650
+- DC
+- David Clark
+- €4,050
+- +€150
+- EB
+- Emma Brown
+- €5,514
+- €5,100
+- +€414
+- IR
+- Inga Ruiz
+- €3,800
+- Ion Rusu
+- MDL 36,667
+- MDL 38,500
+- −MDL 1,833
+- MH
+- Maximilian Alexander von Hohenberg-Schwarzenbach
+- €4,900
+- €4,600
+- +€300
+- JT
+- John Taylor
+- $7,300
+- $7,200
+- +$100
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- €6,272
+- €6,100
+- +€172
+- MV
+- Marius Vaitkus
+- €3,400
+- MJ
+- Mary Johnson
+- €5,603
+- €5,600
+- −€267
+- +€270
+- NP
+- Nora Price
+- $6,400
+- OH
+- Oliver Hill
+- €3,109
+- €3,100
+- −€148
+- +€157
+- SA
+- Sana Ahmed
+- $10,000
+- $8,800
+- +$1,200
+- SL
+- Sofia Lind
+- €1,778
+- €30 an hour
+- Total EUR
+- 12 people
+- €51,578
+- €48,500
+- −€1,215
+- +€2,515
+- Total USD
+- 3 people
+- $23,700
+- $22,400
+- +$1,300
+- Total MDL
+- 2 people
+- MDL 80,167
+- MDL 80,500
+
+## SL16-Air13
+
+- Salary
+- Show amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- To be paid
+- Taken off
+- Added
+- AB
+- Amel Belkacem
+- MDL ••••
+- —
+- AM
+- Anna Miller
+- € ••••
+- Anouk Bakker
+- DC
+- David Clark
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Ion Rusu
+- JT
+- John Taylor
+- $ ••••
+- KA
+- Karen Andersen
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- NP
+- Nora Price
+- OH
+- Oliver Hill
+- SA
+- Sana Ahmed
+- SL
+- Sofia Lind
+- an hour
+- Total EUR
+- 12 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## SL17-SalariesOpens
+
+- Salary
+- Show amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- AB
+- Amel Belkacem
+- MDL ••••
+- +••%
+- 1 Jul 2026
+- —
+- AM
+- Anna Miller
+- € ••••
+- 1 Apr 2026
+- Anouk Bakker
+- 1 Jan 2026
+- DC
+- David Clark
+- on 1 Jan 2027
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Ion Rusu
+- New
+- 1 Dec 2026
+- JT
+- John Taylor
+- $ ••••
+- 1 Jul 2025
+- KA
+- Karen Andersen
+- KW
+- Kate Wilson
+- on 1 Apr 2027
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- NP
+- Nora Price
+- 12 May 2025
+- OH
+- Oliver Hill
+- SA
+- Sana Ahmed
+- SL
+- Sofia Lind
+- an hour
+- Total EUR
+- 11 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## SL18-SalariesShown
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- AB
+- Amel Belkacem
+- MDL 42,000
+- +5.0%
+- 1 Jul 2026
+- —
+- AM
+- Anna Miller
+- €4,200
+- +8.0%
+- 1 Apr 2026
+- Anouk Bakker
+- €3,900
+- +4.0%
+- 1 Jan 2026
+- DC
+- David Clark
+- +5.4%
+- €4,100 on 1 Jan 2027
+- EB
+- Emma Brown
+- €5,100
+- +6.3%
+- IR
+- Inga Ruiz
+- €3,800
+- +6.0%
+- Ion Rusu
+- MDL 38,500
+- New
+- 1 Dec 2026
+- JT
+- John Taylor
+- $7,200
+- +4.3%
+- 1 Jul 2025
+- $7,600 on 1 Jan 2027
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- +10.5%
+- €4,500 on 1 Apr 2027
+- LB
+- Lucija Babić
+- €6,100
+- +8.9%
+- MV
+- Marius Vaitkus
+- €3,400
+- +3.0%
+- MJ
+- Mary Johnson
+- €5,600
+- +7.7%
+- NP
+- Nora Price
+- $6,400
+- 12 May 2025
+- OH
+- Oliver Hill
+- €3,100
+- +3.3%
+- SA
+- Sana Ahmed
+- $8,800
+- +10.0%
+- SL
+- Sofia Lind
+- €30 an hour
+- +7.1%
+- Total EUR
+- 11 people
+- €48,500
+- Total USD
+- 3 people
+- $22,400
+- Total MDL
+- 2 people
+- MDL 80,500
+
+## SL18b-SalariesYear
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- AB
+- Amel Belkacem
+- MDL 504,000
+- +5.0%
+- 1 Jul 2026
+- —
+- AM
+- Anna Miller
+- €50,400
+- +8.0%
+- 1 Apr 2026
+- Anouk Bakker
+- €46,800
+- +4.0%
+- 1 Jan 2026
+- DC
+- David Clark
+- +5.4%
+- €49,200 on 1 Jan 2027
+- EB
+- Emma Brown
+- €61,200
+- +6.3%
+- IR
+- Inga Ruiz
+- €45,600
+- +6.0%
+- Ion Rusu
+- MDL 462,000
+- New
+- 1 Dec 2026
+- JT
+- John Taylor
+- $86,400
+- +4.3%
+- 1 Jul 2025
+- $91,200 on 1 Jan 2027
+- KA
+- Karen Andersen
+- €62,400
+- KW
+- Kate Wilson
+- +10.5%
+- €54,000 on 1 Apr 2027
+- LB
+- Lucija Babić
+- €73,200
+- +8.9%
+- MV
+- Marius Vaitkus
+- €40,800
+- +3.0%
+- MJ
+- Mary Johnson
+- €67,200
+- +7.7%
+- NP
+- Nora Price
+- $76,800
+- 12 May 2025
+- OH
+- Oliver Hill
+- €37,200
+- +3.3%
+- SA
+- Sana Ahmed
+- $105,600
+- +10.0%
+- SL
+- Sofia Lind
+- €30 an hour
+- +7.1%
+- Total EUR
+- 11 people
+- €582,000
+- Total USD
+- 3 people
+- $268,800
+- Total MDL
+- 2 people
+- MDL 966,000
+
+## SL19-SalariesEur
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- AM
+- Anna Miller
+- €4,200
+- +8.0%
+- 1 Apr 2026
+- —
+- AB
+- Anouk Bakker
+- €3,900
+- +4.0%
+- 1 Jan 2026
+- DC
+- David Clark
+- +5.4%
+- €4,100 on 1 Jan 2027
+- EB
+- Emma Brown
+- €5,100
+- +6.3%
+- IR
+- Inga Ruiz
+- €3,800
+- +6.0%
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- +10.5%
+- €4,500 on 1 Apr 2027
+- LB
+- Lucija Babić
+- €6,100
+- +8.9%
+- MV
+- Marius Vaitkus
+- €3,400
+- +3.0%
+- MJ
+- Mary Johnson
+- €5,600
+- +7.7%
+- OH
+- Oliver Hill
+- €3,100
+- +3.3%
+- SL
+- Sofia Lind
+- €30 an hour
+- +7.1%
+- Total EUR
+- 11 people
+- €48,500
+
+## SL20-SalariesLoading
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- Person
+- Last raise
+- Since
+- Next change
+
+## SL21-SalariesNoResults
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Zoe
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- Nothing called “Zoe”
+- Try a different word.
+- No results: an empty list of dashed rows and a magnifying glass  (label)
+
+## SL22-SalariesLongName
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- 17
+- EUR
+- 12
+- USD
+- 3
+- MDL
+- 2
+- Person
+- Last raise
+- Since
+- Next change
+- AB
+- Amel Belkacem
+- MDL 42,000
+- +5.0%
+- 1 Jul 2026
+- —
+- AM
+- Anna Miller
+- €4,200
+- +8.0%
+- 1 Apr 2026
+- Anouk Bakker
+- €3,900
+- +4.0%
+- 1 Jan 2026
+- DC
+- David Clark
+- +5.4%
+- €4,100 on 1 Jan 2027
+- EB
+- Emma Brown
+- €5,100
+- +6.3%
+- IR
+- Inga Ruiz
+- €3,800
+- +6.0%
+- Ion Rusu
+- MDL 38,500
+- New
+- 1 Dec 2026
+- MH
+- Maximilian Alexander von Hohenberg-Schwarzenbach
+- €4,600
+- +6.5%
+- JT
+- John Taylor
+- $7,200
+- +4.3%
+- 1 Jul 2025
+- $7,600 on 1 Jan 2027
+- KA
+- Karen Andersen
+- €5,200
+- KW
+- Kate Wilson
+- +10.5%
+- €4,500 on 1 Apr 2027
+- LB
+- Lucija Babić
+- €6,100
+- +8.9%
+- MV
+- Marius Vaitkus
+- €3,400
+- +3.0%
+- MJ
+- Mary Johnson
+- €5,600
+- +7.7%
+- NP
+- Nora Price
+- $6,400
+- 12 May 2025
+- OH
+- Oliver Hill
+- €3,100
+- +3.3%
+- SA
+- Sana Ahmed
+- $8,800
+- +10.0%
+- SL
+- Sofia Lind
+- €30 an hour
+- +7.1%
+- Total EUR
+- 12 people
+- €53,100
+- Total USD
+- 3 people
+- $22,400
+- Total MDL
+- 2 people
+- MDL 80,500

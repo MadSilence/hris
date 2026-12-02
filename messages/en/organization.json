@@ -207,6 +207,7 @@
       "requestsAndBalances": "{requests, plural, one {# leave request} other {# leave requests}}, {balances, plural, one {# balance} other {# balances}} and their history",
       "assignments": "{policyAssignments, plural, one {# policy assignment} other {# policy assignments}}, {assignmentRecords, plural, one {# assignment record} other {# assignment records}}, {jobHistory, plural, one {# job history entry} other {# job history entries}}",
       "processes": "{count, plural, one {# preboarding, onboarding or offboarding process} other {# preboarding, onboarding and offboarding processes}} run for them",
+      "salary": "{changes, plural, one {# salary change} other {# salary changes}} and {periods, plural, one {# pay period} other {# pay periods}}",
       "keptTitle": "Kept",
       "documents": "{count, plural, one {# document goes} other {# documents go}} to the trash, not straight to erasure",
       "approvals": "{count, plural, one {# approval they signed} other {# approvals they signed}} in other people's requests, with their name",
@@ -627,59 +628,7 @@
     }
   },
   "views": {
-    "panel": {
-      "expand": "Expand views panel",
-      "collapse": "Collapse views panel",
-      "title": "Saved views",
-      "myViews": "My views",
-      "default": "Default",
-      "rowActions": "{name} Actions",
-      "share": "Share",
-      "sharedWithMe": "Shared with me",
-      "someone": "Someone",
-      "sharedDetail": "{owner} · {access, select, EDIT {Can edit} other {Can view}}",
-      "saveCopy": "Save a copy",
-      "saveAsNew": "Save as new view",
-      "copyLink": "Copy link",
-      "renameTitle": "Rename view",
-      "saveTitle": "Save view",
-      "edited": "edited"
-    },
-    "share": {
-      "granteeType": {
-        "PERSON": "Person",
-        "TEAM": "Team",
-        "DEPARTMENT": "Department",
-        "ROLE": "Role"
-      },
-      "permission": {
-        "VIEW": "Can view",
-        "EDIT": "Can edit"
-      },
-      "title": "Share “{name}”",
-      "description": "Everyone sees this view under their own access. A column somebody may not see is hidden for them.",
-      "shareWith": "Share with",
-      "selectPerson": "Select a person",
-      "selectGrantee": "{type, select, TEAM {Select a team} DEPARTMENT {Select a department} ROLE {Select a role} other {Select a person}}",
-      "toShare": "To share",
-      "permissionLabel": "{name} Permission",
-      "doNotShare": "Do not share with {name}",
-      "checking": "Checking who will see what…",
-      "nobody": "Nobody is in this group yet.",
-      "everyColumn": "{count, plural, one {# person} other {# people}} will see every column of this view.",
-      "noPeopleAccess": "{count, plural, one {# person} other {# people}} can't open the People table and won't see this view at all.",
-      "hiddenField": "{count, plural, one {# person} other {# people}} won't see {field}.",
-      "hiddenFieldNamed": "{count, plural, one {# person} other {# people}} won't see {field} ({names}).",
-      "namesAndMore": "{names} and {others} more",
-      "sharedWith": "Shared with",
-      "notShared": "Not shared with anyone yet.",
-      "removedGrantee": "{type, select, PERSON {Removed Person} TEAM {Removed Team} DEPARTMENT {Removed Department} other {Removed Role}}",
-      "share": "Share",
-      "removeTitle": "Remove access",
-      "removeDescription": "{name} will no longer see “{view}”.",
-      "thisGrantee": "This grantee",
-      "pickGrantee": "Pick who to share it with."
-    }
+    "shareKeeps": "The link opens the list as you see it now:"
   },
   "bulkEdit": {
     "title": "Edit people",
@@ -754,32 +703,25 @@
     "loadingMore": "Loading more…",
     "empty": {
       "title": "No people yet",
-      "description": "Add your first teammate — it takes a minute.",
-      "noMatch": "No people match"
+      "description": "Add your first teammate — it takes a minute."
     },
-    "dismiss": "Dismiss",
     "notice": {
-      "fieldsHidden": "Some fields in this view aren't available to you and were hidden.",
-      "savedCopy": "Saved “{name}” to My Views.",
-      "linkCopied": "Link copied. Whoever opens it sees this table under their own access."
+      "fieldsHidden": "Some fields in this view aren't available to you and were hidden."
     },
     "selection": {
-      "selectAllMatching": "Select All {count} Matching",
+      "selectAllMatching": "Select all {count}",
       "allSelected": "All {count} selected",
       "clearSelection": "Clear selection"
-    },
-    "deleteView": {
-      "title": "Delete view",
-      "description": "“{name}” will be deleted. Anyone it is shared with loses it too."
     }
   },
   "columns": {
     "dragToReorder": "Drag to reorder",
     "toggle": "Toggle {name}",
     "search": "Search columns",
-    "shown": "Shown",
     "available": "Available",
-    "noneFound": "No columns found"
+    "noneFound": "No columns found",
+    "title": "Columns",
+    "locked": "Always shown"
   },
   "export": {
     "title": "Export people",
@@ -793,13 +735,12 @@
     "columns": "Columns"
   },
   "layout": {
+    "title": "Organization",
     "people": {
-      "title": "People",
-      "description": "Browse everyone in the company and find the person you need."
+      "title": "People"
     },
     "chart": {
-      "title": "Org chart",
-      "description": "See how the company reporting structure fits together."
+      "title": "Org chart"
     }
   },
   "orgChart": {
@@ -841,5 +782,21 @@
       "organization": "Organization",
       "teams": "Teams"
     }
+  },
+  "page": {
+    "exportTable": "Export table",
+    "importPeople": "Import people"
+  },
+  "states": {
+    "noResultsTitle": "No one found",
+    "noResultsHint": "Check the spelling or try another name.",
+    "noMatchTitle": "No one matches these filters",
+    "noMatchHint": "Change a filter or clear them all.",
+    "clearAll": "Clear all",
+    "errorTitle": "We couldn’t load the list",
+    "errorHint": "Nothing is lost. Try again in a moment.",
+    "tryAgain": "Try again",
+    "noAccessTitle": "Not available to you",
+    "noAccessHint": "Ask an admin of your company for access."
   }
 }

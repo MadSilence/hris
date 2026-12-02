@@ -36,7 +36,7 @@ export default function RolePage() {
   return (
     <PageGate resource="ROLES.ROLE" action="VIEW">
       <div className="space-y-4">
-        <div className="px-8">
+        <div>
           <SettingsPageHeader title={roleName} backHref="/settings/people/roles"/>
         </div>
 

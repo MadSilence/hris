@@ -308,7 +308,8 @@ const MENTION_LABELS = {
   parentId: "mentions.parentId",
   oldParentId: "mentions.oldParentId",
   assignableId: "mentions.assignableId",
-  // The grantee of a shared saved view, one key per kind (PeopleViewActivityEvent).
+  // The grantee of a shared report, one key per kind — and of a shared People view in the journal rows written before
+  // views became their author's alone (2026-12-01, SV1): the journal keeps what happened.
   granteeUserId: "mentions.granteeUserId",
   teamId: "mentions.teamId",
   departmentId: "mentions.departmentId",
