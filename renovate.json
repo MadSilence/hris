@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Weekly update merge requests for the packages and the CI images (S16), in place of Dependabot since 2026-12-04. Run by the `renovate` job in .gitlab-ci.yml from a pipeline schedule.",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "Majors are planned work (React 19, Next 16), not a weekly merge request.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["@radix-ui/**"],
+      "groupName": "radix"
+    },
+    {
+      "matchPackageNames": ["@tiptap/**"],
+      "groupName": "tiptap"
+    }
+  ]
+}

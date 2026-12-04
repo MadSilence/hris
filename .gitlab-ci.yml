@@ -1,0 +1,94 @@
+# The web app's checks on every push to master and every merge request (PRODUCTION_READINESS_DESIGN.md
+# § 9, step 1), moved from GitHub Actions on 2026-12-04. Building and deploying an image waits for the
+# hosting choice; this file proves the code only. The weekly dependency update is the `renovate` job,
+# which runs only from a pipeline schedule.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # A branch with an open merge request is checked by the MR's pipeline, not twice.
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  auto_cancel:
+    on_new_commit: interruptible
+
+default:
+  interruptible: true
+
+# Every check, but not on the schedule, which exists for Renovate alone.
+.check:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - when: on_success
+
+.node:
+  extends: .check
+  image: node:24
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  before_script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+
+checks:
+  extends: .node
+  timeout: 30m
+  variables:
+    NEXT_TELEMETRY_DISABLED: "1"
+  script:
+    - npm run typecheck
+    - npm run lint
+    - npm test -- --ci
+    # The build is a check of its own: a `"use server"` export that is not an async function, or a
+    # server-only import in a client file, passes tsc and jest and fails only here (hris/CLAUDE.md).
+    - npm run build
+
+audit:
+  extends: .check
+  image: node:24
+  timeout: 10m
+  # Runtime packages only, high and critical only (S16): a dev tool's advisory does not reach a user,
+  # and a moderate one is read in Renovate's dashboard rather than failing every push.
+  script:
+    - npm audit --omit=dev --audit-level=high
+
+secrets:
+  extends: .check
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: [""]
+  timeout: 10m
+  variables:
+    GIT_DEPTH: 0
+  # The commits of this push or merge request only — see the same job in hris-api for why not the history.
+  script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - |
+      if [ -n "$CI_MERGE_REQUEST_DIFF_BASE_SHA" ]; then range="$CI_MERGE_REQUEST_DIFF_BASE_SHA..$CI_COMMIT_SHA"
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then range="$CI_COMMIT_BEFORE_SHA..$CI_COMMIT_SHA"
+      else range="$CI_COMMIT_SHA^!"; fi
+      echo "scanning $range"
+      gitleaks git --log-opts="$range" --redact --verbose .
+
+# Weekly update merge requests for the packages and the CI images (S16), in place of Dependabot.
+# Runs from a pipeline schedule (Build → Pipeline schedules) with RENOVATE_TOKEN set as a masked
+# CI/CD variable on the group: a token with the api and write_repository scopes. The rules it
+# applies are renovate.json.
+renovate:
+  image: renovate/renovate:45
+  timeout: 30m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RENOVATE_TOKEN
+  variables:
+    RENOVATE_PLATFORM: gitlab
+    RENOVATE_ENDPOINT: $CI_API_V4_URL
+    RENOVATE_REPOSITORIES: $CI_PROJECT_PATH
+    RENOVATE_ONBOARDING: "false"
+    LOG_LEVEL: info
+  script:
+    - renovate
