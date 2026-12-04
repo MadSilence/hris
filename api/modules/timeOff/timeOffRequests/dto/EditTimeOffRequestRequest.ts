@@ -1,6 +1,14 @@
+import type { TimeOffDayPart } from "./TimeOffDayPart";
+
 /** New dates for a request that has already been filed. */
 export interface EditTimeOffRequestRequest {
   startDate: string;
   endDate: string;
   reason: string | null;
+  /**
+   * The half of the first and the last day. Absent is a whole day — an edit that leaves them out makes a half-day
+   * request whole again, so the window always sends what it shows.
+   */
+  startPart?: TimeOffDayPart;
+  endPart?: TimeOffDayPart;
 }

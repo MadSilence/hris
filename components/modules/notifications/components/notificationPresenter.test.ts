@@ -536,3 +536,28 @@ describe("a date inside a notification's sentence", () => {
     expect(view.message).not.toMatch(/\d{2}\.\d{2}\.\d{4}/);
   });
 });
+
+describe("a leave's dates with its halves (TIME_OFF.md § Half days 7)", () => {
+  it("names the half the event carries — and writes the range as before when it carries none", () => {
+    const morning = presentNotification(
+      notification({
+        type: "TIMEOFF_REQUEST_APPROVED",
+        params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-11", startPart: "FIRST_HALF", endPart: "FIRST_HALF" },
+      }),
+    );
+    expect(morning.message).toMatch(/11 Dec(,? 2026)?, morning/);
+
+    const afternoon = presentNotification(
+      notification({
+        type: "TIMEOFF_REQUEST_APPROVED",
+        params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-13", startPart: "SECOND_HALF" },
+      }),
+    );
+    expect(afternoon.message).toMatch(/11 Dec(,? 2026)? afternoon – .*13 Dec/);
+
+    const whole = presentNotification(
+      notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-13" } }),
+    );
+    expect(whole.message).not.toMatch(/morning|afternoon/);
+  });
+});

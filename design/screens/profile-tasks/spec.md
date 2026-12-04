@@ -168,7 +168,7 @@ None — every decision above is Ulia's (27–30 Nov).
 ## Built
 - **Where to see it:** a person's profile → Tasks. Code: `components/modules/tasks` (`ProfileTasksTab`, `ProcessLine`,
   `TaskCard`, `TaskRow`, `TaskBoard`, `TaskDialog`, `AddTaskDialog`, `MoveDueMenu`, `PeopleFilter`, `CompletedView`);
-  the header slot in `UserDataHeader` / `headerStatus.ts`. Built 2026-11-30, not walked yet.
+  the header slot in `UserDataHeader` / `headerStatus.ts`. Built 2026-11-30, walked 2026-11-30 and 2026-12-02.
 - **Differs from the design:**
   - The column fade is the product's 24 px `ScrollFade` mask, not the 40 px overlay at 80 % — the overlay is an open
     question to you (the other scrolling boxes already use the mask).
@@ -191,4 +191,7 @@ None — every decision above is Ulia's (27–30 Nov).
     (TO3). Somebody who is only the assignee of one task about a colleague does not get the tab either.
   - Coming up groups one month at a time ("January 2027", "February 2027"), as TO4 draws, not "January – February
     2027" as TG01 does.
-- **Images of the real screen:** owed — not taken yet.
+- **Images of the real screen:** `built/` — PT-Tab at 1710 and 1440, Andrei's onboarding (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
+- **Fixed by the walk (2026-12-02):** with a person picked in Assignee, ticking their last task emptied the pill
+  ("Assignee:") and dropped "Nothing coming up for {name}." — the pick is kept now; the process line's "overdue" counted
+  a task from its due day on, while the board does from the day after — both count only a task due before today.

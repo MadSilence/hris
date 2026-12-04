@@ -511,6 +511,10 @@
     "sharedWithYou": {
       "title": "С вами поделились",
       "message": "{hasActor, select, yes {{actor}: } other {}}отчёт{hasName, select, yes { «{name}»} other {}} — теперь доступно вам."
+    },
+    "span": {
+      "day": "{date}, {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {весь день}}",
+      "range": "{start}{startPart, select, SECOND_HALF { после обеда} other {}} – {end}{endPart, select, FIRST_HALF {, утро} other {}}"
     }
   },
   "unsubscribe": {

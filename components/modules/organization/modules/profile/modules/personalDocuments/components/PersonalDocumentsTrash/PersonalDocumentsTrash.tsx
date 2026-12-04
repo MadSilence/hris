@@ -184,10 +184,10 @@ export const PersonalDocumentsTrash: FC<{
       {rows.length === 0 ? (
         <NoResults title={t("documents.container.noResultsTitle", { query: search.trim() })} hint={t("documents.container.noResultsHint")} />
       ) : (
-      <DataTable checkboxWidth={32} fixedWidths={[192, 160, 144]}>
+      <DataTable checkbox fixedWidths={[192, 160, 144]}>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-8" {...stickyColumn("check")}>
+            <TableHead className="w-10" {...stickyColumn("check")}>
               <Checkbox
                 aria-label={t("documents.table.selectAll")}
                 checked={rows.every((r) => picked.has(r.id)) ? true : rows.some((r) => picked.has(r.id)) ? "indeterminate" : false}
@@ -209,7 +209,7 @@ export const PersonalDocumentsTrash: FC<{
                 data-state={picked.has(document.id) ? "selected" : undefined}
                 className={cn("group/row h-12", picked.has(document.id) && "bg-accent-subtle")}
               >
-                <TableCell className="w-8" {...stickyColumn("check")}>
+                <TableCell className="w-10" {...stickyColumn("check")}>
                   <Checkbox
                     aria-label={t("documents.table.select", { name: document.name })}
                     checked={picked.has(document.id)}

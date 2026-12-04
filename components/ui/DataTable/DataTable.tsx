@@ -6,9 +6,16 @@ import { cn } from "@/lib/cn";
 /** A list's Name column is never narrower than this (QA23). */
 export const NAME_COLUMN_MIN = 240;
 
+/**
+ * The row checkbox column as Desact draws it: its `TableHead` and `TableCell` are `w-10` whenever they hold a checkbox,
+ * whatever width the caller asks for. The tables said 32, so the least width was 8 short — Name 232 at 1440 — and the
+ * sticky Name sat 8 under the checkbox (walk 2026-12-02).
+ */
+export const CHECKBOX_COLUMN = 40;
+
 type DataTableProps = Omit<React.ComponentProps<"table">, "ref"> & {
-  /** The row checkbox column's width in px when the table has one — it stays put when the table scrolls sideways. */
-  checkboxWidth?: number;
+  /** The table has a row checkbox column ({@link CHECKBOX_COLUMN} wide) — it stays put when the table scrolls sideways. */
+  checkbox?: boolean;
   /** The widths, in px, of every other column that has one set (its header's `w-…`). */
   fixedWidths?: number[];
   /**
@@ -38,7 +45,7 @@ type DataTableProps = Omit<React.ComponentProps<"table">, "ref"> & {
  * The cells are Desact's (`TableHeader`, `TableRow`, `TableHead`, `TableCell`); this replaces only Desact's `Table`.
  */
 export function DataTable({
-  checkboxWidth,
+  checkbox = false,
   fixedWidths = [],
   flexibleColumns = 1,
   scroll = "x",
@@ -70,8 +77,9 @@ export function DataTable({
     return () => el.removeEventListener("scroll", update);
   }, []);
 
+  const checkboxWidth = checkbox ? CHECKBOX_COLUMN : 0;
   const minWidth =
-    (checkboxWidth ?? 0) + fixedWidths.reduce((sum, w) => sum + w, 0) + Math.max(1, flexibleColumns) * NAME_COLUMN_MIN;
+    checkboxWidth + fixedWidths.reduce((sum, w) => sum + w, 0) + Math.max(1, flexibleColumns) * NAME_COLUMN_MIN;
 
   return (
     <div
@@ -79,7 +87,7 @@ export function DataTable({
       data-slot="table-container"
       data-surface={surface}
       className={cn("data-table relative w-full", scroll === "both" ? "overflow-auto" : "overflow-x-auto", frameClassName)}
-      style={{ "--data-table-check": `${checkboxWidth ?? 0}px` } as React.CSSProperties}
+      style={{ "--data-table-check": `${checkboxWidth}px` } as React.CSSProperties}
     >
       <table
         data-slot="table"

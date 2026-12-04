@@ -1,3 +1,4 @@
+import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 /** Home's two reads of its own (`HOME_AND_SEARCH.md` §§ 4–5). Every other widget reads its module's endpoint. */
 
 export type WhosOutRange = "TODAY" | "WEEK";
@@ -24,8 +25,14 @@ export type WhosOutPerson = {
   firstDay?: string | null;
   /** The leave's own last working day, not clipped to the window (Today's card cuts `endDate` to today). */
   lastDay?: string | null;
-  /** The person's next working day after the leave — "back Mon" (widgets O4). */
+  /** The person's next working day after the leave — "back Mon" (widgets O4); the same day when it ends on a morning. */
   backOn?: string | null;
+  /**
+   * The half of the row's first and last day, already cut to the row: present only where that day is the leave's own
+   * edge — "Anna · morning" (TIME_OFF.md § "Half days" 9). Absent is a whole day.
+   */
+  startPart?: TimeOffDayPart;
+  endPart?: TimeOffDayPart;
 };
 
 export type WhosOut = {

@@ -3,6 +3,7 @@ import { createTranslator } from "next-intl";
 import { ApiError } from "@/components/clients/exceptions";
 import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { catalogueFor } from "@/i18n/catalogue";
+import { formatDisplayDate } from "@/lib/date";
 import enErrors from "@/messages/en/errors.json";
 
 /**
@@ -108,8 +109,9 @@ export const messageForCode = (
  * unfinished, which it is, while "must be at least " reads as a sentence somebody wrote badly. The
  * first is a bug report, the second is a mystery.
  */
-const format = (locale: AppLocale, code: string, params?: string[]): string => {
+const format = (locale: AppLocale, code: string, rawParams?: string[]): string => {
   const template = errorsIn(locale)[code];
+  const params = rawParams?.map((value) => readable(locale, value));
   // The backend sends every parameter as a string, and an ICU plural needs a number. Only a plural's: a plain
   // `{0}` given a number would be formatted, and a year would read "2,026".
   const plurals = new Set([...template.matchAll(/\{(\d+),\s*plural/g)].map((match) => Number(match[1])));
@@ -125,6 +127,20 @@ const format = (locale: AppLocale, code: string, params?: string[]): string => {
     return (translator as unknown as (key: string, values: Record<string, string | number>) => string)(code, values);
   }
   return template.replace(/\{(\d+)\}/g, (whole, index) => params?.[Number(index)] ?? whole);
+};
+
+/**
+ * A value the backend sent as it stores it, written the way the reader reads it (L8, `DECISIONS.md` § "The answers of
+ * 2026-12-01"): a calendar date `2026-12-31` → "31 Dec 2026" / "31 дек. 2026 г." in the company's order, a decimal
+ * `30.00` → "30", `7.50` → "7,5" in Russian. Only those two shapes are touched: a whole number stays as sent, so a year
+ * or a count is never grouped into "2,026", and anything else — a name, a code — is the backend's to word.
+ */
+const readable = (locale: AppLocale, value: string): string => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDisplayDate(value, { style: "medium", language: locale });
+  if (/^-?\d+\.\d+$/.test(value)) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(Number(value));
+  }
+  return value;
 };
 
 /**

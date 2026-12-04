@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -87,24 +87,46 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
   const codes = useMemo(() => (data ?? []).map((c) => c.code), [data]);
   const { first, rest } = useMemo(() => orderCurrencies(codes, locale, query), [codes, locale, query]);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  // The keyboard's place in the list while typing in the search: arrows move it, Enter picks it (the walk of 2026-12-02
+  // found no way to pick a currency without the mouse). A new search starts again from the first match.
+  const [active, setActive] = useState(0);
+  const shown = useMemo(() => [...first, ...rest], [first, rest]);
 
   const pick = (code: string) => {
     onChange(code);
     onOpenChange(false);
   };
 
+  const onSearchKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (shown.length === 0) return;
+      const next = (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;
+      setActive(next);
+      contentRef.current?.querySelector(`[data-code="${shown[next].code}"]`)?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      // Never the window's own submit: Enter here answers the menu.
+      e.preventDefault();
+      const chosen = shown[Math.min(active, shown.length - 1)];
+      if (chosen) pick(chosen.code);
+    }
+  };
+
   const row = (o: CurrencyOption) => {
     const on = o.code === value;
+    const highlighted = shown[active]?.code === o.code;
     return (
       <button
         key={o.code}
         type="button"
         role="option"
         aria-selected={on}
+        data-code={o.code}
+        data-active={highlighted || undefined}
         onClick={() => pick(o.code)}
         className={cn(
           "flex h-8 w-full shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-body outline-none",
-          "hover:bg-accent-subtle focus-visible:bg-accent-subtle",
+          "hover:bg-accent-subtle focus-visible:bg-accent-subtle data-active:bg-accent-subtle",
         )}
       >
         <span className={cn("w-9 shrink-0 font-semibold", on ? "text-accent-text" : "text-primary")}>{o.code}</span>
@@ -118,7 +140,10 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (next) setQuery("");
+        if (next) {
+          setQuery("");
+          setActive(0);
+        }
         onOpenChange(next);
       }}
     >
@@ -133,7 +158,17 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
           contentRef.current?.querySelector("input")?.focus();
         }}
       >
-        <SearchBox value={query} onChange={setQuery} fullWidth aria-label={t("currency.search")} />
+        <div onKeyDown={onSearchKey}>
+          <SearchBox
+            value={query}
+            onChange={(next) => {
+              setQuery(next);
+              setActive(0);
+            }}
+            fullWidth
+            aria-label={t("currency.search")}
+          />
+        </div>
         <ScrollFade role="listbox" aria-label={t("currency.label")} className="flex max-h-64 flex-col gap-0.5">
           {first.map(row)}
           {first.length > 0 && rest.length > 0 ? <span aria-hidden className="mx-1.5 my-1 h-px shrink-0 bg-divider" /> : null}

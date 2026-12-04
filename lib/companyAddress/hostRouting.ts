@@ -12,8 +12,9 @@ import { type HostKind, rootOrigin, type WebAddressConfig } from "./companyAddre
  * - **A company's address** holds its login, its token pages and the app. The landing pages belong to the
  *   root and go there; `/` is the app.
  *
- * **The root site is closed by default** (2026-12-02, `NEED_TO_DISCUSS.md` § 50): until the owner opens it, the root
- * answers a bare 404 to every page — the landing, the trial, "Log in to your company" and its steps — and a company's
+ * **The root site is closed by default** (2026-12-02, `DECISIONS.md` § "The closed public site and the ledger of deleted companies"): until the owner opens it, the root
+ * answers a bare 404 to every page — the landing, the trial, "Log in to your company" and its steps, all but
+ * `/login/problem` — and a company's
  * address answers 404 to the root's pages instead of sending the browser there. Only the BFF and the static files stay
  * on the root (emails take their images from it, and the providers' return address is the `auth` host's `/api`).
  * `APP_ROOT_SITE_OPEN=true` brings the whole table below back unchanged (`config/rootSite.ts`).
@@ -32,6 +33,12 @@ export type HostRoute =
 export const ROOT_ONLY_PATHS = [
   "/about", "/pricing", "/products", "/solutions", "/signup", "/trial", "/login/find", "/login/problem", "/login/unknown",
 ];
+
+/**
+ * Kept open on the closed root (the owner, 2026-12-02, C4): a provider's round trip that cannot be traced back to a
+ * company ends here (sign-in-provider E3), and a real person can land on it.
+ */
+export const PROVIDER_PROBLEM = "/login/problem";
 
 /** The trial's old address and where it lives now. */
 const OLD_TRIAL = "/trial";
@@ -93,7 +100,7 @@ export const routeForHost = (
   if (matches(pathname, EITHER_PATHS)) return { type: "next" };
 
   if (host.kind === "root") {
-    if (!rootSiteOpen) return { type: "notFound" };
+    if (!rootSiteOpen) return pathname === PROVIDER_PROBLEM ? { type: "next" } : { type: "notFound" };
     if (matches(pathname, [OLD_TRIAL])) return { type: "redirect", to: `${SIGNUP}${pathname.slice(OLD_TRIAL.length)}${search}` };
     if (pathname === "/" || pathname === "/login" || matches(pathname, ROOT_ONLY_PATHS)) return { type: "next" };
     return { type: "redirect", to: "/login" };

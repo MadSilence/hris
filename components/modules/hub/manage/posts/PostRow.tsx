@@ -159,6 +159,9 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
         )}
       </RowActionsMenu>
       </span>
+      {/* React carries a click out of a portal to the component's parents: the confirmation sits inside the row, and its
+          Delete, Duplicate and Cancel also opened the post's editor — a deleted one included (walk 2026-12-02). */}
+      <span className="contents" onClick={(e) => e.stopPropagation()}>
       <ConfirmActionModal
         isOpen={confirm !== null}
         title={confirm === "duplicate" ? t("manage.confirm.duplicateTitle", { title: post.title }) : t("manage.confirm.deleteTitle", { title: post.title })}
@@ -169,6 +172,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
         onConfirmAction={run}
         onCancelAction={() => setConfirm(null)}
       />
+      </span>
     </>
   );
 };

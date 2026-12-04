@@ -1,13 +1,21 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { TimeOffApproverPreview, TimeOffOverlap, TimeOffRequest, TimeOffRequestDuration } from "@/models/timeOff";
+import type { TimeOffDayParts } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 export class TimeOffRequestsService {
   public async previewDuration(
     assignmentId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    parts: TimeOffDayParts = {},
   ): Promise<TimeOffRequestDuration> {
-    const qs = new URLSearchParams({ assignmentId, startDate, endDate }).toString();
+    const qs = new URLSearchParams({
+      assignmentId,
+      startDate,
+      endDate,
+      ...(parts.startPart ? { startPart: parts.startPart } : {}),
+      ...(parts.endPart ? { endPart: parts.endPart } : {}),
+    }).toString();
     return internalApiClient.get<TimeOffRequestDuration>(`/time-off/requests/duration?${qs}`);
   }
 

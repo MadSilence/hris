@@ -14,8 +14,8 @@ import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { useShortDates } from "@/lib/date";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 const UPCOMING = 3;
 
@@ -143,8 +143,7 @@ export const TimeOffSidePanel: FC<{
   onOpenAll: () => void;
 }> = ({ balances, balancesLoading, requests, policyMap, todayISO, onOpenBalance, onOpenRequest, onOpenAll }) => {
   const t = useTranslations("leave");
-  const tCalendar = useTranslations("calendar");
-  const shortDates = useShortDates();
+  const tCalendar = useTranslations("calendar");  const spanText = useLeaveSpanText();
   const fallbackName = tCalendar("balances.fallbackName");
   const ordered = useMemo(
     () => panelOrder(standingsOf(balances ?? [], policyMap, todayISO, fallbackName)),
@@ -192,7 +191,7 @@ export const TimeOffSidePanel: FC<{
                 <PolicyMarker color={policy?.color} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body font-medium text-primary">
-                    {shortDates.range(r.startDate, r.endDate, { weekday: true })}
+                    {spanText(spanOf(r), { weekday: true })}
                   </span>
                   <span className="block truncate text-hint text-tertiary">
                     {t("tab.upcomingLine", {

@@ -79,6 +79,8 @@ type Props = {
   renderDay?: (day: CalendarDayInfo) => ReactNode;
   /** Told the visible month (`yyyy-MM`) on mount and on every step — Attendance reads the month's log. */
   onMonthChange?: (month: string) => void;
+  /** The month (`yyyy-MM`) the grid opens on; today's when absent — a pay period's "Open attendance" passes its own. */
+  initialMonth?: string;
   /**
    * Drawn under the grid, given every day on screen — every week row, leading and trailing days
    * included. For the summary of a month a caller cannot otherwise write: the visible month is this
@@ -225,6 +227,7 @@ export const UserCalendar: FC<Props> = ({
   toolbar = "grouped",
   renderDay,
   onMonthChange,
+  initialMonth,
   footer,
 }) => {
   const t = useTranslations("calendar");
@@ -244,7 +247,14 @@ export const UserCalendar: FC<Props> = ({
   );
   // Memoised so the month grid's useMemo does not see a new Date identity on every render.
   const today = useMemo(() => new Date(), []);
-  const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  // Without this the grid opened on today and told the tab so on mount, undoing the month it was asked to open on
+  // (the walk of 2026-12-02: "Open attendance" at October showed December).
+  const [cursor, setCursor] = useState(() => {
+    const asked = initialMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(initialMonth) ? initialMonth : null;
+    return asked
+      ? { year: Number(asked.slice(0, 4)), month: Number(asked.slice(5, 7)) - 1 }
+      : { year: today.getFullYear(), month: today.getMonth() };
+  });
 
   useEffect(() => {
     onMonthChange?.(`${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}`);

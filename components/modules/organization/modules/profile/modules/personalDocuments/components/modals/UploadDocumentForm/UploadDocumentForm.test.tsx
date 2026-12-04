@@ -185,9 +185,8 @@ describe("UploadDocumentForm", () => {
 
     const fileName = screen.getByTitle(longFile.name);
 
-    expect(fileName).toHaveTextContent(
-      /^573100011_840662625139539_2498625148756301642_n_e\.\.\.\.jpg$/,
-    );
+    // One ellipsis character before the extension, never three dots (walk 2026-12-02: "n_e....jpg").
+    expect(fileName).toHaveTextContent(/^573100011_840662625139539_2498625148756301642_n_ext…\.jpg$/);
   });
 
   it("removes a queued file", () => {

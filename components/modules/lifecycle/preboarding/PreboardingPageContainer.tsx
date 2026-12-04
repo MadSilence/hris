@@ -14,7 +14,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { showError } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import {
   preboardingAnswerAction,
   preboardingCommentAction,
@@ -68,12 +68,13 @@ export function PreboardingPageContainer({ token, initialPage, preview, onOpenFi
   /** How a material file opens when there is no token to fetch it with — the preview's own route. */
   onOpenFile?: (material: Material) => void;
 }) {
-  const formatDisplayDate = useDateFormatter();
+  // "27 Nov", the year only for another year (NAMING; walk 2026-12-02 read "by 4 Dec 2026").
+  const dates = useShortDates();
   const t = useTranslations("lifecycle");
   const [page, setPage] = useState(initialPage);
   const open = page.tasks.filter((task) => task.status === "OPEN").length;
   const company = page.companyName;
-  const date = page.startDate ? formatDisplayDate(page.startDate, { style: "medium" }) : null;
+  const date = page.startDate ? dates.date(page.startDate) : null;
   const intro = company && date ? t("preboarding.introCompanyDate", { company, date })
     : company ? t("preboarding.introCompany", { company })
       : date ? t("preboarding.introDate", { date }) : t("preboarding.intro");
@@ -109,12 +110,12 @@ export function PreboardingPageContainer({ token, initialPage, preview, onOpenFi
                 </div>
                 <p className="text-hint text-tertiary">
                   {task.dueDate && isFixedDue(task.dueKind, task.offsetDays)
-                    ? t("preboarding.metaFixed", { kind: t(`taskKind.${task.kind}`), date: formatDisplayDate(task.dueDate, { style: "medium" }) })
+                    ? t("preboarding.metaFixed", { kind: t(`taskKind.${task.kind}`), date: dates.date(task.dueDate) })
                     : task.dueDate
                     ? t("preboarding.metaDate", {
                       kind: t(`taskKind.${task.kind}`),
                       due: describeDue(t, task.dueKind, task.offsetDays),
-                      date: formatDisplayDate(task.dueDate, { style: "medium" }),
+                      date: dates.date(task.dueDate),
                     })
                     : t("preboarding.meta", { kind: t(`taskKind.${task.kind}`), due: describeDue(t, task.dueKind, task.offsetDays) })}
                 </p>

@@ -40,6 +40,7 @@ import {
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 import { FormError } from "@/components/feedback/FormError";
 import { InlineAlert } from "@/components/desact/alert";
+import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
 
 /** Each step's title and subtitle are `timeOff.policyWizard.steps.<id>.title|subtitle`. */
 const STEPS: {
@@ -78,6 +79,8 @@ type Props = {
     affectedRequests: number;
     inProgressRequests: number;
     affectedPeople: number;
+    /** The ones with a half day: named when the edit switches half days off (TIME_OFF.md § "Half days" 6). */
+    halfDayRequests?: number;
   };
   onSubmitAction: (values: PolicyWizardValues, activate: boolean) => void | Promise<void>;
   onCancelAction: () => void;
@@ -261,6 +264,11 @@ export const PolicyWizardModal: FC<Props> = ({
                     b: (chunks) => <span className="font-medium">{chunks}</span>,
                   })}
                 </p>
+                {(editImpact.halfDayRequests ?? 0) > 0 &&
+                allowsHalfDays(openedWith.reqMinRequestUnit) &&
+                !allowsHalfDays(values.reqMinRequestUnit) ? (
+                  <p className="mt-1 text-hint">{t("policyWizard.impact.halfDays", { count: editImpact.halfDayRequests ?? 0 })}</p>
+                ) : null}
               </InlineAlert>
             )}
           </>

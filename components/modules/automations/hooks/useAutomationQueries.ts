@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type {
   AssignableType,
   AssignmentHistoryItem,
@@ -165,7 +166,8 @@ export const useLiveRulePreview = () =>
 export const useCreateLiveRule = () => {
   const queryClient = useQueryClient();
   return useMutation<LiveAssignmentCreated, Error, LiveAssignmentRequest>({
-    mutationFn: async (request) => unwrapAction(await createLiveRuleAction(request)),
+    // A rule giving an administrator's role asks "confirm it is you" first, then replays.
+    mutationFn: async (request) => unwrapAction(await withStepUpAction(() => createLiveRuleAction(request))),
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: automationQueryKeys.root }),
       queryClient.invalidateQueries({ queryKey: assignmentProvenanceQueryKeys.historyRoot }),

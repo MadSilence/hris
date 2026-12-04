@@ -34,7 +34,9 @@ const processLabel = (t: OrgTranslator, type: string | null): string =>
       : t("profile.leaver.process");
 
 const span = (start: string, end: string, formatDisplayDate: DateFormatter) =>
-  start === end ? formatDisplayDate(start) : `${formatDisplayDate(start)} – ${formatDisplayDate(end)}`;
+  start === end
+    ? formatDisplayDate(start, { style: "medium" })
+    : `${formatDisplayDate(start, { style: "medium" })} – ${formatDisplayDate(end, { style: "medium" })}`;
 
 /** One default for a group, as a sentence: the roles named when they are the same, generic when not. */
 const fallbackDefault = (t: OrgTranslator, names: (string | null)[]): string => {

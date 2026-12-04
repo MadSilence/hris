@@ -14,6 +14,7 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** How many strips show before "Show N more". */
 const VISIBLE = 2;
@@ -50,6 +51,7 @@ const readNotNow = (): string[] => {
 export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId, firstName }) => {
   const t = useTranslations("organization");
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   // The one list of what waits on the reader (A1), narrowed to this person — Home and the inbox read the same list.
   const { data: waiting } = useWaitingOnMe();
   const awaiting = waiting?.requests;
@@ -68,7 +70,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
     const decisions: Strip[] = (awaiting ?? [])
       .filter((r) => r.userId === userId && r.status === TimeOffRequestStatus.Pending)
       .map((r) => {
-        const range = shortDates.range(r.startDate, r.endDate, { weekday: true });
+        const range = spanText(spanOf(r), { weekday: true });
         return {
           kind: "decision" as const,
           id: `timeoff:${r.id}`,
@@ -103,7 +105,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           : t("profile.waiting.reviewNoDue", { name: firstName, cycle: a.cycleName }),
       }));
     return [...decisions, ...inputs].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  }, [awaiting, policies, myReviews, userId, firstName, shortDates, t]);
+  }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t]);
 
   if (!inBrowser) return null;
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));

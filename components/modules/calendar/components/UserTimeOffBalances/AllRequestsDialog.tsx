@@ -12,12 +12,13 @@ import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { cn } from "@/lib/cn";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { dateToISO } from "@/lib/date";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { CancelLeaveRequestDialog, useLeaveStatus } from "@/components/modules/timeOff";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { ScrollFade } from "@/components/ui/ScrollFade";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
 const ALL = "ALL";
@@ -42,8 +43,7 @@ export const AllRequestsDialog: FC<{
   onClose: () => void;
 }> = ({ userId, requests, policyMap, firstName, open, onOpenRequest, onClose }) => {
   const t = useTranslations("leave");
-  const tCalendar = useTranslations("calendar");
-  const shortDates = useShortDates();
+  const tCalendar = useTranslations("calendar");  const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const todayISO = dateToISO(new Date());
 
@@ -86,7 +86,7 @@ export const AllRequestsDialog: FC<{
           <span className="flex min-w-0 items-center gap-2">
             <PolicyMarker color={policy?.color} />
             <span className="truncate font-medium text-primary">
-              {shortDates.range(r.startDate, r.endDate, { weekday: true })}
+              {spanText(spanOf(r), { weekday: true })}
             </span>
           </span>
           <span className="truncate text-secondary">{policy?.name ?? tCalendar("balances.fallbackName")}</span>

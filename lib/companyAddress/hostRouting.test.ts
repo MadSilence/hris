@@ -43,7 +43,7 @@ describe("routeForHost — the root, opened", () => {
 
 describe("routeForHost — the root, closed (the default)", () => {
   it.each(["/", "/login", "/login?another=1", "/pricing", "/about", "/products", "/solutions", "/signup", "/signup/verify",
-    "/signup/company", "/trial", "/trial/company", "/login/find", "/login/problem", "/login/unknown", "/dashboard",
+    "/signup/company", "/trial", "/trial/company", "/login/find", "/login/problem/more", "/login/unknown", "/dashboard",
     "/invite", "/login/reset", COMPANY_LOGIN_ROUTE, LEAVE_FOR_ROOT_ROUTE, "/anything"])(
     "answers %s with 404, with a session or without",
     (path) => {
@@ -51,6 +51,11 @@ describe("routeForHost — the root, closed (the default)", () => {
       expect(routeForHost(root, path, "", SIGNED_IN)).toEqual({ type: "notFound" });
     },
   );
+
+  it("still shows /login/problem, where a provider round trip that cannot be traced back ends (C4)", () => {
+    expect(routeForHost(root, "/login/problem", "?code=E3", SIGNED_OUT)).toEqual({ type: "next" });
+    expect(routeForHost(root, "/login/problem", "", SIGNED_IN)).toEqual({ type: "next" });
+  });
 });
 
 describe("routeForHost — a company's address, the root closed (the default)", () => {

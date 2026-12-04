@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { bulkEditAction } from "@/components/modules/organization/components/BulkEdit/actions/bulkEditAction";
 import type { BulkEditRequest, BulkEditResult } from "@/models/bulkEdit";
 import {
@@ -15,7 +16,8 @@ export const useBulkEdit = () => {
   const queryClient = useQueryClient();
   return useMutation<BulkEditResult, Error, BulkEditRequest>({
     mutationFn: async (req) => {
-      const res = await bulkEditAction(req);
+      // Adding an administrator's role asks "confirm it is you" first (MFA_DESIGN.md § 3.5), then replays.
+      const res = await withStepUpAction(() => bulkEditAction(req));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         throw new Error(res.errorMessage ?? "Bulk edit failed");
       }

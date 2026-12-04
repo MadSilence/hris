@@ -8,7 +8,6 @@ import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useShortDates } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
@@ -16,6 +15,7 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto"
 import { useApproveTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest";
 import { useLeaveStatus } from "@/components/modules/timeOff/LeaveRequestDialog";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /**
  * The compact card a leave pill opens (profile-time-off Q02, Q03): the policy and its status, ↗ to the request in
@@ -35,7 +35,7 @@ export const LeaveCard: FC<{
 }> = ({ request, policy, backDate, awaitingYou, onOpenFull, onDecline, onDone }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
-  const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const status = statusOf(request.status);
   const approve = useApproveTimeOffRequest();
@@ -55,7 +55,7 @@ export const LeaveCard: FC<{
           <Icon icon={ArrowExpand01Icon} size="sm" />
         </Button>
       </div>
-      <p className="text-card-title text-primary">{shortDates.range(request.startDate, request.endDate, { weekday: true })}</p>
+      <p className="text-card-title text-primary">{spanText(spanOf(request), { weekday: true })}</p>
       <p className="text-body text-secondary">
         {t("lengthBack", { length: lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode)), date: backDate })}
       </p>

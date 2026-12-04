@@ -1,3 +1,4 @@
+import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 export interface CompanyCalendarUser {
   id: string;
   firstName: string | null;
@@ -64,6 +65,13 @@ export interface CompanyCalendarAbsence {
   requestEndDate?: string;
   /** Beside `amount`, under the same rule: WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days" (B5). */
   countingMode?: "WORKING_DAYS" | "CALENDAR_DAYS";
+  /**
+   * The half of the request's own first and last day (`requestStartDate` / `requestEndDate`) — absent for a whole day.
+   * A bar draws the half only where its own edge is the request's (the board cuts bars to the loaded days;
+   * TIME_OFF.md § "Half days" 9).
+   */
+  startPart?: TimeOffDayPart;
+  endPart?: TimeOffDayPart;
 }
 
 /**

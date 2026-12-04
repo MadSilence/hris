@@ -151,7 +151,7 @@ export function EditDepartmentModal({ open, onClose, department, parentOptions }
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("labels.lead")}</Label>
+            <Label>{t("labels.lead")}<OptionalMark /></Label>
             <UserPickerField value={lead} onChange={setLeadUser} placeholder={tShared("searchPerson")} />
           </div>
 

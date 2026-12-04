@@ -8,6 +8,7 @@ import type {
   TimeOffRequestDurationDTO,
   TimeOffOverlapDTO,
   TimeOffApproverPreviewDTO,
+  TimeOffDayParts,
 } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { UpdateResponse } from "@/api/models/misc";
 import type { TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
@@ -22,9 +23,10 @@ export class HrisTimeOffRequestsService {
   public async previewDuration(
     assignmentId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    parts: TimeOffDayParts = {},
   ): Promise<TimeOffRequestDurationDTO> {
-    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate);
+    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate, parts);
   }
 
   public async previewApprovers(assignmentId: string): Promise<TimeOffApproverPreviewDTO> {

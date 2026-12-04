@@ -76,7 +76,6 @@ None.
   `PinnedTotal`, `YearPills`, `SalaryDialogHeader` with the shared Hide amounts switch.
 - **Differs from the design:**
   - **The window** is the product's simple frame at 780 (as All changes), not the measured radius 20 / padding 24.
-  - **Open attendance** opens the person's Attendance tab in its default range, not at that pay period.
   - **The current pay period is not in the list**, which shows stored (closed) periods only. A period is stored five
     days after it ends; until then it is the tab's Current pay period, so a person who joined this month sees PP07.
   - **A correction** (time or leave changed after a period was stored) is never written into that period. It becomes a
@@ -85,7 +84,8 @@ None.
     that period, one per currency. This is not drawn.
 - **Images of the real screen:** `built/` — PP02, PP05, PP06 (2026-12-02, demo data; the demo's hourly people log time
   only in the last two months, so PP06 shows Salary €0 in stored periods).
-- **Fixed by the walk:** the columns are the measured 150 · 140 · 130 · 120 · 120, and 130 · 120 · 190 · 110 · 110 for an
+- **Fixed by the walk:** *Open attendance* opens the person's Attendance tab at that pay period's month (it opened on
+  today's); stored periods remember whether they counted attendance, so the link shows for them too; the columns are the measured 150 · 140 · 130 · 120 · 120, and 130 · 120 · 190 · 110 · 110 for an
   hourly person — one grid had cut "Total 2026 · EUR"; "Paid in … until" marks only a change of the salary's currency,
   not an extra paid in another one.
 - **Still differs:** the currency in "Paid in EUR until" is plain text, not the board's small chip.

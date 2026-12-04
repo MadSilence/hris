@@ -24,6 +24,8 @@ import {
   fullName,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
+import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
 
 const PENDING = new Set(["PENDING", "CANCELLATION_PENDING"]);
@@ -81,6 +83,22 @@ export const isOnlyToday = (person: WhosOutPerson, today: string): boolean =>
 const typeOf = (person: WhosOutPerson, away: string) => person.policyName ?? person.leaveTypeName ?? away;
 
 /**
+ * The half a one-day row is away for — "Anna · morning" (TIME_OFF.md § "Half days" 9). The server sends the parts already cut
+ * to the row, so a row of one day with a part is exactly a half day off. Somebody off for a morning stays on today's
+ * list for the whole day.
+ */
+export const rowHalf = (person: Pick<WhosOutPerson, "startDate" | "endDate" | "startPart" | "endPart">) =>
+  person.startDate === person.endDate ? halfOf(person.startPart) ?? halfOf(person.endPart) : undefined;
+
+/** The row as a span, with its halves, for the dates written beside it. */
+const rowSpan = (person: WhosOutPerson) => ({
+  start: person.startDate,
+  end: person.endDate,
+  startPart: person.startPart,
+  endPart: person.endPart,
+});
+
+/**
  * The leave goes on after the week (O6): read from its own last working day — the server cuts `endDate` to the window it
  * was asked for, so a leave to 4 Dec read as ending on Friday, round-ended, with no "back" (walk of 2026-11-19).
  */
@@ -122,6 +140,7 @@ const initialsOf = (name: string) =>
 export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
+  const spanText = useLeaveSpanText();
   const locale = useDisplayLocale();
   const [audience, setAudience] = useAudience();
   const weekStartsOn = useWeekStartsOn();
@@ -163,6 +182,10 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const people = data.people;
   // O4: "back" is the person's next working day, from the server; this week's day by its weekday ("back Thu"), a later
   // one by its date ("back 4 Jan"). A day off that is only today reads "today".
+  const typeLine = (person: WhosOutPerson) => {
+    const part = rowHalf(person);
+    return part ? t("whosOut.typeHalf", { type: typeOf(person, away), part }) : typeOf(person, away);
+  };
   const back = (person: WhosOutPerson) => dates.day(person.backOn ?? addDays(person.endDate, 1), { lowercase: true, hideYear: true });
   const returns = (person: WhosOutPerson) =>
     isOnlyToday(person, today) ? t("whosOut.onlyToday") : t("whosOut.back", { date: back(person) });
@@ -220,7 +243,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                       {/* O3: the type under the name, the return on the right; no amber in this list. */}
                       <span className="min-w-0 flex-1">
                         <span className={TWO_LINE_ROW.name}>{name}</span>
-                        <span className={TWO_LINE_ROW.line}>{typeOf(p, away)}</span>
+                        <span className={TWO_LINE_ROW.line}>{typeLine(p)}</span>
                       </span>
                       <span className="shrink-0 text-hint leading-5 text-tertiary">{returns(p)}</span>
                     </Link>
@@ -289,7 +312,9 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         <LaneFace name={name} avatarUrl={p.avatarUrl} ink={color.text} />
                         <span className="truncate pr-2">
                           {oneDay
-                            ? (p.firstName ?? name)
+                            ? rowHalf(p)
+                              ? t("whosOut.laneHalf", { name: p.firstName ?? name, part: rowHalf(p) ?? "" })
+                              : (p.firstName ?? name)
                             : t("whosOut.lane", {
                                 name: p.firstName ?? name,
                                 type: typeOf(p, away).toLocaleLowerCase(locale),
@@ -300,7 +325,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent title={name}>
-                      {t("whosOut.tooltip", { type: typeOf(p, away), dates: dates.range(p.startDate, p.endDate, { weekday: true, hideYear: true }) })}
+                      {t("whosOut.tooltip", { type: typeOf(p, away), dates: spanText(rowSpan(p), { weekday: true, hideYear: true }) })}
                     </TooltipContent>
                   </Tooltip>
               );
@@ -329,7 +354,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         <PersonFace name={name} avatarUrl={p.avatarUrl} size={24} />
                         <span className="shrink-0 font-medium text-primary">{p.firstName ?? name}</span>
                         <span className="min-w-0 truncate text-tertiary">{typeOf(p, away).toLocaleLowerCase()}</span>
-                        <span className="ml-auto shrink-0 text-secondary">{dates.range(p.startDate, p.endDate, { weekday: true, hideYear: true })}</span>
+                        <span className="ml-auto shrink-0 text-secondary">{spanText(rowSpan(p), { weekday: true, hideYear: true })}</span>
                       </Link>
                     </li>
                   );

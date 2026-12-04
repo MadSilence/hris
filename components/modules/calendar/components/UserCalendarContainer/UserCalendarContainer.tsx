@@ -29,6 +29,8 @@ type Props = {
   toolbar?: "grouped" | "split";
   renderDay?: (day: CalendarDayInfo) => ReactNode;
   onMonthChange?: (month: string) => void;
+  /** Passed straight through; see `UserCalendar`. */
+  initialMonth?: string;
   footer?: (visibleDays: CalendarDayInfo[]) => ReactNode;
 };
 
@@ -42,6 +44,7 @@ export const UserCalendarContainer: FC<Props> = ({
   toolbar,
   renderDay,
   onMonthChange,
+  initialMonth,
   footer,
 }) => {
   const t = useTranslations("calendar");
@@ -93,6 +96,7 @@ export const UserCalendarContainer: FC<Props> = ({
       toolbar={toolbar}
       renderDay={renderDay}
       onMonthChange={onMonthChange}
+      initialMonth={initialMonth}
       footer={footer}
     />
   );

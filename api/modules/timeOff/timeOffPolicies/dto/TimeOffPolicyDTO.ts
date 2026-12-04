@@ -1,3 +1,4 @@
+import type { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 import type { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyStatus";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
@@ -67,4 +68,11 @@ export interface TimeOffPolicyDTO {
   leaveTypeCategory?: LeaveTypeCategory | null;
   /** The policy's leave type by name ("Vacation") — what Home writes, never the policy's own name (widgets A9). */
   leaveTypeName?: string | null;
+  /**
+   * The smallest piece a request may take (TIME_OFF.md § "Half days" 6): `HALF_DAY` — and `HOURS`, which behaves as half days
+   * until hours exist (H4) — lets the request window offer Morning and Afternoon. Sent with the policy list, read off its
+   * request rules (which only policy administrators may read on their own), `FULL_DAY` where it has none (H6); absent
+   * from a single policy's read (TIME_OFF.md § "Half days" 9).
+   */
+  minRequestUnit?: TimeOffRequestUnit | null;
 }

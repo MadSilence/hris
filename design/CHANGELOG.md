@@ -4,6 +4,19 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-02** — **Half days: the toggle in the request window and the half pill** (screens/profile-time-off,
+  company-calendar — what it is is each "Built"; not walked yet, **pictures owed from the live walk**). A policy may
+  allow half days ("Allow half days" on the wizard's request rules, off for a new policy). The request window then
+  offers Full day · Morning · Afternoon for one day, and First day / Last day for a range; the board, the profile's
+  month and Home's Who's out show a half day as the half of its cell (left morning, right afternoon) and write it in
+  the dates ("11 Dec, morning"). Drawn by the code side from the existing segmented control — nothing new in the kit.
+- **2026-12-02** — **The 30 Nov screens walked to the end, pictures in each `screens/<name>/built/`** (Tasks, the post
+  dialog, the sidebar, Home's Processes). Brought to the boards and the fix list: the calendar's month name now follows
+  the scroll and stands over its own days (QA11 — on 2 Dec November's name had sat off screen); a table with a checkbox
+  counts it 40, as Desact draws it, so Name holds its 240 (QA23 — the profile's documents, Trash and Documents);
+  a long file name in the upload window is cut with one "…", not three dots; a department's and a team's lead say
+  "Optional" (F5); an offboarding on Home's Processes no longer reads "starts"; Tasks keeps the picked assignee when
+  their last task is done. The phone sheet of the post dialog still needs a phone.
 - **2026-12-02** — **The 1 Dec screens walked against your measurements, pictures in each `screens/<name>/built/`.**
   Brought to the boards: People's and Salary's column titles row is 40 (it was 18), Group's icon is Layers, Salary's
   search is 36, the Pay periods window has your two column grids (salaried and hourly). Four questions added to

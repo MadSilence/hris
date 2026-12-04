@@ -1,6 +1,6 @@
 ﻿import { timeOffRequestMapper } from "@/api/modules/timeOff/timeOffRequests/mappers";
 import type { TimeOffRequestDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 describe("TimeOffRequestMapper", () => {
   const dto: TimeOffRequestDTO = {
@@ -12,6 +12,8 @@ describe("TimeOffRequestMapper", () => {
     status: TimeOffRequestStatus.Pending,
     startDate: "2026-07-14",
     endDate: "2026-07-18",
+    startPart: TimeOffDayPart.FullDay,
+    endPart: TimeOffDayPart.FullDay,
     requestedAmount: 5,
     reason: "Summer vacation",
     cancelledAt: null,

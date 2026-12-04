@@ -10,4 +10,6 @@ export interface TimeOffPolicyEditImpactDTO {
   inProgressRequests: number;
   affectedPeople: number;
   samplePeople: { userId: string; firstName: string | null; lastName: string | null }[];
+  /** The subset with a half day — they stand as filed if the edit switches half days off (TIME_OFF.md § "Half days" 6). */
+  halfDayRequests: number;
 }

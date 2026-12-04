@@ -511,6 +511,10 @@
     "sharedWithYou": {
       "title": "Shared with you",
       "message": "{hasActor, select, yes {{actor} shared} other {Somebody shared}} a report{hasName, select, yes { “{name}”} other {}} with you."
+    },
+    "span": {
+      "day": "{date}, {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {all day}}",
+      "range": "{start}{startPart, select, SECOND_HALF { afternoon} other {}} – {end}{endPart, select, FIRST_HALF { morning} other {}}"
     }
   },
   "unsubscribe": {

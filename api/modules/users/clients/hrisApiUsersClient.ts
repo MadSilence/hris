@@ -1,5 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { UserDTO } from "@/api/modules/users/dto";
+import { UserDTO, type GroupOptionDTO, type PeopleGroupingParam } from "@/api/modules/users/dto";
 import { GetUsersArgs, UsersSearchArgs } from "@/api/modules/users/services/hrisUsersService";
 import { userMapper } from "@/api/modules/users/mappers/userMapper";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
@@ -290,6 +290,11 @@ export class HrisApiUsersClient {
 
   async getFields(): Promise<FieldDTO[]> {
     return hrisApiClient.get<FieldDTO[]>(`${this.BASE_PATH}/fields`);
+  }
+
+  /** The values the People table's Group bands are named from, for a reader of the grouping's field. */
+  async getGroupOptions(by: PeopleGroupingParam): Promise<GroupOptionDTO[]> {
+    return hrisApiClient.get<GroupOptionDTO[]>(`${this.BASE_PATH}/group-options?by=${by}`);
   }
 
   async search(body: UsersSearchRequest): Promise<UsersSearchResponseDTO> {

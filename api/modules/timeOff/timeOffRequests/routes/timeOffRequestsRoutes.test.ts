@@ -25,7 +25,7 @@ Object.defineProperty(globalThis, "Response", {
 
 import { timeOffRequestsRoutes } from "@/api/modules/timeOff/timeOffRequests/routes";
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
   hrisTimeOffRequestsService: {
@@ -43,6 +43,8 @@ describe("TimeOffRequestsRoutes", () => {
     status: TimeOffRequestStatus.Pending,
     startDate: "2026-07-14",
     endDate: "2026-07-18",
+    startPart: TimeOffDayPart.FullDay,
+    endPart: TimeOffDayPart.FullDay,
     requestedAmount: 5,
     reason: "Summer vacation",
     cancelledAt: null,

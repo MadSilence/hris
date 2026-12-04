@@ -145,6 +145,7 @@
       "YEARLY_ALLOWANCE": "Годовая норма",
       "ACCRUED": "Начислено",
       "TENURE_BONUS": "Надбавка за стаж",
+      "QUOTA_CHANGED": "Изменение квоты при продлении",
       "CARRIED_OVER": "Перенесено",
       "OPENING_ADJUSTMENT": "Начальный остаток"
     },
@@ -177,5 +178,19 @@
     "comment": "Комментарий",
     "placeholder": "{name} увидит его",
     "placeholderPlain": "Сотрудник увидит его"
+  },
+  "dayPart": {
+    "label": "Часть дня",
+    "fullDay": "Весь день",
+    "morning": "Утро",
+    "afternoon": "После обеда",
+    "firstDay": "Первый день",
+    "lastDay": "Последний день",
+    "fromAfternoon": "С обеда",
+    "morningOnly": "Только утро"
+  },
+  "span": {
+    "day": "{date}, {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {весь день}}",
+    "range": "{start}{startPart, select, SECOND_HALF { после обеда} other {}} – {end}{endPart, select, FIRST_HALF {, утро} other {}}"
   }
 }

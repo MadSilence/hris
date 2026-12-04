@@ -12,6 +12,8 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { useLeaveName } from "@/components/modules/calendar/components/LeavePill/LeavePill";
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
+import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
+import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 type Props = {
   absence: CompanyCalendarAbsence;
@@ -39,8 +41,10 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
   const t = useTranslations("calendar");
   const shortDates = useShortDates();
   const name = useLeaveName()(absence);
-  const { start, end } = requestSpan(absence);
-  const back = shortDates.date(backDay(end, isNonWorkingDay), { weekday: true, hideYear: true });
+  const spanText = useLeaveSpanText();
+  const span = requestSpan(absence);
+  // A leave ending on a morning is back the same afternoon.
+  const back = shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });
   const length =
     absence.amount === undefined || absence.amount === null
       ? null
@@ -63,7 +67,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
         </div>
         <div className="flex flex-col gap-1">
           <p className="font-heading text-section-title text-primary">
-            {shortDates.range(start, end, { weekday: true })}
+            {spanText(span, { weekday: true })}
           </p>
           <p className="text-body text-tertiary">{t("card.back", { date: back })}</p>
         </div>
@@ -93,7 +97,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
 
       <div className="flex flex-col gap-1">
         <p className="font-heading text-section-title text-primary">
-          {shortDates.range(start, end, { weekday: true })}
+          {spanText(span, { weekday: true })}
         </p>
         <p className="text-body text-tertiary">
           {length ? t("card.lengthAndBack", { length, back }) : t("card.back", { date: back })}
@@ -113,7 +117,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
       {pending && alsoAway ? (
         <p className="rounded-control bg-status-pending-bg px-3 py-2.5 text-body text-status-pending-text">
           {t("card.alsoAway", { name: alsoAway.first, others: alsoAway.others })}{" "}
-          <span className="whitespace-nowrap">{shortDates.range(alsoAway.start, alsoAway.end, { hideYear: true })}</span>
+          <span className="whitespace-nowrap">{spanText(alsoAway, { hideYear: true })}</span>
         </p>
       ) : null}
 

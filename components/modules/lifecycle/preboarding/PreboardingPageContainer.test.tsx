@@ -55,4 +55,15 @@ describe("PreboardingPageContainer", () => {
     expect(within(on).getByText(/On the start day/)).toBeInTheDocument();
     expect(within(after).getByText(/5 days after start/)).toBeInTheDocument();
   });
+
+  // Walk 2026-12-02: a task whose date was moved read "To-do · by 4 Dec 2026"; a date this year carries no year.
+  it("gives a moved task its own date, without this year's year", () => {
+    const year = new Date().getFullYear();
+    render(<PreboardingPageContainer token="tok" initialPage={{ ...page, tasks: [
+      task("m", { dueKind: "OFFSET", offsetDays: null, dueDate: `${year}-11-27` }),
+    ] }} />);
+
+    expect(screen.getByText("To-do · by 27 Nov")).toBeInTheDocument();
+    expect(screen.queryByText(/On the start day/)).not.toBeInTheDocument();
+  });
 });

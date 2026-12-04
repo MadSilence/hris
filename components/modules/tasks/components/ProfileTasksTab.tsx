@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { useInvalidateTasks, usePersonCompletedTasks, usePersonTasks } from "../hooks/useTasksQueries";
+import { useKeepPicked } from "../hooks/useKeepPicked";
 import { AddTaskDialog, type AddTaskPerson } from "./AddTaskDialog";
 import { CompletedTrail, CompletedView } from "./CompletedView";
 import { PeopleFilter } from "./PeopleFilter";
@@ -51,6 +52,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const invalidate = useInvalidateTasks();
   const completed = usePersonCompletedTasks(userId, assignee, showCompleted);
   const data = query.data;
+  const assignees = useKeepPicked(data?.assignees, assignee);
 
   const personFirst = person?.firstName ?? "";
   const personName = person ? `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() : "";
@@ -72,7 +74,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const canAdd = data?.viewer.canAdd ?? false;
   const own = data?.viewer.assigneeLocked ?? false;
   const empty = data !== undefined && data.total === 0 && assignee === null;
-  const pickedAssignee = assignee ? data?.assignees.find((a) => a.id === assignee) : undefined;
+  const pickedAssignee = assignee ? assignees.find((a) => a.id === assignee) : undefined;
 
   const bar = (
     <div className="flex min-h-9 flex-wrap items-center gap-2.5">
@@ -85,7 +87,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
           {data && sees && (
             <>
               <span aria-hidden className="mx-1.5 h-3.5 w-px bg-[var(--border-field)]" />
-              <PeopleFilter kind="assignee" people={data.assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
+              <PeopleFilter kind="assignee" people={assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
             </>
           )}
         </>

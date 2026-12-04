@@ -231,6 +231,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
           requestId: a.requestId,
           startDate: a.requestStartDate ?? a.startDate,
           endDate: a.requestEndDate ?? a.endDate,
+          startPart: a.startPart ?? null,
+          endPart: a.endPart ?? null,
           policyName: a.policyName ?? a.leaveTypeName ?? null,
           policyColor: a.policyColor ?? null,
           firstName: name?.split(" ")[0] ?? null,

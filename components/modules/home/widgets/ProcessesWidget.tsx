@@ -52,6 +52,14 @@ const addDays = (iso: string, days: number) => {
  * Preboarding, onboarding and offboarding in flight within the reader's scope (`home-widgets` § 9): steps done out of
  * all, and the overdue ones — in Pending amber, never red. Preboarding that has not started reads "starts {date}".
  */
+/**
+ * Whether a row reads "starts {date}": a preboarding (or an onboarding) whose day is still ahead. An offboarding's
+ * date is the person's last day, and a running one is already under way — walk 2026-12-02 found "Offboarding · starts
+ * 18 Dec" for an offboarding whose last day was 18 Dec.
+ */
+export const startsAhead = (p: Pick<ProcessSummary, "type" | "anchorDate">, today: string) =>
+  p.type !== "OFFBOARDING" && p.anchorDate > today;
+
 export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
@@ -103,7 +111,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
     const type = t(`processes.types.${p.type}`);
     if (p.overdueTaskCount > 0) return t("processes.withOverdue", { type, overdue: t("processes.overdue", { count: p.overdueTaskCount }) });
     // P4: Medium "Preboarding · starts 23 Nov", Large "Preboarding · 23 Nov".
-    if (p.anchorDate > today) {
+    if (startsAhead(p, today)) {
       const date = dates.date(p.anchorDate, { hideYear: true });
       return size === "L" ? t("processes.startsOnShort", { type, date }) : t("processes.startsOn", { type, date });
     }

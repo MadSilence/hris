@@ -16,6 +16,8 @@ import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/date
 import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { LeaveCard } from "./LeaveCard";
+import { backAfter, halfColumns } from "@/components/modules/timeOff/lib/dayParts";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
 const SHOWN = new Set<string>([TimeOffRequestStatus.Approved, TimeOffRequestStatus.Pending, TimeOffRequestStatus.CancellationPending]);
@@ -37,6 +39,12 @@ type Segment = {
   fadeLeft: boolean;
   fadeRight: boolean;
   lane: number;
+  /**
+   * Where the pill sits in half days of the row, `from` inclusive, `to` exclusive (TIME_OFF.md § "Half days" 9): a morning
+   * off is the left half of its cell, a leave from an afternoon starts mid-day. Whole at a cut — the row's edge, or
+   * the gap left for "+N more".
+   */
+  halves: { from: number; to: number };
 };
 
 /** One week row's pills: clipped to the row, packed into lanes, the second lane cut around days with more than two. */
@@ -58,15 +66,20 @@ export const layoutWeek = (
       endCol: r.endDate > to ? 6 : colOf(r.endDate),
       fromLeft: r.startDate < from,
       toRight: r.endDate > to,
+    }))
+    .map((s) => ({
+      ...s,
+      halves: halfColumns(s.startCol, s.endCol, s.request, { startIsEdge: !s.fromLeft, endIsEdge: !s.toRight }),
     }));
 
+  // Packed by half days: a morning and an afternoon on one day share a lane.
   const laneEnds: number[] = [];
   const laid = raw.map((s) => {
-    let lane = laneEnds.findIndex((end) => end < s.startCol);
+    let lane = laneEnds.findIndex((end) => end <= s.halves.from);
     if (lane === -1) {
       lane = laneEnds.length;
-      laneEnds.push(s.endCol);
-    } else laneEnds[lane] = s.endCol;
+      laneEnds.push(s.halves.to);
+    } else laneEnds[lane] = s.halves.to;
     return { ...s, lane };
   });
 
@@ -83,6 +96,7 @@ export const layoutWeek = (
       if (free && start === -1) start = col;
       if (!free && start !== -1) {
         const end = col - 1;
+        const whole = halfColumns(start, end, {}, { startIsEdge: false, endIsEdge: false });
         segments.push({
           key: `${s.request.id}:${start}`,
           request: s.request,
@@ -93,6 +107,10 @@ export const layoutWeek = (
           fadeLeft: first && start === s.startCol && s.fromLeft,
           fadeRight: last && end === s.endCol && s.toRight,
           lane: s.lane,
+          halves: {
+            from: start === s.startCol ? s.halves.from : whole.from,
+            to: end === s.endCol ? s.halves.to : whole.to,
+          },
         });
         start = -1;
       }
@@ -161,7 +179,9 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     });
 
   const holidaySet = useMemo(() => new Set(holidays.keys()), [holidays]);
-  const backDate = (r: TimeOffRequest) => shortDates.date(backOn(r.endDate, isNonWorking, holidaySet), { weekday: true });
+  // A leave ending on a morning is back the same afternoon.
+  const backDate = (r: TimeOffRequest) =>
+    shortDates.date(backAfter(spanOf(r), (endISO) => backOn(endISO, isNonWorking, holidaySet)), { weekday: true });
   const pillText = (r: TimeOffRequest) => {
     const policy = policyMap.get(r.policyId);
     const tail = r.startDate < gridStart || r.endDate > gridEnd
@@ -282,8 +302,8 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                         )}
                         style={{
                           top: PILL_TOP + s.lane * LANE_STEP,
-                          left: `calc(${s.startCol} * 100% / 7 + ${s.fromLeft ? 0 : 6}px)`,
-                          width: `calc(${s.endCol - s.startCol + 1} * 100% / 7 - ${(s.fromLeft ? 0 : 6) + (s.toRight ? 0 : 6)}px)`,
+                          left: `calc(${s.halves.from / 2} * 100% / 7 + ${s.fromLeft ? 0 : 6}px)`,
+                          width: `calc(${(s.halves.to - s.halves.from) / 2} * 100% / 7 - ${(s.fromLeft ? 0 : 6) + (s.toRight ? 0 : 6)}px)`,
                           ...(fade
                             ? {
                                 maskImage: `linear-gradient(to ${s.fadeRight ? "right" : "left"}, black calc(100% - 40px), transparent)`,
@@ -354,6 +374,7 @@ const MoreOnDay: FC<{
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const [picked, setPicked] = useState<TimeOffRequest | null>(null);
   useEffect(() => { if (!open) setPicked(null); }, [open]);
 
@@ -396,7 +417,7 @@ const MoreOnDay: FC<{
                         <span className="block truncate text-body font-medium text-primary">
                           {policy?.name ?? tCalendar("balances.fallbackName")}
                         </span>
-                        <span className="block truncate text-hint text-tertiary">{shortDates.range(r.startDate, r.endDate)}</span>
+                        <span className="block truncate text-hint text-tertiary">{spanText(spanOf(r))}</span>
                       </span>
                       <span className="flex shrink-0 gap-0.5" aria-hidden>
                         {week.map((c, i) => (

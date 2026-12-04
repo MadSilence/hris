@@ -24,7 +24,37 @@ beforeEach(() => {
   document.body.innerHTML = "";
 });
 
+/** jsdom has no navigation timing: give the document the load type a browser would report. */
+const loadedBy = (type: string) => {
+  Object.defineProperty(performance, "getEntriesByType", {
+    configurable: true,
+    value: (kind: string) => (kind === "navigation" ? [{ type }] : []),
+  });
+};
+
+afterEach(() => {
+  Reflect.deleteProperty(performance, "getEntriesByType");
+});
+
 describe("backTrail", () => {
+  // Walk 2026-12-02: an address typed into a tab that had been on Manage hub gave a settings page the back link
+  // "Manage hub".
+  it("forgets an earlier visit's trail when the tab is loaded at a new address", () => {
+    window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/hub/manage", label: "Manage hub", scroll: 0 }]));
+    loadedBy("navigate");
+    const trail = load();
+    trail.recordNavigation("/settings/automation/integrations");
+    expect(trail.previousScreen()).toBeNull();
+  });
+
+  it("keeps the trail through a reload", () => {
+    window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/hub/manage", label: "Manage hub", scroll: 0 }]));
+    loadedBy("reload");
+    const trail = load();
+    trail.recordNavigation("/hub/manage/pages");
+    expect(trail.previousScreen()).toMatchObject({ url: "/hub/manage" });
+  });
+
   it("puts the screen being left on the trail and takes it off on the way back", () => {
     const trail = load();
     trail.recordNavigation("/hub");
@@ -57,6 +87,53 @@ describe("backTrail", () => {
     trail.recordNavigation("/hub/news/p1");
     leaveScreen(trail, "News", "/hub/news");
     expect(trail.previousScreen()).toBeNull();
+  });
+
+  // Walk 2026-12-02: Attendance scrolls its table in a frame of its own, `main` stays at 0, and Back came to the top.
+  it("records and restores the scroll of a list that scrolls inside the page", () => {
+    const sized = (el: HTMLElement, scrollHeight: number, clientHeight: number) => {
+      Object.defineProperty(el, "scrollHeight", { configurable: true, value: scrollHeight });
+      Object.defineProperty(el, "clientHeight", { configurable: true, value: clientHeight });
+    };
+    const drawAttendance = () => {
+      document.body.innerHTML = `<main style="overflow-y:auto"><h1>Attendance</h1><div id="list" style="overflow-y:auto"></div></main>`;
+      const main = document.querySelector("main") as HTMLElement;
+      const list = document.getElementById("list") as HTMLElement;
+      sized(main, 800, 800);
+      sized(list, 4000, 700);
+      return list;
+    };
+
+    const trail = load();
+    trail.recordNavigation("/attendance");
+    drawAttendance().scrollTop = 600;
+    trail.noteLeaving();
+    trail.recordNavigation("/organization/people/u1");
+    expect(trail.previousScreen()).toMatchObject({ url: "/attendance", scroll: 600 });
+
+    const { restoreScroll } = trail.recordNavigation("/attendance");
+    const list = drawAttendance();
+    expect(trail.restorePageScroll(restoreScroll ?? 0)).toBe(true);
+    expect(list.scrollTop).toBe(600);
+  });
+
+  it("says it has not got there while the list is still too short to scroll that far", () => {
+    const trail = load();
+    document.body.innerHTML = `<main style="overflow-y:auto"><div id="list" style="overflow-y:auto"></div></main>`;
+    const list = document.getElementById("list") as HTMLElement;
+    Object.defineProperty(list, "scrollHeight", { configurable: true, value: 1000 });
+    Object.defineProperty(list, "clientHeight", { configurable: true, value: 700 });
+    // A browser clamps scrollTop to what the content allows; jsdom does not, so clamp it as the browser would.
+    let top = 0;
+    Object.defineProperty(list, "scrollTop", {
+      configurable: true,
+      get: () => top,
+      set: (v: number) => {
+        top = Math.min(v, 300);
+      },
+    });
+    expect(trail.restorePageScroll(600)).toBe(false);
+    expect(list.scrollTop).toBe(300);
   });
 
   it("keeps the screen under a post when the post leads elsewhere", () => {

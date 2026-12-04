@@ -145,6 +145,7 @@
       "YEARLY_ALLOWANCE": "Yearly allowance",
       "ACCRUED": "Accrued",
       "TENURE_BONUS": "Bonus for years of service",
+      "QUOTA_CHANGED": "Quota changed at renewal",
       "CARRIED_OVER": "Carried over",
       "OPENING_ADJUSTMENT": "Opening balance"
     },
@@ -177,5 +178,19 @@
     "comment": "Comment",
     "placeholder": "{name} sees this",
     "placeholderPlain": "The person sees this"
+  },
+  "dayPart": {
+    "label": "Part of the day",
+    "fullDay": "Full day",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "fromAfternoon": "From afternoon",
+    "morningOnly": "Morning only"
+  },
+  "span": {
+    "day": "{date}, {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {all day}}",
+    "range": "{start}{startPart, select, SECOND_HALF { afternoon} other {}} – {end}{endPart, select, FIRST_HALF { morning} other {}}"
   }
 }

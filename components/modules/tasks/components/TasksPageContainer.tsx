@@ -10,6 +10,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import type { TasksView } from "@/models/lifecycle";
 import { useInvalidateTasks, useTasksPage, useTasksPageCompleted } from "../hooks/useTasksQueries";
+import { useKeepPicked } from "../hooks/useKeepPicked";
 import { AddTaskDialog, type AddTaskPerson } from "./AddTaskDialog";
 import { CompletedTrail, CompletedView, type CompletedColumn } from "./CompletedView";
 import { PeopleFilter } from "./PeopleFilter";
@@ -44,6 +45,8 @@ export const TasksPageContainer: React.FC = () => {
   // tab that is picked — a switch draws the skeleton, not the other tab's tasks (walk 2026-11-30).
   const board = data && data.view === view ? data : undefined;
   const canSeeAll = data ? data.canSeeAll : mayHaveAll;
+  const people = useKeepPicked(board?.people, person);
+  const assignees = useKeepPicked(board?.assignees, assignee);
 
   const switchTo = (next: TasksView) => {
     setView(next);
@@ -60,8 +63,8 @@ export const TasksPageContainer: React.FC = () => {
   const empty = board !== undefined && board.tasks.length === 0 && !filtered;
   const parentLabel = view === "ALL" ? t("page.allTasks") : t("page.myTasks");
   const completedColumns: CompletedColumn[] = !canSeeAll ? [] : view === "ALL" ? ["person", "doneBy"] : ["person"];
-  const pickedPerson = person ? board?.people.find((p) => p.id === person) : undefined;
-  const pickedAssignee = assignee ? board?.assignees.find((p) => p.id === assignee) : undefined;
+  const pickedPerson = person ? people.find((p) => p.id === person) : undefined;
+  const pickedAssignee = assignee ? assignees.find((p) => p.id === assignee) : undefined;
   const nobody = pickedPerson ?? pickedAssignee;
 
   const tabs = canSeeAll && !showCompleted && (
@@ -98,11 +101,11 @@ export const TasksPageContainer: React.FC = () => {
           <div className="mt-6 flex min-h-9 flex-wrap items-center gap-2.5">
             {board && canSeeAll && !empty && (
               <>
-                <PeopleFilter kind="person" people={board.people} value={person} onChange={setPerson} pickedName="full" />
+                <PeopleFilter kind="person" people={people} value={person} onChange={setPerson} pickedName="full" />
                 {view === "ALL" && (
                   <>
                     <span aria-hidden className="mx-1.5 h-3.5 w-px bg-[var(--border-field)]" />
-                    <PeopleFilter kind="assignee" people={board.assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
+                    <PeopleFilter kind="assignee" people={assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
                   </>
                 )}
               </>

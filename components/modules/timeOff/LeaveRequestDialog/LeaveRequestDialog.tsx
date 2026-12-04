@@ -41,6 +41,8 @@ import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
 
@@ -124,6 +126,7 @@ const LeaveRequestBody: React.FC<{
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const time = useTimeFormatter();
   const statusOf = useLeaveStatus();
   const queryClient = useQueryClient();
@@ -193,8 +196,9 @@ const LeaveRequestBody: React.FC<{
   const answeringCancel = cancellationPending && awaitingYou && !own;
   const ahead = request.startDate > dateToISO(new Date());
   const busy = approve.isPending || cancel.isPending || decideCancellation.isPending;
-  const range = { start: request.startDate, end: request.endDate };
-  const back = backOn(request.endDate, isNonWorking, holidays);
+  const range = { start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart };
+  // A leave ending on a morning is back the same afternoon.
+  const back = backAfter(spanOf(request), (endISO) => backOn(endISO, isNonWorking, holidays));
   const unlimited = policy?.unlimitedQuota ?? false;
   // A chain of several, as an approver sees it, takes the status block's place (AQ04a, AQ04b).
   const showsSteps = !own && pending && steps.length > 1;
@@ -357,7 +361,7 @@ const LeaveRequestBody: React.FC<{
       return (
         <DecideAnywayControls
           requestId={request.id}
-          target={{ startDate: request.startDate, endDate: request.endDate, policyName: policy?.name, policyColor: policy?.color, firstName }}
+          target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, policyName: policy?.name, policyColor: policy?.color, firstName }}
           waitingOn={waitingName?.split(" ")[0] ?? null}
           onError={setError}
           onDecided={async () => {
@@ -392,7 +396,7 @@ const LeaveRequestBody: React.FC<{
       </div>
 
       <DialogTitle className="mt-6 font-heading text-leave-dates text-primary">
-        {shortDates.range(request.startDate, request.endDate, { weekday: true })}
+        {spanText(spanOf(request), { weekday: true })}
       </DialogTitle>
       <p className="mt-1 text-card-title font-normal text-secondary">
         {t("full.backOn", { date: shortDates.date(back, { weekday: true }) })}

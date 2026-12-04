@@ -1,6 +1,6 @@
 "use server";
 
-import { toActionError } from "@/lib/errors/withActionError";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiAssignmentsService } from "@/api/modules/assignments/services/hrisAssignmentsService";
 import type { AssignedUsersParams } from "@/api/modules/assignments/clients/hrisApiAssignmentsClient";
@@ -20,11 +20,8 @@ import type {
   SegmentPreviewResponse,
 } from "@/api/modules/assignments/dto/SegmentAssignmentDTO";
 
-export type AssignmentActionResult<T> = {
-  status: ActionStatus;
-  data?: T;
-  errorMessage?: string;
-};
+/** The common envelope: its `code` is what tells "confirm it is you" (AUTH00009) from a refusal. */
+export type AssignmentActionResult<T> = ActionResult<T>;
 
 export async function assignmentPreviewAction(
   basePath: string,

@@ -1,4 +1,5 @@
 ﻿import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
+import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 // Mutations go through server actions; reads go through these methods only where a route handler exists.
 export class TimeOffRequestsRoutes {
@@ -7,7 +8,11 @@ export class TimeOffRequestsRoutes {
     const data = await hrisTimeOffRequestsService.previewDuration(
       url.searchParams.get("assignmentId") ?? "",
       url.searchParams.get("startDate") ?? "",
-      url.searchParams.get("endDate") ?? ""
+      url.searchParams.get("endDate") ?? "",
+      {
+        startPart: asTimeOffDayPart(url.searchParams.get("startPart")),
+        endPart: asTimeOffDayPart(url.searchParams.get("endPart")),
+      },
     );
     return Response.json(data);
   }

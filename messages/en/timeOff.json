@@ -509,7 +509,8 @@
     "impact": {
       "title": "{count, plural, one {# absence was} other {# absences were}} counted under the current rules",
       "inProgress": "{count, plural, one {# of them is} other {# of them are}} already under way. ",
-      "body": "They belong to {people, plural, one {# person} other {# people}} and are <b>not recalculated</b> — what was decided stays decided. The new rules apply to what is requested from now on."
+      "body": "They belong to {people, plural, one {# person} other {# people}} and are <b>not recalculated</b> — what was decided stays decided. The new rules apply to what is requested from now on.",
+      "halfDays": "{count, plural, one {# request with a half day stands} other {# requests with a half day stand}} as filed — switching half days off does not change them."
     },
     "validation": {
       "name": "Please enter a policy name (at least 2 characters).",
@@ -611,6 +612,8 @@
       "intro": "Rules for how employees may request time off under this policy.",
       "minDuration": "Min duration per request",
       "minDurationHint": "Optional (e.g. minimum a week).",
+      "halfDays": "Allow half days",
+      "halfDaysHint": "People can take a morning or an afternoon off — as a one-day request, or as the first or last day of a longer one.",
       "overlapping": "Allow overlapping requests",
       "overlappingHint": "Let an employee have two requests on the same dates.",
       "maxDuration": "Max duration per request",

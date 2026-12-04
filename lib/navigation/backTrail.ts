@@ -13,7 +13,7 @@ export type TrailEntry = {
   url: string;
   /** The screen's name as it read when it was left: `[data-back-label]` if a page sets one, else its `h1`. */
   label: string;
-  /** How far `main` was scrolled. */
+  /** How far the screen's scroller (`pageScroller`) was scrolled. */
   scroll: number;
 };
 
@@ -60,7 +60,40 @@ export const screenName = (): string => {
   return text.replace(/\s+/g, " ").trim();
 };
 
-const mainScroll = () => document.querySelector("main")?.scrollTop ?? 0;
+const scrolls = (el: Element) => {
+  const overflow = getComputedStyle(el).overflowY;
+  return (overflow === "auto" || overflow === "scroll") && el.scrollHeight > el.clientHeight;
+};
+
+/**
+ * The box a screen scrolls in: `main` when the page itself scrolls, otherwise the tallest box inside it that does — a
+ * page that holds its list in a frame of its own, Attendance's table, scrolls there and leaves `main` at 0 (walk
+ * 2026-12-02: Back to Attendance came back at the top).
+ */
+export const pageScroller = (): HTMLElement | null => {
+  const main = document.querySelector("main");
+  if (!main) return null;
+  if (scrolls(main)) return main;
+  let tallest: HTMLElement | null = null;
+  main.querySelectorAll<HTMLElement>("*").forEach((el) => {
+    if (scrolls(el) && (!tallest || el.clientHeight > tallest.clientHeight)) tallest = el;
+  });
+  return tallest ?? main;
+};
+
+const pageScroll = () => pageScroller()?.scrollTop ?? 0;
+
+/**
+ * Puts the screen's scroller back where the person left it, and says whether it got there: a list still drawing its
+ * rows is too short to reach the place yet, and the caller tries again on a later frame (walk 2026-12-02: Attendance
+ * came back at 359 of 600 while its rows were still loading).
+ */
+export const restorePageScroll = (top: number): boolean => {
+  const scroller = pageScroller();
+  if (!scroller) return false;
+  scroller.scrollTop = top;
+  return scroller.scrollTop >= top - 1;
+};
 
 /** Where the person was and what the screen was called, read at the moment they act to leave it. */
 let leaving: { label: string; scroll: number } | null = null;
@@ -69,10 +102,20 @@ let current: string | null = null;
 
 /** Notes the screen's name and scroll as a click or Enter starts a navigation (a link, a row, a button). */
 export const noteLeaving = () => {
-  leaving = { label: screenName(), scroll: mainScroll() };
+  leaving = { label: screenName(), scroll: pageScroll() };
 };
 
 const pathOf = (url: string) => url.split("?")[0];
+
+/** How this document was loaded — `navigate`, `reload` or `back_forward` — or `null` where the browser cannot say. */
+const loadType = (): string | null => {
+  try {
+    const entry = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+    return entry?.type ?? null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Addresses that are a dialog over a screen, not a screen: a news post opens over the page one was on
@@ -95,7 +138,14 @@ export const recordNavigation = (url: string): { restoreScroll: number | null } 
   current = url;
   const left = leaving;
   leaving = null;
-  if (was === null || was === url) return { restoreScroll: null };
+  if (was === null) {
+    // The document's first screen. A reload keeps the trail; an address typed or a link followed into this tab is
+    // "opened directly", and the trail of an earlier visit would name a screen the person left long ago (walk
+    // 2026-12-02: a settings page's back link read "Manage hub").
+    if (loadType() === "navigate") write([]);
+    return { restoreScroll: null };
+  }
+  if (was === url) return { restoreScroll: null };
 
   // A dialog opening over this screen, or closing back onto the screen under it: the trail does not move.
   if (isOverlay(url) && !isOverlay(was)) {

@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { GroupBandLabel, GROUPING_FIELD_ID, bandTitle, type PeopleGrouping } from "@/components/ui/Grouping";
-import type { FilterDTO, ReferenceValueSource, UsersSearchRequest } from "@/models/user/fields";
+import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
@@ -16,12 +15,6 @@ import {
   PeopleSkeletonRow,
   type PeopleColumn,
 } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
-
-const SOURCE: Record<PeopleGrouping, ReferenceValueSource> = {
-  DEPARTMENT: "departments",
-  TEAM: "teams",
-  OFFICE: "offices",
-};
 
 /** A group of the list: one value of the dimension, or `id: null` — the people with none ("No team"). */
 export type PeopleGroup = { key: string; id: string | null; name: string | null; filter: FilterDTO | null };
@@ -41,21 +34,35 @@ export const groupFilter = (grouping: PeopleGrouping, id: string | null, allIds:
 
 type SearchParams = Omit<UsersSearchRequest, "cursor">;
 
+/** One value of the dimension, as `GET /users/group-options` names it. */
+type GroupOption = { id: string; name: string };
+
 /**
- * The groups of a grouped list with a count each (P2, H05): the dimension's catalogue, every value counted under the
+ * The groups of a grouped list with a count each (P2, H05): the dimension's values, every value counted under the
  * table's own search, filters and segment — the same count "Select all N" confirms — and a group that holds nobody
  * left out. A–Z, the "no value" group last.
+ *
+ * The values come from `GET /users/group-options`, gated by the field the grouping prints — not from the settings
+ * catalogues (`/departments`…), which a Default User may not read: the walk of 2026-12-02 found that refusal swallowed
+ * and everybody banded under "No department". No band is drawn until the values are in, and a failed read is the
+ * list's error, never an empty catalogue.
  */
 export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchParams) => {
   const { internalApiClient } = useAppDataContext();
-  const { options, isLoading: catalogLoading } = useReferenceOptions(grouping ? SOURCE[grouping] : undefined, grouping !== null);
+  const catalog = useQuery<GroupOption[]>({
+    queryKey: [PEOPLE_SEARCH_QK, "group-options", grouping],
+    enabled: grouping !== null,
+    staleTime: 5 * 60 * 1000,
+    queryFn: () => internalApiClient.get<GroupOption[]>(`/users/group-options?by=${grouping}`),
+  });
+  const options = catalog.data;
 
   const groups = useMemo<PeopleGroup[]>(() => {
-    if (!grouping) return [];
+    if (!grouping || !options) return [];
     const allIds = options.map((o) => o.id);
     const named = [...options]
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map((o) => ({ key: o.id, id: o.id, name: o.label, filter: groupFilter(grouping, o.id, allIds) }));
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((o) => ({ key: o.id, id: o.id, name: o.name, filter: groupFilter(grouping, o.id, allIds) }));
     return [...named, { key: "__none__", id: null, name: null, filter: groupFilter(grouping, null, allIds) }];
   }, [grouping, options]);
 
@@ -71,13 +78,17 @@ export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchP
     }),
   });
 
-  const isLoading = catalogLoading || counts.some((c) => c.isLoading);
-  const failure = counts.find((c) => c.error)?.error ?? null;
+  const isLoading = (grouping !== null && catalog.isLoading) || counts.some((c) => c.isLoading);
+  const failure = catalog.error ?? counts.find((c) => c.error)?.error ?? null;
   const shown = groups
     .map((group, i) => ({ ...group, count: counts[i]?.data?.count ?? 0 }))
     .filter((group) => group.count > 0);
 
-  return { groups: shown, isLoading, error: failure, refetch: () => counts.forEach((c) => void c.refetch()) };
+  const refetch = () => {
+    if (catalog.error) void catalog.refetch();
+    counts.forEach((c) => void c.refetch());
+  };
+  return { groups: shown, isLoading, error: failure, refetch };
 };
 
 type Props = {

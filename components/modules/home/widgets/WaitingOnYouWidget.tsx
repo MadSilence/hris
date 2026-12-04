@@ -53,6 +53,8 @@ import {
 import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
 import { agreementLineKey, buildDeck, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { halfOf, hasHalf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 
 /** The most dashes under the title; past it, the counter alone. */
@@ -258,6 +260,7 @@ const DecisionCard: React.FC<{
   const router = useRouter();
   const locale = useDisplayLocale();
   const dates = useShortDates();
+  const spanText = useLeaveSpanText();
   const words = useRunWords();
   const settings = useUserSettings();
   const { userId } = useCurrentUser();
@@ -293,11 +296,15 @@ const DecisionCard: React.FC<{
     );
     when = dates.ago(card.request.createdAt);
     // "Thu 19 → Sat 21 Nov" (W7): the span's own form, with an arrow.
-    main = dates.range(card.request.startDate, card.request.endDate, { weekday: true, hideYear: true }).replace(" – ", " → ");
+    // With a half: "Thu 19 Nov afternoon → Sat 21 Nov" (TIME_OFF.md § "Half days" 7).
+    main = spanText(spanOf(card.request), { weekday: true, hideYear: true }).replace(" – ", " → ");
     const peer = context.data?.peersAway?.[0];
     if (peer) {
       const peerName = [peer.firstName, peer.lastName].filter(Boolean).join(" ");
-      const date = dates.date(peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate, { hideYear: true });
+      // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, morning").
+      const day = peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate;
+      const part = (day === peer.startDate ? halfOf(peer.startPart) : undefined) ?? (day === peer.endDate ? halfOf(peer.endPart) : undefined);
+      const date = spanText({ start: day, end: day, startPart: part, endPart: part }, { hideYear: true });
       under = (
         <p className="mt-0.5 flex min-w-0 items-center gap-2 text-label font-normal text-status-pending-text">
           <PersonFace name={peerName} avatarUrl={peer.avatarUrl} size={20} />
@@ -704,6 +711,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
   const t = useTranslations("home");
   const tTimeOff = useTranslations("timeOff");
   const dates = useShortDates();
+  const spanText = useLeaveSpanText();
   const locale = useDisplayLocale();
   const leave = card.kind === "TIME_OFF" || card.kind === "CANCELLATION";
   const context = useDecisionContext(leave ? card.request.id : null);
@@ -726,8 +734,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         days: tTimeOff("amount.days", dayAmountArgs(card.request.requestedAmount)),
         hasType: type ? "yes" : "no",
         type,
-        dates:
-          card.request.startDate === card.request.endDate
+        dates: hasHalf(spanOf(card.request))
+          ? spanText(spanOf(card.request), { hideYear: true })
+          : card.request.startDate === card.request.endDate
             ? dates.day(card.request.startDate, { lowercase: true, hideYear: true })
             : dates.range(card.request.startDate, card.request.endDate, { hideYear: true }),
       })

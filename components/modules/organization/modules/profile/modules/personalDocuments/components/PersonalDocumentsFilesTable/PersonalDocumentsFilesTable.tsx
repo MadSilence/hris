@@ -149,7 +149,7 @@ const Head: React.FC<{
  * sideways scroll. Each width carries the 16 between columns.
  */
 const W = {
-  check: "w-8",
+  check: "w-10",
   folder: "w-40",
   category: "w-36",
   expires: "w-[184px]",
@@ -160,7 +160,7 @@ const W = {
   actionsWide: "w-[248px]",
 } as const;
 /** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it (QA23). */
-const PX = { check: 32, folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
+const PX = { folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
 
 export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTableProps> = ({
   documents,
@@ -209,7 +209,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   ];
 
   return (
-    <DataTable checkboxWidth={selectedIds ? PX.check : undefined} fixedWidths={fixedWidths}>
+    <DataTable checkbox={Boolean(selectedIds)} fixedWidths={fixedWidths}>
       <TableHeader>
         <TableRow>
           {selectedIds && (

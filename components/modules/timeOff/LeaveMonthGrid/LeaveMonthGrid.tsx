@@ -9,6 +9,25 @@ import { cn } from "@/lib/cn";
 import { dateToISO, isoToDate, useWeekStartsOn } from "@/lib/date";
 import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
 import { inRange, monthsLayout, monthsOf, monthWeeks, type DayRange } from "@/components/modules/timeOff/lib/leaveDays";
+import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
+import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
+
+/**
+ * The half an end circle of `range` stands for, if any (TIME_OFF.md § "Half days" 9): a one-day range its own half; a range's
+ * first day its afternoon, its last day its morning. Time runs left to right, so a morning is the circle's left half.
+ */
+export const endHalf = (iso: string, range: DayRange | null): "left" | "right" | null => {
+  if (!range) return null;
+  const startHalf = halfOf(range.startPart);
+  const lastHalf = halfOf(range.endPart);
+  if (iso === range.start && iso === range.end) {
+    const part = startHalf ?? lastHalf;
+    return part === TimeOffDayPart.FirstHalf ? "left" : part === TimeOffDayPart.SecondHalf ? "right" : null;
+  }
+  if (iso === range.start && startHalf === TimeOffDayPart.SecondHalf) return "right";
+  if (iso === range.end && lastHalf === TimeOffDayPart.FirstHalf) return "left";
+  return null;
+};
 
 /**
  * The month a request's days are picked on and shown on (profile-time-off Q13, Q30, Q30d, Q30f): a bordered box,
@@ -17,7 +36,8 @@ import { inRange, monthsLayout, monthsOf, monthWeeks, type DayRange } from "@/co
  * fields"): the first and last day filled accent circles, the band between them the accent at 6 % from the centre of
  * the first circle to the centre of the last, as tall as the circles (34 here, 28 in the small grids), no rounded ends;
  * days off inside it take the band too; a range from the month before comes in from the grid's left edge. Read-only
- * when `onDayClick` is absent.
+ * when `onDayClick` is absent. An end that is half a day (`range.startPart` / `endPart`) is an accent ring with only
+ * its half filled — the left half a morning, the right half an afternoon (TIME_OFF.md § "Half days" 9).
  */
 type MonthProps = {
   year: number;
@@ -120,6 +140,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const holiday = !blank && Boolean(holidays?.has(c.iso));
               const today = !blank && c.iso === todayISO;
               const Day = onDayClick && !blank ? "button" : "span";
+              const half = isEnd ? endHalf(c.iso, range) : null;
               return (
                 <div key={c.iso} className={cn("relative flex items-center justify-center", cell, off && !band && "bg-mist")}>
                   {band && !(bandStart && bandEnd) ? (
@@ -145,7 +166,9 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                         "relative inline-flex items-center justify-center rounded-pill text-label tabular-nums",
                         circle,
                         Day === "button" && !isEnd && !band && "hover:bg-mist",
-                        isEnd
+                        half
+                          ? "font-semibold text-primary ring-[1.5px] ring-accent ring-inset"
+                          : isEnd
                           ? "bg-accent font-semibold text-on-accent"
                           : previewEnd
                             ? "bg-accent-subtle text-primary ring-[1.5px] ring-accent ring-inset"
@@ -157,7 +180,17 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                         today && !isEnd && "ring-1 ring-accent ring-inset",
                       )}
                     >
-                      {c.day}
+                      {half ? (
+                        <span
+                          aria-hidden
+                          data-half={half}
+                          className={cn(
+                            "pointer-events-none absolute inset-y-0 w-1/2 bg-accent/40",
+                            half === "left" ? "left-0 rounded-l-pill" : "right-0 rounded-r-pill",
+                          )}
+                        />
+                      ) : null}
+                      <span className="relative">{c.day}</span>
                     </Day>
                   )}
                 </div>

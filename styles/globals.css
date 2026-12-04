@@ -902,6 +902,10 @@
    when the table scrolls sideways (QA23) and paint the page, or the row's plate, behind themselves while something is
    under them. The bottom fades over 72 px while there is more below (P23). */
 .people-grid { --edge: var(--page-padding-narrow); }
+/* The body under the column titles is a flex item of the scrolling column, and its `min-h-full` takes away the item's
+   `min-height: auto` — so it shrank to the window's height while the rows overflowed it, and the sticky titles, held
+   inside it, scrolled away after one screen (the walk of 2026-12-02). It keeps its content's height. */
+.people-grid > * { flex: none; }
 @media (min-width: 1280px) { .people-grid { --edge: var(--page-padding); } }
 .people-grid[data-fade-bottom] { mask-image: linear-gradient(to bottom, black calc(100% - 72px), transparent 100%); }
 .people-grid [data-grid-row] {

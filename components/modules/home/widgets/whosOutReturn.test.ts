@@ -1,4 +1,5 @@
-import { isOnlyToday, runsPastWeek } from "./WhosOutWidget";
+import { isOnlyToday, rowHalf, runsPastWeek } from "./WhosOutWidget";
+import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { WhosOutPerson } from "@/models/home";
 
 jest.mock("@/components/modules/home/hooks", () => ({ useWhosOut: jest.fn() }));
@@ -37,5 +38,14 @@ describe("Who's out: a leave that runs past the week (O6)", () => {
 
   it("ends this week when its last day is Friday", () => {
     expect(runsPastWeek(person({ endDate: "2026-11-20", lastDay: "2026-11-20" }), "2026-11-20")).toBe(false);
+  });
+});
+
+describe("Who's out: a half day names its half (TIME_OFF.md § Half days 9)", () => {
+  it("is the row's half when the row is one day with a part — the server cuts the parts to the row", () => {
+    expect(rowHalf(person({ startPart: TimeOffDayPart.FirstHalf, endPart: TimeOffDayPart.FirstHalf }))).toBe(TimeOffDayPart.FirstHalf);
+    expect(rowHalf(person({ endPart: TimeOffDayPart.FirstHalf }))).toBe(TimeOffDayPart.FirstHalf);
+    expect(rowHalf(person({}))).toBeUndefined();
+    expect(rowHalf(person({ endDate: "2026-11-20", startPart: TimeOffDayPart.SecondHalf }))).toBeUndefined();
   });
 });

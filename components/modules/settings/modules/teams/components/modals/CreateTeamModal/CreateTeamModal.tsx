@@ -106,7 +106,7 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("labels.lead")}</Label>
+            <Label>{t("labels.lead")}<OptionalMark /></Label>
             <UserPickerField value={lead} onChange={setLead} placeholder={tShared("searchPerson")} />
           </div>
           <FormError message={createTeam.error ? messageForError(createTeam.error) : null} />

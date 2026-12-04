@@ -61,6 +61,8 @@ import { InlineAlert } from "@/components/desact/alert";
 import { PolicyColorPicker } from "@/components/ui/PolicyColorPicker";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import type { TagColor } from "@/lib/theme/tags";
+import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
+import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
 
 export type WizardSetter = <K extends keyof PolicyWizardValues>(
   key: K,
@@ -548,11 +550,20 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
   <div className="space-y-6">
     <StepIntro>{t("policyWizard.requests.intro")}</StepIntro>
 
+    {/* The policy switch (TIME_OFF.md § "Half days" 6): whole days or half days, off for a new policy (H6). A policy stored as
+        HOURS shows it on — hours behave as half days until they exist (H4) — and keeps HOURS until the switch is
+        touched. */}
+    <ToggleField
+      label={t("policyWizard.requests.halfDays")}
+      hint={t("policyWizard.requests.halfDaysHint")}
+      checked={allowsHalfDays(values.reqMinRequestUnit)}
+      onCheckedChange={(v) => set("reqMinRequestUnit", v ? TimeOffRequestUnit.HalfDay : TimeOffRequestUnit.FullDay)}
+    />
+
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* "Minimum request unit" and "Certificate / attachment" are not offered: both were stored and
-          nothing enforced them — every request is whole days, and leave has no attachments. They come
-          back with hourly leave and attachments (decided 2026-10-27, NEED_TO_DISCUSS § 17); the stored
-          values still round-trip untouched. */}
+      {/* "Certificate / attachment" is not offered: it was stored and nothing enforced it — leave has no
+          attachments. It comes back with attachments (decided 2026-10-27, NEED_TO_DISCUSS § 17); the stored
+          value still round-trips untouched. */}
       <Field label={t("policyWizard.requests.minDuration")} htmlFor="wiz-mindur" hint={t("policyWizard.requests.minDurationHint")}>
         <Input
           id="wiz-mindur"

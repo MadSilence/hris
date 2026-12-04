@@ -67,6 +67,14 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
         </PopoverTrigger>
         <PopoverContent
           align="start"
+          // With conditions in force the builder opens on them: focus on the first field would open its list over them
+          // (the walk of 2026-12-02 — "+1 more" opened onto the Office field's menu). Empty, the new row's field list
+          // opening at once is the way in.
+          onOpenAutoFocus={(event) => {
+            if (value.length === 0) return;
+            event.preventDefault();
+            (event.currentTarget as HTMLElement | null)?.focus();
+          }}
           className="flex max-h-[min(760px,var(--radix-popover-content-available-height))] w-[620px] max-w-[92vw] flex-col p-0"
         >
           <AudienceBuilder

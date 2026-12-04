@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import {
   assignmentApplyAction,
   assignmentJobStatusAction,
@@ -57,7 +58,8 @@ export const useApplyAssignment = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<AssignmentApplyDTO, Error, AssignmentRequest>({
-    mutationFn: async (payload) => unwrap(await assignmentApplyAction(basePath, id, payload)),
+    // Giving an administrator's role asks "confirm it is you" first (MFA_DESIGN.md § 3.5), then replays.
+    mutationFn: async (payload) => unwrap(await withStepUpAction(() => assignmentApplyAction(basePath, id, payload))),
     onSuccess: async () => {
       for (const key of invalidateKeys) {
         await queryClient.invalidateQueries({ queryKey: key });
@@ -74,7 +76,7 @@ export const useSegmentPreview = (basePath: string, id: string) =>
 
 export const useApplySegment = (basePath: string, id: string) =>
   useMutation<SegmentApplyResponse, Error, SegmentApplyRequest>({
-    mutationFn: async (payload) => unwrap(await assignmentSegmentApplyAction(basePath, id, payload)),
+    mutationFn: async (payload) => unwrap(await withStepUpAction(() => assignmentSegmentApplyAction(basePath, id, payload))),
   });
 
 export const useAssignmentJob = (basePath: string, id: string, jobId: string | null) =>

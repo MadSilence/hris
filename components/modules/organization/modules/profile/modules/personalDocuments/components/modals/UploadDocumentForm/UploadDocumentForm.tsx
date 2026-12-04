@@ -74,21 +74,25 @@ const ROOT_FOLDER_ID = "root";
 const NO_CATEGORY_ID = "none";
 const MAX_FILE_NAME_LENGTH = 56;
 
-function shortenFileName(fileName: string) {
+/**
+ * A long name cut in the middle, the extension kept: "Employment contract…pdf". The cut is the one ellipsis character
+ * (NAMING.md), not three dots, which read "deliberately....pdf" before the extension (walk 2026-12-02).
+ */
+export function shortenFileName(fileName: string) {
   if (fileName.length <= MAX_FILE_NAME_LENGTH) return fileName;
 
   const lastDotIndex = fileName.lastIndexOf(".");
   const hasExtension = lastDotIndex > 0 && lastDotIndex < fileName.length - 1;
 
   if (!hasExtension) {
-    return `${fileName.slice(0, MAX_FILE_NAME_LENGTH - 3)}...`;
+    return `${fileName.slice(0, MAX_FILE_NAME_LENGTH - 1).trimEnd()}…`;
   }
 
   const extension = fileName.slice(lastDotIndex);
   const baseName = fileName.slice(0, lastDotIndex);
-  const availableBaseLength = MAX_FILE_NAME_LENGTH - extension.length - 3;
+  const availableBaseLength = MAX_FILE_NAME_LENGTH - extension.length - 1;
 
-  return `${baseName.slice(0, availableBaseLength)}...${extension}`;
+  return `${baseName.slice(0, availableBaseLength).trimEnd()}…${extension}`;
 }
 
 export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({

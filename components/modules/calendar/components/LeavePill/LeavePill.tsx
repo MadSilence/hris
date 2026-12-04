@@ -10,6 +10,7 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { leaveVars } from "@/lib/theme/leave";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import type { PillSuffix } from "@/components/modules/calendar/lib/leaveText";
+import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** Narrower than this, a pill is colour only (N01: "a pill too short for text is colour only"). */
 export const PILL_TEXT_MIN_W = 44;
@@ -39,10 +40,11 @@ export const useLeaveName = () => {
     a.policyName ?? a.leaveTypeName ?? t("board.away");
 };
 
-/** The pill's second part in words — "9 days", "back Mon 4 Jan", "Wed 18 – Thu 19 Nov". */
+/** The pill's second part in words — "9 days", "back Mon 4 Jan", "Wed 18 – Thu 19 Nov", "Wed 18 Nov afternoon – Thu 19 Nov". */
 export const usePillSuffixText = () => {
   const t = useTranslations("calendar");
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   return (suffix: PillSuffix): string | null => {
     switch (suffix.kind) {
       case "back":
@@ -54,7 +56,7 @@ export const usePillSuffixText = () => {
             ? t("pill.workingDays", { count: suffix.amount, amount: formatDayAmount(suffix.amount) })
             : t("pill.days", { count: suffix.amount, amount: formatDayAmount(suffix.amount) });
       case "dates":
-        return shortDates.range(suffix.start, suffix.end, { weekday: true, hideYear: true });
+        return spanText(suffix, { weekday: true, hideYear: true });
       default:
         return null;
     }

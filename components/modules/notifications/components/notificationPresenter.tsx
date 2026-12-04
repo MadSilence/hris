@@ -8,6 +8,8 @@ import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
 import type { IconSvgElement } from "@/components/desact/icon";
+import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
@@ -54,9 +56,25 @@ const signedDays = (t: NotificationsTranslator, amount: string): string => {
 const sentenceDate = (value: unknown, language?: string): string =>
   str(value) ? formatShortDate(str(value), { weekday: true, language }) : "";
 
-const dates = (p: Params, language?: string): string => {
+/**
+ * A leave's dates in a sentence, with its halves when the event carries them — the server writes `startPart` /
+ * `endPart` only for a half (TIME_OFF.md § "Half days" 7): "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
+ */
+const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
   if (!str(p.startDate)) return "";
-  return formatShortRange(str(p.startDate), str(p.endDate) || null, { weekday: true, language });
+  const start = str(p.startDate);
+  const end = str(p.endDate) || start;
+  return leaveSpanText(
+    { start, end, startPart: asTimeOffDayPart(str(p.startPart)), endPart: asTimeOffDayPart(str(p.endPart)) },
+    {
+      date: (iso) => formatShortDate(iso, { weekday: true, language }),
+      range: (a, b) => formatShortRange(a, b, { weekday: true, language }),
+    },
+    {
+      day: (args) => t("presenter.span.day", args),
+      range: (args) => t("presenter.span.range", args),
+    },
+  );
 };
 
 /** The policy of a leave notification: `{hasPolicy, select, yes {{policy} request} other {time off}}`. */
@@ -154,7 +172,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.approvalRequested.message", {
           requester: str(p.requesterName) || t("fallback.anEmployee"),
           ...dayArgs(str(p.amount)),
-          dates: dates(p, language),
+          dates: dates(p, t, language),
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
         }),
@@ -172,7 +190,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           // A delegate is asked too, and is told whom they answer for — as with the request itself.
           t("presenter.cancellationRequested.message", {
             requester: str(p.requesterName) || t("fallback.anEmployee"),
-            dates: dates(p, language),
+            dates: dates(p, t, language),
             forSomeone: has(p.onBehalfOfName),
             onBehalfOf: str(p.onBehalfOfName),
           }),
@@ -186,7 +204,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.requestCancelled.title"),
         message: withReason(
           t,
-          t("presenter.requestCancelled.message", { requester: str(p.requesterName) || t("fallback.anEmployee"), dates: dates(p, language) }),
+          t("presenter.requestCancelled.message", { requester: str(p.requesterName) || t("fallback.anEmployee"), dates: dates(p, t, language) }),
           p.reason,
         ),
         icon: CancelCircleIcon,
@@ -195,7 +213,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
     case "TIMEOFF_REQUEST_APPROVED":
       return {
         title: t("presenter.requestApproved.title"),
-        message: t("presenter.requestApproved.message", { ...leave(p), dates: dates(p, language), ...by(p) }),
+        message: t("presenter.requestApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p) }),
         icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
@@ -206,7 +224,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.requestRejected.message", {
           ...leave(p),
           hasDates: has(p.startDate),
-          dates: dates(p, language),
+          dates: dates(p, t, language),
           hasComment: has(p.comment ?? p.reason),
           comment: str(p.comment ?? p.reason).trim(),
         }),
@@ -216,14 +234,14 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
     case "TIMEOFF_CANCELLATION_APPROVED":
       return {
         title: t("presenter.cancellationApproved.title"),
-        message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, language), ...by(p), ...returned(p) }),
+        message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p) }),
         icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_DECLINED":
       return {
         title: t("presenter.cancellationDeclined.title"),
-        message: t("presenter.cancellationDeclined.message", { ...leave(p), dates: dates(p, language), ...by(p) }),
+        message: t("presenter.cancellationDeclined.message", { ...leave(p), dates: dates(p, t, language), ...by(p) }),
         icon: CancelCircleIcon,
         href: theRequest(n, p, p.requesterId),
       };
@@ -232,7 +250,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.leaveCancelled.title"),
         message: withReason(
           t,
-          t("presenter.leaveCancelled.message", { ...leave(p), dates: dates(p, language), ...by(p), ...returned(p) }),
+          t("presenter.leaveCancelled.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p) }),
           p.reason,
         ),
         icon: CancelCircleIcon,
@@ -273,8 +291,8 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.approvalsDelegated.title"),
         message: t("presenter.approvalsDelegated.message", {
           delegator: str(p.delegatorName) || t("fallback.aColleague"),
-          hasDates: has(dates(p, language)),
-          dates: dates(p, language),
+          hasDates: has(dates(p, t, language)),
+          dates: dates(p, t, language),
           onLeave: yesNo(str(p.delegationSource) === "LEAVE"),
         }),
         icon: UserGroupIcon,
@@ -301,7 +319,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.requestRepriced.title"),
         message: t("presenter.requestRepriced.message", {
           ...leave(p),
-          dates: dates(p, language),
+          dates: dates(p, t, language),
           ...dayArgs(str(p.amount)),
           hasPrevious: has(p.previousAmount),
           previousCount: previous.count,

@@ -60,6 +60,15 @@ export class UsersRoutes {
     return Response.json(fields);
   }
 
+  /** `?by=DEPARTMENT|TEAM|OFFICE` — anything else is the caller's mistake, answered before Java is asked. */
+  async getGroupOptions(req: Request) {
+    const by = new URL(req.url).searchParams.get("by");
+    if (by !== "DEPARTMENT" && by !== "TEAM" && by !== "OFFICE") {
+      return Response.json({ code: "BAD_REQUEST", message: "by must be DEPARTMENT, TEAM or OFFICE" }, { status: 400 });
+    }
+    return Response.json(await hrisApiUsersService.getGroupOptions(by));
+  }
+
   async orgChart(_req: Request) {
     const data = await hrisApiUsersService.orgChart();
     return Response.json(data);

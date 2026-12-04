@@ -203,3 +203,40 @@ Written out in `handoffs/2026-12-01-answers-to-design/ANSWERS-2026-12-01.md`: th
 against the 48 rule, the selection bar's colour, the Salary windows' size, an extra's Details, bonus vs allowance, a late
 correction, "Base salary" ÷ 12, the screens still owed, and the small differences kept.
 **Blocks:** nothing
+
+## Q-75 — A request across the period boundary, and the half-day toggle · profile-time-off (the request window) · from code · 2026-12-02
+**What is built, not drawn.** A request that reaches into the next balance period (30 Dec – 3 Jan on a policy renewing
+on 1 Jan) is charged to each period by its own dates. The window's single balance row becomes two
+(`RequestTimeOffModal`): "Until 31 Dec 2026 · −2 · 23 left after" and "From 1 Jan 2027 · −1 · 24 left after", each its
+own `LeaveBalanceRow`, each going red alone when that period is short. The next period may not exist yet — it is opened
+with the year's entitlement only, so its "left after" can grow at renewal by the carry-over.
+**Also built from the code (H1 b):** under the month, a toggle for half days — one day "Full day · Morning ·
+Afternoon"; a range "First day: Full day · From afternoon" and "Last day: Full day · Morning only" — shown only where
+the policy takes half days; the half pill on the board and the profile month. The "Built" notes of 2026-12-02 in
+`company-calendar` and `profile-time-off`, and `CHANGELOG.md`, say what each looks like.
+**Asked:** (a) are two stacked rows right, or one row with a line under it ("2 from 2026, 1 from 2027"); (b) the two
+period notes' words; (c) whether the next period's figure should say it is before the carry-over; (d) the toggle's
+place and words.
+Recommended: (a) two rows, as built — each period can be short on its own, and one row hides which; (c) no note — the
+figure is what the request takes from, and a carry-over arrives as its own line in the balance's history.
+**Blocks:** nothing — built as described until you answer
+
+## Q-76 — The package against itself: one colour three meanings, gray, presets near statuses, dates, icons, status meanings · system · from code · 2026-12-03
+Written out as DQ-23 in `handoffs/2026-12-03-questions-to-design/QUESTIONS-2026-12-03.md` (K1–K6). Everything is built
+as written. Recommended: shift the presets away from the fixed status colours (K3 a); a leaver is not *Pending* (K6).
+**Blocks:** nothing
+
+## Q-77 — Accessibility: field borders below 3:1, the ring as the only mark, the Sun exception · system · from code · 2026-12-03
+DQ-23's neighbour, DQ-24 (A11y1–A11y3). Recommended: darken the field and checkbox borders to about `#8E8E95` (3.3:1).
+**Blocks:** nothing
+
+## Q-78 — People's column "Job", or "Job title" + "Job level"; the salary chart across a currency change · people-list, profile-salary · from code · 2026-12-03
+DQ-25. The owner asks you to choose the column; the chart's line "Paid in EUR until 31 Jul 2026" is settled, for your
+information.
+**Blocks:** nothing
+
+## Q-79 — What the owner settled on 3 Dec: session expiry, own colour, favicon, small groups; preferred name and pronouns, the preboarding page, a trial asking for more · several · from code · 2026-12-03
+DQ-26. Four settled points to carry into the package (no session-expiry dialog — always `/login`), and four drawings
+asked for: the suppressed-figure state for groups under five, where a preferred name and pronouns show, the
+preboarding page's team / first-day plan / welcome, and a trial's request for more days or credits.
+**Blocks:** profile (preferred name, pronouns), the preboarding page, Settings → Subscription

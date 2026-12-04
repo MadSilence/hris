@@ -1,4 +1,4 @@
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { partialMock } from "@/test/types";
 import type { TimeOffRequest } from "@/models/timeOff";
 import { monthWeeks } from "@/components/modules/timeOff/lib/leaveDays";
@@ -31,5 +31,28 @@ describe("layoutWeek — the profile month's pills (Q05, Q05b, Q06)", () => {
   it("squares a run into the next week and fades one past the month's grid", () => {
     const { segments } = layoutWeek(week, [request("long", "2026-11-12", "2027-02-26")], false, true);
     expect(segments[0]).toMatchObject({ startCol: 3, endCol: 6, toRight: true, fadeRight: true });
+  });
+});
+
+describe("layoutWeek — half days (TIME_OFF.md § Half days 9)", () => {
+  const half = (id: string, startDate: string, endDate: string, startPart: TimeOffDayPart, endPart: TimeOffDayPart) =>
+    partialMock<TimeOffRequest>({ id, startDate, endDate, startPart, endPart, status: TimeOffRequestStatus.Approved, policyId: "p" });
+
+  it("puts a morning and an afternoon of one day side by side in one lane", () => {
+    const { segments } = layoutWeek(week, [
+      half("m", "2026-11-11", "2026-11-11", TimeOffDayPart.FirstHalf, TimeOffDayPart.FirstHalf),
+      half("a", "2026-11-11", "2026-11-11", TimeOffDayPart.SecondHalf, TimeOffDayPart.SecondHalf),
+    ], false, false);
+    expect(segments.map((s) => [s.request.id, s.lane, s.halves])).toEqual([
+      ["m", 0, { from: 4, to: 5 }],
+      ["a", 0, { from: 5, to: 6 }],
+    ]);
+  });
+
+  it("keeps a half only at the leave's own edge — whole where it runs on into the next week", () => {
+    const { segments } = layoutWeek(week, [
+      half("x", "2026-11-12", "2026-11-17", TimeOffDayPart.SecondHalf, TimeOffDayPart.FirstHalf),
+    ], false, false);
+    expect(segments[0]).toMatchObject({ startCol: 3, endCol: 6, toRight: true, halves: { from: 7, to: 14 } });
   });
 });

@@ -1,4 +1,5 @@
 import type { TimeOffRequestStatus } from "./TimeOffRequestStatus";
+import type { TimeOffDayPart } from "./TimeOffDayPart";
 import type { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
 
 export interface TimeOffRequestDTO {
@@ -10,6 +11,9 @@ export interface TimeOffRequestDTO {
   status: TimeOffRequestStatus;
   startDate: string;
   endDate: string;
+  /** The half of the first and the last day — `FULL_DAY` for a whole one; always sent (TIME_OFF.md § "Half days" 3). */
+  startPart: TimeOffDayPart;
+  endPart: TimeOffDayPart;
   requestedAmount: number;
   reason: string | null;
   cancelledAt: string | null;

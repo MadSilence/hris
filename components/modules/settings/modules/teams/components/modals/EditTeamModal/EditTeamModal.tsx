@@ -151,7 +151,7 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("labels.lead")}</Label>
+            <Label>{t("labels.lead")}<OptionalMark /></Label>
             <UserPickerField value={lead} onChange={setLead} placeholder={tShared("searchPerson")} />
           </div>
 

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { noteLeaving, recordNavigation } from "@/lib/navigation/backTrail";
+import { noteLeaving, recordNavigation, restorePageScroll } from "@/lib/navigation/backTrail";
 
 /**
  * Keeps the trail `BackLink` reads (QA43): it notes the screen's name and scroll as a person clicks or presses Enter
@@ -28,14 +28,31 @@ export default function NavigationTrail() {
   useEffect(() => {
     const { restoreScroll } = recordNavigation(url);
     if (!restoreScroll) return;
-    // The page draws its list after it mounts; give it two frames before scrolling back to where the person was.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        const main = document.querySelector("main");
-        if (main) main.scrollTop = restoreScroll;
-      });
+    // The page draws its list after it mounts, often from a request: keep scrolling back to where the person was on
+    // each frame until the list is long enough to get there, for at most a second and a half. A person who scrolls or
+    // presses a key meanwhile has taken over, and the trail stops.
+    const deadline = performance.now() + 1500;
+    let frame = 0;
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+    };
+    const attempt = () => {
+      if (stopped || restorePageScroll(restoreScroll) || performance.now() > deadline) return;
+      frame = requestAnimationFrame(attempt);
+    };
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    window.addEventListener("keydown", stop, { once: true });
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(attempt);
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
   }, [url]);
 
   return null;

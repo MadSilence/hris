@@ -120,8 +120,8 @@ None. Everything is an existing component (calendar views row, Save as a view, S
 None blocking.
 
 ## Built
-- **Where to see it:** Organization › People (`/organization/people`). Built 2026-12-01. Walked 2026-12-02 at 1710 × 1112 and 1440 × 932, measured against `measurements/`
-  (what is still owed is `(claude)/testing/DESIGN_ROUND_2026_12_01_SMOKE_TESTS.md`). Code: `components/modules/organization/components/OrganizationFrame/`
+- **Where to see it:** Organization › People (`/organization/people`). Built 2026-12-01. Walked 2026-12-02 at 1710 × 1112 and 1440 × 932, measured against `measurements/` — the round is closed.
+  Code: `components/modules/organization/components/OrganizationFrame/`
   (the title row and the People · Org chart tabs, shared by both tabs), `PeopleTableContainer`, `PeopleTopbar`,
   `PeopleTable` with `PeopleGroupedRows`.
 - **Shared components a designer should know.** The calendar was moved onto them, so the two pages cannot drift:

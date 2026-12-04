@@ -70,8 +70,8 @@ None. (What Chat becomes is the next AI design round; until then the coming soon
 
 - **Where to see it:** every page of the app. `app/(app)/AppShell.tsx` (the items, their order, groups and gates) and
   `components/layout/Sidebar/Sidebar.tsx` (the search field, the group labels, Chat's accent); `/chat` is
-  `app/(app)/chat/page.tsx`, the coming-soon `EmptyState`. Built 2026-11-30 (`DESIGN_ROUND_2026_11_30_PLAN.md` D1–D3).
-  **Not walked yet; pictures of the real screen are owed.**
+  `app/(app)/chat/page.tsx`, the coming-soon `EmptyState`. Built 2026-11-30 (the 30 Nov round, D1–D3).
+  Walked 2026-11-30 and 2026-12-02.
 - **Built as drawn:** Home · Chat, then *Personal* (Inbox with its counter, Tasks) and *Company* (Organization, Calendar,
   Attendance, Company hub, Documents, Processes, Reviews, Automations); a label whose items are all hidden is not
   drawn; folded, the labels go and the icons keep the order. Search is the 36 bordered transparent field with the
@@ -85,4 +85,4 @@ None. (What Chat becomes is the next AI design round; until then the coming soon
     labels.
   - The built icons stay, as the spec allows (Home `Home01Icon`, Attendance `Clock01Icon`, Documents `File01Icon`,
     Settings `Settings01Icon`); Chat's `AiMagicIcon` is new.
-
+- **Images of the real screen:** `built/` — SB-Sidebar at 1710 and 1440 (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).

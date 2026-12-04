@@ -13,6 +13,7 @@ import { CreateResponse } from "@/api/models/misc";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
+import type { GroupOptionDTO, PeopleGroupingParam } from "@/api/modules/users/dto";
 
 export type GetUsersArgs = {
   limit?: number;
@@ -140,6 +141,10 @@ export class HrisApiUsersService {
 
   async getFields(): Promise<FieldDTO[]> {
     return hrisApiUsersClient.getFields();
+  }
+
+  async getGroupOptions(by: PeopleGroupingParam): Promise<GroupOptionDTO[]> {
+    return hrisApiUsersClient.getGroupOptions(by);
   }
 
   async search(body: UsersSearchRequest): Promise<UsersSearchResponseDTO> {

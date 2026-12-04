@@ -81,7 +81,7 @@ const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 
 
 /* D01 (DS10b): the name takes the rest and cuts with …; every other column is as wide as drawn, gap included. */
 const W = {
-  check: "w-8",
+  check: "w-10",
   person: "w-[216px]",
   category: "w-[136px]",
   expires: "w-[156px]",
@@ -93,7 +93,7 @@ const W = {
   status: "w-[168px]",
 } as const;
 /** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it (QA23). */
-const PX = { check: 32, person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
+const PX = { person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
 
 /** A person in a cell (D01, D04): avatar 22 — their photo, or initials on their colour — and the name, 14/18. */
 function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
@@ -236,7 +236,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             />
           )}
           <DataTable
-            checkboxWidth={PX.check}
+            checkbox
             fixedWidths={[PX.person, PX.category, PX.expires, PX.visibility, PX.uploaded, PX.actions]}
           >
             <TableHeader>

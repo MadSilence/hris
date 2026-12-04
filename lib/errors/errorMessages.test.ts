@@ -77,6 +77,26 @@ describe("counts in an error", () => {
   });
 });
 
+describe("dates and decimals in an error (L8)", () => {
+  const params = ["2026-12-31", "30.00", "31.00", "2027-01-01", "25.00", "2.50"];
+
+  it("are written as the reader reads them, not as the backend stores them", () => {
+    const text = messageForCode("TORQ00047", undefined, params, "en");
+    expect(text).toContain("ending 31 Dec 2026 has 30 left");
+    expect(text).toContain("takes 31 of it");
+    expect(text).toContain("from 1 Jan 2027 has 25 left and the request takes 2.5");
+    expect(text).not.toMatch(/2026-12-31|30\.00/);
+  });
+
+  it("in Russian, with its own month and decimal comma", () => {
+    setBrowserCatalogue(messagesFor("ru"));
+    const text = messageForCode("TORQ00047", undefined, params, "ru");
+    setBrowserCatalogue(messagesFor("en"));
+    expect(text).toMatch(/до 31 дек\.? 2026/);
+    expect(text).toContain("берёт 2,5");
+  });
+});
+
 describe("messageForError", () => {
   it("reads the code off an ApiError", () => {
     const error = new ConflictError("Document folder is not empty", { code: "D00017", status: 409 });

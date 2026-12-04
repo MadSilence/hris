@@ -14,11 +14,11 @@ import {
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
-import { useShortDates } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /**
  * "Cancel this request?" (profile-time-off Q31): 440, one column — the policy, the days and their length, what
@@ -40,7 +40,7 @@ export const CancelLeaveRequestDialog: React.FC<{
 }> = ({ request, policy, own, firstName, workingDays, onClose, onCanceled }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
-  const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const cancel = useCancelTimeOffRequest();
   const [error, setError] = React.useState<string | null>(null);
 
@@ -69,7 +69,7 @@ export const CancelLeaveRequestDialog: React.FC<{
               <PolicyMarker color={policy?.color} />
               <span className="font-semibold">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
               <span>
-                · {shortDates.range(request.startDate, request.endDate, { weekday: true })} ·{" "}
+                · {spanText(spanOf(request), { weekday: true })} ·{" "}
                 {lengthOf(t, request.requestedAmount, unitOf(policy, workingDays) === "hours" ? "hours" : "days")}
               </span>
             </p>

@@ -249,7 +249,9 @@
     "emptyLineEveryone": "Никто не отсутствует.",
     "pending": "Ждёт решения",
     "lane": "{name} · {type}{runsOff, select, yes {, вернётся {back} →} other {}}",
-    "onlyToday": "сегодня"
+    "onlyToday": "сегодня",
+    "typeHalf": "{type} · {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {}}",
+    "laneHalf": "{name} · {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {}}"
   },
   "thisWeek": {
     "birthdayToday": "У {name} сегодня день рождения",

@@ -10,6 +10,7 @@ import type {
   TimeOffOverlapDTO,
   TimeOffApproverPreviewDTO,
   TimeOffDecisionContextDTO,
+  TimeOffDayParts,
 } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { timeOffRequestMapper } from "@/api/modules/timeOff/timeOffRequests/mappers";
 import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers/employeeTimeOffBalanceMapper";
@@ -33,9 +34,17 @@ export class HrisApiTimeOffRequestsClient {
   public async previewDuration(
     assignmentId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    parts: TimeOffDayParts = {},
   ): Promise<TimeOffRequestDurationDTO> {
-    const qs = new URLSearchParams({ assignmentId, startDate, endDate }).toString();
+    // The halves ride only when there are some: absent is a whole day on the server too (TIME_OFF.md § "Half days" 3).
+    const qs = new URLSearchParams({
+      assignmentId,
+      startDate,
+      endDate,
+      ...(parts.startPart ? { startPart: parts.startPart } : {}),
+      ...(parts.endPart ? { endPart: parts.endPart } : {}),
+    }).toString();
     return hrisApiClient.get<TimeOffRequestDurationDTO>(`${this.REQUESTS_PATH}/duration?${qs}`);
   }
 

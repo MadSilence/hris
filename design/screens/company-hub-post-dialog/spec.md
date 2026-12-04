@@ -80,8 +80,9 @@ None.
   intercepting + parallel route: `app/(app)/@modal/(...)hub/news/[id]/page.tsx` (`(...)`, from the root: `(.)` caught only a move from a sibling such as `/hub`, and from `/tasks` or Home the router crashed with "initialTree is not iterable" — walk 2026-11-30) catches a move inside the app and draws
   the dialog over the page one was on (Back or × returns to it at its scroll); `app/(app)/hub/news/[id]/page.tsx` is a
   direct load — the News list with the dialog over it, × leaves the News list. The old post page is gone. Built
-  2026-11-30 (`(claude)/development_plan/DESIGN_ROUND_2026_11_30_PLAN.md` C1–C3). **Not walked yet; pictures of the
-  real screen are owed** (no browser was run for this build).
+  2026-11-30 (the 30 Nov round, C1–C3). Walked 2026-11-30 and 2026-12-02: over News, `/tasks` and
+  Home; from quick search, Saved, an Inbox notification and the "Published" toast's View; a cover, a long title, a
+  deleted post. The phone sheet (N8) needs a phone and is owed (`(claude)/testing/CONFIGURATION_REQUIRED.md` 4.8).
 - **States:** N1–N8 are all built: the cover 800 × 340 (210 on a phone) or the 200 band; Saved with "Saved" /
   "Removed from saved" and Undo (a reversal, the product's Undo toast); the inner scroll with the fade; loading —
   nothing, the ring at 0.3 s, the skeleton at 2 s, × from the first moment; the error in a dialog 420 high; title only;
@@ -99,4 +100,4 @@ None.
     (more above), and not at the end (N3b).
   - The text column is the post's own `HubDocumentView`: images in it take radius 12 here, as drawn (16 on a handbook
     page).
-
+- **Images of the real screen:** `built/` — N-Dialog at 1710 and 1440, a post with no cover over News (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).

@@ -10,6 +10,7 @@ export * from "./TimeOffPolicyCarryoverExpiryUnit";
 export * from "./TimeOffPolicyApproverType";
 export * from "./TimeOffPolicyAssignmentStatus";
 export * from "./TimeOffRequestStatus";
+export * from "./TimeOffDayPart";
 export * from "./TimeOffPolicy";
 export * from "./TimeOffPolicyApprover";
 export * from "./TimeOffPolicyApprovalSettings";

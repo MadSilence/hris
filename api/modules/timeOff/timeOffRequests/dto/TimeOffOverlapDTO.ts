@@ -1,4 +1,5 @@
 import type { TimeOffRequestStatus } from "./TimeOffRequestStatus";
+import type { TimeOffDayPart } from "./TimeOffDayPart";
 
 /** A colleague already away over a requested range — person and days only, by design. */
 export interface TimeOffOverlapDTO {
@@ -8,6 +9,9 @@ export interface TimeOffOverlapDTO {
   avatarUrl: string | null;
   startDate: string;
   endDate: string;
+  /** The half of the leave's first and last day, so "Also off" can say "morning" (TIME_OFF.md § "Half days" 9). */
+  startPart: TimeOffDayPart;
+  endPart: TimeOffDayPart;
   status: TimeOffRequestStatus;
   /** The subject's manager — "your manager" in "Also off". */
   manager?: boolean;

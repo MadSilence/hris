@@ -267,7 +267,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
                 {impact?.effectiveOn && impact.effectiveOn >= today() ? (
                   <li>
                     {t.rich("profile.terminate.impact.until", {
-                      date: formatDisplayDate(impact.effectiveOn),
+                      date: formatDisplayDate(impact.effectiveOn, { style: "medium" }),
                       b: (chunks) => <strong>{chunks}</strong>,
                     })}
                   </li>

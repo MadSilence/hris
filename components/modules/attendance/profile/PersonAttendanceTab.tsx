@@ -255,6 +255,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
             selectedRange={range}
             onSelectRange={pick}
             onMonthChange={onMonthChange}
+            initialMonth={month}
             toolbar="split"
             renderDay={(day) => {
               const logged = byDate.get(day.iso)?.loggedMinutes ?? 0;

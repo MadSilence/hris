@@ -35,6 +35,7 @@ import { getEmployeeTimeOffBalanceTransactionsQueryKey } from "@/components/modu
 import { employeeTimeOffBalancesService } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/services/employeeTimeOffBalancesService";
 import { useAdjustEmployeeTimeOffBalance } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustEmployeeTimeOffBalance";
 import { balanceUnit, lengthOf, signedLengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 const ICON: Record<TimeOffBalanceTransactionType, IconSvgElement> = {
   [TimeOffBalanceTransactionType.Usage]: Calendar03Icon,
@@ -49,7 +50,7 @@ type Row = { tx: EmployeeTimeOffBalanceTransactionDTO; running: number };
 type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
 
 /** The reasons the backend writes as codes (`BalanceLedgerReasons`). */
-const LEDGER_REASONS = ["YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "CARRIED_OVER", "OPENING_ADJUSTMENT"] as const;
+const LEDGER_REASONS = ["YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "QUOTA_CHANGED", "CARRIED_OVER", "OPENING_ADJUSTMENT"] as const;
 type LedgerReason = (typeof LEDGER_REASONS)[number];
 
 /**
@@ -79,6 +80,7 @@ export const BalanceHistoryDialog: FC<{
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const unit = balanceUnit(unitOf(policy));
   const unlimited = policy?.unlimitedQuota ?? false;
   const [adjusting, setAdjusting] = useState(false);
@@ -117,7 +119,7 @@ export const BalanceHistoryDialog: FC<{
       case TimeOffBalanceTransactionType.Usage: {
         const r = tx.sourceRef ? requestsById.get(tx.sourceRef) : undefined;
         return r
-          ? t("history.usage", { dates: shortDates.range(r.startDate, r.endDate, { weekday: true }) })
+          ? t("history.usage", { dates: spanText(spanOf(r), { weekday: true }) })
           : t("history.usagePlain");
       }
       case TimeOffBalanceTransactionType.Adjustment:
@@ -190,7 +192,7 @@ export const BalanceHistoryDialog: FC<{
               <span className="font-medium text-status-pending-text">{t("history.waiting")}</span>
               <span className="min-w-0 flex-1 truncate text-primary">
                 {t("history.waitingLine", {
-                  dates: shortDates.range(r.startDate, r.endDate, { weekday: true }),
+                  dates: spanText(spanOf(r), { weekday: true }),
                   length: lengthOf(t, r.requestedAmount, unit),
                 })}
               </span>

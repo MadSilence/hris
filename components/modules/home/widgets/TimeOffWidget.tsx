@@ -32,6 +32,8 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { hasHalf } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 
 const HOLDING = new Set(["APPROVED", "PENDING", "CANCELLATION_PENDING"]);
@@ -51,13 +53,19 @@ export const currentBalances = (balances: EmployeeTimeOffBalance[], today: strin
 
 const unitOf = (policy: TimeOffPolicy | undefined) => (policy?.unit === TimeOffPolicyUnit.Hours ? "hours" : "days");
 
-/** A request's days as Home writes them: a span ("4–7 Dec"), or one day with its weekday ("Fri, 4 Dec"); no year (A7). */
+/**
+ * A request's days as Home writes them: a span ("4–7 Dec"), or one day with its weekday ("Fri, 4 Dec"); no year (A7).
+ * A half is named ("Fri, 4 Dec, morning", "4 Dec afternoon – 7 Dec").
+ */
 const useRequestDays = () => {
   const dates = useShortDates();
+  const spanText = useLeaveSpanText();
   return (request: TimeOffRequest) =>
-    request.startDate === request.endDate
-      ? dates.date(request.startDate, { weekday: true, hideYear: true })
-      : dates.range(request.startDate, request.endDate, { hideYear: true });
+    hasHalf(spanOf(request))
+      ? spanText(spanOf(request), { weekday: request.startDate === request.endDate, hideYear: true })
+      : request.startDate === request.endDate
+        ? dates.date(request.startDate, { weekday: true, hideYear: true })
+        : dates.range(request.startDate, request.endDate, { hideYear: true });
 };
 
 /** A request's status as an icon and a word with no fill: Pending in amber, Approved in pine. */

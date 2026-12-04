@@ -249,7 +249,9 @@
     "emptyLineEveryone": "No one is away.",
     "pending": "Pending",
     "lane": "{name} · {type}{runsOff, select, yes {, back {back} →} other {}}",
-    "onlyToday": "today"
+    "onlyToday": "today",
+    "typeHalf": "{type} · {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {}}",
+    "laneHalf": "{name} · {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {}}"
   },
   "thisWeek": {
     "birthdayToday": "{name}’s birthday is today",

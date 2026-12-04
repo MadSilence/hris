@@ -273,15 +273,22 @@ export const CompanyCalendarBoard: FC<Props> = ({
                   {months.map((m) => (
                     <div
                       key={m.key}
-                      className="absolute inset-y-0"
+                      className="absolute inset-y-0 overflow-clip"
                       style={{
                         left: m.start * dayW,
                         width: m.length * dayW,
                         boxShadow: m.start > 0 ? "inset 1.5px 0 0 0 var(--gray-300)" : undefined,
                       }}
                     >
+                      {/* The month's name follows the scroll (N11 "the month row follows"): it was a box as wide as
+                          the month, which leaves a sticky box no room to move, so a month begun before the first day
+                          shown kept its name off screen (walk 2026-12-02). The anchor is no wider than its padding
+                          and the words run out of it, so the name stays at the left edge and, with only a day or two
+                          of the month left in view, is cut at the month's end by the month's own clip — `clip`, not
+                          `hidden`, which would make the month the scroller the name sticks to. */}
                       <span
-                        className="sticky flex h-full items-end gap-1 pb-0.5 pl-2 whitespace-nowrap"
+                        data-month-label=""
+                        className="sticky flex h-full w-0 items-end gap-1 overflow-visible pb-0.5 pl-2 whitespace-nowrap"
                         style={{ left: NAME_COL }}
                       >
                         <span className="font-heading text-body font-semibold text-primary">

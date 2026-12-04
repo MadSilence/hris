@@ -1,11 +1,13 @@
 import { dateToISO, isoToDate, partsToISO } from "@/lib/date";
+import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
 /**
  * Day arithmetic the time off screens share (profile-time-off, 2026-11-19): the month grid's cells, the day a person
  * is back, and how many months a request's days need on screen. Local dates only, as `lib/date` writes them.
  */
 
-export type DayRange = { start: string; end: string };
+/** A run of days; `startPart` / `endPart` the half of an edge, where the range is leave with a half (TIME_OFF.md § "Half days" 9). */
+export type DayRange = { start: string; end: string; startPart?: TimeOffDayPart | null; endPart?: TimeOffDayPart | null };
 
 export type MonthCell = {
   iso: string;

@@ -34,6 +34,16 @@ import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { DayPartToggle } from "@/components/modules/timeOff/DayPartToggle";
+import {
+  allowsHalfDays,
+  hasHalf,
+  keepDayParts,
+  sentDayParts,
+  WHOLE_DAYS,
+  type DayParts,
+} from "@/components/modules/timeOff/lib/dayParts";
+import { spanOf } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 type Props = {
   isOpen: boolean;
@@ -59,6 +69,12 @@ type Props = {
  * The count is the server's alone (W9): until it answers, the row's figures shimmer and the button says "Request time
  * off" — no calendar-day guess that then changes under the reader. Opened on one's own waiting request (`editing`,
  * W13) it is titled "Edit dates" and its button reads "Save".
+ *
+ * **Half days** (TIME_OFF.md § "Half days" 9, built by us and sent to the designers as built — H1 b): only on a policy that offers
+ * them, under the month — "Full day · Morning · Afternoon" for one day, "First day: Full day · From afternoon" and
+ * "Last day: Full day · Morning only" for a range. The count is asked with the halves, so the row and the button follow
+ * the server ("Request 2.5 days"). Picking other days keeps the halves only while the shape — one day or a range — stays
+ * the same and the pair stays valid; an edit always sends the halves it shows, as leaving them out makes them whole.
  *
  * Not in it, as drawn: no "now" figure, no repeated dates, no "also off". A request reaching into the next balance
  * period is split by date (B6) and the balance row becomes one row per period; counting in weeks waits on AQ-14; the
@@ -117,6 +133,9 @@ export const RequestTimeOffModal: FC<Props> = ({
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const [reason, setReason] = useState(editing?.reason ?? "");
+  const [parts, setParts] = useState<DayParts>(() =>
+    editing ? { startPart: editing.startPart ?? WHOLE_DAYS.startPart, endPart: editing.endPart ?? WHOLE_DAYS.endPart } : WHOLE_DAYS,
+  );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ policy?: string; dates?: string }>({});
   /** Set once the request has been filed and the coverage cap wants the person to know. */
@@ -135,10 +154,16 @@ export const RequestTimeOffModal: FC<Props> = ({
   // One click is a request for that day; the second click makes it a span.
   const pickedEnd = awaitingEnd ? startDate : endDate;
   const picked = Boolean(startDate && pickedEnd);
+  const oneDay = startDate === pickedEnd;
+  // Halves where the policy offers them — and on an edit of a request that already has one, so it can be kept or made
+  // whole; the server judges it by today's rules (TIME_OFF.md § "Half days" 6).
+  const offerHalves = allowsHalfDays(policy?.minRequestUnit) || Boolean(editing && hasHalf(spanOf(editing)));
+  const sent = sentDayParts(offerHalves, oneDay, parts);
   const { data: durationPreview, isError: countFailed } = useTimeOffRequestDuration(
     assignmentId || undefined,
     startDate,
     pickedEnd,
+    sent,
   );
   // The server's count, or nothing yet (W9): no client estimate stands in for it.
   const counting = picked && Boolean(selected) && !durationPreview && !countFailed;
@@ -150,8 +175,10 @@ export const RequestTimeOffModal: FC<Props> = ({
     ? (selected.availableBalance ?? selected.currentBalance) + (editing?.status === "PENDING" ? editing.requestedAmount : 0)
     : 0;
   const after = available - days;
-  // A half-day holiday among the picked days costs half a day (U5, Q13h) — the server says which they are.
-  const halfDays = picked ? (durationPreview?.halfDayHolidays ?? []) : [];
+  // A half-day holiday among the picked days costs half a day (U5, Q13h) — the server says which they are. Not
+  // said of a request that counts nothing: an afternoon on such a day is the holiday's whole (TIME_OFF.md § "Half
+  // days" 4), and "counts as half a day" would be false.
+  const halfDays = picked && days > 0 ? (durationPreview?.halfDayHolidays ?? []) : [];
   // A range reaching into the next balance period is split by date between the two (B6): each period is charged its
   // own days and judged on its own balance. The server says what each gives and has; a waiting request being edited
   // gets its own share back on each side, as it does on one.
@@ -178,11 +205,13 @@ export const RequestTimeOffModal: FC<Props> = ({
     // had never been asked about (the walk of 2026-11-23).
     setError(null);
     if (!awaitingEnd || !startDate || iso < startDate) {
+      setParts((p) => keepDayParts(oneDay, true, p));
       setStartDate(iso);
       setEndDate(iso);
       setAwaitingEnd(true);
       return;
     }
+    setParts((p) => keepDayParts(oneDay, iso === startDate, p));
     setEndDate(iso);
     setAwaitingEnd(false);
     setHovered(null);
@@ -191,7 +220,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const shownRange = startDate
     ? awaitingEnd
       ? { start: startDate, end: hovered && hovered > startDate ? hovered : startDate }
-      : { start: startDate, end: endDate || startDate }
+      : { start: startDate, end: endDate || startDate, ...sent }
     : null;
 
   const step = (by: -1 | 1) =>
@@ -217,6 +246,7 @@ export const RequestTimeOffModal: FC<Props> = ({
           userId,
           startDate,
           endDate: pickedEnd,
+          ...sent,
           reason: reason.trim() || null,
         });
         showSuccess(t("request.datesChanged"));
@@ -231,6 +261,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         assignmentId,
         startDate,
         endDate: pickedEnd,
+        ...sent,
         reason: reason.trim() || null,
       });
       // A policy set to WARN lets the request through and tells the person the days are thin.
@@ -380,6 +411,12 @@ export const RequestTimeOffModal: FC<Props> = ({
           />
           <FieldError>{fieldErrors.dates}</FieldError>
         </div>
+
+        {offerHalves && startDate ? (
+          <div className="mt-3">
+            <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
+          </div>
+        ) : null}
 
         <div className="mt-3">{balanceRow}</div>
         {halfDays.length > 0 ? (

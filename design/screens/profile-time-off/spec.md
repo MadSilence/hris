@@ -197,3 +197,21 @@ What differs, and why:
 - **The address parameter is `leaveRequest`**, not `request`: a document request already owns `?request=` on the
   profile's Documents tab (R7).
 
+
+*2026-12-02, half days* (the owner's H2–H4, H6; `TIME_OFF.md` § "Half days" 6, 7, 9). Not drawn by the
+designers and not yet looked at in a browser — **pictures are owed from the live walk**.
+- **The request window** (`RequestTimeOffModal`, `timeOff/DayPartToggle`): under the month, for a policy that allows half
+  days, a segmented control. One day picked — "Part of the day": Full day · Morning · Afternoon. A range — two rows,
+  "First day": Full day · From afternoon, and "Last day": Full day · Morning only (a request is one continuous absence,
+  H2: it never starts with a morning or ends with an afternoon). Changing one day into a range, or back, starts again
+  from whole days. The length and "Request N days" follow the halves.
+- **The month** (`TimeOffMonth`): a half day's pill covers the half of its cell — a morning the left half, an afternoon
+  the right; a morning and an afternoon on one day share a lane. "Back" is the same day when the leave ends on a
+  morning. The picking month draws a half end as a ring with half of it filled.
+- **The words**: dates name the half wherever a request is written — "11 Dec, morning", "11 Dec afternoon – 13 Dec
+  morning" (the card, All requests, the request in full, Cancel, Decline, the balance history, the notifications).
+
+What differs, and why:
+- **The toggle shows only when the policy's rules say half days** — and the request list does not carry them yet (a
+  backend gap, asked of the code side); until then it shows only when editing a request that already has a half.
+- **Whole days look exactly as before**: nothing is added to a request without a half.

@@ -35,6 +35,15 @@ describe("UserCalendar — what a caller is told", () => {
     expect(onMonthChange).toHaveBeenLastCalledWith("2026-11");
   });
 
+  // Walk 2026-12-02: a pay period's "Open attendance" at August opened on today's month instead.
+  it("opens on the month it is asked to open on, and tells the caller that month", () => {
+    const onMonthChange = jest.fn();
+    renderCalendar({ onMonthChange, initialMonth: "2026-08" });
+
+    expect(onMonthChange).toHaveBeenLastCalledWith("2026-08");
+    expect(onMonthChange).not.toHaveBeenCalledWith("2026-10");
+  });
+
   it("offers Today in the split toolbar only away from the current month", () => {
     const onMonthChange = jest.fn();
     renderCalendar({ toolbar: "split", onMonthChange });

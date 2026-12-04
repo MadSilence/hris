@@ -11,6 +11,7 @@ import {
   type LeaveDecisions,
 } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
+import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 const rangeStart = new Date(2026, 10, 2); // Mon 2 Nov 2026
 const DAY_W = 38;
@@ -205,5 +206,55 @@ describe("a row", () => {
   it("offers nothing on a row the reader may not request for", () => {
     renderInBoard(<CompanyCalendarRow user={user} marks={[]} />);
     expect(screen.getByTestId("calendar-row-days").className).not.toContain("cursor-cell");
+  });
+});
+
+describe("a half day on the board (TIME_OFF.md § Half days 9)", () => {
+  it("draws a morning across the left half of its cell and an afternoon across the right, in one lane", () => {
+    const { segments, lanes } = toLaneSegments(
+      [
+        leave({ requestId: "m", startDate: "2026-11-04", endDate: "2026-11-04", startPart: TimeOffDayPart.FirstHalf, endPart: TimeOffDayPart.FirstHalf }),
+        leave({ requestId: "a", startDate: "2026-11-04", endDate: "2026-11-04", startPart: TimeOffDayPart.SecondHalf, endPart: TimeOffDayPart.SecondHalf }),
+      ],
+      rangeStart,
+      28,
+    );
+    expect(lanes).toBe(1);
+    expect(segments.map((s) => [s.absence.requestId, s.halves, s.lane])).toEqual([
+      ["m", { from: 4, to: 5 }, 0],
+      ["a", { from: 5, to: 6 }, 0],
+    ]);
+  });
+
+  it("starts a pill mid-day from an afternoon and ends it mid-day on a morning", () => {
+    renderInBoard(
+      <CompanyCalendarRow
+        user={user}
+        marks={[]}
+        absences={[leave({ startDate: "2026-11-03", endDate: "2026-11-05", startPart: TimeOffDayPart.SecondHalf, endPart: TimeOffDayPart.FirstHalf })]}
+      />,
+    );
+    const pill = screen.getByRole("button", { name: /^Away/ });
+    // 3 Nov is the second loaded day: its afternoon starts 1.5 days in; 2 days long, less 2 px at each end.
+    expect(pill.style.left).toBe(`${1.5 * DAY_W + 2}px`);
+    expect(pill.style.width).toBe(`${2 * DAY_W - 4}px`);
+  });
+
+  it("draws the half only at the request's own edge, never where the bar is cut to the loaded days", () => {
+    const { segments } = toLaneSegments(
+      [
+        leave({
+          startDate: "2026-11-02",
+          endDate: "2026-11-03",
+          requestStartDate: "2026-10-30",
+          requestEndDate: "2026-11-03",
+          startPart: TimeOffDayPart.SecondHalf,
+          endPart: TimeOffDayPart.FirstHalf,
+        }),
+      ],
+      rangeStart,
+      28,
+    );
+    expect(segments[0].halves).toEqual({ from: 0, to: 3 });
   });
 });

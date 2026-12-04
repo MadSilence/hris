@@ -86,7 +86,7 @@ None.
 
 ## Built
 - **Where to see it:** the sidebar's Tasks (`/tasks`). Code: `components/modules/tasks/components/TasksPageContainer.tsx`
-  and the profile tab's parts. Built 2026-11-30, not walked yet.
+  and the profile tab's parts. Built 2026-11-30, walked 2026-11-30 and 2026-12-02.
 - **Differs from the design:**
   - While the first answer loads, the tabs are drawn for whoever may see anybody's processes (the access the server
     also uses); the counts follow once it answers (TP9).
@@ -97,4 +97,6 @@ None.
     the window nor this page.
   - Everything listed under the profile tab's "Built" applies here too (the fade, a hand-made task's source, undated
     tasks, the kinds the boards do not draw).
-- **Images of the real screen:** owed — not taken yet.
+- **Images of the real screen:** `built/` — TP-Board at 1710 and 1440, All tasks (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
+- **Fixed by the walk (2026-12-02):** once the picked person's last task was done, the Assignee pill emptied to
+  "Assignee:" and the end line was lost; the pick is kept now, and "Nothing coming up for {name}." shows.

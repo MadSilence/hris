@@ -16,19 +16,27 @@ import {
   rowHeightFor,
 } from "@/components/modules/calendar/lib/boardGeometry";
 import { alsoAway, pillSuffix, requestSpan } from "@/components/modules/calendar/lib/leaveText";
+import { halfColumns, pillBox } from "@/components/modules/timeOff/lib/dayParts";
 import { LeavePill, usePillSuffixText } from "@/components/modules/calendar/components/LeavePill";
 import { LeaveCard } from "@/components/modules/calendar/components/LeaveCard";
 import { displayName, useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 
 /**
  * One leave on a row, cut to the loaded days and given a lane. Two leaves of one person that overlap — a request and
- * its cancellation, two policies on one day — take two lanes, and the row grows; one lane keeps the row at 52.
+ * its cancellation, two policies on one day — take two lanes, and the row grows; one lane keeps the row at 52. A
+ * morning and an afternoon on one day do not overlap: they share a lane, each on its half of the cell.
  */
 export type LeaveSegment = {
   absence: CompanyCalendarAbsence;
   key: string;
   startCol: number;
   endCol: number;
+  /**
+   * Where the pill sits in half days — `from` inclusive, `to` exclusive (TIME_OFF.md § "Half days" 9): a request from an
+   * afternoon starts mid-day, a morning off is the left half of its cell. A half is drawn only where the bar's edge is
+   * the request's own edge, never at a cut to the loaded days.
+   */
+  halves: { from: number; to: number };
   lane: number;
   continuesLeft: boolean;
   continuesRight: boolean;
@@ -51,27 +59,34 @@ export const toLaneSegments = (
       const end = indexOfISO(rangeStart, a.endDate);
       if (end < 0 || start > dayCount - 1) return null;
       const span = requestSpan(a);
+      const startCol = Math.max(0, start);
+      const endCol = Math.min(dayCount - 1, end);
       return {
         absence: a,
         key: `${a.requestId ?? i}-${a.startDate}`,
-        startCol: Math.max(0, start),
-        endCol: Math.min(dayCount - 1, end),
+        startCol,
+        endCol,
+        halves: halfColumns(startCol, endCol, a, {
+          startIsEdge: start >= 0 && a.startDate === span.start,
+          endIsEdge: end <= dayCount - 1 && a.endDate === span.end,
+        }),
         lane: 0,
         continuesLeft: span.start < firstISO,
         continuesRight: end > dayCount - 1,
       };
     })
     .filter((s): s is LeaveSegment => s !== null)
-    .sort((a, b) => a.startCol - b.startCol || a.endCol - b.endCol);
+    .sort((a, b) => a.halves.from - b.halves.from || a.halves.to - b.halves.to);
 
+  // Packed by half days: a lane is free once its last pill has ended, at the latest where this one starts.
   const laneEnds: number[] = [];
   for (const seg of segments) {
-    let lane = laneEnds.findIndex((end) => end < seg.startCol);
+    let lane = laneEnds.findIndex((end) => end <= seg.halves.from);
     if (lane === -1) {
       lane = laneEnds.length;
-      laneEnds.push(seg.endCol);
+      laneEnds.push(seg.halves.to);
     } else {
-      laneEnds[lane] = seg.endCol;
+      laneEnds[lane] = seg.halves.to;
     }
     seg.lane = lane;
   }
@@ -259,15 +274,15 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
         ) : null}
 
         {segments.map((seg) => {
-          const width = (seg.endCol - seg.startCol + 1) * dayW - (seg.continuesLeft ? 0 : 2) - (seg.continuesRight ? 0 : 2);
+          const box = pillBox(seg.halves, dayW, { left: seg.continuesLeft ? 0 : 2, right: seg.continuesRight ? 0 : 2 });
           return (
             <LeavePillWithCard
               key={seg.key}
               segment={seg}
               suffix={suffixText(pillSuffix(seg.absence, scale, geometry.isNonWorkingDay))}
-              left={seg.startCol * dayW + (seg.continuesLeft ? 0 : 2)}
+              left={box.left}
               top={pillTop(height, lanes, seg.lane)}
-              width={width}
+              width={box.width}
             />
           );
         })}

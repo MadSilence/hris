@@ -8,17 +8,21 @@ import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
-import { useShortDates } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useRejectTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useRejectTimeOffRequest";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
 export type DeclineTarget = {
   requestId: string;
   startDate: string;
   endDate: string;
+  /** The halves of the first and last day, so the window writes "11 Dec, morning" (TIME_OFF.md § "Half days" 7). */
+  startPart?: TimeOffDayPart | null;
+  endPart?: TimeOffDayPart | null;
   /** The policy as the reader sees it; absent, "Time off". */
   policyName?: string | null;
   policyColor?: string | null;
@@ -48,7 +52,7 @@ export const DeclineLeaveDialog: React.FC<{
   const t = useTranslations("leave");
   const tCommon = useTranslations("common");
   const tCalendar = useTranslations("calendar");
-  const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const reject = useRejectTimeOffRequest();
   const invalidateNotifications = useInvalidateNotifications();
   const [comment, setComment] = React.useState("");
@@ -99,7 +103,7 @@ export const DeclineLeaveDialog: React.FC<{
               <span className="truncate">
                 {t("decline.subline", {
                   policy: target.policyName || tCalendar("balances.fallbackName"),
-                  dates: shortDates.range(target.startDate, target.endDate, { weekday: true }),
+                  dates: spanText(spanOf(target), { weekday: true }),
                 })}
               </span>
             </p>
