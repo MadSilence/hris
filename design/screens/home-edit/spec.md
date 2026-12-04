@@ -139,7 +139,7 @@ Every string in the frames is in `words.md`.
   - **The panel has no loading or error state** (EF04, EF07): the catalogue is the screen's own and never loads.
   - Drag and drop, "+" and the empty cells are as the designers' round 1 below (pointer drag, first free cell).
   - The category counts and the list leave out My time (not built); To sign is in them.
-- **Images of the real screen:** owed — a person's eye (`(claude)/testing/OWNER_VISUAL_REVIEW.md`).
+- **Images of the real screen:** owed — a person's eye (the designers' visual review (the owner's checklist closed 2026-12-04)).
 
 ### The designers' fixes, round 1 (2026-11-18)
 

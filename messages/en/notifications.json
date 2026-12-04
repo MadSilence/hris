@@ -415,7 +415,7 @@
     },
     "reviewSelfSubmitted": {
       "title": "Self review in",
-      "message": "{subject} submitted their self review in {cycle}."
+      "message": "{subject} submitted {pronoun, select, she {her} he {his} other {their}} self review in {cycle}."
     },
     "reviewShared": {
       "title": "Your review is ready",
@@ -427,11 +427,11 @@
     },
     "reviewAcknowledged": {
       "title": "Review acknowledged",
-      "message": "{subject} read their review in {cycle}{commented, select, yes { and left a comment} other {}}."
+      "message": "{subject} read {pronoun, select, she {her} he {his} other {their}} review in {cycle}{commented, select, yes { and left a comment} other {}}."
     },
     "reviewPeersToApprove": {
       "title": "Peers to approve",
-      "message": "{subject} nominated their peers in {cycle}. Approve them, or change the list first."
+      "message": "{subject} nominated {pronoun, select, she {her} he {his} other {their}} peers in {cycle}. Approve them, or change the list first."
     },
     "reviewPeersApproved": {
       "title": "Your peers were approved",

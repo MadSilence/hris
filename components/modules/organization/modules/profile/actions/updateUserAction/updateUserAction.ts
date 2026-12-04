@@ -62,6 +62,10 @@ export type UpdateUserActionInput = {
   hireDate?: string;
   probationEnd?: string;
   dateOfBirth?: string;
+  /** `""` clears it. */
+  preferredName?: string;
+  /** SHE / HE / THEY; `""` clears it. */
+  pronouns?: string;
   /** `undefined` = untouched, `null` = clear. Same convention for every association below. */
   managerId?: string | null;
   jobId?: string | null;

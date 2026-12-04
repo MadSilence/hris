@@ -168,6 +168,40 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(mockApprove).toHaveBeenCalledWith({ requestId: "r1" });
   });
 
+  it("draws the two periods' rows of a request across the period boundary, as the window did (WALK_QUESTIONS § 59)", () => {
+    mockContext = context({
+      awaitingYou: true,
+      request: { ...context().request, requestedAmount: 1, nextBalanceId: "b-next", nextPeriodAmount: 0.5 },
+      balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+        currentBalance: 20.5, availableBalance: 20, periodStart: "2026-01-01", periodEnd: "2026-12-31",
+      }),
+      nextBalance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+        currentBalance: 25, availableBalance: 24.5, periodStart: "2027-01-01", periodEnd: "2027-12-31",
+      }),
+    });
+    open();
+    expect(screen.getByText(/This period, until/)).toBeInTheDocument();
+    expect(screen.getByText(/Next period, from/)).toBeInTheDocument();
+    expect(screen.getByText("20")).toBeInTheDocument();
+    expect(screen.getByText("24.5")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve anyway" })).not.toBeInTheDocument();
+  });
+
+  it("asks Approve anyway when the next period's part is short", () => {
+    mockContext = context({
+      awaitingYou: true,
+      request: { ...context().request, requestedAmount: 3, nextBalanceId: "b-next", nextPeriodAmount: 2 },
+      balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+        currentBalance: 10, availableBalance: 9, periodStart: "2026-01-01", periodEnd: "2026-12-31",
+      }),
+      nextBalance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+        currentBalance: 0, availableBalance: -2, periodStart: "2027-01-01", periodEnd: "2027-12-31",
+      }),
+    });
+    open();
+    expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
+  });
+
   it("keeps the badge Approved while its approver answers a cancel ask (AQ16c)", async () => {
     mockContext = context({
       status: "CANCELLATION_PENDING",

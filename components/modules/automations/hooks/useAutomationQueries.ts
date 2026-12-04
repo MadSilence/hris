@@ -194,11 +194,14 @@ export const useInvalidateAutomations = () => {
 /**
  * One automation mutation: the action's envelope unwrapped, and every automation read refreshed after it.
  * Errors surface to the caller (`showError` / an `InlineAlert` in the dialog), never here.
+ *
+ * "Confirm it is you" is answered on the way: saving or turning on an automation whose step gives an
+ * administrator's role asks it, as a live rule does (WALK_QUESTIONS § 57.1, 2026-12-03).
  */
 export const useAutomationMutation = <TInput, TOutput>(action: (input: TInput) => Promise<ActionResult<TOutput>>) => {
   const invalidate = useInvalidateAutomations();
   return useMutation<TOutput, Error, TInput>({
-    mutationFn: async (input) => unwrapAction(await action(input)),
+    mutationFn: async (input) => unwrapAction(await withStepUpAction(() => action(input))),
     onSuccess: () => invalidate(),
   });
 };

@@ -19,6 +19,7 @@ import {
 import { Skeleton } from "@/components/desact/skeleton";
 import { Badge } from "@/components/desact/badge";
 import type { ActivityLogEntry } from "@/models/activityLog";
+import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
 
 const COLUMNS = 6;
@@ -228,10 +229,18 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const rest = Object.fromEntries(
     Object.entries(metadata).filter(([key]) => key !== "changes" && key !== "traceId" && !shown.includes(key)),
   );
+  const failure = failureSentence(metadata);
 
   return (
     <div className="space-y-4 py-2">
       {changes && Object.keys(changes).length > 0 && <ChangesDiff changes={changes}/>}
+
+      {failure && (
+        <div className="text-body">
+          <span className="text-tertiary">{t("error")}: </span>
+          <span className="text-primary">{failure}</span>
+        </div>
+      )}
 
       <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
         <Fact label={t("action")} value={row.action}/>
@@ -278,6 +287,16 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
       )}
     </div>
   );
+};
+
+/**
+ * A failure said as a sentence, beside the JSON (WALK_QUESTIONS § 58): the refusal's own words from the errors
+ * catalogue when the row carries its code, otherwise the technical text as it was recorded.
+ */
+export const failureSentence = (metadata: Record<string, unknown>): string | null => {
+  const code = typeof metadata.errorCode === "string" ? metadata.errorCode : undefined;
+  if (hasMessageForCode(code)) return messageForCode(code);
+  return typeof metadata.error === "string" && metadata.error ? metadata.error : null;
 };
 
 const Fact: React.FC<{ label: string; value: string | null }> = ({ label, value }) =>

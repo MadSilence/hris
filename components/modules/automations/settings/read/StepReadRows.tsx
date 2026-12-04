@@ -33,7 +33,7 @@ const upperFirst = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s
 export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: StepSpec; catalog: AutomationCatalog }> = ({ definition, step }) => {
   const t = useTranslations("automationsSettings");
   const tA = useTranslations("automations");
-  const w = useAutomationWords();
+  const w = useAutomationWords(definition);
   const who = (s: string | null) => (s ? upperFirst(s) : t("read.nobody"));
   const rows: ReadRow[] = [];
 

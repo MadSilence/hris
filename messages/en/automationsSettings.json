@@ -363,6 +363,7 @@
     "noPolicies": "No policies match",
     "days": "{count, plural, one {# day} other {# days}}",
     "unlimited": "No limit",
+    "everyone": "Everyone",
     "note": "If they already have this policy, the step is skipped."
   },
   "split": {

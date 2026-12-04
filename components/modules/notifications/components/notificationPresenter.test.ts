@@ -158,6 +158,20 @@ describe("presentNotification", () => {
     });
   });
 
+  describe("a review's subject, in their own pronouns (P6)", () => {
+    it("says her, his, or their when not said", () => {
+      const line = (subjectPronouns?: string) =>
+        presentNotification(notification({
+          type: "REVIEW_SELF_SUBMITTED",
+          params: { subjectName: "Bo Li", cycleName: "H2", ...(subjectPronouns ? { subjectPronouns } : {}) },
+        })).message;
+      expect(line("SHE")).toBe("Bo Li submitted her self review in H2.");
+      expect(line("HE")).toBe("Bo Li submitted his self review in H2.");
+      expect(line("THEY")).toBe("Bo Li submitted their self review in H2.");
+      expect(line()).toBe("Bo Li submitted their self review in H2.");
+    });
+  });
+
   describe("DATED_ROLE_FAILED", () => {
     it("names the role and the person, and opens their profile", () => {
       const named = presentNotification(

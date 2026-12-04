@@ -148,7 +148,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     icon: <Icon icon={ShieldUserIcon} />,
     items: [
       { labelKey: "menu.items.logs", href: "/settings/admin/logs", resources: ["SETTINGS.AUDIT_LOG"] },
-      // Going live from the demo or the trial (DEMO_PLAN.md 6.6); the plan and payment join it with Stripe.
+      // Going live from the demo or the trial (DEMO_PLAN.md 6.6) (no payment provider in the MVP).
       {
         labelKey: "menu.items.subscription",
         href: "/settings/admin/subscription",

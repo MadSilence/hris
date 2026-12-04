@@ -25,6 +25,8 @@ export const FIELDS_WITH_AN_EDITOR = new Set([
   "sys:hire_date",
   "sys:probation_end",
   "sys:date_of_birth",
+  "sys:preferred_name",
+  "sys:pronouns",
   "sys:manager",
   "sys:job",
   "sys:office",
@@ -42,6 +44,10 @@ export type SystemDraft = {
   hireDate: string;
   probationEnd: string;
   dateOfBirth: string;
+  /** Empty = goes by the first name; sent as `""`, which clears it. */
+  preferredName: string;
+  /** SHE / HE / THEY, or `NONE_VALUE` for not said — sent as `""`, which clears it. */
+  pronouns: string;
   manager: PickedUser | null;
   jobId: string;
   officeId: string;
@@ -58,6 +64,8 @@ export const systemDraftOf = (user: User): SystemDraft => ({
   hireDate: toDateInput(user.hireDate),
   probationEnd: toDateInput(user.probationEnd),
   dateOfBirth: toDateInput(user.dateOfBirth),
+  preferredName: user.preferredName ?? "",
+  pronouns: user.pronouns ?? NONE_VALUE,
   manager: user.manager ? { id: user.manager.id, firstName: user.manager.name } : null,
   jobId: user.jobId ?? NONE_VALUE,
   officeId: user.office?.id ?? NONE_VALUE,
@@ -98,6 +106,14 @@ const FIELD_WRITERS: Record<
   "sys:date_of_birth": {
     changed: (d, i) => d.dateOfBirth !== i.dateOfBirth,
     write: (d) => ({ dateOfBirth: d.dateOfBirth }),
+  },
+  "sys:preferred_name": {
+    changed: (d, i) => d.preferredName.trim() !== i.preferredName.trim(),
+    write: (d) => ({ preferredName: d.preferredName.trim() }),
+  },
+  "sys:pronouns": {
+    changed: (d, i) => d.pronouns !== i.pronouns,
+    write: (d) => ({ pronouns: d.pronouns === NONE_VALUE ? "" : d.pronouns }),
   },
   "sys:manager": {
     changed: (d, i) => (d.manager?.id ?? null) !== (i.manager?.id ?? null),

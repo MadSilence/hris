@@ -61,6 +61,10 @@ export type User = {
   terminationDate?: string | null;
   /** `sys:date_of_birth` — the whole date, to whoever may see the field. */
   dateOfBirth?: string | null;
+  /** `sys:preferred_name` — what the person goes by (P6). Stored and edited; nothing shows it in place of the name yet (Q-79). */
+  preferredName?: string | null;
+  /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent = not said, or not for this reader. */
+  pronouns?: string | null;
   lastLoginAt: string;
   avatarUrl: string | null;
   createdAt?: string;

@@ -23,6 +23,8 @@
     "personHireDate": "Дата приёма",
     "personProbationEnd": "Окончание испытательного срока",
     "personDateOfBirth": "Дата рождения",
+    "personPreferredName": "Предпочитаемое имя",
+    "personPronouns": "Местоимения",
     "personEmploymentType": "Тип занятости",
     "personManager": "Руководитель",
     "personDepartment": "Отдел",

@@ -19,6 +19,7 @@ import {
   PersonalInfoAttributesRow,
 } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
+import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { SIGN_IN_OVERVIEW_QK, SetPasswordDialog } from "@/components/modules/identity/components/SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
@@ -30,7 +31,8 @@ import { cn } from "@/lib/cn";
 import { LanguageSelect, TimeZoneSelect } from "./PersonalPreferencesForm";
 import { PhotoStep } from "./PhotoStep";
 import { SkipButton, StepBars, WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
-import { ATTR_PREFIX, ownEditableAttributes } from "./ownFields";
+import { ATTR_PREFIX, ownEditableAttributes, ownSelfDescribedFields, selfDescribedPatch } from "./ownFields";
+import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
 
 type Provider = "GOOGLE" | "MICROSOFT";
 const PROVIDER_LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
@@ -103,6 +105,8 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     () => ownEditableAttributes(welcome.data, groups.data),
     [welcome.data, groups.data],
   );
+  // What they go by and their pronouns (P6), asked first on W3 when the server lists them.
+  const selfDescribed = React.useMemo(() => ownSelfDescribedFields(welcome.data), [welcome.data]);
 
   const refreshWelcome = React.useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: WELCOME_QK });
@@ -135,7 +139,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   const connectable = (data?.offered ?? []).filter((p) => !data?.accounts.some((a) => a.provider === p));
   // W1 when the company offers a provider and none is connected yet — or when this page is the answer to one.
   const hasConnect = returned !== null || (connectable.length > 0 && (data?.accounts.length ?? 0) === 0);
-  const hasAbout = editable.length > 0;
+  const hasAbout = editable.length > 0 || selfDescribed.length > 0;
   const order: Step[] = ["hello", ...(hasConnect ? ["connect" as const] : []), "photo", ...(hasAbout ? ["about" as const] : []), "prefs"];
   const profileSteps: Step[] = order.filter((s) => s === "photo" || s === "about" || s === "prefs");
 
@@ -151,13 +155,25 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   const saveAbout = async () => {
     setBusy(true);
     if (userId) {
-      const payload: Record<string, unknown> = {};
-      for (const attribute of editable) payload[attribute.id] = values[`${ATTR_PREFIX}${attribute.id}`];
-      const res = await updateUserAttributesAction({ userId, values: payload });
-      if (res.status !== ActionStatus.SUCCESS) {
-        setBusy(false);
-        showActionError(res);
-        return;
+      // The two system fields go through the profile's own save; the attributes through theirs, as before.
+      const own = selfDescribedPatch(selfDescribed, values, welcome.data?.values ?? {});
+      if (Object.keys(own).length > 0) {
+        const res = await updateUserAction({ userId, ...own });
+        if (res.status !== ActionStatus.SUCCESS) {
+          setBusy(false);
+          showActionError(res);
+          return;
+        }
+      }
+      if (editable.length > 0) {
+        const payload: Record<string, unknown> = {};
+        for (const attribute of editable) payload[attribute.id] = values[`${ATTR_PREFIX}${attribute.id}`];
+        const res = await updateUserAttributesAction({ userId, values: payload });
+        if (res.status !== ActionStatus.SUCCESS) {
+          setBusy(false);
+          showActionError(res);
+          return;
+        }
       }
     }
     setBusy(false);
@@ -233,6 +249,14 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
             <p className="text-auth-lead text-secondary">{t("welcome.about.lead")}</p>
           </div>
           <div className="divide-y divide-divider">
+            {selfDescribed.map((field) => (
+              <SelfDescribedFieldRow
+                key={field}
+                field={field}
+                value={values[field]}
+                onChange={(v) => setValues((current) => ({ ...current, [field]: v }))}
+              />
+            ))}
             {editable.map((attribute) => (
               <PersonalInfoAttributesRow
                 key={attribute.id}

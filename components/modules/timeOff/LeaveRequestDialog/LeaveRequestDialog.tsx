@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { TimeOffRequest } from "@/models/timeOff/TimeOffRequest";
+import type { EmployeeTimeOffBalance } from "@/models/timeOff/EmployeeTimeOffBalance";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -52,6 +54,37 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
   [TimeOffRequestStatus.CancellationPending]: { tone: "pending", key: "status.cancellationPending" },
   [TimeOffRequestStatus.Rejected]: { tone: "declined", key: "status.rejected" },
   [TimeOffRequestStatus.Cancelled]: { tone: "archived", key: "status.cancelled" },
+};
+
+/** One period's share of a request split across the boundary, as its view draws it. */
+export type SplitRow = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
+
+/**
+ * The two rows of a filed request across the period boundary (WALK_QUESTIONS § 59): each part with what is left of its
+ * own period after it — while it waits, the period's available balance (the request's part is reserved there, U7); while
+ * its cancel is answered, the balance with the part given back; otherwise the balance, which already counts it. Null for
+ * a request inside one period, or while either balance is unknown.
+ */
+export const splitRows = (input: {
+  request: Pick<TimeOffRequest, "requestedAmount" | "nextPeriodAmount" | "nextBalanceId">;
+  balance: EmployeeTimeOffBalance | null;
+  nextBalance?: EmployeeTimeOffBalance | null;
+  pending: boolean;
+  answeringCancel: boolean;
+  unlimited: boolean;
+}): SplitRow[] | null => {
+  const { request, balance, nextBalance, pending, answeringCancel, unlimited } = input;
+  const second = request.nextPeriodAmount ?? 0;
+  if (!request.nextBalanceId || second <= 0 || !balance || !nextBalance) return null;
+  const row = (b: EmployeeTimeOffBalance, amount: number): SplitRow => {
+    const after = pending
+      ? b.availableBalance ?? b.currentBalance - amount
+      : answeringCancel
+        ? b.currentBalance + amount
+        : b.currentBalance;
+    return { periodStart: b.periodStart, periodEnd: b.periodEnd, amount, after, short: pending && !unlimited && after < 0 };
+  };
+  return [row(balance, request.requestedAmount - second), row(nextBalance, second)];
 };
 
 /** The status of a request as its pill says it ("Pending", "Declined", "Canceled"). */
@@ -184,7 +217,7 @@ const LeaveRequestBody: React.FC<{
   }
 
   const data = context.data;
-  const { request, requesterName, balance, awaitingYou, canDecideAnyway, steps, workingDays, chain, cancelNeedsApproval } = data;
+  const { request, requesterName, balance, nextBalance, awaitingYou, canDecideAnyway, steps, workingDays, chain, cancelNeedsApproval } = data;
   const policy = (policies ?? []).find((p) => p.id === request.policyId);
   const unit = request.countingMode ? requestUnitOf(policy, request.countingMode) : requestUnitOf(policy, workingDays ? "WORKING_DAYS" : null);
   const bUnit = balanceUnit(unit);
@@ -216,7 +249,12 @@ const LeaveRequestBody: React.FC<{
         ? balance.currentBalance + request.requestedAmount
         : balance.currentBalance
     : undefined;
-  const short = pending && !unlimited && leftAfter !== undefined && leftAfter < 0;
+  // Across the period boundary the request is two parts, each on its own period's balance (B6): the view draws the two
+  // rows the window drew when it was filed (WALK_QUESTIONS § 59, 2026-12-03). Either short makes it "Approve anyway".
+  const periodParts = splitRows({ request, balance, nextBalance, pending, answeringCancel, unlimited });
+  const short = periodParts
+    ? periodParts.some((p) => p.short)
+    : pending && !unlimited && leftAfter !== undefined && leftAfter < 0;
 
   const refresh = async () => {
     invalidateNotifications();
@@ -425,7 +463,27 @@ const LeaveRequestBody: React.FC<{
         <LeaveDays range={range} holidays={holidays} isNonWorking={isNonWorking} />
       </div>
 
-      {counted ? (
+      {counted && periodParts ? (
+        <div className="mt-3 flex flex-col gap-2">
+          {periodParts.map((p, i) => (
+            <LeaveBalanceRow
+              key={p.periodStart}
+              short={p.short}
+              change={answeringCancel
+                ? t("full.changeBack", { length: lengthOf(t, p.amount, unit, "+") })
+                : lengthOf(t, p.amount, unit, "−")}
+              note={i === 0
+                ? t("request.periodUntil", { date: shortDates.date(p.periodEnd ?? p.periodStart) })
+                : t("request.periodFrom", { date: shortDates.date(p.periodStart) })}
+              noLimit={unlimited ? t("noLimit") : undefined}
+              value={p.after < 0 ? `−${formatDayAmount(-p.after)}` : formatDayAmount(p.after)}
+              unit={p.short
+                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
+                : t("leftAfter", { unit: bUnit, count: p.after })}
+            />
+          ))}
+        </div>
+      ) : counted ? (
         <LeaveBalanceRow
           className="mt-3"
           short={short}

@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
+import { catalogGate, usePeopleListFilter } from "@/components/audience/peopleListFilter";
 import { buildAudienceFields, type AudienceField } from "@/components/audience/fieldCatalog";
 import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
@@ -76,9 +77,10 @@ export const AppliedFilterChips: React.FC<{
 }> = ({ fields, value, onChange, onShowAll, showingAll = false, shown = APPLIED_CHIPS_SHOWN }) => {
   const t = useTranslations("access");
   const { access } = useAccess();
+  const inPeopleList = usePeopleListFilter();
   const catalog = React.useMemo(
-    () => buildAudienceFields(fields, (resource) => canAccess({ access, resource, action: "VIEW" })),
-    [fields, access],
+    () => buildAudienceFields(fields, catalogGate(inPeopleList, (resource) => canAccess({ access, resource, action: "VIEW" }))),
+    [fields, access, inPeopleList],
   );
   if (value.length === 0) return null;
   const limit = Math.max(0, shown);

@@ -31,4 +31,9 @@ export interface TimeOffDecisionContext {
   chain: TimeOffChainDTO | null;
   /** Cancelling it goes to the approver ("Ask to cancel") rather than taking effect at once ("Cancel time off"). */
   cancelNeedsApproval: boolean;
+  /**
+   * Across the period boundary: the next period's balance, which holds the request's second part
+   * (`request.nextPeriodAmount`). Null inside one period (WALK_QUESTIONS § 59).
+   */
+  nextBalance?: EmployeeTimeOffBalance | null;
 }

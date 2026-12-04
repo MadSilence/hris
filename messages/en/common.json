@@ -321,6 +321,11 @@
     "off": "Off",
     "offRequired": "Required, not set up"
   },
+  "pronouns": {
+    "she": "she/her",
+    "he": "he/him",
+    "they": "they/them"
+  },
   "savedViews": {
     "everyone": "Everyone",
     "saveAsView": "Save as a view",

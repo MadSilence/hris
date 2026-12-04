@@ -23,6 +23,8 @@
     "personHireDate": "Hire date",
     "personProbationEnd": "Probation end",
     "personDateOfBirth": "Date of birth",
+    "personPreferredName": "Preferred name",
+    "personPronouns": "Pronouns",
     "personEmploymentType": "Employment type",
     "personManager": "Manager",
     "personDepartment": "Department",

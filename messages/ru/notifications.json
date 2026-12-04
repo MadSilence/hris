@@ -415,7 +415,7 @@
     },
     "reviewSelfSubmitted": {
       "title": "Самооценка готова",
-      "message": "{subject} отправил(а) самооценку в цикле «{cycle}»."
+      "message": "{subject} {pronoun, select, she {отправила} he {отправил} other {отправил(а)}} самооценку в цикле «{cycle}»."
     },
     "reviewShared": {
       "title": "Ваша оценка готова",
@@ -427,11 +427,11 @@
     },
     "reviewAcknowledged": {
       "title": "Оценка подтверждена",
-      "message": "{subject} прочитал(а) свою оценку в цикле «{cycle}»{commented, select, yes { и оставил(а) комментарий} other {}}."
+      "message": "{subject} {pronoun, select, she {прочитала} he {прочитал} other {прочитал(а)}} свою оценку в цикле «{cycle}»{commented, select, yes { и {pronoun, select, she {оставила} he {оставил} other {оставил(а)}} комментарий} other {}}."
     },
     "reviewPeersToApprove": {
       "title": "Коллеги на согласование",
-      "message": "{subject} выбрал(а) коллег для оценки в цикле «{cycle}». Согласуйте их или сначала измените список."
+      "message": "{subject} {pronoun, select, she {выбрала} he {выбрал} other {выбрал(а)}} коллег для оценки в цикле «{cycle}». Согласуйте их или сначала измените список."
     },
     "reviewPeersApproved": {
       "title": "Ваши коллеги согласованы",

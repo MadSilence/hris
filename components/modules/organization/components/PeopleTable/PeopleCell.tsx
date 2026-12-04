@@ -14,6 +14,7 @@ import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
 import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
+import { formatPronouns } from "@/models/user/pronouns";
 import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 
@@ -144,6 +145,10 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return date(row.terminationDate);
       case "date_of_birth":
         return date(row.dateOfBirth);
+      case "preferred_name":
+        return <Text value={row.preferredName} />;
+      case "pronouns":
+        return <Text value={row.pronouns ? formatPronouns(tCommon, row.pronouns) : null} />;
       case "job":
         return <Text value={row.jobName} />;
       // Derived from the position the person holds — there is no grade on a person.

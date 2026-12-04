@@ -188,7 +188,6 @@ export const AutomationEditor: React.FC<{
     return key ? tShared(`trigger.${key}`) : words.triggerTitle(trigger);
   };
   const router = useRouter();
-  const words = useAutomationWords();
   const formatDate = useDateFormatter();
   const { company } = useCompanyData();
 
@@ -201,6 +200,7 @@ export const AutomationEditor: React.FC<{
   const status = automation?.status ?? "DRAFT";
   const system = automation?.origin === "SYSTEM";
   const definition = draft.definition;
+  const words = useAutomationWords(definition);
   const setDefinition = React.useCallback(
     (next: AutomationDefinition | ((d: AutomationDefinition) => AutomationDefinition)) =>
       setDraft((d) => ({

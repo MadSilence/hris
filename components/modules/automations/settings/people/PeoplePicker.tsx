@@ -57,7 +57,9 @@ const initials = (name: string) =>
     .toUpperCase() || "?";
 
 type OrgRef = { id: string; name: string };
-/** "job · office" — what the people search returns of them (it sends the office; a job only if it ever does). */
+/** A row reads office and job (NEED_TO_DISCUSS § 33 A2, 2026-12-03). */
+export const PEOPLE_EXTRAS = ["office", "job"];
+/** "job · office" — what the people search returns of them (the job only to whoever sees it company-wide). */
 const placeOf = (u: UserRefDTO): string =>
   [u.extras?.job as OrgRef | undefined, u.extras?.office as OrgRef | undefined]
     .map((r) => r?.name)
@@ -117,7 +119,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listId = React.useId();
   const debounced = useDebouncedValue(query, 250);
-  const people = useSegmentResolve(emptySegment(), open, debounced, ["office"]);
+  const people = useSegmentResolve(emptySegment(), open, debounced, PEOPLE_EXTRAS);
 
   const q = query.trim().toLocaleLowerCase();
   const roles = roleChoices(catalog, event)

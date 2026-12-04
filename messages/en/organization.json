@@ -57,6 +57,7 @@
       "hireDate": "Hire date",
       "probationEnd": "Probation end",
       "dateOfBirth": "Date of birth",
+      "preferredName": "Preferred name",
       "derivedFrom": "Follows {field}. Change the {fieldLower} to change it."
     },
     "sections": {

@@ -35,6 +35,10 @@ export type UserDTO = {
   terminationDate?: string | null;
   /** `sys:date_of_birth` — HR-only; absent when the reader may not see it. */
   dateOfBirth?: string | null;
+  /** `sys:preferred_name` — what the person goes by (P6); where it replaces the first name is Q-79. */
+  preferredName?: string | null;
+  /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent when not said or not for this reader. */
+  pronouns?: string | null;
   lastLoginAt: string;
   avatarUrl: string | null;
   createdAt: string;

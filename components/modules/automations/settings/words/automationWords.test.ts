@@ -13,6 +13,7 @@ const names: NameBook = {
   dateAttribute: (id) => (id === "a-visa" ? "Visa expires" : null),
   changeableField: (v) => (v === "office" ? "Office" : v ?? null),
   assignable: (_type, id) => (id === "d-eng" ? "Engineering" : null),
+  person: (id) => (id === "u-anna" ? "Anna Petrova" : null),
   fieldLabel: (f) => (f === "sys:office" ? "Office" : null),
   filterValue: (f) => (f.value === "o-vil" ? "Vilnius" : f.value ?? ""),
   fillable: (f) => (f === "attr:a-contact" ? "Emergency contact" : f ?? ""),
@@ -150,5 +151,17 @@ describe("the words of an automation", () => {
   it("puts grey placeholders in the sentence before anything is picked", () => {
     const parts = words.sentence(definitionFixture({ trigger: null, steps: [] }));
     expect(parts.filter((p) => p.placeholder).map((p) => p.text)).toEqual(["something happens", "does the steps"]);
+  });
+
+  it("names a picked person in a card's title, counts several, and says 'a person' while the name is unknown (§ 33 A4)", () => {
+    const tell = (userIds: string[]): StepSpec => ({
+      id: "n",
+      type: "NOTIFY",
+      recipients: userIds.map((userId) => ({ kind: "USER" as const, userId })),
+      text: "Hi",
+    });
+    expect(words.stepTitle(tell(["u-anna"]))).toContain("Anna Petrova");
+    expect(words.stepTitle(tell(["u-unknown"]))).toContain("a person");
+    expect(words.stepTitle(tell(["u-anna", "u-unknown"]))).not.toContain("Anna Petrova");
   });
 });

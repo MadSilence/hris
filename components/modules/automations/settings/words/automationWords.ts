@@ -35,6 +35,8 @@ export type NameBook = {
   changeableField: (value: string | null | undefined) => string | null;
   /** A thing to assign: a role, a team, an office… by its kind and id. */
   assignable: (type: string | null | undefined, id: string | null | undefined) => string | null;
+  /** A picked person's name by their id — null until read, or for whoever may not read them ("a person"). */
+  person?: (id: string | null | undefined) => string | null;
   /** A People-table field by its id (`sys:office`, `attr:…`). */
   fieldLabel: (field: string) => string | null;
   /** A condition's value in words: "Poland or Lithuania". */
@@ -87,7 +89,7 @@ export const automationWords = (d: WordsDeps) => {
   /** One recipient inside a sentence: "their manager", "Admin", "a person". */
   const recipient = (r: RecipientSpec): string => {
     if (r.kind === "ROLE") return names.role(r.roleId) ?? t("words.aRole");
-    if (r.kind === "USER") return t("words.aPerson");
+    if (r.kind === "USER") return names.person?.(r.userId) ?? t("words.aPerson");
     return (RELATIVE as readonly string[]).includes(r.kind)
       ? t(`words.recipient.${r.kind as Relative}`)
       : t("words.aPerson");
@@ -95,10 +97,12 @@ export const automationWords = (d: WordsDeps) => {
   const recipients = (rs: RecipientSpec[] | null | undefined): string | null => {
     const list = rs ?? [];
     if (list.length === 0) return null;
-    const people = list.filter((r) => r.kind === "USER").length;
+    const users = list.filter((r) => r.kind === "USER");
+    const people = users.length;
     const named = list.filter((r) => r.kind !== "USER").map(recipient);
+    // One picked person is named (§ 33 A4, 2026-12-03); several are counted, so a title stays a title.
     if (people > 1) named.push(t("words.people", { count: people }));
-    else if (people === 1) named.push(t("words.aPerson"));
+    else if (people === 1) named.push(recipient(users[0]));
     return d.list(named);
   };
 

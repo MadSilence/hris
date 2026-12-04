@@ -40,6 +40,7 @@ const SYSTEM_TRACKS: Record<string, Track> = {
   probation_end: fixed(110),
   termination_date: fixed(110),
   date_of_birth: fixed(110),
+  pronouns: fixed(120),
   two_step: fixed(140),
 };
 

@@ -362,6 +362,8 @@
     "createdAt": "Создан",
     "updatedAt": "Изменён",
     "dateOfBirth": "Дата рождения",
+    "preferredName": "Предпочитаемое имя",
+    "pronouns": "Местоимения",
     "hireDate": "Дата приёма",
     "employmentType": "Тип занятости",
     "probationEnd": "Окончание испытательного срока",

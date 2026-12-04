@@ -57,6 +57,7 @@
       "hireDate": "Дата приёма",
       "probationEnd": "Окончание испытательного срока",
       "dateOfBirth": "Дата рождения",
+      "preferredName": "Предпочитаемое имя",
       "derivedFrom": "Определяется полем «{field}». Чтобы изменить значение, измените «{fieldLower}»."
     },
     "sections": {

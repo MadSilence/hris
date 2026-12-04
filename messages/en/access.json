@@ -362,6 +362,8 @@
     "createdAt": "Created",
     "updatedAt": "Updated",
     "dateOfBirth": "Date of birth",
+    "preferredName": "Preferred name",
+    "pronouns": "Pronouns",
     "hireDate": "Hire date",
     "employmentType": "Employment type",
     "probationEnd": "Probation end",

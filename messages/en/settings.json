@@ -662,6 +662,7 @@
     },
     "detail": {
       "action": "Action",
+      "error": "What went wrong",
       "actorRole": "Actor role",
       "actorType": "Actor type",
       "objectType": "Object type",

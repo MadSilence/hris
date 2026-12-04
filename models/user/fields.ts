@@ -192,6 +192,10 @@ export type UsersSearchItemDTO = {
   terminationDate?: string | null;
   /** `sys:date_of_birth` — HR-only. */
   dateOfBirth?: string | null;
+  /** `sys:preferred_name`. */
+  preferredName?: string | null;
+  /** `sys:pronouns` — SHE / HE / THEY. */
+  pronouns?: string | null;
   lastLoginAt?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;

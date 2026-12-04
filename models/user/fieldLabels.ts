@@ -4,6 +4,7 @@ import type { FieldDTO } from "@/models/user/fields";
 import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
 import { USER_STATUS_KEYS } from "@/models/user/status";
 import { formatTwoStep } from "@/models/user/twoStep";
+import { formatPronouns } from "@/models/user/pronouns";
 
 type AccessT = ReturnType<typeof useTranslations<"access">>;
 type CommonT = ReturnType<typeof useTranslations<"common">>;
@@ -27,6 +28,8 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:created_at": "systemFields.createdAt",
   "sys:updated_at": "systemFields.updatedAt",
   "sys:date_of_birth": "systemFields.dateOfBirth",
+  "sys:preferred_name": "systemFields.preferredName",
+  "sys:pronouns": "systemFields.pronouns",
   "sys:hire_date": "systemFields.hireDate",
   "sys:employment_type": "systemFields.employmentType",
   "sys:probation_end": "systemFields.probationEnd",
@@ -68,6 +71,9 @@ const localizeOptions = (
   }
   if (field.id === "sys:two_step") {
     return field.options.map((o) => ({ ...o, label: formatTwoStep(tCommon, o.value) }));
+  }
+  if (field.id === "sys:pronouns") {
+    return field.options.map((o) => ({ ...o, label: formatPronouns(tCommon, o.value) }));
   }
   if (field.id === "sys:employment_type") {
     return field.options.map((o) => {

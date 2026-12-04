@@ -9,6 +9,7 @@ import {
   REFERENCE_ENDPOINTS,
   useReferenceOptions,
 } from "@/components/hooks/useReferenceOptions";
+import { GROUP_OPTION_SOURCES, usePeopleListFilter } from "@/components/audience/peopleListFilter";
 
 export type AudienceOption = { id: string; label: string };
 
@@ -20,7 +21,9 @@ const isReferenceSource = (source: AudienceValueSource): source is ReferenceValu
  * - attributeOptions resolve locally (no request);
  * - a managed catalogue (country, language, time zone, currency) resolves locally too, from the same
  *   list the profile edits with — so a filter offers exactly the values a profile can hold;
- * - reference catalogues go through the shared `useReferenceOptions`;
+ * - reference catalogues go through the shared `useReferenceOptions` — but in a list of people Department, Team and
+ *   Office are read from `/users/group-options`, gated by the column, as the list's Group reads them
+ *   (`peopleListFilter`);
  * - freeText/number/date and `people` have no option list — the picker falls back to an input or,
  *   for people, to a searchable picker rendered by the value editor.
  */
@@ -30,9 +33,11 @@ export function useAudienceFieldOptions(
   attributeType?: AttributeType | null,
 ) {
   const language = useDisplayLanguage();
+  const inPeopleList = usePeopleListFilter();
   const referenceSource = isReferenceSource(source) ? source : undefined;
+  const grouping = inPeopleList && referenceSource ? GROUP_OPTION_SOURCES[referenceSource] : undefined;
   const { options: referenceOptions, isLoading, hasEndpoint } =
-    useReferenceOptions(referenceSource);
+    useReferenceOptions(referenceSource, true, grouping);
 
   if (source === "attributeOptions") {
     // `id` is what a filter is stored and matched by — `opt:<uuid>` for a custom attribute's option,

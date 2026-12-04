@@ -8,6 +8,7 @@ import { useAccess } from "@/components/auth/useAccess";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { canAccess } from "@/models/access";
+import { catalogGate, usePeopleListFilter } from "@/components/audience/peopleListFilter";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { DatePicker, DateRangePicker } from "@/components/ui/DatePicker";
 import { Combobox } from "@/components/ui/Combobox";
@@ -131,10 +132,12 @@ export const AudienceBuilder: React.FC<Props> = ({
 }) => {
   const t = useTranslations("access");
   const { access } = useAccess();
-  // Only offer fields the caller can actually see (e.g. no JOBS.TITLE VIEW → no Job filter).
+  const inPeopleList = usePeopleListFilter();
+  // Only offer fields the caller can actually see (e.g. no JOBS.TITLE VIEW → no Job filter). In a list of people the
+  // grouping catalogues are not asked for: their values come from /users/group-options (peopleListFilter).
   const catalog = useMemo(
-    () => buildAudienceFields(fields, (resource) => canAccess({ access, resource, action: "VIEW" })),
-    [fields, access],
+    () => buildAudienceFields(fields, catalogGate(inPeopleList, (resource) => canAccess({ access, resource, action: "VIEW" }))),
+    [fields, access, inPeopleList],
   );
   const [rows, setRows] = useState<Row[]>(() =>
     value.length ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],

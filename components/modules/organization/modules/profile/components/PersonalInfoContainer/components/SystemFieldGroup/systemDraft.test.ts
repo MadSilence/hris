@@ -61,6 +61,23 @@ describe("systemDraft", () => {
     expect(systemPatchOf(hr, draft)).toEqual({ dateOfBirth: "1990-04-13" });
   });
 
+  it("sends the preferred name and pronouns, and an empty string to clear either (P6)", () => {
+    const own = { ...EDIT_ALL, "sys:preferred_name": "EDIT", "sys:pronouns": "EDIT" } as const;
+    const user = person({ preferredName: "Addie", pronouns: "SHE", fieldAccess: own });
+    expect(systemDraftOf(user)).toMatchObject({ preferredName: "Addie", pronouns: "SHE" });
+    expect(systemPatchOf(user, systemDraftOf(user))).toEqual({});
+
+    const changed = { ...systemDraftOf(user), preferredName: " Ada ", pronouns: "THEY" };
+    expect(systemPatchOf(user, changed)).toEqual({ preferredName: "Ada", pronouns: "THEY" });
+
+    const cleared = { ...systemDraftOf(user), preferredName: "", pronouns: NONE_VALUE };
+    expect(systemPatchOf(user, cleared)).toEqual({ preferredName: "", pronouns: "" });
+
+    const unset = person({ fieldAccess: own });
+    expect(systemDraftOf(unset)).toMatchObject({ preferredName: "", pronouns: NONE_VALUE });
+    expect(systemPatchOf(person({ preferredName: "Addie" }), changed)).toEqual({});
+  });
+
   it("sends a cleared manager as null", () => {
     const user = person();
     expect(systemPatchOf(user, { ...systemDraftOf(user), manager: null })).toEqual({ managerId: null });

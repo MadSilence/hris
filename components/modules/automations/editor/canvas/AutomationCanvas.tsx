@@ -244,7 +244,7 @@ function CanvasInner(props: AutomationCanvasProps) {
     onMove, onCardCommand,
   } = props;
   const t = useTranslations("automationsEditor");
-  const words = useAutomationWords();
+  const words = useAutomationWords(definition);
   const { setViewport, getViewport, screenToFlowPosition } = useReactFlow();
   const paneRef = React.useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = React.useState(0);

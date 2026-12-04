@@ -11,7 +11,7 @@ import type { AssignableType, CalendarRelation } from "@/models/automations";
 import type { ReferenceValueSource } from "@/models/user/fields";
 import { CompactPick, type PickOption } from "../conditions/chrome";
 import { Field, FieldStack, MistNote } from "../parts/parts";
-import { errorFor } from "../parts/problems";
+import { errorFor, type SettingsTranslator } from "../parts/problems";
 import type { StepPartProps } from "./stepPartProps";
 
 /** Where the things of each kind are read from — the reference catalogues every picker of the app uses. */
@@ -118,12 +118,30 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
 };
 
 /**
+ * A policy row's words: "Everyone" when an automation that is on gives it to everybody (§ 33 A3, S6b), else its yearly
+ * amount — "{n} days" or "No limit".
+ */
+export const policyHint = (
+  t: SettingsTranslator,
+  p: { unlimitedQuota: boolean; yearlyQuota: number | null },
+  everyone: boolean,
+): string | undefined =>
+  everyone
+    ? t("policy.everyone")
+    : p.unlimitedQuota
+      ? t("policy.unlimited")
+      : p.yearlyQuota != null
+        ? t("policy.days", { count: p.yearlyQuota })
+        : undefined;
+
+/**
  * Grant a time-off policy (S6, S6b): the company's policies A–Z with their yearly amount. No "Changes with each
  * person" group (QA2) — a policy is not bound to a place, so there is nothing to resolve it from.
  */
-export const PolicyFields: React.FC<StepPartProps> = ({ step, problems, onStep }) => {
+export const PolicyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep }) => {
   const t = useTranslations("automationsSettings");
   const policies = useTimeOffPolicies();
+  const forEveryone = new Set(catalog.policiesForEveryone ?? []);
   const list = [...(policies.data ?? [])].filter((p) => !p.archivedAt).sort((a, b) => a.name.localeCompare(b.name));
   const gone = Boolean(step.policyId) && !policies.isLoading && !list.some((p) => p.id === step.policyId);
   return (
@@ -135,7 +153,7 @@ export const PolicyFields: React.FC<StepPartProps> = ({ step, problems, onStep }
             value: p.id,
             label: p.name,
             group: t("policy.az"),
-            hint: p.unlimitedQuota ? t("policy.unlimited") : p.yearlyQuota != null ? t("policy.days", { count: p.yearlyQuota }) : undefined,
+            hint: policyHint(t, p, forEveryone.has(p.id)),
           }))}
           value={gone ? null : step.policyId ?? null}
           onChange={(policyId) => onStep({ policyId })}

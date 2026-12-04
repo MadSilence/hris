@@ -33,4 +33,6 @@ export interface TimeOffDecisionContextDTO {
    * whose edit rules ask for re-approval.
    */
   cancelNeedsApproval?: boolean;
+  /** Across the period boundary: the next period's balance, which holds the request's second part. */
+  nextBalance?: EmployeeTimeOffBalanceDTO | null;
 }

@@ -8,6 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
+import { useDateFormatter } from "@/lib/date";
 import type { PayPeriodDTO, SalaryHistoryPointDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { usePayLines } from "../lib/usePayLines";
@@ -130,8 +131,27 @@ export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
 };
 
 /**
+ * The currency the person was paid in before the chart's run, and its last day — "Paid in EUR until 31 Jul 2026" under
+ * the chart (WALK_QUESTIONS § 55.1, the owner 2026-12-03). Null when the run is the whole history or only the basis
+ * changed.
+ */
+export const earlierCurrency = (history: SalaryHistoryPointDTO[]): { currency: string; until: string } | null => {
+  const done = history.filter((p) => !p.scheduled);
+  const last = done[done.length - 1];
+  if (!last) return null;
+  let from = done.length - 1;
+  while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
+  const before = from > 0 ? done[from - 1] : null;
+  if (!before || before.currency === last.currency) return null;
+  const until = new Date(`${done[from].effectiveFrom}T00:00:00Z`);
+  until.setUTCDate(until.getUTCDate() - 1);
+  return { currency: before.currency, until: until.toISOString().slice(0, 10) };
+};
+
+/**
  * Salary history (SK01, SK07, SK16, SK16b, SK18 — renamed from "Pay over time" on 1 Dec, it read like overtime): the
- * step chart, "3 years · All" when the history is longer, and **All changes ›** for whoever may see them.
+ * step chart, "3 years · All" when the history is longer, and **All changes ›** for whoever may see them. Across a
+ * currency change the chart draws the current currency's run, with the earlier currency named under it (§ 55.1).
  */
 export function HistoryCard({
   history,
@@ -147,7 +167,9 @@ export function HistoryCard({
   className?: string;
 }) {
   const t = useTranslations("salary");
+  const formatDate = useDateFormatter();
   const points = chartPoints(history);
+  const earlier = earlierCurrency(history);
   const long = spansMoreThanThreeYears(points, today);
   const [range, setRange] = useState<StepRange>("THREE_YEARS");
   return (
@@ -180,6 +202,11 @@ export function HistoryCard({
       }
     >
       <StepChart points={points} today={today} range={long ? range : "THREE_YEARS"} hourly={hourly} />
+      {earlier ? (
+        <p className="mt-2 text-hint text-secondary">
+          {t("payPeriods.paidIn", { currency: earlier.currency, date: formatDate(earlier.until) })}
+        </p>
+      ) : null}
     </SalaryCard>
   );
 }

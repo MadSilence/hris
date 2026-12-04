@@ -55,8 +55,9 @@ type Props = {
 /**
  * Add a bonus or allowance (SK09, SK09b, SK10, SK10b) and its Edit (SK11 — the same window, filled in): What · How
  * often · Amount, or "Use a percentage instead" → "10 % of yearly salary ⌄" · From · Until (optional); the yearly sum
- * live under it. An amount defaults to the salary's currency, each extra may have its own; a percentage is paid in
- * the salary's currency and needs a monthly salary (SAL00016), so it is offered only then.
+ * live under it. An amount is paid in the salary's currency (SD9, the owner 2026-12-03): the field shows the code and
+ * offers no other, the server takes the salary's in force on the extra's start (SAL00020 refuses any other); a
+ * percentage needs a monthly salary (SAL00016), so it is offered only then.
  */
 export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, current, defaultCurrency }: Props) {
   const t = useTranslations("salary");
@@ -147,7 +148,8 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       detail: form.detail.trim() || null,
       frequency: form.frequency,
       amount: form.usePercent ? null : amount,
-      currency: form.usePercent ? null : form.currency,
+      // Not sent: the server pays it in the salary's currency on its start (SD9).
+      currency: null,
       percent: form.usePercent ? percent : null,
       percentOf: form.usePercent ? form.percentOf : null,
       from: form.from,
@@ -259,7 +261,6 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                     amount={form.amount}
                     onAmountChange={(v) => set("amount", v)}
                     currency={form.currency}
-                    onCurrencyChange={(c) => set("currency", c)}
                     invalid={Boolean(errors.amount)}
                     currencyLabel={t("currency.label")}
                   />

@@ -489,6 +489,8 @@ export type AutomationCatalog = {
   reviewForms: CatalogOption[];
   /** The company's IANA zone, named on a schedule's "Company time zone" line (C32). */
   companyTimeZone?: string | null;
+  /** The policies an automation that is on gives everyone — "Everyone" beside them in a policy picker (§ 33 A3). */
+  policiesForEveryone?: string[];
 };
 
 // ── live assignment rules (the assignment modal) ──────────────────────────────────────────────

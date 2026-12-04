@@ -258,7 +258,7 @@ Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — in `ha
     **Upcoming** under the lanes is built (`WhosOutWidget.tsx`, the designers' round 1 below).
   - **My team / Everyone** is remembered in the browser, not on the server.
   - **Next time off Small** shows the countdown at 44; the calendar leaf sits where the title's link would.
-- **Images of the real screen:** owed — a person's eye (`(claude)/testing/OWNER_VISUAL_REVIEW.md`).
+- **Images of the real screen:** owed — a person's eye (the designers' visual review (the owner's checklist closed 2026-12-04)).
 
 ### The designers' fixes, round 1 (2026-11-18)
 

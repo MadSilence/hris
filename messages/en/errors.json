@@ -30,7 +30,7 @@
   "AT00010": "Unique values are not available for this field type.",
   "AT00011": "Some people already share a value of this field ({0}). Make those values different before requiring them to be unique.",
   "AUTH00001": "That email and password don’t match. Check them, or check the company address.",
-  "AUTH00002": "Too many failed attempts. Try again later.",
+  "AUTH00002": "Too many failed attempts. Try again in 30 minutes.",
   "AUTH00003": "This password reset link is no longer valid. Ask for a new one.",
   "AUTH00004": "The current password is not correct.",
   "AUTH00005": "This email confirmation link is no longer valid. Ask your administrator to enter the address again.",
@@ -729,5 +729,6 @@
   "SAL00016": "A percentage is worked out from a monthly salary. Use an amount instead.",
   "SAL00017": "The end date must be on or after the start. A one-off has no end date.",
   "SAL00018": "This is not a pay period.",
-  "SAL00019": "Pay periods before {0} are closed. Choose that date or a later one."
+  "SAL00019": "Pay periods before {0} are closed. Choose that date or a later one.",
+  "SAL00020": "An extra is paid in the salary's currency, {0}."
 }

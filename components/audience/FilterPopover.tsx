@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { AppliedFilterChips } from "@/components/audience/AppliedFilterChips";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
+import { PeopleListFilterContext } from "@/components/audience/peopleListFilter";
 
 type Props = {
   fields: FieldDTO[];
@@ -30,7 +31,8 @@ type Props = {
  * Apply stay under a hairline (N09d), and the applied chips beside it (N09c). Applied on Apply.
  *
  * The People table, the calendar board and the Attendance overview all draw it from here. Field access is enforced
- * under the seam — filtering on a field you cannot read is a way of reading it.
+ * under the seam — filtering on a field you cannot read is a way of reading it. Department, Team and Office read their
+ * values as the list's Group does (`peopleListFilter`).
  */
 export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value, onChange, size = "md", showChips = true, chipsShown }) => {
   const t = useTranslations("access");
@@ -54,7 +56,7 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
   };
 
   return (
-    <>
+    <PeopleListFilterContext.Provider value={true}>
       <Popover open={open} onOpenChange={openWith}>
         <PopoverTrigger asChild>
           <Button type="button" variant="secondary" size={size === "sm" ? "sm" : undefined} className="gap-1.5">
@@ -105,6 +107,6 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
       {showChips && (
         <AppliedFilterChips fields={fields} value={value} onChange={onChange} onShowAll={() => openWith(true)} showingAll={open} shown={chipsShown} />
       )}
-    </>
+    </PeopleListFilterContext.Provider>
   );
 };

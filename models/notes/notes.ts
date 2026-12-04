@@ -76,6 +76,8 @@ export type NoteCandidate = {
   officeName: string | null;
   /** False — the quiet line of N07c under "For". */
   canSeeNotes: boolean;
+  /** SHE / HE / THEY (`models/user/pronouns`); null when not said, or not for this reader — the line reads "They’ll". */
+  pronouns?: string | null;
 };
 
 export type NoteCreated = { id: string };

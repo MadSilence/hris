@@ -1,6 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import useSWR from "swr";
+import { internalApiClient } from "@/components/clients/apiClient";
+import type { User } from "@/models/user/User";
+import type { AutomationDefinition } from "@/models/automations";
+import { flatten } from "../../model/tree";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { useReferenceOptions, type ReferenceOption } from "@/components/hooks/useReferenceOptions";
@@ -75,20 +80,51 @@ const useReferenceBook = (): Record<ReferenceValueSource, ReferenceOption[]> => 
   };
 };
 
+/** The people an automation's steps pick by name — who gets it, who does it, who approves. */
+export const pickedPeople = (definition: Pick<AutomationDefinition, "steps"> | null | undefined): string[] => {
+  const ids = new Set<string>();
+  for (const { step } of flatten(definition)) {
+    for (const r of [...(step.recipients ?? []), ...(step.assignee ? [step.assignee] : [])]) {
+      if (r.kind === "USER" && r.userId) ids.add(r.userId);
+    }
+  }
+  return [...ids].sort();
+};
+
+/**
+ * Their names, read together (`/users/{id}` each, as `useUser` reads one) and kept while the set of people is the same; a
+ * person the reader may not read stays "a person".
+ */
+const usePeopleNames = (ids: string[]): Map<string, string> => {
+  const { data } = useSWR(
+    ids.length ? ["automation-people", ...ids] : null,
+    () => Promise.all(ids.map((id) => internalApiClient.get<User>(`/users/${id}`).catch(() => null))),
+    { revalidateOnFocus: false },
+  );
+  const out = new Map<string, string>();
+  (data ?? []).forEach((u, i) => {
+    const name = u ? `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() : "";
+    if (name) out.set(ids[i], name);
+  });
+  return out;
+};
+
 const nameIn = (options: ReferenceOption[], id: string | null | undefined) => (id ? options.find((o) => o.id === id)?.label ?? null : null);
 
 /**
  * The words of an automation (`contracts.ts` § SentencePart): `triggerTitle`, `triggerLine`, `stepKind`, `stepTitle`,
  * `stepSubtitle`, `sentence` — and `triggerSubtitle`, the When card's second line. Names of the company's things come
- * from the automation catalogue and the reference catalogues the rest of the app reads.
+ * from the automation catalogue and the reference catalogues the rest of the app reads; given the definition, the people
+ * its steps pick are named too ("Anna Petrova gets the task", § 33 A4), else they read "a person".
  */
-export const useAutomationWords = () => {
+export const useAutomationWords = (definition?: Pick<AutomationDefinition, "steps"> | null) => {
   const t = useTranslations("automationsSettings");
   const tA = useTranslations("automations");
   const catalogQuery = useAutomationCatalog();
   const catalog = catalogQuery.data ?? EMPTY_CATALOG;
   const fields = useUserFields();
   const refs = useReferenceBook();
+  const people = usePeopleNames(pickedPeople(definition));
   const short = useShortDates();
   const formatDate = useDateFormatter();
   const locale = useDisplayLocale();
@@ -122,6 +158,7 @@ export const useAutomationWords = () => {
     dateAttribute: (id) => catalog.dateAttributes.find((a) => a.value === id)?.label ?? null,
     changeableField: (value) => (value ? changeableFieldLabel(tA, catalog, value) : null),
     assignable: (type, id) => (type && ASSIGNABLE_SOURCE[type] ? nameIn(refs[ASSIGNABLE_SOURCE[type]], id) : null),
+    person: (id) => (id ? people.get(id) ?? null : null),
     fieldLabel: (field) => dtos.find((f) => f.id === field)?.label ?? null,
     filterValue: (filter: FilterDTO) => {
       const dto = dtos.find((f) => f.id === filter.field);

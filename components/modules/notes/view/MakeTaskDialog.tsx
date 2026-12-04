@@ -16,6 +16,7 @@ import type { Note } from "@/models/notes";
 import { noteFirstLine, noteOneLine, parseNote } from "../editor/noteDoc";
 import { useNotePeople } from "../hooks/useNotesQueries";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { pronounSelect } from "@/models/user/pronouns";
 
 /**
  * "Make it a task" (N07b, N07c): the note quoted on the subtle surface, then Task (the note's first line, editable), For
@@ -119,8 +120,8 @@ export const MakeTaskDialog: React.FC<{
                 {t("task.cannotSee", {
                   name: chosen.name.split(" ")[0] ?? chosen.name,
                   person: personName,
-                  // PN4 (2026-11-27): pronouns are a custom field, so the sentence is "They’ll" for everybody in v1.
-                  pronoun: "other",
+                  // P6 (2026-12-03, replacing PN4): the chosen person's own pronouns — "They’ll" when not said.
+                  pronoun: pronounSelect(chosen.pronouns),
                 })}
               </p>
             )}

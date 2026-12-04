@@ -39,6 +39,7 @@ import { ProvenanceMarker } from "@/components/audience/assignment/provenance/Pr
 import type { AssignmentProvenance } from "@/models/automations";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { TwoStepBadge } from "@/components/ui/StatusBadge";
+import { PRONOUNS, formatPronouns } from "@/models/user/pronouns";
 
 /**
  * System fields that already live somewhere better on this page: the header shows the name badge
@@ -170,6 +171,28 @@ export const SystemFieldGroup: React.FC<Props> = ({
             value={d.dateOfBirth}
             ariaLabel={t("profile.system.dateOfBirth")}
             onChange={(value) => set({ dateOfBirth: value })}
+          />
+        );
+      case "sys:preferred_name":
+        return (
+          <Input
+            aria-label={t("profile.system.preferredName")}
+            value={d.preferredName}
+            maxLength={100}
+            onChange={(e) => set({ preferredName: e.target.value })}
+          />
+        );
+      case "sys:pronouns":
+        return (
+          <SearchableSelect
+            options={[
+              { value: NONE, label: tCommon("values.notSet") },
+              ...PRONOUNS.map((code) => ({ value: code, label: formatPronouns(tCommon, code) })),
+            ]}
+            value={d.pronouns || NONE}
+            onChange={(v) => set({ pronouns: v ?? NONE })}
+            placeholder={tCommon("actions.select")}
+            clearable={false}
           />
         );
       case "sys:manager":
@@ -342,6 +365,7 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
 /** Reads a system field's value off the user object. The one place that knows the mapping. */
 const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, field }) => {
   const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   switch (field.id) {
     case "sys:first_name":
@@ -361,6 +385,11 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
     // The whole date, year included, to whoever may see the field (P2 of 2026-11-15).
     case "sys:date_of_birth":
       return <>{formatDate(user.dateOfBirth, formatDisplayDate) ?? <NotSet />}</>;
+    // Shown as a field of its own; where it replaces the first name elsewhere is the designers' Q-79.
+    case "sys:preferred_name":
+      return <>{user.preferredName || <NotSet />}</>;
+    case "sys:pronouns":
+      return <>{user.pronouns ? formatPronouns(tCommon, user.pronouns) : <NotSet />}</>;
     case "sys:job":
       return <>{user.jobName || <NotSet />}</>;
     // Not in FIELDS_WITH_AN_EDITOR on purpose: the grade follows the position, so it changes by

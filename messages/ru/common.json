@@ -321,6 +321,11 @@
     "off": "Выключен",
     "offRequired": "Обязателен, не настроен"
   },
+  "pronouns": {
+    "she": "она",
+    "he": "он",
+    "they": "они"
+  },
   "savedViews": {
     "everyone": "Все",
     "saveAsView": "Сохранить как вид",

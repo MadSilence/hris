@@ -10,6 +10,7 @@ import { isLanguage } from "@/i18n/locales";
 import type { IconSvgElement } from "@/components/desact/icon";
 import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
+import { pronounSelect } from "@/models/user/pronouns";
 
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
@@ -906,6 +907,8 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewSelfSubmitted.title"),
         message: t("presenter.reviewSelfSubmitted.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
+          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
         icon: CheckmarkCircle02Icon,
@@ -933,6 +936,8 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewAcknowledged.title"),
         message: t("presenter.reviewAcknowledged.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
+          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
           commented: yesNo(p.commented === true),
         }),
@@ -945,6 +950,8 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewPeersToApprove.title"),
         message: t("presenter.reviewPeersToApprove.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
+          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
         icon: TaskDone01Icon,

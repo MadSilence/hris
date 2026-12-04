@@ -108,7 +108,10 @@ export type InviteStateDTO = {
   scheduledFor: string | null;
 };
 
-/** Partial patch: an omitted field is left as is (the backend never clears from here). */
+/**
+ * Partial patch: an omitted field is left as is. The backend never clears from here, but for the preferred name and
+ * the pronouns, which an empty string clears.
+ */
 export type UpdateUserPayload = {
   firstName?: string;
   lastName?: string;
@@ -116,6 +119,10 @@ export type UpdateUserPayload = {
   hireDate?: string;
   probationEnd?: string;
   dateOfBirth?: string;
+  /** An empty string clears it — "goes by their first name". */
+  preferredName?: string;
+  /** SHE / HE / THEY; an empty string clears it ("not said"). */
+  pronouns?: string;
   /** The version the profile was opened at. */
   version?: number;
 };
