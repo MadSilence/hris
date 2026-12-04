@@ -32,6 +32,18 @@ describe("what a bulk edit is sent", () => {
       filters: archived,
       q: "anna",
       drafts: "ONLY",
+      samples: null,
+    });
+  });
+
+  // DEMO_PLAN D1: with samples hidden, an edit over the whole filter must not reach them.
+  it("carries Hide samples into the whole-set target", () => {
+    expect(bulkTargetFor(true, new Set(["a"]), { filters: archived, samples: "EXCLUDE" })).toEqual({
+      kind: "segment",
+      filters: archived,
+      q: null,
+      drafts: null,
+      samples: "EXCLUDE",
     });
   });
 

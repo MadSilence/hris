@@ -14,11 +14,17 @@ import { PEOPLE_SEARCH_QK } from "./usePeopleSearch";
  * refreshes the count with it.
  */
 export const usePeopleSearchCount = (
-  params: Pick<UsersSearchRequest, "q" | "filters" | "drafts">,
+  params: Pick<UsersSearchRequest, "q" | "filters" | "drafts" | "samples">,
   enabled: boolean,
 ) => {
   const { internalApiClient } = useAppDataContext();
-  const body = { q: params.q ?? null, filters: params.filters ?? null, drafts: params.drafts ?? null };
+  // *Hide samples* too (D1): the N must be the rows shown, or "Select all N" would reach the hidden samples.
+  const body = {
+    q: params.q ?? null,
+    filters: params.filters ?? null,
+    drafts: params.drafts ?? null,
+    samples: params.samples ?? null,
+  };
 
   return useQuery<{ count: number }>({
     queryKey: [PEOPLE_SEARCH_QK, "count", body],

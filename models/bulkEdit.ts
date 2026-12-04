@@ -1,4 +1,4 @@
-import type { DraftVisibility, FilterDTO } from "@/models/user/fields";
+import type { DraftVisibility, FilterDTO, SampleVisibility } from "@/models/user/fields";
 
 export type BulkOperation = "SET" | "CLEAR" | "ADD" | "REMOVE";
 
@@ -10,9 +10,10 @@ export type BulkEditSegment = {
    * archived people included (`SegmentResolverService.Mode.TABLE`).
    */
   includeInactive?: boolean;
-  /** The table's search term and drafts segment, so the segment is the table's exact set. */
+  /** The table's search term, drafts segment and *Hide samples*, so the segment is the table's exact set. */
   q?: string | null;
   drafts?: DraftVisibility | null;
+  samples?: SampleVisibility | null;
 };
 
 export type BulkEditRequest = {

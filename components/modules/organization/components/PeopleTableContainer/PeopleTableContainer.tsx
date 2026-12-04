@@ -174,7 +174,7 @@ const PeopleTableContainer: React.FC = () => {
 
   useEffect(() => {
     clearSelection();
-  }, [debouncedQ, filters, sort?.fieldId, sort?.dir, showDrafts, grouping, clearSelection]);
+  }, [debouncedQ, filters, sort?.fieldId, sort?.dir, showDrafts, hideSamples, grouping, clearSelection]);
 
   // ── Columns ──
   const { data: fieldsData, isLoading: fieldsLoading, error: fieldsError } = useUserFields();
@@ -400,7 +400,12 @@ const PeopleTableContainer: React.FC = () => {
   // ── Bulk actions ──
   const [bulkOpen, setBulkOpen] = useState(false);
   const [requestManyOpen, setRequestManyOpen] = useState(false);
-  const bulkTarget: BulkEditTarget = bulkTargetFor(allMatching, selectedIds, { filters, q: params.q, drafts: params.drafts });
+  const bulkTarget: BulkEditTarget = bulkTargetFor(allMatching, selectedIds, {
+    filters,
+    q: params.q,
+    drafts: params.drafts,
+    samples: params.samples,
+  });
   const heldCount = heldCountFor(allMatching, selectedIds, matchingCount);
 
   const activeName =
@@ -650,7 +655,13 @@ const PeopleTableContainer: React.FC = () => {
         <RequestManyDialog
           target={bulkTarget.kind === "ids"
             ? bulkTarget
-            : { kind: "segment", filters: bulkTarget.filters, q: bulkTarget.q ?? null, drafts: bulkTarget.drafts ?? null }}
+            : {
+                kind: "segment",
+                filters: bulkTarget.filters,
+                q: bulkTarget.q ?? null,
+                drafts: bulkTarget.drafts ?? null,
+                samples: bulkTarget.samples ?? null,
+              }}
           count={heldCount}
           onCloseAction={() => setRequestManyOpen(false)}
         />

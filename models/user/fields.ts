@@ -107,8 +107,14 @@ export type UsersSearchRequest = {
   /** See {@link DraftVisibility}. Omitted means EXCLUDE — the employees, as before. */
   drafts?: DraftVisibility | null;
   /** The *Sample* filter of a demo (DEMO_PLAN.md 4.3): omitted or ALL shows everyone. */
-  samples?: "ALL" | "ONLY" | "EXCLUDE" | null;
+  samples?: SampleVisibility | null;
 };
+
+/**
+ * A demo's *Hide samples* (DEMO_PLAN.md 4.3): `EXCLUDE` hides the sample people, `ONLY` shows them alone. The table's
+ * rows, its count and an operation over "Select all N matching" all take it, so the three are one set (D1).
+ */
+export type SampleVisibility = "ALL" | "ONLY" | "EXCLUDE";
 
 /**
  * Where people nobody has started yet stand in a people query.

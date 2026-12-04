@@ -46,14 +46,21 @@ import {
   type DraftVisibility,
   type FilterDTO,
   type ReferenceValueSource,
+  type SampleVisibility,
 } from "@/models/user/fields";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { InlineAlert } from "@/components/desact/alert";
 
 export type BulkEditTarget =
   | { kind: "ids"; userIds: string[] }
-  // Everyone the table holds for its search, filters and drafts segment — "Select All N Matching".
-  | { kind: "segment"; filters: FilterDTO[]; q?: string | null; drafts?: DraftVisibility | null };
+  // Everyone the table holds for its search, filters, drafts segment and *Hide samples* — "Select All N Matching".
+  | {
+      kind: "segment";
+      filters: FilterDTO[];
+      q?: string | null;
+      drafts?: DraftVisibility | null;
+      samples?: SampleVisibility | null;
+    };
 
 type Props = {
   isOpen: boolean;
@@ -141,7 +148,12 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
       target.kind === "ids"
         ? { userIds: target.userIds, field: field.key, operation, value: buildValue(), confirmPartial }
         : {
-            segment: { filters: target.filters, q: target.q ?? null, drafts: target.drafts ?? null },
+            segment: {
+              filters: target.filters,
+              q: target.q ?? null,
+              drafts: target.drafts ?? null,
+              samples: target.samples ?? null,
+            },
             field: field.key,
             operation,
             value: buildValue(),

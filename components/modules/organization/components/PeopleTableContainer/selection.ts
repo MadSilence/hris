@@ -1,7 +1,12 @@
 import type { BulkEditTarget } from "@/components/modules/organization/components/BulkEdit/BulkEditModal";
-import type { DraftVisibility, FilterDTO } from "@/models/user/fields";
+import type { DraftVisibility, FilterDTO, SampleVisibility } from "@/models/user/fields";
 
-type TableQuery = { filters: FilterDTO[]; q?: string | null; drafts?: DraftVisibility | null };
+type TableQuery = {
+  filters: FilterDTO[];
+  q?: string | null;
+  drafts?: DraftVisibility | null;
+  samples?: SampleVisibility | null;
+};
 
 /**
  * Whether to offer "Select all N" (H07): anybody is held and the table holds more than that — or the whole set is
@@ -18,12 +23,12 @@ export function offersAllMatching(
 
 /**
  * What a bulk operation is sent: the ids held, or — once the whole set is chosen — the table's own
- * query, which the backend resolves exactly as the table shows it (`Mode.TABLE`). The ids would be
+ * query — *Hide samples* included (D1) — which the backend resolves exactly as the table shows it (`Mode.TABLE`). The ids would be
  * only the rows loaded so far.
  */
 export function bulkTargetFor(allMatching: boolean, selectedIds: ReadonlySet<string>, query: TableQuery): BulkEditTarget {
   return allMatching
-    ? { kind: "segment", filters: query.filters, q: query.q ?? null, drafts: query.drafts ?? null }
+    ? { kind: "segment", filters: query.filters, q: query.q ?? null, drafts: query.drafts ?? null, samples: query.samples ?? null }
     : { kind: "ids", userIds: Array.from(selectedIds) };
 }
 

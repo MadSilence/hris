@@ -21,7 +21,7 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
 /** Whom to ask: picked rows, or everyone the People table holds for its filters ("Select all N matching"). */
 export type RequestManyTarget =
   | { kind: "ids"; userIds: string[] }
-  | { kind: "segment"; filters: unknown[]; q?: string | null; drafts?: string | null };
+  | { kind: "segment"; filters: unknown[]; q?: string | null; drafts?: string | null; samples?: string | null };
 
 /**
  * Request documents from many people (documents-requests R10), from the People table's selection: what to upload — a
@@ -61,7 +61,7 @@ export function RequestManyDialog({
     const payload: DocumentRequestPayload = {
       ...(target.kind === "ids"
         ? { userIds: target.userIds }
-        : { segment: { filters: target.filters, q: target.q ?? null, drafts: target.drafts ?? null, excludeUserIds: [], includeInactive: false } }),
+        : { segment: { filters: target.filters, q: target.q ?? null, drafts: target.drafts ?? null, samples: target.samples ?? null, excludeUserIds: [], includeInactive: false } }),
       categoryId,
       title,
       note: note.trim() || null,
