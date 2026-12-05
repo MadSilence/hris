@@ -8,6 +8,7 @@ import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
 import { DEFAULT_LOCALE, type Language, toLanguage } from "@/i18n/locales";
+import { reportError } from "@/lib/monitoring";
 import commonEn from "@/messages/en/common.json";
 import navigationEn from "@/messages/en/navigation.json";
 import commonRu from "@/messages/ru/common.json";
@@ -42,6 +43,7 @@ const readLanguage = (): Language => {
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   React.useEffect(() => {
     console.error("Unhandled error in the root layout:", error, error.digest ?? "");
+    reportError(error, "global-error");
   }, [error]);
 
   const [language] = React.useState(readLanguage);

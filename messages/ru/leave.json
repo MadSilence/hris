@@ -1,4 +1,5 @@
 {
+  "shortBalance": "Если согласовать, баланс уйдёт в минус",
   "amount": "{unit, select, hours {{count, plural, one {{amount} час} few {{amount} часа} many {{amount} часов} other {{amount} часа}}} working {{count, plural, one {{amount} рабочий день} few {{amount} рабочих дня} many {{amount} рабочих дней} other {{amount} рабочего дня}}} other {{count, plural, one {{amount} день} few {{amount} дня} many {{amount} дней} other {{amount} дня}}}}",
   "left": "{unit, select, hours {{count, plural, one {час остался} few {часа осталось} many {часов осталось} other {часа осталось}}} other {{count, plural, one {день остался} few {дня осталось} many {дней осталось} other {дня осталось}}}}",
   "leftAfter": "{unit, select, hours {{count, plural, one {час останется} few {часа останется} many {часов останется} other {часа останется}}} other {{count, plural, one {день останется} few {дня останется} many {дней останется} other {дня останется}}}}",

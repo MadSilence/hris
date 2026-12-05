@@ -91,6 +91,7 @@ export class HrisApiTimeOffRequestsClient {
       // Absent from an older backend: the cautious word, "Ask to cancel".
       cancelNeedsApproval: dto.cancelNeedsApproval ?? true,
       nextBalance: dto.nextBalance ? employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto.nextBalance) : null,
+      shortBalance: dto.shortBalance ?? false,
     };
   }
 

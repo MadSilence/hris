@@ -146,7 +146,7 @@ export const PolicyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const gone = Boolean(step.policyId) && !policies.isLoading && !list.some((p) => p.id === step.policyId);
   return (
     <FieldStack>
-      <Field label={t("policy.label")} required error={gone ? t("problems.removed") : errorFor(t, problems, "policyId")}>
+      <Field label={t("policy.label")} required error={gone ? t("problems.policyGone") : errorFor(t, problems, "policyId")}>
         <CompactPick
           size="md"
           options={list.map((p) => ({

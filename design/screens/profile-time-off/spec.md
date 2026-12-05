@@ -126,7 +126,7 @@ None blocking.
 ---
 
 ## Built
-2026-11-20, plan `DESIGN_ROUND_2026_11_19_PLAN.md` 5.2–5.3. Not yet walked in a browser.
+2026-11-20, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026". Not yet walked in a browser.
 
 - **Q01, Q11, Q23, Q24, Q27** — the 340 card on the left, the month on the right without a frame
   (`calendar/components/UserTimeOffBalances/UserTimeOffCalendar`, `TimeOffSidePanel`, `TimeOffMonth`). Every balance
@@ -163,7 +163,7 @@ request is already taken off what is left, so the strip has no right-hand words)
 Not shown for want of data: who adjusted a balance ("Adjusted by {Name}" — the ledger carries an id only).
 
 *2026-11-23, the answers of 20 Nov* (`hris/design/handoffs/2026-11-20-answers-from-design/specs/profile-time-off-answers`,
-plan `DESIGN_ANSWERS_2026_11_20_PLAN.md` item 5; the owner's U5, U7). Not yet looked at in a browser.
+the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"; the owner's U5, U7). Not yet looked at in a browser.
 
 - **AQ16a–d — actions inside the request in full** (`timeOff/LeaveRequestDialog`): own waiting — "Cancel request" (red
   text, left, Q31) · "Edit dates" (the request window filled in, saved as an edit); own approved leave ahead — "Ask to

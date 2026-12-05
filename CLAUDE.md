@@ -414,6 +414,9 @@ existing naming conventions.
   `@tiptap/suggestion` — **MIT only**: each package's licence was checked on install, and the paid or
   collaboration-bound pieces (drag handle, slash commands) are written in the module instead, as is the image node (a
   hub file id, never a `src`). A body is rendered from its JSON by `HubDocumentView`, never as HTML.
+  `@sentry/nextjs` (2026-12-05, the owner's P10 — `HARDENING_PLAN.md` 7.10; MIT): errors only, set up in
+  `lib/monitoring`, `instrumentation.ts` and `components/providers/SentryBrowser` — no tracing, no session replay, and
+  the browser's events go through `/api/monitoring`, never to sentry.io from the page.
 - Do not break existing UI patterns
 - Do not bypass `InternalApiClient` with raw `fetch` in feature modules
 - Always match existing architecture in `components/modules/`

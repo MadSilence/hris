@@ -33,4 +33,16 @@ describe("the board's leave card", () => {
     render(<LeaveCard absence={leave({ policyName: undefined, policyColor: undefined })} isNonWorkingDay={weekend} />);
     expect(screen.getByText("Away")).toBeInTheDocument();
   });
+
+  it("says Approve anyway beside a warning when approving takes the balance below zero (WALK_QUESTIONS § 66)", () => {
+    const { rerender } = render(
+      <LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} shortBalance />,
+    );
+    expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
+    expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
+
+    rerender(<LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.queryByText("Approving it takes the balance below zero")).not.toBeInTheDocument();
+  });
 });

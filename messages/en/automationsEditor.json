@@ -179,6 +179,7 @@
   },
   "banners": {
     "live": "This automation is on. Changes apply to runs that start after you save.",
+    "paused": "This automation is paused. Changes apply to runs that start after it is turned on again.",
     "system": "noddo keeps this automation. You can see it, not change it.",
     "version": "You're looking at v{number} from {date}.",
     "backToCurrent": "Back to the current version",

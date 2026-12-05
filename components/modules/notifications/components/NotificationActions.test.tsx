@@ -280,3 +280,21 @@ describe("NotificationActions — answering a cancellation", () => {
     expect(screen.getByRole("button", { name: "Decline" })).toBeDisabled();
   });
 });
+
+describe("NotificationActions — a short balance (WALK_QUESTIONS § 66, 2026-12-05)", () => {
+  it("keeps the quick Approve, says anyway, and marks that the balance goes below zero", async () => {
+    approveMutateAsync.mockResolvedValue(undefined);
+    render(<NotificationActions notification={notification({ source: source({ details: { shortBalance: true } }) })} />);
+
+    expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
+    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1" });
+  });
+
+  it("says plain Approve, with no mark, when the balance covers it", () => {
+    render(<NotificationActions notification={notification()} />);
+
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.queryByText("Approving it takes the balance below zero")).not.toBeInTheDocument();
+  });
+});

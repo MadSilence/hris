@@ -1,4 +1,5 @@
 {
+  "shortBalance": "Approving it takes the balance below zero",
   "amount": "{unit, select, hours {{count, plural, one {{amount} hour} other {{amount} hours}}} working {{count, plural, one {{amount} working day} other {{amount} working days}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
   "left": "{unit, select, hours {{count, plural, one {hour left} other {hours left}}} other {{count, plural, one {day left} other {days left}}}}",
   "leftAfter": "{unit, select, hours {{count, plural, one {hour left after} other {hours left after}}} other {{count, plural, one {day left after} other {days left after}}}}",

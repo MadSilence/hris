@@ -118,7 +118,7 @@ None blocks this.
 - **An empty folder for a reader who may not upload** (2026-11-19, F5.1): one line, no buttons and no "Drop files here or use Add".
 - **The selection bar takes the view tabs' row** (2026-11-20, the owner): at the root, while rows are selected, the bar stands where Loose · All · Starred were, so the list does not move under the pointer; clearing brings the tabs back. Inside a folder (no tabs row) it still sits above the list.
 
-- **The designers' package of 2026-11-19, built 2026-11-20** (`DESIGN_ROUND_2026_11_19_PLAN.md` batch 2), not yet seen
+- **The designers' package of 2026-11-19, built 2026-11-20** (`(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"), not yet seen
   in a browser:
   - **No card around the tab** (DT5); the files table is fixed-width as X01-List, the name takes the rest and cuts with
     … with its full name on hover, so it fits a 1440 window (DT30). Size is off by default and stays in the column

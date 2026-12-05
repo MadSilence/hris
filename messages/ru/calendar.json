@@ -158,6 +158,7 @@
     "back": "Выход {date}",
     "alsoAway": "{others, plural, =0 {{name} тоже отсутствует} one {{name} и ещё # тоже отсутствуют} few {{name} и ещё # тоже отсутствуют} many {{name} и ещё # тоже отсутствуют} other {{name} и ещё # тоже отсутствуют}}",
     "approve": "Согласовать",
+    "approveAnyway": "Всё равно согласовать",
     "decline": "Отклонить",
     "approvedToast": "Отсутствие согласовано",
     "workingDays": "{count, plural, one {{amount} рабочий день} few {{amount} рабочих дня} many {{amount} рабочих дней} other {{amount} рабочего дня}}"

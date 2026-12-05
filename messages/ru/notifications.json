@@ -67,6 +67,7 @@
   },
   "actions": {
     "approve": "Согласовать",
+    "approveAnyway": "Всё равно согласовать",
     "approveCancellation": "Согласовать отмену",
     "decline": "Отказать",
     "outcomes": {

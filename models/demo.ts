@@ -58,7 +58,11 @@ export type GoLiveItem = {
   /** The suggested choice. */
   keep: boolean;
   reason: "EDITED" | "IN_USE" | "SAMPLE";
+  /** The automations, saved views and reports that name it inside their definitions (DEMO_PLAN.md D3). */
+  usedBy?: GoLiveUse[];
 };
+
+export type GoLiveUse = { kind: "AUTOMATION" | "VIEW" | "REPORT"; id: string; name: string };
 
 export type GoLiveCountKey =
   | "samplePeople"

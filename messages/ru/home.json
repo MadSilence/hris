@@ -155,6 +155,7 @@
     "counter": "{at} из {count}",
     "skip": "Пропустить",
     "approve": "Одобрить",
+    "approveAnyway": "Всё равно одобрить",
     "approving": "Одобряем…",
     "decline": "Отклонить",
     "markDone": "Готово",

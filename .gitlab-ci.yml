@@ -1,7 +1,10 @@
-# The web app's checks on every push to master and every merge request (PRODUCTION_READINESS_DESIGN.md
-# § 9, step 1), moved from GitHub Actions on 2026-12-04. Building and deploying an image waits for the
-# hosting choice; this file proves the code only. The weekly dependency update is the `renovate` job,
-# which runs only from a pipeline schedule.
+# The web app's pipeline (PRODUCTION_READINESS_DESIGN.md § 9), moved from GitHub Actions on 2026-12-04.
+# Step 1, every push to master and every merge request: the checks. Step 2, master only: the image (Dockerfile)
+# pushed to this project's container registry and deployed to staging (HARDENING_PLAN 7.9). Step 3, production,
+# is a manual job added when production exists. The weekly dependency update is the `renovate` job, which runs
+# only from a pipeline schedule.
+
+stages: [test, deploy]
 
 workflow:
   rules:
@@ -74,6 +77,57 @@ secrets:
       else range="$CI_COMMIT_SHA^!"; fi
       echo "scanning $range"
       gitleaks git --log-opts="$range" --redact --verbose .
+
+# Master only: `checks` already builds the app on every pipeline, and a second build inside Docker would spend the
+# Free plan's 400 compute minutes on every merge request. Staging and production run the same image (PRD § 9).
+docker-image:
+  extends: .check
+  image: docker:29
+  services: [docker:29-dind]
+  timeout: 30m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  script:
+    - docker build --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    # Not root (S12), as the backend's image; a later edit that loses `USER` would pass every other check.
+    - |
+      user=$(docker image inspect "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" --format '{{.Config.User}}')
+      echo "image user: '$user'"
+      if [ -z "$user" ] || [ "$user" = "root" ] || [ "$user" = "0" ]; then
+        echo "The image runs as root"; exit 1
+      fi
+    - echo "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:master"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:master"
+
+# Staging takes every green master — see the same job in noddo-api for the script on the host, the variables it
+# needs before it appears, and why `resource_group` is shared between the two projects.
+deploy-staging:
+  stage: deploy
+  image: alpine:3.22
+  timeout: 15m
+  interruptible: false
+  resource_group: staging
+  needs: [checks, audit, secrets, docker-image]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $STAGING_SSH_HOST
+  environment:
+    name: staging
+    url: https://noddo.live
+  before_script:
+    - apk add --no-cache openssh-client
+    - install -d -m 700 ~/.ssh
+    - echo "$STAGING_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - chmod 600 "$STAGING_SSH_KEY"
+  script:
+    - ssh -i "$STAGING_SSH_KEY" "deploy@$STAGING_SSH_HOST" "/opt/noddo/deploy.sh web $CI_COMMIT_SHORT_SHA"
 
 # Weekly update merge requests for the packages and the CI images (S16), in place of Dependabot.
 # Runs from a pipeline schedule (Build → Pipeline schedules) with RENOVATE_TOKEN set as a masked

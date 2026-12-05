@@ -42,6 +42,7 @@
         "IN_USE": "Used by your people",
         "SAMPLE": "From the example"
       },
+      "usedBy": "Used by {names}",
       "kind": {
         "OFFICE": "Offices",
         "LEGAL_ENTITY": "Legal entities",

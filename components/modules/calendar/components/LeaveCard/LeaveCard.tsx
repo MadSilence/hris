@@ -14,6 +14,7 @@ import { useLeaveName } from "@/components/modules/calendar/components/LeavePill
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
 import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
 
 type Props = {
   absence: CompanyCalendarAbsence;
@@ -25,6 +26,8 @@ type Props = {
   /** Decline / Approve — given only to someone who can decide this request. */
   onApprove?: () => void;
   onDecline?: () => void;
+  /** Approving it takes the balance below zero (WALK_QUESTIONS § 66): "Approve anyway" beside a warning. */
+  shortBalance?: boolean;
 };
 
 /**
@@ -37,7 +40,7 @@ type Props = {
  * come only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" —
  * and the dates. The card is content only; the caller places it (a popover on the board, the profile's own panel).
  */
-export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline }) => {
+export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, shortBalance }) => {
   const t = useTranslations("calendar");
   const shortDates = useShortDates();
   const name = useLeaveName()(absence);
@@ -121,6 +124,8 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
         </p>
       ) : null}
 
+      {onApprove && shortBalance ? <ShortBalanceWarning /> : null}
+
       {onApprove || onDecline ? (
         <div className="flex justify-end gap-2 pt-1">
           {onDecline ? (
@@ -130,7 +135,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
           ) : null}
           {onApprove ? (
             <Button type="button" variant="approve" size="sm" onClick={onApprove}>
-              {t("card.approve")}
+              {shortBalance ? t("card.approveAnyway") : t("card.approve")}
             </Button>
           ) : null}
         </div>

@@ -108,7 +108,7 @@ None blocks this.
   Active (AQ-19) — both stay in the dialog; X9, the categories page's own layout (it keeps the settings page frame).
 
 ## Built from documents-categories (AQ-19 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/documents-categories`, plan `DESIGN_ANSWERS_2026_11_20_PLAN.md`
+*`hris/design/handoffs/2026-11-20-answers-from-design/specs/documents-categories`, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"
 item 6. Code: `components/modules/settings/modules/documentCategories` (with a test). Not walked yet.*
 - **X07's rows** have **⋯ with Edit and Delete** only (AQ19a); a system category keeps its lock. The second line is the
   category's rules, as drawn ("Expiry date optional · remind 30 days before · visible to the person"). **No description

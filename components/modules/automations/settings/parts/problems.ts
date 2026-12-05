@@ -75,7 +75,13 @@ export const problemText = (
   stepType?: AutomationStepType | null,
 ): string | null => {
   if (!problem) return null;
-  if (problem.code === TARGET_GONE) return t("problems.removed");
+  // A form or a policy can come back by unarchiving, so it says so; the rest say what this pointed to is gone
+  // (WALK_QUESTIONS § 67, 2026-12-05).
+  if (problem.code === TARGET_GONE) {
+    if (problem.field === "formId") return t("problems.formGone");
+    if (problem.field === "policyId") return t("problems.policyGone");
+    return t("problems.removed");
+  }
   if (problem.code === UNKNOWN_PLACEHOLDER) return t("problems.unknownField", { fields: problem.message });
   if (problem.code === UNSUPPORTED_TARGET) return t("problems.unsupported");
   const field = problem.field ?? "";

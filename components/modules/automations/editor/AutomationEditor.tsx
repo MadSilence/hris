@@ -1269,7 +1269,9 @@ export const AutomationEditor: React.FC<{
                   : t("banners.needsDetails", { count: problemCount })}
               </CanvasBanner>
             )}
-            {live && problemCount === 0 && <CanvasBanner>{t("banners.live")}</CanvasBanner>}
+            {live && problemCount === 0 && (
+              <CanvasBanner>{t(status === "PAUSED" ? "banners.paused" : "banners.live")}</CanvasBanner>
+            )}
             <SentenceCard
               parts={words.sentence(shown)}
               selectedStepId={selection?.kind === "step" ? selection.id : null}

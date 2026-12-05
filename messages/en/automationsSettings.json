@@ -413,7 +413,9 @@
   },
   "problems": {
     "generic": "Check this field.",
-    "removed": "This field was removed. Pick another.",
+    "removed": "What this pointed to is gone. Pick another.",
+    "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
+    "policyGone": "This policy is archived or deleted. Pick another, or unarchive it.",
     "unknownField": "This uses a field that doesn't exist: {fields}.",
     "unsupported": "An automation can't do this. Pick something else.",
     "assignee": {

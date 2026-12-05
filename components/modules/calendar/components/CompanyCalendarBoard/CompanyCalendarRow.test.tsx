@@ -13,6 +13,11 @@ import {
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
+// The board's card reads the request's decision context for a short balance (WALK_QUESTIONS § 66); none here.
+jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
+  useLeaveRequestContext: () => ({ data: undefined }),
+}));
+
 const rangeStart = new Date(2026, 10, 2); // Mon 2 Nov 2026
 const DAY_W = 38;
 

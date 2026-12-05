@@ -183,6 +183,12 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const listRef = React.useRef<HTMLDivElement>(null);
   const listId = React.useId();
 
+  // Opened from outside — a filter's "Add a condition" opens the new row's field list — the field is the search, so it
+  // takes the focus: without it the list stood open and the keys went nowhere, or into the row before (walk 2026-12-05).
+  React.useEffect(() => {
+    if (openFromOutside && !disabled && document.activeElement !== inputRef.current) inputRef.current?.focus();
+  }, [openFromOutside, disabled]);
+
   const setOpen = (next: boolean) => {
     setOpenInside(next);
     onOpenChange?.(next);

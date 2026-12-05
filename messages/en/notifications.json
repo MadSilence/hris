@@ -67,6 +67,7 @@
   },
   "actions": {
     "approve": "Approve",
+    "approveAnyway": "Approve anyway",
     "approveCancellation": "Approve cancellation",
     "decline": "Decline",
     "outcomes": {

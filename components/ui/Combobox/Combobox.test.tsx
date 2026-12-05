@@ -70,4 +70,19 @@ describe("Combobox", () => {
     expect(onChange).toHaveBeenLastCalledWith("fi");
     expect(field()).toHaveValue("Finland");
   });
+  // Walk 2026-12-05: a filter's "Add a condition" opened the new row's field list with the focus left on the page.
+  it("takes the focus when it is opened from outside, so typing searches", () => {
+    const Outside: React.FC = () => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Add a condition</button>
+          <Combobox aria-label="Country" options={options} value={null} onChange={() => {}} open={open} onOpenChange={setOpen} />
+        </>
+      );
+    };
+    render(<Outside />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+    expect(field()).toHaveFocus();
+  });
 });

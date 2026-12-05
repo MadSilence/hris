@@ -28,6 +28,7 @@ import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { dayAmountArgs, type TimeOffRequest } from "@/models/timeOff";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
+import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
@@ -331,6 +332,16 @@ const DecisionCard: React.FC<{
         </span>
       );
     }
+    // Approving it takes the balance below zero (WALK_QUESTIONS § 66): the button stays, says "anyway", and a mark says why.
+    const short = card.kind === "TIME_OFF" && context.data?.shortBalance === true;
+    if (short) {
+      under = (
+        <>
+          {under}
+          <ShortBalanceWarning className="mt-1.5" />
+        </>
+      );
+    }
     actions = (
       <>
         <Button
@@ -343,7 +354,11 @@ const DecisionCard: React.FC<{
           {t("waitingOnYou.decline")}
         </Button>
         <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={onApprove}>
-          {leaving === "approve" ? t("waitingOnYou.approving") : t("waitingOnYou.approve")}
+          {leaving === "approve"
+            ? t("waitingOnYou.approving")
+            : short
+              ? t("waitingOnYou.approveAnyway")
+              : t("waitingOnYou.approve")}
         </Button>
       </>
     );

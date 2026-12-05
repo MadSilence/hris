@@ -54,6 +54,18 @@ describe("GoLiveContainer", () => {
     expect(screen.getByText("From the example")).toBeInTheDocument();
   });
 
+  // Walk 2026-12-05: a sample department a real person's saved view names read "Used by your people" — the screen
+  // dropped `usedBy`, so the owner could not tell which rule would break (DEMO_PLAN.md D3).
+  it("names the automation, view or report that uses a row", () => {
+    preview.items[0] = {
+      ...preview.items[0], reason: "IN_USE",
+      usedBy: [{ kind: "VIEW", id: "v1", name: "Engineers" }, { kind: "AUTOMATION", id: "a1", name: "Welcome pack" }],
+    };
+    render(<GoLiveContainer />);
+    expect(screen.getByText("Used by Engineers, Welcome pack")).toBeInTheDocument();
+    expect(screen.queryByText("Used by your people")).not.toBeInTheDocument();
+  });
+
   it("asks once, naming what cannot be undone, and sends what is kept", async () => {
     requestGoLiveAction.mockResolvedValue({ status: ActionStatus.SUCCESS, data: null });
     render(<GoLiveContainer />);

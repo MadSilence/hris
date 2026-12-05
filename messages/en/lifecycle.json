@@ -382,7 +382,6 @@
     "document": "Document",
     "pickDocument": "Pick a document",
     "loadingTemplates": "Loading…",
-    "noTemplates": "No document templates yet — add one in Settings › Document templates.",
     "noDocumentMatch": "No document by that name",
     "signers": "Signs: {list}",
     "signerKind": {

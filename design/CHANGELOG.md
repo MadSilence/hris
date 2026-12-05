@@ -4,6 +4,13 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-05** — **A quick Approve on a short balance: "Approve anyway" and an amber mark** (the owner's answer to
+  WALK_QUESTIONS § 66; walked). Where approving takes the requester's balance below zero, Home's *Waiting on you*, the
+  inbox row and the calendar's leave card keep their quick button, renamed "Approve anyway" as in the request's window,
+  with a line above or beside it: a warning icon and "Approving it takes the balance below zero", in the pending
+  (amber) tone, label size, medium (`components/modules/timeOff/ShortBalanceWarning`). Drawn by the code side; worth a look on
+  the boards. Also: an automation step whose review form or policy is gone now says "This form is archived or deleted.
+  Pick another, or unarchive it." instead of "This field was removed".
 - **2026-12-02** — **Half days: the toggle in the request window and the half pill** (screens/profile-time-off,
   company-calendar — what it is is each "Built"; not walked yet, **pictures owed from the live walk**). A policy may
   allow half days ("Allow half days" on the wizard's request rules, off for a new policy). The request window then

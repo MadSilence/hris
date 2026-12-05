@@ -35,4 +35,6 @@ export interface TimeOffDecisionContextDTO {
   cancelNeedsApproval?: boolean;
   /** Across the period boundary: the next period's balance, which holds the request's second part. */
   nextBalance?: EmployeeTimeOffBalanceDTO | null;
+  /** Approving it, as it stands, takes a balance it draws on below zero (WALK_QUESTIONS § 66). */
+  shortBalance?: boolean;
 }

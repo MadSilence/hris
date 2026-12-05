@@ -151,7 +151,7 @@ export const ReviewFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const gone = Boolean(step.formId) && !catalog.reviewForms.some((f) => f.value === step.formId);
   return (
     <FieldStack>
-      <Field label={t("review.form")} required error={gone ? t("problems.removed") : errorFor(t, problems, "formId")}>
+      <Field label={t("review.form")} required error={gone ? t("problems.formGone") : errorFor(t, problems, "formId")}>
         <CompactPick
           size="md"
           options={catalog.reviewForms.map((f) => ({ value: f.value, label: f.label ?? f.value }))}

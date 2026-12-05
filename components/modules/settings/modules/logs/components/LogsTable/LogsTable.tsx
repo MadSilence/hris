@@ -199,10 +199,32 @@ export const LogsTable: React.FC<{
   );
 };
 
+type SourceKey = Parameters<ReturnType<typeof useTranslations<"settings.logs.table.sources">>>[0];
+
+/**
+ * A background process is written to the journal by its class name (`SystemActorContext`); the reader is shown what
+ * it is — "the scheduler", never "ScheduledChangeScheduler" (the walk of 2026-12-05). A process with no label yet
+ * reads as "a background process".
+ */
+export function useSourceLabel(): (source: string) => string {
+  const t = useTranslations("settings.logs.table.sources");
+  return (source) => {
+    const key = source as SourceKey;
+    return t.has(key) ? t(key) : t("other");
+  };
+}
+
+const capitalised = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
 const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const t = useTranslations("settings.logs.table");
+  const sourceLabel = useSourceLabel();
   if (row.actorType === "SYSTEM" && !row.actorName) {
-    return <span className="text-body text-tertiary">{row.source ?? t("system")}</span>;
+    return (
+      <span className="text-body text-tertiary">
+        {row.source ? capitalised(sourceLabel(row.source)) : t("system")}
+      </span>
+    );
   }
 
   return (
@@ -210,7 +232,7 @@ const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
       <UserChip id={row.actorUserId} name={row.actorName ?? t("deletedPerson")}/>
       {/* Decided by a person, applied by a process — the same shape impersonation uses. */}
       {row.source && (
-        <div className="pl-8 text-hint text-tertiary">{t("appliedBy", { source: row.source })}</div>
+        <div className="pl-8 text-hint text-tertiary">{t("appliedBy", { source: sourceLabel(row.source) })}</div>
       )}
       {row.impersonatedBy && (
         <div className="pl-8 text-hint text-status-pending-text">{t("impersonated")}</div>

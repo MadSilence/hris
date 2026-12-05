@@ -155,6 +155,7 @@
     "counter": "{at} of {count}",
     "skip": "Skip",
     "approve": "Approve",
+    "approveAnyway": "Approve anyway",
     "approving": "Approving…",
     "decline": "Decline",
     "markDone": "Mark done",

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
@@ -19,6 +19,7 @@ import { alsoAway, pillSuffix, requestSpan } from "@/components/modules/calendar
 import { halfColumns, pillBox } from "@/components/modules/timeOff/lib/dayParts";
 import { LeavePill, usePillSuffixText } from "@/components/modules/calendar/components/LeavePill";
 import { LeaveCard } from "@/components/modules/calendar/components/LeaveCard";
+import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { displayName, useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 
 /**
@@ -319,7 +320,8 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={12} className="w-[300px] rounded-card p-4">
         {open ? (
-          <LeaveCard
+          <DecidableLeaveCard
+            requestId={decide ? a.requestId ?? null : null}
             absence={a}
             isNonWorkingDay={geometry.isNonWorkingDay}
             alsoAway={a.status === "APPROVED" ? null : alsoAway(a, registry.absences(), (id) => registry.nameOf(id))}
@@ -377,4 +379,14 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
       </div>
     </div>
   );
+};
+
+/**
+ * The board's leave card for someone who can decide it: it reads the request's decision context, the one read the
+ * request's window makes, to know whether approving takes the balance below zero (WALK_QUESTIONS § 66). The card
+ * itself stays content only.
+ */
+const DecidableLeaveCard: FC<ComponentProps<typeof LeaveCard> & { requestId: string | null }> = ({ requestId, ...card }) => {
+  const context = useLeaveRequestContext(requestId, { staleTime: 30_000 });
+  return <LeaveCard {...card} shortBalance={context.data?.shortBalance === true} />;
 };

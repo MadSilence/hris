@@ -166,7 +166,11 @@ function Choose({ items, counts, demo, live }: {
                       <li key={keepKey(row)} className="flex items-center justify-between gap-3 px-3 py-2">
                         <div className="min-w-0">
                           <p className="truncate text-body text-primary">{row.name}</p>
-                          <p className="text-hint text-tertiary">{t(`list.reason.${row.reason}`)}</p>
+                          <p className="text-hint text-tertiary">
+                            {row.usedBy?.length
+                              ? t("list.usedBy", { names: row.usedBy.map((u) => u.name).join(", ") })
+                              : t(`list.reason.${row.reason}`)}
+                          </p>
                         </div>
                         <SegmentedControl<"keep" | "delete">
                           fill={false}

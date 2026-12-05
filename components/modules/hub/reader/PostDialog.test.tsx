@@ -152,11 +152,17 @@ describe("the post's routes", () => {
     expect(read("layout.tsx")).toMatch(/\{modal\}/);
   });
 
-  // Walk 2026-11-30: with `(.)` and no catch-all, a post opened from `/tasks` or Home crashed the router
-  // ("initialTree is not iterable"); it worked only from `/hub`.
+  // Walk 2026-11-30: with `(.)` and no slot page under the other sections, a post opened from `/tasks` or Home crashed
+  // the router ("initialTree is not iterable"); it worked only from `/hub`. Since HARDENING_PLAN 3.5 every section has
+  // its own empty slot page, not one root catch-all (which took `/login` with it) — `test/strictRouteMatching.test.ts`
+  // checks every address; these are the two the walk met.
   it("catches from the app's root and matches every other address with an empty slot", () => {
     expect(fs.existsSync(path.join(app, "@modal/(.)hub"))).toBe(false);
-    expect(read("@modal/[...catchAll]/page.tsx")).toContain("return null");
+    expect(fs.existsSync(path.join(app, "@modal/[...catchAll]"))).toBe(false);
+    expect(read("@modal/EmptySlot.tsx")).toContain("return null");
+    expect(read("@modal/tasks/page.tsx")).toContain("EmptySlot");
+    expect(read("@modal/dashboard/page.tsx")).toContain("EmptySlot");
+    expect(read("@modal/hub/[...rest]/page.tsx")).toContain("EmptySlot");
   });
 
   it("draws a direct load over the News list", () => {

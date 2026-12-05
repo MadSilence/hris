@@ -158,6 +158,7 @@
     "back": "Back {date}",
     "alsoAway": "{others, plural, =0 {{name} is also away} one {{name} and # more are also away} other {{name} and # more are also away}}",
     "approve": "Approve",
+    "approveAnyway": "Approve anyway",
     "decline": "Decline",
     "approvedToast": "Time off approved",
     "workingDays": "{count, plural, one {{amount} working day} other {{amount} working days}}"

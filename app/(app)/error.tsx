@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
+import { reportError } from "@/lib/monitoring";
 
 /**
  * The route-level net for the signed-in shell — SPEC § 12's 500.
@@ -33,6 +34,7 @@ export default function AppError({
   const tCommon = useTranslations("common");
   React.useEffect(() => {
     console.error("Unhandled error in the app shell:", error, error.digest ?? "");
+    reportError(error, "app-shell");
   }, [error]);
 
   return (

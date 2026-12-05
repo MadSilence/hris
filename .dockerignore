@@ -1,0 +1,10 @@
+# What the image's build does not need, and what must never reach it.
+node_modules
+.next
+.next-dev
+coverage
+.git
+.env*
+!.env.example
+*.pem
+npm-debug.log*

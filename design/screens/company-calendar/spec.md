@@ -130,7 +130,7 @@ What differs, and why:
 - **A long leave** (two weeks or more) says "back Mon 4 Jan" instead of its length; the arrow → is drawn only when it runs past the loaded days.
 - **N12 (search typed)** is the ordinary search box; the result of a search that finds nobody is N13.
 
-*2026-11-23, the answers of 20 Nov* (`profile-time-off-answers`, plan `DESIGN_ANSWERS_2026_11_20_PLAN.md` item 5). Not yet looked at in a browser.
+*2026-11-23, the answers of 20 Nov* (`profile-time-off-answers`, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"). Not yet looked at in a browser.
 - **A3 — the reduced card**: a reader with neither the length nor a way to open the request gets the policy (or "Away" in grey), the dates and "Back Mon 23 Nov" — no status, length, comment, ↗ or actions.
 - **↗ opens the request in full over the board** (AQ-12 b) by the page's address (`?leaveRequest={id}`); the parameter survives the board rewriting the rest of its address. There is no request page any more.
 - **Decline** is the AQ-13 window; **"5 working days"** on the card and the pill (B5).

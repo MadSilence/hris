@@ -93,10 +93,11 @@ export const pickedPeople = (definition: Pick<AutomationDefinition, "steps"> | n
 
 /**
  * Their names, read together (`/users/{id}` each, as `useUser` reads one) and kept while the set of people is the same; a
- * person the reader may not read stays "a person".
+ * person the reader may not read stays "a person". `loading` while the first read is on its way: a card then says "Tell …"
+ * rather than "Tell a person" for a moment (walk of 2026-12-05).
  */
-const usePeopleNames = (ids: string[]): Map<string, string> => {
-  const { data } = useSWR(
+const usePeopleNames = (ids: string[]): { names: Map<string, string>; loading: boolean } => {
+  const { data, isLoading } = useSWR(
     ids.length ? ["automation-people", ...ids] : null,
     () => Promise.all(ids.map((id) => internalApiClient.get<User>(`/users/${id}`).catch(() => null))),
     { revalidateOnFocus: false },
@@ -106,7 +107,7 @@ const usePeopleNames = (ids: string[]): Map<string, string> => {
     const name = u ? `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() : "";
     if (name) out.set(ids[i], name);
   });
-  return out;
+  return { names: out, loading: ids.length > 0 && isLoading };
 };
 
 const nameIn = (options: ReferenceOption[], id: string | null | undefined) => (id ? options.find((o) => o.id === id)?.label ?? null : null);
@@ -158,7 +159,8 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     dateAttribute: (id) => catalog.dateAttributes.find((a) => a.value === id)?.label ?? null,
     changeableField: (value) => (value ? changeableFieldLabel(tA, catalog, value) : null),
     assignable: (type, id) => (type && ASSIGNABLE_SOURCE[type] ? nameIn(refs[ASSIGNABLE_SOURCE[type]], id) : null),
-    person: (id) => (id ? people.get(id) ?? null : null),
+    // "…" while the names are on their way, so a card never says "a person" of somebody it is about to name.
+    person: (id) => (id ? people.names.get(id) ?? (people.loading ? "…" : null) : null),
     fieldLabel: (field) => dtos.find((f) => f.id === field)?.label ?? null,
     filterValue: (filter: FilterDTO) => {
       const dto = dtos.find((f) => f.id === filter.field);

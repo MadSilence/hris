@@ -94,8 +94,8 @@ None blocking. Backend points for C10 (lifetime, single use, link bound to the b
 - Not seen in a browser.
 
 ## Built from sign-in-company-login-no-lock (U2 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/sign-in-company-login-no-lock`, plan
-`DESIGN_ANSWERS_2026_11_20_PLAN.md` item 6. Code: `components/modules/auth/components/LoginContainer` (test C9-3r). Not
+*`hris/design/handoffs/2026-11-20-answers-from-design/specs/sign-in-company-login-no-lock`, the build
+`(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026". Code: `components/modules/auth/components/LoginContainer` (test C9-3r). Not
 walked yet.*
 - **C9-3r:** when the login's 401 carries `offerPasswordReset` (the 3rd wrong password in a row for the address), the
   alert reads "That email and password don’t match. Forgot your password? **Email me a link to reset it**" — the link

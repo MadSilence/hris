@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { reportError } from "@/lib/monitoring";
 
 type Props = {
   children: React.ReactNode;
@@ -29,6 +30,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   public componentDidCatch(error: unknown, info: React.ErrorInfo) {
     console.error("ErrorBoundary caught:", error, info.componentStack);
+    reportError(error, "region");
   }
 
   private reset = () => this.setState({ error: undefined });

@@ -1,4 +1,6 @@
-import { exportFacts, failureSentence } from "./LogsTable";
+import { renderHook } from "@testing-library/react";
+import { withTestLocale } from "@/test/nextIntl";
+import { exportFacts, failureSentence, useSourceLabel } from "./LogsTable";
 
 describe("exportFacts", () => {
   it("reads an export's format, its main rows and the other sheets in file order", () => {
@@ -32,5 +34,22 @@ describe("failureSentence (WALK_QUESTIONS § 58)", () => {
 
   it("says nothing for a row that did not fail", () => {
     expect(failureSentence({ format: "XLSX" })).toBeNull();
+  });
+});
+
+describe("useSourceLabel (walk of 2026-12-05)", () => {
+  it("names a background process in words, not by its class", () => {
+    const label = renderHook(() => useSourceLabel()).result.current;
+    expect(label("ScheduledChangeScheduler")).toBe("the scheduler");
+    expect(label("CompanySetupRunner")).toBe("the company setup");
+  });
+
+  it("reads a process with no label yet as a background process", () => {
+    expect(renderHook(() => useSourceLabel()).result.current("SomethingNew")).toBe("a background process");
+  });
+
+  it("speaks Russian in a Russian company", () => {
+    const label = withTestLocale("ru", () => renderHook(() => useSourceLabel()).result.current);
+    expect(withTestLocale("ru", () => label("ScheduledChangeScheduler"))).toBe("планировщик");
   });
 });

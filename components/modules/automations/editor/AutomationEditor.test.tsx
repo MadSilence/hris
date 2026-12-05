@@ -282,6 +282,15 @@ describe("AutomationEditor — read mode", () => {
     expect(screen.getByText("This automation is on. Changes apply to runs that start after you save.")).toBeInTheDocument();
   });
 
+  it("does not call a paused automation on while it is edited (walk of 2026-12-05)", () => {
+    renderEditor({ automation: { ...automation, status: "PAUSED" } });
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.queryByText(/This automation is on/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText("This automation is paused. Changes apply to runs that start after it is turned on again."),
+    ).toBeInTheDocument();
+  });
+
   it("keeps a system automation read only, with its banner and no Edit (N4)", () => {
     renderEditor({ automation: { ...automation, status: "ACTIVE", origin: "SYSTEM" } });
     expect(screen.getByText("noddo keeps this automation. You can see it, not change it.")).toBeInTheDocument();

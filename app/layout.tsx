@@ -10,6 +10,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleBridge } from "@/components/providers/LocaleBridge";
 import { rootMessages } from "@/i18n/AreaMessages";
+import { SentryBrowser } from "@/components/providers/SentryBrowser";
+import { monitoringConfigFromEnv } from "@/lib/monitoring";
 
 /** A page names itself; the product's name follows (SPEC § 2: "Acme · noddo" inside a workspace). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,6 +48,8 @@ const AppRootLayout: React.FC<AppRootLayoutProps> = async ({ children }) => {
       suppressHydrationWarning
     >
     <body>
+    {/* Errors to Sentry from the browser, with the server's config read now (HARDENING_PLAN 7.10); nothing without a DSN. */}
+    <SentryBrowser config={monitoringConfigFromEnv()}/>
     {/* The locale from `i18n/request.ts`; of the catalogue only what the shells read — each area adds its own
         (`i18n/AreaMessages`, HARDENING_PLAN 5.6). */}
     <NextIntlClientProvider messages={messages}>

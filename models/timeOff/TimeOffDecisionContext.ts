@@ -36,4 +36,9 @@ export interface TimeOffDecisionContext {
    * (`request.nextPeriodAmount`). Null inside one period (WALK_QUESTIONS § 59).
    */
   nextBalance?: EmployeeTimeOffBalance | null;
+  /**
+   * Approving it, as it stands, takes a balance it draws on below zero: a quick Approve reads "Approve anyway" beside
+   * a warning (WALK_QUESTIONS § 66). The request's window draws its own rows from the balances.
+   */
+  shortBalance: boolean;
 }
