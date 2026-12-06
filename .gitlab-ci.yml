@@ -44,6 +44,10 @@ checks:
   variables:
     NEXT_TELEMETRY_DISABLED: "1"
   script:
+    # models/access/resourceRegistry.test.ts reads the backend's ResourceRegistry.java from ../hris-api, as the two
+    # repositories sit side by side on a developer's machine: the permission catalogue must list what the backend
+    # defines. noddo-api allows this project's job token (its Settings → CI/CD → Job token permissions).
+    - git clone --quiet --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_NAMESPACE}/noddo-api.git" ../hris-api
     - npm run typecheck
     - npm run lint
     - npm test -- --ci
