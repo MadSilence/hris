@@ -1,4 +1,4 @@
-﻿import { timeOffPolicyApprovalSettingsMapper } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/mappers";
+import { timeOffPolicyApprovalSettingsMapper } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/mappers";
 import type {
   TimeOffPolicyApprovalSettingsDTO,
 } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";

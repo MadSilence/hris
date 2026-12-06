@@ -1,4 +1,4 @@
-﻿class MockResponse {
+class MockResponse {
   constructor(
     private body: unknown,
     public init?: ResponseInit

@@ -1,5 +1,5 @@
 import { partialMock } from "@/test/types";
-﻿class MockResponse {
+class MockResponse {
   public status: number;
 
   constructor(

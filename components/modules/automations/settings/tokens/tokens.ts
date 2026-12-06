@@ -41,7 +41,7 @@ export const readEditable = (root: Node): string => {
   const walk = (node: Node) => {
     node.childNodes.forEach((child) => {
       if (child.nodeType === 3) {
-        out += (child.nodeValue ?? "").replace(/​/g, "");
+        out += (child.nodeValue ?? "").replace(/\u200B/g, "");
         return;
       }
       if (child.nodeType !== 1) return;

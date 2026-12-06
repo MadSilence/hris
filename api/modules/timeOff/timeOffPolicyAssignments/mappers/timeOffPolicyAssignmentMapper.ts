@@ -1,4 +1,4 @@
-﻿import type { TimeOffPolicyAssignmentDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
+import type { TimeOffPolicyAssignmentDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
 
 export class TimeOffPolicyAssignmentMapper {

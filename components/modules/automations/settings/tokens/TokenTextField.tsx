@@ -82,7 +82,7 @@ const tokenBeforeCaret = (root: HTMLElement): HTMLElement | null => {
   const { startContainer: node, startOffset: offset } = sel.getRangeAt(0);
   let before: Node | null = null;
   if (node.nodeType === 3) {
-    if (offset > 0 && (node.nodeValue ?? "").slice(0, offset).replace(/​/g, "") !== "") return null;
+    if (offset > 0 && (node.nodeValue ?? "").slice(0, offset).replace(/\u200B/g, "") !== "") return null;
     before = node.previousSibling;
   } else if (node === root || root.contains(node)) {
     before = node.childNodes[offset - 1] ?? null;

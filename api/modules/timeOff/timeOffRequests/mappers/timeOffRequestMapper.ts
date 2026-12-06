@@ -1,4 +1,4 @@
-﻿import type { TimeOffRequestDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
+import type { TimeOffRequestDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import type { TimeOffRequest } from "@/models/timeOff";
 
 export class TimeOffRequestMapper {

@@ -1,4 +1,4 @@
-﻿import type { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto/TimeOffPolicyApproverType";
+import type { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto/TimeOffPolicyApproverType";
 
 export interface TimeOffPolicyApprover {
   id: string;

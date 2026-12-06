@@ -1,4 +1,4 @@
-﻿import { hrisApiTimeOffPolicyAssignmentsClient } from "@/api/modules/timeOff/timeOffPolicyAssignments/clients";
+import { hrisApiTimeOffPolicyAssignmentsClient } from "@/api/modules/timeOff/timeOffPolicyAssignments/clients";
 import type {
   CreateTimeOffPolicyAssignmentRequest,
   EndTimeOffPolicyAssignmentRequest,
