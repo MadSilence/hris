@@ -1,7 +1,7 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 import { forwardEnvelope, MAX_ENVELOPE_BYTES, scrubEvent, scrubText, scrubUrl } from "@/lib/monitoring";
 
-const TOKEN = "q3Zt8x_Fh2Lk-9wPn4RbYc7Vd1Ms6Ge0Ja5Ou8Ti2Xk";
+const TOKEN = "q3Zt8x_Fh2Lk-9wPn4RbYc7Vd1Ms6Ge0Ja5Ou8Ti2Xk"; // gitleaks:allow — a made-up token, the input the scrubber must remove
 const ID = "0b7c6f0e-2a41-4d55-9a0a-6c1f3e2d9b11";
 const DSN = "https://abc123@o42.ingest.de.sentry.io/4507";
 
