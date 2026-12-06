@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script, as test/i18nLiterals/scan.js */
 /**
  * Which message namespaces each part of the app can read (HARDENING_PLAN 5.6).
  *
