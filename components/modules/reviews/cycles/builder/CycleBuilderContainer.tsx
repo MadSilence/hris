@@ -68,7 +68,7 @@ const MIN_POINTS = 3;
 const MAX_POINTS = 7;
 
 /**
- * Reviews → a cycle as a draft (REVIEWS_DESIGN.md § 12.3): who takes part, which reviews and on which forms, when,
+ * Reviews → a cycle as a draft: who takes part, which reviews and on which forms, when,
  * on what scale, and how results are shared. Saved whole; launched through a preview. A launched cycle opens on its
  * own page instead.
  */
@@ -91,7 +91,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   const [deleting, setDeleting] = useState(false);
   const [repeating, setRepeating] = useState(false);
   const copies = useCycleCopies();
-  // A template is edited like a draft and never launched: cycles are started from it (REVIEWS_PLAN.md 11.2).
+  // A template is edited like a draft and never launched: cycles are started from it.
   const isTemplate = cycle?.template === true;
 
   useEffect(() => {
@@ -165,7 +165,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
               )}
               {cycle && (
                 <RowActionsMenu label={t("builder.actions")}>
-                  {/* Copies are taken of what is saved: unsaved changes would not travel with them (11.1, 11.2). */}
+                  {/* Copies are taken of what is saved: unsaved changes would not travel with them. */}
                   {isTemplate ? (
                     <RowAction icon={<Icon icon={Add01Icon} size="sm" className="text-tertiary" />} disabled={copies.busy}
                       onClick={whenSaved(() => void copies.startFromTemplate(cycle.id))}>
@@ -355,7 +355,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setDeleting(false);
           setBaseline(draft);
-          // Leave first: refetching this page's own cycle, now gone, painted "Not found" until the push landed.
+          // Leave first: refetching this page's own cycle, now gone, would paint "Not found" until the push lands.
           router.push("/reviews");
           await invalidate();
           return null;
@@ -394,10 +394,7 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
   );
 }
 
-/**
- * The live forms, and the one this kind already uses when it has since been archived — dropped from the list, the
- * picker showed an empty box and only the launch preview said why.
- */
+/** The live forms, plus the one this kind already uses if it has since been archived — else the picker shows empty. */
 function pickableForms(
   all: { id: string; name: string; archivedAt?: string | null }[],
   chosenId: string | null | undefined,

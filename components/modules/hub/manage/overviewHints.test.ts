@@ -1,6 +1,6 @@
 import { mustReadHint } from "./overviewHints";
 
-// CM01, WALK_QUESTIONS § 44: the tile says "No must-read pages" only when there are none at all.
+// The tile says "No must-read pages" only when there are none at all.
 describe("mustReadHint", () => {
   const base = { openMustRead: 0, openAgreed: 0, openNeeded: 0, missedPages: 0 };
 

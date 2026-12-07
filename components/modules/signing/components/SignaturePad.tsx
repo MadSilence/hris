@@ -13,7 +13,7 @@ export type SignaturePadHandle = {
 };
 
 /**
- * A pad to draw a signature on (documents-signing G03b–G03c, the phone's G03f): a pointer, a finger or a pen draws a
+ * A pad to draw a signature on (on the signing screen, and on the phone page): a pointer, a finger or a pen draws a
  * smooth ink line on a transparent canvas with a baseline. The drawing is exported trimmed and at most 2400 × 1200, the
  * size the backend accepts (SignatureDrawing).
  */
@@ -51,7 +51,7 @@ export const SignaturePad = React.forwardRef<
     resize();
   }, [resize]);
 
-  // A drawing that came from the phone is shown on the pad (G03e).
+  // A drawing that came from the phone is shown on the pad.
   React.useEffect(() => {
     if (!image) return;
     const img = new Image();
@@ -153,7 +153,7 @@ export const SignaturePad = React.forwardRef<
         onPointerLeave={up}
         aria-label={hint}
       />
-      {/* G5: the baseline 40 above the bottom, 20 in; the hint in the middle until there is ink. */}
+      {/* The baseline; the hint sits in the middle until there is ink. */}
       <div className="pointer-events-none absolute inset-x-5 bottom-10 border-b border-field" />
       {!hasInk && (
         <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-label font-normal text-tertiary">

@@ -11,14 +11,8 @@ export async function generateMetadata() {
 }
 
 /**
- * The owner's first screen.
- *
- * <p>Guarded on the server the same way the app is: a company that is already set up has nothing to
- * ask, and leaving this page reachable would offer to seed a running company a second time.
- *
- * <p>The company's name is read here too, rather than from the client-side provider, because the
- * heading says it — and a provider that answers a moment later rewrites the first sentence of the
- * product in front of the person reading it.
+ * The owner's first screen. Guarded on the server: a company already set up must not be offered seeding again. The
+ * name is read here rather than from the client provider, so the heading is not rewritten a moment later.
  */
 export default async function SetupPage() {
   const { setupNeeded } = await hrisFirstRunService.getFirstRunState();

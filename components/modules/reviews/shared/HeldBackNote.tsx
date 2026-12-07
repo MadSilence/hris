@@ -5,8 +5,7 @@ import { Icon } from "@/components/desact/icon";
 
 /**
  * Anonymous peer or upward reviews in but not shown: fewer are in than the cycle's threshold, so the server kept them
- * back (DECISIONS.md § "Performance reviews — the second sitting", Q1; REVIEWS_PLAN.md A6). Only the count reaches
- * this screen.
+ * back. Only the count reaches this screen.
  */
 export function HeldBackNote({ count, threshold, kind = "peer" }: {
   count: number;

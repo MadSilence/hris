@@ -8,9 +8,9 @@ import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { OAuthConsent } from "@/components/modules/oauth";
 
 /**
- * `/oauth/authorize` — an outside client asks to act as the signed-in person (INTEGRATION_FOUNDATION_PLAN.md 1.3).
+ * `/oauth/authorize` — an outside client asks to act as the signed-in person.
  * Signing in comes first, as on any page of the company (`proxy.ts` sends a visitor with no session to the login, which
- * returns here). Behind `APP_OAUTH_ENABLED` until its spec is `ready` (8.4); never shipped on.
+ * returns here). Behind `APP_OAUTH_ENABLED` never shipped on.
  */
 export const dynamic = "force-dynamic";
 

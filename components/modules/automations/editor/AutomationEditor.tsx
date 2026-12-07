@@ -100,7 +100,7 @@ import { AddStepHint, AddStepWindow } from "./windows/AddStepWindow";
 import { StepSettingsWindow } from "./windows/StepSettingsWindow";
 import { WhoSeesWhat } from "./windows/WhoSeesWhat";
 
-/** V6: what already waits as an automation is turned on, in its trigger's words. */
+/** What already waits as an automation is turned on, in its trigger's words. */
 const waitingKindOf = (definition: AutomationDefinition): WaitingKind => {
   const trigger = definition.trigger;
   if (!trigger) return "cases";
@@ -132,7 +132,7 @@ export type AutomationEditorInitial = {
 };
 
 type Selection = { kind: "step"; id: string } | { kind: "trigger" } | null;
-/** What to do once the Name and icon dialog has saved the first draft, or V7 has saved: carry on to it. */
+/** What to do once the Name and icon dialog has saved the first draft, or the save has finished: carry on to it. */
 type Intent = "turnOn" | "leave" | null;
 type SaveOutcome = "saved" | "dialog" | "held" | "failed";
 
@@ -147,18 +147,16 @@ const TOOL_W: Record<ToolId, number> = {
 };
 const EDGE = 16;
 const BLOCK_W = 52;
-/** The sentence sits 24 under the canvas's top (B3). */
 const SENTENCE_TOP = 24;
-/** F1's bar over the canvas while the test run is open: 52 high, and 12 under it. */
+/** The bar over the canvas while the test run is open, and the gap under it. */
 const TEST_BAR_ROOM = 52 + 12;
 const RIGHT_W = 340;
-/** The zoom control (24 off the bottom, 42 high) and 16 above it: where the right windows end (QA20). */
+/** The zoom control's offset from the bottom, its height and the gap above it: where the right windows end. */
 const ZOOM_ROOM = 24 + 42 + 16;
 
 /**
- * The automation editor (`design/screens/automations-editor`, plan batches 9, 11, 13): the header, the sentence, the
- * canvas, the tool block and its windows, the step settings with Who sees what, the dialogs and banners, the turn-on
- * and save flows. The definition lives here until it is saved; positions on the canvas are computed, never stored.
+ * The automation editor. The definition lives here until it is saved; positions on the canvas are computed, never
+ * stored.
  */
 export const AutomationEditor: React.FC<{
   initial: AutomationEditorInitial;
@@ -167,8 +165,8 @@ export const AutomationEditor: React.FC<{
 }> = ({ initial, catalog, canManage }) => {
   const t = useTranslations("automationsEditor");
   const tShared = useTranslations("automations");
-  /** F4's "who will hear from it": the backend names them by code ("MANAGER", "ROLE:<id>") — said in words here, as the
-   *  sentence says them ("Their manager and Admin"). Shown as the codes, the dialog read "MANAGER will get…". */
+  /** "Who will hear from it": the backend names them by code ("MANAGER", "ROLE:<id>"); said in words here, as the
+   *  sentence says them ("Their manager and Admin"). */
   const audienceWords = (codes: string[]): string[] => {
     const specs = codes.map((code): RecipientSpec => {
       const [kind, id] = code.split(":");
@@ -180,10 +178,10 @@ export const AutomationEditor: React.FC<{
     return said ? [said.charAt(0).toLocaleUpperCase() + said.slice(1)] : [];
   };
   /** The trigger settings window's title: the event's own name from the list ("A related date comes up"), which stays
-   *  the same while the fields under it change (`automations-triggers` spec). */
+   *  the same while the fields under it change */
   const triggerName = (trigger: TriggerSpec): string => {
     const key = choiceOf(trigger);
-    // The process trigger's window reads "Process is completed" (T6); the list keeps "A process is completed".
+    // The process trigger's window reads "Process is completed"; the list keeps "A process is completed".
     if (key === "PROCESS_COMPLETED") return t("settings.processTrigger");
     return key ? tShared(`trigger.${key}`) : words.triggerTitle(trigger);
   };
@@ -223,13 +221,13 @@ export const AutomationEditor: React.FC<{
   const [run, setRun] = React.useState<AutomationRun | null>(null);
   const [version, setVersion] = React.useState<AutomationVersion | null>(null);
   const [testExpanded, setTestExpanded] = React.useState(false);
-  /** F1: the test run opens in the right window, where step settings open. */
+  /** The test run opens in the right window, where step settings open. */
   const [testOpen, setTestOpen] = React.useState(initial.tool === "test");
   const [paletteDrag, setPaletteDrag] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [announcement, setAnnouncement] = React.useState<string | null>(null);
 
-  /** Read mode of the automation itself (R3, R4); looking at an old version is read only on top of it. */
+  /** Read mode of the automation itself; looking at an old version is read only on top of it. */
   const readModeOwn =
     !canManage || system || status === "ARCHIVED" || (opensReadOnly(status) && !editing);
   const readMode = readModeOwn || version !== null;
@@ -264,14 +262,14 @@ export const AutomationEditor: React.FC<{
     return () => window.clearTimeout(timer);
   }, [shown, runCheck]);
 
-  /** F3: shown once a Turn on (or a save of a live automation) was held for them; they clear as they are fixed. */
+  /** Shown once a Turn on (or a save of a live automation) was held for them; they clear as they are fixed. */
   const [problemsFor, setProblemsFor] = React.useState<"turnOn" | "save" | null>(null);
   const problems = React.useMemo(
     () => (problemsFor && check ? check.problems : []),
     [problemsFor, check],
   );
   const byStep = React.useMemo(() => problemsByStep(definition, problems), [definition, problems]);
-  /** S10c: the split paths with no condition while a split's paths are a problem, as `<stepId>:<pathKey>`. */
+  /** The split paths with no condition while a split's paths are a problem, as `<stepId>:<pathKey>`. */
   const pathErrors = React.useMemo(() => {
     const out = new Set<string>();
     byStep.forEach((list, stepId) => {
@@ -287,7 +285,7 @@ export const AutomationEditor: React.FC<{
     const out = new Map<string | null, string>();
     byStep.forEach((list, stepId) => {
       const step = findStep(definition, stepId);
-      // S10c: "Add a condition to Vilnius" — the first path that has none, by its name.
+      // "Add a condition to Vilnius" — the first path that has none, by its name.
       const index = (step?.paths ?? []).findIndex((p) => pathErrors.has(`${stepId}:${p.id}`));
       if (step && index >= 0) {
         const path = step.paths![index];
@@ -353,7 +351,7 @@ export const AutomationEditor: React.FC<{
   const insert = React.useCallback(
     (type: AutomationStepType, target: InsertTarget) => {
       const made = newStep(newStepId(definition), type);
-      // S10b: a new split comes with Path 1 — named, so the name is there to change — and Anyone else.
+      // A new split comes with Path 1 — named, so the name is there to change — and Anyone else.
       const step: StepSpec =
         made.type === "SPLIT"
           ? { ...made, paths: (made.paths ?? []).map((p, i) => ({ ...p, name: p.name || tShared("pathDefault", { n: i + 1 }) })) }
@@ -401,7 +399,7 @@ export const AutomationEditor: React.FC<{
       setSelection((s) => (s?.kind === "step" && s.id === stepId ? null : s));
       setMenuOpen(false);
       if (step) setAnnouncement(t("canvas.removed", { title: titleOf(step) }));
-      // A draft edit inside the editor: nothing is saved until Save, so it fires with Undo and no confirm (G4).
+      // A draft edit inside the editor: nothing is saved until Save, so it fires with Undo and no confirm.
       showUndoToast({ message: t("settings.removed"), onUndo: () => setDefinition(before) });
     },
     [definition, setDefinition, t, titleOf],
@@ -462,8 +460,8 @@ export const AutomationEditor: React.FC<{
   /** Where "Save and leave" goes once the save is through: a held link, or the list (null). */
   const [leaveHref, setLeaveHref] = React.useState<string | null>(null);
   const [runsGoingOpen, setRunsGoingOpen] = React.useState(false);
-  // Save changes over the volume threshold (`requireVolume`): asked once, then sent with every save of this session.
-  // Without it the backend refused and the editor said only that the save failed (walk of 2026-11-07).
+  // Save changes over the volume threshold (`requireVolume`): asked once, then sent with every save of this session;
+  // the backend refuses the save without it.
   const [volumeAsk, setVolumeAsk] = React.useState<number | null>(null);
   const volumeConfirmed = React.useRef(false);
   const [runsGoingError, setRunsGoingError] = React.useState<string | null>(null);
@@ -553,7 +551,7 @@ export const AutomationEditor: React.FC<{
       }
       setBusy({ saveChanges: true });
       if (!definitionChanged) {
-        // Only the name or the description: saved at once, with runs going or not (N6).
+        // Only the name or the description: saved at once, with runs going or not.
         const saved = await renameM.mutateAsync({
           id,
           request: { name: draft.name, description: draft.description || null, icon: draft.icon },
@@ -634,7 +632,7 @@ export const AutomationEditor: React.FC<{
     setTurnOnError(null);
     setBusy({ turnOn: true });
     try {
-      // Turning on validates what is stored (K5): unsaved changes are saved first.
+      // Turning on validates what is stored: unsaved changes are saved first.
       if (definitionChanged || !sameMeta(draft, baseline)) {
         if (status === "DRAFT") {
           await draftM.mutateAsync({
@@ -659,7 +657,7 @@ export const AutomationEditor: React.FC<{
         request: { backfill, confirmVolume },
       });
       setAutomation(result.automation);
-      // Turned on from the editor, it stays in fields: the live banner says what saving now means (F5).
+      // Turned on from the editor, it stays in fields: the live banner says what saving now means.
       setEditing(true);
       setTurnOnCheck(null);
       const turnedOnId = automation.id;
@@ -742,7 +740,7 @@ export const AutomationEditor: React.FC<{
     }
   };
 
-  // The first save goes through Name and icon (I1); a rename from the header changes the draft until it is saved.
+  // The first save goes through Name and icon; a rename from the header changes the draft until it is saved.
   const onNameSave = async (value: NameAndIcon) => {
     const firstSave = nameDialog?.firstSave ?? false;
     const nextDraft: EditorDraft = {
@@ -815,7 +813,7 @@ export const AutomationEditor: React.FC<{
     }
   };
 
-  // ── noddo AI (K10: answered, never drafted) ──────────────────────────────────────────────
+  // ── noddo AI (answered, never drafted) ──────────────────────────────────────────────
   const [aiValue, setAiValue] = React.useState(initial.aiPrompt ?? "");
   const [aiTurns, setAiTurns] = React.useState<AiTurn[]>([]);
   const [aiBusy, setAiBusy] = React.useState(false);
@@ -874,7 +872,7 @@ export const AutomationEditor: React.FC<{
     runId !== null ||
     selectedStep !== null ||
     (selection?.kind === "trigger" && shown.trigger !== null);
-  // C1b: where the settings window stands, so the line from the selected card ends on its edge and the canvas can bring
+  // Where the settings window stands, so the line from the selected card ends on its edge and the canvas can bring
   // the card within its height.
   const settingsRef = React.useRef<HTMLDivElement>(null);
   const rightFadeRef = useScrollFade<HTMLDivElement>();
@@ -917,14 +915,14 @@ export const AutomationEditor: React.FC<{
     top: topOffset + topHeight + EDGE,
     bottom: ZOOM_ROOM,
   };
-  // The top block grows with a banner (F3, the live one): the canvas moves down with it, or the When card slides under
-  // the sentence (walk of 2026-11-07).
+  // The top block grows with a banner (the live one): the canvas moves down with it, or the When card slides under
+  // the sentence.
   const fitKey = `${tool ?? ""}|${testOpen}|${testExpanded}|${rightOpen}|${version?.versionNo ?? ""}|${topHeight}`;
 
   // ── the header ───────────────────────────────────────────────────────────────────────────
   const buttons = headerButtons({ status, readMode: readModeOwn, canManage, system });
 
-  // ── F3's banner ──────────────────────────────────────────────────────────────────────────
+  // ── the banner ──────────────────────────────────────────────────────────────────────────
   const problemOrder = React.useMemo(() => [...byStep.keys()], [byStep]);
   const showNext = () => {
     const current =
@@ -1036,7 +1034,7 @@ export const AutomationEditor: React.FC<{
 
   // ── the right window ─────────────────────────────────────────────────────────────────────
   const stepNumbers = React.useMemo(() => numbers(shown), [shown]);
-  /** Who sees what: a process trigger's own fields filled with a sample (the bug "[Process]" of 2026-11-18). */
+  /** Who sees what: a process trigger's own fields filled with a sample. */
   const exampleSamples = React.useMemo((): Record<string, string> => {
     const trigger = shown.trigger;
     if (trigger?.type !== "EVENT" || trigger.event !== "PROCESS_COMPLETED") return {};
@@ -1046,8 +1044,8 @@ export const AutomationEditor: React.FC<{
     const type = t("whoSeesWhat.sample.processType", { kind });
     return { processName: template ?? type, processType: type };
   }, [shown.trigger, catalog.processTemplates, t]);
-  // One instance, windowed or expanded into its dialog (a portal): two instances, one per place, lost the pick and the
-  // result on expanding (walk of 2026-11-07).
+  // One instance, windowed or expanded into its dialog (a portal): one instance per place would lose the pick and the
+  // result on expanding.
   const testWindow = testOpen ? (
     <TestRunWindow
       automationId={id}
@@ -1146,7 +1144,7 @@ export const AutomationEditor: React.FC<{
 
   const left = leftWindow();
   const right = rightWindow();
-  // B7: whether what is on screen is saved — in edit mode only; a new automation says nothing until something is in it.
+  // Whether what is on screen is saved — in edit mode only; a new automation says nothing until something is in it.
   const saving =
     Boolean(busy.saveDraft || busy.saveChanges) ||
     createM.isPending ||
@@ -1280,7 +1278,7 @@ export const AutomationEditor: React.FC<{
         </div>
 
         {/* The step settings and Who sees what, or a run's window, on the right: together they end 16 above the zoom
-            control, and what does not fit scrolls inside, its cut edge fading (QA20, QA21). */}
+            control, and what does not fit scrolls inside, its cut edge fading. */}
         {right && (
           <div
             ref={rightFadeRef}

@@ -28,13 +28,12 @@ import {
 import type { HomeWidgetProps } from "./catalogue";
 
 const total = (day: AutomationRunDay) => day.done + day.failed + day.skipped;
-/** A day's column holds 4 dots across and 24 up (U2): 96 runs; a busier day is drawn full. */
+/** A day's column holds 4 dots across and 24 up: 96 runs; a busier day is drawn full. */
 export const DOTS_PER_DAY = 96;
 
 /**
- * How many dots a day's column draws, and how many of them are red (the designers' widgets fixes U2): **one dot per
- * run**, every day on its own — no day is scaled to another. A day with more runs than the column holds is drawn
- * full, its exact numbers in the tooltip; a failure is still a red dot, on top.
+ * How many dots a day's column draws and how many are red: one dot per run, no day scaled to another. A day with more
+ * runs than the column holds is drawn full, its exact numbers in the tooltip.
  */
 export const dotsFor = (day: AutomationRunDay) => {
   const dots = Math.min(total(day), DOTS_PER_DAY);
@@ -45,7 +44,6 @@ export const dotsFor = (day: AutomationRunDay) => {
 const weekday = (iso: string, locale?: string) =>
   new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
-/** The failure of today, in a red soft block, and Fix it on it. */
 const FailureBlock: React.FC<{ week: AutomationsWeek; preview?: boolean }> = ({ week, preview }) => {
   const t = useTranslations("home");
   const words = useRunWords();
@@ -85,10 +83,7 @@ const FailureBlock: React.FC<{ week: AutomationsWeek; preview?: boolean }> = ({ 
   );
 };
 
-/**
- * One column per day (U2): 36 wide, 1 apart; in it a 32 × 190 field of 5 px dots, one per run, filling from the bottom
- * four across. Grey, today in the accent, a failed run a red dot on top; hovering a day says what ran.
- */
+/** One column per day, one dot per run filling from the bottom; a failed run is a red dot on top. */
 const DotChart: React.FC<{ days: AutomationRunDay[] }> = ({ days }) => {
   const t = useTranslations("home");
   const locale = useDisplayLocale();
@@ -133,7 +128,6 @@ const DotChart: React.FC<{ days: AutomationRunDay[] }> = ({ days }) => {
   );
 };
 
-/** The next step due: which automation, on what day. */
 const NextRun: React.FC<{ week: AutomationsWeek }> = ({ week }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
@@ -148,10 +142,7 @@ const NextRun: React.FC<{ week: AutomationsWeek }> = ({ week }) => {
   );
 };
 
-/**
- * What noddo did this week, and what needs a fix (`home-widgets` § 10) — HR and admins only. The runs come from one
- * read of the last seven days; a failure's Fix it opens the failed run in Activity.
- */
+/** What automations did this week, HR and admins only; a failure's Fix it opens the failed run in Activity. */
 export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const query = useAutomationsWeek();
@@ -195,7 +186,6 @@ export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
     );
   }
 
-  // U1: "See all"; the runs on the left and the failed chip (24, 12/20 500) on the right of one bottom row.
   if (size === "S") {
     return (
       <WidgetCard title={title} size={size} aside={seeAll}>

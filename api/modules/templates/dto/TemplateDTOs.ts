@@ -1,4 +1,4 @@
-/** Mirrors `TemplateDTOs` on the backend: the template catalogue (TEMPLATES_DESIGN.md § 4.2). */
+/** Mirrors `TemplateDTOs` on the backend: the template catalogue. */
 export type TemplateKind = "FIELD_SET" | "ROLE" | "PROCESS" | "REVIEW_FORM";
 
 export type TemplateSummaryDTO = {

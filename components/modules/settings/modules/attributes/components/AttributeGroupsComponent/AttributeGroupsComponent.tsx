@@ -202,8 +202,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
 
   const [query, setQuery] = useState("");
   const [openIds, setOpenIds] = useState<string[]>(() => propGroups.map((g) => g.id));
-  // Only one section can be in edit mode at a time — two open toolbars made it unclear which
-  // section an action belonged to.
+  // Only one section in edit mode at a time, so it is clear which section an action belongs to.
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -218,8 +217,6 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
     }
   };
 
-  // Per-group edit mode: reveals the per-attribute actions menu + add-attribute affordance.
-  // Entering it on one section leaves any other.
   const toggleGroupEditing = (id: string) =>
     setEditingGroupId((cur) => (cur === id ? null : id));
 
@@ -233,8 +230,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
     setLocalGroups(normalize(groups ?? []));
   }, [groups]);
 
-  // A newly created section lands at the end of the list, off-screen. Open it, put it in edit mode
-  // (that's what you want next — adding attributes) and scroll it into view.
+  // A new section lands at the end, off-screen: open it, put it in edit mode and scroll it into view.
   useEffect(() => {
     if (!focusGroupId) return;
     if (!localGroups.some((g) => g.id === focusGroupId)) return;
@@ -414,8 +410,6 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
     endDrag();
   };
 
-  // --- Render --------------------------------------------------------------
-
   return (
     // Fixed top region (search + column header) stays put; only the list below scrolls.
     <div className="flex flex-col gap-4">
@@ -435,7 +429,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
             </Button>
           )}
 
-          {/* A section with its fields, ready-made (TEMPLATES_DESIGN.md § 4.3): the field sets of the catalogue. */}
+          {/* A section with its fields, ready-made: the field sets of the catalogue. */}
           <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">
             <Button glyph="add" asChild variant="secondary">
               <Link href="/settings/general/templates?kind=FIELD_SET" className="no-underline">
@@ -463,8 +457,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
 
       {/* Reserve less than job-catalog's 380px: Person Information has no tabs row above the list. */}
       <div className="-mx-1 max-h-[calc(100cqh-300px)] overflow-y-auto px-1">
-        {/* Column header lives inside the scroll box (same width context as the rows → aligned)
-            and sticks to the top so it stays visible while the list scrolls. */}
+        {/* Header inside the scroll box, so it aligns with the rows; sticky while the list scrolls. */}
         <div className={`${GRID} sticky top-0 z-10 bg-card px-3 pb-2 pt-1 text-body font-medium text-primary`}>
           <div>{tCommon("fields.name")}</div>
           <div>{tCommon("fields.type")}</div>
@@ -640,8 +633,8 @@ const SortableGroup: FC<SortableGroupProps> = ({
           <div className="absolute right-[54px] top-1/2 flex -translate-y-1/2 items-center">
             {editing ? (
               <>
-              {/* Section rename/delete live behind the edit affordance now. Preset sections ship with
-                  the product: they have no menu (nothing is shown disabled), and their System badge says why. */}
+              {/* Preset sections ship with the product: no menu (nothing is shown disabled), and their
+                  System badge says why. */}
               {!group.isSystem && (
               <RowActionsMenu
                 label={t("sectionActions")}
@@ -728,7 +721,6 @@ const SortableGroup: FC<SortableGroupProps> = ({
             ))}
           </SortableContext>
 
-          {/* Add-attribute affordance (edit mode only) as a dashed trailing row. */}
           {editing && (
             <>
               <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">

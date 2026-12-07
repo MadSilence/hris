@@ -1,20 +1,8 @@
 /*
- * The workspace accent (SPEC § 2, § 4.3, § 4.4; sign-in-appearance § "The presets").
- *
- * A company picks one of nine presets, or enters a custom HEX; Graphite stays a tenth value, off the grid. The
- * company colour changes everything accent — the primary and Approve buttons, links, focus, selection, the active
- * navigation item, the illustration ring — and nothing else: greys, text, status colours and the tag palette are
- * always noddo's.
- *
- * A preset the designers' package carries is just `data-accent="<name>"` on `<html>`; `styles/noddo/tokens.css`
- * holds its contrast-checked values and derives the rest with `color-mix()`. A custom HEX — and, until the package
- * catches up (SIGN_IN_PLAN A6), the presets it does not carry yet — has no rule in that file, so the few inputs that
- * depend on contrast are computed here — the package's `accent.js`, in TypeScript, with the same sRGB mixing and the
- * same percentages — and set as custom properties on the element; tokens.css derives the rest from them exactly as
- * it does for a preset. A light colour (Sunflower, a light custom one) writes Graphite on its fill and darker links:
- * decided by contrast, never by a list.
- *
- * The stored value is the preset's name or a lowercase `#rrggbb` (`company_appearance.accent`); null is Wine.
+ * The workspace accent: a preset or a custom HEX. It changes everything accent and nothing else (greys, status, tags
+ * stay noddo's). A packaged preset is just `data-accent` on `<html>`; a custom HEX gets its contrast inputs computed
+ * here as the package's `accent.js` does. A light colour gets Graphite on its fill — by contrast, never by a list.
+ * Stored as the preset's name or a lowercase `#rrggbb`; null is Wine.
  */
 
 export const ACCENT_PRESETS = {
@@ -78,7 +66,7 @@ export const resolveAccent = (stored: string | null | undefined): ResolvedAccent
 
 // ── the derivation, as in the package's accent.js ─────────────────────────────────────────────
 
-/** The dark text on a light accent: Graphite, not Ink (sign-in-appearance § "Changes to SPEC"). */
+/** The dark text on a light accent: Graphite, not Ink. */
 const GRAPHITE = "#2A2A2E";
 const WHITE = "#FFFFFF";
 const DARK_SURFACE = "#17171A";
@@ -133,9 +121,8 @@ const shiftUntil = (color: string, target: string, backgrounds: string[], min = 
 
 /**
  * The inputs tokens.css reads for an accent (`--accent-base` and the contrast-dependent values beside it).
- * `adjusted` is true for a light accent — one that carries Graphite, not white — whose links had to be darkened to stay
- * readable: Appearance says "Text and links a little darker to stay readable" (L3-Adjusted). A dark accent darkened a
- * touch for the tinted backgrounds (Basil, a deep green) is not worth a line (the designers' AP3).
+ * `adjusted` is true for a light accent (one carrying Graphite) whose links were darkened to stay readable, which
+ * Appearance says; a dark accent darkened a touch for tinted backgrounds does not count.
  */
 export type AccentInputs = {
   properties: Record<string, string>;
@@ -174,7 +161,7 @@ export const accentHex = (stored: string | null | undefined): string => {
   return accent.kind === "preset" ? ACCENT_PRESETS[accent.preset] : accent.hex;
 };
 
-// ── a company colour close to a status colour (sign-in-appearance § "A colour close to a status colour") ─────
+// ── a company colour close to a status colour ─────
 
 /** Hue in degrees, 0–360; null for a grey, which has none. */
 export const hueOf = (hex: string): number | null => {
@@ -197,8 +184,8 @@ export const hueDistance = (a: number, b: number): number => {
 export const STATUS_HUE_MARGIN = 25;
 
 /**
- * …at about the same lightness (HSL, 0–1). Used for Approved only (Appearance's quiet line); red is {@link isRedAccent}, in OKLCH. Hue alone would call Wine — a deep burgundy, 23° from Declined — a red
- * workspace; the designers name only Cherry and Tangerine (L8-Rules), which sit within this of Declined's lightness.
+ * …at about the same lightness (HSL, 0–1). Used for Approved only; red is {@link isRedAccent}, in OKLCH. Hue alone
+ * would call Wine, 23° from Declined, a red workspace.
  */
 export const STATUS_LIGHTNESS_MARGIN = 0.15;
 
@@ -236,7 +223,7 @@ export const oklchOf = (hex: string): { l: number; c: number; h: number } => {
   return { l: L, c: Math.hypot(A, B), h: (Math.atan2(B, A) * 180) / Math.PI + (B < 0 ? 360 : 0) };
 };
 
-/** A red workspace, in OKLCH (the designers' Q-30, 2026-11-18): hue 10°–42°, lightness 0.46–0.68, chroma ≥ 0.12. */
+/** A red workspace, in OKLCH: hue 10°–42°, lightness 0.46–0.68, chroma ≥ 0.12. */
 export const RED_ACCENT = { hueMin: 10, hueMax: 42, lightnessMin: 0.46, lightnessMax: 0.68, chromaMin: 0.12 } as const;
 
 /**

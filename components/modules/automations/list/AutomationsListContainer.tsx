@@ -51,16 +51,15 @@ import {
 type ConfirmKind = "duplicate" | "archive" | "delete" | "changeOwner" | "makeMeOwner";
 type Confirm = { kind: ConfirmKind; automation: AutomationSummary } | null;
 
-/** The sentence a dialog shows when an action is refused: the backend's own when it says something, else the spec's. */
+/** The sentence a dialog shows when an action is refused: the backend's own when it says something, else `fallback`. */
 const refusal = (error: unknown, fallback: string): string => {
   const message = error instanceof Error ? error.message : "";
   return message && !isFallbackErrorMessage(message) ? message : fallback;
 };
 
 /**
- * The Automations tab (`automations-list`, E1–E7, H3, H5, H6, O1, O2, W3): the toolbar, the grid of cards, every
- * state, and the dialogs and toasts of the card's actions. Opening an automation, editing it and turning it on happen
- * in the editor; this list only routes there.
+ * The Automations tab: the toolbar, the grid of cards, every state, and the dialogs and toasts of the card's actions.
+ * Opening an automation, editing it and turning it on happen in the editor; this list only routes there.
  */
 export const AutomationsListContainer: React.FC<{
   canManage: boolean;
@@ -203,8 +202,8 @@ export const AutomationsListContainer: React.FC<{
         scene="automations"
         title={t("empty.title")}
         description={canManage ? t("empty.description") : ""}
-        // Centred in the page under the tabs (I1); the height is the viewport less the header, the tabs and the
-        // page's padding, since the page itself has no height to fill.
+        // Centred in the page under the tabs; the height is the viewport less the header, the tabs and the page's
+        // padding, since the page itself has no height to fill.
         className="min-h-[calc(100cqh-13rem)] py-0"
         action={
           canManage ? (
@@ -217,7 +216,7 @@ export const AutomationsListContainer: React.FC<{
                 className="text-left"
               />
               <div className="flex flex-wrap justify-center gap-2">
-                {/* Pill buttons, here only (`automations-list` → Changes to SPEC, 1). */}
+                {/* Pill buttons, here only. */}
                 <Button type="button" variant="secondary" size="sm" className="rounded-pill" onClick={() => onOpenNew(true)}>
                   <Icon icon={GridViewIcon} size="sm" />
                   {t("empty.pickTemplate")}
@@ -238,8 +237,8 @@ export const AutomationsListContainer: React.FC<{
       />
   );
 
-  // E2: nothing at all — no toolbar, because there is nothing to search. With something archived the toolbar stays,
-  // so the archive can still be reached.
+  // Nothing at all: no toolbar, because there is nothing to search. With something archived the toolbar stays, so the
+  // archive can still be reached.
   if (!showArchived && automations.length === 0 && !(archivedCount.data ?? 0)) return empty;
 
   const searchOnly = filters.q.trim() !== "" && filters.chip === "ALL" && filters.startsWhen === null;
@@ -288,9 +287,8 @@ export const AutomationsListContainer: React.FC<{
             className="min-h-[calc(100cqh-16rem)] py-0"
           />
         ) : (
-          // A12: in a card of its own from the toolbar to the page's bottom padding, the content centred (I1).
           <div className="flex min-h-[calc(100cqh-16rem)] items-center justify-center rounded-card border border-divider bg-card shadow-card">
-            {/* The approved words of a miss (the designers' ES5): a search names what it looked for. */}
+            {/* A search names what it looked for. */}
             <NoResults
               variant="page"
               scene={searchOnly ? "no-results-s" : "no-match-s"}
@@ -434,7 +432,7 @@ const StartsWhenFilter: React.FC<{
   );
 };
 
-/** E3: the toolbar's shapes, then six cards in the grid's shape. */
+/** The toolbar's shapes, then six cards in the grid's shape. */
 const ListSkeleton: React.FC = () => (
   <div className="flex flex-col gap-5" aria-busy="true">
     <div className="flex items-center gap-3">

@@ -36,11 +36,7 @@ describe("DocumentsRoutes", () => {
     jest.clearAllMocks();
   });
 
-  /**
-   * The delete dialog asks the backend what deleting this folder would take with it. The Java
-   * endpoint and the BFF service and client all existed; the controller method and its `route.ts`
-   * did not, so every ask answered 404 and the dialog offered "Delete" with no idea what it held.
-   */
+  /** The delete dialog asks what deleting this folder would take; the route was once missing and every ask was a 404. */
   it("passes a folder delete-impact request to the service and returns its answer", async () => {
     const impact = { documentCount: 3, subfolderCount: 1 };
     (hrisDocumentsService.getFolderDeleteImpact as jest.Mock).mockResolvedValue(impact);

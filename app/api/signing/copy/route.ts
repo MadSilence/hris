@@ -1,6 +1,6 @@
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 
-/** A guest's signed copy (documents-signing G12), streamed; the link's token travels in the body. */
+/** A guest's signed copy, streamed; the link's token travels in the body. */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const token = typeof body?.token === "string" ? body.token : "";

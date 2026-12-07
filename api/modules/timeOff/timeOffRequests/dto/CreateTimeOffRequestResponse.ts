@@ -1,10 +1,4 @@
-/**
- * The created request, plus what the person should know about it.
- *
- * A coverage cap set to WARN lets a request through and still wants the person to know which of
- * their days are already thin. Before this the warning was computed on the server, logged and
- * dropped — so choosing WARN was the same as choosing nothing.
- */
+/** The created request, plus the days a WARN coverage cap let through but found already thin. */
 export interface CreateTimeOffRequestResponse {
   id: string;
   /** ISO days on which the coverage cap was already reached. Empty in the ordinary case. */

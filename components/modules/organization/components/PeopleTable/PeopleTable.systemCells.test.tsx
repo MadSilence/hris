@@ -17,7 +17,7 @@ const renderWith = (columnId: string, label: string, data: UsersSearchItemDTO[])
   render(<PeopleTable data={data} visibleColumns={[{ id: columnId, label, checked: true }]} />);
 
 describe("PeopleTable — computed and derived system columns", () => {
-  /** B1: `sys:two_step` is drawn as the status chip, in the reader's words. */
+  /** `sys:two_step` is drawn as the status chip, in the reader's words. */
   it.each([
     ["ON", "On"],
     ["ON_REQUIRED", "On, required"],
@@ -33,13 +33,13 @@ describe("PeopleTable — computed and derived system columns", () => {
     expect(container.querySelector('[data-slot="status-badge"]')).toBeNull();
   });
 
-  /** The column id is `sys:level`; the cell once answered only to "job_level" and was always blank. */
+  /** The column id is `sys:level`, not "job_level". */
   it("shows the grade in the Level column", () => {
     renderWith("sys:level", "Level", [row({ level: { id: "l1", name: "Senior" } })]);
     expect(screen.getByText("Senior")).toBeInTheDocument();
   });
 
-  /** The column showed the stored code ("FULL_TIME") where the profile shows the type's name. */
+  /** The type's name, as the profile shows it, not the stored code ("FULL_TIME"). */
   it("shows the employment type in words, and an unknown code as it is", () => {
     renderWith("sys:employment_type", "Employment type", [row({ employmentType: "FULL_TIME" }), row({ id: "u2", employmentType: "SEASONAL" })]);
     expect(screen.getByText("Full-time")).toBeInTheDocument();

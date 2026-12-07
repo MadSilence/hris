@@ -21,7 +21,7 @@ const isPersonDate = (v: string): v is PersonDate => (PERSON_DATES as readonly s
 const ATTRIBUTE = "ATTRIBUTE:";
 
 /**
- * A related date comes up (T1, T1b) and Pick a date (T1c, T1d): which date, how many days before or after it or on
+ * A related date comes up and Pick a date: which date, how many days before or after it or on
  * the day, every year or once, and — not for a picked date — what happens when the date has already passed (the
  * automation's `latePolicy` and `lateWindowDays`).
  */

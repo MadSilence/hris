@@ -23,7 +23,6 @@ const company = (overrides: Partial<CompanyState>): CompanyState => ({
   ...overrides,
 });
 
-/** The company's state on every page (DEMO_PLAN.md 4.2, the owner's B1). */
 describe("DemoBanner", () => {
   beforeEach(() => {
     owner = true;

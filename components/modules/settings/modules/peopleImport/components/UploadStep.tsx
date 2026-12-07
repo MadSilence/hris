@@ -20,7 +20,7 @@ import { useIsDemo } from "@/components/modules/demo";
 const MAX_MB = 5;
 
 /**
- * Step 1 (PEOPLE_IMPORT.md § 3; IMPORT_NEXT_DESIGN.md § 3.5): what is being imported, its template, the
+ * Step 1: what is being imported, its template, the
  * upload. Only the kinds this caller may run are offered — in move-in order, because the people file
  * finds its departments only once the structure is in, and a balance needs its person.
  */
@@ -94,7 +94,7 @@ export const UploadStep: React.FC = () => {
         )}
       </div>
 
-      {/* R5.5: a demo imports no people — anybody imported would be deleted with the samples. Java refuses it too. */}
+      {/* A demo imports no people — anybody imported would be deleted with the samples. Java refuses it too. */}
       {kind === "PEOPLE_CREATE" && isDemo && <InlineAlert>{tDemo("import")}</InlineAlert>}
 
       {kind && !(kind === "PEOPLE_CREATE" && isDemo) && (

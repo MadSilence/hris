@@ -1,9 +1,6 @@
 /**
- * Passing the browser's Sentry envelopes on (`app/api/monitoring`). Not an open relay: an envelope is sent on only
- * when its header names **our** DSN, and only to the ingest host that DSN names — never to an address the request
- * chose. A size cap keeps a flood from becoming our upload.
- *
- * An envelope is newline-separated JSON; its first line is the header and carries the DSN the SDK was given.
+ * Passes the browser's Sentry envelopes on. Not an open relay: only an envelope whose header names **our** DSN, only
+ * to that DSN's ingest host, under a size cap.
  */
 export const MAX_ENVELOPE_BYTES = 256 * 1024;
 

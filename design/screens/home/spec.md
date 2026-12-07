@@ -135,13 +135,12 @@ Every string in the frames, including example data, is in `words.md`.
     1280 the HR default still leaves one cell at the end of a row.
     Every new widget a person is given later joins at the end of their order at its default size.
   - **The empty home's action** is the empty state's primary button, as drawn in words.
-  - **Waiting on you is on everybody's default, an employee's too** (answered 2026-11-14, `WALK_QUESTIONS.md` § 35 (a)); being locked, it is shown even where an older arrangement saved it hidden, so the empty home is no longer reached.
+  - **Waiting on you is on everybody's default, an employee's too** (answered 2026-11-14, `DECISIONS.md` § "Home and search", WQ35); being locked, it is shown even where an older arrangement saved it hidden, so the empty home is no longer reached.
 - **Images of the real screen:** owed — the walk of 2026-11-11 ran with the window hidden (the designers' visual review (the owner's checklist closed 2026-12-04)).
 
 ### The designers' fixes, round 1 (2026-11-18)
 
-Built from `design-fixes-round-1` (FIXES.md Parts 3 and 4.1; the owner's calls `(claude)/DECISIONS.md` § "The designers'
-Home fixes, round 1"). Where the text above disagrees, these win:
+Built from `design-fixes-round-1` (FIXES.md Parts 3 and 4.1; the owner's calls `(claude)/DECISIONS.md` § "Home and search"). Where the text above disagrees, these win:
 
 - **Width (Part 3):** `main` keeps 56 either side; the header and the grid share one container, the full width up to
   1200 and centred beyond; the band runs the full width of `main`. Narrow is the **container** under 1000 px (a container

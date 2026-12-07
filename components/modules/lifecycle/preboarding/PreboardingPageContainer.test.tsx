@@ -43,7 +43,7 @@ describe("PreboardingPageContainer", () => {
     expect(within(open).getByRole("button", { name: "Mark done" })).toBeInTheDocument();
   });
 
-  it("says each dated task's own day, not the start day for all (FIXES A3)", () => {
+  it("says each dated task's own day, not the start day for all", () => {
     render(<PreboardingPageContainer token="tok" initialPage={{ ...page, tasks: [
       task("a", { offsetDays: -3, dueDate: "2026-10-30" }),
       task("b", { offsetDays: 0, dueDate: "2026-11-02" }),
@@ -56,7 +56,7 @@ describe("PreboardingPageContainer", () => {
     expect(within(after).getByText(/5 days after start/)).toBeInTheDocument();
   });
 
-  // Walk 2026-12-02: a task whose date was moved read "To-do · by 4 Dec 2026"; a date this year carries no year.
+  // A moved task carries its own date, and a date this year carries no year.
   it("gives a moved task its own date, without this year's year", () => {
     const year = new Date().getFullYear();
     render(<PreboardingPageContainer token="tok" initialPage={{ ...page, tasks: [

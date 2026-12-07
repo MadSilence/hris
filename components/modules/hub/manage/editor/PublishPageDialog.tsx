@@ -15,7 +15,7 @@ import type { PublishRequest } from "@/models/hub";
 
 export type PublishChoice = "ASK_AGAIN" | "FIX";
 
-/** The default Agree by when asking again: 14 days from today (CM06). */
+/** The default Agree by when asking again: 14 days from today. */
 export const defaultAgreeBy = (today: Date = new Date()): string => {
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
   return dateToISO(d);
@@ -37,7 +37,7 @@ export const buildPublishRequest = (input: {
 }): PublishRequest => {
   const points = input.points.map((p) => p.trim()).filter(Boolean).slice(0, 20);
   // A must-read page needs a date to agree by. Asking again takes the dialog's; otherwise the page's own, and when
-  // the page has none yet, the one the dialog asked for (the walk of 2026-11-12: publishing failed with no word why).
+  // the page has none yet, the one the dialog asked for.
   const ownOrAsked = input.draftAgreeBy ?? input.agreeBy;
   if (input.firstPublish) return { kind: "NEW_VERSION", whatChanged: [], agreeBy: input.mustRead ? ownOrAsked : null };
   if (input.showChoice && input.choice === "FIX") return { kind: "FIX", whatChanged: [], agreeBy: null };
@@ -49,11 +49,9 @@ export const buildPublishRequest = (input: {
 };
 
 /**
- * Publish (`PublishPageDialog`, CM06, 560): "Publish version {n}?" — "Publish a small fix?" once the fix is picked
- * (FIXES N3) — the What changed points the editor writes (v1 has no assistant, so an empty field and no "Drafted by AI"
- * label — Q-11, the owner 2026-11-19, FIXES N2), and for a must-read page people already agreed to the choice between
- * asking everyone again and a small fix. The first version has no body at all (N1). Past days are not offered for
- * Agree by (N4). A failure keeps the dialog open: the draft is saved.
+ * Publish: "Publish version {n}?" (or "Publish a small fix?"), the What changed points the editor writes, and for a
+ * must-read page people already agreed to, the choice between asking everyone again and a small fix. The first version
+ * has no body at all. Past days are not offered for Agree by. A failure keeps the dialog open: the draft is saved.
  */
 export const PublishPageDialog: React.FC<{
   open: boolean;

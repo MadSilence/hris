@@ -24,7 +24,6 @@ const names = new Map([
 ]);
 
 describe("describeFilter — a reference field", () => {
-  // Found by the 2026-10-16 walk (HISTORY.md § "Attendance"): the preview said "2 selected" where it could say which.
   it("names the picked values once their catalogue is read", () => {
     expect(describeFilter({ field: "sys:office", op: "in", values: ["o1", "o2"] }, [office], names)).toBe(
       "Office is any of Berlin, Munich",

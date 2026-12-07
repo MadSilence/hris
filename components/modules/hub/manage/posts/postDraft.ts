@@ -1,7 +1,7 @@
 import { EVERYONE_AUDIENCE, type HubAudience, type PostEdit, type PostWrite } from "@/models/hub";
 import { EMPTY_DOC, isEmptyDoc, parseDoc, serializeDoc } from "../../document/doc";
 
-/** What CM05 holds while the author writes. Posts have no type (FIXES Q1). */
+/** What the post editor holds while the author writes. Posts have no type. */
 export type PostDraft = {
   title: string;
   body: string;
@@ -29,7 +29,7 @@ export const draftFromEdit = (post: PostEdit): PostDraft => ({
   notifyPeople: post.notifyPeople,
 });
 
-/** `showOnHome` is stored from the start and never offered in v1 (Q-12): always false. */
+/** `showOnHome` is stored but not offered yet: always false. */
 export const toPostWrite = (draft: PostDraft): PostWrite => ({
   title: draft.title.trim(),
   body: draft.body,
@@ -42,7 +42,7 @@ export const toPostWrite = (draft: PostDraft): PostWrite => ({
 
 export type PostErrors = { title?: "required"; publishAt?: "required" | "past" };
 
-/** CM05's one rule: a title — on Publish, Schedule and Save draft alike ("Add a title"). */
+/** The one rule: a title — on Publish, Schedule and Save draft alike. */
 export const validatePost = (draft: PostDraft): PostErrors => (draft.title.trim() ? {} : { title: "required" });
 
 /** A schedule needs a date and a time in the future. */
@@ -54,7 +54,7 @@ export const validateSchedule = (date: string, time: string, now: Date = new Dat
 /** The moment to send: the author's local date and time, as an instant with its offset. */
 export const publishAtOf = (date: string, time: string): string => new Date(`${date}T${time}:00`).toISOString();
 
-/** Typed text, a title, a cover — anything the author would lose by closing (CM05 "Discard this post?"). */
+/** Typed text, a title, a cover — anything the author would lose by closing. */
 export const isPostDirty = (draft: PostDraft, initial: PostDraft): boolean =>
   JSON.stringify({ ...draft, body: isEmptyDoc(parseDoc(draft.body)) ? "" : draft.body }) !==
   JSON.stringify({ ...initial, body: isEmptyDoc(parseDoc(initial.body)) ? "" : initial.body });

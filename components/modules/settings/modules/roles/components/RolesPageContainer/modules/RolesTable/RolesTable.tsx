@@ -42,7 +42,7 @@ export interface RolesTableProps {
   deleteRoleErrorMessage?: string;
   // Clears any stale rename/duplicate/delete error before a new modal opens.
   onClearErrors?: () => void;
-  /** Opens Add role — the empty list's action (the designers' ES6). */
+  /** Opens Add role — the empty list's action. */
   onAddRole?: () => void;
 }
 
@@ -77,7 +77,7 @@ export default function RolesTable({
   const [deleteRole, setDeleteRole] = useState<{ id: string; name: string } | null>(null);
 
   /*
-    Archiving takes the role from everybody who holds it (owner, 2026-11-01, WALK_QUESTIONS § 22),
+    Archiving takes the role from everybody who holds it,
     and unarchiving does not hand it back — so it confirms, naming how many people lose it.
   */
   const [archiveTarget, setArchiveTarget] = useState<{ id: string; name: string; userCount: number } | null>(null);

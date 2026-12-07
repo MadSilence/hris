@@ -16,7 +16,7 @@ type Props = {
 
 /**
  * Where an invitation link lands (sign-in-invitation). The link is looked up here without being used, so one that does
- * not open says why — already used, expired, withdrawn, or broken (G5) — instead of offering a form that cannot work.
+ * not open says why — already used, expired, withdrawn, or broken — instead of offering a form that cannot work.
  */
 export default async function InvitePage({ searchParams }: Props) {
   const { token, provider, inUse } = await searchParams;

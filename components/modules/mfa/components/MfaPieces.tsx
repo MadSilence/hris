@@ -15,7 +15,7 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
 
 /**
- * The six-digit code (MFA_DESIGN.md § 6): numeric keyboard on a phone, and `one-time-code` so a phone that
+ * The six-digit code: numeric keyboard on a phone, and `one-time-code` so a phone that
  * reads codes from its own authenticator can fill it. With `backup`, the twelve-character backup code.
  */
 export const CodeField: React.FC<{
@@ -108,7 +108,7 @@ export const TotpEnrolment: React.FC<{
         </button>
       )}
       <div>
-        {/* Focus lands on the first thing to type, never on the dialog itself (P2). */}
+        {/* Focus lands on the first thing to type, never on the dialog itself. */}
         <CodeField id="mfa-enrol-code" value={code} onChange={setCode} disabled={busy} autoFocus />
         <FieldError>{tried && code.trim().length < 6 ? tCommon("validation.enterCode") : null}</FieldError>
       </div>
@@ -121,7 +121,7 @@ export const TotpEnrolment: React.FC<{
 };
 
 /**
- * The ten backup codes, shown once (§ 3.3, § 9.8). The person copies or downloads them and says so
+ * The ten backup codes, shown once. The person copies or downloads them and says so
  * before leaving — a lost confirm response leaves a factor without codes.
  */
 export const BackupCodesSheet: React.FC<{

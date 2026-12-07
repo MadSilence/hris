@@ -3,21 +3,9 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { showError } from "@/lib/errors/errorToast";
 
 /**
- * Downloads an export, through the same client as every other read.
- *
- * <p>**It used to be a bare `fetch` to `/api`**, which is the one thing `hris/CLAUDE.md`
- * § "API Communication" asks feature code never to do — and the reasons are exactly the ones that
- * were missing here. `InternalApiClient` renews an expired session once and replays the request; it
- * maps a status onto a typed exception, so a 403 becomes a `ForbiddenError` the caller can tell from
- * an outage; and it dispatches `hris:forbidden`, which is what puts a refusal on screen. A bare
- * `fetch` had none of that: **an export refused after ten minutes on the page failed silently, and
- * an export refused for lack of permission failed the same way as a dead backend.**
- *
- * <p>The client's `fetch` returns the raw `Response` precisely so that a caller who needs the body
- * as bytes can have it. Nothing had to be built; this had to stop going around it.
- *
- * <p>`basePath` is still written as `/api/…` at every call site, because that is what it reads as
- * from a component. The prefix is stripped here rather than at ten call sites.
+ * Downloads an export through `InternalApiClient`, never a bare `fetch`: the client renews an expired
+ * session, maps statuses onto typed errors and dispatches `hris:forbidden`; its `fetch` returns the raw
+ * `Response` for the bytes. A `basePath` written as `/api/…` has the prefix stripped here.
  */
 export const triggerExportDownload = async (
   basePath: string,
@@ -28,11 +16,8 @@ export const triggerExportDownload = async (
   const path = `${stripApiPrefix(basePath)}?${params.toString()}`;
 
   /*
-   * An export is a read, and the client only announces a refusal for writes — `hris:forbidden` is
-   * dispatched when `method !== "GET"`, which keeps a page whose queries 403 on load from stacking
-   * cards. An export is not a page load: somebody pressed a button and is owed an answer, and every
-   * call site writes `void triggerExportDownload(...)`, so the rejection had nowhere to go. Pressing
-   * Export with VIEW but not EDIT closed the dialog and did nothing at all (walked 2026-09-18).
+   * The client announces a refusal only for writes, but an export is a pressed button owed an answer,
+   * and call sites `void` this promise, so the failure is shown here.
    */
   let response: Response;
   try {
@@ -46,14 +31,9 @@ export const triggerExportDownload = async (
 };
 
 /**
- * The same download for an export whose request is a body rather than a query string — People, where
- * the request is the whole table view.
- *
- * **It does not put the failure on screen; the caller does.** A POST is a write as far as the client
- * is concerned, so a 403 has already been announced by `InternalApiClient` (`hris:forbidden`) by the
- * time it lands here, and announcing it again would stack two cards. Anything else is for the dialog
- * that is still open to show, next to the button that was pressed (ERRORS.md: a card is for when the
- * context has closed).
+ * The same download for an export whose request is a body (People: the whole table view). The caller
+ * shows failures: a POST's 403 is already announced by the client, and anything else belongs in the
+ * still-open dialog.
  */
 export const triggerExportPostDownload = async (
   basePath: string,

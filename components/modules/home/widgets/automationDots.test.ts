@@ -8,13 +8,13 @@ jest.mock("@/components/modules/automations/list", () => ({ automationsHref: {} 
 const day = (done: number, failed: number, skipped = 0) => ({ date: "2026-11-11", done, failed, skipped });
 
 describe("the automations week's dots", () => {
-  it("draws one dot per run, and one red dot for one failure (walk of 2026-11-11)", () => {
+  it("draws one dot per run, and one red dot for one failure", () => {
     expect(dotsFor(day(0, 1))).toEqual({ dots: 1, failedDots: 1 });
     expect(dotsFor(day(2, 0))).toEqual({ dots: 2, failedDots: 0 });
     expect(dotsFor(day(0, 0))).toEqual({ dots: 0, failedDots: 0 });
   });
 
-  it("never scales a day to the busiest one: 35 runs are 35 dots (widgets U2)", () => {
+  it("never scales a day to the busiest one: 35 runs are 35 dots", () => {
     expect(dotsFor(day(34, 1))).toEqual({ dots: 35, failedDots: 1 });
     expect(dotsFor(day(1, 0))).toEqual({ dots: 1, failedDots: 0 });
   });

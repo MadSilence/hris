@@ -42,12 +42,8 @@ const messageOf = (error: unknown): string | null =>
   error instanceof Error ? error.message : null;
 
 /**
- * Deleted documents are kept — the stored file included — until someone purges them here. That is
- * what makes "Delete" recoverable and why purging is a separate, explicit action.
- *
- * T10 (DT18): the trail "Documents › Trash" with the count, a hint, then a frameless table — Name (the file tile) ·
- * Was in · Moved to trash — with Restore on hover and Delete forever in ⋯ (confirmed). T11 (DT19): the empty trash
- * is the illustration, centred, with no frame.
+ * Deleted documents are kept — the stored file included — until someone purges them here. That is what makes "Delete"
+ * recoverable and why purging is a separate, confirmed action.
  */
 export const PersonalDocumentsTrash: FC<{
   userId: string;
@@ -101,7 +97,7 @@ export const PersonalDocumentsTrash: FC<{
   // not in a line above a list the reader has already left.
   const [pendingPurge, setPendingPurge] = useState<DocumentDTO | null>(null);
 
-  // Bulk selection in the trash (D2): restore or erase several at once.
+  // Bulk selection in the trash: restore or erase several at once.
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [purgeMany, setPurgeMany] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
@@ -133,9 +129,7 @@ export const PersonalDocumentsTrash: FC<{
     return <div className="flex justify-center py-6"><NodRing size="md" /></div>;
   }
 
-  // Every failure used to read "You don't have access to this person's deleted documents." — the
-  // inverse of the usual defect: an outage or a timeout accused the reader of lacking a permission
-  // they have. Only a 403 is a refusal; anything else gets the sentence its code carries.
+  // Only a 403 is a refusal; an outage or a timeout gets the sentence its code carries, not "no access".
   if (error instanceof ForbiddenError) {
     return <AccessDenied compact/>;
   }
@@ -233,11 +227,11 @@ export const PersonalDocumentsTrash: FC<{
                   )}
                 </TableCell>
                 <TableCell className="tabular-nums text-tertiary">
-                  {/* "30 Nov" — the year only for another year (QA9). */}
+                  {/* "30 Nov" — the year only for another year. */}
                   {shortDates.date(document.deletedAt ?? document.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">
-                  {/* Restore on hover (T10), and always to the keyboard; Delete forever in ⋯, confirmed. */}
+                  {/* Restore on hover, and always to the keyboard; Delete forever in ⋯, confirmed. */}
                   <div className="flex items-center justify-end gap-1">
                     <Button
                       type="button"

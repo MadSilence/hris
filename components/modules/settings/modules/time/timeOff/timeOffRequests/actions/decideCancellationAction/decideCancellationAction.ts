@@ -6,11 +6,8 @@ import type { UpdateResponse } from "@/api/models/misc";
 import { toActionError } from "@/lib/errors/withActionError";
 
 /**
- * The approver answers a cancellation the employee asked for.
- *
- * One action with a decision rather than two, because the two calls differ only in which endpoint
- * they hit and the UI always has the decision in hand. The *endpoints* stay two — that split is the
- * backend's, and it is what makes the journal readable.
+ * The approver answers a cancellation the employee asked for: one action with a decision, while the
+ * backend keeps two endpoints (which keeps the journal readable).
  */
 export const decideCancellationAction = async (
   submission: DecideCancellationActionInput

@@ -1,7 +1,7 @@
 # Brief: the demo company, the trial and *Go live*
 
 **From the owner's side, 2026-11-14. Input for drawing, not a spec.** The screens below were **built first** to the
-rules in `rules/` (the owner's go-ahead on `(claude)/development_plan/DEMO_PLAN.md` batch 4) and wait for your review;
+rules in `rules/` (on the owner's go-ahead) and wait for your review;
 draw them into `screens/<name>/spec.md` by `../HANDOFF.md` and we rebuild to your drawing.
 
 How to read it — as `SCREENS_BRIEF.md`: **What exists**, **Decided** (draw to it), **States to draw**, and

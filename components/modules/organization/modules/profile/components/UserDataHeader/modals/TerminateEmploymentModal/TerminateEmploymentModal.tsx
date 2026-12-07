@@ -51,15 +51,8 @@ const REASONS = [
 ] as const satisfies readonly { id: TerminationReason; labelKey: string }[];
 
 /**
- * Today, in the reader's own day.
- *
- * `new Date().toISOString().slice(0, 10)` is UTC, so east of Greenwich the default last working day
- * was **yesterday** for the whole evening — on the one field where being a day out is somebody's
- * last day at work. `dateToISO` reads the local components instead, which is the rule the shared
- * date helpers exist for (`lib/date.ts`, and `DECISIONS.md` on dates).
- *
- * The backend does the matching thing with the company's clock: an omitted `lastWorkingDay` is
- * `CompanyTimeService.today(companyId)`, not the server's date.
+ * Today in the reader's own day — not `toISOString()`, which is UTC and makes the default last working day yesterday
+ * east of Greenwich. The backend defaults an omitted `lastWorkingDay` to the company's today.
  */
 const today = () => dateToISO(new Date());
 
@@ -67,7 +60,7 @@ export type TerminateSubmission = {
   lastWorkingDay: string;
   reason: TerminationReason;
   rehireEligible: boolean;
-  /** The company is sorry to lose them — the regrettable split of turnover in reports (WALK_QUESTIONS § 36 (a)). */
+  /** The company is sorry to lose them — the regrettable split of turnover in reports. */
   regrettable: boolean;
   note: string | null;
   /** Whom the leaver's decisions go to; a null group goes to its default. */
@@ -217,7 +210,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
             />
           </div>
 
-          {/* Decided at the moment of leaving, by the same person (WALK_QUESTIONS § 36 (a)); without it the
+          {/* Decided at the moment of leaving, by the same person; without it the
               regrettable turnover rate is always zero. */}
           <div className="flex items-center justify-between rounded-control border border-divider px-3 py-2.5">
             <div>
@@ -261,9 +254,8 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
               <p className="text-body text-status-pending-text">{t("profile.terminate.checking")}</p>
             ) : (
               <ul className="space-y-1 text-body text-status-pending-text">
-                {/* The change lands on the day after the last working day (WALK_QUESTIONS § 14); until
-                    then the person is an employee like any other — the whole of the last day included,
-                    which is why a last day of today still reads "the end of today", not "now". */}
+                {/* The change lands the day after the last working day, so a last day of today reads "the end of
+                    today", not "now". */}
                 {impact?.effectiveOn && impact.effectiveOn >= today() ? (
                   <li>
                     {t.rich("profile.terminate.impact.until", {

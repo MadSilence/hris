@@ -1,7 +1,7 @@
 /**
- * B1 (2026-11-18): a call that meets an expired access token renews it with the refresh cookie, writes the new
- * cookies, and is made once more — where cookies can be written. Where they cannot (a server component), nothing is
- * traded: the refresh token the browser holds must not be spent behind its back.
+ * A call that meets an expired access token renews it with the refresh cookie, writes the new cookies and is made once
+ * more — where cookies can be written. Where they cannot (a server component), nothing is traded: the browser's
+ * refresh token must not be spent behind its back.
  */
 const jar = new Map<string, string>();
 let writable = true;

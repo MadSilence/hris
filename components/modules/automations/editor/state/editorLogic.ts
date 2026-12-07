@@ -38,7 +38,7 @@ const own = (step: StepSpec): string => {
   return JSON.stringify([rest, step.paths?.map((p) => ({ ...p, steps: undefined })), step.otherwise ? { ...step.otherwise, steps: undefined } : null]);
 };
 
-/** The steps of `current` that are new or changed against `saved` — "· edited" on a live automation's cards (F5). */
+/** The steps of `current` that are new or changed against `saved` — "· edited" on a live automation's cards. */
 export const editedStepIds = (saved: AutomationDefinition | null, current: AutomationDefinition): Set<string> => {
   const before = new Map(flatten(saved).map((n) => [n.step.id, own(n.step)]));
   const out = new Set<string>();
@@ -82,14 +82,14 @@ export const headerButtons = ({
   }
 };
 
-/** Active, Paused and Archived open read only (R3, R4); so does anything for a viewer and a system automation. */
+/** Active, Paused and Archived open read only; so does anything for a viewer and a system automation. */
 export const opensReadOnly = (status: AutomationStatus): boolean => status !== "DRAFT";
 
 // ── turning on ────────────────────────────────────────────────────────────────────────────────
 
 export type TurnOnNext = { kind: "problems"; problems: AutomationProblem[] } | { kind: "confirm"; waiting: boolean };
 
-/** What a Turn on leads to once the check is back: missing details (F3), or the dialog, with waiting cases (V6) or not (F4). */
+/** What a Turn on leads to once the check is back: missing details, or the dialog, with waiting cases or not. */
 export const turnOnNext = (check: Pick<AutomationCheck, "problems" | "waitingCases">): TurnOnNext =>
   check.problems.length > 0
     ? { kind: "problems", problems: check.problems }
@@ -100,10 +100,9 @@ export const messagesNow = (check: Pick<AutomationCheck, "messagesPerFiring" | "
   backfill === "ALL" ? check.messagesPerFiring * check.waitingCases : 0;
 
 /**
- * Over the threshold, "I understand, send them" has to be ticked before Turn on is enabled — the messages one firing
- * sends (a schedule's whole firing), or the waiting cases taken in at once, whichever is more. The backend asks the
- * same of one firing (`requireVolume`); asked only for the waiting cases, a schedule to everybody could not be turned
- * on at all — "We couldn't turn it on", with nothing to tick (walk of 2026-11-07).
+ * Over the threshold, "I understand, send them" has to be ticked before Turn on — for the messages one firing sends (a
+ * schedule's whole firing) or the waiting cases taken in at once, whichever is more. The backend asks the same of one
+ * firing (`requireVolume`); asking only for the waiting cases, a schedule to everybody could not be turned on at all.
  */
 export const needsVolumeTick = (
   check: Pick<AutomationCheck, "messagesPerFiring" | "waitingCases" | "volumeThreshold">,
@@ -136,7 +135,7 @@ export type NeedsKey =
   | "survey"
   | "other";
 
-/** The "Add …" / "Choose …" line a card shows for a problem (F3), by the field the check names. */
+/** The "Add …" / "Choose …" line a card shows for a problem, by the field the check names. */
 export const needsKey = (problem: AutomationProblem, step: StepSpec | null): NeedsKey => {
   if (!problem.stepId) return "trigger";
   switch (problem.field) {
@@ -204,7 +203,7 @@ export const nextProblem = (order: (string | null)[], current: string | null | u
 
 export type RunCardState = "done" | "waiting" | "failed" | "skipped" | "notStarted";
 
-/** Each step's state in an open run (V1, V1b): what it reached, and "Not started yet" for what lies ahead. */
+/** Each step's state in an open run: what it reached, and "Not started yet" for what lies ahead. */
 export const runCardStates = (run: AutomationRun | null, definition: AutomationDefinition | null): Record<string, RunCardState> | null => {
   if (!run) return null;
   const out: Record<string, RunCardState> = {};
@@ -271,6 +270,6 @@ export const isTypingTarget = (target: EventTarget | null): boolean => {
 export const countsRequests = (definition: AutomationDefinition): boolean =>
   definition.trigger?.type === "EVENT" && (definition.trigger.event ?? "").startsWith("TIME_OFF_");
 
-/** Steps a run skips because they are not connected yet (K9). */
+/** Steps a run skips because they are not connected yet. */
 export const notConnectedSteps = (definition: AutomationDefinition): StepSpec[] =>
   flatten(definition).map((n) => n.step).filter((s) => s.type === "SEND_SURVEY");

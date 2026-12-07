@@ -100,7 +100,7 @@ describe("ConditionBuilder", () => {
   it("a picked field and value make a valid Segment; before the field, the operator and value are not shown disabled", () => {
     const onChange = jest.fn();
     render(<Harness initial={null} onChange={onChange} autoOpen />);
-    // D5: nothing is shown disabled — pressing them opens the field list.
+    // Nothing is shown disabled: pressing them opens the field list.
     expect(screen.getByLabelText("Comparison")).not.toBeDisabled();
     expect(screen.getByLabelText("Value")).not.toBeDisabled();
     fireEvent.change(screen.getByLabelText("Field"), { target: { value: "sys:office" } });
@@ -149,7 +149,7 @@ describe("ConditionBuilder", () => {
       />,
     );
     expect(screen.getByText("Vilnius or Warsaw")).toBeInTheDocument();
-    // The count is bold (E8): the line is split over two elements.
+    // The count is bold: the line is split over two elements.
     expect(screen.getByText((_, el) => el?.tagName === "SPAN" && /^48.people match$/.test(el.textContent ?? ""))).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "See who" })).toBeInTheDocument();
   });

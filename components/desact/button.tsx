@@ -9,24 +9,9 @@ import { Icon } from "./icon";
 import { ApproveRing, NodRing } from "./nod";
 
 /*
- * Buttons (SPEC § 13.2).
- *
- *   primary              the main action of an area — one per page header, dialog or card
- *   approve              primary, with the nod ring before the label; approvals only
- *   secondary            every other action, Decline, Not now, SSO
- *   ghost                toolbars, Cancel
- *   destructive          remove, terminate: secondary with red text
- *   destructive-confirm  the red fill, only inside the confirmation dialog, which then has no accent button — a red
- *                        outline instead in a red workspace (sign-in-appearance, rule 3)
- *   link                 inside text, "View all"
- *
- * Heights 32 / 36 / 44; an icon button is square and always carries an accessible name and a tooltip.
- * `glyph` puts the product's one mark before the label (RULES-2026-11-30 § 8): `"add"` the Hugeicons plus-sign on every
- * add / create button ("New post", "Add person"), `"complete"` tick-02 on every complete / finish button ("Mark done",
- * "Finish") — the bare glyph at 16, 6 px from the label, in the button's text colour, never in a circle.
- * `loading` shows one nodding ring and ignores a second click. Given `loadingLabel` ("Saving…") the button
- * also swaps its label by itself and keeps its width: both labels, ring included, sit in one grid cell from the
- * start, the one not showing invisible and hidden from assistive technology, so nothing moves.
+ * Buttons. `primary` one per area; `approve` approvals only; `destructive-confirm` only inside the confirmation dialog.
+ * An icon button always carries an accessible name and a tooltip. With `loadingLabel` both labels share one grid cell,
+ * so the width never moves.
  */
 const buttonVariants = cva(
   [
@@ -78,7 +63,7 @@ export interface ButtonProps
   loading?: boolean;
   /** What the button reads while `loading` ("Saving…"). Reserves the wider of the two labels; ignored with `asChild`. */
   loadingLabel?: React.ReactNode;
-  /** The mark before the label: a plus on an add / create button, a tick on a complete / finish one (rule § 8). */
+  /** The mark before the label: a plus on an add / create button, a tick on a complete / finish one. */
   glyph?: ButtonGlyph;
 }
 

@@ -18,7 +18,7 @@ export const useAssignUserRolesAction = () => {
 
   return useMutation({
     mutationFn: async ({ userId, roleIds, currentRoleIds }: AssignUserRolesPayload) => {
-      // Appointing an administrator asks "confirm it is you" first (MFA_DESIGN.md § 3.5), then replays.
+      // Appointing an administrator asks "confirm it is you" first, then replays.
       const result = await withStepUpAction(() => assignUserRolesAction({
         userId,
         assignRoleIds: roleIds.filter((id) => !currentRoleIds.includes(id)),

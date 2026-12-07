@@ -22,8 +22,8 @@ export async function sendPasswordResetLink(address: string): Promise<string | n
 }
 
 /**
- * F2, "Check your email" — after F1, and straight from the login's alert from the third wrong password in a row
- * (sign-in-company-login-no-lock, U2). The caller frames it and gives the way back.
+ * "Check your email" — after "Forgot your password?", and straight from the login's alert from the third wrong
+ * password in a row. The caller frames it and gives the way back.
  */
 export function ForgotPasswordSent({ email }: { email: string }) {
   const t = useTranslations("auth");
@@ -42,7 +42,7 @@ export function ForgotPasswordSent({ email }: { email: string }) {
 }
 
 /**
- * "Forgot your password?" (sign-in-password F1, F2). F2 reads the same whatever exists — no email arrives when the
+ * "Forgot your password?", then "Check your email", which reads the same whatever exists — no email arrives when the
  * address has no account here — and resending shares the limit of the first ask and of the login code.
  */
 export function ForgotPasswordContainer({ brand }: { brand: AuthBrand }) {

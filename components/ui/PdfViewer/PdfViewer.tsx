@@ -31,19 +31,14 @@ const pdfjs = () => {
 };
 
 /**
- * A PDF drawn by us (A2, 2026-11-18 — `pdf.js`, Apache-2.0): the same in every browser and readable on a phone, where
- * the browser's own viewer is weak or missing. Pages fit the width and stack on a Mist stage; zoom steps through six
- * sizes; the counter says which page is in view. `src` is a URL the page may fetch — a blob of the bytes it already
- * read through the BFF.
+ * A PDF drawn by us with `pdf.js`: the same in every browser and readable on a phone, where the browser's own viewer
+ * is weak or missing. `src` is a URL the page may fetch — a blob of the bytes it already read through the BFF.
  */
 export const PdfViewer: React.FC<{
   src: string;
   title: string;
   className?: string;
-  /**
-   * "stage" (documents-signing G02, 2026-11-20): no white strip with the file's name — the page count on the left
-   * of the stage's top line, the zoom on the right, pages 560 wide at 100 %, centred, 20 apart.
-   */
+  /** "stage": no strip with the file's name — the page count and zoom sit on the stage's top line. */
   layout?: "strip" | "stage";
 }> = ({ src, title, className, layout = "strip" }) => {
   const stageLayout = layout === "stage";
@@ -116,7 +111,7 @@ export const PdfViewer: React.FC<{
           {doc && !stageLayout && (
             <span className="mr-2 text-hint tabular-nums text-tertiary">{t("pdf.page", { current, total: doc.numPages })}</span>
           )}
-          {/* At either end of the scale its button is hidden in place, not greyed (NEVER-DISABLED). */}
+          {/* At either end of the scale its button is hidden in place, not greyed. */}
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pdf.zoomOut")} className={cn(zoom === ZOOMS[0] && "invisible")} onClick={() => step(-1)}>
             <Icon icon={MinusSignIcon} size="sm" />
           </Button>

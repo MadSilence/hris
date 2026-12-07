@@ -2,7 +2,7 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { refreshTokenFrom, type SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
 import type { LoginResponse } from "@/api/modules/auth/dto";
 
-/** Google and Microsoft: our own applications, one for every company (SIGN_IN_IMPLEMENTATION_DESIGN.md § 3). */
+/** Google and Microsoft: our own applications, one for every company. */
 export type SharedProvider = "GOOGLE" | "MICROSOFT";
 
 export const SHARED_PROVIDERS: readonly SharedProvider[] = ["GOOGLE", "MICROSOFT"];
@@ -24,11 +24,11 @@ export type ProviderOutcome = { purpose: ProviderPurpose; returnTo: string | nul
 );
 
 /**
- * The provider round trip through the BFF (§ 4.2). Java decides every step; this carries the values the browser's
+ * The provider round trip through the BFF. Java decides every step; this carries the values the browser's
  * cookies hold — the origin binding, the state's hash — and nothing else.
  */
 class ProviderService {
-  /** What registration offers (B1): every provider this installation is registered with. None when it cannot ask. */
+  /** What registration offers: every provider this installation is registered with. None when it cannot ask. */
   public async registrationProviders(): Promise<SharedProvider[]> {
     try {
       const names = await hrisApiClient.get<string[]>("/public/shared-providers");
@@ -57,7 +57,7 @@ class ProviderService {
     return hrisApiClient.post("/auth/provider/begin", { ticket });
   }
 
-  /** `null`: the request is unknown and nothing can be sent back — the auth host's own page (E3). */
+  /** `null`: the request is unknown and nothing can be sent back — the auth host's own page. */
   public async callback(body: { code: string | null; state: string | null; error: string | null; stateCookie: string | null }): Promise<string | null> {
     const data = await hrisApiClient.post<{ redirectUrl: string | null }>("/auth/provider/callback", body);
     return data.redirectUrl ?? null;

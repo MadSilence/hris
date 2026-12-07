@@ -59,8 +59,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    // A switch between two views, not a widening of one. Rule:
-    // `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
+    // A switch between two views, not a widening of one.
     const base = leaveTypes.filter((lt) =>
       showArchived
         ? lt.status === LeaveTypeStatus.Archived
@@ -93,7 +92,6 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
           </PageDescription>
         </div>
 
-        {/* Info block */}
         <div className="space-y-1 pb-1 pt-5">
           <h2 className="text-section-title text-primary">{t("leaveTypes.list.heading")}</h2>
           <p className="text-body text-tertiary">
@@ -186,11 +184,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                                 {tCommon("actions.edit")}
                               </RowAction>
 
-                              {/*
-                                No separator before Archive. It had one, which is what happens when
-                                the separator means "near the bottom" rather than "past this line it
-                                is permanent" \u2014 and every archive in this product is reversible.
-                              */}
+                              {/* No separator before Archive: a separator means "permanent past this line", and archive is reversible. */}
                               {leaveType.status === LeaveTypeStatus.Active ? (
                                 <RowAction
                                   icon={<Icon icon={Archive02Icon} size="sm" />}

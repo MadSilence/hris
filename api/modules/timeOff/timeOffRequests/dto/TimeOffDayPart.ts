@@ -1,7 +1,7 @@
 /**
- * Which part of a day a request's edge takes (TIME_OFF.md § "Half days" 3). Stored as the first or second half; on screen
- * "Morning" / "Afternoon" (the owner's H3). A request is one continuous absence: a one-day request is one of the three,
- * a longer one starts with a whole day or an afternoon and ends with a whole day or a morning (H2).
+ * Which part of a day a request's edge takes. Stored as the first or second half; on screen
+ * "Morning" / "Afternoon". A request is one continuous absence: a one-day request is one of the three,
+ * a longer one starts with a whole day or an afternoon and ends with a whole day or a morning.
  */
 export enum TimeOffDayPart {
   FullDay = "FULL_DAY",

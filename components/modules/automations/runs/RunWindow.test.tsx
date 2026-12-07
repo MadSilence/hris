@@ -150,7 +150,7 @@ describe("the run window", () => {
     expect(showUndoToast).not.toHaveBeenCalled();
   });
 
-  // WALK_QUESTIONS § 47: the run window names the document a held wait is waiting on.
+  // The run window names the document a held wait is waiting on.
   it("says a wait on a signing waits until the document is signed", () => {
     current = runOf("WAITING", [step("s2", "WAITING", { actionType: "WAIT_UNTIL", result: { until: "TASK_DONE" } })]);
     const signing: AutomationDefinition = {
@@ -165,7 +165,7 @@ describe("the run window", () => {
     expect(screen.queryByText(/Waiting until the task is done/)).not.toBeInTheDocument();
   });
 
-  it("says when a step held for its time of day runs, not that it waits for an answer (walk of 2026-11-07)", () => {
+  it("says when a step held for its time of day runs, not that it waits for an answer", () => {
     show(runOf("WAITING", [step("s1", "WAITING", { runAt: "2026-11-07T20:45:00Z", result: { until: "TIME" } })]));
     expect(screen.getByText(/^Waits until .+ on .+\.$/)).toBeInTheDocument();
     expect(screen.queryByText("Waiting for an answer.")).not.toBeInTheDocument();

@@ -1,6 +1,6 @@
 import { REVIEW_KIND_KEYS, type Cycle, type ReviewsT } from "@/models/reviews";
 
-/** "Repeat" moves every date of a cycle by one to this many months (REVIEWS_PLAN.md 11.1; the backend's bound too). */
+/** "Repeat" moves every date of a cycle by one to this many months (the backend's bound too). */
 export const MAX_REPEAT_MONTHS = 36;
 
 /** The shifts offered first; any whole number up to {@link MAX_REPEAT_MONTHS} can be typed. */

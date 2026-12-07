@@ -19,16 +19,8 @@ export const groupKeySegment = (group?: CompanyCalendarGroupRef | null): string 
   group ? `${group.by}:${group.id ?? "none"}` : "flat";
 
 /**
- * The board's rows — the whole roster, or one group of a grouped board.
- *
- * **No dates in the key.** People and marks used to share one response and therefore one query key,
- * so moving the window started a fresh infinite query at page one: a reader who had scrolled to a
- * hundred rows was silently looking at twenty-five again after a single arrow click, and
- * `keepPreviousData` kept the old rows on screen through the fetch so nothing announced it.
- *
- * A grouped board runs one of these **per group**, and a group that is collapsed, or has not yet
- * scrolled near the screen, passes `enabled: false` and costs nothing. Each group pages on its own,
- * so loading more of one never slots rows into a group above the reader.
+ * The board's rows — the roster, or one group. No dates in the key: moving the window must not restart the infinite
+ * query and drop the rows scrolled through. A collapsed or off-screen group passes `enabled: false`.
  */
 export const useCompanyCalendarPeople = ({
   q,
@@ -59,7 +51,7 @@ export const useCompanyCalendarPeople = ({
   });
 
 /**
- * The count beside each saved view (B5): one read per view, keyed on its filters, so two views with the same filters
+ * The count beside each saved view: one read per view, keyed on its filters, so two views with the same filters
  * share it. A count the server refuses is simply not shown.
  */
 export const useCompanyCalendarViewCounts = (views: { id: string; filters: FilterDTO[] }[]): Record<string, number> => {
@@ -100,11 +92,8 @@ export const useCompanyCalendarGroups = ({
   });
 
 /**
- * The marks covering the rows currently loaded.
- *
- * Keyed on the window and the row ids, so moving the month refetches marks alone. The ids are joined
- * into the key rather than passed as an array so that loading another page — which appends ids —
- * produces a new key and one refetch, not a cache miss per row.
+ * The marks covering the loaded rows. The ids are joined into the key, so a new page means one refetch, not a cache
+ * miss per row.
  */
 export const useCompanyCalendarMarks = ({
   from,

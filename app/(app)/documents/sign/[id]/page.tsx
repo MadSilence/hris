@@ -11,7 +11,7 @@ export async function generateMetadata() {
 type Props = { params: Promise<{ id: string }> };
 
 /**
- * The signing screen for a person in the company (documents-signing G02–G08): opened from Home's "Do" card, the inbox
+ * The signing screen for a person in the company: opened from Home's "Do" card, the inbox
  * or the email. A full page over the app with its own top bar; read on the server, so a closed signing says so first.
  */
 export default async function SignDocumentPage({ params }: Props) {

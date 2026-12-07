@@ -39,7 +39,7 @@ const pendingHold = () => {
   return (held: boolean) => act(async () => { answer(held); });
 };
 
-/** The decision bar (3.2) and Approve held on the server with Undo (DECISIONS.md § "Undo and the Admin role"). */
+/** The decision bar and Approve held on the server with Undo. */
 describe("WaitingOnYou", () => {
   beforeEach(() => {
     jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
@@ -69,7 +69,7 @@ describe("WaitingOnYou", () => {
     expect(holdWithUndo).toHaveBeenCalledWith({
       kind: "TIME_OFF_APPROVE",
       targetId: "r1",
-      // Not "Anna's off …": an approval may be one step of a chain (walk of 2026-11-23).
+      // Not "Anna's off …": an approval may be one step of a chain.
       message: "Time off approved",
       invalidate: invalidateLeave,
     });

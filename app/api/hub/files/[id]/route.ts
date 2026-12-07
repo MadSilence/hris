@@ -4,7 +4,7 @@ import { hrisApiHubService } from "@/api/modules/hub/services";
 type RouteContext = { params: Promise<{ id: string }> };
 
 /**
- * A hub image, streamed through with the session (design § 6.3): never a public URL, because a cover on a
+ * A hub image, streamed through with the session: never a public URL, because a cover on a
  * "Vilnius only" post must not be readable by address. Java checks the owning item's visibility.
  */
 export const GET = apiRequestWrapper(async (_req: Request, context: RouteContext) => {

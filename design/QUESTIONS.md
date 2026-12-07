@@ -59,7 +59,7 @@ Recommended: redraw `Main` from the code's lines.
 **Blocks:** nothing
 
 ## Q-49 — Answers to the hub and Home widgets packages · company-hub*, home-widgets · from code · 2026-11-19
-The owner's answers to what the two packages left to the product (`(claude)/DECISIONS.md` § "The designers' Company hub and Home widgets fixes, round 1"):
+The owner's answers to what the two packages left to the product (`(claude)/DECISIONS.md` § "Company hub"):
 - **My time (LW04) stays out of the product** — the answer of 18 Nov stands; drop it from the defaults and from Edit home's "can't be removed" note.
 - **What changed (N2) is written by the editor** until the assistant exists: an empty field, no "Drafted by AI" label.
 - **No new Waiting on you kinds now**: no expenses module; "time off approved" is news for the inbox; an announcement is not an action; "missing data" waits on a decision about which fields people own.

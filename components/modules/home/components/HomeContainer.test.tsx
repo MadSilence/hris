@@ -75,7 +75,7 @@ describe("HomeContainer", () => {
     expect(screen.getByRole("combobox", { name: "Ask, search or tell noddo what to do" })).toBeInTheDocument();
   });
 
-  it("leaves the clock and the date out of the server's render, so it hydrates (walk of 2026-10-29)", () => {
+  it("leaves the clock and the date out of the server's render, so it hydrates", () => {
     given(EMPLOYEE);
     expect(renderToString(<HomeContainer />)).toContain("Welcome");
   });
@@ -88,7 +88,7 @@ describe("HomeContainer", () => {
     expect(screen.getByText("Next time off body S")).toBeInTheDocument();
     expect(screen.getByText("My tasks body L")).toBeInTheDocument();
     expect(screen.getByText("This week body M")).toBeInTheDocument();
-    // Everybody's, an employee's too (WALK_QUESTIONS § 35 (a)).
+    // Everybody's, an employee's too.
     expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
     expect(screen.queryByText(/Processes body/)).not.toBeInTheDocument();
   });

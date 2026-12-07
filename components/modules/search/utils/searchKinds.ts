@@ -1,7 +1,7 @@
 import { postHref } from "@/lib/navigation/postLink";
 import type { SearchItem, SearchKind } from "@/models/search";
 
-/** Group headings, sentence case (`ui/NAMING.md` § 1) — keys of the `search` catalogue. */
+/** Group headings, sentence case — keys of the `search` catalogue. */
 export const SEARCH_KIND_LABELS = {
   PEOPLE: "kinds.people",
   DEPARTMENT: "kinds.departments",

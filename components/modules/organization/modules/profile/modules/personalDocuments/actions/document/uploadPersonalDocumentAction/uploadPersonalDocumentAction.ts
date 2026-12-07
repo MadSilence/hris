@@ -32,7 +32,7 @@ export type UploadPersonalDocumentActionInput = {
   folderId?: string | null;
   categoryId?: string | null;
   visibility?: DocumentVisibility | null;
-  /** The last valid day (documents-expiry X05); required when the category requires one — the backend says so. */
+  /** The last valid day; required when the category requires one — the backend says so. */
   expiresOn?: string | null;
 };
 

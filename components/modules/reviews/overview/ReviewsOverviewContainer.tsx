@@ -30,8 +30,8 @@ import { REVIEW_KIND_KEYS, type CycleSummary } from "@/models/reviews";
 export const cycleHref = (id: string) => `/reviews/cycles/${id}`;
 
 /**
- * Reviews → Overview: every review cycle, each with how far along it is (REVIEWS_DESIGN.md § 12.2), and below them the
- * templates cycles are started from (REVIEWS_PLAN.md 11.2). Somebody who does not run cycles has nothing here and is
+ * Reviews → Overview: every review cycle, each with how far along it is, and below them the
+ * templates cycles are started from. Somebody who does not run cycles has nothing here and is
  * sent to My Reviews.
  */
 export function ReviewsOverviewContainer() {
@@ -119,7 +119,7 @@ export function ReviewsOverviewContainer() {
 
 /**
  * "Add Cycle": straight to a blank cycle while there are no templates; with templates, a menu offers a blank one or
- * a draft copied from a template (11.2).
+ * a draft copied from a template.
  */
 function AddCycleButton({ templates, busy, onBlank, onTemplate }: {
   templates: CycleSummary[];

@@ -4,15 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * A page's heading row that stays in view while the content under it scrolls — for an editor whose
- * Save sits in the heading and whose content is longer than the window (a review form, a cycle, a
- * review being written).
- *
- * It sticks to the app's scrolling `main`. Its white reaches the window's edges past the page's own
- * width, so the content does not show beside it, and a hairline under it appears once it has stuck — at
- * rest the heading reads like any other. Both are a `border-image` drawn outward: it paints past the
- * bar without making the page wider, which a wide pseudo-element did (a horizontal scrollbar), clipped
- * or not.
+ * A page's heading row that stays in view while the content scrolls — for an editor whose Save sits in the heading.
+ * Its white reaches the window's edges, and a hairline appears once it has stuck. Both are a `border-image` drawn
+ * outward: it paints past the bar without making the page wider (a wide pseudo-element caused a horizontal scrollbar).
  */
 export function StickyPageBar({ children, className }: { children: React.ReactNode; className?: string }) {
   const bar = useRef<HTMLDivElement>(null);

@@ -21,7 +21,7 @@ const isChoice = (t: QuestionType) => t === "SINGLE_CHOICE" || t === "MULTIPLE_C
 const newId = () => crypto.randomUUID();
 
 /**
- * A questionnaire's questions, defined on the task itself (DECISIONS.md § "Lifecycle tasks", A5). Each keeps
+ * A questionnaire's questions, defined on the task itself. Each keeps
  * the id it was given here across saves, so an answer can say which question it answered. A choice lists its
  * options one per line.
  */
@@ -85,7 +85,7 @@ export function QuestionsEditor({ idPrefix, questions, disabled, onChange }: {
               />
             )}
             {!disabled && (
-              // The first has no Move up and the last no Move down: hidden in place, not greyed (NEVER-DISABLED).
+              // The first has no Move up and the last no Move down: hidden in place, not greyed.
               <div className="flex justify-end gap-1">
                 <Button type="button" variant="ghost" size="icon" className={cn("h-7 w-7", i === 0 && "invisible")} aria-label={t("questions.moveUp")} onClick={() => move(i, -1)}>
                   <Icon icon={ArrowUp02Icon} size="sm" />

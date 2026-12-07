@@ -124,7 +124,7 @@ Every item has an icon (ACTIONS_AND_MENUS § 2).
 - Used here only; the template cards in New automation are a simpler sibling.
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-6** — the grey example stays in the AI prompt (an exception for it only). **Q-7** — Paused is the inactive tone with the `pause` icon. **Q-9** — the status chips stay. **Owner:** "Also tell" is not in the product; Automations is an item of the main sidebar (`/automations`).
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-6** — the grey example stays in the AI prompt (an exception for it only). **Q-7** — Paused is the inactive tone with the `pause` icon. **Q-9** — the status chips stay. **Owner:** "Also tell" is not in the product; Automations is an item of the main sidebar (`/automations`).
 
 ---
 

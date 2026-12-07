@@ -17,10 +17,8 @@ jest.mock("@/components/providers/CurrentUserProvider", () => ({
 }));
 
 /**
- * The tabs read one thing: what the server says this caller may do **to this person**. The client
- * deriving it from its own scope names is what this replaced, and a missing map is what once hid
- * Documents and Time off from everybody — so both the presence and the absence of a capability are
- * pinned here.
+ * The tabs read one thing: what the server says this caller may do **to this person**. Both the presence and the
+ * absence of a capability are pinned here.
  */
 describe("ProfileTabsNav", () => {
   // Radix puts `role="tab"` on the anchor it renders through `asChild`, so the trigger is a tab
@@ -31,8 +29,8 @@ describe("ProfileTabsNav", () => {
     replace.mockReset();
   });
 
-  // Public profile and Forms carry no resource yet. Notes does since 2026-11-27 (PEOPLE.NOTES), Tasks since
-  // 2026-11-30 (PEOPLE.LIFECYCLE_PROCESSES, or one's own profile), Salary since 2026-12-01 (PEOPLE.SALARY, or one's own).
+  // Public profile and Forms carry no resource. Notes needs PEOPLE.NOTES, Tasks PEOPLE.LIFECYCLE_PROCESSES (or one's
+  // own profile), Salary PEOPLE.SALARY (or one's own).
   const UNGATED = ["Public profile", "Personal info", "Forms"];
 
   const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
@@ -83,7 +81,7 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).toEqual(UNGATED);
   });
 
-  // The person's own Notes tab comes with the first note shown to them — the server's VIEW on themself (N15).
+  // The person's own Notes tab comes with the first note shown to them — the server's VIEW on themself.
   it("shows Notes only with VIEW on the person's notes", () => {
     viewerId = "u1";
     const { rerender } = render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
@@ -92,7 +90,7 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).toContain("Notes");
   });
 
-  // TO3: a colleague without access to the person's processes has no Tasks tab; the person themself always has it.
+  // A colleague without access to the person's processes has no Tasks tab; the person themself always has it.
   it("shows Tasks to whoever sees the person's processes and to the person, nobody else", () => {
     const { unmount } = render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
     expect(tabNames()).not.toContain("Tasks");
@@ -105,7 +103,7 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).toContain("Tasks");
   });
 
-  // SK24: salary is its own right — the manager and any colleague without it have no Salary tab; SK18: the person
+  // Salary is its own right — the manager and any colleague without it have no Salary tab; the person
   // always sees their own.
   it("shows Salary to a holder of the salary right and to the person, nobody else", () => {
     const { unmount } = render(<ProfileTabsNav userId="u1" managerId="boss" capabilities={{ "PEOPLE.PROFILE": ["VIEW"] }}/>);
@@ -124,7 +122,7 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).toContain("Salary");
   });
 
-  // Q6: Reviews shows to the person, their line manager and REVIEWS.RESULT holders — nobody else.
+  // Reviews shows to the person, their line manager and REVIEWS.RESULT holders — nobody else.
   it("shows Reviews to the person themself", () => {
     viewerId = "u1";
     render(<ProfileTabsNav userId="u1"/>);
@@ -145,7 +143,7 @@ describe("ProfileTabsNav", () => {
     expect(tabNames()).not.toContain("Reviews");
   });
 
-  // W11: a hidden tab opened by its address sends the reader to the first tab they may see.
+  // A hidden tab opened by its address sends the reader to the first tab they may see.
   it("sends a reader who typed a hidden tab's address to their first visible tab", () => {
     pathname = "/organization/people/u1/attendance";
     render(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.DOCUMENTS": ["VIEW"] }}/>);

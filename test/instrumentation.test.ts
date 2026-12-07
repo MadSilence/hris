@@ -3,7 +3,7 @@ jest.mock("@sentry/nextjs", () => ({ init: (...args: unknown[]) => init(...args)
 
 import { register } from "../instrumentation";
 
-/** The server side of Sentry starts on Node with a DSN, in development too (HARDENING_PLAN 7.10). */
+/** The server side of Sentry starts on Node with a DSN, in development too. */
 describe("instrumentation.register", () => {
   const saved = { ...process.env };
   const env = (over: Record<string, string | undefined>) => {

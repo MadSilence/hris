@@ -45,7 +45,7 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
           setActiveId(pickedRef.current);
           return;
         }
-        // The section in view (QA35): the last one whose top has reached the top of the area. A short last section
+        // The section in view: the last one whose top has reached the top of the area. A short last section
         // never reaches it — at the bottom of the scroll the last section is the one in view.
         const present = sectionIds.filter((id) => sectionsRef.current[id]);
         const atBottom = current + container.clientHeight >= container.scrollHeight - 2;

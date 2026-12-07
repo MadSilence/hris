@@ -6,9 +6,8 @@ import type { SentencePart } from "@/components/modules/automations/contracts";
 import { cn } from "@/lib/cn";
 
 /**
- * "In short" (`automations-editor` → Layout 3): the automation read as one sentence. Key words are chips; the selected
- * step's words are stronger; before anything is picked, its parts are grey dashed chips (F2). Two lines, then
- * "Show all" (H4).
+ * "In short": the automation read as one sentence. Key words are chips; the selected step's words are stronger;
+ * before anything is picked, its parts are grey dashed chips. Two lines, then "Show all".
  */
 export const SentenceCard: React.FC<{ parts: SentencePart[]; selectedStepId: string | null }> = ({ parts, selectedStepId }) => {
   const t = useTranslations("automationsEditor");

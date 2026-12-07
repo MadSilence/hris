@@ -21,8 +21,8 @@ const TOOLS: { id: BlockTool; icon: IconSvgElement }[] = [
 ];
 
 /**
- * The canvas tool block (`automations-editor` → Layout 5): floating top left, five icon buttons with a light tooltip
- * (title + one line). In read mode noddo AI and Add a step are hidden. The open tool's button is pressed.
+ * The canvas tool block, floating top left. In read mode noddo AI and Add a step are hidden. The open tool's button is
+ * pressed.
  */
 export const ToolBlock: React.FC<{
   open: ToolId | null;
@@ -74,9 +74,8 @@ export const ToolBlock: React.FC<{
 };
 
 /**
- * The tool window (Layout 6, the designers' fixes E1–E2): joined to the block like an ear — no corner where they meet —
- * full height, 320 (noddo AI 400), a hairline and level 3. The header is 53 high with × at its right. `footer` is pinned
- * to the window's bottom (Add a step's hint, noddo AI's composer). The runs part's windows bring the same frame.
+ * The tool window, joined to the block with no corner where they meet. `footer` is pinned to the window's bottom (Add
+ * a step's hint, noddo AI's composer). The runs part's windows bring the same frame.
  */
 export const ToolWindowFrame: React.FC<{
   title: string;
@@ -103,7 +102,6 @@ export const ToolWindowFrame: React.FC<{
   );
 };
 
-/** E2: 53 high, padding 0 8 0 16, the title 15/22 600, × 32 with a 20 icon, a hairline under it. */
 export const ToolWindowHeader: React.FC<{ title: React.ReactNode; onClose: () => void; closeLabel: string }> = ({ title, onClose, closeLabel }) => (
   <header className="flex h-[53px] shrink-0 items-center gap-2 border-b border-divider pr-2 pl-4">
     <h2 className="min-w-0 flex-1 truncate text-card-title text-primary">{title}</h2>

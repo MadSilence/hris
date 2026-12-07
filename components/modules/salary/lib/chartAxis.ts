@@ -1,5 +1,5 @@
 /**
- * The Salary history's axis (SK01, SK16; SPEC § 15): from the person's own lowest and highest salary **with room**,
+ * The Salary history's axis: from the person's own lowest and highest salary **with room**,
  * never from zero, in 3–5 round steps — 1, 2, 2.5 or 5 × 10ⁿ. €3,300…€4,200 reads €3k · €3.5k · €4k · €4.5k.
  */
 export type Axis = { min: number; max: number; step: number; ticks: number[] };
@@ -47,8 +47,8 @@ export const salaryAxis = (values: number[]): Axis => {
 };
 
 /**
- * Which labels of a row of labels can be drawn without touching (SK01: "colliding labels skipped, the current one
- * always shows"). `xs` are the labels' centres in order, `width` the room one needs; the one at `keep` always stays,
+ * Which labels of a row of labels can be drawn without touching (colliding labels are skipped, the current one
+ * always shows). `xs` are the labels' centres in order, `width` the room one needs; the one at `keep` always stays,
  * and the others are taken from the left while they clear the last one kept and the kept one.
  */
 export const visibleLabels = (xs: number[], width: number, keep: number): boolean[] => {
@@ -78,9 +78,8 @@ const LINE_H = 16;
 const touches = (a: LabelBox, b: LabelBox) => Math.abs(a.y - b.y) < LINE_H && a.left < b.right && a.right > b.left;
 
 /**
- * Where the scheduled change's label goes (SK07): ending at its dot, else starting after it when there is room on the
- * right, else not drawn — it never covers the current amount, which always shows (SK01). The walk of 2026-12-02 found
- * "£4,170 scheduled · +1.7%" written over "£4,100".
+ * Where the scheduled change's label goes: ending at its dot, else starting after it when there is room on the right,
+ * else not drawn — it never covers the current amount, which always shows.
  */
 export const scheduledLabelAnchor = (
   dot: { x: number; y: number },

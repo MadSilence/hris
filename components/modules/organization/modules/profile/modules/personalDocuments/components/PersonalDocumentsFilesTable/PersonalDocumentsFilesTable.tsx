@@ -59,51 +59,48 @@ type PersonalDocumentsFilesTableProps = {
   onMove?: (document: DocumentDTO) => void;
   onRename?: (document: DocumentDTO) => void;
   onPreview?: (document: DocumentDTO) => void;
-  /** Bulk selection (D2): the ids picked, and how to toggle one or all. Absent, the table has no checkboxes. */
+  /** Bulk selection: the ids picked, and how to toggle one or all. Absent, the table has no checkboxes. */
   selectedIds?: Set<string>;
   onToggleSelected?: (id: string) => void;
   onToggleAllSelected?: () => void;
-  /** Only for those who manage documents (D3): HR only, or the person too. */
+  /** Only for those who manage documents: HR only, or the person too. */
   onChangeVisibility?: (document: DocumentDTO, visibility: DocumentVisibility) => void;
-  /** The person's first name, for "Hidden from Reza" / "Visible to Reza" (DT11). */
+  /** The person's first name, for "Hidden from Reza" / "Visible to Reza". */
   personFirstName?: string | null;
   getDownloadUrl: (documentId: string) => string;
-  /** The latest signing of a file, for its pill and its menu (documents-send-for-signature S06, S10–S12). */
+  /** The latest signing of a file, for its pill and its menu. */
   signingOf?: (document: DocumentDTO) => EnvelopeDTO | undefined;
   /** Only for those who may send a person's documents for signature; a PDF only. */
   onSendForSignature?: (document: DocumentDTO) => void;
   onOpenSigning?: (document: DocumentDTO) => void;
-  /** "Request the new one" on a file that is expiring or expired (documents-requests R01). */
+  /** "Request the new one" on a file that is expiring or expired. */
   onRequestNew?: (document: DocumentDTO) => void;
-  /**
-   * The Expiring view (X02 / D02, QA36): "Request the new one" is a secondary 32 button at the row's end on hover, not
-   * only an item in the ⋯.
-   */
+  /** The Expiring view: "Request the new one" is also a button at the row's end on hover, not only an item in the ⋯. */
   requestNewOnRow?: boolean;
-  /** Edit expiry date (documents-expiry X03, X04); not on a signed file. */
+  /** Edit expiry date; not on a signed file. */
   onEditExpiry?: (document: DocumentDTO) => void;
-  /** Columns this reader hid (T22–T23): "category", "visibility", "expires", "size", "uploaded". The name always stays. */
+  /** Columns this reader hid: "category", "visibility", "expires", "size", "uploaded". The name always stays. */
   hiddenColumns?: string[];
   /** The picker at the end of the header row. */
   columnPicker?: React.ReactNode;
-  /** Who can see — not shown to the person on their own tab (T18). */
+  /** Who can see — not shown to the person on their own tab. */
   showVisibility?: boolean;
-  /** Starred (V2-Starred, DT22): a Folder column after the name — the folder's name, or "—". */
+  /** Starred: a Folder column after the name — the folder's name, or "—". */
   folderNames?: Map<string, string>;
   /**
-   * All documents (documents-expiry F4): the rows grouped under folder headings — files in no folder first, then each
+   * All documents: the rows grouped under folder headings — files in no folder first, then each
    * folder by name. The map names each folder; absent, the list is not grouped.
    */
   groupByFolder?: { names: Map<string, string>; looseLabel: string };
 };
 
-/** The columns the picker may hide, in the table's order (T22, DT27): Category · Expires · Who can see · Size · Uploaded. */
+/** The columns the picker may hide, in the table's order: Category · Expires · Who can see · Size · Uploaded. */
 export const DOCUMENT_COLUMNS = ["category", "expires", "visibility", "size", "uploaded"] as const;
 
-/** Size is off until somebody turns it on (DT10). */
+/** Size is off until somebody turns it on. */
 export const DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT = ["size"];
 
-/** Rows in order, each carrying the heading to draw above it when it starts a group (F4). */
+/** Rows in order, each carrying the heading to draw above it when it starts a group. */
 const grouped = (
   documents: DocumentDTO[],
   by: PersonalDocumentsFilesTableProps["groupByFolder"],
@@ -128,7 +125,7 @@ const Head: React.FC<{
   sort: DocumentSort;
   onSortChange: (sort: DocumentSort) => void;
   className?: string;
-  /** The Name column: held still when the table scrolls sideways (QA23). */
+  /** The Name column: held still when the table scrolls sideways. */
   sticky?: boolean;
 }> = ({ field, label, sort, onSortChange, className, sticky = false }) => {
   const active = sort.field === field;
@@ -145,8 +142,8 @@ const Head: React.FC<{
 };
 
 /*
- * Column widths from X01-List (DT30): the name takes the rest and cuts with …, so the table fits a 1440 window with no
- * sideways scroll. Each width carries the 16 between columns.
+ * Column widths: the name takes the rest and cuts with …, so the table fits a 1440 window with no sideways scroll. Each
+ * width carries the 16 between columns.
  */
 const W = {
   check: "w-10",
@@ -159,7 +156,7 @@ const W = {
   actions: "w-28",
   actionsWide: "w-[248px]",
 } as const;
-/** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it (QA23). */
+/** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it. */
 const PX = { folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
 
 export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTableProps> = ({
@@ -250,8 +247,8 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             </TableRow>
           )}
           <TableRow
-            // One click opens the preview, Enter on the focused row too (the owner's A11, 2026-11-20 — the double click
-            // of 2026-11-04 is gone); the checkbox, the quick actions and the menu keep their own clicks.
+            // One click opens the preview, Enter on the focused row too; the checkbox, the quick actions and the menu keep
+            // their own clicks.
             tabIndex={0}
             data-state={selectedIds?.has(document.id) ? "selected" : undefined}
             className={cn(
@@ -264,7 +261,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             onKeyDown={(event) => {
               if (event.key === "Enter" && event.target === event.currentTarget && onPreview) {
                 // The preview takes focus onto its Close button; left alone, this same Enter then clicks it and the
-                // preview shuts the moment it opens (walk of 2026-11-06).
+                // preview shuts the moment it opens.
                 event.preventDefault();
                 onPreview(document);
               }
@@ -283,7 +280,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               <div className="flex min-w-0 items-center gap-3">
                 <FileTypeTile mimeType={document.mimeType} name={document.name} />
                 <DocumentName name={document.name} />
-                {/* A signed copy carries the green mark (S06, D01); a file out for signature, its pill (S06, S08). */}
+                {/* A signed copy carries the green mark; a file out for signature, its pill. */}
                 {document.signedAt && <Icon icon={SignatureIcon} size="sm" className="size-3.5 shrink-0 text-status-approved-icon" />}
                 {signing && !document.signedAt && <SigningPill envelope={signing} />}
               </div>
@@ -328,7 +325,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                 {shortDates.date(document.createdAt)}</TableCell>
             )}
 
-            {/* Quick actions on hover (V2-List): Download, Star, then the menu, always reachable by keyboard. */}
+            {/* Quick actions on hover: Download, Star, then the menu, always reachable by keyboard. */}
             <TableCell className="text-right" data-row-control>
               <div className="flex items-center justify-end gap-0.5">
               {wideActions && onRequestNew && (document.expiryState === "EXPIRING" || document.expiryState === "EXPIRED") && (
@@ -377,12 +374,12 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               onMove ||
               onChangeVisibility ||
               onDelete ? (
-              // ⋯ on hover too, like Download and Star (V2-List, QA8); on touch, and while its menu is open, it stays.
+              // ⋯ on hover too, like Download and Star; on touch, and while its menu is open, it stays.
               <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
               <RowActionsMenu label={t("documents.table.actions")} className="min-w-[230px]" stopPropagation>
                 {/*
-                  S01-Menu: Rename · Edit expiry date · Send for signature · Move to… · Who can see › · — Move to trash.
-                  Download is the row's hover action, always visible on touch, and is not copied in here (U11).
+                  The menu: Rename · Edit expiry date · Send for signature · Move to… · Who can see › · — Move to trash.
+                  Download is the row's hover action, always visible on touch, and is not copied in here.
                 */}
                 {onRename && !document.signedAt && !out ? (
                   <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onRename(document)}>
@@ -394,7 +391,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                     {tSigning("expiry.edit")}
                   </RowAction>
                 ) : null}
-                {/* Signing (S01, S10–S12): Send for a PDF not out and not signed; the Signing panel when there is one. */}
+                {/* Signing: Send for a PDF not out and not signed; the Signing panel when there is one. */}
                 {onSendForSignature && document.mimeType === "application/pdf" && !document.signedAt && !out ? (
                   <RowAction icon={<Icon icon={SignatureIcon} size="sm" />} onClick={() => onSendForSignature(document)}>
                     {tSigning("menu.send")}
@@ -421,7 +418,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                       <Icon icon={SquareLock02Icon} size="sm" />
                       {t("documents.table.whoCanSee")}
                     </DropdownMenuSubTrigger>
-                    {/* Plain items, not a radio group (DT12: the live pick changed nothing) — each calls the change itself. */}
+                    {/* Plain items, not a radio group (a radio group's live pick changed nothing) — each calls the change itself. */}
                     <DropdownMenuSubContent className="min-w-[230px]" onClick={(e) => e.stopPropagation()}>
                       <DropdownMenuItem className="cursor-pointer" onSelect={() => onChangeVisibility(document, "HR_ONLY")}>
                         <Icon icon={ViewOffSlashIcon} size="sm" />

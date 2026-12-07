@@ -40,13 +40,9 @@ function formatMoney(record: ObjectRecord, locale?: string): string {
 }
 
 /**
- * One line for a MONEY, ADDRESS or OBJECT value — for a table cell or a file, where the profile's
- * record view does not fit. These values are stored as a list of records, and a list cell used to
- * print the JSON.
- *
- * MONEY reads "€48,000.00"; ADDRESS joins its non-empty parts; OBJECT shows its one record's values,
- * or "N entries" when there are several (`t` is `useTranslations("common")`). `locale` is the page's
- * (`useDisplayLocale()`) — money is written in it.
+ * One line for a MONEY, ADDRESS or OBJECT value, for a table cell or a file. MONEY reads "€48,000.00"; ADDRESS joins
+ * its non-empty parts; OBJECT shows its one record's values, or "N entries" for several. `locale` is the page's
+ * (`useDisplayLocale()`).
  */
 export function objectValueSummary(
   t: ReturnType<typeof useTranslations<"common">>,

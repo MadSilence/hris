@@ -79,7 +79,7 @@ const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
 const DAY = 86_400_000;
 const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
 
-/* D01 (DS10b): the name takes the rest and cuts with …; every other column is as wide as drawn, gap included. */
+/* The name takes the rest and cuts with …; every other column is as wide as drawn, gap included. */
 const W = {
   check: "w-10",
   person: "w-[216px]",
@@ -92,10 +92,10 @@ const W = {
   due: "w-[136px]",
   status: "w-[168px]",
 } as const;
-/** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it (QA23). */
+/** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it. */
 const PX = { person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
 
-/** A person in a cell (D01, D04): avatar 22 — their photo, or initials on their colour — and the name, 14/18. */
+/** A person in a cell: their photo or initials, and the name. */
 function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
   if (!name) return <span className="text-tertiary">—</span>;
   return (
@@ -107,11 +107,8 @@ function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avat
 }
 
 /**
- * The **Documents** item (documents-section D01–D14): everyone's documents the reader may see — all of them, what is
- * expiring, what is out for signature and whose turn it is, which requests are open. Only Person and Category filter
- * them, and every view's count follows them (DS5). The view lives in the address (`?view=`), so Back, Forward and a
- * shared link land on it (DS4). Only for those who manage other people's documents; the sidebar hides the item from
- * everybody else.
+ * The **Documents** item: everyone's documents the reader may see, by view. The view lives in the address (`?view=`)
+ * so Back and a shared link land on it.
  */
 export function DocumentsSection({ initialView }: { initialView: View }) {
   const t = useTranslations("signing");
@@ -165,7 +162,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const onePerson: SectionFacet | null = personIds.length === 1
     ? (people.find((p) => p.id === personIds[0]) ?? { id: personIds[0], name: "", count: 0 })
     : null;
-  // D06 (B8): "Senior product designer · Design" — each part only when the reader may see it.
+  // "Senior product designer · Design" — each part only when the reader may see it.
   const onePersonRole = [onePerson?.jobName, onePerson?.departmentName].filter(Boolean).join(" · ");
 
   const sortBy = (by: SectionSort) => setSort((s) => ({ by, asc: s.by === by ? !s.asc : by !== "UPLOADED" }));
@@ -174,7 +171,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       <SortHeader label={label} active={sort.by === by} ascending={sort.asc} onClick={() => sortBy(by)} />
     </TableHead>
   );
-  /** A header drawn as sorted, for a list the backend always orders one way (D02 Expires ↑, D03/D04 Due ↑). */
+  /** A header drawn as sorted, for a list the backend always orders one way (Expires ↑, Due ↑). */
   const fixedHead = (label: string, className?: string) => (
     <TableHead className={className}>
       <span className="inline-flex items-center gap-1 text-primary">
@@ -193,7 +190,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
     const rows = documents.data?.pages.flatMap((p) => p.rows) ?? [];
     setAsking({ document, personId, personName: name, documents: rows.filter((r) => r.personId === personId).map((r) => r.document) });
   };
-  // DS2: Request asks the picked person, or picks one first.
+  // Request asks the picked person, or picks one first.
   const requestFromToolbar = () => {
     if (onePerson) askFor(onePerson.id, onePerson.name, null);
     else setPickingPerson(true);
@@ -359,7 +356,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                 <TableCell><ExpiryCell document={r.document} /></TableCell>
                 <TableCell className="tabular-nums text-tertiary">{dates.date(r.document.createdAt)}</TableCell>
                 <TableCell className="text-right" data-row-control>
-                  {/* D02 (DS16): once asked, the row says so; until then, on hover, a secondary 32 button asks. */}
+                  {/* Once asked, the row says so; until then a button on hover asks. */}
                   {r.askedOn ? (
                     <span className="inline-flex items-center gap-1.5 text-hint text-secondary">
                       <Icon icon={CheckmarkCircle02Icon} size="sm" className="size-3.5 text-status-approved-icon" />
@@ -387,7 +384,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       if (signings.isError) return failed(signings.error, () => void signings.refetch());
       const rows = signings.data ?? [];
       if (!signings.isLoading && rows.length === 0) {
-        // D09b (DS14): nothing out — and the way to send one, through the document picker (D14).
+        // Nothing out — and the way to send one, through the document picker.
         return empty("signing", t("section.empty.signing"), t("section.empty.signingBody"), (
           <Button type="button" variant="secondary" onClick={() => setPicking(true)}>
             <Icon icon={SignatureIcon} size="sm" />
@@ -470,7 +467,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
     if (requests.isError) return failed(requests.error, () => void requests.refetch());
     const rows = requests.data ?? [];
     if (!requests.isLoading && rows.length === 0) {
-      // D09c (DS14): no open requests — and Request, the same flow as the toolbar's.
+      // No open requests — and Request, the same flow as the toolbar's.
       return empty("requests", t("section.empty.requests"), t("section.empty.requestsBody"), (
         <Button type="button" variant="secondary" onClick={requestFromToolbar}>
           <Icon icon={FileImportIcon} size="sm" />
@@ -495,7 +492,6 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             return (
               <TableRow key={r.taskId} className="group/row h-14 cursor-pointer" onClick={(e) => isRowClick(e) && router.push(`/organization/people/${r.personId}/documents`)}>
                 <TableCell {...stickyColumn("name")}>
-                  {/* D04 (DS17): the request tile, and "Upload: Passport" on one line. */}
                   <span className="flex min-w-0 items-center gap-3">
                     <span className="grid size-7 flex-none place-items-center rounded-control bg-accent-subtle text-accent-text">
                       <Icon icon={FileImportIcon} size="sm" />
@@ -542,8 +538,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         <PageTitle>{t("section.title")}</PageTitle>
         <p className="text-body text-secondary">{t("section.subtitle")}</p>
       </div>
-      {/* D01 (DS1): the switch as wide as its labels; three views with their icons; every count in its pill, kept while
-          a list loads or fails. */}
+      {/* Every count stays while a list loads or fails. */}
       <SegmentedControl
         aria-label={t("section.title")}
         fill={false}
@@ -558,7 +553,6 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         value={view}
         onChange={(v) => setView(v)}
       />
-      {/* DS2: Search · Person · Category, Clear all; Request on the right. */}
       <div className="flex flex-wrap items-center gap-2">
         <SearchBox value={q} onChange={setQ} aria-label={t("section.search")} className="w-[260px]" size="md" />
         <FacetChip
@@ -568,7 +562,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           options={people}
           onChange={setPersonIds}
         />
-        {/* DS15: a company with no categories is not offered the filter. */}
+        {/* A company with no categories is not offered the filter. */}
         {categories.length > 0 || categoryIds.length > 0 ? (
           <FacetChip
             label={t("section.category")}
@@ -588,7 +582,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           {t("section.request")}
         </Button>
       </div>
-      {/* D06 (DS9): one person picked — a quiet strip with Open profile right after the name. */}
+      {/* One person picked — a quiet strip with Open profile right after the name. */}
       {onePerson && (
         <div className="-mb-2 flex items-center gap-2.5 rounded-card bg-subtle px-3.5 py-2.5">
           <PersonAvatar name={onePerson.name} avatarUrl={onePerson.avatarUrl} size={22} />
@@ -693,7 +687,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   );
 }
 
-/** Download, Star and ⋯ at a row's end (D01); Download and Star show on hover, always on touch, and are not copied into ⋯ (U11). */
+/** Download, Star and ⋯ at a row's end; Download and Star show on hover, always on touch, and are not copied into ⋯. */
 function RowQuickActions({
   document,
   onToggleStar,
@@ -732,8 +726,8 @@ function RowQuickActions({
       >
         <Icon icon={StarIcon} size="sm" className={document.isStarred ? "fill-current text-status-pending-icon" : "text-secondary"} />
       </button>
-      {/* Download is the row's own hover action, always visible on touch — never copied in here (U11). */}
-      {/* ⋯ on hover too (V2-List, QA8); on touch, and while its menu is open, it stays. */}
+      {/* Download is the row's own hover action, always visible on touch — never copied in here. */}
+      {/* ⋯ on hover too; on touch, and while its menu is open, it stays. */}
       {onSend || onRequest ? (
       <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
       <RowActionsMenu label={tOrg("documents.table.actions")} stopPropagation>
@@ -755,7 +749,7 @@ function RowQuickActions({
 }
 
 /**
- * A filter chip with its menu (D05, DS7, DS8): ticks and counts, only what has documents, no search row of its own.
+ * A filter chip with its menu: ticks and counts, only what has documents, no search row of its own.
  * Picked, the chip reads "Person: Meryem Alaoui", or "Category: Identity +3" on one line.
  */
 function FacetChip({
@@ -798,7 +792,7 @@ function FacetChip({
   );
 }
 
-/** Request from the toolbar with nobody picked (DS2): whom to ask, first. */
+/** Request from the toolbar with nobody picked: whom to ask, first. */
 function PickPersonDialog({ onCloseAction, onNextAction }: { onCloseAction: () => void; onNextAction: (user: PickedUser) => void }) {
   const t = useTranslations("signing");
   const [user, setUser] = React.useState<PickedUser | null>(null);
@@ -828,7 +822,7 @@ function PickPersonDialog({ onCloseAction, onNextAction }: { onCloseAction: () =
   );
 }
 
-/** D11 (DS13): the header stays; each row is skeleton per cell, with shimmer. */
+/** The header stays; each row is skeleton per cell, with shimmer. */
 function SkeletonRows() {
   return (
     <>
@@ -855,7 +849,7 @@ function SkeletonRows() {
   );
 }
 
-/** The endless list's foot (PRODUCT-RULES § Lists): the next page loads when it scrolls into view. */
+/** The endless list's foot: the next page loads when it scrolls into view. */
 function InfiniteSentinel({ onReachAction, busy, label }: { onReachAction: () => void; busy: boolean; label: string }) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {

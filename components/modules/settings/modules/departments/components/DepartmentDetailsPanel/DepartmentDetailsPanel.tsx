@@ -86,7 +86,6 @@ export function DepartmentDetailsPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-5 p-6">
-      {/* Header */}
       <div className="flex flex-none items-start gap-4">
         <div className="flex h-12 w-12 flex-none items-center justify-center rounded-popover bg-mist">
           <DepartmentIcon />
@@ -142,7 +141,6 @@ export function DepartmentDetailsPanel({
         </div>
       </div>
 
-      {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
         <TabsList className="flex-none">
           <TabsTrigger value="overview" className="flex items-center gap-2">
@@ -156,7 +154,6 @@ export function DepartmentDetailsPanel({
         </TabsList>
 
         <TabsContent value="overview" className="mt-5 -mx-1.5 min-h-0 flex-1 space-y-5 overflow-y-auto px-1.5">
-          {/* Description */}
           <div>
             <h3 className="mb-2 text-hint font-semibold text-tertiary">{tCommon("fields.description")}</h3>
             {department.description ? (
@@ -166,16 +163,13 @@ export function DepartmentDetailsPanel({
             )}
           </div>
 
-          {/* Lead */}
           <LeadSection department={department} />
 
-          {/* Parent department */}
           <div>
             <h3 className="mb-2 text-hint font-semibold text-tertiary">{t("labels.parent")}</h3>
             <p className="text-body text-secondary">{parentName ?? tShared("noneTopLevel")}</p>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-control border border-divider p-3.5">
               <p className="mb-1 text-hint text-tertiary">{tShared("directPeople")}</p>

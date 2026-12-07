@@ -2,7 +2,7 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { PersonEmails, UnsubscribeResult } from "@/models/email";
 
 /**
- * Email (EMAIL_NOTIFICATIONS_DESIGN.md). The unsubscribe paths are public — `/public/email/` is in
+ * Email. The unsubscribe paths are public — `/public/email/` is in
  * `publicBackendPaths`, so no session travels with them; the token in the query is the credential.
  */
 export class HrisApiEmailClient {
@@ -28,7 +28,7 @@ export class HrisApiEmailClient {
   }
 
   /**
-   * "Try again" on a bounced address (AQ-08): lifts the block and sends again at once. `resent` is INVITATION for
+   * "Try again" on a bounced address: lifts the block and sends again at once. `resent` is INVITATION for
    * somebody still invited, else null — no other email body is kept.
    */
   public async tryAgain(userId: string): Promise<{ lifted: boolean; resent: string | null }> {

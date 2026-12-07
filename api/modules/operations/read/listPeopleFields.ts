@@ -1,7 +1,7 @@
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { Operation } from "../operation";
 
-/** R1 — the fields this reader may filter and sort people by. */
+/** The fields this reader may filter and sort people by. */
 export const listPeopleFields: Operation = {
   name: "list_people_fields",
   description:

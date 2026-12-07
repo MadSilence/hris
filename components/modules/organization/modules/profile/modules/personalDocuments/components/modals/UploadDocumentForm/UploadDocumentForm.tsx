@@ -34,7 +34,7 @@ export type FolderOption = {
 export type CategoryOption = {
   id: string;
   name: string;
-  /** A file of this category cannot be filed without a date (documents-expiry X05b). */
+  /** A file of this category cannot be filed without a date. */
   requiresExpiry?: boolean;
 };
 
@@ -43,18 +43,18 @@ export type UploadDocumentFormValues = {
   folderId?: string;
   categoryId?: string;
   visibility: DocumentVisibility;
-  /** Valid until (documents-expiry X05), ISO; "" for none. */
+  /** Valid until, ISO; "" for none. */
   expiresOn?: string;
 };
 
-/** Where one file stands in an upload (M3): queued, going, in, or refused with why — a refused one stays listed. */
+/** Where one file stands in an upload: queued, going, in, or refused with why — a refused one stays listed. */
 export type UploadFileStatus = { state: "waiting" | "uploading" | "done" } | { state: "failed"; message: string };
 
 /** A file's key in {@link UploadDocumentFormProps.statuses}: the same file picked twice is one. */
 export const uploadFileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
 
 export interface UploadDocumentFormProps {
-  /** Files dropped on the tab or a folder tile before the window opened (T07). */
+  /** Files dropped on the tab or a folder tile before the window opened. */
   initialFiles?: File[];
   /** Each file's progress while the upload runs, by {@link uploadFileKey}. */
   statuses?: Record<string, UploadFileStatus>;
@@ -74,10 +74,7 @@ const ROOT_FOLDER_ID = "root";
 const NO_CATEGORY_ID = "none";
 const MAX_FILE_NAME_LENGTH = 56;
 
-/**
- * A long name cut in the middle, the extension kept: "Employment contract…pdf". The cut is the one ellipsis character
- * (NAMING.md), not three dots, which read "deliberately....pdf" before the extension (walk 2026-12-02).
- */
+/** A long name cut in the middle, the extension kept: "Employment contract…pdf" — one ellipsis character, not three dots. */
 export function shortenFileName(fileName: string) {
   if (fileName.length <= MAX_FILE_NAME_LENGTH) return fileName;
 
@@ -120,7 +117,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   const [tried, setTried] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
   const needsDate = categories.find((c) => c.id === categoryId)?.requiresExpiry === true;
-  // M3-ManyFiles: past a few files the drop area is one row and the list takes the room.
+  // Past a few files the drop area is one row and the list takes the room.
   const compactZone = files.length > 3;
 
   const addFiles = (incoming: FileList | null) => {
@@ -169,14 +166,10 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      {/* M3 (DT14): the files on the left, where they go on the right — a column of 300. */}
+      {/* The files on the left, where they go on the right. */}
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-3">
-          {/*
-            The drop area (M3): 1 px dashed, the subtle fill, a round upload tile, "Drop files here" / "or choose them" —
-            no label and no button; the whole area is the button. With many files it shrinks to one row ("Drop more
-            files", M3-ManyFiles) and the list scrolls inside.
-          */}
+          {/* The whole drop area is the button — no label, no button inside. With many files it shrinks to one row. */}
           <div
             role="button"
             tabIndex={0}
@@ -250,7 +243,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                   key={`${file.name}-${file.size}-${file.lastModified}`}
                   className="flex items-center gap-3 border-t border-divider px-3 py-2.5 first:border-t-0"
                 >
-                  {/* The file's type tile, as every Documents list draws it (DT14). */}
                   <FileTypeTile mimeType={file.type} name={file.name} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body font-medium text-primary" title={file.name}>{shortenFileName(file.name)}</span>
@@ -290,7 +282,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <FieldError>{tried && files.length === 0 ? t("documents.upload.chooseAtLeastOne") : null}</FieldError>
         </div>
 
-        {/* M3, X05 (X8): Folder · Category (optional) · Valid until · Who can see. */}
+        {/* Folder · Category (optional) · Valid until · Who can see. */}
         <div className="flex flex-col gap-5">
         <div className="space-y-2">
           <Label>{t("documents.upload.folder")}</Label>
@@ -309,7 +301,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           />
         </div>
 
-        {/* DS15: a company with no categories is not asked for one. */}
+        {/* A company with no categories is not asked for one. */}
         {categories.length > 0 && (
           <div className="space-y-2">
             <Label>
@@ -348,7 +340,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
             }}
             disabled={isLoading}
           />
-          {/* X05b (X8): a category that needs a date says so under this field, not under the file. */}
+          {/* A category that needs a date says so under this field, not under the file. */}
           <FieldError>{dateError}</FieldError>
         </div>
 
@@ -356,8 +348,8 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <Label id="upload-who-can-see">{t("documents.upload.visibility")}</Label>
 
           {/*
-            Who can see (M3, DT14): two stacked options in a Mist track, each with its eye — Hidden first, and picked by
-            default when filing into somebody else's documents; the person's first name when the files are theirs.
+            Who can see: Hidden first, and picked by default when filing into somebody else's documents; the person's
+            first name when the files are theirs.
           */}
           <div
             role="radiogroup"

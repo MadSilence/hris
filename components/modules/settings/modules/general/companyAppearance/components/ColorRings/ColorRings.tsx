@@ -36,9 +36,8 @@ type Props = {
 type Swatch = { key: string; color: string; label: string; own?: boolean; hexUnder?: boolean };
 
 /**
- * Step 2 (sign-in-appearance § Layout): "From your logo" — up to three rings from the file — a divider, then the nine
- * presets on a 5-column grid and "Your own", a conic ring that opens the picker beside the rings, over the stage, so
- * nothing below moves. One radio group: Tab lands on the picked ring, the arrow keys move along all of them.
+ * Step 2: up to three rings from the logo, the nine presets and "Your own", which opens the picker over the stage
+ * so nothing below moves. One radio group: Tab lands on the picked ring, the arrow keys move along all of them.
  */
 export function ColorRings({
   value,
@@ -181,10 +180,7 @@ export function ColorRings({
   );
 }
 
-/**
- * A quiet line under the rings: 14 icon, 13/18 tertiary. Nothing is blocked. "A little darker" is said in the
- * status-info blue, its icon too (QA18, L3-Adjusted).
- */
+/** A quiet line under the rings; nothing is blocked. */
 function Quiet({ children, tone }: { children: React.ReactNode; tone?: "info" }) {
   return (
     <p className={cn("m-0 flex items-start gap-1.5 text-label font-normal", tone === "info" ? "text-status-info-text" : "text-tertiary")}>

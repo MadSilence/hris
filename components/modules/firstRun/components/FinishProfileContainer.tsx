@@ -32,15 +32,8 @@ import {
 import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
 
 /**
- * *Finish your profile* (`/profile/finish`, the designers' screen `profile-finish`, fix P2): the welcome's W3 without
- * its stepper, reached from the user menu while the person still has a blank field of their own to fill.
- *
- * <p>The fields are those the welcome would ask (`WelcomeService`: the person's own attributes they may edit about
- * themselves, and the preferred name and pronouns when they may set their own — P6), blank ones only, in My profile's order, drawn by the profile's own row so each looks and validates as
- * it does there. The list is taken once, when the page opens: a field filled while it is open stays on it.
- *
- * <p>*Save* writes what was filled and goes back where the person came from; *Not now* goes back without saving. A
- * failed save keeps what was typed and offers Retry.
+ * *Finish your profile*: the welcome's fields step alone, the person's own blank fields only; the list is taken once,
+ * when the page opens. A failed save keeps what was typed.
  */
 export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({ company }) => {
   const t = useTranslations("firstRun");
@@ -52,7 +45,7 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
   const groups = useAttributeGroups();
 
   const [fields, setFields] = React.useState<Attribute[] | null>(null);
-  // The preferred name and the pronouns (P6), blank ones, taken once with the rest; asked above the attributes.
+  // The preferred name and the pronouns, blank ones, taken once with the rest; asked above the attributes.
   const [ownFields, setOwnFields] = React.useState<SelfDescribedField[]>([]);
   const [ownValues, setOwnValues] = React.useState<Record<string, unknown>>({});
   const [values, setValues] = React.useState<Record<string, unknown>>({});
@@ -111,8 +104,7 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
   const saveRef = React.useRef(save);
   saveRef.current = save;
 
-  // Nothing to finish (an old link, a typed address): back where they came from rather than an empty form — walked
-  // 2026-11-19, the page opened with its title and Save over no fields.
+  // Nothing to finish (an old link, a typed address): go back rather than show an empty form.
   const nothingToFinish = fields !== null && fields.length === 0 && ownFields.length === 0;
   React.useEffect(() => {
     if (nothingToFinish) goBack();

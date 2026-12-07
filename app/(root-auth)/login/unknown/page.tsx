@@ -3,9 +3,9 @@ import publicConfig from "@/config/publicConfig";
 import { normalizeCompanyAddress } from "@/lib/companyAddress";
 
 /**
- * `<root>/login/unknown?address=…` — "Log in to your company" for an address a company's own page found nobody at: the
- * address typed in, "We can’t find that company…" under it (the designers' login fix R3). A company's login never draws
- * a form for a company that does not exist; it sends the browser here instead (`app/(company-login)/company-login`).
+ * `<root>/login/unknown?address=…`: "Log in to your company" with the address typed in and "We can’t find that
+ * company…" under it. A company's login sends the browser here rather than drawing a form for a company that does not
+ * exist.
  */
 export const dynamic = "force-dynamic";
 

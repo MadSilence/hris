@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
 type Props = { params: Promise<{ token: string }> };
 
-/** A guest's signed copy (documents-signing G12): the link from "Everyone has signed", thirty days. */
+/** A guest's signed copy: the link from "Everyone has signed", thirty days. */
 export default async function SignedCopyPage({ params }: Props) {
   const { token } = await params;
   const { brand } = await companyAuthBrand();

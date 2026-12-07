@@ -23,22 +23,22 @@ export interface TimeOffDecisionContext {
   answeringOnBehalfOfName: string | null;
   canDecideAnyway: boolean;
   steps: TimeOffApprovalStepDTO[];
-  /** The request's leave type ("Vacation"), never the policy's name — Home writes "3 days of vacation" (widgets A9). */
+  /** The request's leave type ("Vacation"), never the policy's name — Home writes "3 days of vacation". */
   leaveTypeName?: string | null;
-  /** The policy counts working days: "3 working days" (widgets W14). */
+  /** The policy counts working days: "3 working days". */
   workingDays?: boolean;
-  /** Where the approval stands (AQ-04): the requester's count and names, how an approver's steps are drawn. */
+  /** Where the approval stands: the requester's count and names, how an approver's steps are drawn. */
   chain: TimeOffChainDTO | null;
   /** Cancelling it goes to the approver ("Ask to cancel") rather than taking effect at once ("Cancel time off"). */
   cancelNeedsApproval: boolean;
   /**
    * Across the period boundary: the next period's balance, which holds the request's second part
-   * (`request.nextPeriodAmount`). Null inside one period (WALK_QUESTIONS § 59).
+   * (`request.nextPeriodAmount`). Null inside one period.
    */
   nextBalance?: EmployeeTimeOffBalance | null;
   /**
    * Approving it, as it stands, takes a balance it draws on below zero: a quick Approve reads "Approve anyway" beside
-   * a warning (WALK_QUESTIONS § 66). The request's window draws its own rows from the balances.
+   * a warning. The request's window draws its own rows from the balances.
    */
   shortBalance: boolean;
 }

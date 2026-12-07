@@ -18,11 +18,7 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { TruncatedText } from "@/components/ui/DataTable";
 
-/*
- * The pieces every Documents list draws the same way (the designers' package of 2026-11-19: the file-type tile, the
- * view switch's labels, a clickable name, the Who can see cell, a sorted header). One place, so the tab, the section
- * and the pickers cannot drift apart.
- */
+/* The pieces every Documents list draws the same way, in one place so the tab, the section and the pickers cannot drift apart. */
 
 type FileKind = "pdf" | "doc" | "xls" | "img" | "zip" | "file";
 
@@ -37,7 +33,7 @@ export const fileKindOf = (mimeType: string | null | undefined, name?: string | 
   return "file";
 };
 
-/** The tag colour per type (DT9): pdf Berry, doc Indigo, xls Teal, image Ocean, zip Bronze; anything else Mist. */
+/** The tag colour per file type. */
 const TILE: Record<FileKind, { icon: IconSvgElement; className: string }> = {
   pdf: { icon: Pdf01Icon, className: "bg-tag-berry-bg text-tag-berry-bar" },
   doc: { icon: Doc01Icon, className: "bg-tag-indigo-bg text-tag-indigo-bar" },
@@ -47,7 +43,7 @@ const TILE: Record<FileKind, { icon: IconSvgElement; className: string }> = {
   file: { icon: File01Icon, className: "bg-mist text-secondary" },
 };
 
-/** The file-type tile (DT9, D01): 28 × 28, radius 8, the type's tag colour, an 18 icon. `sm` is 24 with a 16 icon. */
+/** The file-type tile in the type's tag colour; `sm` is the smaller size. */
 export function FileTypeTile({
   mimeType,
   name,
@@ -75,10 +71,7 @@ export function FileTypeTile({
   );
 }
 
-/**
- * A view switch's label (DT8, DS1): an optional 16 icon, the word, and the count in its own pill — Mist, radius 6,
- * 20 high, 13/18 500.
- */
+/** A view switch's label: an optional icon, the word, and the count in its own pill. */
 export function ViewLabel({ icon, label, count }: { icon?: IconSvgElement; label: string; count?: number | null }) {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -94,13 +87,11 @@ export function ViewLabel({ icon, label, count }: { icon?: IconSvgElement; label
 }
 
 /**
- * A document's name in a row (the owner's A11, 2026-11-20): one click opens it, and while the row is hovered the name
- * lifts the way a person chip's does — a white pill with the level-1 shadow — so the row reads as clickable. A long
- * name ends in … and says itself in full in the light tooltip on hover, only when it is cut (DS10, QA23).
+ * A document's name in a row: one click opens it, and on row hover the name lifts like a person chip so the
+ * row reads as clickable. A long name is cut with … and shown whole in a tooltip only when cut.
  */
 export function DocumentName({ name, className }: { name: string; className?: string }) {
-  // The pill reaches 6 past each side by `::before`, never by negative margins inside a shrinking item — those cut the
-  // name 12 px short with room to spare (QA3).
+  // The pill reaches past each side via `::before`: negative margins inside a shrinking item cut the name short.
   return (
     <span
       className={cn(
@@ -115,7 +106,7 @@ export function DocumentName({ name, className }: { name: string; className?: st
   );
 }
 
-/** Who can see a file (DT, D01): an eye or a crossed eye, 14, and the word. */
+/** Who can see a file: an eye or a crossed eye, and the word. */
 export function VisibilityCell({ hidden, label }: { hidden: boolean; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-body text-secondary">
@@ -125,10 +116,7 @@ export function VisibilityCell({ hidden, label }: { hidden: boolean; label: stri
   );
 }
 
-/**
- * A header that sorts (T19–T21, D01): 12/16 500 grey; the sorted one in Ink with its chevron 14, the others show it on
- * hover.
- */
+/** A sortable header: the sorted one shows its chevron, the others show it on hover. */
 export function SortHeader({
   label,
   active,
@@ -157,7 +145,7 @@ export function SortHeader({
 }
 
 /**
- * A row opens on one click (A11) — but not when the click came from a control inside it, or from a menu portalled
+ * A row opens on one click, but not when the click came from a control inside it or from a menu portalled
  * out of it (React bubbles a portal's clicks through the row).
  */
 export const isRowClick = (event: React.MouseEvent<HTMLElement>) => {

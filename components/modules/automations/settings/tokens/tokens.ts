@@ -1,7 +1,6 @@
 /**
  * A text with field tokens, as stored: plain text where `{name}` is a placeholder (hris-api `Placeholders`). The field
- * draws a token as a chip; the stored value stays `{name}` text (plan batch 10, answering NEED_TO_DISCUSS § 32 Q2 by
- * keeping the storage). Pure: no React, no DOM.
+ * draws a token as a chip; the stored value stays `{name}` text (the storage is kept). Pure: no React, no DOM.
  */
 export type Piece = { kind: "text"; text: string } | { kind: "token"; name: string };
 

@@ -25,9 +25,8 @@ export class UsersRoutes {
   }
 
   /**
-   * The People table's view as a file. The format comes from the query string, like every other
-   * export route, and wins over whatever the body says; the rest of the body is the view and is passed
-   * on as it is — the backend decides which of its columns the caller may carry out.
+   * The People table's view as a file. The query string's format wins over the body's; the rest of the body is
+   * passed on, and the backend decides which columns the caller may carry out.
    */
   public async exportUsers(req: Request) {
     const body = (await req.json().catch(() => ({}))) as Partial<PeopleExportRequest>;
@@ -45,11 +44,7 @@ export class UsersRoutes {
     return Response.json(await hrisApiUsersService.draftCount());
   }
 
-  /**
-   * How many rows the People table holds for its current search, filters and drafts segment — counted
-   * the way an operation over the whole filter then resolves it, so the number confirmed is the number
-   * written.
-   */
+  /** Rows the People table holds for its current search, counted the way a whole-filter operation resolves it. */
   async searchCount(req: Request) {
     const body = (await req.json().catch(() => ({}))) as UsersSearchRequest;
     return Response.json(await hrisApiUsersService.searchCount(body));

@@ -10,7 +10,7 @@ export type DecideAnywayDecision = "APPROVE" | "REJECT";
 export type DecideAnywayActionInput = {
   requestId: string;
   decision: DecideAnywayDecision;
-  /** REJECT's optional comment, which the person is shown (AQ-13). */
+  /** REJECT's optional comment, which the person is shown. */
   comment?: string;
 };
 

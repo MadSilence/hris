@@ -4,12 +4,8 @@ import { currentCompanySubdomain, publicAppearanceFor } from "@/api/modules/comp
 import { deriveAccentInputs, resolveAccent, ACCENT_PRESETS } from "@/lib/theme/accent";
 
 /*
- * The web manifest (SPEC § 14): one for the product, and one per workspace whose `theme_color` is the
- * company's accent. On the root it is noddo's, Wine; on `acme.<root>` the same manifest in Acme's colour.
- *
- * The name and the icon stay noddo's on a company's address too: the manifest is read without a session, and
- * the company's name is not public there (`PublicCompanyAppearanceDTO`). A workspace's own name and icon are
- * an open question of the redesign (NEED_TO_DISCUSS).
+ * The web manifest: noddo's on the root, and per workspace with the company's accent as `theme_color`. The name and the
+ * icon stay noddo's: the manifest is read without a session, and the company's name is not public there.
  */
 export const dynamic = "force-dynamic";
 

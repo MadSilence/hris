@@ -13,7 +13,7 @@ import { uploadPhoneDrawingAction } from "../actions";
 import { CompanyBand, PoweredBy, type SigningBrand } from "./SigningScreen";
 import { SignaturePad, type SignaturePadHandle } from "./SignaturePad";
 
-/** A company's page with one message on it (G10–G12): the band, the message in the middle, the footer. */
+/** A company's page with one message on it: the band, the message in the middle, the footer. */
 function Page({ brand, children }: { brand: SigningBrand; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-card">
@@ -24,7 +24,7 @@ function Page({ brand, children }: { brand: SigningBrand; children: React.ReactN
   );
 }
 
-/** The state's circle, 56: green when it went well — never the accent (G9) — Mist otherwise. */
+/** The state's circle: green when it went well (never the accent), Mist otherwise. */
 function Circle({ icon, good }: { icon: typeof CheckmarkCircle02Icon; good?: boolean }) {
   return (
     <span
@@ -39,7 +39,7 @@ function Circle({ icon, good }: { icon: typeof CheckmarkCircle02Icon; good?: boo
   );
 }
 
-/** G10: a guest's link that no longer works — the login's dead-link words. */
+/** A guest's link that no longer works — the login's dead-link words. */
 export function DeadLink({ company, logoUrl }: { company: string | null; logoUrl?: string | null }) {
   const t = useTranslations("signing");
   return (
@@ -51,7 +51,7 @@ export function DeadLink({ company, logoUrl }: { company: string | null; logoUrl
   );
 }
 
-/** G12: the guest's signed copy, by the link they were emailed, for thirty days. */
+/** The guest's signed copy, by the link they were emailed, for thirty days. */
 export function SignedCopy({ token, company, logoUrl }: { token: string; company: string | null; logoUrl?: string | null }) {
   const t = useTranslations("signing");
   const [failed, setFailed] = React.useState(false);
@@ -99,7 +99,7 @@ export function SignedCopy({ token, company, logoUrl }: { token: string; company
 }
 
 /**
- * The phone page (G03f–G03i): opened by the QR code, one-time and ten minutes, for one signer. A big pad, Clear and
+ * The phone page: opened by the QR code, one-time and ten minutes, for one signer. A big pad, Clear and
  * Done; Done sends the drawing, and the signer's computer picks it up by itself.
  */
 export function PhoneDraw({
@@ -158,7 +158,7 @@ export function PhoneDraw({
   );
 }
 
-/** G03h sent, G03i expired or used. */
+/** The phone page's end: the drawing sent, or the code expired or used. */
 export function PhoneEnd({ expired, brand }: { expired: boolean; brand: SigningBrand }) {
   const t = useTranslations("signing");
   return (

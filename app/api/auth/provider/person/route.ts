@@ -6,7 +6,7 @@ import { safeReturnPath } from "@/lib/companyAddress";
 
 /**
  * Signed in: connect one's own Google or Microsoft account, or prove it is you again with it
- * (SIGN_IN_IMPLEMENTATION_DESIGN.md § 4.3, CONNECT and REAUTH). Java asks a Connect for a fresh proof first
+ * (CONNECT and REAUTH). Java asks a Connect for a fresh proof first
  * (`AUTH00009`, answered by the step-up dialog); the page then navigates to `redirectUrl`.
  */
 export const POST = withErrorMiddleware(async (req: NextRequest) => {

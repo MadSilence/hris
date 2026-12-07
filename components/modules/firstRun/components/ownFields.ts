@@ -29,9 +29,8 @@ export const ownEditableAttributes = (
 
 
 /**
- * The two system fields a person states about themselves — what they go by and their pronouns (DECISIONS.md P6,
- * 2026-12-03; the backend's `FieldRegistry.SELF_DESCRIBED_FIELDS`). The welcome asks them beside the person's own
- * attributes when the server lists them, which it does when the person may edit them about themselves.
+ * The two system fields a person states about themselves: what they go by and their pronouns. The welcome asks them
+ * when the server lists them.
  */
 export const SELF_DESCRIBED_FIELDS = ["sys:preferred_name", "sys:pronouns"] as const;
 export type SelfDescribedField = (typeof SELF_DESCRIBED_FIELDS)[number];

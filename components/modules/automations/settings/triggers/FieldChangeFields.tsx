@@ -59,7 +59,7 @@ const anyOf = (t: SettingsTranslator, field: string, label: string) =>
   t("fieldChange.any", { field: isSystemField(field) ? label.toLocaleLowerCase() : label });
 
 /**
- * A field changes (T2): which field, from what and to what (any, or a value — an organisation field's values from the
+ * A field changes: which field, from what and to what (any, or a value — an organisation field's values from the
  * reference catalogues), and whether a change dated ahead runs on its day or when it is entered.
  */
 export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog, problems, onTrigger }) => {

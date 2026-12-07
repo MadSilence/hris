@@ -24,16 +24,16 @@ export interface TimeOffApprovalStepDTO {
   onBehalfOfUserId: string | null;
   onBehalfOfName: string | null;
   decidedAt: string | null;
-  /** Where the step stands, for the step list (AQ-04): signed, waiting now, its turn not come, declined, never needed. */
+  /** Where the step stands, for the step list: signed, waiting now, its turn not come, declined, never needed. */
   state?: TimeOffApprovalStepState;
-  /** The job title of the person the step names (C5) — null without one, or when the reader may not see Job. */
+  /** The job title of the person the step names — null without one, or when the reader may not see Job. */
   approverJobTitle?: string | null;
 }
 
 export type TimeOffApprovalStepState = "DONE" | "NOW" | "NOT_YET" | "DECLINED" | "SKIPPED";
 
 /**
- * Where a request's approval stands (AQ-04). The requester gets the count and, once approved, every approver's name —
+ * Where a request's approval stands. The requester gets the count and, once approved, every approver's name —
  * never who has not decided; an approver gets the steps themselves, and `ordered` says how to draw them.
  */
 export interface TimeOffChainDTO {

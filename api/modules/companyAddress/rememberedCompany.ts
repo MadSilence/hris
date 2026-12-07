@@ -4,25 +4,15 @@ import publicConfig from "@/config/publicConfig";
 import { normalizeCompanyAddress } from "@/lib/companyAddress";
 
 /**
- * The company a browser last signed in to, so "sign in to your company" can offer it back.
- *
- * **Only the address, and only on this browser.** It is written after a successful sign-in — so it is
- * an address that works — on the parent domain, which is the one place both the company's host (that
- * writes it) and the root (that reads it) can reach. It holds no credential and says nothing a person
- * could not read in their own address bar.
- *
- * Signing out leaves it: the next visit to the root is exactly when it is wanted.
+ * The company a browser last signed in to, so "sign in to your company" can offer it back. Only the address, written
+ * after a successful sign-in on the parent domain — the one place both the company's host and the root can reach. It
+ * holds no credential; signing out leaves it.
  */
 export const REMEMBERED_COMPANY_COOKIE = "last_company";
 
 /**
- * The second source is `TYPED_COMPANY_COOKIE`: the address last typed into "sign in to your company",
- * written by that page on the root's own host.
- *
- * It exists because the first one cannot reach the root locally. Browsers refuse `Domain=localhost` —
- * `localhost` is a top-level name to them — so on `*.localhost` the parent-domain cookie is dropped on the
- * floor (seen live 2026-09-15). On a real domain both exist, and the one written after a successful
- * sign-in wins, because it is an address that worked.
+ * The second source: the address last typed into "sign in to your company", on the root's own host. Needed because
+ * browsers refuse `Domain=localhost`; on a real domain the address of a successful sign-in wins.
  */
 export { TYPED_COMPANY_COOKIE } from "@/lib/companyAddress";
 

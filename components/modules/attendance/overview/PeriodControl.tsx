@@ -19,10 +19,8 @@ type Props = {
 };
 
 /**
- * The window Attendance is read over: a month with its arrows, or a range picked from a calendar —
- * the 25th to the 24th for a company whose pay period runs that way (`NEED_TO_DISCUSS.md` § 26,
- * answered with a range rather than a pay period). While a range is on, the arrows step aside; the
- * range's clear button is the way back to months.
+ * The window Attendance is read over: a month with its arrows, or a range from a calendar (e.g. the 25th to the 24th
+ * for a pay period that runs that way). While a range is on, the arrows step aside; clearing it returns to months.
  */
 export const PeriodControl: React.FC<Props> = ({ month, range, onMonthChange, onRangeChange }) => {
   const t = useTranslations("attendance");

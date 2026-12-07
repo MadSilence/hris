@@ -59,7 +59,7 @@ export const notePlainText = (node: NoteNode): string => {
 export const isEmptyNote = (node: NoteNode): boolean => notePlainText(node).trim() === "";
 
 /**
- * The first line of a note, for the task's title (N07b): a list's first item when the note opens with one, at most 120
+ * The first line of a note, for the task's title: a list's first item when the note opens with one, at most 120
  * characters, cut at a word.
  */
 export const noteFirstLine = (node: NoteNode): string => {
@@ -70,7 +70,7 @@ export const noteFirstLine = (node: NoteNode): string => {
   return `${(cut > 60 ? line.slice(0, cut) : line.slice(0, 120)).trim()}…`;
 };
 
-/** The quote of a note in the task dialog, on one line (N07b): paragraphs run on, a list's items are joined by commas. */
+/** The quote of a note in the task dialog, on one line: paragraphs run on, a list's items are joined by commas. */
 export const noteOneLine = (node: NoteNode): string => {
   const blocks = (node.content ?? []).map((block) => {
     if (block.type === "bulletList" || block.type === "orderedList") {

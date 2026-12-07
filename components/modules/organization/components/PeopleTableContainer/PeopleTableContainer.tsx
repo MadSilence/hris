@@ -66,7 +66,7 @@ const PAGE_SIZE = 100;
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
 
-/** The default columns (P14): Name · Job title · Department · Team · Manager · Status. The rest only through Columns. */
+/** The default columns: Name · Job title · Department · Team · Manager · Status. The rest only through Columns. */
 const DEFAULT_COLUMNS = ["sys:first_name", "sys:job", "sys:department", "sys:team", "sys:manager", "sys:status"];
 const DEFAULT_SORT: SortState = { fieldId: "first_name", dir: "asc" };
 
@@ -107,7 +107,7 @@ const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] =>
 };
 
 /**
- * Organization › People (`hris/design/screens/people-list`, H01–H26): the frame with Share · ⋯ · Add person, the
+ * Organization › People: the frame with Share · ⋯ · Add person, the
  * calendar's views row, the toolbar or — while people are picked — the selection bar, and the table, flat or grouped.
  * The state between them is also the page's address (`tableUrlState.ts`): a link opens the same view, filters,
  * search, sort, grouping, columns and segment, within the receiver's own access.
@@ -135,7 +135,7 @@ const PeopleTableContainer: React.FC = () => {
    * and its total never quietly grow by people nobody has started.
    */
   const [showDrafts, setShowDrafts] = useState(false);
-  // A demo's directory can hide its sample people (DEMO_PLAN.md 4.3); a live company has none to hide.
+  // A demo's directory can hide its sample people; a live company has none to hide.
   const isDemo = useIsDemo();
   const [hideSamples, setHideSamples] = useState(false);
   const { data: draftCount } = useDraftCount();
@@ -464,7 +464,7 @@ const PeopleTableContainer: React.FC = () => {
   const empty = !loading && (grouping === null ? items.length === 0 : groups.length === 0);
   const nobodyYet = empty && !qForApi && filters.length === 0 && !showDrafts;
 
-  // The states sit in the free area under the column titles (P25, H19–H22).
+  // The states sit in the free area under the column titles.
   const overlay = failure ? (
     <EmptyState
       fill
@@ -531,9 +531,8 @@ const PeopleTableContainer: React.FC = () => {
         />
       </div>
 
-      {/* While people are picked, the Documents bar (T05) takes the toolbar's place; its slot keeps the toolbar's last
-          height — on a narrow window the toolbar wraps, and a shorter bar moved the rows under the pointer
-          (WALK_QUESTIONS § 52). */}
+      {/* While people are picked, the Documents bar takes the toolbar's place; its slot keeps the toolbar's last
+          height, so a wrapped toolbar giving way does not move the rows under the pointer. */}
       <div className="mt-5 flex-none">
         {heldCount > 0 ? (
           <div style={toolbarHeight ? { minHeight: toolbarHeight } : undefined}>
@@ -563,7 +562,7 @@ const PeopleTableContainer: React.FC = () => {
               }
               actions={[
                 { key: "edit", label: tCommon("actions.edit"), icon: PencilEdit02Icon, onClick: () => setBulkOpen(true) },
-                // R10: ask everyone picked to upload a document — offered to those who may edit others' documents.
+                // Ask everyone picked to upload a document — offered to those who may edit others' documents.
                 ...(canRequestDocuments
                   ? [{ key: "request", label: tSigning("requests.documents"), icon: File01Icon, onClick: () => setRequestManyOpen(true) }]
                   : []),
@@ -590,7 +589,7 @@ const PeopleTableContainer: React.FC = () => {
         )}
       </div>
 
-      {/* Full width between the page's edges and down to its foot (P15, PM3); 20 under the toolbar. */}
+      {/* Full width between the page's edges and down to its foot. */}
       <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
         {grouping === null ? (
           <PeopleTable

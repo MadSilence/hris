@@ -275,9 +275,8 @@ export default function JobFamilyContainer() {
   return (
     <>
       {/*
-        The catalog's way into the assignment engine, which has existed on the backend since it was
-        built. `semantics: "replace"` because a person holds one position — assigning them here is a
-        move, and the modal says so.
+        `semantics: "replace"` because a person holds one position — assigning them here is a move, and
+        the modal says so.
       */}
       {assignJob && (
         <AssignPeopleModal
@@ -392,8 +391,7 @@ const jobInitialValues = (dialog: JobDialog, t: JobCatalogTranslator): Partial<J
 
   const job = dialog.job;
   return {
-    // Duplicating carries everything over except the code — it is unique per company, so the copy
-    // starts without one rather than with a name the user has to invent a suffix for.
+    // A duplicate carries everything over except the code, which is unique per company.
     name: dialog.mode === "duplicate" ? t("copyName", { name: job.name }) : job.name,
     familyId: job.familyId ?? "",
     levelId: job.level?.id ?? NO_LEVEL,

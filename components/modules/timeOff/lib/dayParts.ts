@@ -2,17 +2,15 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 
 /**
- * Half days on screen — the pure half (TIME_OFF.md § "Half days" 3, 6, 9). A request is one continuous absence (the owner's
- * H2): a one-day request is a full day, a morning or an afternoon; a longer one may start in the afternoon and end in
- * the morning, never start with a morning or end with an afternoon. Stored as first / second half, said "Morning" /
- * "Afternoon" (H3).
+ * Half days. A request is one continuous absence: a one-day request is a full day, a morning or an afternoon; a
+ * longer one may start in the afternoon and end in the morning, never the reverse. Stored as first / second half.
  */
 
 export type DayParts = { startPart: TimeOffDayPart; endPart: TimeOffDayPart };
 
 export const WHOLE_DAYS: DayParts = { startPart: TimeOffDayPart.FullDay, endPart: TimeOffDayPart.FullDay };
 
-/** A policy offers halves when its smallest piece is a half day — or hours, which behave as half days for now (H4). */
+/** A policy offers halves when its smallest piece is a half day — or hours, which behave as half days for now. */
 export const allowsHalfDays = (minRequestUnit: TimeOffRequestUnit | `${TimeOffRequestUnit}` | null | undefined): boolean =>
   minRequestUnit === TimeOffRequestUnit.HalfDay || minRequestUnit === TimeOffRequestUnit.Hours;
 
@@ -29,9 +27,8 @@ export const isValidDayParts = (oneDay: boolean, parts: DayParts): boolean =>
       (LAST_DAY_PARTS as readonly TimeOffDayPart[]).includes(parts.endPart);
 
 /**
- * The halves kept when the picked days change. A change of shape — one day becoming a range or back — starts again
- * from whole days: a one-day "Morning" must not become a range's "Morning only" on a different last day without the
- * person choosing it. Within one shape a valid pair stays; an invalid one goes back to whole days.
+ * The halves kept when the picked days change. A change of shape (one day ↔ range) resets to whole days, so a
+ * one-day "Morning" never silently becomes a range's "Morning only"; within one shape an invalid pair resets too.
  */
 export const keepDayParts = (wasOneDay: boolean, isOneDay: boolean, parts: DayParts): DayParts =>
   wasOneDay !== isOneDay || !isValidDayParts(isOneDay, parts) ? WHOLE_DAYS : parts;
@@ -55,10 +52,9 @@ export type LeaveSpan = {
 export const hasHalf = (span: LeaveSpan): boolean => Boolean(halfOf(span.startPart) || halfOf(span.endPart));
 
 /**
- * Where a bar sits on a row of day columns, in half days (TIME_OFF.md § "Half days" 9): time runs left to right, so a morning
- * is the left half of its cell and an afternoon the right half. `from` is inclusive, `to` exclusive. An edge keeps its
- * half only while it is the leave's own edge (`startIsEdge` / `endIsEdge`) — a bar cut to the loaded days, or carried
- * on from the row before, is whole at the cut.
+ * Where a bar sits on a row of day columns, in half days (a morning is the left half of its cell). `from` inclusive,
+ * `to` exclusive. An edge keeps its half only while it is the leave's own edge (`startIsEdge` / `endIsEdge`) — a bar
+ * cut to the loaded days is whole at the cut.
  */
 export const halfColumns = (
   startCol: number,
@@ -70,10 +66,7 @@ export const halfColumns = (
   to: endCol * 2 + 2 - (edges.endIsEdge && halfOf(span.endPart) === TimeOffDayPart.FirstHalf ? 1 : 0),
 });
 
-/**
- * A pill's left and width in pixels on a row of `dayW`-wide days: the half columns, less `inset` at each end that is
- * not cut. Used by the board, whose days have a width in pixels.
- */
+/** A pill's left and width in pixels on a row of `dayW`-wide days: the half columns, less `inset` at each uncut end. */
 export const pillBox = (
   cols: { from: number; to: number },
   dayW: number,

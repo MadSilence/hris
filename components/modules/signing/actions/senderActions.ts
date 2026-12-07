@@ -6,7 +6,7 @@ import type { EnvelopeDTO, SendForSignatureRequest } from "@/api/modules/signing
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * The sender's mutations (documents-send-for-signature S02–S09): send, remind whoever's turn it is, cancel with an
+ * The sender's mutations: send, remind whoever's turn it is, cancel with an
  * optional comment. Who may do them is Java's answer — *send for signature* on the person's documents.
  */
 

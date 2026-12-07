@@ -21,15 +21,13 @@ import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
-/** A request for a document: a DOCUMENT task outside any process — what documents-requests R07 shows. */
+/** A request for a document: an open DOCUMENT task outside any process. */
 export const isDocumentRequest = (task: Task) => task.kind === "DOCUMENT" && task.processId === null && task.status === "OPEN";
 
 /**
- * The requests on top of a Documents tab (documents-requests R07, R7b, R9): one box per request, stacked — a white
- * 40 tile with the request icon, "Upload: Passport" 16/22 600, who asked (avatar 16 + name), the due date in amber,
- * the note set apart, and **Upload** (primary 36 with its icon). Shown to whoever is asked to upload, on the tab of
- * the person it is about — the person, or someone uploading for them (R7). Uploading asks no folder and no category:
- * they are the request's (R08).
+ * The requests on top of a Documents tab: one box per request, with who asked, the due date, the note and Upload.
+ * Shown to whoever is asked to upload, on the tab of the person it is about. Uploading asks no folder and no
+ * category: they are the request's.
  */
 export function RequestBoxes({
   tasks,
@@ -39,7 +37,7 @@ export function RequestBoxes({
 }: {
   tasks: Task[];
   onUploadedAction: () => void;
-  /** A request to open at once — the Home card's Upload lands here with it (R7). */
+  /** A request to open at once — the Home card's Upload lands here with it. */
   openTaskId?: string | null;
   onOpenedAction?: () => void;
 }) {
@@ -98,7 +96,7 @@ export function RequestBoxes({
           onCloseAction={() => setUploading(null)}
           onDoneAction={(fileName) => {
             setUploading(null);
-            // R7d: the list shows the new file at once, and says so.
+            // The list shows the new file at once, and says so.
             showSuccess(t("requests.uploadedToast", { name: fileName }));
             onUploadedAction();
           }}
@@ -108,10 +106,7 @@ export function RequestBoxes({
   );
 }
 
-/**
- * Upload for a request (R08, R7c): 800 wide — "Upload documents" / "To your documents", a strip naming the request,
- * the drop zone on the left with the file under it, Valid until (optional) on the right.
- */
+/** Upload for a request: the drop zone with the file, and an optional Valid until. */
 function UploadForRequestDialog({
   task,
   own,

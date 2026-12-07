@@ -69,8 +69,7 @@ describe("TemplateCanvas", () => {
     expect(screen.getByRole("button", { name: /Order a laptop, 7 days before start, Onboarding manager/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Set up the laptop, 1 day before start, The new person, waits for 1 task/ })).toBeInTheDocument();
     expect(screen.getByText("The new person")).toBeInTheDocument();
-    // No zoom buttons on the canvas (owner, 2026-11-02): it opens on the first week; pinch, Ctrl/Cmd + scroll
-    // and Alt/Option + 1 zoom.
+    // No zoom buttons on the canvas: it opens on the first week; pinch, Ctrl/Cmd + scroll and Alt/Option + 1 zoom.
     expect(screen.queryByRole("group", { name: "Zoom" })).not.toBeInTheDocument();
   });
 

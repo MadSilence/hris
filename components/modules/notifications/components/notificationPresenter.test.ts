@@ -126,7 +126,7 @@ describe("presentNotification", () => {
       expect(view.href).toBe("/organization/people/u1/time-off");
     });
 
-    it("carries the decliner's comment on a line of its own, and opens the request (AQ-13)", () => {
+    it("carries the decliner's comment on a line of its own, and opens the request", () => {
       const view = presentNotification(
         notification({
           type: "TIMEOFF_REQUEST_REJECTED",
@@ -158,7 +158,7 @@ describe("presentNotification", () => {
     });
   });
 
-  describe("a review's subject, in their own pronouns (P6)", () => {
+  describe("a review's subject, in their own pronouns", () => {
     it("says her, his, or their when not said", () => {
       const line = (subjectPronouns?: string) =>
         presentNotification(notification({
@@ -237,8 +237,8 @@ describe("presentNotification", () => {
   });
 });
 
-describe("an approval request leads to the request itself (WALK_QUESTIONS § 7)", () => {
-  it("opens the request in full over Home (AQ-12 b), where the decision's context sits beside Approve and Decline", () => {
+describe("an approval request leads to the request itself", () => {
+  it("opens the request in full over Home, where the decision's context sits beside Approve and Decline", () => {
     const p = presentNotification(notification({
       type: "TIMEOFF_APPROVAL_REQUESTED",
       targetType: "TIME_OFF_REQUEST",
@@ -437,7 +437,7 @@ describe("approvals for somebody else", () => {
     });
   });
 
-  describe("an answer held with Undo that could not be applied (U-5)", () => {
+  describe("an answer held with Undo that could not be applied", () => {
     it("names what was not applied, gives the refusal's own words, and opens the request", () => {
       const view = presentNotification(
         notification({
@@ -551,7 +551,7 @@ describe("a date inside a notification's sentence", () => {
   });
 });
 
-describe("a leave's dates with its halves (TIME_OFF.md § Half days 7)", () => {
+describe("a leave's dates with its halves", () => {
   it("names the half the event carries — and writes the range as before when it carries none", () => {
     const morning = presentNotification(
       notification({

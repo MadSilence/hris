@@ -41,7 +41,7 @@ const DECIMALS: { value: PeopleImportDecimalSeparator; example: string }[] = [
 type Props = { anImport: PeopleImportDTO };
 
 /**
- * Step 2 and the Check (design § 3). Each column of the file is matched to a field — guessed already,
+ * Step 2 and the Check. Each column of the file is matched to a field — guessed already,
  * and our own template maps itself — then the whole file is checked. A check with errors lands back
  * here with the list under the mapping, because the fix is either here (a column mapped wrong, a date
  * format) or in the file.

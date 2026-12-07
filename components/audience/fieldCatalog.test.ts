@@ -96,8 +96,7 @@ describe("operatorsForField", () => {
     ).toEqual(["eq", "neq"]);
   });
 
-  // The engine resolved these long before the builder offered them; the catalogue is the thing
-  // that was behind, so pin the parity rather than the individual lists.
+  // Pin parity with the engine rather than the individual lists.
   it("offers a negation for every field kind that has one server-side", () => {
     expect(operatorsForField(field({ type: AttributeType.SELECT }))).toContain("not_in");
     expect(operatorsForField(field({ isSystem: true, type: AttributeType.SELECT })))
@@ -137,7 +136,6 @@ describe("isNegativeOperator", () => {
 });
 
 describe("buildAudienceFields", () => {
-  // There is no hardcoded org list any more: everything comes from /users/fields.
   it("builds every field from the server catalogue", () => {
     const result = buildAudienceFields([
       reference({ id: "sys:office", label: "Office", valueSource: "offices" }),
@@ -209,8 +207,7 @@ describe("value pickers for custom attributes", () => {
     expect(operatorsForField(field({ type }))).toEqual(["eq", "neq", "in", "not_in"]);
   });
 
-  // The backend matches an option by its id and refuses anything else, so a SELECT with no options
-  // yet must not fall back to a text box that could only produce a refusal.
+  // The backend matches an option by its id, so a SELECT with no options yet must not fall back to a text box.
   it("keeps a select on its option list even before it has options", () => {
     expect(sourceOf({ type: AttributeType.SELECT, options: [] })).toBe("attributeOptions");
     expect(sourceOf({ type: AttributeType.MULTI_SELECT, options: null })).toBe("attributeOptions");

@@ -6,7 +6,7 @@ import { toActionError } from "@/lib/errors/withActionError";
 
 /**
  * Archive takes a role out of circulation without destroying its permissions. It is taken from
- * everybody who held it (WALK_QUESTIONS § 22) and they are signed out so no stale token carries the
+ * everybody who held it and they are signed out so no stale token carries the
  * old rights; restoring brings the role back, not its holders.
  */
 export const archiveRoleAction = async (

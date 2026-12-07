@@ -2,7 +2,7 @@ import { BookOpen01Icon, CheckListIcon, FileUploadIcon, ShieldCheckIcon, Task01I
 import type { TaskKind } from "@/models/lifecycle";
 import type { IconSvgElement } from "@/components/desact/icon";
 
-/** A task's kind is an icon, not a colour — colour is kept for status (research § B.4). */
+/** A task's kind is an icon, not a colour — colour is kept for status. */
 export const TASK_KIND_ICON: Record<TaskKind, IconSvgElement> = {
   TODO: CheckListIcon,
   FILL_FIELDS: TextIcon,

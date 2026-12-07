@@ -69,7 +69,7 @@ import type { TeamPersonHit } from "@/components/modules/settings/modules/teams/
 import { Illustration } from "@/components/illustrations";
 import dynamic from "next/dynamic";
 
-// The canvases carry xyflow: loaded apart, so the page around them is not held back by it (HARDENING_PLAN 5.5).
+// Loaded apart so xyflow does not hold back the page around the canvases.
 const TeamCanvas = dynamic(
   () => import("@/components/modules/settings/modules/teams/components/TeamCanvas").then((m) => m.TeamCanvas),
   { ssr: false },
@@ -86,15 +86,9 @@ const TeamBlocksView = dynamic(
 const MAX_DEPTH = 10;
 /** Drop id of the Unassigned panel: dropping there takes the person out of the structure. */
 const UNASSIGNED_DROP_ID = "unassigned";
-/**
- * The Blocks view is parked, not deleted: the chart is the only view for now. Everything it needs is
- * still here, so flipping this back to `true` brings back both the view and its person drag-and-drop.
- */
+/** The Blocks view is parked, not deleted: `true` brings back the view and its person drag-and-drop. */
 const BLOCKS_VIEW_ENABLED: boolean = false;
-/**
- * Search is teams-only for now, so the units/people switch is not drawn. The people
- * branch behind it is untouched — flip this back to `true` to offer the mode again.
- */
+/** Search is teams-only for now; `true` offers the people mode again (its branch is intact). */
 const PEOPLE_SEARCH_ENABLED: boolean = false;
 /** Same deal for the panel's Unassigned tab: hidden for now, Details is the only view. */
 const UNASSIGNED_TAB_ENABLED: boolean = false;
@@ -220,8 +214,7 @@ export default function TeamsContainer() {
   const movePerson = useMovePersonToTeam();
 
   const allFlat = flattenTree(tree);
-  // People on the company card = distinct people placed in the structure, straight from the
-  // backend. Summing node counts would double-count anyone holding more than one membership.
+  // Distinct people, from the backend: summing node counts would double-count multi-team members.
   const peopleAssigned = summary?.peopleAssigned ?? 0;
   const selectedTeam =
     selectedId === COMPANY_NODE_ID ? null : findById(tree, selectedId);
@@ -339,7 +332,6 @@ export default function TeamsContainer() {
     setActiveMatchIdx(0);
   }, [unitSearch.matchIds]);
 
-  // Everything a drop has to know about the tree: who sits under whom, and how deep.
   const treeShape = useMemo(() => {
     const descendants = new Map<string, Set<string>>();
     const depth = new Map<string, number>();
@@ -452,7 +444,7 @@ export default function TeamsContainer() {
         return;
       }
 
-      if (person.teamIds.includes(overId)) return; // already on that team, nothing to confirm
+      if (person.teamIds.includes(overId)) return;
       const target = findById(tree, overId);
       if (!target || target.status === "ARCHIVED") return;
 
@@ -507,14 +499,10 @@ export default function TeamsContainer() {
     ],
   );
 
-  /**
-   * What the toolbar Add button pre-fills as the parent. An archived team is not offered as a
-   * parent in the dialog, so selecting one falls back to the root.
-   */
+  /** The toolbar Add's pre-filled parent; an archived team is not offered as a parent, so it falls back to the root. */
   const defaultNewParentId =
     selectedTeam && selectedTeam.status === "ACTIVE" ? selectedTeam.id : null;
 
-  /** Flat, tree-ordered targets for the toolbar export dialog. */
   const exportNodes: ExportOrgTreeNode[] = allFlat.map((node) => ({
     id: node.id,
     name: node.name,
@@ -664,7 +652,6 @@ export default function TeamsContainer() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Toolbar: search and the archived toggle on the left, actions on the right */}
       <div className="mb-3 flex flex-none items-center gap-3">
         {BLOCKS_VIEW_ENABLED && (
           <Tabs value={view} onValueChange={(next) => setView(next as ViewMode)}>
@@ -722,8 +709,7 @@ export default function TeamsContainer() {
               onClick={() => setEditMode(!editMode)}
               className={[
                 "h-9 gap-1.5",
-                // Outline either way — Add is the only primary button here — so edit mode has to
-                // announce itself some other way.
+                // Outline either way (Add is the only primary button), so edit mode shows itself another way.
                 editMode ? "border-strong bg-subtle text-secondary" : "",
               ].join(" ")}
             >
@@ -748,7 +734,6 @@ export default function TeamsContainer() {
         </div>
       </div>
 
-      {/* Canvas / blocks + docked panel (flush, one unified surface) */}
       <DndContext
         sensors={sensors}
         collisionDetection={underPointer}
@@ -757,10 +742,7 @@ export default function TeamsContainer() {
         <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-popover border border-divider">
           <div className="relative min-w-0 flex-1 bg-subtle/40">{renderCanvasArea()}</div>
 
-          {/*
-            * The collapse control is a tab on the panel's edge rather than a row inside it: a header
-            * that exists only to hold one button leaves a band of empty space above the content.
-            */}
+          {/* A tab on the panel's edge, not a header row: a header holding one button leaves empty space. */}
           <button
             type="button"
             onClick={() => setIsPanelCollapsed((current) => !current)}

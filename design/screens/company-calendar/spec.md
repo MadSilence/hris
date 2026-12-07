@@ -130,12 +130,12 @@ What differs, and why:
 - **A long leave** (two weeks or more) says "back Mon 4 Jan" instead of its length; the arrow → is drawn only when it runs past the loaded days.
 - **N12 (search typed)** is the ordinary search box; the result of a search that finds nobody is N13.
 
-*2026-11-23, the answers of 20 Nov* (`profile-time-off-answers`, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"). Not yet looked at in a browser.
+*2026-11-23, the answers of 20 Nov* (`profile-time-off-answers`, the build `(claude)/HISTORY.md` § "Company calendar"). Not yet looked at in a browser.
 - **A3 — the reduced card**: a reader with neither the length nor a way to open the request gets the policy (or "Away" in grey), the dates and "Back Mon 23 Nov" — no status, length, comment, ↗ or actions.
 - **↗ opens the request in full over the board** (AQ-12 b) by the page's address (`?leaveRequest={id}`); the parameter survives the board rewriting the rest of its address. There is no request page any more.
 - **Decline** is the AQ-13 window; **"5 working days"** on the card and the pill (B5).
 
-*2026-12-02, half days* (`TIME_OFF.md` § "Half days" 9). Not drawn by the designers and not yet
+*2026-12-02, half days* (`TIME_OFF.md` § "Half days"). Not drawn by the designers and not yet
 looked at in a browser — **pictures are owed from the live walk**.
 - **The half pill**: a half day covers the half of its day — a morning the left half, an afternoon the right; a range
   that starts in the afternoon or ends in the morning is cut at that half. A morning and an afternoon of two people on

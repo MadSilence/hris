@@ -9,18 +9,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { cn } from "@/lib/cn";
 
 /*
- * The look of a condition, for the whole product (the filter, `hris/design/screens/filter`, N09b–N09d; and the
- * automations editor before it — PRODUCT-RULES § Controls, the designers' fixes D1–D7). Moved here from the automations
- * settings on 2026-11-20 so the People table, the calendar, Attendance and automations draw one filter:
- *
- * - each condition a Mist card, radius 10, 8 6 8 8 inside — on ONE line where there is room (field 150 · operator 96 ·
- *   value the rest · ×), on two in a narrow panel (the field and ×, then the operator and the value);
- * - the controls inside it 28 high and white (`compactTrigger`);
- * - "and" centred between two hairlines — a flat AND list, no And / Or and no groups (owner, 2026-11-18);
- * - "Add a condition", an accent text link that opens the field list at once.
+ * The look of a condition for the whole product, so the People table, the calendar, Attendance and automations draw one
+ * filter: a flat AND list of cards — one line where there is room, two in a narrow panel — with "and" between them; no
+ * And / Or and no groups.
  */
 
-/** An outlined box around a list of conditions (automations' "Who it runs for"): radius 10, 12 inside. */
+/** An outlined box around a list of conditions (automations' "Who it runs for"). */
 export const ConditionGroup: React.FC<{ children: React.ReactNode; nested?: boolean; className?: string }> = ({
   children,
   nested = false,
@@ -41,10 +35,8 @@ export const ConditionGroup: React.FC<{ children: React.ReactNode; nested?: bool
 export type ConditionLayout = "line" | "stacked";
 
 /**
- * One condition. `first` is the field, `second` the operator and the value.
- *
- * - `line` (N09b, a wide popover): one row — the field 150, then `second` taking the rest, then ×;
- * - `stacked` (a side window ~320–400): the field and ×, then the operator and the value, ending under the field (D4).
+ * One condition: `first` is the field, `second` the operator and the value. `line`: one row; `stacked` (a narrow side
+ * window): the field and ×, then the operator and the value.
  */
 export const ConditionCard: React.FC<{
   first: React.ReactNode;
@@ -73,7 +65,7 @@ export const ConditionCard: React.FC<{
         <div className="min-w-0 flex-1">{first}</div>
         {remove}
       </div>
-      {/* D4: the operator and the value end under the field — the row stops where the remove button starts. */}
+      {/* The operator and the value end under the field — the row stops where the remove button starts. */}
       <div className={cn("flex min-w-0 items-center gap-1.5", onRemove && "pr-[34px]")}>{second}</div>
     </div>
   );
@@ -81,7 +73,7 @@ export const ConditionCard: React.FC<{
 
 export type Joiner = "AND" | "OR";
 
-/** "and", 12/16 tertiary, centred with a 1 px hairline each side — the only joiner there is. */
+/** "and", centred between hairlines — the only joiner there is. */
 export const ConditionJoiner: React.FC<{ value?: Joiner }> = () => {
   const t = useTranslations("access");
   return (
@@ -93,7 +85,7 @@ export const ConditionJoiner: React.FC<{ value?: Joiner }> = () => {
   );
 };
 
-/** "Add a condition": a text link in the accent, 13/18 500, a 14 plus 6 before it, no box. */
+/** "Add a condition": a text link in the accent, no box. */
 export const AddConditionButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <button
     type="button"
@@ -105,7 +97,7 @@ export const AddConditionButton: React.FC<{ onClick: () => void; children: React
   </button>
 );
 
-/** The small white control inside a condition card (D3): 28 high, radius 8, 0 8 0 10 inside, 13/18 400, chevron 12. */
+/** The small white control inside a condition card. */
 export const compactTrigger = cn(
   "flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-control border border-field bg-card pr-2 pl-2.5 text-label font-normal text-primary",
   "outline-none transition-colors hover:border-strong focus-visible:border-accent focus-visible:shadow-focus",
@@ -113,7 +105,7 @@ export const compactTrigger = cn(
 );
 
 /**
- * The operator or the value of a condition whose field is not picked yet (D5): it looks like any select — nothing is
+ * The operator or the value of a condition whose field is not picked yet: it looks like any select — nothing is
  * shown disabled — and pressing it opens the field list first.
  */
 export const PendingPick: React.FC<{ placeholder: string; ariaLabel: string; onPress: () => void; className?: string }> = ({
@@ -133,7 +125,7 @@ export type CompactSelectOption = {
   label: string;
   hint?: string;
   icon?: React.ReactNode;
-  /** A hairline before it (C32). */
+  /** A hairline before it. */
   separatorBefore?: boolean;
 };
 
@@ -149,7 +141,7 @@ export const CompactSelect: React.FC<{
   ariaLabel: string;
   disabled?: boolean;
   invalid?: boolean;
-  /** `md` is the 36-high select of a window (C5). */
+  /** `md` is the 36-high select of a window. */
   size?: "sm" | "md";
   className?: string;
   /** Classes for the open list — a width the trigger's would cut short. */
@@ -197,7 +189,6 @@ export const CompactSelect: React.FC<{
           className={cn(
             compactTrigger,
             "w-full aria-invalid:border-danger",
-            // C5: the window's select — 36 high, 0 12 inside, 8 between its parts, a 16 chevron.
             size === "md" && "h-9 gap-2 px-3 text-body",
             className,
           )}

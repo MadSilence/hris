@@ -10,7 +10,7 @@ import { EMAIL_CODE_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sess
 import { APP_HOME, parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
 
 /**
- * `GET <company>/api/auth/login-code/link?token=…` — "Log in with one click" in M16. It works only in the browser that
+ * `GET <company>/api/auth/login-code/link?token=…` — "Log in with one click" in the login-code email. It works only in the browser that
  * asked for the code; anywhere else the login says so, and the code can still be typed there.
  */
 export const GET = async (req: NextRequest) => {

@@ -27,15 +27,12 @@ export type SelectionAction = {
   danger?: boolean;
 } & ({ onClick: () => void; href?: never } | { href: string; onClick?: never });
 
-/** Past this many the rest go into "⋯" (the designers' answer 1.2). */
+/** Past this many the rest go into "⋯". */
 const MAX_VISIBLE = 4;
 
 /**
- * The bar a list shows while rows are selected — **white, right above the list it acts on**, never SPEC § 13.5's dark
- * floating bar (`technical_documentation/ui/DESIGN_SYSTEM.md` § 7; the owner's product-wide rule of 2026-11-17, first
- * drawn in `documents-tab`): 48 px, radius 10, a hairline and a shadow tinted with the company colour; × and
- * "N selected" on the left, the actions ghost on the right, a hairline before Delete, "⋯" past four. It sticks to the
- * top of the scrolling area; Esc clears the selection.
+ * The bar a list shows while rows are selected — **right above the list it acts on**, never a dark floating bar. It
+ * sticks to the top of the scrolling area; Esc clears the selection.
  */
 export const SelectionBar: React.FC<{
   count: number;
@@ -45,12 +42,7 @@ export const SelectionBar: React.FC<{
   /** Beside the count — "Select all 214 matching" in People. */
   extra?: React.ReactNode;
   actions: SelectionAction[];
-  /**
-   * `checkbox` — People's bar (the package of 2026-12-01, H07, P24): a partial checkbox first (it clears), "3 selected",
-   * a short divider before `extra`, × last. `close`, the default, is the Documents bar: × first. Both take the company
-   * colour on the border and the shadow — one bar product-wide (`DESIGN_SYSTEM.md` § 7), not the neutral hairline H07
-   * draws.
-   */
+  /** `checkbox`: People's bar — a partial checkbox first (it clears), × last. `close`, the default: × first. */
   lead?: "close" | "checkbox";
 }> = ({ count, onClear, label, extra, actions, lead = "close" }) => {
   const t = useTranslations("common");
@@ -65,10 +57,9 @@ export const SelectionBar: React.FC<{
     return () => window.removeEventListener("keydown", onKey);
   }, [onClear]);
 
-  // The bar is stuck once its scroller has scrolled and the bar sits at the scroller's top edge — measured on scroll.
-  // No marker element beside the bar: in a `flex gap-*` column a zero-height marker is still an item and adds a gap,
-  // which moved the rows under the pointer at the first tick (WALK_QUESTIONS § 50). An IntersectionObserver alone
-  // cannot tell "resting at the top edge" from "stuck there", and the documents list rests exactly there.
+  // Stuck = its scroller has scrolled and the bar sits at the scroller's top edge, measured on scroll. No marker element:
+  // in a `flex gap-*` column it adds a gap. An IntersectionObserver alone cannot tell "resting at the top edge" from
+  // "stuck there", and the documents list rests exactly there.
   useEffect(() => {
     const node = bar.current;
     if (!node) return;

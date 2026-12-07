@@ -7,7 +7,7 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import { FIRST_DAY_PARTS, LAST_DAY_PARTS, ONE_DAY_PARTS, type DayParts } from "@/components/modules/timeOff/lib/dayParts";
 
 type Props = {
-  /** One picked day, or a range — the choices differ (H2). */
+  /** One picked day, or a range — the choices differ. */
   oneDay: boolean;
   parts: DayParts;
   onChange: (parts: DayParts) => void;
@@ -15,10 +15,9 @@ type Props = {
 };
 
 /**
- * The request window's half-day toggle (TIME_OFF.md § "Half days" 9), built by us and sent to the designers
- * as built (H1 b): for one picked day "Full day · Morning · Afternoon"; for a range "First day: Full day · From
- * afternoon" and "Last day: Full day · Morning only" — a request is one continuous absence, so a range never starts
- * with a morning or ends with an afternoon (H2). The existing segmented control, never a new variant.
+ * The half-day toggle: one day "Full day · Morning · Afternoon"; a range "First day: Full day · From afternoon" and
+ * "Last day: Full day · Morning only" — a request is one continuous absence, so a range never starts with a morning
+ * or ends with an afternoon.
  */
 export const DayPartToggle: FC<Props> = ({ oneDay, parts, onChange, disabled }) => {
   const t = useTranslations("leave");

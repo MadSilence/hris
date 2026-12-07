@@ -8,7 +8,6 @@ import type { TaskWho } from "./TaskCard";
 import { TaskDialog } from "./TaskDialog";
 import { isOneTick } from "./TaskPieces";
 
-/** How long a card just added keeps its accent ring (TM2). */
 export const JUST_ADDED_MS = 2400;
 
 /** The id of a card just added, for a moment — set it when the window answers with the new task's id. */
@@ -22,11 +21,7 @@ export const useJustAdded = () => {
   return [id, setId] as const;
 };
 
-/**
- * The board with its window: the columns and Coming up, the task window over them, the tick held with Undo and the
- * date moves. Shared by the profile's Tasks tab and the Tasks page, which differ only in their bar, their words and
- * whom a card names.
- */
+/** The board with its task window, Undo-held ticks and date moves. Shared by the profile's Tasks tab and the Tasks page. */
 export const TasksWorkspace: React.FC<{
   tasks: Task[];
   today: string;
@@ -51,7 +46,6 @@ export const TasksWorkspace: React.FC<{
         busy={actions.busy}
         justAdded={justAdded}
         onOpen={(task) => setOpenId(task.id)}
-        // One tick closes a plain to-do; anything with something to fill, attach or answer opens its window.
         onTick={(task) => (isOneTick(task) ? void actions.complete(task) : setOpenId(task.id))}
         onMove={(task, dueDate) => void actions.move(task, dueDate)}
       />

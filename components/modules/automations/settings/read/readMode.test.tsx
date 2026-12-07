@@ -22,7 +22,7 @@ const check = (matchingCount: number): AutomationCheck =>
   ({ matchingCount, matching: [{ id: "u1", name: "Lena Kowalska" }] }) as AutomationCheck;
 
 describe("read mode", () => {
-  it("a step is icon rows, no inputs (R3)", () => {
+  it("a step is icon rows, no inputs", () => {
     const step: StepSpec = { id: "s1", type: "CREATE_TASK", title: "Pick a time with {firstName}", assignee: { kind: "MANAGER" }, dueDays: 7 };
     render(<StepFields definition={definitionFixture({ steps: [step] })} step={step} catalog={catalog} readOnly problems={[]} onChange={jest.fn()} />);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -49,7 +49,7 @@ describe("read mode", () => {
     expect(screen.getByText("If the date has already passed")).toBeInTheDocument();
   });
 
-  it("Who it runs for: the conditions as cards and the count (R4)", () => {
+  it("Who it runs for: the conditions as cards and the count", () => {
     const conditions: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] };
     render(<WhoItRunsFor conditions={conditions} readOnly check={check(48)} onChange={jest.fn()} />);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();

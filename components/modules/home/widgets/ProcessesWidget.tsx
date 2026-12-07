@@ -26,16 +26,11 @@ import {
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
 
-/** A status chip on a widget (A2): 24 high, 12/20 500. */
 const CHIP = "leading-5 font-medium";
 
 const IN_FLIGHT = new Set<ProcessSummary["status"]>(["PLANNED", "IN_PROGRESS", "PARTIALLY_FAILED"]);
 
-/**
- * The bar's colour by type — the process colours, product-wide (home-processes HW09, the `--process-*` tokens): one
- * balanced trio, onboarding #4BAE76, offboarding #E3AA48, preboarding #5B8FE0, on the Mist track. The same three the
- * Tasks tab's process lines use.
- */
+/** The bar's colour by process type; the same tokens the Tasks tab's process lines use. */
 const BAR = {
   ONBOARDING: PROCESS_VISUALS.ONBOARDING.bar,
   OFFBOARDING: PROCESS_VISUALS.OFFBOARDING.bar,
@@ -49,17 +44,13 @@ const addDays = (iso: string, days: number) => {
 };
 
 /**
- * Preboarding, onboarding and offboarding in flight within the reader's scope (`home-widgets` § 9): steps done out of
- * all, and the overdue ones — in Pending amber, never red. Preboarding that has not started reads "starts {date}".
- */
-/**
- * Whether a row reads "starts {date}": a preboarding (or an onboarding) whose day is still ahead. An offboarding's
- * date is the person's last day, and a running one is already under way — walk 2026-12-02 found "Offboarding · starts
- * 18 Dec" for an offboarding whose last day was 18 Dec.
+ * Whether a row reads "starts {date}": a preboarding or onboarding whose day is still ahead. Never an offboarding — its
+ * date is the person's last day.
  */
 export const startsAhead = (p: Pick<ProcessSummary, "type" | "anchorDate">, today: string) =>
   p.type !== "OFFBOARDING" && p.anchorDate > today;
 
+/** Processes in flight within the reader's scope: steps done out of all, and the overdue ones (amber, never red). */
 export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
@@ -94,7 +85,6 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
     );
   }
 
-  // A2 + A3: no link; the number on the left and the overdue chip (24, 12/20 500) on the right of one bottom row.
   if (size === "S") {
     return (
       <WidgetCard title={title} size={size}>
@@ -110,7 +100,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
   const typeLine = (p: ProcessSummary) => {
     const type = t(`processes.types.${p.type}`);
     if (p.overdueTaskCount > 0) return t("processes.withOverdue", { type, overdue: t("processes.overdue", { count: p.overdueTaskCount }) });
-    // P4: Medium "Preboarding · starts 23 Nov", Large "Preboarding · 23 Nov".
+    // Medium "Preboarding · starts 23 Nov", Large "Preboarding · 23 Nov".
     if (startsAhead(p, today)) {
       const date = dates.date(p.anchorDate, { hideYear: true });
       return size === "L" ? t("processes.startsOnShort", { type, date }) : t("processes.startsOn", { type, date });
@@ -119,8 +109,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
   };
   const lineClass = (p: ProcessSummary) => cn(TWO_LINE_ROW.line, p.overdueTaskCount > 0 ? "text-status-pending-text" : "text-tertiary");
 
-  // P2: Large is one lane per person — the name and line in a 150 column, a 6-high track with the person riding on the
-  // end of its fill, and "4/12" on the right.
+  // Large: one lane per person.
   const lanes = (
     <ul className="flex flex-col divide-y divide-divider">
       {open.map((p) => {
@@ -169,7 +158,6 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={TWO_LINE_ROW.name}>{name}</span>
                 <span className={lineClass(p)}>{typeLine(p)}</span>
-                {/* The count sits right of the bar, on its line (H5). */}
                 <span className="mt-1.5 flex items-center gap-2">
                   <span className="relative h-1 min-w-0 flex-1 overflow-hidden rounded-pill bg-mist" aria-hidden>
                     <span className={cn("absolute inset-y-0 left-0 rounded-pill", BAR[p.type])} style={{ width: `${share}%` }} />
@@ -186,7 +174,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
     </ul>
   );
 
-  // P3: onboarding, preboarding that starts next week, overdue — an offboarding is not "starting".
+  // Onboarding, preboarding that starts next week, overdue — an offboarding is not "starting".
   const onboarding = open.filter((p) => p.type === "ONBOARDING").length;
   const nextWeek = open.filter((p) => p.type === "PREBOARDING" && p.anchorDate > today && p.anchorDate <= addDays(today, 7)).length;
 
@@ -200,7 +188,6 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
       <WidgetScroll>{size === "L" ? lanes : rows}</WidgetScroll>
       {size === "L" && (
         <div className="flex flex-wrap gap-2">
-          {/* HW09: onboarding in the approved green with Login03, "starts next week" in the in-progress blue with Calendar03. */}
           {onboarding > 0 && <StatusBadge status="approved" icon={Login03Icon} className={CHIP} label={t("processes.chips.onboarding", { count: onboarding })} />}
           {nextWeek > 0 && <StatusBadge status="in-progress" icon={Calendar03Icon} className={CHIP} label={t("processes.chips.startsNextWeek", { count: nextWeek })} />}
           {overdue > 0 && <StatusBadge status="pending" className={CHIP} label={t("processes.chips.overdue", { count: overdue })} />}

@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import type { InFlightChoice } from "@/models/automations";
 
-/** "Save changes to {name}?" (V7): step changes with runs going — keep them as they are, or move them to the changes. */
+/** "Save changes to {name}?": step changes with runs going — keep them as they are, or move them to the changes. */
 export const RunsGoingDialog: React.FC<{
   open: boolean;
   name: string;

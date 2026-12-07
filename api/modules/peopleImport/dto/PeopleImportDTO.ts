@@ -12,7 +12,7 @@ export type PeopleImportStatus =
   | "FAILED"
   | "DISCARDED";
 
-/** What the file brings in (IMPORT_NEXT_DESIGN.md § 3.5). */
+/** What the file brings in. */
 export type PeopleImportKind = "PEOPLE_CREATE" | "ORG_STRUCTURE" | "LEAVE_BALANCES";
 
 export type PeopleImportDateFormat = "ISO" | "DMY_DOT" | "DMY_SLASH" | "MDY_SLASH";
@@ -40,7 +40,7 @@ export type PeopleImportDTO = {
   fileFormat: "CSV" | "XLSX";
   status: PeopleImportStatus;
   headers: string[];
-  /** Column index (as text) â field id. A column left out is not imported. */
+  /** Column index (as text) → field id. A column left out is not imported. */
   mapping: Record<string, string>;
   dateFormat: PeopleImportDateFormat;
   decimalSeparator: PeopleImportDecimalSeparator;
@@ -94,7 +94,7 @@ export type PeopleImportRowDTO = {
   errors: PeopleImportCellErrorDTO[];
 };
 
-/** `PATCH /people-imports/{id}` — refused with `IMP00113` when `version` is not the import's (I-B4). */
+/** `PATCH /people-imports/{id}` — refused with `IMP00113` when `version` is not the import's, because somebody else saved first. */
 export type PeopleImportUpdateRequest = {
   version: number;
   mapping?: Record<string, string>;

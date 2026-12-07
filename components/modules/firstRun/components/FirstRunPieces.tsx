@@ -8,14 +8,14 @@ import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 
 /*
- * The pieces the three first-run specs draw (first-run-setup, first-run-welcome, first-run-photo § New components):
+ * The pieces the three first-run screens draw:
  * the two-bar stepper, the choice card, the stops slider, the progress list, the welcome's frame and its Skip. Their
  * look is `.fr-*` in styles/globals.css.
  */
 
 /**
  * "Step 1 of 2 · Your company" over two (or three) short bars — accent for done and current, grey ahead. Not the ring
- * Stepper of SPEC § 13.10: the owner's call, the wordmark and the orbit already carry rings.
+ * Stepper: the wordmark and the orbit already carry rings.
  */
 export function StepBars({ current, total, name }: { current: number; total: number; name: string }) {
   const t = useTranslations("firstRun");
@@ -186,9 +186,8 @@ function CompanyLogo({ company }: { company: FirstRunCompany }) {
 }
 
 /*
- * The board's two ring rows (first-run-welcome W0-Desktop, the designers' fix W2): a fixed drawing, centred and never
- * stretched — 9 rings a row, r 22, stroke 7, 106 apart (SVG 900 × 167) on a computer; 7 a row, r 12, stroke 5 on a
- * phone. Resting accent-muted, the three strong ones in the accent, nodding on the 24 s loop.
+ * The board's two ring rows: a fixed drawing, centred and never stretched; resting accent-muted, the three strong
+ * ones in the accent.
  */
 const RING_GRIDS = {
   desktop: { cols: 9, r: 22, stroke: 7, step: 106.125, width: 900, height: 167, hot: { "3,0": "rn6x3x3-0", "7,0": "rn6x3x3-1", "5,1": "rn6x3x3-2" } },
@@ -222,11 +221,8 @@ function WelcomeRings({ size }: { size: keyof typeof RING_GRIDS }) {
 }
 
 /**
- * The welcome's page, *Finish your profile* and the phone's photo page (first-run-welcome § Where it lives): white,
- * the company's logo tile and name on top, one centred column, the two ring rows along the bottom in the company's
- * colour. The lower row is cut by the window's edge alone: the rings hang 36 px (24 on a phone) below the page and
- * nothing clips them, so pulling the page up shows them whole (W2). `intro` is W0: centred, and the column is not held
- * to 400, so "Glad you're here" stays on one line (W1).
+ * The frame of the welcome, *Finish your profile* and the phone's photo page: the company's logo and name on top, one
+ * centred column, the two ring rows along the bottom. The lower row hangs below the page and nothing clips it.
  */
 export function WelcomeFrame({
   company,

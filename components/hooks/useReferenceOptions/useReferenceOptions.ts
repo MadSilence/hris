@@ -8,8 +8,7 @@ import type { PeopleGroupingParam } from "@/api/modules/users/dto";
 export type ReferenceOption = { id: string; label: string };
 
 /**
- * Where each reference catalogue is read from. One map for the whole app — the audience builder and
- * the profile pickers ask the same question, and two copies would drift.
+ * Where each reference catalogue is read from — one map for the whole app.
  * `people` is absent on purpose: employees are searched through a picker, never enumerated.
  */
 export const REFERENCE_ENDPOINTS: Partial<Record<ReferenceValueSource, string>> = {

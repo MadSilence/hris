@@ -20,7 +20,7 @@ const { FullDay: FULL, FirstHalf: MORNING, SecondHalf: AFTERNOON } = TimeOffDayP
 
 const text = () => renderHook(() => useLeaveSpanText()).result.current;
 
-describe("useLeaveSpanText — a range with its halves (TIME_OFF.md § Half days 7)", () => {
+describe("useLeaveSpanText — a range with its halves", () => {
   it("writes a range with no half exactly as before", () => {
     expect(text()({ start: "2026-12-09", end: "2026-12-11", startPart: FULL, endPart: FULL })).toBe("9–11 Dec");
     expect(text()({ start: "2026-12-09", end: "2026-12-09" })).toBe("9 Dec");

@@ -16,7 +16,7 @@ export const useBulkEdit = () => {
   const queryClient = useQueryClient();
   return useMutation<BulkEditResult, Error, BulkEditRequest>({
     mutationFn: async (req) => {
-      // Adding an administrator's role asks "confirm it is you" first (MFA_DESIGN.md § 3.5), then replays.
+      // Adding an administrator's role asks "confirm it is you" first, then replays.
       const res = await withStepUpAction(() => bulkEditAction(req));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         throw new Error(res.errorMessage ?? "Bulk edit failed");

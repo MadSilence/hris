@@ -14,9 +14,8 @@ import { HubPage, HubTitle } from "../shared";
 import BackLink from "@/components/layout/BackLink";
 
 /**
- * Manage hub's gate (`HUB.CONTENT`, EDIT; Settings MANAGE). UX only — Java's `AccessEngine` decides — and its refusal
- * is the spec's: "This page is private" with the way back to the hub. While the access is checked it shows the
- * frame's own skeleton, never words (FIXES U3).
+ * Manage hub's gate (`HUB.CONTENT`). UX only — the backend decides. While access is checked it shows the frame's own
+ * skeleton, never words.
  */
 export const HubManageGate: React.FC<{ children: React.ReactNode; action?: AccessAction }> = ({ children, action = "EDIT" }) => (
   <PermissionGate resource="HUB.CONTENT" action={action} fallback={<HubPrivatePage />} loadingFallback={<ManageFrameSkeleton />}>
@@ -61,10 +60,7 @@ const TABS = [
   { id: "settings", href: "/hub/manage/settings" },
 ] as const;
 
-/**
- * The frame of every Manage hub tab (CM01–CM04): the back link, "Manage hub" with the buttons that follow the tab,
- * and the tabs as the segmented track (QA42). Settings is offered only with `HUB.CONTENT` MANAGE.
- */
+/** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs. Settings only with `HUB.CONTENT` MANAGE. */
 export const ManageFrame: React.FC<{ actions?: React.ReactNode; children: React.ReactNode }> = ({ actions, children }) => {
   const t = useTranslations("hub");
   const pathname = usePathname();
@@ -80,8 +76,7 @@ export const ManageFrame: React.FC<{ actions?: React.ReactNode; children: React.
         <HubTitle>{t("manage.title")}</HubTitle>
         <span className="ml-auto flex items-center gap-2">{actions}</span>
       </div>
-      {/* QA42: the segmented track, as every tab row (T1) — it was the product's last underline row. Each tab is the
-          link to its page; the picked one is the page open now. */}
+      {/* Each tab is the link to its page; the picked one is the page open now. */}
       <Tabs value={tabs.find((tab) => pathname === tab.href)?.id ?? ""} className="mt-7">
         <TabsList aria-label={t("manage.title")}>
           {tabs.map((tab) => (

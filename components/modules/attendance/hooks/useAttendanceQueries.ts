@@ -73,10 +73,7 @@ export const useWorkSchedules = (userId: string | null, enabled = true) => {
   });
 };
 
-/**
- * Everything an attendance write can have changed. A span moves a day, the person's totals and the
- * overview's row; a new schedule moves the norm — so the whole module is refetched, not one key.
- */
+/** Everything an attendance write can have changed (a day, totals, the overview, the norm) — so the whole module is refetched. */
 export const useInvalidateAttendance = () => {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root });

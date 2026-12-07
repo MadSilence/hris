@@ -22,10 +22,9 @@ import { isEmail } from "@/lib/email";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
 
 /*
- * Registering a company (sign-in-registration B1 → B2 → B2a). Email first and nothing else: names, the company and a
- * password come after the address is proved by a six-digit code typed in this browser (B2). Google and Microsoft land
- * on B3: the provider proved the person, so it asks only for the company, and no password (S7). On success the browser goes to the new company's own address, which opens
- * the owner's session there and leads to /setup.
+ * Registering a company. Email first; names, the company and a password come after the address is proved by a code
+ * typed in this browser. Google and Microsoft land on the company step with no password. On success the browser goes
+ * to the new company's own address, which opens the owner's session there and leads to /setup.
  */
 
 type Step =
@@ -104,9 +103,8 @@ function EmailStep({ providers, failedProvider, onSent }: {
           {t("registration.continueWithEmail")}
         </Button>
       </form>
-      {/* The Terms and the Privacy policy have no pages yet (GO_TO_MARKET_DESIGN.md G15–G17): plain words until they do. */}
+      {/* The Terms and the Privacy policy have no pages yet: plain words until they do. */}
       <p className="text-hint text-tertiary">{t.rich("registration.terms", { terms: (c) => <span>{c}</span>, privacy: (c) => <span>{c}</span> })}</p>
-      {/* "Already have an account?" 13/18 tertiary, 8, "Log in" 13/18 500 accent-text (B4). */}
       <p className="flex flex-wrap items-baseline gap-x-2 text-label font-normal text-tertiary">
         {t.rich("registration.haveAccount", {
           link: (c) => <a href="/login" className="font-medium text-accent-text underline-offset-4 hover:underline">{c}</a>,
@@ -121,7 +119,7 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: () => void
   const service = useTrialService();
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState<CodeError>(null);
-  // The code was spent by wrong tries: until a new one is sent, it is never called "expired" (DQ-17).
+  // The code was spent by wrong tries: until a new one is sent, it is never called "expired".
   const usedUp = React.useRef(false);
   const [busy, setBusy] = React.useState(false);
 
@@ -134,7 +132,7 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: () => void
       await service.verifyCode(email, value);
       onVerified();
     } catch (err) {
-      // A wrong code reads its sentence; an expired one offers "Send a new one" (C1).
+      // A wrong code reads its sentence; an expired one offers "Send a new one".
       const refusal = codeErrorOf(err, usedUp.current);
       if (refusal?.kind === "tooMany") usedUp.current = true;
       setError(refusal);
@@ -175,7 +173,6 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: () => void
           {t("registration.continue")}
         </Button>
       </form>
-      {/* Resending clears the refusal and empties the boxes (C15). */}
       <ResendLine kind="code" onResend={sendAgain} onSent={() => { setCode(""); setError(null); }} />
     </>
   );
@@ -258,7 +255,7 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
   );
 }
 
-/** B3 — back from Google or Microsoft: who they are (read-only, with *Not you?*), names pre-filled, the company. */
+/** Back from Google or Microsoft: who they are (read-only, with *Not you?*), names pre-filled, the company. */
 function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExpired: () => void }) {
   const t = useTranslations("auth");
   const service = useTrialService();
@@ -356,15 +353,14 @@ export function ExpiredStep() {
 export function RegistrationContainer({ providers = [], failedProvider = null, providerDraft = null }: {
   providers?: Provider[];
   failedProvider?: Provider | null;
-  /** Back from Google or Microsoft: B3, or B3a when the draft has run out. */
+  /** Back from Google or Microsoft: the company step, or its expired form when the draft has run out. */
   providerDraft?: ProviderDraft | "expired" | null;
 }) {
   const [step, setStep] = React.useState<Step | { kind: "expired" }>(() =>
     providerDraft === "expired" ? { kind: "expired" } : providerDraft ? { kind: "provider", draft: providerDraft } : { kind: "email" });
 
-  // The address follows the step (B1 `/signup`, B2 `/signup/verify`, B2a and B3 `/signup/company`). Replaced, not
-  // pushed: the email being proved lives here, so the browser's Back leaves the registration instead of landing on a
-  // step that no longer knows its address — the back arrow is the way one step back.
+  // The address follows the step. Replaced, not pushed: the email being proved lives only here, so Back leaves the
+  // registration instead of landing on a step that no longer knows its address.
   const path = step.kind === "email" ? "/signup" : step.kind === "code" ? "/signup/verify"
     : step.kind === "expired" ? null : "/signup/company";
   React.useEffect(() => {

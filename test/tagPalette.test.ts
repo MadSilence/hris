@@ -4,19 +4,8 @@ import { POLICY_COLORS, TAG_COLORS, type TagColor } from "@/lib/theme/tags";
 import { contrast, distance, SIMULATIONS } from "./colourMaths";
 
 /*
- * The tag palette, read from the stylesheets themselves: the package's eight in `styles/noddo/tokens.css`, the four the
- * designers added in `styles/globals.css` (2.1; their dark values are ours — D3, 2026-11-05).
- *
- * - every chip's text reads on its background at 4.5 : 1, in both themes;
- * - every bar stands off a dark card at 3 : 1;
- * - **colour-vision deficiency**: a policy picks from eleven colours, and the calendar tells policies apart by them. Each
- *   pair with a new colour is simulated for protanopia, deuteranopia and tritanopia (Machado, Oliveira & Fernandes 2009,
- *   severity 1) and must stay at least FLOOR apart in OKLab (×100). The package's own closest pair is 1.6 (ocean and
- *   teal, tritanopia, dark); the floor is stricter than that.
- *
- * The name is always shown beside the colour (SPEC § 4.7), so a pair under the floor is a weaker signal, not a lost one.
- * Two pairs of the designers' light values fall under it; they are listed in KNOWN_WEAK and reported to the owner rather
- * than changed here — the light values are the designers'.
+ * The tag palette from the stylesheets: chip text at 4.5 : 1, bars off a dark card at 3 : 1, and each pair with a new
+ * colour FLOOR apart (OKLab × 100) under colour-vision deficiency. The designers' light pairs under it are KNOWN_WEAK.
  */
 
 const ROOT = path.resolve(__dirname, "..");
@@ -48,7 +37,7 @@ const palette = (theme: Theme): Record<TagColor, Triplet> =>
 const DARK_CARD = /--dark-surface-1:\s*(#[0-9A-Fa-f]{6})/.exec(fs.readFileSync(path.join(ROOT, "styles/noddo/tokens.css"), "utf8"))![1];
 
 
-/** The designers' light values that fall under the floor — reported to the owner (2026-11-05), not changed here. */
+/** The designers' light values that fall under the floor — reported, not changed here. */
 const KNOWN_WEAK: [Theme, string, TagColor, TagColor][] = [
   ["light", "protanopia", "orange", "mustard"],
   ["light", "deuteranopia", "bronze", "olive"],

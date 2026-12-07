@@ -1,9 +1,6 @@
 /**
- * A company's address — the label in front of the root domain a person signs in at — and how a host
- * is read back into one.
- *
- * Pure and shared by the middleware, server components, the BFF and the browser, so the same host
- * cannot be read two ways in one request.
+ * A company's address (the label before the root domain) and how a host is read back into one. Pure and shared by
+ * middleware, server, BFF and browser, so one host is never read two ways.
  */
 
 export type WebAddressConfig = {
@@ -24,18 +21,14 @@ export const TYPED_COMPANY_COOKIE = "last_company_typed";
 export const COMPANY_ADDRESS_MAX_LENGTH = 63;
 
 /**
- * Hosts that are the root under another name. `auth` is where Google and Microsoft send people back
- * (SIGN_IN_IMPLEMENTATION_DESIGN.md § 4.2): it serves the BFF's round-trip routes and, when one cannot be sent back, the
- * root's `/login/problem` (E3). It is reserved in the backend, so no company can hold it.
+ * Hosts that are the root under another name. `auth` is where Google and Microsoft send people back: it serves the BFF's round-trip routes and, when one cannot be sent back, the
+ * root's `/login/problem`. It is reserved in the backend, so no company can hold it.
  */
 const ROOT_ALIASES = ["www", "auth"];
 
 /**
- * What somebody typed, turned into an address.
- *
- * **The twin of `SubdomainService.normalize` in the backend**, which is what registration gives out.
- * Both sides assert the same table of cases (`companyAddress.test.ts` and `SubdomainServiceTest`); a
- * change to one without the other sends step 1 to addresses no company can hold.
+ * What somebody typed, turned into an address. The twin of the backend's `SubdomainService.normalize`; both sides
+ * assert the same table of cases, so change them together.
  */
 export const normalizeCompanyAddress = (raw: string | null | undefined): string => {
   if (!raw) return "";
@@ -100,10 +93,8 @@ export const requestHost = (headers: { get(name: string): string | null }): stri
 /**
  * The origin a request was made to, for a route handler's redirect back to the same host.
  *
- * **Not `new URL(request.url).origin`**: the dev server answers every host as `localhost:3000`, so that sent a
- * company's own redirect to the root — every SSO and handoff refusal, and the registration's handoff, landed on the
- * root's login (found on the live walk of 2026-11-13). Only a host of this installation is believed — the root, a
- * company's address, or an alias; anything else answers the root, so a forged `Host` cannot steer a redirect.
+ * Not `new URL(request.url).origin`: the dev server answers every host as `localhost:3000`. Only a host of this
+ * installation is believed; anything else answers the root, so a forged `Host` cannot steer a redirect.
  */
 export const requestOrigin = (headers: { get(name: string): string | null }, config: WebAddressConfig): string => {
   const host = (requestHost(headers) ?? "").toLowerCase();

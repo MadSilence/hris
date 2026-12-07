@@ -9,9 +9,8 @@ import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 
 /*
- * The hub's states (FIXES S, U1–U6). An illustration with a caption sits in the centre of its free area — the parent
- * gives it the room (`HubPage` reaches the bottom of the viewport). A scene drawn without an `-s` cut is never smaller
- * than 160 (`company-hub` spec, the illustration size rule): `m160` is that size, `s` is only for the `-s` cuts.
+ * The hub's states: an illustration with a caption in the centre of its free area — the parent gives it the room. A
+ * scene drawn without an `-s` cut is never smaller than 160: `m160` is that size, `s` is only for the `-s` cuts.
  */
 
 const SCENE_SIZES = {
@@ -44,9 +43,8 @@ export const HubState: React.FC<{
 };
 
 /**
- * A hub read that failed (FIXES U1): something-broke at 160, the screen's own title, and Try again — no second line,
- * except where the spec gives one (CM01, CM08: what happened, and that the work is safe). A refusal of rights keeps
- * the shared state, which offers no retry.
+ * A hub read that failed: the illustration, the screen's own title and Try again (a second line only where given). A
+ * refusal of rights keeps the shared state, which offers no retry.
  */
 export const HubLoadError: React.FC<{ error: unknown; title: string; line?: string; onRetry: () => void; className?: string }> = ({
   error,

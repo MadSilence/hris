@@ -12,7 +12,7 @@ export type DocumentCategoryActionOutput = {
 export type SaveDocumentCategoryInput = {
   id?: string;
   name: string;
-  /** documents-expiry X07: a date is required; remind N days before (0 = no reminder); who sees an upload by default. */
+  /** A date is required; remind N days before (0 = no reminder); who sees an upload by default. */
   requiresExpiry?: boolean;
   remindDaysBefore?: number | null;
   defaultVisibility?: "HR_ONLY" | "VISIBLE_TO_EMPLOYEE" | "" | null;
@@ -46,7 +46,7 @@ export const saveDocumentCategoryAction = async (
 };
 
 /**
- * Deletes a category (AQ-19): KEEP — its documents keep the tag and nobody picks it again; MOVE — they move to
+ * Deletes a category: KEEP — its documents keep the tag and nobody picks it again; MOVE — they move to
  * `targetCategoryId` first. A category nobody uses is simply deleted.
  */
 export const deleteDocumentCategoryAction = async (

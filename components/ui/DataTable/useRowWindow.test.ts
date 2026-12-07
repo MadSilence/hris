@@ -1,6 +1,6 @@
 import { windowOf, WINDOW_FROM } from "./useRowWindow";
 
-describe("windowOf (HARDENING_PLAN 5.4)", () => {
+describe("windowOf", () => {
   it("draws every row of a short list, or before a row has been measured", () => {
     expect(windowOf(WINDOW_FROM - 1, 5000, 800, 48, 40)).toEqual({ start: 0, end: WINDOW_FROM - 1, before: 0, after: 0 });
     expect(windowOf(1000, 5000, 800, 0, 40)).toEqual({ start: 0, end: 1000, before: 0, after: 0 });

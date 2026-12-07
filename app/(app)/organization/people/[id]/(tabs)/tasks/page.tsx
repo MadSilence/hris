@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { ProfileTasksTab } from "@/components/modules/tasks";
 
 /**
- * The profile's Tasks tab (hris/design/screens/profile-tasks). Shown to whoever may see the person's processes and to
+ * The profile's Tasks tab. Shown to whoever may see the person's processes and to
  * the person themself (`ProfileTabsNav`); what each of them sees is the server's answer.
  */
 export default function TasksTabPage() {

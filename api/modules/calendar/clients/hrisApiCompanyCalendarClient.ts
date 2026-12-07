@@ -55,7 +55,7 @@ export class HrisApiCompanyCalendarClient {
   }
 
   /**
-   * The count beside a saved view (B5): the people the board would show for its `q` and `filters`, within the
+   * The count beside a saved view: the people the board would show for its `q` and `filters`, within the
    * reader's own calendar scope.
    */
   public async count(params: { q?: string | null; filters?: FilterDTO[] | null }): Promise<{ total: number }> {
@@ -94,7 +94,7 @@ export class HrisApiCompanyCalendarClient {
     });
   }
 
-  /** One person's absence today and their next one, for the profile header (R12). */
+  /** One person's absence today and their next one, for the profile header. */
   public async currentAndNext(userId: string): Promise<CompanyCalendarAbsenceSummary> {
     return hrisApiClient.get<CompanyCalendarAbsenceSummary>(
       `${this.BASE_PATH}/people/${encodeURIComponent(userId)}/absences/current-and-next`,

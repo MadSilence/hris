@@ -35,7 +35,7 @@ jest.mock("@/components/modules/notifications/hooks/useNotificationMutations", (
 });
 
 type Pages = ReturnType<typeof useNotificationPages>;
-/** The server answers one page with these lines (B5); nothing more to load. */
+/** The server answers one page with these lines; nothing more to load. */
 const answer = ({ data, isLoading }: { data: Notification[] | undefined; isLoading: boolean }) =>
   jest.mocked(useNotificationPages).mockReturnValue(
     // A loading and a loaded result are different members of react-query's union; the test states only what it reads.
@@ -54,7 +54,7 @@ beforeEach(() => {
 });
 
 describe("NotificationsInbox", () => {
-  // WALK_QUESTIONS § 17: before the first answer nothing is known, least of all that nothing is unread.
+  // Before the first answer nothing is known, least of all that nothing is unread.
   it("does not say it is all caught up while it is still loading", () => {
     answer({ data: undefined, isLoading: true });
     render(<NotificationsInbox />);
@@ -79,7 +79,7 @@ const notification = (over: Partial<Notification>): Notification => ({
 const open = { type: "TIME_OFF_REQUEST", id: "r", status: "PENDING", open: true, details: null };
 const closed = { ...open, status: "APPROVED", open: false };
 
-describe("NotificationsInbox — Needs action (sitting 2, H5)", () => {
+describe("NotificationsInbox — Needs action", () => {
   beforeEach(() => {
     mockQuery = "";
   });
@@ -131,7 +131,7 @@ describe("NotificationsInbox — Needs action (sitting 2, H5)", () => {
   });
 });
 
-describe("NotificationsInbox — paging and delete (B5, B2)", () => {
+describe("NotificationsInbox — paging and delete", () => {
   beforeEach(() => {
     mockQuery = "";
     mockRemove.mockReset();

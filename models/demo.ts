@@ -1,5 +1,5 @@
 /**
- * The demo company (= the trial), its 14 days and going live — DEMO_PLAN.md. The shapes Java's `CompanyState` and
+ * The demo company (= the trial), its 14 days and going live. The shapes Java's `CompanyState` and
  * `GoLiveDTOs` answer with.
  */
 
@@ -11,7 +11,7 @@ export type GoLiveStatusCode = "REQUESTED" | "ACTIVATED" | "RUNNING" | "DONE" | 
 export type CompanyState = {
   status: SubscriptionStatus;
   writable: boolean;
-  /** Still holds sample data — a demo (R5.1). */
+  /** Still holds sample data — a demo. */
   isDemo: boolean;
   trialEndsAt: string | null;
   trialDaysLeft: number | null;
@@ -48,7 +48,7 @@ export const GO_LIVE_KINDS: GoLiveKind[] = [
   "AUTOMATION",
 ];
 
-/** One piece of the example's set-up on the Keep/Delete list (R5.3). */
+/** One piece of the example's set-up on the Keep/Delete list. */
 export type GoLiveItem = {
   kind: GoLiveKind;
   id: string;
@@ -58,7 +58,7 @@ export type GoLiveItem = {
   /** The suggested choice. */
   keep: boolean;
   reason: "EDITED" | "IN_USE" | "SAMPLE";
-  /** The automations, saved views and reports that name it inside their definitions (DEMO_PLAN.md D3). */
+  /** The automations, saved views and reports that name it inside their definitions. */
   usedBy?: GoLiveUse[];
 };
 

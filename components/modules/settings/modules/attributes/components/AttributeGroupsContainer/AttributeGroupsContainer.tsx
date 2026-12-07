@@ -66,8 +66,7 @@ export default function AttributeGroupsContainer() {
     [fetchedGroups]
   );
 
-  // Close only on success. Closing on ERROR too is what made a duplicate name look like a no-op:
-  // the request failed, the message existed, and the modal was already gone.
+  // Close only on success, so a refusal (a duplicate name) stays visible in the modal.
   useEffect(() => {
     if (createAttributeGroupAction.data?.status === ActionStatus.SUCCESS) {
       setIsCreateGroupModalOpen(false);
@@ -104,11 +103,9 @@ export default function AttributeGroupsContainer() {
   // The refusal of the open edit form, shown inside it.
   const [editAttributeError, setEditAttributeError] = useState<string | null>(null);
   /*
-    The version the next write of the open attribute must carry. It starts as the version the form
-    was opened with and follows the form's own writes: one save is two requests (the attribute, then
-    its option set), both guarded on the attribute's version, and the first one moves it. Kept apart
-    from `attributeToEdit` on purpose — replacing that object would re-seed the editor and wipe what
-    was typed.
+    The version the next write of the open attribute must carry. One save is two requests (the attribute,
+    then its option set), both guarded on that version, and the first moves it. Kept apart from
+    `attributeToEdit` on purpose — replacing that object would re-seed the editor and wipe what was typed.
   */
   const editVersionRef = useRef<number | undefined>(undefined);
 
@@ -139,9 +136,8 @@ export default function AttributeGroupsContainer() {
       setEditAttributeError(null);
 
       /*
-        In sequence, not side by side. Fired together, the two requests raced on the attribute's
-        version, and the form closed before either answered — a refusal was never seen. Now the form
-        stays open until both have landed, and a refusal of either stops the save and is shown in it.
+        In sequence: fired together, the two requests race on the attribute's version. A refusal of
+        either stops the save and is shown in the form, which stays open.
       */
       try {
         const updated = await updateAttributeAction.mutateAsync({
@@ -181,9 +177,8 @@ export default function AttributeGroupsContainer() {
     [updateAttributeAction, updateOptionsAction, invalidateGroups]
   );
 
-  // Duplicate confirms, like Archive, Delete, Unassign and Remove (ui/ACTIONS_AND_MENUS.md § 7): an
-  // accidental copy goes unnoticed. The backend names the copy and places it last in the section, so
-  // the dialog asks nothing but "did you mean to"; a refusal is shown inside it, which stays open.
+  // Duplicate confirms: an accidental copy goes unnoticed. The backend names the copy and places it last;
+  // a refusal is shown inside the dialog, which stays open.
   const [attributeToDuplicate, setAttributeToDuplicate] = useState<Attribute | null>(null);
   const [duplicateError, setDuplicateError] = useState<string | null>(null);
   const handleDuplicateAttribute = useCallback((attribute: Attribute) => {
@@ -248,8 +243,6 @@ export default function AttributeGroupsContainer() {
 
   return (
     <>
-      {/* An option-set refusal used to be printed here, above the list, because the edit form had
-          already closed. It now stays open and shows the refusal itself. */}
       <AttributeGroupsComponent
         groups={groups}
         onCreateGroup={() => setIsCreateGroupModalOpen(true)}

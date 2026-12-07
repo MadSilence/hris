@@ -28,19 +28,19 @@ type Props<V extends SavedViewItem> = {
   /** The reader's own views, in their order. */
   views: V[];
   activeId: string | null;
-  /** The people each view shows, by view id (B5); a view without one shows its name alone. */
+  /** The people each view shows, by view id; a view without one shows its name alone. */
   counts?: Record<string, number>;
   onPick: (id: string) => void;
   onSave: (name: string) => void;
   onRename: (view: V, name: string) => void;
   onDelete: (view: V) => void;
-  /** Drop saves the new order at once (N08c). */
+  /** Drop saves the new order at once. */
   onReorder: (ids: string[]) => void;
   busy?: boolean;
 };
 
 const GAP = 4;
-/** Room kept for "14 more ▾" when not everything fits (`vmore`, 93 wide). */
+/** Room kept for "14 more ▾" when not everything fits. */
 const MORE_W = 100;
 
 /** A pill of the row — also the look of every pill row that picks one of a few (Salary's currencies, CurrencyPills). */
@@ -51,18 +51,8 @@ export const pillClass = (on: boolean) =>
   );
 
 /**
- * The saved views — the calendar's (N08, N08b, N08c, N10) and People's (H08–H11), one component (the People round's
- * B1, 2026-12-01): pills — the picked one in the accent's subtle tint, its name 600 — then,
- * after a short divider, *Save as a view*. "Everyone" is always first and can be neither moved nor deleted.
- *
- * As many pills as fit; the rest go behind **"N more ▾"**, a scrolling list. Order is drag and drop — a pill in the
- * row or a row of the list; an accent line marks where it lands and the drop saves the order for this reader at once.
- * Dragging from the list into the row puts the view there, and the last pill that no longer fits moves to the top of
- * the list. Picking from the list shows the view in the row in place of the last pill, for this visit only. ⋯ on a
- * view of the reader's own: Rename, Delete.
- *
- * Each name carries a plain count (13/18 400 tertiary, no bubble; it stays 400 on the picked view) — the people the
- * view shows within the reader's own scope (B5).
+ * The saved views row (calendar and People). "Everyone" is always first and fixed. Pills that do not fit go behind
+ * "N more"; a drop saves this reader's order at once.
  */
 export function ViewsRow<V extends SavedViewItem>({
   builtIns,
@@ -117,9 +107,8 @@ export function ViewsRow<V extends SavedViewItem>({
     // The counts arrive after the names and widen the pills: measured again then.
   }, [all, countsKey]);
 
-  // A view picked from the list stands in the row in place of the last pill, for this visit only — and so does the open
-  // view when the page opens on it (a link, a reload): otherwise nothing on screen said which view was open (the walk of
-  // 2026-12-02).
+  // A view picked from the list stands in the row in place of the last pill, for this visit only — and so does the
+  // open view when the page opens on it (a link, a reload), so the screen always says which view is open.
   const [promoted, setPromoted] = useState<string | null>(null);
   const standIn = promoted ?? activeId;
   const shown = useMemo(() => {
@@ -216,7 +205,7 @@ export function ViewsRow<V extends SavedViewItem>({
 
   return (
     <div className="relative">
-      {/* The measuring copy: the same pills, unseen, so the row knows how wide each one is. */}
+      {/* The measuring copy: the same pills, unseen. */}
       <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute flex gap-1 whitespace-nowrap">
         {all.map((p) => (
           <span key={p.id} className={cn(pillClass(p.id === activeId), p.saved && "pr-8")}>
@@ -330,7 +319,6 @@ export function ViewsRow<V extends SavedViewItem>({
   );
 }
 
-/** ⋯ on a view of the reader's own: Rename, Delete. */
 const ViewMenu: FC<{ name: string; className?: string; onRename: () => void; onDelete: () => void; busy: boolean }> = ({
   name,
   className,
@@ -353,8 +341,8 @@ const ViewMenu: FC<{ name: string; className?: string; onRename: () => void; onD
           <Icon icon={MoreHorizontalIcon} size="sm" className="size-3.5" />
         </button>
       </DropdownMenuTrigger>
-      {/* The menu hands focus back to ⋯ as it closes, which is outside the rename popover and closed it at once
-          (walk of 2026-11-23): after Rename the focus stays where the popover puts it. */}
+      {/* The menu hands focus back to ⋯ as it closes, which is outside the rename popover and would close it: after
+          Rename the focus stays where the popover puts it. */}
       <DropdownMenuContent
         align="end"
         onCloseAutoFocus={(event) => {
@@ -379,10 +367,7 @@ const ViewMenu: FC<{ name: string; className?: string; onRename: () => void; onD
   );
 };
 
-/**
- * *Save as a view* (N10) and Rename: a popover, the title 15/22 600, "Name" over the field, Cancel and the main button
- * on the right. No hint, no divider. A saved view is seen only by its author.
- */
+/** *Save as a view* and Rename. A saved view is seen only by its author. */
 const ViewNamePopover: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -11,14 +11,12 @@ import { cn } from "@/lib/cn";
 import type { TaskPersonFacet } from "@/models/lifecycle";
 import { firstNameOf } from "./TaskPieces";
 
-/** More people than this, and the menu gets "Search people" on top (TG17b). */
+/** More people than this, and the menu gets a search field on top. */
 export const SEARCH_PAST = 8;
 
 /**
- * Assignee and Person (profile-tasks TG17–TG18, tasks-page TP5–TP6): a quiet control without a frame — "Assignee:"
- * 13/18 tertiary, the value 500 secondary, ⌄ — over a `ChoiceMenu`: Everyone, You (when `viewerId` is among them),
- * then everyone else A–Z, each with its count; past eight a search field on top, Everyone and You staying first.
- * Picked, the control becomes the accent pill "Assignee: Anna ⌄ | ×" (as Group on the calendar).
+ * The Assignee / Person filter over a `ChoiceMenu`: Everyone, You (when `viewerId` is among them), then everyone else
+ * A–Z with counts; past `SEARCH_PAST` a search field, Everyone and You staying first. Picked, it becomes a pill with ×.
  */
 export const PeopleFilter: React.FC<{
   kind: "assignee" | "person";

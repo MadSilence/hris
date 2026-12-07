@@ -35,12 +35,12 @@ export function answerText(a: Answer, scale: ScalePoint[], tCommon: CommonT, lan
 
 /**
  * A submitted review, read-only. An anonymous peer review has no author and no date — a date beside "submitted"
- * names its writer as surely as a name (R4).
+ * names its writer as surely as a name.
  */
 export function AnswersView({ block, scale, mentions, title }: {
   block: AnswersBlock;
   scale: ScalePoint[];
-  /** What the question's `@` tokens stand for (Q2). */
+  /** What the question's `@` tokens stand for. */
   mentions: MentionValues;
   title?: string;
 }) {

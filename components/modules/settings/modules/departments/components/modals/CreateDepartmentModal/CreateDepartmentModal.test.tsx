@@ -8,8 +8,7 @@ jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField"
   UserPickerField: () => <input aria-label="lead picker" />,
 }));
 
-// Walk 2026-12-02 (F5): the lead may be left empty, but its label said nothing while Code and Description said
-// "Optional". Every field that may be left empty says so; the one that may not says nothing.
+// Every field that may be left empty says "Optional"; the one that may not says nothing.
 describe("CreateDepartmentModal", () => {
   it("marks every optional field, and only those", () => {
     render(<CreateDepartmentModal open onClose={() => {}} parentOptions={[]} />);

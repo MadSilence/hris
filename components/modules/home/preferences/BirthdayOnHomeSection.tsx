@@ -12,11 +12,7 @@ import { updateUserSettingsAction } from "@/components/modules/firstRun/actions"
 import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/firstRun/hooks";
 import { homeQueryKeys } from "@/components/modules/home/hooks";
 
-/**
- * "Show my birthday on Home" on a person's own preferences (DECISIONS.md § "The home redesign"). The person decides,
- * not a role: on by default, and only the day and month are ever shown — never the year. It replaces the company's
- * birthday-field setting that lived under Settings → General → Home.
- */
+/** "Show my birthday on Home": the person's own choice, on by default; only the day and month are ever shown, never the year. */
 export const BirthdayOnHomeSection: React.FC = () => {
   const t = useTranslations("settings");
   const queryClient = useQueryClient();

@@ -31,16 +31,8 @@ type Mode =
   | { kind: "expired" };
 
 /**
- * The welcome's photo (first-run-welcome W2, first-run-photo P2–P5): a drop zone on a computer — drag a photo in, or
- * choose a file, or show a code and pick a photo on the phone — and one *Upload a photo* on a phone.
- *
- * <p><b>The boring path never disappears.</b> The code is the pleasant way and the file picker is the way that always
- * works — no phone, a locked-down device, a video call where nobody wants to hold a phone up.
- *
- * <p>While the code is on screen the profile is polled, so the photo lands by itself (P3): the phone has no way to
- * tell this tab it is finished. The photo arriving is what retires the code — the token is spent by the upload.
- *
- * <p>No *Continue* until there is a photo; the upload buttons and *Skip* are the only actions before it.
+ * The welcome's photo. The file picker always stays — the phone code is not always usable. While the code is on
+ * screen the profile is polled: the phone cannot tell this tab it is finished.
  */
 export function PhotoStep({
   userId,
@@ -68,7 +60,7 @@ export function PhotoStep({
   const [refused, setRefused] = React.useState<string | null>(null);
   const [cameFrom, setCameFrom] = React.useState<"phone" | "file" | null>(null);
 
-  // The code retires itself when its fifteen minutes are up (P4) rather than staying on screen to be scanned.
+  // The code retires itself when its fifteen minutes are up rather than staying on screen to be scanned.
   React.useEffect(() => {
     if (mode.kind !== "qr") return;
     const timer = setTimeout(() => setMode({ kind: "expired" }), Math.max(0, mode.expiresAt - Date.now()));
@@ -82,7 +74,7 @@ export function PhotoStep({
     return () => clearInterval(poll);
   }, [mode.kind, onRefreshAction]);
 
-  // A new avatar address while the code is up is the phone finishing (P3).
+  // A new avatar address while the code is up is the phone finishing.
   React.useEffect(() => {
     if (mode.kind === "qr" && (avatarUrl ?? "") !== mode.avatarWhenShown) {
       setCameFrom("phone");
@@ -199,7 +191,7 @@ export function PhotoStep({
                 <p className="hidden text-hint text-tertiary md:block">{t("photo.or")}</p>
               </>
             )}
-            {/* A computer: a file or the phone. A phone: its own picker, one button (Q-20). */}
+            {/* A computer: a file or the phone. A phone: its own picker, one button. */}
             <div className="hidden flex-wrap justify-center gap-3 md:flex">
               <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
                 {hasPhoto ? t("photo.arrived.chooseAnother") : t("photo.chooseFile")}

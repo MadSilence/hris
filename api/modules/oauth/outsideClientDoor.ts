@@ -2,7 +2,7 @@ import publicConfig from "@/config/publicConfig";
 import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
 
 /**
- * What the doors an outside client knocks on share (INTEGRATION_FOUNDATION_PLAN.md 1.1, 1.5, 6.4): the company the
+ * What the doors an outside client knocks on share: the company the
  * request was made to — always its host, never a body — and the path of the one resource a client's token is for.
  */
 export const MCP_PATH = "/api/mcp";

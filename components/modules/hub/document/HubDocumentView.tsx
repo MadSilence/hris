@@ -9,13 +9,13 @@ import { cn } from "@/lib/cn";
 import { isSafeHref, parseDoc, type DocMark, type DocNode } from "./doc";
 
 /*
- * A body drawn from its JSON, node by node, through the same schema the backend validated (§ 6.1). **Nothing is
+ * A body drawn from its JSON, node by node, through the same schema the backend validated. **Nothing is
  * set as HTML** — an unknown node is skipped, a link that is not https, mailto or a hub path is drawn as text.
  */
 
 const num = (value: unknown, fallback: number): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 
-/** Italics are not part of the system (SPEC § 5): an italic mark the schema still accepts is drawn as plain text. */
+/** Italics are not part of the system: an italic mark the schema still accepts is drawn as plain text. */
 const renderMarks = (text: React.ReactNode, marks: DocMark[] | undefined, key: string): React.ReactNode =>
   (marks ?? []).reduce<React.ReactNode>((inner, mark, i) => {
     const k = `${key}-m${i}`;
@@ -44,10 +44,7 @@ const renderMarks = (text: React.ReactNode, marks: DocMark[] | undefined, key: s
 const children = (node: DocNode, key: string, changed = false) =>
   (node.content ?? []).map((child, i) => renderNode(child, `${key}-${i}`, changed));
 
-/**
- * A changed block's text is marked inline, not boxed: accent-muted behind the words, radius 6, padding 1 4, the
- * corners kept on every line a mark wraps onto (FIXES F7; spec CP02).
- */
+/** A changed block's text is marked inline, not boxed, the corners kept on every line a mark wraps onto. */
 const CHANGED_MARK = "rounded-tag bg-accent-muted px-1 py-px text-accent-text [box-decoration-break:clone] [-webkit-box-decoration-break:clone]";
 
 const renderNode = (node: DocNode, key: string, changed = false): React.ReactNode => {
@@ -147,7 +144,7 @@ const renderNode = (node: DocNode, key: string, changed = false): React.ReactNod
 
 /**
  * The reading view of a post or page. `changedBlockIds` marks the top-level blocks that differ from the version
- * the reader agreed to (CP02: shown with What changed, only to the reader who saw the older version).
+ * the reader agreed to (shown with What changed, only to the reader who saw the older version).
  */
 export const HubDocumentView: React.FC<{
   body: string;

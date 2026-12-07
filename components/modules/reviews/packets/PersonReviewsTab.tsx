@@ -12,7 +12,7 @@ import { usePersonReviews } from "@/components/modules/reviews/hooks";
 import { PacketStatusBadge } from "@/components/modules/reviews/shared/ReviewBadges";
 
 /**
- * A person's reviews by cycle, with the final rating (REVIEWS_DESIGN.md § 12.6). The person sees those shared with
+ * A person's reviews by cycle, with the final rating. The person sees those shared with
  * them, their manager in a cycle sees that cycle's, a reader with the result right sees all — the backend decides.
  */
 export function PersonReviewsTab({ userId }: { userId: string }) {

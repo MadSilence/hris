@@ -23,7 +23,7 @@ jest.mock("../hooks/useDocumentsSection", () => ({
   }),
 }));
 
-describe("PickDocumentDialog (D14)", () => {
+describe("PickDocumentDialog", () => {
   it("draws a row's box without a button inside the row's button, so the markup is valid", () => {
     render(<PickDocumentDialog onCloseAction={jest.fn()} onNextAction={jest.fn()} />);
     const option = screen.getByRole("radio", { name: /walk-contract\.pdf/ });

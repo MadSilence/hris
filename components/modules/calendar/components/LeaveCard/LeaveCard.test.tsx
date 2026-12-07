@@ -15,13 +15,13 @@ const leave = (over: Partial<CompanyCalendarAbsence> = {}): CompanyCalendarAbsen
 });
 
 describe("the board's leave card", () => {
-  it("says working days by the request's counting method (B5)", () => {
+  it("says working days by the request's counting method", () => {
     render(<LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", countingMode: "WORKING_DAYS" })} isNonWorkingDay={weekend} />);
     expect(screen.getByText(/^5 working days · back/)).toBeInTheDocument();
     expect(screen.getByText("Approved")).toBeInTheDocument();
   });
 
-  it("is reduced for a reader who may not see the time off: no status, length or comment (A3)", () => {
+  it("is reduced for a reader who may not see the time off: no status, length or comment", () => {
     render(<LeaveCard absence={leave()} isNonWorkingDay={weekend} onApprove={jest.fn()} />);
     expect(screen.getByText("Annual leave")).toBeInTheDocument();
     expect(screen.getByText(/^Back Mon/)).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe("the board's leave card", () => {
     expect(screen.getByText("Away")).toBeInTheDocument();
   });
 
-  it("says Approve anyway beside a warning when approving takes the balance below zero (WALK_QUESTIONS § 66)", () => {
+  it("says Approve anyway beside a warning when approving takes the balance below zero", () => {
     const { rerender } = render(
       <LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} shortBalance />,
     );

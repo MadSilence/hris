@@ -11,7 +11,7 @@ export type PublicCompanyAppearance = {
   background: CompanyBackground;
   /** The logo's colours, for the nodding rings on a Light pane when there are several. */
   logoColors: string[];
-  /** The company's logo, which heads its login screens (SPEC § 2). Absolute; null when none was uploaded. */
+  /** The company's logo, which heads its login screens. Absolute; null when none was uploaded. */
   logoUrl: string | null;
   /** The company's language, so its sign-in page speaks it; null on an address no company holds. */
   language: string | null;

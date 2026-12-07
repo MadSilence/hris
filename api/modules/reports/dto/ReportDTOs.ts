@@ -2,7 +2,7 @@ import type { FilterDTO } from "@/models/user/fields";
 import type { ExportFormat } from "@/api/utils/exportResponse";
 import type { ReportDataset, ReportDefinition, ReportTime } from "./ReportDefinition";
 
-/** Mirrors `ReportDTOs` on the backend: the reports API's requests and answers (REPORTS_DESIGN.md § 11). */
+/** Mirrors `ReportDTOs` on the backend: the reports API's requests and answers. */
 
 /** What the caller may do with a report. */
 export type ReportLevel = "OWNER" | "EDIT" | "VIEW";

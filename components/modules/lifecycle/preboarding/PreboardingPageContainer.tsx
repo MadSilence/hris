@@ -53,10 +53,7 @@ const openFile = (token: string, unavailable: string) => async (material: Materi
   }
 };
 
-/**
- * The joiner's preboarding page: their own tasks and nothing else — no people, no organisation
- * (design § 5.2). Each action answers with the page as it now is.
- */
+/** The joiner's preboarding page: their own tasks and nothing else. Each action answers with the page as it now is. */
 export function PreboardingPageContainer({ token, initialPage, preview, onOpenFile }: {
   token: string;
   initialPage: PreboardingPage;
@@ -68,7 +65,7 @@ export function PreboardingPageContainer({ token, initialPage, preview, onOpenFi
   /** How a material file opens when there is no token to fetch it with — the preview's own route. */
   onOpenFile?: (material: Material) => void;
 }) {
-  // "27 Nov", the year only for another year (NAMING; walk 2026-12-02 read "by 4 Dec 2026").
+  // "27 Nov", the year only for another year.
   const dates = useShortDates();
   const t = useTranslations("lifecycle");
   const [page, setPage] = useState(initialPage);
@@ -103,7 +100,7 @@ export function PreboardingPageContainer({ token, initialPage, preview, onOpenFi
                 ? <Icon icon={CheckmarkCircle02Icon} className="mt-0.5 text-status-approved-icon" label={t("shared.done")} />
                 : <Icon icon={CircleIcon} className="mt-0.5 text-tertiary" label={t("preboarding.toDo")} />}
               <div className="flex-1">
-                {/* The icon alone did not read as done in the walk (SWEEP S11): a finished task says so. */}
+                {/* A finished task says so: the icon alone does not read as done. */}
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className={`text-body font-medium leading-6 ${task.status === "DONE" ? "text-tertiary" : ""}`}>{task.title}</h2>
                   {task.status === "DONE" && <StatusBadge status="active" label={t("shared.done")} />}
@@ -144,7 +141,7 @@ function TaskBody({ token, task, onPageAction, preview }: {
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [file, setFile] = useState<File | null>(null);
   const [tried, setTried] = useState(false);
-  // A preview tries the fields and sends nothing: a button says so when pressed (NEVER-DISABLED).
+  // A preview tries the fields and sends nothing: a button says so when pressed.
   const previewed = () => {
     if (preview) explain(t("preview.nothingSent"));
     return Boolean(preview);
@@ -155,7 +152,7 @@ function TaskBody({ token, task, onPageAction, preview }: {
     else setError(res.errorMessage ?? null);
   };
 
-  // A document to sign (documents-signing P08): the signing screen, on the same token, opens from here.
+  // A document to sign: the signing screen, on the same token, opens from here.
   if (task.kind === "SIGN") {
     return (
       <div className="pl-8">
@@ -209,7 +206,7 @@ function TaskBody({ token, task, onPageAction, preview }: {
     );
   }
 
-  // A document task, or a to-do that requires a file: the upload closes it (B2).
+  // A document task, or a to-do that requires a file: the upload closes it.
   if (task.kind === "DOCUMENT" || task.kind === "TODO") {
     return (
       <div className="space-y-2 pl-8">
@@ -263,7 +260,7 @@ function TaskBody({ token, task, onPageAction, preview }: {
   );
 }
 
-/** The comments of one task — the preboarding's messages (C3): the joiner asks, whoever runs it answers. */
+/** The comments of one task — the preboarding's messages: the joiner asks, whoever runs it answers. */
 function PageComments({ token, task }: { token: string; task: PageTask }) {
   const t = useTranslations("lifecycle");
   const [open, setOpen] = useState(false);

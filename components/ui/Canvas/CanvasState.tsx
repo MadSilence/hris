@@ -4,11 +4,8 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { cn } from "@/lib/cn";
 
 /**
- * The states of the org-structure canvases — departments, teams and the org chart.
- *
- * The skeleton takes the shape of what is coming: a root node, the connectors and three children (SPEC § 12:
- * a skeleton matching the real layout). A ring in its place would shift the whole layout, and the canvas is
- * the largest block on the screen. It sits on the canvas surface, as the nodes will (§ 13.8).
+ * The states of the org-structure canvases. The skeleton matches the real layout (a root, connectors, three
+ * children): a ring in its place would shift the largest block on the screen.
  */
 export function CanvasLoading({ label }: { label: string }) {
   return (
@@ -40,7 +37,7 @@ export function CanvasLoading({ label }: { label: string }) {
   );
 }
 
-/* An error here stays neutral (SPEC § 4.6): red is for the failed field, the destructive label and the toast icon. */
+/* An error here stays neutral: red is for the failed field, the destructive label and the toast icon. */
 export function CanvasMessage({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "error" }) {
   return (
     <div

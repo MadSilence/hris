@@ -22,11 +22,7 @@ const KNOWN_PARENTS: Record<string, "settings" | "reviews"> = {
   "/reviews": "reviews",
 };
 
-/**
- * A settings (or other sub-) page's header: the one back link (‹ the screen one came from, or the parent — QA43,
- * RULES-2026-11-30 § 1) over the title, 24/32 — a sub-page keeps `text-page-title`; only sidebar pages take the 32/40
- * `PageTitle`.
- */
+/** A settings (or other sub-) page's header: the back link over the title. */
 export default function SettingsPageHeader({
   title,
   backHref,

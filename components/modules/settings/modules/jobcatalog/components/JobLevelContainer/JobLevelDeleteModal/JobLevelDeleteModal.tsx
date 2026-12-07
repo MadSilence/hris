@@ -33,11 +33,7 @@ type Props = {
   onRequestCloseAction: () => void;
 };
 
-/**
- * Removing a grade does not remove anyone's job — it takes the grade off the positions that used
- * it. That distinction is the whole point of the dialog: the blast radius is the catalogue, not
- * the roster.
- */
+/** Removing a grade takes it off the positions that used it; nobody loses their job. */
 export const JobLevelDeleteModal: FC<Props> = ({
   isOpen,
   isLoading,

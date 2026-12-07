@@ -10,7 +10,7 @@ export const demoQueryKeys = {
   preview: ["GO_LIVE_PREVIEW"] as const,
 };
 
-/** Whether the company is a demo, in its trial, read-only — for the banner and the demo's limits (DEMO_PLAN.md 4.1). */
+/** Whether the company is a demo, in its trial, read-only — for the banner and the demo's limits. */
 export const useCompanyState = () => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<CompanyState>({

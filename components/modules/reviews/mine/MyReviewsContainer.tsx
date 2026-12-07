@@ -23,9 +23,9 @@ import {
 } from "@/models/reviews";
 
 /**
- * Reviews → My Reviews (REVIEWS_DESIGN.md § 12.6): what I am asked to write, what was shared with me, and — when I
+ * Reviews → My Reviews: what I am asked to write, what was shared with me, and — when I
  * manage somebody in a cycle — my people, with Share once my review of them is in. Above them, the steps waiting for me:
- * peers to nominate or approve, manager reviews to approve (REVIEWS_PLAN.md 10.2–10.3).
+ * peers to nominate or approve, manager reviews to approve.
  */
 export function MyReviewsContainer() {
   const t = useTranslations("reviews");

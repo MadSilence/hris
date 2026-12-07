@@ -12,7 +12,7 @@ export async function generateMetadata() {
 type Props = { params: Promise<{ taskId: string }>; searchParams: Promise<{ token?: string }> };
 
 /**
- * A new joiner signs (documents-signing P08): the same screen as a guest's, opened from their preboarding page with its
+ * A new joiner signs: the same screen as a guest's, opened from their preboarding page with its
  * token. The code goes to their personal email; "Back to your tasks" returns to the page.
  */
 export default async function JoinerSignPage({ params, searchParams }: Props) {

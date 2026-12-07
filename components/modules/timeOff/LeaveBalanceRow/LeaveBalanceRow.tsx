@@ -2,16 +2,12 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * The balance row of the request window and of a request opened in full (profile-time-off Q13–Q17, Q30; `.fin-bal`):
- * a Mist box, radius 12, padding 12 16, at least 68 high. Left what the request takes ("−3 working days"), right the
- * number in 24/28 with its unit under it ("15 / days left after"). **Short** turns it red — the declined tint, the
- * number and unit in the declined text — and the request still sends (Q14). With no limit the right side is the words
- * alone (Q16).
+ * The balance row of the request window and of a request opened in full. `short` turns it red; the request still
+ * sends.
  */
 export const LeaveBalanceRow: React.FC<{
   /** "−3 working days", or "Pick the days on the calendar" before anything is picked. */
   change: React.ReactNode;
-  /** A quiet line under it. */
   note?: React.ReactNode;
   /** The figure; absent with `noLimit`. */
   value?: string;

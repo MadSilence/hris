@@ -3,9 +3,8 @@ import LoginContainer, { type SharedProvider } from "@/components/modules/auth/c
 import type { PublicSso } from "@/api/modules/sso/ssoService";
 
 /**
- * A company's own login page (sign-in-company-login): the everyday base in the company's look — its colour, logo and
- * name on the pane — and the ways in its settings allow. Server-rendered whole: nothing on it repaints after the first
- * frame (COMPANY_ADDRESSES.md § 4). The company cannot change the heading or set a background (DECISIONS.md K1).
+ * A company's own login page in the company's look — colour, logo, name — with the ways in its settings allow.
+ * Server-rendered whole, so nothing repaints after the first frame.
  */
 type Props = {
   brand: Extract<AuthBrand, { kind: "company" }>;

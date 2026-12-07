@@ -1,7 +1,6 @@
 /**
- * Automations (the redesign, (claude)/development_plan/AUTOMATIONS_REDESIGN_PLAN.md), and the assignment modal's live
+ * Automations, and the assignment modal's live
  * rules. Mirrors hris-api `features/automations/dto/AutomationDTOs` and `features/automations/model/*`.
- * The screens are specified in `design/screens/automations-*`.
  */
 import type { Segment } from "@/models/segment/Segment";
 import type { HolidayCalendarBindingRef } from "@/models/publicHolidays/binding";
@@ -192,7 +191,7 @@ export type StepSpec = {
   otherwise?: SplitPath | null;
   documents?: string[] | null;
   survey?: string | null;
-  /** "If it fails" (S8): stop and tell the owner (null, the default) or skip the step and go on. */
+  /** "If it fails": stop and tell the owner (null, the default) or skip the step and go on. */
   ifFails?: IfFails | null;
 };
 
@@ -312,7 +311,7 @@ export type StepExample = {
   dueDate: string | null;
   assigns: string | null;
   missingPlaceholders: string[];
-  /** A split's "Who goes where" (S10): a real person and the key of the path they would take. */
+  /** A split's "Who goes where": a real person and the key of the path they would take. */
   routes?: { person: PersonCard; path: string }[];
 };
 export type AutomationCheck = {
@@ -444,7 +443,7 @@ export type RunQuery = {
   segment?: Segment | null;
   cursor?: string | null;
   size?: number;
-  /** Activity: the chips count what the search and the Filters show, also for one automation (V8b). */
+  /** Activity: the chips count what the search and the Filters show, also for one automation. */
   countsFollowSearch?: boolean;
 };
 export type RunSlice = { content: AutomationRun[]; nextCursor: string | null; counts: RunCounts; outsideScope: number };
@@ -487,9 +486,9 @@ export type AutomationCatalog = {
   events: AutomationEventOption[];
   processTemplates: CatalogOption[];
   reviewForms: CatalogOption[];
-  /** The company's IANA zone, named on a schedule's "Company time zone" line (C32). */
+  /** The company's IANA zone, named on a schedule's "Company time zone" line. */
   companyTimeZone?: string | null;
-  /** The policies an automation that is on gives everyone — "Everyone" beside them in a policy picker (§ 33 A3). */
+  /** The policies an automation that is on gives everyone — "Everyone" beside them in a policy picker. */
   policiesForEveryone?: string[];
 };
 

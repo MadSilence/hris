@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 /*
- * The app icon for a home screen (SPEC § 3): the Wine tile with the Rose ring, rendered to a PNG at build
+ * The app icon for a home screen: the Wine tile with the Rose ring, rendered to a PNG at build
  * time from the package's `noddo_appicon_wine.svg` geometry. Apple wants a PNG and no rounded corners of
  * its own — the system rounds them.
  */

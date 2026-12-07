@@ -1,5 +1,5 @@
 /**
- * An answer held on the server until the moment it takes effect (DECISIONS.md § "Undo and the Admin role", U-1 – U-6).
+ * An answer held on the server until the moment it takes effect.
  * One kind per direct endpoint a screen answers through with Undo; the direct endpoints stay for callers with no Undo.
  */
 export type HeldActionKind =

@@ -10,7 +10,7 @@ const person = (key: string, status?: string): StepListStep["people"][number] =>
   status,
 });
 
-/** Done is a tick, not a colour (7-product-wide/STEPS.md). */
+/** Done is a tick, not a colour. */
 describe("StepList", () => {
   it("numbers the steps still ahead, ticks the done one, and puts the now step's name in the accent", () => {
     const { container } = render(

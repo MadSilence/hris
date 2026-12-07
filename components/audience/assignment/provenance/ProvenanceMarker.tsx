@@ -23,12 +23,9 @@ export const PROVENANCE_FIELD_TYPES: Record<string, AssignableType> = {
 const SINGLE_VALUED = new Set<AssignableType>(["OFFICE", "DEPARTMENT", "LEGAL_ENTITY", "JOB"]);
 
 /**
- * Whose decision a value is (design § 7): "From rule: Berlin office calendar" when a live rule set it;
- * and, for a value set by hand that holds a rule off, "Set by hand — Return to Rule", which only an
- * editor sees — returning is a write the target's own module right guards (Java decides; this is UX).
- *
- * Renders nothing for a plain hand value: most values are somebody's hand, and marking every one of
- * them would bury the two that matter.
+ * Whose decision a value is: "From rule: …" when a live rule set it; for a hand value that holds a rule off,
+ * "Set by hand — Return to Rule", which only an editor sees (the server guards the write).
+ * Renders nothing for a plain hand value — marking every one would bury the two that matter.
  */
 export const ProvenanceMarker: React.FC<{
   userId: string;

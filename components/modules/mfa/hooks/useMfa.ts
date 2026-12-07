@@ -33,7 +33,7 @@ export const useSecuritySettings = () => {
 };
 
 /**
- * Who the two-step requirement covers, and whether each has a factor (B3) — a roster, paged by first name, searched
+ * Who the two-step requirement covers, and whether each has a factor — a roster, paged by first name, searched
  * by `q` (debounced by the caller). The same data as the People table's Two-step login column.
  */
 export const useSecurityCoverage = (q: string, enabled = true) => {

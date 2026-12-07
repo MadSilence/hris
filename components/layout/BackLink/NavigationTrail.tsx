@@ -5,8 +5,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { noteLeaving, recordNavigation, restorePageScroll } from "@/lib/navigation/backTrail";
 
 /**
- * Keeps the trail `BackLink` reads (QA43): it notes the screen's name and scroll as a person clicks or presses Enter
- * to leave it, and records every change of the address. Mounted once, in the app shell.
+ * Keeps the trail `BackLink` reads: the screen's name and scroll as a person leaves it, and every change of address.
+ * Mounted once, in the app shell.
  */
 export default function NavigationTrail() {
   const pathname = usePathname();
@@ -28,9 +28,8 @@ export default function NavigationTrail() {
   useEffect(() => {
     const { restoreScroll } = recordNavigation(url);
     if (!restoreScroll) return;
-    // The page draws its list after it mounts, often from a request: keep scrolling back to where the person was on
-    // each frame until the list is long enough to get there, for at most a second and a half. A person who scrolls or
-    // presses a key meanwhile has taken over, and the trail stops.
+    // The list often renders after a request: keep scrolling back on each frame until it is long enough, for at most
+    // 1.5 s. A person who scrolls or presses a key meanwhile has taken over.
     const deadline = performance.now() + 1500;
     let frame = 0;
     let stopped = false;

@@ -80,7 +80,7 @@ export type PersonDeleteImpactDTO = {
   approvalsSignedForOthers: number;
   directReports: number;
   reportsMoveTo: string | null;
-  /** Salary rows that go with the person (SALARY_DESIGN.md § 8.3); the dialog's words for them are Part E's. */
+  /** Salary rows that go with the person. */
   salaryChanges?: number;
   /** Closed pay periods stored for the person, which go too. */
   payPeriods?: number;
@@ -148,7 +148,6 @@ export type PatchUserPayload = UpdateUserPayload & {
 export class HrisApiUsersClient {
   private readonly BASE_PATH: string = '/users';
 
-  // Returns mapped models, not DTOs — the signature used to say DTO and was papered over with a cast.
   public async getUsers(
     args?: GetUsersArgs
   ): Promise<User[] | { items: User[]; nextCursor?: string | null }> {
@@ -238,12 +237,12 @@ export class HrisApiUsersClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/password-reset`);
   }
 
-  /** *Set to inactive* (U8): archived without a termination, the sign-in ended. U00041 on yourself. */
+  /** *Set to inactive*: archived without a termination, the sign-in ended. U00041 on yourself. */
   public async setInactive(id: string): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/set-inactive`);
   }
 
-  /** *Set to active* (U8): an inactive person back, the block their leaving placed lifted. */
+  /** *Set to active*: an inactive person back, the block their leaving placed lifted. */
   public async setActive(id: string): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/set-active`);
   }

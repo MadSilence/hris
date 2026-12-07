@@ -106,7 +106,7 @@ describe("what changed in a version", () => {
   });
 });
 
-describe("what a field-change run is about (E3b, H5)", () => {
+describe("what a field-change run is about", () => {
   const run = (about: Record<string, unknown>) => partialMock<AutomationRun>({ about, triggerType: "FIELD_CHANGED" });
 
   it("names the field and its new value", () => {
@@ -118,7 +118,7 @@ describe("what a field-change run is about (E3b, H5)", () => {
   });
 });
 
-describe("a step skipped as its author chose (S8)", () => {
+describe("a step skipped as its author chose", () => {
   it("says it failed and the run went on, and why a wait on it was skipped", () => {
     const w = words();
     expect(w.reason("SKIPPED_ON_FAILURE: NO_ASSIGNEE: nobody")).toBe(

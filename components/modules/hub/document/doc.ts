@@ -1,5 +1,5 @@
 /**
- * The hub's document format (COMPANY_HUB_DESIGN.md § 6.1): ProseMirror JSON, carried as a string. These helpers
+ * The hub's document format: ProseMirror JSON, carried as a string. These helpers
  * are pure — the editor and the read-only view both lean on them, and neither ever touches HTML.
  */
 

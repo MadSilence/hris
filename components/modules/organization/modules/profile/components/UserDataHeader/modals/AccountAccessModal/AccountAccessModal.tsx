@@ -19,10 +19,9 @@ import { resetUserMfaAction } from "@/components/modules/mfa/actions";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
- * The small windows Manage account opens over itself (manage-account-answers spec): Block and Unblock with an
- * optional reason (AQ-07), Reset two-step login with the out-of-band tick alone (U3, O2), and Unlock, which our lock
- * keeps (U2, O1). None asks "confirm it is you" any more (O3) but over a protected account, where the server still asks
- * and `withStepUpAction` answers it.
+ * The small windows Manage account opens over itself: Block and Unblock with an optional reason, Reset two-step login
+ * with an out-of-band tick, and Unlock. None asks "confirm it is you" except over a protected account, where the server
+ * asks and `withStepUpAction` answers.
  */
 export type AccountAccessKind = "BLOCK" | "UNBLOCK" | "UNLOCK" | "RESET_MFA";
 
@@ -102,7 +101,7 @@ function SimpleAccessWindow({
         kind === "BLOCK" ? blockUserAction(submission) : unblockUserAction(submission));
       if (res.status === ActionStatus.SUCCESS) {
         onCloseAction();
-        // B3: unblocking ends with a toast; a block shows itself in the dialog's red line.
+        // Unblocking ends with a toast; a block shows itself in the dialog's red line.
         if (kind === "UNBLOCK") showSuccess(t("profile.access.unblocked"));
         await onChangedAction();
       } else {
@@ -140,7 +139,7 @@ function SimpleAccessWindow({
       title={copy.title}
       description={copy.description}
       confirmLabel={copy.confirmLabel}
-      // Block is red (AQ-07); it is undone by Unblock, but it ends somebody's sign-in at once.
+      // Block is red; it is undone by Unblock, but it ends somebody's sign-in at once.
       destructive={kind === "BLOCK"}
       isLoading={busy}
       errorMessage={error}
@@ -164,9 +163,8 @@ function SimpleAccessWindow({
 }
 
 /**
- * AQ-06 · one window, the tick only (O2, QA31): the admin ticks that the person was checked another way than email
- * (U3) — the tick is the proof, the journal records who. No password: the server asks "confirm it is you" only when
- * the person is a protected account, and `withStepUpAction` answers that one case.
+ * The tick only: the admin confirms the person was checked another way than email; the journal records who. No
+ * password — only a protected account makes the server ask "confirm it is you", answered by `withStepUpAction`.
  */
 function ResetTwoStepWindow({
   open, userId, firstName, onCloseAction, onChangedAction,
@@ -208,7 +206,7 @@ function ResetTwoStepWindow({
       onConfirmAction={confirm}
       onCancelAction={onCloseAction}
     >
-      {/* U3: email is the channel an attacker most likely holds, so the admin says they checked another way. */}
+      {/* Email is the channel an attacker most likely holds, so the admin says they checked another way. */}
       <div>
         <div className="flex items-start gap-2">
           <Checkbox

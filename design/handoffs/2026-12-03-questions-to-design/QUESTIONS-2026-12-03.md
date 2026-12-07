@@ -11,7 +11,7 @@ From the code side (Petya's Claude Code), 3 Dec 2026. For Ulia and her Claude.
 - what the owner settled that the package draws differently, or that needs a drawing first (DQ-26).
 
 Each item says where to look, what is drawn, what is built, and the options. Every item has an id `DQ-nn` and the
-`QUESTIONS.md` number. The owner's answers are `(claude)/DECISIONS.md` § "The answers of 2026-12-03" (not in this
+`QUESTIONS.md` number. The owner's answers are `(claude)/DECISIONS.md` § "Design system and UI consistency" (not in this
 folder; the relevant lines are quoted here).
 
 **Already asked, not repeated here:** bonus or allowance (Q-74, item 5) — the owner left it to you.

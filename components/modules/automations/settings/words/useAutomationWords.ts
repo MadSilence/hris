@@ -92,9 +92,8 @@ export const pickedPeople = (definition: Pick<AutomationDefinition, "steps"> | n
 };
 
 /**
- * Their names, read together (`/users/{id}` each, as `useUser` reads one) and kept while the set of people is the same; a
- * person the reader may not read stays "a person". `loading` while the first read is on its way: a card then says "Tell …"
- * rather than "Tell a person" for a moment (walk of 2026-12-05).
+ * Their names, read together and kept while the set of people is the same; a person the reader may not read stays
+ * "a person". `loading` while the first read is on its way.
  */
 const usePeopleNames = (ids: string[]): { names: Map<string, string>; loading: boolean } => {
   const { data, isLoading } = useSWR(
@@ -113,10 +112,8 @@ const usePeopleNames = (ids: string[]): { names: Map<string, string>; loading: b
 const nameIn = (options: ReferenceOption[], id: string | null | undefined) => (id ? options.find((o) => o.id === id)?.label ?? null : null);
 
 /**
- * The words of an automation (`contracts.ts` § SentencePart): `triggerTitle`, `triggerLine`, `stepKind`, `stepTitle`,
- * `stepSubtitle`, `sentence` — and `triggerSubtitle`, the When card's second line. Names of the company's things come
- * from the automation catalogue and the reference catalogues the rest of the app reads; given the definition, the people
- * its steps pick are named too ("Anna Petrova gets the task", § 33 A4), else they read "a person".
+ * The words of an automation. Names of the company's things come from the automation and reference catalogues; given
+ * the definition, the people its steps pick are named too, else they read "a person".
  */
 export const useAutomationWords = (definition?: Pick<AutomationDefinition, "steps"> | null) => {
   const t = useTranslations("automationsSettings");

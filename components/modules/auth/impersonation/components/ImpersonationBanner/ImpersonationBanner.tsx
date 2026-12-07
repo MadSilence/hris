@@ -16,11 +16,10 @@ export function ImpersonationBanner() {
 
   if (!isImpersonating) return null;
 
-  // The first name (QA40: "You’re viewing noddo as Adaeze"); the email only when the profile has no name.
+  // The first name; the email only when the profile has no name.
   const displayName = user?.firstName?.trim() || user?.email || t("impersonation.thisUser");
 
   return (
-    // QA40: the band in the light company colour — accent-subtle, accent words, no border — with the eye.
     <div className="flex items-center justify-between gap-4 bg-accent-subtle px-6 py-3 text-body font-medium text-accent-text">
       <div className="flex min-w-0 items-center gap-2">
         <Icon icon={ViewIcon} size="sm" className="shrink-0" />

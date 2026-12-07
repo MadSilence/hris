@@ -20,12 +20,8 @@ import { useHubPost } from "../hooks";
 import { HubState, PersonAvatar, SaveButton, useHubDates, useLoadingPhase } from "../shared";
 
 /*
- * One news post, in a dialog over the page one was on (`company-hub-post-dialog`, C1–C3 of the 30 Nov round). It
- * replaced the separate post page.
- *
- * Desktop: 800 wide, radius 20, the level-3 shadow over the Ink scrim; as tall as the post up to the window less 32
- * above and below, then the post scrolls inside with the fade (QA21) while the × stays put. Phone (N8): a bottom sheet
- * from 44 under the top, radius 20 on the top corners, a grab handle; swiping down from the top closes it.
+ * One news post, in a dialog over the page one was on. On a phone it is a bottom sheet; swiping down from the top
+ * closes it.
  */
 
 /** What the dialog needs of the route: which post, and how closing returns to the page under it. */
@@ -57,7 +53,7 @@ export const PostDialog: React.FC<{ id: string; onClose: () => void }> = ({ id, 
         }}
         className={cn(
           "flex max-h-[calc(100dvh-4rem)] flex-col gap-0 overflow-hidden p-0",
-          // N8: the sheet — 44 under the top to the bottom, full width, square at the bottom.
+          // On a phone: a bottom sheet, full width, square at the bottom.
           "max-sm:top-11 max-sm:bottom-0 max-sm:left-0 max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none",
         )}
       >
@@ -81,7 +77,6 @@ export const PostDialog: React.FC<{ id: string; onClose: () => void }> = ({ id, 
   );
 };
 
-/** ×: a white circle 36 with a hairline, `cancel-01` 20 secondary, 16 from the top and the right (12 on a phone). */
 const PostClose: React.FC = () => {
   const t = useTranslations("common");
   return (
@@ -94,7 +89,7 @@ const PostClose: React.FC = () => {
   );
 };
 
-/** N1, N2, N3, N6, N7: the cover or the band, the title with Save, the author row, the text. */
+/** The cover or the band, the title with Save, the author row, the text. */
 const PostBody: React.FC<{ post: Post }> = ({ post }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
@@ -105,8 +100,7 @@ const PostBody: React.FC<{ post: Post }> = ({ post }) => {
         // eslint-disable-next-line @next/next/no-img-element -- a session-bound hub file
         <img src={hubFileUrl(post.coverFileId)} alt={t("news.photo")} className="h-[210px] w-full shrink-0 object-cover sm:h-[340px]" />
       ) : (
-        // No image (N2, N6): a 200 band in the tag tint, the post's icon 48 in the tag's ink, bottom-left. Posts carry no
-        // icon or colour of their own yet (posts have no type, FIXES Q1): the megaphone on Ocean, as the board draws it.
+        // No image: a band in the tag tint with the megaphone — posts carry no icon or colour of their own yet.
         <div aria-hidden className="flex h-[200px] shrink-0 items-end bg-tag-ocean-bg px-5 pb-7 text-tag-ocean-text sm:px-10">
           <Icon icon={Megaphone01Icon} size="lg" strokeWidth={1.5} className="size-12" />
         </div>
@@ -120,7 +114,6 @@ const PostBody: React.FC<{ post: Post }> = ({ post }) => {
           </DialogTitle>
           <SaveButton type="POST" id={post.id} saved={post.saved} dialog className="shrink-0 sm:mt-1" />
         </div>
-        {/* Avatar 22, 8, the name 14/20 secondary, 8, the job title 12/16, 16, the date "29 Nov" 12/16. */}
         <div className="mt-4 flex min-w-0 items-center gap-2">
           <PersonAvatar person={post.author} />
           <span className="truncate text-body text-secondary">{post.author?.name ?? t("news.someone")}</span>
@@ -133,7 +126,7 @@ const PostBody: React.FC<{ post: Post }> = ({ post }) => {
   );
 };
 
-/** N4: nothing under 0.3 s, the ring in the centre to 2 s, then the post's shape in skeleton. × works throughout. */
+/** Nothing under 0.3 s, a ring to 2 s, then the post's shape in skeleton. × works throughout. */
 const PostLoading: React.FC = () => {
   const phase = useLoadingPhase();
   if (phase === "none") return <div aria-busy="true" className="h-[420px]" />;
@@ -169,9 +162,8 @@ const PostLoading: React.FC = () => {
 };
 
 /**
- * N5 — the read failed: something-broke M, "We couldn’t load this post", the line, Try again, in a dialog 420 high. A
- * post outside the reader's audience is the product's private page, never the post; one deleted or unpublished, the
- * hub's "This page is gone" — both with Go to home and Go back (which closes the dialog).
+ * The read failed: Try again. A post outside the reader's audience is the product's private page, never the post; one
+ * deleted or unpublished, the hub's "This page is gone" — both with Go to home and Go back (which closes the dialog).
  */
 const PostError: React.FC<{ error: unknown; onRetry: () => void; onClose: () => void }> = ({ error, onRetry, onClose }) => {
   const t = useTranslations("hub");
@@ -221,12 +213,9 @@ const PostError: React.FC<{ error: unknown; onRetry: () => void; onClose: () => 
 };
 
 /**
- * The dialog as a route draws it. `over="page"` is the `@modal` slot's copy, caught on a move inside the app: closing
- * goes back, to the page under it at its scroll. `over="news"` is a direct load of `/hub/news/{id}` (a link from an
- * email, a new tab): it lies over the News list, and closing leaves it there.
- *
- * Either copy draws only while the address is still this post's: a parallel slot keeps its last page when the app
- * moves on to an address it has no page for, and a link from inside the post (or the search) leaves it behind.
+ * The post dialog as a route draws it: `over="page"` is the `@modal` copy (closing goes back), `over="news"` a direct
+ * load (it lies over the News list). Either draws only while the address is still this post's — a parallel slot keeps
+ * its last page when the app moves to an address it has no page for.
  */
 export const PostDialogRoute: React.FC<{ id: string; over: "page" | "news" }> = ({ id, over }) => {
   const pathname = usePathname();

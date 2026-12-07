@@ -79,7 +79,7 @@ export const usePeopleViewMutations = () => {
 };
 
 /**
- * The count beside each view (H01): the people its filters show, within the reader's own scope — the table's count, so
+ * The count beside each view: the people its filters show, within the reader's own scope — the table's count, so
  * the number matches what the view opens to. One read per distinct set of filters; a count the server refuses is
  * simply not shown.
  */

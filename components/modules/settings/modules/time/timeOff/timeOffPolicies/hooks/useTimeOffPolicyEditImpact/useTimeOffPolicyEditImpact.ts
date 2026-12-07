@@ -3,10 +3,8 @@ import { getTimeOffPolicyEditImpactQueryKey } from "@/components/modules/setting
 import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
 
 /**
- * Asked while the editor is open, so the number is on screen before the save rather than after it.
- *
- * Not cached for long: somebody may file leave while the wizard is open, and a stale count is worse
- * than a fresh request.
+ * Asked while the editor is open, so the number is on screen before the save. Not cached for long:
+ * somebody may file leave while the wizard is open.
  */
 export const useTimeOffPolicyEditImpact = (policyId: string | null, enabled: boolean) => {
   return useQuery({

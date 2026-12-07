@@ -51,7 +51,7 @@ const signedDays = (t: NotificationsTranslator, amount: string): string => {
 
 /**
  * A date inside a notification's sentence: the short style with its weekday, the company's order ("due Sat, 30 Nov",
- * "Sat, Nov 30"), the year only when it is not this one — never the numeric table format (DESIGN_LEFTOVERS batch 3).
+ * "Sat, Nov 30"), the year only when it is not this one — never the numeric table format.
  * Every type goes through here, so a new one gets it too.
  */
 const sentenceDate = (value: unknown, language?: string): string =>
@@ -59,7 +59,7 @@ const sentenceDate = (value: unknown, language?: string): string =>
 
 /**
  * A leave's dates in a sentence, with its halves when the event carries them — the server writes `startPart` /
- * `endPart` only for a half (TIME_OFF.md § "Half days" 7): "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
+ * `endPart` only for a half: "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
  */
 const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
   if (!str(p.startDate)) return "";
@@ -97,7 +97,7 @@ const ownTimeOff = (userId: unknown): string | null =>
   str(userId) ? `/organization/people/${str(userId)}/time-off` : null;
 
 /**
- * A notification about one request opens that request in full (AQ-12 b): Home with it open — the inbox opens it over
+ * A notification about one request opens that request in full: Home with it open — the inbox opens it over
  * itself instead — and the person's time off when the notification carries no request.
  */
 const theRequest = (n: Notification, p: Params, userId: unknown): string | null => {
@@ -165,8 +165,8 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
 
   switch (n.type) {
     case "TIMEOFF_APPROVAL_REQUESTED": {
-      // The request itself, with what the decision needs beside Approve and Decline (WALK_QUESTIONS § 7):
-      // the person's time-off tab refused an approver without a role over them.
+      // Opens the request itself, where Approve and Decline are, rather than the person's time-off tab,
+      // which an approver without a role over them may not be able to open.
       return {
         title: t("presenter.approvalRequested.title"),
         // A delegate's copy says whom they are answering for ("for Anna").
@@ -219,7 +219,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_REJECTED":
-      // AQ-13: "{full name} declined your time off request" / "{Policy}, {dates}" / "Comment: {text}" when there is one.
+      // "{full name} declined your time off request" / "{Policy}, {dates}" / "Comment: {text}" when there is one.
       return {
         title: t("presenter.requestRejected.title", by(p)),
         message: t("presenter.requestRejected.message", {
@@ -367,7 +367,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         };
       }
       // The last sentence follows the drift as it is now, not as it was when the card was sent: every
-      // calendar manager holds a copy and one person's Apply closes them all (WALK_QUESTIONS § 17).
+      // calendar manager holds a copy and one person's Apply closes them all.
       const outcome =
         status === "APPLIED"
           ? t("presenter.holidayDrift.applied")
@@ -518,7 +518,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "DOCUMENT_REQUEST_FULFILLED": {
-      // B4: what the reader asked for came — the file, in the person's Documents.
+      // What the reader asked for came — the file, in the person's Documents.
       const userId = str(p.userId);
       return {
         title: t("presenter.documentRequestFulfilled.title"),
@@ -559,7 +559,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           reason,
         }),
         icon: FileTextIcon,
-        // A request to sign opens the signing screen, as Home's card does (documents-signing G01); the outcomes
+        // A request to sign opens the signing screen, as Home's card does; the outcomes
         // open the documents of the person the envelope is about.
         href: n.type === "DOCUMENT_SIGNATURE_REQUESTED" && envelopeId ? `/documents/sign/${envelopeId}` : documentsHref,
       };
@@ -610,7 +610,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const count = Number(p.taskCount) || 0;
       const kind = processKind(p);
       const due = dueOn(p.firstDueDate, language);
-      // A task added to a running process, or given to somebody else (C2): one task, named.
+      // A task added to a running process, or given to somebody else: one task, named.
       if (str(p.assignedTaskTitle)) {
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
@@ -619,7 +619,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           href: "/tasks",
         };
       }
-      // A task that waited for another and has just opened (decision 10): one task, named.
+      // A task that waited for another and has just opened: one task, named.
       if (str(p.openedTaskTitle)) {
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
@@ -650,7 +650,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: processId ? `/processes/${processId}` : null,
       };
     }
-    // Automations (AUTOMATIONS.md §§ 4–6, 11). A rule's own message is the author's text, rendered
+    // Automations. A rule's own message is the author's text, rendered
     // for this person by the engine; the failures, the pause and a wait that ran out are about the automation, and go to
     // its owner (or whom the step names); an approval reminder goes to the approver.
     case "AUTOMATION_MESSAGE": {
@@ -658,7 +658,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: str(p.ruleName) || t("fallback.automation"),
         message: str(p.text) || t("fallback.automationMessage"),
         icon: FlashIcon,
-        // A message naming a signed document opens that person's documents (A05).
+        // A message naming a signed document opens that person's documents.
         href: str(p.documentUserId) ? `/organization/people/${str(p.documentUserId)}/documents` : ownProfile(p.personId),
       };
     }
@@ -790,7 +790,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "SECURITY_CHANGED": {
-      // Every System Owner is told when somebody changes how people sign in (R2.4, MFA_DESIGN.md § 7).
+      // Every System Owner is told when somebody changes how people sign in.
       const who = str(p.actorName) || t("fallback.somebody");
       const whom = str(p.name);
       const event = str(p.event);
@@ -817,7 +817,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "OUTSIDE_CLIENT_CONNECTED":
-      // Only to the person whose account it is (INTEGRATION_FOUNDATION_PLAN.md 1.8); ending it is in their sessions.
+      // Only to the person whose account it is; ending it is in their sessions.
       return {
         title: t("presenter.outsideClientConnected.title"),
         message: t("presenter.outsideClientConnected.message", { client: str(p.clientName) || t("fallback.anApp") }),
@@ -825,7 +825,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/preferences",
       };
     case "INTEGRATION_FAILING": {
-      // To whoever set it up (4.2, 5.3). Settings → Integrations has no screen yet (8.4), so there is nowhere to send them.
+      // To whoever set it up. Settings → Integrations has no screen yet, so there is nowhere to send them.
       const name = str(p.name) || t("fallback.anApp");
       return {
         title: t("presenter.integrationFailing.title"),
@@ -837,7 +837,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: null,
       };
     }
-    // Performance reviews (REVIEWS_DESIGN.md § 8.3). A review's own page is the reviewer's; a cycle's is its runner's.
+    // Performance reviews. A review's own page is the reviewer's; a cycle's is its runner's.
     case "REVIEW_CYCLE_LAUNCHED": {
       return {
         title: t("presenter.reviewCycleLaunched.title"),
@@ -928,7 +928,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewSelfSubmitted.title"),
         message: t("presenter.reviewSelfSubmitted.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
-          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          // The person the review is about, in their own pronouns; "their" when not said.
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
@@ -957,7 +957,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewAcknowledged.title"),
         message: t("presenter.reviewAcknowledged.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
-          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          // The person the review is about, in their own pronouns; "their" when not said.
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
           commented: yesNo(p.commented === true),
@@ -971,7 +971,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.reviewPeersToApprove.title"),
         message: t("presenter.reviewPeersToApprove.message", {
           subject: str(p.subjectName) || t("fallback.oneOfYourPeople"),
-          // The person the review is about, in their own pronouns (P6); "their" when not said.
+          // The person the review is about, in their own pronouns; "their" when not said.
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
@@ -1013,7 +1013,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
-    // The company hub (COMPANY_HUB_DESIGN.md § 8): a must-read page asks, reminds and is missed; a post goes out.
+    // The company hub: a must-read page asks, reminds and is missed; a post goes out.
     case "HUB_AGREEMENT_REQUESTED":
     case "HUB_AGREEMENT_DUE_SOON":
     case "HUB_AGREEMENT_REMINDED": {
@@ -1046,7 +1046,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/hub/manage",
       };
     }
-    // Notes about a person (HISTORY.md § "Profile → Notes"; PN6): who and about whom, never the note's text.
+    // Notes about a person: who and about whom, never the note's text.
     case "PERSON_NOTE_MENTIONED":
       return {
         title: t("presenter.noteMention.title"),
@@ -1057,7 +1057,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         icon: Notification01Icon,
         href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
       };
-    // A task written by hand with Add task (LIFECYCLE_PROCESSES.md § 4.12), and a due date somebody moved (O9).
+    // A task written by hand with Add task, and a due date somebody moved.
     case "TASK_ASSIGNED":
       return {
         title: t("presenter.taskAssigned.title"),
@@ -1147,8 +1147,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "SHARED_WITH_YOU": {
-      // Only a report is shared now: saved People views became their owner's alone on 2026-12-01 (SV1–SV4), and the
-      // notifications about a shared view were removed with the grants.
+      // Only a report is shared now: saved People views are their owner's alone.
       return {
         title: t("presenter.sharedWithYou.title"),
         message: t("presenter.sharedWithYou.message", {
@@ -1157,12 +1156,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           name: str(p.name),
         }),
         icon: FileTextIcon,
-        // Reports have no screen yet (they wait for the designers).
+        // Reports have no screen yet.
         href: null,
       };
     }
     case "HELD_ACTION_FAILED": {
-      // An answer held with Undo that the server could not apply when its moment came (U-5): told to whoever answered,
+      // An answer held with Undo that the server could not apply when its moment came: told to whoever answered,
       // with the refusal's own words — the request was withdrawn, someone else answered first, the right was lost.
       const kind = str(p.kind);
       const target = str(p.targetName);

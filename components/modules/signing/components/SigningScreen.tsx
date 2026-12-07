@@ -51,15 +51,12 @@ const browserToken = (): string => {
   }
 };
 
-/** The company's own look on a guest's or a joiner's page (G09–G13, P08): its name and its logo. */
+/** The company's own look on a guest's or a joiner's page: its name and its logo. */
 export type SigningBrand = { companyName: string | null; logoUrl?: string | null };
 
 /**
- * The signing screen (documents-signing G02–G08, G09–G13, P08): the document on a grey stage, on the right who asks,
- * the step chain, Sign and Decline. Sign shows the code step at once while the code goes to the signer's email (G12);
- * the code is checked on its own step (G0), then the signature — typed or drawn — signs. One screen for the three
- * signers: a person in the company, a guest by their link, a new joiner from their preboarding page; `party` says
- * which, and what they hold. A guest's and a joiner's page wear the company's band (`brand`).
+ * The signing screen. Sign shows the code step at once while the code goes by email; the signature signs after the
+ * code is checked. One screen for an employee, a guest and a new joiner — `party` says which.
  */
 export function SigningScreen({
   party,
@@ -87,7 +84,7 @@ export function SigningScreen({
   const [pdfFailed, setPdfFailed] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
-  // The code step's one line under the boxes: G05's words for a wrong code, the catalogue's for anything else.
+  // The code step's one line under the boxes: the dedicated words for a wrong code, the catalogue's for anything else.
   const [codeError, setCodeError] = React.useState<string | null>(null);
   const [codeInvalid, setCodeInvalid] = React.useState(false);
   const [code, setCode] = React.useState<string | null>(null);
@@ -103,12 +100,12 @@ export function SigningScreen({
   const waiting = open && you?.status === "WAITING";
   const firstPending = envelope.signers.find((s) => s.status === "PENDING");
   const company = brand?.companyName ?? null;
-  // Formatted once in the browser: a guest's page is rendered on the server, which cannot know the browser's own date
-  // order, and the two disagreed — "18 Dec 2026" against "Dec 18, 2026", a hydration error (walk of 2026-11-18).
+  // Formatted only in the browser: a guest's page renders on the server, which cannot know the browser's date
+  // order, and the mismatch is a hydration error.
   const [mounted, setMounted] = React.useState(false);
-  // The last signature: the copy is already on its way, not "when everyone has signed" (walk of 2026-11-18).
+  // The last signature: the copy is already on its way, not "when everyone has signed".
   const [completed, setCompleted] = React.useState(false);
-  // "sign by 17 Dec" — no year in the current year (G2).
+  // "sign by 17 Dec" — no year in the current year.
   const due = mounted && envelope.expiresAt ? dates.date(envelope.expiresAt) : "";
 
   React.useEffect(() => {
@@ -140,7 +137,7 @@ export function SigningScreen({
     setCodeInvalid(false);
   };
 
-  // G12: the code step comes at once; the email goes in the background, and a refusal lands on the code step.
+  // The code step comes at once; the email goes in the background, and a refusal lands on the code step.
   const startSigning = async () => {
     setFormError(null);
     clearCode();
@@ -155,7 +152,7 @@ export function SigningScreen({
     if (r.status !== ActionStatus.SUCCESS) setCodeError(r.errorMessage ?? null);
   };
 
-  // G0: the sixth digit checks the code here; a wrong one keeps the step, its digits red.
+  // The sixth digit checks the code here; a wrong one keeps the step, its digits red.
   const checkCode = async (typed: string) => {
     setChecking(true);
     clearCode();
@@ -229,7 +226,7 @@ export function SigningScreen({
     </Button>
   ) : null;
 
-  // G08 / G14b: closed — the full-screen sign page with its header, the message in the middle, no document.
+  // Closed — the full-screen sign page with its header, the message in the middle, no document.
   if (!open && step !== "signed" && step !== "declined") {
     return (
       <Frame brand={brand} white={Boolean(brand)}>
@@ -250,7 +247,7 @@ export function SigningScreen({
     );
   }
 
-  // G11: a guest who signed gets a page of its own — the company band, the green circle, one line.
+  // A guest who signed gets a page of its own — the company band, the green circle, one line.
   if (step === "signed" && party.kind === "guest") {
     return (
       <Frame brand={brand} white>
@@ -312,7 +309,7 @@ export function SigningScreen({
           </div>
         );
       case "signed": {
-        // G04 "Next to sign" by the step rule (7-product-wide/STEPS.md): the later steps keep their numbers, no frame.
+        // "Next to sign" by the step rule: the later steps keep their numbers, no frame.
         const next = signingSteps(envelope.signers)
           .map((people, i) => ({ people, number: i + 1 }))
           .filter(({ people }) => people.every((s) => s.status === "WAITING" && s.id !== youSignerId));
@@ -377,7 +374,7 @@ export function SigningScreen({
           </div>
         );
       case "declined":
-        // G04b (19 Nov): like "You signed", in red — the comment kept, and who sees it.
+        // Like "You signed", in red — the comment kept, and who sees it.
         return (
           <div className="flex h-full flex-col">
             <span className="flex size-12 items-center justify-center rounded-pill bg-status-declined-bg text-danger">
@@ -396,7 +393,7 @@ export function SigningScreen({
         return (
           <div className="flex h-full flex-col">
             {waiting ? (
-              // G07: no title — a blue note on top, then who signs.
+              // No title — a blue note on top, then who signs.
               <div className="flex gap-2.5 rounded-card bg-status-info-bg px-3.5 py-3">
                 <Icon icon={Clock01Icon} size="sm" className="mt-0.5 text-status-info-icon" />
                 <span className="flex min-w-0 flex-col gap-0.5">
@@ -457,7 +454,7 @@ export function SigningScreen({
     </Centered>
   );
 
-  // G09 / P08: a guest's and a joiner's page — the band, then the document and a white card, centred, 1192 at most.
+  // A guest's and a joiner's page: the band, then the document and a white card, centred.
   if (brand) {
     return (
       <Frame brand={brand} signingAs={party.kind === "guest" && you ? t("screen.signingAs", { name: you.name }) : null}>
@@ -511,7 +508,7 @@ function Frame({
 }: {
   brand: SigningBrand | null | undefined;
   signingAs?: string | null;
-  /** A company page with only a message on it (G10–G12) is white; one with the document is grey. */
+  /** A company page with only a message on it is white; one with the document is grey. */
   white?: boolean;
   children: React.ReactNode;
 }) {
@@ -524,7 +521,7 @@ function Frame({
   );
 }
 
-/** G02's top bar: back, the file's tile, the title and who it is from, Download on the right. */
+/** The top bar: back, the file's tile, the title and who it is from, Download on the right. */
 function TopBar({ backHref, title, sub, action }: { backHref: string | null; title: string; sub: string; action?: React.ReactNode }) {
   const t = useTranslations("signing");
   return (
@@ -546,10 +543,7 @@ function TopBar({ backHref, title, sub, action }: { backHref: string | null; tit
   );
 }
 
-/**
- * The company's band on its own pages (G09–G13, G03f–G03i, P08): the company colour, its logo on a white tile and its
- * name; on a guest's page "Signing as …" on the right. 64 high on a computer, 52 on the phone pages.
- */
+/** The company's band on its own pages: its colour, logo and name; on a guest's page "Signing as …" on the right. */
 export function CompanyBand({ brand, trailing, compact }: { brand: SigningBrand; trailing?: string | null; compact?: boolean }) {
   const name = brand.companyName ?? "";
   return (
@@ -568,7 +562,7 @@ export function CompanyBand({ brand, trailing, compact }: { brand: SigningBrand;
   );
 }
 
-/** "‹ Back" over a step's title (G03, G03a, G06). */
+/** "‹ Back" over a step's title. */
 function BackLink({ label, onClick, href }: { label: string; onClick?: () => void; href?: string }) {
   const className = "flex items-center gap-1.5 self-start text-label font-normal text-secondary hover:text-primary";
   const content = (
@@ -588,7 +582,7 @@ function BackLink({ label, onClick, href }: { label: string; onClick?: () => voi
   );
 }
 
-/** The PDF's tile (the file-type tile, 28, Berry). */
+/** The PDF's file-type tile. */
 function PdfTile() {
   return (
     <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-tag-berry-bg text-tag-berry-bar">
@@ -627,7 +621,7 @@ function signingSteps(signers: EnvelopeSignerDTO[]): EnvelopeSignerDTO[][] {
   return [...byOrder.values()];
 }
 
-/** One signer as a step's row: their 24 avatar and name, "You" for the reader. */
+/** One signer as a step's row, "You" for the reader. */
 function signerRow(signer: EnvelopeSignerDTO, youId: string | null, youLabel: string): StepListPerson {
   return {
     key: signer.id,
@@ -637,10 +631,8 @@ function signerRow(signer: EnvelopeSignerDTO, youId: string | null, youLabel: st
 }
 
 /**
- * "Who signs" on the signer's own screen (G02, G03, G07, G09), by the product-wide step rule (7-product-wide/STEPS.md):
- * a signed step is a Mist circle with a tick, the step being signed an accent ring with its number and its names in the
- * accent, a later step a grey ring; the people of one step stacked. A guest's page never shows another signer's email —
- * the backend leaves it out.
+ * "Who signs" on the signer's own screen, by the product-wide step rule; the people of one step stacked.
+ * A guest's page never shows another signer's email: the backend leaves it out.
  */
 function WhoSigns({ signers, youId, youLabel, label }: { signers: EnvelopeSignerDTO[]; youId: string | null; youLabel: string; label: string }) {
   const steps = React.useMemo(() => signingSteps(signers), [signers]);
@@ -672,7 +664,7 @@ export function PoweredBy() {
   return (
     <footer className="flex h-11 shrink-0 items-center justify-center gap-[5px] text-hint text-tertiary">
       <span>{t("footer")}</span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the wordmark is an image, never typed (SPEC § 3) */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- the wordmark is an image, never typed */}
       <img src="/email/noddo-ink.png" alt="noddo" height={15} className="relative -top-px h-[15px] w-auto opacity-70" />
     </footer>
   );

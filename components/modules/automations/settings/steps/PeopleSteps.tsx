@@ -15,7 +15,7 @@ import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocu
 import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
 
-/** Send a notification (S1): who gets it, and the message with field tokens. */
+/** Send a notification: who gets it, and the message with field tokens. */
 export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
   const t = useTranslations("automationsSettings");
   const ids = { who: React.useId(), message: React.useId(), hint: React.useId() };
@@ -33,7 +33,7 @@ export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   );
 };
 
-/** Send an email (G4): to whom, a one-line subject with inline tokens, and the message with "Insert a field". */
+/** Send an email: to whom, a one-line subject with inline tokens, and the message with "Insert a field". */
 export const EmailFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
   const t = useTranslations("automationsSettings");
   const ids = { to: React.useId(), subject: React.useId(), body: React.useId() };
@@ -71,7 +71,7 @@ const DueRow: React.FC<{ value: number | null | undefined; onChange: (v: number 
   </div>
 );
 
-/** Create a task (S2, S2b): title, description, assignee and its hint, due so many days after it's created. */
+/** Create a task: title, description, assignee and its hint, due so many days after it's created. */
 export const TaskFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
   const t = useTranslations("automationsSettings");
   const ids = { title: React.useId(), description: React.useId(), assignee: React.useId() };
@@ -102,8 +102,8 @@ export const TaskFields: React.FC<StepPartProps> = ({ step, catalog, problems, o
 const NO_ANSWER: NoAnswer[] = ["ASK_THEIR_MANAGER", "STOP", "DECLINE"];
 
 /**
- * Ask for approval (D3, F3): who approves; if there's no answer in N days, then ask their manager, stop the run, or
- * treat it as declined (QA1: it goes down the Declined path; the word is `design/QUESTIONS.md` Q-2); a daily reminder.
+ * Ask for approval: who approves; if there's no answer in N days, then ask their manager, stop the run, or
+ * treat it as declined (it goes down the Declined path); a daily reminder.
  */
 export const ApprovalFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event }) => {
   const t = useTranslations("automationsSettings");
@@ -116,7 +116,7 @@ export const ApprovalFields: React.FC<StepPartProps> = ({ step, catalog, problem
           invalid={Boolean(errorFor(t, problems, "assignee"))} />
       </Field>
       <Field label={t("approval.noAnswer")} labelId={ids.wait} error={errorFor(t, problems, "maxDays")}>
-        {/* C14: no "then" — the number, then the select filling the rest. */}
+        {/* No "then" — the number, then the select filling the rest. */}
         <div className="flex items-center gap-2">
           <DaysInput value={step.maxDays} onChange={(maxDays) => onStep({ maxDays })} aria-labelledby={ids.wait}
             invalid={Boolean(errorFor(t, problems, "maxDays"))} className="w-26" />
@@ -133,7 +133,6 @@ export const ApprovalFields: React.FC<StepPartProps> = ({ step, catalog, problem
           </div>
         </div>
       </Field>
-      {/* C15: the words on the left, a toggle on the right, one row. */}
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={ids.remind} className="cursor-pointer text-body text-primary">
           {t("approval.remind")}
@@ -144,7 +143,7 @@ export const ApprovalFields: React.FC<StepPartProps> = ({ step, catalog, problem
   );
 };
 
-/** Start a review (S7, QA3): the form, one reviewer, due so many days after it starts. */
+/** Start a review: the form, one reviewer, due so many days after it starts. */
 export const ReviewFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event }) => {
   const t = useTranslations("automationsSettings");
   const ids = { reviewer: React.useId() };
@@ -177,8 +176,8 @@ export const ReviewFields: React.FC<StepPartProps> = ({ step, catalog, problems,
 };
 
 /**
- * Send for signature (automations-send-for-signature A02): one template; who signs and the time to sign are the
- * template's, shown read-only — the step names nothing else (DOCUMENTS_DESIGN.md § 5.5). The template's name is the
+ * Send for signature: one template; who signs and the time to sign are the
+ * template's, shown read-only — the step names nothing else. The template's name is the
  * signing's title.
  */
 export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) => {
@@ -214,7 +213,7 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
       </Field>
       {chosen && (
         <>
-          {/* A02, S9b: read only — who signs and how long they have are the template's. */}
+          {/* Read only — who signs and how long they have are the template's. */}
           <Field label={t("sign.who")} hint={t("sign.whoHint")}>
             <ol className="flex flex-col rounded-popover bg-subtle px-3 py-2">
               {signers.map((s, i) => (
@@ -240,7 +239,7 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
   );
 };
 
-/** Send a survey (K9): the survey by name — no surveys module yet — and who gets it. */
+/** Send a survey: the survey by name — no surveys module yet — and who gets it. */
 export const SurveyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event }) => {
   const t = useTranslations("automationsSettings");
   const ids = { survey: React.useId(), who: React.useId() };

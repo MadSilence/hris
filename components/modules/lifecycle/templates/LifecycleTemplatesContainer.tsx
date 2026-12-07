@@ -101,8 +101,7 @@ export function LifecycleTemplatesContainer({ type }: Props) {
           archivedView={showArchived}
           scene={TEMPLATE_SCENES[type]}
           title={t("templates.emptyTitle", { type })}
-          // "an onboarding", "a preboarding": the article follows the word, and a template literal
-          // that always wrote "a" produced "a onboarding" on one of the two tabs — the message selects it.
+          // The message selects the article: "an onboarding", "a preboarding".
           description={t("templates.emptyDescription", { type })}
           onCreate={() => setAdding(true)}
           createLabel={t("templates.addTemplate")}

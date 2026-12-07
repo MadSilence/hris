@@ -40,11 +40,10 @@ const IDLE: { minutes: number; unit: "hours" | "days" | "minutes"; count: number
 const UNIT_KEY = { hours: "time.hours", days: "time.days", minutes: "time.minutes" } as const;
 
 /**
- * Settings → Login & SSO → Sign-in Security (MFA_DESIGN.md § 4, R1.6): who must use two-step sign-in, how
- * long a device is remembered, and how long a session may go unused. Changed by a System Owner, or by an Admin who
- * holds SETTINGS.GENERAL MANAGE (A-5, A-7), after "confirm it is you" — every owner is told. Anybody else reads it as it
- * is: nothing is greyed (NEVER-DISABLED), a field or Save pressed says who may change it; the server still decides on
- * save (AUTH00020). The screen says how many people a stricter level covers before anyone chooses it.
+ * Settings → Login & SSO → Sign-in Security: who must use two-step sign-in, how long a device is remembered, and how
+ * long a session may go unused. Changed by a System Owner, or an Admin with SETTINGS.GENERAL MANAGE, after "confirm it
+ * is you"; every owner is told. For anybody else nothing is greyed: a field or Save pressed says who may change it, and
+ * the server still decides on save (AUTH00020). The screen says how many people a stricter level covers before saving.
  */
 export const SecuritySettingsForm: React.FC = () => {
   const t = useTranslations("auth");
@@ -152,7 +151,7 @@ export const SecuritySettingsForm: React.FC = () => {
           )}
         </div>
       </div>
-      {/* Who the saved setting covers, and whether each has a factor (B3) — not drawn while it covers nobody. */}
+      {/* Who the saved setting covers, and whether each has a factor — not drawn while it covers nobody. */}
       {settings.data!.mfaRequired !== "NOBODY" && <TwoStepCoverageList />}
     </>
   );

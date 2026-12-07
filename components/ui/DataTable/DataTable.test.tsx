@@ -3,8 +3,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { TableBody, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { CHECKBOX_COLUMN, DataTable, NAME_COLUMN_MIN } from "./DataTable";
 
-// Walk 2026-12-02: the profile's documents counted the checkbox column as 32, Desact draws it 40, so at 1440 the table
-// held its least width with Name at 232 — under the 240 QA23 promises — and the sticky Name sat 8 under the checkbox.
+// Pins the checkbox column at Desact's 40: at 32 the least width came 8 short and the sticky Name sat under the checkbox.
 describe("DataTable", () => {
   const table = (checkbox: boolean) =>
     render(

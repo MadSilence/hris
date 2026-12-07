@@ -38,12 +38,10 @@ function AssignmentRow({
   onEnd: (assignment: TimeOffPolicyAssignment) => void;
   disabled: boolean;
 }) {
-  // The person arrives with the assignment. Fetching them per row meant one request per assignee
-  // and the word "Loading…" where a name belongs — on a policy with fifty people, fifty requests.
+  // The person arrives with the assignment: no request per row.
   const t = useTranslations("timeOff");
   const formatDate = useDateFormatter();
   const name = assignment.person?.name ?? t("policies.assignments.unnamed");
-  // The dates arrive as `yyyy-MM-dd`; written as they came, the row read "from 2026-11-23".
   const from = formatDate(assignment.effectiveFrom, { style: "medium" });
   const to = formatDate(assignment.effectiveTo, { style: "medium" });
 
@@ -62,10 +60,7 @@ function AssignmentRow({
         </span>
       </div>
 
-      {/*
-        Always visible: at `opacity-0` until hover it could not be reached on a touch screen at all.
-        Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7.
-      */}
+      {/* Always visible: a hover-only control cannot be reached on touch. */}
       {!disabled && (
         <button
           type="button"
@@ -94,8 +89,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
   const { data: assignments, isLoading, error } = useTimeOffPolicyAssignments({ policyId });
   const endMutation = useEndTimeOffPolicyAssignment();
 
-  // Active by default, with the ended ones one click away rather than invisible: "who used to be on
-  // this policy" is a question the screen could not answer at all.
+  // Active by default, with the ended ones one click away.
   const active = (assignments ?? []).filter(
     (a) => a.status === TimeOffPolicyAssignmentStatus.Active,
   );
@@ -109,9 +103,8 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
     setEnding(assignment);
   };
 
-  // Ending is an Unassign, and an Unassign always confirms. The dialog stays open while it runs and
-  // while it fails, so a refusal is written inside the dialog that asked — it used to be a line above
-  // the list, and before that there was no catch at all.
+  // Ending is an Unassign, which confirms. The dialog stays open while it runs and fails, so a refusal
+  // is written inside it.
   const handleEnd = async () => {
     if (!ending) return;
     setEndError(null);
@@ -162,12 +155,8 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
     </Button>
   );
 
-  // "Nobody" means nobody ever, not "nobody right now".
-  //
-  // Keyed on `active.length` alone, this claimed "No one is assigned yet" for a policy whose only
-  // assignment had ended — which is false, someone was assigned and it finished — and it took the
-  // "Show N ended" toggle down with it, since that lives in the branch below. The one case where
-  // the ended list is the only thing worth reading was the one case that hid it.
+  // "Nobody" means nobody ever, not "nobody right now": with only ended assignments, the list and its
+  // "Show N ended" toggle must still show.
   if (showHistory) {
     return (
       <div className="flex h-full min-h-0 flex-col gap-3">
@@ -181,9 +170,8 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
     );
   }
 
-  // The two modals sit at one place in the tree whichever branch draws the body. Inside each branch,
-  // the first assignment switched the empty state for the list, remounted the open Assign window
-  // and reset it to an empty picker — the result it had just shown was gone.
+  // The modals sit at one place in the tree whichever branch draws the body, so switching branches
+  // does not remount and reset an open Assign window.
   const withModals = (body: ReactNode) => (
     <>
       {body}
@@ -210,7 +198,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex flex-none items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          {/* A count while the list is still loading claimed "0 people assigned" for seconds. */}
+          {/* No count while loading: it would claim "0 people assigned". */}
           {isLoading ? (
             <Skeleton className="h-4 w-28" />
           ) : error ? null : (

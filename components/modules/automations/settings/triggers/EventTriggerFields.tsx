@@ -36,7 +36,7 @@ const OnlyWhen: React.FC<TriggerPartProps & { event: AutomationEvent }> = ({ tri
 };
 
 /**
- * Time off is requested / approved / declined / cancelled (T3, T3b): the event as a segmented control, Only when over
+ * Time off is requested / approved / declined / cancelled: the event as a segmented control, Only when over
  * the request's own fields, and what step days count from — the request, the first day off or the last.
  */
 export const TimeOffFields: React.FC<TriggerPartProps> = (props) => {
@@ -48,7 +48,7 @@ export const TimeOffFields: React.FC<TriggerPartProps> = (props) => {
   const anchor = trigger.anchor ?? "EVENT";
   return (
     <FieldStack>
-      {/* C24: one row — "Time off is" and a select; four options are a dropdown, not a switch. */}
+      {/* One row: "Time off is" and a select; four options are a dropdown, not a switch. */}
       <Field error={errorFor(t, problems, "trigger.event")}>
         <div className="flex items-center justify-between gap-3">
           <span id={labelId} className="text-body font-medium text-primary">
@@ -83,7 +83,7 @@ export const TimeOffFields: React.FC<TriggerPartProps> = (props) => {
   );
 };
 
-/** A process is completed (T6): which process — any onboarding, any offboarding, or one template — and Only when. */
+/** A process is completed: which process — any onboarding, any offboarding, or one template — and Only when. */
 export const ProcessFields: React.FC<TriggerPartProps> = (props) => {
   const { trigger, catalog, problems, onTrigger } = props;
   const t = useTranslations("automationsSettings");

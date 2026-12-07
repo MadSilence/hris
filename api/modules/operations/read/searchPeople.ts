@@ -14,7 +14,7 @@ type Args = {
 const DEFAULT_FIELDS = ["sys:job", "sys:department", "sys:team", "sys:office", "sys:manager", "sys:status"];
 
 /**
- * R2 — people as the reader may see them: at most 25 rows with the total, only the asked-for columns, and a column the
+ * People as the reader may see them: at most 25 rows with the total, only the asked-for columns, and a column the
  * reader may not see said as {@link NOT_VISIBLE}.
  */
 export const searchPeople: Operation<Args> = {

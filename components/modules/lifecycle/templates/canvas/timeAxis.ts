@@ -1,13 +1,6 @@
 /**
- * The canvas's time axis and lanes: where a task is drawn, and what a place on the canvas means.
- *
- * <p><b>Piecewise, not linear</b> (research § B.3). Onboarding is dense around Day 1 and sparse after a
- * month, so a uniform axis from −14 to +90 makes the first week a sliver. The axis is a day per column
- * from 14 days before the start to 14 after, a week per column to day 90, and thirty days per column
- * beyond — stretched further either way when a template reaches past that. "By the start day" has its
- * own column just left of Day 1.
- *
- * <p>Pure functions only: the canvas, the drag, the keyboard and the tests all ask the same questions.
+ * The canvas's time axis and lanes. Piecewise, not linear (onboarding is dense around Day 1): a day per column from
+ * −14 to +14, a week to day 90, thirty days beyond. Pure: the canvas, drag, keyboard and tests ask the same questions.
  */
 import { laneIdOf, shortDay, type DraftItem, type Lane, type LaneId } from "./draft";
 import type { ProcessType } from "@/models/lifecycle";
@@ -158,7 +151,7 @@ export type Layout = {
 
 /**
  * Where every block goes. Several tasks in one cell stack downwards and the lane grows to hold them —
- * blocks never overlap (research § B.3, "Lanes").
+ * blocks never overlap.
  */
 export const layoutTemplate = (items: DraftItem[], lanes: Lane[], axis: Axis): Layout => {
   const cells = new Map<string, DraftItem[]>();
@@ -219,9 +212,8 @@ export const boundsForOffsets = (layout: Layout, from: number, to: number) => {
 };
 
 /**
- * The rectangle *Fit* shows: the columns the tasks sit in, every lane. It used to be the whole axis, which is
- * at least −14 … +90 days, so two tasks a few days apart were fitted at the minimum zoom with an unreadable
- * ruler (walk of 2026-10-30) — and the whole axis is what *90 Days* already shows. No tasks: the whole axis.
+ * The rectangle *Fit* shows: the columns the tasks sit in, every lane — the whole axis is what *90 Days* shows.
+ * No tasks: the whole axis.
  */
 export const boundsForTasks = (layout: Layout) => {
   const xs = [...layout.positions.values()].map((p) => p.x);

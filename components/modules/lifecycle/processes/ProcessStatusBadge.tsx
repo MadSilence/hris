@@ -6,7 +6,7 @@ import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import type { ProcessStatus } from "@/models/lifecycle";
 
 /**
- * A process's state on the status chip — onboarding's lifecycle of SPEC § 4.5: Scheduled → In progress → Done.
+ * A process's state on the status chip — onboarding's lifecycle: Scheduled → In progress → Done.
  * A partial failure is the one state that asks for attention, and the one red; cancelled is kept for history.
  */
 const TONE: Record<ProcessStatus, StatusTone> = {

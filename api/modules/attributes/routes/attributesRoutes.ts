@@ -9,7 +9,6 @@ export class AttributesRoutes {
 
   public async exportAttributes(req: Request) {
     const backendResponse = await attributeService.exportAttributes(formatOf(req));
-    // Streamed through untouched — the file is written by the backend.
     return new Response(backendResponse.body, {
       status: backendResponse.status,
       headers: {

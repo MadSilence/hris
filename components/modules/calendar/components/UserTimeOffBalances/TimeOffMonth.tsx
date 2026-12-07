@@ -21,7 +21,7 @@ import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leave
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
 const SHOWN = new Set<string>([TimeOffRequestStatus.Approved, TimeOffRequestStatus.Pending, TimeOffRequestStatus.CancellationPending]);
-/** Two lanes of pills under the day's number (Q05); a third request turns the second lane into "+N more" (Q05b). */
+/** Two lanes of pills under the day's number; a third request turns the second lane into "+N more". */
 const LANES = 2;
 const PILL_TOP = 46;
 const LANE_STEP = 30;
@@ -35,12 +35,12 @@ type Segment = {
   fromLeft: boolean;
   /** Runs on into the next week row: a square end. */
   toRight: boolean;
-  /** Runs past the month's grid: faded out at that edge (Q06). */
+  /** Runs past the month's grid: faded out at that edge. */
   fadeLeft: boolean;
   fadeRight: boolean;
   lane: number;
   /**
-   * Where the pill sits in half days of the row, `from` inclusive, `to` exclusive (TIME_OFF.md § "Half days" 9): a morning
+   * Where the pill sits in half days of the row, `from` inclusive, `to` exclusive: a morning
    * off is the left half of its cell, a leave from an afternoon starts mid-day. Whole at a cut — the row's edge, or
    * the gap left for "+N more".
    */
@@ -134,11 +134,9 @@ type Props = {
 };
 
 /**
- * The person's month on the profile's Time off tab (profile-time-off Q01–Q06, Q12): no card frame, only its grid.
- * ‹ › · the month · Today; Monday to Sunday at the company's first day; cells 112 high; the days off on the subtle
- * surface; today an accent circle; the person's office holidays tinted with their name. Leave is a pill in the
- * policy's colour — approved filled, waiting dashed with a clock — **no tooltip**; a click opens the card under it.
- * Click a day or drag across several: a light band, and letting go opens the request window with those days.
+ * The person's month on the profile's Time off tab: no card frame, only its grid. Leave is a pill in the policy's
+ * colour with no tooltip; a click opens the card under it. Clicking a day or dragging across several opens the request
+ * window with those days.
  */
 export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWorking, awaitingIds, onPick, onOpenRequest }) => {
   const t = useTranslations("leave");
@@ -228,7 +226,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
         ))}
       </div>
 
-      {/* QA13: on a wide window the weeks share the height left — 5 or 6 alike — never under two lanes of pills. */}
+      {/* On a wide window the weeks share the height left — 5 or 6 alike — never under two lanes of pills. */}
       <div className="border border-divider lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto">
         {weeks.map((week, w) => {
           const { segments, more } = layoutWeek(week, shown, w === 0, w === weeks.length - 1);
@@ -355,11 +353,7 @@ const bandIn = (week: MonthCell[], range: DayRange): { start: number; len: numbe
   return cols.length ? { start: cols[0], len: cols[cols.length - 1] - cols[0] + 1 } : null;
 };
 
-/**
- * "+3 more" on a crowded day (Q05b) and the list it opens (Q05f): 300 wide, the day and how many requests, then a row
- * per request — marker, policy, dates, and a small Mon–Sun strip of its days with this day outlined. A row opens the
- * usual card in the same place.
- */
+/** "+3 more" on a crowded day and the list it opens: a row per request, each opening the usual card in its place. */
 const MoreOnDay: FC<{
   day: MonthCell;
   week: MonthCell[];

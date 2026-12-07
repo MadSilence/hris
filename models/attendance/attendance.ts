@@ -1,10 +1,6 @@
 /**
- * Attendance, as the backend sends it (`hris-api` `features/attendance`). Rebuilt 2026-09-28
- * (`(claude)/technical_documentation/ATTENDANCE.md`).
- *
- * Durations are **minutes** everywhere; the screens spell them `H:MM` (`formatMinutes`). Dates are
- * `yyyy-MM-dd`, times of day `HH:mm`. Money is the amount owed (`AttendanceTotals.amounts`), from the
- * rate snapshotted into each span when it was logged; it is absent for a reader who may not see the rate.
+ * Attendance as the backend sends it. Durations are **minutes**; money is from the rate snapshotted into each span,
+ * absent for a reader who may not see the rate.
  */
 
 import type { FilterDTO } from "@/models/user/fields";
@@ -19,7 +15,7 @@ export type AttendanceEntry = {
   minutes: number;
   description: string | null;
   /**
-   * Who wrote it — the person, or whoever logged it for them (U4: "Logged by {full name}" when it is not the person).
+   * Who wrote it — the person, or whoever logged it for them ("Logged by {full name}" when it is not the person).
    * Null when no writer was recorded; `fullName` null when the writer is gone.
    */
   loggedBy?: { id: string; fullName: string | null } | null;
@@ -87,7 +83,7 @@ export type AttendanceCapabilities = {
   canView: boolean;
   /**
    * Log, amend and remove here: your own time with EDIT, somebody else's with `PEOPLE.ATTENDANCE_FOR_OTHERS` EDIT over
-   * them (U4).
+   * them.
    */
   canLog: boolean;
   /** The company overview, the person pages and the export. */

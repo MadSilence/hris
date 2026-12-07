@@ -12,9 +12,9 @@ export interface EmployeeTimeOffBalanceDTO {
   usedBalance: number;
   adjustedBalance: number;
   carriedOverBalance: number;
-  /** What is left — the ledger. A pending request is not counted in it (U7). Counts halves (15.5). */
+  /** What is left — the ledger. A pending request is not counted in it. Counts halves, e.g. 15.5. */
   currentBalance: number;
-  /** What the requests nobody has answered yet reserve, apart from the balance — "Not counted yet" (U7). */
+  /** What the requests nobody has answered yet reserve, apart from the balance — "Not counted yet". */
   pendingBalance: number;
   /** `currentBalance - pendingBalance`: what a new request is checked against. */
   availableBalance: number;

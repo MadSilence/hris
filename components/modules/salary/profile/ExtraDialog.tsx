@@ -26,7 +26,7 @@ import { SalaryActionError, useCreateSalaryExtra, useUpdateSalaryExtra } from ".
 
 export const FREQUENCIES: ExtraFrequency[] = ["MONTH", "QUARTER", "YEAR", "ONCE"];
 
-/** Payments in a year by how often (§ 3.5): a once-only extra is shown as itself, not as a year. */
+/** Payments in a year by how often: a once-only extra is shown as itself, not as a year. */
 export const PAYMENTS_A_YEAR: Record<ExtraFrequency, number> = { MONTH: 12, QUARTER: 4, YEAR: 1, ONCE: 1 };
 
 /** One payment of a percentage extra at today's salary: of the yearly (monthly × 12) or the monthly salary. */
@@ -53,11 +53,10 @@ type Props = {
 };
 
 /**
- * Add a bonus or allowance (SK09, SK09b, SK10, SK10b) and its Edit (SK11 — the same window, filled in): What · How
- * often · Amount, or "Use a percentage instead" → "10 % of yearly salary ⌄" · From · Until (optional); the yearly sum
- * live under it. An amount is paid in the salary's currency (SD9, the owner 2026-12-03): the field shows the code and
- * offers no other, the server takes the salary's in force on the extra's start (SAL00020 refuses any other); a
- * percentage needs a monthly salary (SAL00016), so it is offered only then.
+ * Add a bonus or allowance, and its Edit: what, how often, an amount or a percentage, from, until, with the yearly sum
+ * live under it. An amount is paid in the salary's currency — the field offers no other, and the server takes the
+ * salary's in force on the extra's start (SAL00020 refuses any other). A percentage needs a monthly salary
+ * (SAL00016), so it is offered only then.
  */
 export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, current, defaultCurrency }: Props) {
   const t = useTranslations("salary");
@@ -113,7 +112,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     until: fieldErrors.until,
   };
 
-  // The live line under the form (SK09: "€1,440 a year. Paid with Kate’s salary from December.").
+  // The live line under the form ("€1,440 a year. Paid with Kate’s salary from December.").
   const month = form.from ? new Intl.DateTimeFormat(language, { month: "long" }).format(isoToDate(form.from)) : "";
   const hint = (() => {
     if (form.usePercent) {
@@ -148,7 +147,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       detail: form.detail.trim() || null,
       frequency: form.frequency,
       amount: form.usePercent ? null : amount,
-      // Not sent: the server pays it in the salary's currency on its start (SD9).
+      // Not sent: the server pays it in the salary's currency on its start.
       currency: null,
       percent: form.usePercent ? percent : null,
       percentOf: form.usePercent ? form.percentOf : null,

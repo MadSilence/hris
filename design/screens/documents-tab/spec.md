@@ -105,7 +105,7 @@ None blocks this.
 - **Where to see it:** a person's profile → Documents —
   `components/modules/organization/modules/profile/modules/personalDocuments` (`PersonalDocumentsContainer`,
   `PersonalDocumentsFolderCard` = FolderTile, `FolderLookDialog`, `PersonalDocumentsFilesTable`); the shared pieces
-  `components/ui/ColumnPicker`, `components/ui/InlineRename`, `components/ui/SelectionBar`. Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents" → "The second part").
+  `components/ui/ColumnPicker`, `components/ui/InlineRename`, `components/ui/SelectionBar`. Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents").
 - **Differs from the design:**
   - **The Upload dialog (M3)** is built as drawn (800 wide, two columns, per-file progress, a refused file kept with
     why), and so are dropping onto a folder tile and the tile's drop-target state (`UploadDocumentForm.tsx`,
@@ -118,7 +118,7 @@ None blocks this.
 - **An empty folder for a reader who may not upload** (2026-11-19, F5.1): one line, no buttons and no "Drop files here or use Add".
 - **The selection bar takes the view tabs' row** (2026-11-20, the owner): at the root, while rows are selected, the bar stands where Loose · All · Starred were, so the list does not move under the pointer; clearing brings the tabs back. Inside a folder (no tabs row) it still sits above the list.
 
-- **The designers' package of 2026-11-19, built 2026-11-20** (`(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"), not yet seen
+- **The designers' package of 2026-11-19, built 2026-11-20** (`(claude)/HISTORY.md` § "Documents"), not yet seen
   in a browser:
   - **No card around the tab** (DT5); the files table is fixed-width as X01-List, the name takes the rest and cuts with
     … with its full name on hover, so it fits a 1440 window (DT30). Size is off by default and stays in the column
@@ -138,7 +138,7 @@ None blocks this.
   - The Drive-style folder tile with its tab, the icon in the folder colour's bar shade, the count in secondary (DT7).
   - New folder (T03) and Icon and color are one dialog: a live tile, Name (new folder), eight round colour dots,
     icon tiles in rows of eight (DT6, DT20). **Sixteen icons, built 2026-11-23** (the owner's R15, `(claude)/DECISIONS.md`
-    § "The walk of 2026-11-23 — the owner's answers"): T03's set in its order — folder, signature, ID card, wallet,
+    § "Design system and UI consistency"): T03's set in its order — folder, signature, ID card, wallet,
     education, certificate, calendar, person, star, lock, chart, clock, mail, laptop, checklist, hourglass
     (`FOLDER_ICONS` in `PersonalDocumentsFolderCard`). The keys stored before (briefcase, shield, heart, file, book,
     building, people) still draw as they did; they are no longer offered. No data change.

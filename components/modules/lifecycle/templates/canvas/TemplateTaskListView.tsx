@@ -34,7 +34,7 @@ const PHASES: Phase[] = ["BEFORE_START", "WEEK_1", "MONTH_1", "LATER"];
 /**
  * The template as a list, grouped by phase — the canvas's twin, the same data and the same side panel.
  * It is the accessible view (the canvas gives keyboard focus but no readable structure) and the only view
- * on a small screen (research § B.5).
+ * on a small screen.
  */
 export function TemplateTaskListView({ type, items, lanes, selectedKey, readOnly, onSelectAction, onAddAction }: Props) {
   const t = useTranslations("lifecycle");
@@ -42,8 +42,7 @@ export function TemplateTaskListView({ type, items, lanes, selectedKey, readOnly
   const laneLabel = (i: DraftItem) => lanes.find((l) => l.id === laneIdOf(i))?.label ?? "";
   const titleOf = (key: string) => items.find((i) => i.key === key)?.title || untitled;
 
-  // Nothing yet: the whole place is the invitation, as every empty list in the product is — and the only way
-  // to add, so there is no Add Task button above it.
+  // Nothing yet: the empty state is the only way to add, so there is no Add Task button above it.
   if (items.length === 0) {
     return (
       <div className="h-full" data-test="template-list-view">

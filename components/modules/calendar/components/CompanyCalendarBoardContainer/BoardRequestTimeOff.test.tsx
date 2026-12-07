@@ -25,10 +25,7 @@ jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/RequestT
 const modal = RequestTimeOffModal as unknown as jest.Mock;
 const request = { userId: "jack", name: "Jack White", start: "2026-11-11", end: "2026-11-13" };
 
-/**
- * Filing leave on a colleague's row opened the same "Request time off" as one's own, with the colleague's
- * balance beside it and nothing saying whose (walk of 2026-10-30).
- */
+/** Leave filed on a colleague's row must say whose it is. */
 describe("BoardRequestTimeOff — whose request", () => {
   beforeEach(() => {
     modal.mockClear();

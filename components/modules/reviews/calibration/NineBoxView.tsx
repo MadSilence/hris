@@ -33,8 +33,8 @@ type Props = {
 };
 
 /**
- * The 9-box (REVIEWS_PLAN.md 12.2): performance — the final rating in thirds of the scale — by potential. Dragging a
- * card along its own row changes the person's potential and nothing else (A9); the rating changes in the table, where
+ * The 9-box: performance — the final rating in thirds of the scale — by potential. Dragging a
+ * card along its own row changes the person's potential and nothing else; the rating changes in the table, where
  * a reason is asked. The select on every card does the same without a mouse.
  */
 export function NineBoxView({ rows, scale, canEdit, onPotentialAction }: Props) {
@@ -101,7 +101,7 @@ function Box({ band, potential, children }: { band: PerformanceBand; potential: 
   const { setNodeRef, isOver, active } = useDroppable({ id: nineBoxKey(band, potential), data: { band, potential } });
   const dragged = active?.data.current?.row as CalibrationRow | undefined;
   const scale = active?.data.current?.scale as ScalePoint[] | undefined;
-  // Only the boxes of the dragged person's own row light up: the rest refuse the drop (A9).
+  // Only the boxes of the dragged person's own row light up: the rest refuse the drop.
   const allowed = dragged != null && scale != null && canDropInto(dragged, band, scale);
   const testId = `box-${band}-${potential}`;
   return (

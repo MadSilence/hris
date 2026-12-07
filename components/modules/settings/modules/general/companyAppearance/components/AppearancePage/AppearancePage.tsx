@@ -47,9 +47,8 @@ type Props = {
 };
 
 /**
- * Settings → General → Appearance (sign-in-appearance): half landing, half settings. Left, the three steps and Save
- * pinned to the column's foot; right, the stage that shows the real result before Save. Picking repaints the stage,
- * the heading's second line and Save; the rest of the page keeps the saved colour until Save.
+ * Settings → General → Appearance. Picking repaints the stage, the heading's second line and Save; the rest of the
+ * page keeps the saved colour until Save.
  */
 export function AppearancePage({
   appearance,
@@ -129,7 +128,7 @@ export function AppearancePage({
   };
 
   const upload = async (file: File) => {
-    // A logo saves itself: the stale "Saved. Everyone at … sees it now." goes back to the plain status (AP13).
+    // A logo saves itself: drop the stale "Saved" message.
     setJustSaved(false);
     try {
       await onUploadLogo(file);

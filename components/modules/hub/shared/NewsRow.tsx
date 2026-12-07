@@ -13,7 +13,7 @@ import { useHubDates, useRowAudience } from "./hubText";
 import { PersonAvatar, PostTile } from "./hubVisuals";
 import { SaveButton } from "./SaveButton";
 
-/** "{author} · {audience}" — the one row meta now that posts have no type (FIXES Q1, H3). */
+/** "{author} · {audience}": a post row's meta. */
 export const usePostMeta = () => {
   const t = useTranslations("hub");
   const audience = useRowAudience();
@@ -31,7 +31,6 @@ export const TruncatedTitle: React.FC<{ title: string; className?: string }> = (
   </Tooltip>
 );
 
-/** The Pinned pill (CH01, CH02): 24 high, 12/16 500 secondary on gray, radius 6, the pin 14, 6 apart (FIXES A11). */
 export const PinnedPill: React.FC = () => {
   const t = useTranslations("hub");
   return (
@@ -43,9 +42,8 @@ export const PinnedPill: React.FC = () => {
 };
 
 /**
- * A post as a row (`NewsRow`, CH01/CH02): the cover thumbnail or the megaphone in a 48 tile, the title on one line, 4,
- * the meta under it; padding 16 0 and a hairline under every row, the last included (FIXES A10). CH01 ends with the
- * date 13/18 (B7); CH02 with the date 12/16, 16, then the save button — shown on hover and always when saved (C6).
+ * A post as a row: the cover or the megaphone, the title on one line, the meta under it, the date; with `withSave`,
+ * the save button — shown on hover and always when saved.
  */
 export const NewsRow: React.FC<{ post: PostCard; withSave?: boolean }> = ({ post, withSave = false }) => {
   const t = useTranslations("hub");
@@ -75,10 +73,8 @@ export const NewsRow: React.FC<{ post: PostCard; withSave?: boolean }> = ({ post
 };
 
 /**
- * The pinned post (`PinnedPost`, CH01/CH02): a cover — the image, or a soft tint with the publish date as the hero
- * number and its month — then the Pinned pill, the title, two lines of text and the author.
- * CH01: cover 200 × 180, 20 to the text, hero 48, title 22/28 (FIXES B3–B6). CH02 (`wide`): cover 220 × 148, hero 52,
- * title 24/30, the date 12/16 then 12 then the save button (C3, C4).
+ * The pinned post: a cover — the image, or a soft tint with the publish date — then the Pinned pill, the title, two
+ * lines of text and the author. `wide` is the News page's layout.
  */
 export const PinnedPost: React.FC<{ post: PostCard; wide?: boolean }> = ({ post, wide = false }) => {
   const t = useTranslations("hub");

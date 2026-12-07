@@ -39,9 +39,8 @@ const FALLBACK = {
 } as const satisfies Record<HolidayCalendarBindingKind, string>;
 
 /**
- * The Holiday Calendar field of an office, a legal entity or the company (PUBLIC_HOLIDAYS.md § "Who gets
- * which calendar"). It reads as a field, not as an automation — although setting it publishes a live rule,
- * whose run log is one click away.
+ * The Holiday Calendar field of an office, a legal entity or the company. It reads as a field, though
+ * setting it publishes a live rule whose run log is one click away.
  */
 export const HolidayCalendarBindingSection: React.FC<Props> = ({ kind, refId, placeName, readOnly = false }) => {
   const t = useTranslations("timeOff");

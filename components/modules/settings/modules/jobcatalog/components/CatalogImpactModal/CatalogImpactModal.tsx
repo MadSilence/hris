@@ -39,9 +39,8 @@ type Props = {
 };
 
 /**
- * Archiving and deleting are different in permanence but identical in blast radius: both take the
- * position away from everyone holding it. The dialog leads with that number rather than burying it,
- * because it is the part that cannot be undone by re-creating the row afterwards.
+ * Archiving and deleting both take the position away from everyone holding it, so the dialog leads with that
+ * number: it is what re-creating the row afterwards cannot undo.
  */
 export const CatalogImpactModal: FC<Props> = ({
   isOpen,

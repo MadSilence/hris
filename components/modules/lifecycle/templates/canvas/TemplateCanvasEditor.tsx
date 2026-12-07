@@ -76,16 +76,8 @@ const INTRO = {
 const listHref = (type: ProcessType) => `/settings/automation/${type.toLowerCase()}`;
 
 /**
- * Settings → Onboarding / Preboarding → one template, as a canvas (DECISIONS.md § "Automations and the
- * onboarding canvas", items 3–7, 10, 12, 13): time runs across from the start day, one lane per assignee
- * runs down the side, and the tasks are blocks on it. An arrow from one block to another makes the second
- * wait for the first.
- *
- * <p>The template is edited as one draft and <b>saves itself</b> a moment after each change, as one thing; a
- * draft a save would refuse (a task with no title, a named task naming nobody) waits quietly until it is
- * complete, and leaving while something is not saved asks first. A save keeps the draft's own keys, so a selection and an open panel
- * survive it. Preview shows the person's side. A block's place is derived from its task, never stored. The
- * list view is the same draft grouped by phase, and the only view on a small screen.
+ * One template as a canvas: time across, one lane per assignee. The draft saves itself after each change; one a save
+ * would refuse waits until complete. A save keeps the draft's own keys, so selection and panels survive it.
  */
 export function TemplateCanvasEditor({ type, templateId }: Props) {
   const t = useTranslations("lifecycle");
@@ -114,7 +106,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
   const saving = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   // A refusal is the one notice a sighted reader needs too: a move or a new arrow shows itself on the
-  // canvas, a refused arrow shows nothing at all (walk of 2026-10-30). Cleared by the next change.
+  // canvas, a refused arrow shows nothing at all. Cleared by the next change.
   const [refusal, setRefusal] = useState<string | null>(null);
   useEffect(() => setRefusal(null), [draft]);
 
@@ -277,7 +269,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
       setSaveError(problems.join(" "));
       return;
     }
-    // Fixed since: the reason it waited goes, and the status reads "Saving…" until the save lands.
+    // Once fixed, the reason it waited goes, and the status reads "Saving…" until the save lands.
     setSaveState((state) => (state === "blocked" ? "saved" : state));
     const timer = setTimeout(() => void save(draft), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
@@ -330,8 +322,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
   const removing = items.find((i) => i.key === confirmRemove) ?? null;
 
   return (
-    // Exactly the window, less the settings page's own padding (6rem): taller, and the page scrolled a little,
-    // carrying the whole editor with it.
+    // Exactly the window, less the settings page's own padding: any taller and the page scrolls the editor with it.
     <div className="flex h-(--page-fill-height) min-h-[560px] flex-col gap-4">
       <header className="flex flex-wrap items-center gap-3">
         <Link
@@ -409,7 +400,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
               missing; only a save the server refused is an error. */}
           {saveState === "failed" && <FormError message={saveError} />}
           {/* …except a Sign task out of the person's lane: nothing is half-typed, the move shows as made, and the
-              save waits for good (walk of 2026-11-18). Said here, so it reads the same after a drag as after the
+              save waits for good. Said here, so it reads the same after a drag as after the
               panel's Done by. */}
           {misplacedSign && (
             <p role="alert" className="text-body text-status-pending-text">

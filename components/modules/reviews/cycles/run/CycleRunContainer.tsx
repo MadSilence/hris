@@ -43,7 +43,7 @@ import { CycleResultsTab } from "@/components/modules/reviews/results/CycleResul
 type ReassignTarget = Parameters<typeof ReassignDialog>[0]["target"];
 
 /**
- * A launched cycle (REVIEWS_DESIGN.md § 12.4): who has written what, by person and by reviewer, and what a runner
+ * A launched cycle: who has written what, by person and by reviewer, and what a runner
  * does about it — choose peers, hand a review on, remind, take somebody out, move dates, close. It shows whether a
  * review is in, never what it says; reading that is the packet's, behind its own right.
  */
@@ -102,7 +102,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
   const overdue = live.filter((a) => a.status === "OPEN" && a.overdue).length;
   const c = data.cycle;
   const peerKind = c.kinds.find((k) => k.kind === "PEER");
-  // Below this many peers, a person's anonymous peer reviews are never shown (Q1).
+  // Below this many peers, a person's anonymous peer reviews are never shown.
   const threshold = peerKind?.anonymous ? peerKind.anonymityThreshold ?? 3 : null;
   const managerShares = c.sharingMode === "MANAGER_SHARES";
 
@@ -118,7 +118,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
                 {t("run.editDates")}
               </RowAction>
             )}
-            {/* A new draft from this cycle, dates cleared or moved (REVIEWS_PLAN.md 11.1). */}
+            {/* A new draft from this cycle, dates cleared or moved. */}
             <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} disabled={copies.busy}
               onClick={() => void copies.duplicate(c.id)}>
               {tCommon("actions.duplicate")}
@@ -349,7 +349,7 @@ function PersonCard({
   const shown = shownReviews(reviews);
   const rating = p.finalRating != null ? scale.find((s) => s.value === p.finalRating)?.label : null;
   const belowThreshold = hasPeers && !removed && threshold != null && p.peers < threshold;
-  // A manager review waiting for its approver is not shared by anybody (REVIEWS_PLAN.md 10.3).
+  // A manager review waiting for its approver is not shared by anybody.
   const shareable = canShareOnBehalf && !removed && p.managerReviewIn && !p.shared && (p.approver == null || p.approvedAt != null);
   return (
     <li className={`rounded-card border border-divider bg-card px-5 py-4 ${removed ? "opacity-60" : ""}`}>

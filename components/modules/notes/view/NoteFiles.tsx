@@ -9,9 +9,8 @@ import { formatBytes } from "@/lib/formatBytes";
 import { noteFileUrl, type NoteFile } from "@/models/notes";
 
 /**
- * A file chip (N01, N06, NX08): 44 high, the 12 corner, a hairline; a 28 tile in berry with the file glyph, the name
- * 13/18 500, and on its right the size — or the upload's progress, or the reason it was not added, in red with a red
- * outline. In the composer it carries an × to take it off.
+ * A file chip: the name, and on its right the size — or the upload's progress, or the reason it was not added, in red.
+ * In the composer it carries an × to take it off.
  */
 export const FileChip: React.FC<{
   name: string;
@@ -59,12 +58,12 @@ export const FileChip: React.FC<{
   );
 };
 
-/** How many pictures are drawn before "+n" (NX04). */
+/** How many pictures are drawn before "+n". */
 const PREVIEWS = 3;
 
 /**
- * A note's files under its text: documents as chips that wrap (NX04), pictures as previews — two at 220 × 140, more at
- * 160 × 110, the first three and then "+n", which shows the rest (N14, NX04).
+ * A note's files under its text: documents as chips that wrap, pictures as previews — the first three, then "+n",
+ * which shows the rest.
  */
 export const NoteFiles: React.FC<{ userId: string; files: NoteFile[] }> = ({ userId, files }) => {
   const t = useTranslations("notes");

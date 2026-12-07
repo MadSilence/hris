@@ -25,10 +25,7 @@ import { hubFileUrl, type PersonRef } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
-/**
- * The icons a section or page may carry (CM06 "Change icon"): Hugeicons, never emoji (product rule 28). Stored by
- * key; a key the app does not know is drawn as a page.
- */
+/** The icons a section or page may carry: Hugeicons, never emoji. Stored by key; an unknown key is drawn as a page. */
 export const HUB_ICONS = {
   file: File01Icon,
   book: Book02Icon,
@@ -51,13 +48,11 @@ export const HUB_ICON_KEYS = Object.keys(HUB_ICONS) as HubIconKey[];
 const isHubIconKey = (key: string | null | undefined): key is HubIconKey => Boolean(key) && Object.prototype.hasOwnProperty.call(HUB_ICONS, key as string);
 export const hubIcon = (key: string | null | undefined): IconSvgElement => (isHubIconKey(key) ? HUB_ICONS[key] : File01Icon);
 
-/** A section's colour is one of the package's eight tag colours (`company-hub-manage` Changes to SPEC 4). */
+/** A section's colour is one of the eight tag colours. */
 export const HUB_COLORS: readonly TagColor[] = ["gray", "berry", "plum", "indigo", "ocean", "teal", "cocoa", "bronze"];
 
 const TILE_SIZES = {
-  // CM03's section tile: radius 6, the icon 14 (FIXES J3).
   24: { box: "size-6 rounded-tag [&_svg]:size-3.5", icon: "sm" as const },
-  // CH01's section cards: radius 12 (FIXES B8).
   32: { box: "size-8 rounded-tint", icon: "sm" as const },
   40: { box: "size-10 rounded-tint", icon: "md" as const },
   44: { box: "size-11 rounded-tint", icon: "md" as const },
@@ -65,10 +60,7 @@ const TILE_SIZES = {
   52: { box: "size-[52px] rounded-card", icon: "lg" as const },
 };
 
-/**
- * An icon on a soft tile in a tag colour — sections and pages. `dot` is "to agree": 14 accent with a 2 px border in the
- * card's colour, its centre on the tile's corner (FIXES A15); `dotOn` is that colour.
- */
+/** An icon on a soft tile in a tag colour. `dot` marks "to agree" on the tile's corner; `dotOn` is the card's colour around it. */
 export const IconTile: React.FC<{
   icon: IconSvgElement;
   color?: string | null;
@@ -97,7 +89,7 @@ export const IconTile: React.FC<{
   );
 };
 
-/** A post's cover as a thumbnail in its tile, or the megaphone on Mist — posts have no type (FIXES Q1). */
+/** A post's cover as a thumbnail in its tile, or the megaphone on Mist — posts have no type. */
 export const PostTile: React.FC<{ coverFileId: string | null; size: 48 | 56; alt: string; className?: string }> = ({ coverFileId, size, alt, className }) =>
   coverFileId ? (
     // eslint-disable-next-line @next/next/no-img-element -- a session-bound hub file
@@ -128,7 +120,7 @@ export const PersonAvatar: React.FC<{ person: Pick<PersonRef, "name" | "avatarUr
   );
 };
 
-/** A 6 px progress bar: accent on Mist (CM01, CM03, CM08). */
+/** A progress bar: accent on Mist. */
 export const ProgressBar: React.FC<{ value: number; max: number; className?: string; label?: string }> = ({ value, max, className, label }) => {
   const share = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
@@ -145,10 +137,7 @@ export const ProgressBar: React.FC<{ value: number; max: number; className?: str
   );
 };
 
-/**
- * The hub's segmented control (FIXES A6): the shared control on its Mist track, its segments radius 6 with nothing
- * between them, hugging its content. The hub draws it this way; the shared default is not the hub's to change.
- */
+/** The hub's segmented control, hugging its content with nothing between segments. The shared default is not the hub's to change. */
 export function HubSegmented<T extends string>(props: Omit<React.ComponentProps<typeof SegmentedControl<T>>, "fill">) {
   return <SegmentedControl<T> {...props} fill={false} className={cn("w-fit gap-0 [&>button]:rounded-tag", props.className)} />;
 }

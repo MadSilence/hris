@@ -2,8 +2,7 @@ export enum AttributeType {
   TEXT = "TEXT",
   LONG_TEXT = "LONG_TEXT",
   SELECT = "SELECT",
-  // STATUS was removed 2026-08-15: a duplicate of SELECT that stored its option as a raw string.
-  // The system `sys:status` field is now a SELECT carrying the USER_STATUSES vocabulary.
+  // No STATUS type: the system `sys:status` field is a SELECT carrying the USER_STATUSES vocabulary.
   PERSON = "PERSON",
   CHECKBOX = "CHECKBOX",
   NUMBER = "NUMBER",

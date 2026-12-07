@@ -48,12 +48,8 @@ describe("HrisApiImpersonationService", () => {
   });
 
   /**
-   * The one that matters.
-   *
-   * The subject's refresh token arrives as a `Set-Cookie` addressed to this server. Dropping it left
-   * the browser holding the **actor's**, so the first renewal turned an impersonated session back
-   * into the actor's while the banner still read "Stop Impersonation" — reproduced in a browser
-   * before this was fixed. Losing the token here is silent, which is why it needs its own test.
+   * The one that matters: the subject's refresh token arrives as a `Set-Cookie`. Dropping it is silent and leaves the
+   * browser with the actor's, so the first renewal ends the impersonation.
    */
   it("carries the subject's refresh token off the response, not just the body", async () => {
     jest.mocked(hrisApiImpersonationClient.start).mockResolvedValue(

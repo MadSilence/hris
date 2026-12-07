@@ -6,8 +6,7 @@ export class PublicHolidayCalendarMapper {
     dto: PublicHolidayCalendarDTO
   ): PublicHolidayCalendar {
     return {
-      // Everything the backend sends, then only what changes on the way. Listing fields one by one
-      // lost every field added later, silently — the working week once never reached the calendar.
+      // Spread first: a field listed by hand drops any the backend adds later, silently.
       ...dto,
       autoFillEnabled: dto.autoFillEnabled ?? true,
       holidayCount: dto.holidayCount ?? 0,

@@ -18,13 +18,9 @@ import { AiBox } from "./AiBox";
 import { HomeRequestTimeOffProvider } from "./HomeRequestTimeOff";
 
 /**
- * Home (`hris/design/screens/home`, the redesign of 2026-11-11): the header band with the greeting, the AI box and My
- * profile; then one free grid of widgets, each at its size, in the person's order; Edit home at the end. **No page
- * gate** — `/403` sends a refused reader here, so a gate would loop (`HOME_AND_SEARCH.md` § 10). Each widget is offered
- * only to a reader who may see it, loads and fails on its own, and sits in its own error boundary.
- *
- * <p>The header needs only the session and draws at once; a failed settings read still leaves a home — the role's
- * default, and no Edit home to save into.
+ * Home. **No page gate** — `/403` sends a refused reader here, so a gate would loop. Each widget is offered only to a
+ * reader who may see it and fails in its own error boundary. A failed settings read leaves the role's default, without
+ * Edit home.
  */
 export const HomeContainer: React.FC = () => {
   const t = useTranslations("home");
@@ -64,11 +60,9 @@ export const HomeContainer: React.FC = () => {
   return (
     <HomeRequestTimeOffProvider>
       {/*
-        * The band runs under the page's own padding, edge to edge — always the full width of the page, never the
-        * container's. Home's sides are the page margin (PM1: 48, 32 under 1280), its top and foot its own 56 (48 under
-        * 1280); inside it the header and the grid share one container,
-        * the full width up to 1200 and centred beyond (the designers' Home fixes, Part 3). Narrow is the container
-        * under 1000 px: three columns, and the AI box under the greeting.
+        * The band runs edge to edge under the page's own padding; inside it the header and the grid share one
+        * container, centred beyond 1200. Narrow (the container under 1000 px): three columns, the AI box under the
+        * greeting.
         */}
       <div className="relative -mx-(--page-padding-narrow) -mt-(--page-padding-y) xl:-mx-(--page-padding)">
         <HomeBand style={header} />
@@ -98,7 +92,7 @@ export const HomeContainer: React.FC = () => {
             )}
           </div>
 
-          {/* Never empty: Waiting on you cannot be removed and is everybody's (WALK_QUESTIONS § 35 (a)). */}
+          {/* Never empty: Waiting on you cannot be removed and is everybody's. */}
           {openEdit && (
             <div className="mt-8 flex justify-end">
               <button

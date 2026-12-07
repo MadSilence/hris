@@ -1,8 +1,6 @@
 /**
- * Something archived under the record being restored, which may come back with it.
- *
- * One shape for the three callers: a job family's positions (flat — `parentId` null, `depth` 1) and a
- * department's or team's sub-units (a tree, listed parents before children).
+ * Something archived under the record being restored. One shape for flat lists (a job family's positions:
+ * `parentId` null, `depth` 1) and trees (sub-units, parents before children).
  */
 export type RestoreChild = {
   id: string;

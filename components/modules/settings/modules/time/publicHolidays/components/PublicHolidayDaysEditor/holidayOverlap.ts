@@ -2,19 +2,8 @@ import type { useTranslations } from "next-intl";
 import type { DraftHoliday } from "./PublicHolidayDaysEditor";
 
 /**
- * Finds days that cover the same date, so the editor can say so before the save is attempted.
- *
- * Worth doing on the client even though the backend rejects overlaps too: the year is saved as one
- * transaction, so a rejection throws away every edit made in the session. Catching it here keeps the
- * work.
- *
- * Two things this is careful about. An overlap is not the same as a duplicate start date — a span of
- * 10–14 August and a single day on the 12th start on different days and still collide. And touching
- * is not overlapping: 10–14 followed by the 15th is two holidays back to back, which is ordinary.
- *
- * What it cannot see is the neighbouring year: the editor only holds the year on screen, while a New
- * Year span belongs to the year it starts in and reaches into the next one. That collision is caught
- * by the backend, which answers with the row it hit.
+ * Finds days covering the same date before the save — the year saves as one transaction, so a backend rejection
+ * would discard every edit. Touching is not overlapping; the neighbouring year's collisions are left to the backend.
  */
 export function findDraftOverlaps(
   holidays: DraftHoliday[],

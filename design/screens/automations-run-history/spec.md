@@ -107,7 +107,7 @@ Visibility: anyone who may open the automation. Runs about people outside the re
 - **RunRow** and **RunStepList** (the run window body). States per step: done, waiting with reason, failed with reason + actions, not started, skipped.
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-2** — runs are kept forever; the line "Runs from the last 12 months." is gone.
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-2** — runs are kept forever; the line "Runs from the last 12 months." is gone.
 
 ---
 

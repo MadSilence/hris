@@ -12,7 +12,7 @@ import { groupSalaryRows, availableSalaryGroupings } from "./page/salaryGrouping
 import { salaryViewFromParams } from "./page/useSalaryPageView";
 import type { SalaryHistoryPointDTO, SalaryOverviewDTO, SalaryPersonDTO } from "@/models/salary";
 
-/** The Salary history's axis (SK01, SK16; SPEC § 15): own min/max with room, 3–5 round steps, never from zero. */
+/** The Salary history's axis: own min/max with room, 3–5 round steps, never from zero. */
 describe("salaryAxis", () => {
   const ROUND = [1, 2, 2.5, 5];
   const isRound = (step: number) => ROUND.some((n) => Math.abs(step / 10 ** Math.floor(Math.log10(step / n)) - n) < 1e-9);
@@ -55,7 +55,7 @@ describe("money as Salary writes it", () => {
     expect(formatMoney({ amount: 97, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("+€97");
   });
 
-  it("hides the figures and keeps the currency (SK03)", () => {
+  it("hides the figures and keeps the currency", () => {
     expect(hiddenMoney("EUR", { locale: "en-GB" })).toBe("€ ••••");
     expect(hiddenMoney("MDL", { locale: "en-GB" })).toBe("MDL ••••");
   });
@@ -92,7 +92,7 @@ describe("money as Salary writes it", () => {
   });
 });
 
-/** SK09b, SA8: Euro and US dollar first, the rest A–Z by code; the Russian rouble never offered. */
+/** Euro and US dollar first, the rest A–Z by code; the Russian rouble never offered. */
 describe("the currency menu's order", () => {
   it("puts EUR and USD first and the rest A–Z by code", () => {
     const { first, rest } = orderCurrencies(["GBP", "USD", "AED", "EUR", "CHF"], "en");
@@ -106,12 +106,12 @@ describe("the currency menu's order", () => {
     expect([...first, ...rest].map((o) => o.code)).not.toContain("RUB");
   });
 
-  it("finds a currency by its code or its name (SK25: “le” finds lev and leu)", () => {
+  it("finds a currency by its code or its name (“le” finds lev and leu)", () => {
     const { rest } = orderCurrencies(["BGN", "MDL", "RON", "GBP"], "en", "le");
     expect(rest.map((o) => o.code)).toEqual(["BGN", "MDL", "RON"]);
   });
 
-  it("orders currencies by people, then by code (pills, totals, PP15)", () => {
+  it("orders currencies by people, then by code (pills, totals)", () => {
     expect(byPeople([{ currency: "USD", people: 3 }, { currency: "MDL", people: 3 }, { currency: "EUR", people: 12 }]).map((c) => c.currency)).toEqual([
       "EUR",
       "MDL",
@@ -127,7 +127,7 @@ describe("the tab's rules", () => {
     expect(changePercent(3500, 3300)).toBe(-5.7);
   });
 
-  it("sums an extra a year and works out a percentage at today's salary (SK09, SK10)", () => {
+  it("sums an extra a year and works out a percentage at today's salary", () => {
     expect(120 * PAYMENTS_A_YEAR.MONTH).toBe(1440);
     expect(percentPayment(10, "YEARLY", 4200) * PAYMENTS_A_YEAR.YEAR).toBe(5040);
     expect(percentPayment(10, "MONTHLY", 4200)).toBe(420);
@@ -139,7 +139,7 @@ describe("the tab's rules", () => {
     ...over,
   });
 
-  it("offers Hour only with hourly data, first for an hourly person, never on one's own salaried view (SK14, SK18, SK22)", () => {
+  it("offers Hour only with hourly data, first for an hourly person, never on one's own salaried view", () => {
     expect(unitsFor(overview({}), false)).toEqual(["MONTH", "YEAR"]);
     expect(unitsFor(overview({ hourly: { amount: 24.25, currency: "EUR" } }), false)).toEqual(["MONTH", "YEAR", "HOUR"]);
     expect(unitsFor(overview({ hourly: { amount: 24.25, currency: "EUR" } }), true)).toEqual(["MONTH", "YEAR"]);
@@ -165,14 +165,14 @@ describe("the tab's rules", () => {
 });
 
 describe("pay periods and the page", () => {
-  it("marks where the currency changed between two periods, newest first (PP05)", () => {
+  it("marks where the currency changed between two periods, newest first", () => {
     const row = (periodStart: string, currency: string, salary: number) => ({ periodStart, currency, salary });
     expect(
       currencyBreaks([row("2026-10-01", "MDL", 9000), row("2026-09-01", "MDL", 9000), row("2026-08-01", "EUR", 4000), row("2026-07-01", "EUR", 4000)]),
     ).toEqual([null, null, "EUR", null]);
   });
 
-  it("marks nothing for an extra paid in another currency beside the salary (PP05, the walk of 2026-12-02)", () => {
+  it("marks nothing for an extra paid in another currency beside the salary", () => {
     const row = (periodStart: string, currency: string, salary: number) => ({ periodStart, currency, salary });
     expect(
       currencyBreaks([
@@ -198,7 +198,7 @@ describe("pay periods and the page", () => {
     ...over,
   });
 
-  it("groups by currency most people first, and by team with a person in each of their teams (SL06, SL08)", () => {
+  it("groups by currency most people first, and by team with a person in each of their teams", () => {
     const rows = [
       { person: person("anna", { teams: [{ id: "d", name: "Design" }, { id: "s", name: "Sales" }] }), currency: "EUR" },
       { person: person("ion", { teams: [] }), currency: "MDL" },
@@ -228,8 +228,8 @@ describe("pay periods and the page", () => {
   });
 });
 
-describe("the scheduled change's label (SK07)", () => {
-  // The walk of 2026-12-02: "£4,170 scheduled · +1.7%" was written over the current "£4,100".
+describe("the scheduled change's label", () => {
+  // Regression: "£4,170 scheduled · +1.7%" was written over the current "£4,100".
   const current = { left: 1006, right: 1070, y: 51 };
   it("ends at its dot when that clears the current amount", () => {
     expect(scheduledLabelAnchor({ x: 1300, y: 40 }, 150, current, 1500)).toBe("end");

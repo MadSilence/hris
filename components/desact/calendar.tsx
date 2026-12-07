@@ -10,22 +10,8 @@ import { ChoiceMenu } from "./choice-menu";
 import { Icon } from "./icon";
 
 /*
- * The month behind every date field (the designers' X5 and AQ-02, `7-product-wide/DATE-RANGE.md`; the rules in
- * `technical_documentation/ui/FORMS_AND_FIELDS.md` § "Date fields"). 300 wide, 12 in. The header is the month and the
- * year as two small menu buttons, ‹ › on the right: the month opens the single-choice menu of the twelve, the year
- * turns the same box into a scrolling grid of years, three a row (this year in accent text, the picked one filled,
- * radius 8), and one click returns to that year's days. Only the month's own days are drawn. Footer under a hairline:
- * Today (accent) on the left, Clear (secondary) on the right.
- *
- * **A single day** (X04): cells 36 high, the picked day a 32 accent circle with a white 600 number; today in accent
- * text, 600.
- *
- * **A range** (DATE-RANGE, measured in AQ02): cells 34 high, circles 30. The first and last day are filled accent
- * circles with a white 600 number; the band between them is the accent at 6 % (`accent-subtle`), **from the centre of
- * the first circle to the centre of the last, as tall as the circles**, with no rounded ends (the circles round it).
- * It runs on to the row's edges between weeks, and **from the grid's left edge when the range began in the month
- * before** (and to its right edge when it goes on into the next). A range of one day is just the circle. While only
- * the first day is picked, the same band follows the pointer, the day under it a subtle circle in a 1.5 px accent ring.
+ * The month behind every date field. Only the month's own days are drawn. A range's band runs centre to centre and
+ * follows the pointer while only the first day is picked.
  */
 
 export type CalendarRange = { from: Date; to?: Date };

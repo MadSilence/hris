@@ -11,10 +11,7 @@ import { useMyAgreements } from "../hooks";
 import { HubLoadError, HubPage, HubSegmented, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, SkeletonRows, useHubDates } from "../shared";
 import BackLink from "@/components/layout/BackLink";
 
-/**
- * CH03's two groups: **This week** — due in the next 7 days, or already overdue — and **Later**. An empty group
- * is not drawn.
- */
+/** Two groups: **This week** — due in the next 7 days, or already overdue — and **Later**. An empty group is not drawn. */
 export const groupWaiting = (rows: AgreementRow[], today: Date): { thisWeek: AgreementRow[]; later: AgreementRow[] } => {
   const limit = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
   const thisWeek: AgreementRow[] = [];
@@ -38,7 +35,6 @@ const AgreementRowView: React.FC<{ row: AgreementRow; agreed?: boolean }> = ({ r
         ? t("toAgree.agreedIn", { version: row.agreedVersion, month: dates.month(row.previousAgreedAt) })
         : t("toAgree.new");
   return (
-    // Padding 20 0, a hairline under every row, 18 from the tile to the text (FIXES D4).
     <li className="relative flex items-center gap-4.5 border-b border-divider py-5">
       <IconTile icon={hubIcon(row.icon)} color={row.color} size={44} />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -55,7 +51,6 @@ const AgreementRowView: React.FC<{ row: AgreementRow; agreed?: boolean }> = ({ r
         <span className="shrink-0 text-label text-tertiary">{t("toAgree.agreedOn", { date: dates.short(row.agreedAt) })}</span>
       ) : (
         <>
-          {/* "By 27 Nov" 14/20 secondary in a fixed 96 column, 18 before Read (FIXES D5). */}
           {row.overdue ? (
             <span className="flex shrink-0 items-center gap-2">
               <StatusBadge status="declined" label={t("toAgree.overdue")} />
@@ -100,7 +95,7 @@ const Group: React.FC<{ title: string; rows: AgreementRow[] }> = ({ title, rows 
   );
 };
 
-/** CH03, Pages need your yes: Waiting by due date, or Agreed, newest first. */
+/** Pages need your yes: Waiting by due date, or Agreed, newest first. */
 export const ToAgreeContainer: React.FC = () => {
   const t = useTranslations("hub");
   const [tab, setTab] = React.useState<"WAITING" | "AGREED">("WAITING");
@@ -108,13 +103,12 @@ export const ToAgreeContainer: React.FC = () => {
   const waiting = agreements.data?.waiting ?? [];
   const agreed = [...(agreements.data?.agreed ?? [])].sort((a, b) => (b.agreedAt ?? "").localeCompare(a.agreedAt ?? ""));
   const groups = groupWaiting(waiting, isoToDate(dateToISO(new Date())));
-  // Counts only once they are known: never "· 0" over a wait or an error (FIXES U2).
+  // Counts only once they are known: never "· 0" over a wait or an error.
   const loaded = Boolean(agreements.data);
 
   return (
     <HubPage width="column">
       <BackLink parent={{ href: "/hub", label: t("home.title") }} />
-      {/* The switch sits on the title block's bottom line, 16 from it (FIXES D1). */}
       <div className="mt-3 flex items-end gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <HubTitle>{t("toAgree.title")}</HubTitle>
@@ -137,7 +131,6 @@ export const ToAgreeContainer: React.FC = () => {
           <HubLoadError error={agreements.error} title={t("toAgree.error")} onRetry={() => void agreements.refetch()} />
         ) : tab === "WAITING" ? (
           waiting.length === 0 ? (
-            // Centred in the free area under the title row (FIXES D6).
             <HubState scene="all-caught-up" size="m" titleSize="section" title={t("toAgree.emptyTitle")} line={t("toAgree.emptyLine")} />
           ) : (
             <>

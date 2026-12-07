@@ -89,8 +89,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   const restrictionsQuery = useTimeOffPolicyRestrictions(policyId);
   const tenureRulesQuery = useTimeOffPolicyTenureRules(policyId);
 
-  // One mutation for the whole policy. The per-section hooks still exist and are still what a
-  // screen editing one section on its own would use; the wizard edits all of them at once.
+  // One mutation for the whole policy; the per-section hooks remain for single-section screens.
   const saveMutation = useSaveTimeOffPolicy();
   const activateMutation = useActivateTimeOffPolicy();
   const archiveMutation = useArchiveTimeOffPolicy();
@@ -136,14 +135,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
     tenureRulesQuery.data,
   ]);
 
-  /**
-   * One call, one transaction.
-   *
-   * This used to be ten `mutateAsync` calls in a row — rename, policy, request rules, edit rules,
-   * eligibility, coverage, accrual, blackouts, tenure rules, approval. A refusal on the seventh left
-   * the first six written and the last three not, in a state nobody chose and no screen could
-   * describe. The sections are unchanged; only who owns the transaction is.
-   */
+  /** One call, one transaction: a refusal never leaves some sections written and others not. */
   const handleEditSave = async (values: PolicyWizardValues) => {
     if (!policy) return;
     const id = policy.id;
@@ -179,15 +171,13 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
       setIsDeleteOpen(false);
       router.push(listHref);
     } catch (error) {
-      // Deleting an active policy is refused by the backend; the dialog stays open and now has
-      // somewhere to print the reason, which is what made TIME_OFF_POLICY_IN_USE invisible.
+      // Deleting an active policy is refused; the dialog stays open to show the reason.
       setDeleteError(error instanceof Error ? error.message : t("policies.detail.deleteFailed"));
     }
   };
 
-  // Below the hooks: an early return above them would render fewer hooks than the previous pass.
-  // Below every hook on purpose: an early return above them would change how many hooks
-  // this render calls. A failed read is still an answer, so it gets a region, not a crash.
+  // Below every hook: an early return above them would change the hook count. A failed read gets a
+  // region, not a crash.
   if (error instanceof ForbiddenError) return <AccessDenied/>;
   if (error) return <ErrorState error={error} />;
 
@@ -291,8 +281,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
         initialValues={editInitialValues}
         policyId={policy?.id}
         editImpact={editImpactQuery.data}
-        // A refusal is thrown to the wizard, which keeps it open and shows it in the form — under Name when
-        // the name is taken. A card here slid away before anybody read it (walk of 2026-10-30).
+        // A refusal is thrown to the wizard, which stays open and shows it in the form (under Name when the
+        // name is taken).
         onSubmitAction={handleEditSave}
         onCancelAction={() => setIsEditOpen(false)}
       />

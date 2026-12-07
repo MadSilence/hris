@@ -46,10 +46,10 @@ const query = (params: Record<string, string | null | undefined>): string => {
 
 const body = <T extends object>(value: T): Record<string, unknown> => value as unknown as Record<string, unknown>;
 
-/** The hub's backend URLs (`/hub/**`), one method per endpoint. No logic. */
-/** CM08's filters as the export carries them; an empty one is no filter. */
+/** The export's filters; an empty one is no filter. */
 export type AgreementExportFilters = { department?: string | null; office?: string | null; q?: string | null };
 
+/** The hub's backend URLs (`/hub/**`), one method per endpoint. No logic. */
 export class HrisApiHubClient {
   // ── reading ──
   home = (scope: FeedScope) => hrisApiClient.get<HubHomeDTO>(`/hub/home${query({ scope })}`);
@@ -110,7 +110,7 @@ export class HrisApiHubClient {
 
   // ── managing: who agreed ──
   whoAgreed = (id: string, tab: AgreementTab) => hrisApiClient.get<WhoAgreedDTO>(`/hub/manage/pages/${id}/agreements${query({ tab })}`);
-  /** The tab as the screen filters it — its Department and Office chips and its search (B5). */
+  /** The tab as the screen filters it — its Department and Office chips and its search. */
   exportAgreements = (id: string, tab: AgreementTab, filters: AgreementExportFilters = {}): Promise<Response> =>
     hrisApiClient.fetch(
       `/hub/manage/pages/${id}/agreements/export${query({ tab, department: filters.department, office: filters.office, q: filters.q })}`,
@@ -124,7 +124,7 @@ export class HrisApiHubClient {
     form.append("file", file);
     return hrisApiClient.postForm<FileUploadedDTO>("/hub/manage/files", form);
   };
-  /** The roles an audience may name, behind the hub's own right (B2). */
+  /** The roles an audience may name, behind the hub's own right. */
   audienceRoles = () => hrisApiClient.get<{ id: string; name: string }[]>("/hub/audience/roles");
 
   resolveAudience = (request: AudienceResolveRequestDTO) =>

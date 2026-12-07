@@ -57,8 +57,7 @@ const buildCreateOfficeSchema = (t: OfficesTranslator, tPlaces: PlacesTranslator
   // The country always: a remote office is "anywhere in" it, and it is bound to that country's calendar.
   country: yup.string().trim().required(tPlaces("validation.countryRequired")).max(120),
   // The postal address is required exactly when the backend requires it — of an office that is not
-  // remote (`OfficeAddress`, O00009). It was once optional here while the API required it, so a submit
-  // without a building number came back as "check the highlighted fields" with nothing highlighted.
+  // remote (`OfficeAddress`, O00009).
   city: addressPart(tPlaces("validation.cityRequired"), 120),
   street: addressPart(tPlaces("validation.streetRequired"), 200),
   building: addressPart(tPlaces("validation.buildingRequired"), 50),
@@ -141,8 +140,7 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
 
   /**
    * What each field shows: this form's own validation first, then whatever the backend said about
-   * that field. Without the second half a refusal could name a field ("check the highlighted
-   * fields") while nothing on screen was highlighted.
+   * that field — so a refusal that names a field highlights it.
    */
   const shownErrors: Partial<Record<keyof CreateOfficeFormValues, string>> = {
     ...(fieldErrors ?? {}),
@@ -167,7 +165,6 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
     <form onSubmit={handleSubmit} noValidate>
       <div className="max-h-[65vh] overflow-y-auto px-6 py-5 pr-8">
         <div className="space-y-5">
-          {/* SECTION: DETAILS */}
           <div className="mb-4">
             <h3 className="text-body font-semibold">{t("create.detailsTitle")}</h3>
             <p className="mt-1 text-body text-tertiary">
@@ -249,7 +246,6 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
             </div>
           </div>
 
-          {/* SECTION: ADDRESS */}
           <div className="mb-4">
             <h3 className="text-body font-semibold">{tPlaces("address")}</h3>
             <p className="mt-1 text-body text-tertiary">

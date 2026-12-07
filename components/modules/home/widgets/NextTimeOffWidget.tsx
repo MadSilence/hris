@@ -34,10 +34,7 @@ const daysBetween = (from: string, to: string) =>
 
 type Next = { kind: "LEAVE" | "HOLIDAY"; start: string; end: string; name: string | null; amount: number | null; href: string };
 
-/**
- * The calendar leaf in the top right of the Small one (H7): 42 × 46, radius 12 — the month 11/18 600 in the accent on
- * its soft tint, the day under it in Inter Tight 18/26 500.
- */
+/** The calendar leaf in the Small widget's top right: the month over the day. */
 const CalendarLeaf: React.FC<{ date: string }> = ({ date }) => {
   const locale = useDisplayLocale();
   const d = new Date(`${date}T12:00:00Z`);
@@ -52,8 +49,8 @@ const CalendarLeaf: React.FC<{ date: string }> = ({ date }) => {
 };
 
 /**
- * A quiet countdown to the reader's next day off (`home-widgets` § 3): the next **approved** leave or the next public
- * holiday where they work, whichever comes first. Upcoming holidays had a widget of their own; it is folded in here.
+ * A countdown to the reader's next day off: the next **approved** leave or the next public holiday where they work,
+ * whichever comes first.
  */
 export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -93,7 +90,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
         kind: "LEAVE",
         start: r.startDate,
         end: r.endDate,
-        // The leave type's name, never the policy's (A9): "days to your vacation".
+        // The leave type's name, never the policy's: "days to your vacation".
         name: policyMap.get(r.policyId)?.name ?? policyMap.get(r.policyId)?.leaveTypeName ?? null,
         amount: r.requestedAmount,
         href: leaveHref(r.id),
@@ -125,7 +122,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
   }
 
   const until = daysBetween(today, next.start);
-  // Small says "days to vacation", Medium "days to your vacation" (N1); a name too long reads "your time off".
+  // Small says "days to vacation", Medium "days to your vacation"; a name too long reads "your time off".
   const type = next.name ? next.name.toLocaleLowerCase(locale) : "";
   const what =
     next.kind === "HOLIDAY"
@@ -160,11 +157,11 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
     );
   }
 
-  // Leave keeps its weekdays ("Fri 4 – Mon 7 Dec · 2 days"); a holiday is its days and their count ("24–26 Dec · 3 days", N5).
+  // Leave keeps its weekdays ("Fri 4 – Mon 7 Dec · 2 days"); a holiday is its days and their count ("24–26 Dec · 3 days").
   const holiday = next.kind === "HOLIDAY";
   const span = dates.range(next.start, next.end, { weekday: !holiday, hideYear: true });
   const amount = holiday ? daysBetween(next.start, next.end) + 1 : next.amount;
-  // N2: 24 high, 12/20 500, padding 0 8 0 6; a holiday is Scheduled teal with the calendar icon.
+  // A holiday is Scheduled teal with the calendar icon.
   const chip = "pr-2 pl-1.5 leading-5 font-medium";
   return (
     <WidgetCard

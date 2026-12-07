@@ -2,14 +2,9 @@ import fs from "fs";
 import path from "path";
 
 /*
- * The design system's fence (`(claude)/development_plan/REDESIGN_PLAN.md` 11.1).
- *
- * `styles/globals.css` switches Tailwind's defaults off, so an old class produces no CSS — and nothing else
- * would say so: the element just loses its colour, its radius, its size. This test is what says so. It reads
- * every source file and fails on anything outside the noddo design system: a class from the old palette or
- * scale, a raw HEX in a component, an icon from another set, the old product name.
- *
- * A rule that has a legitimate exception names the files it allows, with the reason beside them.
+ * The design system's fence. `styles/globals.css` switches Tailwind's defaults off, so an old class silently produces
+ * no CSS. This fails on anything outside noddo: an old palette or scale class, a raw HEX in a component, an icon from
+ * another set, the old product name. A legitimate exception names its files, with the reason beside them.
  */
 
 const ROOT = path.resolve(__dirname, "..");
@@ -89,7 +84,7 @@ const RULES: Rule[] = [
   {
     name: "a Tailwind radius instead of a role (rounded-tag, -control, -popover, -card, -panel, -pill)",
     pattern: new RegExp(`${CLASS}rounded(?:-[trblse]{1,2})?(?:-(?:xs|sm|md|lg|xl|2xl|3xl|full|\\[[^\\]]+\\]))?(?![\\w-])`, "g"),
-    // The 4 px corner of the row checkbox (SPEC § 8's one exception) is `rounded-glyph`, a token.
+    // The small corner of the row checkbox (the one radius exception) is `rounded-glyph`, a token.
   },
   {
     name: "a Tailwind shadow instead of a level (shadow-card, -raised, -popover, -dialog, -drag)",
@@ -106,7 +101,7 @@ const RULES: Rule[] = [
     name: "a raw HEX colour in a component (components read role tokens)",
     pattern: /(?<![\w&])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?![\w-])/g,
     allow: [
-      // The noddo logo is the one thing that hard-codes Wine and Rose (SPEC § 4.4).
+      // The noddo logo is the one thing that hard-codes Wine and Rose.
       /^components\/brand\//,
       // The accent derivation works on HEX values by definition, and its tests feed it some.
       /^lib\/theme\/accent(\.test)?\.ts$/,
@@ -124,7 +119,7 @@ const RULES: Rule[] = [
     pattern: /var\(--(?:brown-\d+|color-(?:text|bg|border|fg)-[\w-]+|muted|accent-foreground|primary-foreground|theme-primary|sidebar-(?:badge|item)-[\w-]+|danger-\d+|success-\d+|warning-\d+|info-\d+)\)/g,
   },
   {
-    name: "an icon from another set (Hugeicons only, SPEC § 9)",
+    name: "an icon from another set (Hugeicons only)",
     pattern: /from ["'](?:lucide-react|@radix-ui\/react-icons|react-icons[\w/-]*|@heroicons\/[\w/-]+)["']|from ["']@\/public\/icons\//g,
   },
   {
@@ -132,13 +127,13 @@ const RULES: Rule[] = [
     pattern: /SixSoftware|Six Software|sixsoftware/g,
   },
   {
-    name: "a hand-painted status panel (an inline message is InlineAlert, a page's state is Banner — SPEC § 13.7)",
+    name: "a hand-painted status panel (an inline message is InlineAlert, a page's state is Banner)",
     pattern: /rounded-(?:control|tag|card) border border-status-(?:declined|pending|approved|info)-border/g,
     // The two surfaces themselves.
     allow: [/^components\/desact\/alert\.tsx$/],
   },
   {
-    name: "a hand-made error line (a field's error is FieldError, a form's refusal is FormError — SPEC § 12)",
+    name: "a hand-made error line (a field's error is FieldError, a form's refusal is FormError)",
     pattern: /<p\b[^>]*\btext-danger-text\b/g,
     allow: [/^components\/desact\/field-error\.tsx$/],
   },
@@ -147,7 +142,7 @@ const RULES: Rule[] = [
     pattern: /<Button\b[^>]*className="[^"]*\bh-(?:8|9|10|11|12)\b/g,
   },
   {
-    name: "three dots in a string (an ellipsis is one character, and waiting is a nodding ring — SPEC § 12)",
+    name: "three dots in a string (an ellipsis is one character, and waiting is a nodding ring)",
     pattern: /["'`>][^"'`<>\n]*[A-Za-z]\.\.\.["'`<]/g,
   },
 ];
@@ -171,10 +166,7 @@ describe("the noddo design system", () => {
 });
 
 describe("custom variants", () => {
-  /**
-   * The one-line form `@custom-variant x (@media a, b)` splits at the comma: the second query becomes a selector that
-   * matches nothing. `touch:` lost its coarse-pointer half that way until 2026-12-01 (HARDENING_PLAN 3.3).
-   */
+  /** The one-line form `@custom-variant x (@media a, b)` splits at the comma, so the second query matches nothing. */
   it("write a media list in the block form", () => {
     const css = fs.readFileSync(path.join(ROOT, "styles", "globals.css"), "utf8");
     const oneLine = css.split("\n").filter((line) => /^@custom-variant [\w-]+ \(@media [^;]*,[^;]*\);/.test(line.trim()));

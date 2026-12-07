@@ -56,7 +56,7 @@ export const filterChipLabel = (filter: FilterDTO, fields: FieldDTO[] | undefine
   return values.length ? `${label}: ${values.map(optionLabel).join(", ")}` : label;
 };
 
-/** A selected filter chip with its ×: 32 high, 13/18 500, Ink (SPEC § 13.4) — the words open the builder. */
+/** A selected filter chip with its ×; the words open the builder. */
 const AudienceChip: React.FC<{ label: string; onOpen: () => void; onRemove: () => void }> = ({ label, onOpen, onRemove }) => {
   const t = useTranslations("hub");
   return (
@@ -84,11 +84,7 @@ const withoutFilter = (audience: HubAudience, index: number): HubAudience => {
     : { ...audience, filters };
 };
 
-/**
- * "Who sees it" (CM05 item 4, FIXES L7): the audience as filter chips with ×, then the dashed "Add filter", 8 under
- * the label; under them "Everyone at {company} · {n} people", or "{n} people · new people who match join
- * automatically". "Add filter" opens the CM07 builder.
- */
+/** "Who sees it": the audience as filter chips with ×, then "Add filter", which opens the builder; under them, the reach. */
 const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: (audience: HubAudience) => void }> = ({ draft, onOpen, onChange }) => {
   const t = useTranslations("hub");
   const company = useCompanyName();
@@ -122,7 +118,7 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
         </button>
         {resolved.isFetching && <NodRing size="sm" />}
       </div>
-      {/* No count until it is known: "· 0 people" stood there while the first answer was on its way (U1's rule, walk of 2026-11-19). */}
+      {/* No count until it is known. */}
       {resolved.data && (
         <span className="mt-2 text-hint text-tertiary">
           {audience.mode === "EVERYONE"
@@ -134,7 +130,7 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
   );
 };
 
-/** Schedule (CM05): a date and a time, and "Schedule for {d Mon}, {HH:mm}". */
+/** Schedule: a date and a time, and "Schedule for {d Mon}, {HH:mm}". */
 const SchedulePopover: React.FC<{ busy: boolean; onSchedule: (publishAt: string, when: { date: string; time: string }) => void; disabled?: boolean }> = ({
   busy,
   onSchedule,
@@ -191,10 +187,9 @@ const SchedulePopover: React.FC<{ busy: boolean; onSchedule: (publishAt: string,
 };
 
 /**
- * CM05, New post / Edit post (800 wide): the cover, the title (required), the text, who sees it, Pin to the top and
- * Notify people; Save draft, Schedule, Publish. A published post's footer is Cancel / Save changes. Closing with
- * something written asks "Discard this post?". Show on Home is not offered until the Company news widget exists
- * (Q-12).
+ * New post / Edit post: the cover, the title (required), the text, who sees it, Pin to the top and Notify people; Save
+ * draft, Schedule, Publish. A published post's footer is Cancel / Save changes. Closing with something written asks
+ * first. Show on Home is not offered until the Company news widget exists.
  */
 export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; postId: string | null }> = ({
   open,
@@ -203,7 +198,7 @@ export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 }) => {
   const t = useTranslations("hub");
   const edit = usePostEdit(open ? postId : null);
-  // A new post has no edit answer to carry "Unpins …", so the post pinned now comes from the hub's home (B1).
+  // A new post has no edit answer to carry "Unpins …", so the post pinned now comes from the hub's home.
   const home = useHubHome("ALL");
   const pinnedNow = postId ? null : home.data?.pinned?.title ?? null;
   // The form asks before it lets go of something written; until it is mounted, closing is plain.
@@ -264,7 +259,7 @@ export const PostForm: React.FC<{
   const [audienceOpen, setAudienceOpen] = React.useState(false);
   const [confirmDiscard, setConfirmDiscard] = React.useState(false);
   const published = status === "PUBLISHED";
-  // Pinning is MANAGE (design § 5.1).
+  // Pinning is MANAGE.
   const canPin = useCanAccess("HUB.CONTENT", "MANAGE");
   const set = <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -309,13 +304,11 @@ export const PostForm: React.FC<{
           }
         }}
       >
-        {/* Header 68: padding 20 24 16, the title centred to the 32 close (FIXES L1). */}
         <DialogHeader className="flex-row items-center justify-between gap-4 pt-5 pr-6 pb-4 pl-6">
           <DialogTitle>{postId ? t("post.editTitle") : t("post.newTitle")}</DialogTitle>
           <DialogDescription className="sr-only">{postId ? t("post.editTitle") : t("post.newTitle")}</DialogDescription>
           <HubDialogClose onClick={tryClose} />
         </DialogHeader>
-        {/* Padding 0 24; 20 from the last field to the footer's hairline (FIXES L3). */}
         <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-6 pb-5">
           <CoverField value={draft.coverFileId} onChange={(id) => set("coverFileId", id)} />
           <div className="flex flex-col gap-1.5">
@@ -345,7 +338,6 @@ export const PostForm: React.FC<{
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               <AudienceField draft={draft} onOpen={() => setAudienceOpen(true)} onChange={(audience) => set("audience", audience)} />
             </div>
-            {/* The toggles: label 13/18 500, the hint 4 under, 12 between the rows (FIXES L8, Q2). */}
             <div className="flex w-full flex-col gap-3 sm:w-[280px]">
               <div className={canPin ? "flex flex-col gap-1" : "hidden"}>
                 <label className="flex items-center justify-between gap-3 text-label text-primary">

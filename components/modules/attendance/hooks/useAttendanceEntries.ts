@@ -14,10 +14,7 @@ import {
 } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "./useAttendanceQueries";
 
-/**
- * Thrown with the action's envelope intact, so the form can show the dictionary's words beside its
- * own inputs — and a field-bound refusal (a time, the description) can name its field.
- */
+/** Thrown with the action's envelope intact, so the form can show the refusal beside its inputs, field-bound ones under their field. */
 export class AttendanceActionError extends Error {
   constructor(public readonly result: ActionResult) {
     super(result.errorMessage ?? "The time could not be saved.");

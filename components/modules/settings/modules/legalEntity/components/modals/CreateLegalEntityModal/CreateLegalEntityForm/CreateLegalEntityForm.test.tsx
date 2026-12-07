@@ -151,12 +151,7 @@ describe("CreateLegalEntityForm", () => {
     expect(onSubmitAction).not.toHaveBeenCalled();
   });
 
-  /**
-   * `LegalEntityCreateRequest` marks the whole registered address `@NotBlank`. While this form
-   * called those three fields optional — and labelled them "Optional" — a submit without a building
-   * number left here happily and came back as "Some of the details are not valid. Check the
-   * highlighted fields", with nothing highlighted, because the client had found nothing wrong.
-   */
+  /** `LegalEntityCreateRequest` marks the whole registered address `@NotBlank`; the form must not call it optional. */
   it("requires the whole address, as the API does", async () => {
     const onSubmitAction = jest.fn();
 

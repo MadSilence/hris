@@ -50,16 +50,9 @@ const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).map((word) => word[0]).join("").toUpperCase().slice(0, 2) || "?";
 
 /**
- * The quick-search window (`HOME_AND_SEARCH.md` § 6, H11: there is no results page). It opens
- * from the sidebar's Search item and from Ctrl/Cmd + K, shows the best five of each kind the reader
- * may search, and "Show More" widens one kind in place.
- *
- * Built from the vendored command kit's parts rather than its `CommandDialog`, which cannot turn off
- * cmdk's own filtering: the server has already chosen and ordered the hits, and a second, client-side
- * fuzzy filter over them would reorder and drop what the reader was promised.
- *
- * Nothing here writes, so nothing is journalled. Which kinds appear is the server's answer; the pages
- * index is the only thing decided here, and only as UX — the page itself refuses whoever it refuses.
+ * The quick-search window (no results page). Built from the command kit's parts, not `CommandDialog`, which cannot
+ * turn off cmdk's filtering — the server has already chosen and ordered the hits. Which kinds appear is the server's
+ * answer.
  */
 export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPages }) => {
   const [term, setTerm] = useState("");
@@ -197,7 +190,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {/* SPEC § 16: the command palette is a 560 px dialog near the top, not centred — it grows downwards as results come. */}
+      {/* Near the top, not centred: it grows downwards as results come. */}
       <DialogContent hideClose className="top-[12vh] translate-y-0 overflow-hidden p-0 sm:max-w-[560px]">
         <DialogTitle className="sr-only">{t("dialog.title")}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -228,7 +221,7 @@ const PersonHit: React.FC<{ item: SearchItem }> = ({ item }) => (
       <span className="truncate">{item.title}</span>
       {item.subtitle ? <span className="truncate text-hint text-tertiary">{item.subtitle}</span> : null}
     </span>
-    {/* An active colleague needs no chip — every hit would carry one. Leavers and starters do (H9). */}
+    {/* An active colleague needs no chip — every hit would carry one. Leavers and starters do. */}
     <span className="ml-auto flex shrink-0 gap-1">
       {item.status && !isActiveStatus(item.status) ? <UserStatusBadge status={item.status}/> : null}
       <AccountStatusBadge accountStatus={item.accountStatus}/>

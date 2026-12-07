@@ -1,6 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 
-/** One Google or Microsoft account a person connected (SOCIAL_SIGN_IN_DESIGN.md § 6.1). */
+/** One Google or Microsoft account a person connected. */
 export type ConnectedAccountDTO = {
   provider: "GOOGLE" | "MICROSOFT";
   email: string | null;
@@ -10,7 +10,7 @@ export type ConnectedAccountDTO = {
 
 /**
  * A person's ways in, for *My Preferences*: the password, the connected accounts, which providers this company offers,
- * and whether the password may be removed now — the last way in never may (§ 5.5).
+ * and whether the password may be removed now — the last way in never may.
  */
 export type SignInOverviewDTO = {
   hasPassword: boolean;

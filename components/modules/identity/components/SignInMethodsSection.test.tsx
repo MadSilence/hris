@@ -52,13 +52,13 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
     expect(screen.queryByRole("button", { name: "Connect" })).not.toBeInTheDocument();
   });
 
-  it("an account somebody else here uses says so (I9)", async () => {
+  it("an account somebody else here uses says so", async () => {
     show({ hasPassword: true, accounts: [], offered: ["GOOGLE"], passwordRemovable: false }, "inUse");
 
     expect(await screen.findByText("This account is already connected to someone else in this company.")).toBeInTheDocument();
   });
 
-  it("shows nothing of a person's ways in to somebody acting as them (L5)", async () => {
+  it("shows nothing of a person's ways in to somebody acting as them", async () => {
     impersonating = true;
     get.mockClear();
     show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });

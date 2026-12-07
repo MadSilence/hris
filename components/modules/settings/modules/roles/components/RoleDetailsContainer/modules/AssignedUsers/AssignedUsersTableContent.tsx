@@ -94,7 +94,6 @@ export default function AssignedUsersTableContent({
 
                   <TableCell className="text-tertiary">
                     {/* i18n-exempt: the backend's marker for an assignment nobody made by hand */}
-                    {/* i18n-exempt: the backend's marker for an assignment nobody made by hand */}
                     {u.assignedByName && u.assignedByName !== "System" ? (
                       <UserChip name={u.assignedByName}/>
                     ) : (

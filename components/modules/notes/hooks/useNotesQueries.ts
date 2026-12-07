@@ -23,7 +23,7 @@ const qs = (params: Record<string, string | null | undefined>): string => {
   return text ? `?${text}` : "";
 };
 
-/** The tab's timeline: 20 a page, the next page when the reader nears the end (NX03). A search reads from the start. */
+/** The tab's timeline: 20 a page, the next page when the reader nears the end. A search reads from the start. */
 export const useNotes = (userId: string, q: string) => {
   const { internalApiClient } = useAppDataContext();
   return useInfiniteQuery<NotesPage>({
@@ -36,7 +36,7 @@ export const useNotes = (userId: string, q: string) => {
   });
 };
 
-/** One note, for a link (N19–N21). A refusal or a missing note is an answer here, not a failure to retry. */
+/** One note, for a link. A refusal or a missing note is an answer here, not a failure to retry. */
 export const useNote = (userId: string, noteId: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<Note>({

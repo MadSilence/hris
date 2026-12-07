@@ -20,8 +20,8 @@ export const parseReason = (reason: string | null | undefined): { code: string; 
 };
 
 /**
- * A moment from the backend: a `LocalDateTime` is UTC wall-clock with no zone suffix (`hris-api/CLAUDE.md` § "Time
- * and dates"), which `new Date` would read as local time — the same reading as `models/automations/moment.ts`.
+ * A moment from the backend: a `LocalDateTime` is a UTC wall clock with no zone suffix, which `new Date` would read as
+ * local time — the same reading as `models/automations/moment.ts`.
  */
 export const toInstant = (value: string | null | undefined): Date | null => {
   if (!value) return null;
@@ -54,7 +54,7 @@ const USER_STATUSES = { PROSPECTIVE: "prospective", ACTIVE: "active", ARCHIVED: 
 const DATE_FIELDS = new Set(["hireDate", "probationEnd"]);
 
 /**
- * A field-change run's second line (E3b, H5): "Last name: Novak" — the field by its name, the value as a reader says
+ * A field-change run's second line: "Last name: Novak" — the field by its name, the value as a reader says
  * it (the backend names a reference); null for any other run.
  */
 export const useFieldChangeLine = () => {
@@ -79,19 +79,7 @@ export const useFieldChangeLine = () => {
   };
 };
 
-/**
- * The words of runs, shared by Run history, the run window, Activity and the profile.
- *
- *   status(s)    "Failed"
- *   about(run)   a row's second line: "Vacation, 9–27 Dec", a process's name, "A related date comes up · 4 Nov"
- *   title(run)   the run window's title: "Lena Kowalska, Vacation"
- *   late(run)    "Ran 2 days late", or null
- *   reason(r)    a reason as a sentence, "what happened, then why"; null for none
- *   day(v)       "Today", "Yesterday", "4 Nov"
- *   moment(v)    "Today, 14:20", "3 Nov, 10:14"
- *   recent(v)    "Today, 14:20" or "28 Oct"
- *   time(v)      "10:14"
- */
+/** The words of runs, shared by Run history, the run window, Activity and the profile. */
 export const useRunWords = () => {
   const t = useTranslations("automations");
   const tr = useTranslations("automationsRuns");
@@ -159,8 +147,8 @@ export const useRunWords = () => {
     const changed = fieldChange(run);
     if (changed) return changed;
     const anchor = str(a.anchorDate);
-    // The trigger and its date, as the Activity spec's "Built" says ("Probation ends · 25 Nov"); "Counted from 7 Nov"
-    // read as if a step were meant (walk of 2026-11-07).
+    // The trigger and its date, as the Activity list says ("Probation ends · 25 Nov"); "Counted from 7 Nov"
+    // read as if a step were meant.
     if (anchor) return tr("row.triggerOn", { trigger: t(`trigger.${run.triggerType === "EVENT" ? "TIME_OFF_REQUESTED" : run.triggerType}`), date: dates.date(anchor) });
     const fired = str(a.date);
     if (fired) return tr("row.firedOn", { date: dates.date(fired) });

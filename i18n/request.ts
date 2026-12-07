@@ -4,12 +4,10 @@ import { messagesFor } from "./messages";
 import { resolveLocale } from "./resolveLocale";
 
 /**
- * `next-intl`'s per-request configuration (`next.config.ts` points the plugin here). No locale in the URL
- * (I18N.md § 3): the locale is the person's, resolved by `resolveLocale`.
+ * `next-intl`'s per-request configuration. No locale in the URL: it is the person's, from `resolveLocale`.
  *
- * `timeZone` is fixed and unused on purpose: dates are never formatted through a message — every displayed
- * date goes through `lib/date.ts`, which applies the reader's zone (DECISIONS.md § "Dates are formatted in one
- * place"). It is set only so `next-intl` does not warn about an environment fallback.
+ * `timeZone` is unused on purpose — every displayed date goes through `lib/date.ts`, never a message; it is set only
+ * so `next-intl` does not warn about an environment fallback.
  */
 export default getRequestConfig(async () => {
   const locale = await resolveLocale();

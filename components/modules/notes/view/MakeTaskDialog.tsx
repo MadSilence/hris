@@ -19,9 +19,8 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { pronounSelect } from "@/models/user/pronouns";
 
 /**
- * "Make it a task" (N07b, N07c): the note quoted on the subtle surface, then Task (the note's first line, editable), For
- * (the reader by default; the field is its own search) and Due (optional) side by side; a quiet line under them when the
- * chosen person cannot read the notes about the person (N07c). Cancel and Create task. The Dialog at 560 (SPEC § 13.7).
+ * "Make it a task": the note quoted, then Task (the note's first line, editable), For (the reader by default) and
+ * Due (optional); a quiet line under them when the chosen person cannot read the notes about the person.
  */
 export const MakeTaskDialog: React.FC<{
   userId: string;
@@ -120,7 +119,7 @@ export const MakeTaskDialog: React.FC<{
                 {t("task.cannotSee", {
                   name: chosen.name.split(" ")[0] ?? chosen.name,
                   person: personName,
-                  // P6 (2026-12-03, replacing PN4): the chosen person's own pronouns — "They’ll" when not said.
+                  // The chosen person's own pronouns — "They’ll" when not said.
                   pronoun: pronounSelect(chosen.pronouns),
                 })}
               </p>

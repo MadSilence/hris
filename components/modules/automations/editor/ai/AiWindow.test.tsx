@@ -9,8 +9,8 @@ describe("AiWindow", () => {
   });
 
   it("opens and closes when scrollIntoView returns a Promise, as Chromium's now does", () => {
-    // Found in the walk of 2026-11-07: the effect handed the Promise back to React as its clean-up, and closing or
-    // re-rendering the window broke the whole page with "destroy is not a function".
+    // The effect must not hand scrollIntoView's Promise back to React as its clean-up: closing or re-rendering the
+    // window then broke the page with "destroy is not a function".
     Element.prototype.scrollIntoView = jest.fn(() => Promise.resolve()) as unknown as typeof original;
     const props = { onSubmit: jest.fn(), onUndo: jest.fn() };
     const { rerender, unmount } = render(<AiWindow turns={[]} {...props} />);

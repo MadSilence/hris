@@ -6,8 +6,8 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /**
- * A banner over the canvas (`automations-editor` → Layout 10; PRODUCT-RULES § Banners): white with a hairline and
- * level 1, so it stands off the dots — never Mist on a canvas. A warning (F3) takes the pending status colours.
+ * A banner over the canvas: white with a hairline, so it stands off the dots — never Mist on a canvas. A warning takes
+ * the pending status colours.
  */
 export const CanvasBanner: React.FC<{
   tone?: "neutral" | "warning";

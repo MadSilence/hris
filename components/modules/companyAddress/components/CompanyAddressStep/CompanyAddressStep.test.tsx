@@ -5,7 +5,7 @@ import CompanyAddressStep from "@/components/modules/companyAddress/components/C
 
 const web = { scheme: "http", rootDomain: "localhost:3000" };
 
-describe("CompanyAddressStep (sign-in-root A1, A2)", () => {
+describe("CompanyAddressStep", () => {
   it("goes straight to that company's login", async () => {
     const user = userEvent.setup();
     const navigate = jest.fn();
@@ -61,7 +61,7 @@ describe("CompanyAddressStep (sign-in-root A1, A2)", () => {
     expect(screen.getByRole("link", { name: "Forgot company address?" })).toHaveAttribute("href", "/login/find");
   });
 
-  it("R3: stays here for an address no company holds, and offers to find the company by email", async () => {
+  it("stays here for an address no company holds, and offers to find the company by email", async () => {
     const user = userEvent.setup();
     const navigate = jest.fn();
     const exists = jest.fn().mockResolvedValue(false);
@@ -76,7 +76,7 @@ describe("CompanyAddressStep (sign-in-root A1, A2)", () => {
     expect(screen.getByRole("link", { name: "find your company by email" })).toHaveAttribute("href", "/login/find");
   });
 
-  it("R3: follows the address when the check could not be asked", async () => {
+  it("follows the address when the check could not be asked", async () => {
     const user = userEvent.setup();
     const navigate = jest.fn();
     render(<CompanyAddressStep web={web} remembered={null} navigate={navigate} exists={jest.fn().mockResolvedValue(null)} />);
@@ -87,14 +87,14 @@ describe("CompanyAddressStep (sign-in-root A1, A2)", () => {
     expect(navigate).toHaveBeenCalledWith("http://acme.localhost:3000/login");
   });
 
-  it("R3: an address sent back by its own page arrives typed in, with the error", () => {
+  it("an address sent back by its own page arrives typed in, with the error", () => {
     render(<CompanyAddressStep web={web} remembered={{ subdomain: "acme", name: "Acme", logoUrl: null }} unknown="zz" navigate={jest.fn()} />);
 
     expect(screen.getByLabelText("Company address")).toHaveValue("zz");
     expect(screen.getByRole("alert")).toHaveTextContent("We can’t find that company.");
   });
 
-  it("R1: the root's ending sits inside the field, after the dot", () => {
+  it("the root's ending sits inside the field, after the dot", () => {
     render(<CompanyAddressStep web={web} remembered={null} navigate={jest.fn()} />);
 
     expect(screen.getByText(".localhost:3000")).toHaveClass("auth-address-suffix");

@@ -238,7 +238,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
           </div>
         ) : (
           <div className="flex flex-col gap-3 py-1">
-            {/* Field */}
             <div className="flex flex-col gap-1.5">
               <span className="text-hint font-medium text-tertiary">{t("bulkEdit.field")}</span>
               <SearchableSelect
@@ -253,7 +252,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               <FieldError>{tried && !field ? tCommon("validation.required") : null}</FieldError>
             </div>
 
-            {/* Operation (when more than one) */}
             {field && field.operations.length > 1 ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-hint font-medium text-tertiary">{t("bulkEdit.action")}</span>
@@ -272,7 +270,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               </div>
             ) : null}
 
-            {/* Value */}
             {field && !isClear ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-hint font-medium text-tertiary">{t("bulkEdit.value")}</span>

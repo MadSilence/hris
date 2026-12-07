@@ -8,7 +8,7 @@ import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost } from "@/lib/companyAddress";
 
 /**
- * "Email me a login code" (sign-in-company-login C10): a code and a one-click link to the typed address, bound to this
+ * "Email me a login code": a code and a one-click link to the typed address, bound to this
  * browser's `__Host-code`. The company is the host, never the body. The answer is the same whatever exists.
  */
 export const POST = withErrorMiddleware(async (req) => {

@@ -30,9 +30,9 @@ type Draft = { title: string; icon: string | null; color: string | null; body: s
 
 export type SaveState = "saved" | "saving" | "error" | "conflict";
 
-/** One pause of the author: the draft saves this long after the last change (CM06 Autosave). */
+/** The draft saves this long after the author's last change. */
 export const AUTOSAVE_MS = 1000;
-/** A failed save retries this often until it works ("Not saved", CM06 States). */
+/** A failed save retries this often until it works. */
 export const RETRY_MS = 10_000;
 
 const draftOf = (page: PageEdit): Draft => ({
@@ -205,8 +205,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   const owner = props.owner?.name ? props.owner : (ownerResolve.data?.people.find((p) => p.id === props.owner?.id) ?? props.owner);
 
   return (
-    // Page padding 24 at the top (the shell's 32 less 8), the sides the shell's own 48 (PM1); the editor bar 36 high at
-    // the top; the column left-aligned, 720 (FIXES M1, M2).
     <div className="-mt-2 flex flex-col">
       <div className="sticky top-0 z-20 flex h-9 items-center gap-1.5 bg-page">
         <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
@@ -238,8 +236,7 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           <Button type="button" variant="secondary" onClick={() => void openPreview()}>
             {t("editor.preview")}
           </Button>
-          {/* Nothing to publish, no Publish: it appears once the draft differs from what readers see (FIXES Q3). A
-              conflict offers Reload in its alert instead. */}
+          {/* No Publish until the draft differs from what readers see; a conflict offers Reload in its alert instead. */}
           {unpublished && autosave.state !== "conflict" && (
             <Button type="button" onClick={() => setPublishOpen(true)}>
               {everPublished ? t("editor.publishVersion", { version: nextVersion }) : t("editor.publish")}
@@ -265,7 +262,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
         <div className="flex items-start gap-4">
           <Popover>
             <PopoverTrigger asChild>
-              {/* The page's tag tint, the icon 28 in the tag's dark colour (FIXES M4). */}
               <button type="button" aria-label={t("editor.changeIcon")} className={cn("flex size-[52px] shrink-0 items-center justify-center rounded-card", tile.chip)}>
                 <Icon icon={hubIcon(draft.icon)} size="lg" className="size-7" />
               </button>
@@ -290,11 +286,9 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           />
         </div>
 
-        {/* Title row → properties 28; the rows 2 apart (FIXES M5). */}
         <div className="mt-7 flex flex-col gap-0.5">
           <PropertyRow label={t("editor.section")}>
-            {/* Plain inline: the colour square 18, the name, the chevron — no box; a click opens the list (FIXES M6). The
-                name comes with the page, so it shows before the list of sections loads (walk of 2026-11-12). */}
+            {/* The name comes with the page, so it shows before the list of sections loads. */}
             <Popover open={sectionOpen} onOpenChange={setSectionOpen}>
               <PopoverTrigger asChild>
                 <button type="button" aria-label={t("editor.section")} className="flex h-8 w-fit max-w-full items-center gap-1.5 rounded-control text-body text-primary">
@@ -331,7 +325,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
             </Popover>
           </PropertyRow>
           <PropertyRow label={t("editor.owner")}>
-            {/* Plain inline: the avatar 22 and the full name; a click opens the person picker (FIXES M7). */}
             <Popover open={ownerOpen} onOpenChange={setOwnerOpen}>
               <PopoverTrigger asChild>
                 <button type="button" aria-label={t("editor.owner")} className="flex h-8 w-fit max-w-full items-center gap-2 rounded-control text-body text-primary">
@@ -373,7 +366,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
               <Icon icon={ArrowDown01Icon} size="sm" className="shrink-0 text-tertiary" />
             </button>
           </PropertyRow>
-          {/* 40 high; 10 from the toggle to its words, Ink (FIXES M8). */}
           <PropertyRow label={t("editor.mustRead")} htmlFor="hub-must-read" className="min-h-10">
             <label className="flex items-center gap-2.5 text-body text-primary">
               <Switch id="hub-must-read" checked={draft.mustRead} onCheckedChange={(mustRead) => change({ mustRead })} />
@@ -381,7 +373,7 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
             </label>
           </PropertyRow>
           {draft.mustRead && (
-            // #F7F7F8, 60 high, radius 16, padding 14 16; the date 180 × 32 at the block's right end; no past day (M9, N4).
+            // No past day.
             <div className="ml-[158px] flex h-[60px] items-center gap-3 rounded-card bg-subtle px-4 py-3.5">
               <span className="text-label text-primary">{t("editor.agreeBy")}</span>
               <div className="ml-auto w-[180px]">
@@ -396,7 +388,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
               </div>
             </div>
           )}
-          {/* 10 below Agree by: the column's own 2 px gap and 8 more (the hub walk of 2026-11-19 measured 12). */}
           <p className="mt-2 ml-[158px] text-hint text-tertiary">{t("editor.mustReadOffHint")}</p>
         </div>
 
@@ -429,12 +420,12 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   );
 };
 
-/** CM06, the page editor: the editor bar, the icon and title, the properties, and the block editor. */
+/** The page editor: the editor bar, the icon and title, the properties, and the block editor. */
 export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
   const t = useTranslations("hub");
   const page = usePageEdit(id);
   if (page.isLoading) {
-    // The bar draws at once; the column waits with a ring, then a skeleton (FIXES U3).
+    // The bar draws at once; the column waits with a ring, then a skeleton.
     return (
       <div className="-mt-2 flex flex-col">
         <div className="flex h-9 items-center">

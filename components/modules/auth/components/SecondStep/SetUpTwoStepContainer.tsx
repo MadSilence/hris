@@ -18,13 +18,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { confirmMfaReplacementAction, startMfaReplacementAction } from "@/components/modules/mfa/actions";
 
 /*
- * Setting two-step login up inside a login, because the company requires it (sign-in-second-step D4–D6). No back
- * arrow: it cannot be skipped. Two numbered steps on one screen instead of a stepper (the owner's exception), then the
- * backup codes, then the app.
- *
- * `replace` is D3's "Set up again" (Q-17): the person is already logged in with a backup code and sets up a new phone.
- * The same D4 and D5, talking to the signed-in replacement instead of the login's challenge; the old phone keeps working
- * until the new one's first code is right.
+ * Two-step setup inside a login, because the company requires it — no back arrow. `replace` ("Set up again") talks to
+ * the signed-in replacement; the old phone keeps working until the new one's first code is right.
  */
 
 const CODE_WRONG = new Set(["AUTH00006", "AUTH00008"]);
@@ -33,7 +28,7 @@ type Enrolment = { otpauthUri: string; secret: string };
 /** A confirm's outcome, whichever way it went: the codes, or the code of the refusal and its sentence. */
 type Confirmed = { codes: string[] } | { errorCode?: string; message: string | null };
 
-/** Null when the start was refused — the step-up has run out, or the server failed: D6 either way. */
+/** Null when the start was refused — the step-up has run out, or the server failed: one answer either way. */
 async function startReplacement(): Promise<Enrolment | null> {
   const res = await startMfaReplacementAction();
   return res.status === ActionStatus.SUCCESS && res.data ? res.data : null;
@@ -79,7 +74,7 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
   const [savedError, setSavedError] = React.useState(false);
 
   // One start per page: every start makes a new secret on the server, so a second one (React's dev double effect, a
-  // remount) left the page showing a key the server no longer held, and every right code was refused (walk of 2026-11-19).
+  // remount) would leave the page showing a key the server no longer holds.
   const started = React.useRef(false);
   React.useEffect(() => {
     if (started.current) return;
@@ -145,7 +140,6 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
     return (
       <AuthSplit brand={brand}>
         <AuthHeading title={t("setUp.codesTitle")} lead={t("setUp.codesLead")} />
-        {/* RD5: Mist, radius 10, padding 16 20; the codes 500, letter-spaced .04em, centred. */}
         <ul className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-popover bg-mist px-5 py-4 font-mono text-body font-medium tracking-[0.04em] text-primary">
           {codes.map((c) => <li key={c} className="text-center">{c}</li>)}
         </ul>
@@ -179,7 +173,6 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
           : t("setUp.lead", { company: brand.kind === "company" ? brand.name : "noddo" })}
       />
       <div className="flex flex-col gap-3">
-        {/* RD4: the steps' labels 13/18 500, the link 13/18 500 accent, the key on a Mist panel (padding 12 16). */}
         <p className="text-label font-medium text-primary">{t("setUp.scan")}</p>
         <div className="flex size-[184px] items-center justify-center rounded-control border border-divider bg-card">
           {qr && (
@@ -210,7 +203,6 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
           disabled={busy || !enrolment}
         />
         <FieldError>{fieldError}</FieldError>
-        {/* RD4: Turn on stands 28 under the code, as the form's own block (it was 12). */}
         <Button type="submit" size="lg" className="mt-4 w-full" loading={busy} loadingLabel={t("busy.turningOn")}>
           {t("setUp.turnOn")}
         </Button>

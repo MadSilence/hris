@@ -24,8 +24,8 @@ export const countByStatus = (posts: ManagePostRow[]): Record<PostStatusFilter, 
 });
 
 /**
- * Which post CM05 shows, kept in the address (`?new=1`, `?edit={id}`) so a duplicate can open its copy and the
- * hub's empty state can open a new post.
+ * Which post the editor dialog shows, kept in the address (`?new=1`, `?edit={id}`) so a duplicate can open its copy
+ * and the hub's empty state can open a new post.
  */
 export const usePostDialog = () => {
   const router = useRouter();
@@ -52,19 +52,19 @@ export const usePostDialog = () => {
   };
 };
 
-/** CM02, Posts: every post by status, searchable, each with its row menu. Writing is only through New post. */
+/** Posts: every post by status, searchable, each with its row menu. Writing is only through New post. */
 export const PostsContainer: React.FC = () => {
   const t = useTranslations("hub");
   const dialog = usePostDialog();
   const params = useSearchParams();
-  // CM01's Drafts tile opens this tab on Drafts.
+  // The overview's Drafts tile opens this tab on Drafts.
   const [status, setStatus] = React.useState<PostStatusFilter>(params.get("status") === "DRAFT" ? "DRAFT" : "ALL");
   const [query, setQuery] = React.useState("");
   const q = useDebouncedValue(query.trim(), 300);
   const posts = useManagePosts("ALL", q);
   const all = posts.data ?? [];
   const counts = countByStatus(all);
-  // Never "· 0" for counts that have not come: the words alone until the list is there (FIXES U1).
+  // Never "· 0" for counts that have not come: the words alone until the list is there.
   const loaded = Boolean(posts.data);
   const shown = status === "ALL" ? all : all.filter((p) => p.status === status);
 
@@ -84,7 +84,7 @@ export const PostsContainer: React.FC = () => {
             aria-label={t("manage.tabs.posts")}
             value={status}
             onChange={setStatus}
-            // QA44: each count in its own pill, as every view switch (DT8) — none until the list is there (FIXES U1).
+            // Each count in its own pill — none until the list is there.
             options={[
               { value: "ALL", label: <ViewLabel label={t("manage.posts.allLabel")} count={loaded ? counts.ALL : undefined} /> },
               { value: "PUBLISHED", label: <ViewLabel label={t("manage.status.published")} count={loaded ? counts.PUBLISHED : undefined} /> },
@@ -104,7 +104,6 @@ export const PostsContainer: React.FC = () => {
           q ? (
             <NoResults title={t("manage.nothingMatches", { text: q })} hint="" />
           ) : (
-            // QA44: centred in the free area under the filters, the title 18/26 and, for Drafts, its line.
             <EmptyState scene="announcements" title={emptyTab} description={status === "DRAFT" ? t("manage.posts.noDraftsLine") : ""} />
           )
         ) : (

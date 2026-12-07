@@ -70,10 +70,7 @@ export function PublicHolidayCalendarNewPage() {
 
   const { data: template } = usePublicHolidayTemplate({ templateId });
 
-  /**
-   * Seed country and region from the template once. They stay editable afterwards, so this only
-   * fills the blanks — a value the user has already touched is never overwritten.
-   */
+  /** Seeds country and region from the template once, filling blanks only: a touched value is never overwritten. */
   const [locationSeeded, setLocationSeeded] = useState(!templateId);
 
   useEffect(() => {
@@ -87,9 +84,7 @@ export function PublicHolidayCalendarNewPage() {
   const {
     data: templatePreview,
     isFetching: isPreviewFetching,
-    // Read, at last. The backend answers this correctly \u2014 `PHT00004` after three attempts at the
-    // provider \u2014 and the page threw the answer away, so an unreachable provider looked exactly like
-    // a country with no holidays: an empty editor under "No holidays yet".
+    // An unreachable provider (`PHT00004`) must not look like a country with no holidays.
     error: previewError,
     refetch: refetchPreview,
   } = usePublicHolidayTemplatePreview({
@@ -109,10 +104,7 @@ export function PublicHolidayCalendarNewPage() {
   const [generalError, setGeneralError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  /**
-   * Re-seeds the editor whenever the template answers for a different year — picking another year has
-   * to bring that year's days, not leave the old dates under a new label. A typed name survives.
-   */
+  /** Re-seeds the editor whenever the template answers for a different year; a typed name survives. */
   useEffect(() => {
     if (!templatePreview || templatePreview.year === seededYear) return;
 
@@ -229,9 +221,7 @@ export function PublicHolidayCalendarNewPage() {
 
   const isLoading =
     isSubmitting || createCalendarMutation.isPending || replaceYearMutation.isPending;
-  /* `seededYear` is only set by a preview that came back, so a provider that never answers left this
-     true for ever and the page sat on its skeleton — with the failure branch below written, correct and
-     unreachable. A failed preview is an answer: stop waiting for one. */
+  /* `seededYear` is only set by a preview that came back; a failed preview is an answer too, so stop waiting. */
   const isFirstTemplateLoad = Boolean(templateId) && seededYear === null && !previewFailed;
 
   if (isFirstTemplateLoad) {
@@ -315,10 +305,8 @@ export function PublicHolidayCalendarNewPage() {
       <div className="min-h-0 flex-1 overflow-y-auto pb-6">
         {previewFailed && draftHolidays.length === 0 ? (
           /*
-            "Add your first holiday day below" is an invitation, and an invitation is the wrong
-            answer to a failure: it tells somebody who picked Germany that Germany has no holidays.
-            The editor stays open underneath \u2014 entering them by hand is still a way forward \u2014 but
-            the reason comes first, with the retry, because the provider is usually back in a minute.
+            An empty-state invitation would tell somebody who picked Germany that Germany has no holidays.
+            The reason and a retry come first; the editor stays open underneath for entering days by hand.
           */
           <ErrorState
             error={previewError}

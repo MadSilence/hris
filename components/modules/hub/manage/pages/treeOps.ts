@@ -1,9 +1,9 @@
 import type { MoveRequest, ReorderRequest, TreePage, TreeSection } from "@/models/hub";
 
 /*
- * The page tree's drag and drop (CM03) as pure moves: what the tree looks like after a drop, and the one request
- * that tells the backend. A page moved within its section is a reorder of that section's ids; into another section
- * it is a move with its new position; a section moved among sections is a reorder with no section.
+ * The page tree's drag and drop as pure moves: the tree after a drop, and the one request that tells the backend. A
+ * page moved within its section is a reorder of that section's ids; into another section it is a move with its new
+ * position; a section moved among sections is a reorder with no section.
  */
 
 export type DragId = `section:${string}` | `page:${string}` | `drop:${string}`;

@@ -41,7 +41,7 @@ type Translator = ReturnType<typeof useTranslations<"settings">>;
 
 const BACK = "/settings/general/templates";
 
-/** The preview's outcomes on the shared chip (STATUS_AND_BADGES.md § 1): the mapping is all a caller writes. */
+/** The preview's outcomes on the shared chip: the mapping is all a caller writes. */
 const OUTCOME = {
   NEW: { status: "scheduled", label: "templates.outcome.new" },
   EXISTING: { status: "inactive", label: "templates.outcome.existing" },
@@ -54,9 +54,8 @@ type Choices = { excludedTemplates: string[]; items: Record<string, TemplateItem
 const itemId = (templateKey: string, ref: string) => `${templateKey}/${ref}`;
 
 /**
- * A template's page: what it will do in this company, item by item, and the one button that does it
- * (TEMPLATES_DESIGN.md § 3.3–3.4, § 4.3). Editing here is what T4 allows — pick the items, settle a
- * clash, untick a role's grants; everything else happens on the created object afterwards.
+ * A template's page: what it will do in this company, item by item, and the one button that does it.
+ * Editing here is limited to picking items, settling a clash and unticking a role's grants.
  */
 export const TemplatePreview: React.FC<{ templateKey: string }> = ({ templateKey }) => {
   const [choices, setChoices] = React.useState<Choices>({ excludedTemplates: [], items: {} });
@@ -313,7 +312,7 @@ const ItemRow: React.FC<{
 
 /**
  * A role's grants, each one tickable. A grant that lands on a field the company already fills says so
- * — "existing field · N values" — and a sensitive one starts unticked (review item 7).
+ * — "existing field · N values" — and a sensitive one starts unticked.
  */
 const GrantList: React.FC<{
   grants: TemplateGrantDTO[];

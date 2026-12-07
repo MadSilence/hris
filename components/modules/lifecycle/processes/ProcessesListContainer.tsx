@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 
 /**
  * Running processes. An overdue process stays here, open and visible — a date passing completes
- * nothing, and this page is where that is noticed (design § 3.1).
+ * nothing, and this page is where that is noticed.
  */
 export function ProcessesListContainer() {
   const shortDates = useShortDates();
@@ -77,7 +77,7 @@ export function ProcessesListContainer() {
                   <div>{t(`processType.${p.type}`)}</div>
                   <div className="text-hint text-tertiary">{p.templateName}</div>
                 </TableCell>
-                {/* "28 Nov" (QA19): the year only for another year. */}
+                {/* "28 Nov": the year only for another year. */}
                 <TableCell>{shortDates.date(p.anchorDate)}</TableCell>
                 <TableCell>{p.manager?.name}</TableCell>
                 <TableCell>

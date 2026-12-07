@@ -33,7 +33,7 @@ import { NoteComposer, type ComposerSubmit } from "./editor/NoteComposer";
 import { NoteCard, type NoteActions } from "./view/NoteCard";
 import { MakeTaskDialog } from "./view/MakeTaskDialog";
 
-/** "First 3, then Show 2 more pinned" (NX02). */
+/** "First 3, then Show 2 more pinned". */
 const PINNED_SHOWN = 3;
 /** A day label carries its weekday for the last three weeks ("Thu, 19 Nov"); older ones are the date ("28 Oct"). */
 const WEEKDAY_DAYS = 21;
@@ -44,7 +44,7 @@ const localDay = (iso: string): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-/** The hairline label of a group: "Pinned", "Today", "Thu, 19 Nov" (12/16 500 tertiary, the line 12 after it). */
+/** The hairline label of a group: "Pinned", "Today", "Thu, 19 Nov". */
 const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex items-center gap-3 text-hint font-medium text-tertiary">
     <span className="flex-none">{children}</span>
@@ -52,7 +52,7 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </div>
 );
 
-/** N16: the field is ready at once; grey rows below while the notes load — and at the end, while more do (NX03). */
+/** The field is ready at once; grey rows below while the notes load — and at the end, while more do. */
 const SkeletonRows: React.FC<{ rows?: number; label?: string }> = ({ rows = 3, label }) => (
   <div className="flex flex-col gap-6" aria-busy="true" aria-label={label}>
     {Array.from({ length: rows }, (_, i) => (
@@ -69,9 +69,8 @@ const SkeletonRows: React.FC<{ rows?: number; label?: string }> = ({ rows = 3, l
 );
 
 /**
- * The profile's Notes tab (hris/design/screens/profile-notes, N01–N21, NX01–NX10). A column 40 in from the tab area and
- * at most 1040 wide: the field, the bar (All notes and the count, the search), Pinned, then the notes day by day,
- * newest first. The person themself sees only what was shown to them, read-only (N15).
+ * The profile's Notes tab: the field, the bar (All notes and the count, the search), Pinned, then the notes day by
+ * day, newest first. The person themself sees only what was shown to them, read-only.
  */
 export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const t = useTranslations("notes");
@@ -81,7 +80,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const { data: person } = useUser(userId);
   const { company } = useCompanyData();
   const { user: me } = useCurrentUser();
-  // Known before the notes answer, so the person never sees the field flash on their own tab (N15).
+  // Known before the notes answer, so the person never sees the field flash on their own tab.
   const isSelf = Boolean(me?.id) && me?.id === userId;
   const personName = person?.firstName || "";
   const companyName = company?.name ?? "";
@@ -109,7 +108,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const [taskFor, setTaskFor] = React.useState<Note | null>(null);
   const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
-  // ── a link to one note (N19–N21) ──
+  // ── a link to one note ──
   const linked = params.get("note");
   const target = useNote(userId, linked);
   const [linkShown, setLinkShown] = React.useState<string | null>(null);
@@ -128,7 +127,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
     window.requestAnimationFrame(() => document.getElementById(`note-${linked}`)?.scrollIntoView({ block: "center" }));
   }, [linked, target.data, loadedIds, linkShown, query, notes, pinned]);
 
-  // ── the end of the list: more as the reader nears it (NX03) ──
+  // ── the end of the list: more as the reader nears it ──
   const sentinel = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const el = sentinel.current;
@@ -193,8 +192,8 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
       }
       void navigator.clipboard.writeText(url).then(() => showSuccess(t("toast.linkCopied")), refused);
     },
-    // Deleted at once, no confirm; the toast's Undo restores it (N10). A reversal, not a hold: putting it back tells
-    // nobody (technical_documentation/HELD_ACTIONS.md § 1).
+    // Deleted at once, no confirm; the toast's Undo restores it. A reversal, not a hold: putting it back tells
+    // nobody.
     remove: (note) =>
       void run(async () => {
         unwrapNote(await deleteNoteAction({ userId, noteId: note.id }));
@@ -296,7 +295,6 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
         </div>
       ) : empty && !query ? (
         <div className="flex flex-1 flex-col">
-          {/* N13 / QA4: centred in the free area under the field, the picture 20 above the title. */}
           <EmptyState
             scene="notes"
             title={t("empty.title")}

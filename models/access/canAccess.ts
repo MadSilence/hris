@@ -28,7 +28,6 @@ export function canAccess(params: {
   const scopes = access.permissions?.[resource]?.[action];
   if (!scopes || scopes.length === 0) return false;
 
-  // No scope requested: any granted scope is enough.
   if (!scope) return true;
 
   // COMPANY is the widest scope and satisfies any requested scope.

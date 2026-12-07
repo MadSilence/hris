@@ -7,9 +7,8 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
 }));
 
 /**
- * The day facts a caller is handed, and the month it is told about (Attendance's profile tab). The
- * grid is shared with Time off, so what is guarded here is that a caller is told the truth about a
- * day — a holiday and a day of leave are exactly the days that have no norm.
+ * The day facts a caller is handed, and the month it is told about: a holiday and a day of leave are exactly the
+ * days that have no norm.
  */
 const holidays = [{ id: "h1", name: "Autumn Day", date: "2026-10-05" }];
 const timeOff = [
@@ -35,7 +34,6 @@ describe("UserCalendar — what a caller is told", () => {
     expect(onMonthChange).toHaveBeenLastCalledWith("2026-11");
   });
 
-  // Walk 2026-12-02: a pay period's "Open attendance" at August opened on today's month instead.
   it("opens on the month it is asked to open on, and tells the caller that month", () => {
     const onMonthChange = jest.fn();
     renderCalendar({ onMonthChange, initialMonth: "2026-08" });
@@ -58,7 +56,6 @@ describe("UserCalendar — what a caller is told", () => {
 
   it("draws only the weeks the month touches", () => {
     // October 2026 starts on a Thursday and ends on a Saturday: five rows, Mon 28 Sep – Sun 1 Nov.
-    // The grid was a fixed six, which added a week that belonged entirely to November.
     renderCalendar({ renderDay: (d) => day(d.iso, "") });
 
     expect(screen.getByTestId("day-2026-09-28")).toBeInTheDocument();
@@ -93,7 +90,7 @@ describe("UserCalendar — what a caller is told", () => {
       renderDay: (d) => day(d.iso, ""),
     });
 
-    // One soft band over the run, not a box per day: three columns from Wednesday (design fixes, fix 2).
+    // One soft band over the run, not a box per day: three columns from Wednesday.
     const bands = document.querySelectorAll("span.bg-accent-subtle");
     expect(bands).toHaveLength(1);
     expect(bands[0]).toHaveAttribute("data-band-start", "2");
@@ -108,11 +105,7 @@ describe("UserCalendar — what a caller is told", () => {
   });
 });
 
-/**
- * The keyboard picks a range the way the drag does (B7): one day in the tab order, the arrows move it, Enter or
- * Space opens and closes a pick, Shift with a move extends it, Escape drops it — and the caller is told the same
- * thing a drag tells it.
- */
+/** The keyboard picks a range the way the drag does, and the caller is told the same thing. */
 describe("UserCalendar — the keyboard", () => {
   // Real timers with a fixed clock: user-event waits on timers between keys.
   beforeAll(() => jest.useFakeTimers({ now: new Date(2026, 9, 15, 9, 0, 0), doNotFake: ["setTimeout", "setInterval"] }));

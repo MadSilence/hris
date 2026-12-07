@@ -67,7 +67,7 @@ const open = (extra: Partial<React.ComponentProps<typeof RequestTimeOffModal>> =
 describe("RequestTimeOffModal", () => {
   beforeEach(() => duration.mockReset());
 
-  it("shows the count as loading until the server answers — no calendar-day estimate (W9)", () => {
+  it("shows the count as loading until the server answers — no calendar-day estimate", () => {
     duration.mockReturnValue(partialMock({ data: undefined, isError: false }));
     open();
     expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull();
@@ -88,7 +88,7 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
   });
 
-  it("shows one balance row per period when the request reaches into the next one (B6)", () => {
+  it("shows one balance row per period when the request reaches into the next one", () => {
     duration.mockReturnValue(
       partialMock({
         data: {
@@ -124,7 +124,7 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByText("We couldn’t count the days")).toBeInTheDocument();
   });
 
-  it("is titled Edit dates and saves with Save on one's own waiting request (W13)", () => {
+  it("is titled Edit dates and saves with Save on one's own waiting request", () => {
     duration.mockReturnValue(
       partialMock({
         data: { amount: 3, countingMode: TimeOffPolicyCountingMode.WorkingDays, halfDayHolidays: [] },
@@ -167,7 +167,7 @@ describe("RequestTimeOffModal", () => {
   });
 });
 
-describe("RequestTimeOffModal — half days (TIME_OFF.md § Half days 9)", () => {
+describe("RequestTimeOffModal — half days", () => {
   const withUnit = (minRequestUnit: TimeOffRequestUnit) =>
     new Map<string, TimeOffPolicy>([
       ["p1", partialMock<TimeOffPolicy>({ id: "p1", name: "Annual leave", unlimitedQuota: false, minRequestUnit })],
@@ -238,7 +238,7 @@ describe("RequestTimeOffModal — half days (TIME_OFF.md § Half days 9)", () =>
     });
   });
 
-  it("treats HOURS as half days (H4): one day offers Full day · Morning · Afternoon", async () => {
+  it("treats HOURS as half days: one day offers Full day · Morning · Afternoon", async () => {
     counted(0.5);
     createRequest.mockResolvedValue({ data: {} });
     open({ policyMap: withUnit(TimeOffRequestUnit.Hours), initialStartDate: "2026-11-20", initialEndDate: "2026-11-20" });

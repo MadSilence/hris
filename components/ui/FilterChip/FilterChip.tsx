@@ -7,13 +7,9 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /*
- * A filter chip (SPEC § 13.4): a white 32 px pill with a hairline above a table or a list, 13/18 500, padding 0 12,
- * 6 between its parts. Selected, it turns Ink with a 14 px check — "Drafts", a narrowed field. One that opens a picker
- * carries the 14 px arrow (`withArrow`). It is a toggle, so it says whether it is pressed.
- *
- * A chip that carries a **count** ("Waiting 3") has no check: the word, then the count in 13/18 400 tertiary — on the
- * picked chip the field grey (the designers' Automations fixes A6 and H2, 2026-11-18). `noCheck` drops the check from
- * a chip without a count ("All" among the template categories, G4).
+ * A filter chip above a table or a list. A toggle, so it says whether it is pressed; selected, it shows a check.
+ * `withArrow` for a chip that opens a picker. A chip with a **count** ("Waiting 3") has no check; `noCheck` drops the
+ * check from a chip without a count.
  */
 type FilterChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-pressed"> & {
   selected?: boolean;
@@ -21,10 +17,7 @@ type FilterChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria
   /** A number after the word, already formatted. A chip with a count has no check. */
   count?: React.ReactNode;
   noCheck?: boolean;
-  /**
-   * `accent` — picked in the accent's subtle tint with its ring and text, the word 500 and the count tertiary (People's
-   * Drafts and Hide samples, the package of 2026-12-01, P11, P13). `ink`, the default, turns Ink.
-   */
+  /** `accent`: picked in the accent's subtle tint. `ink`, the default, turns Ink. */
   tone?: "ink" | "accent";
 };
 

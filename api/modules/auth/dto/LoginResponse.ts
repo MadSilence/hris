@@ -1,4 +1,4 @@
-/** `POST /auth/login` and the second step: an access token, or what the second step is (MFA_DESIGN.md § 5). */
+/** `POST /auth/login` and the second step: an access token, or what the second step is. */
 export type LoginResponse = {
     accessToken?: string;
     /** `LINKED`: a Connect finished — the account is linked and no new session was opened. */
@@ -10,6 +10,6 @@ export type LoginResponse = {
     purpose?: "SIGN_IN" | "CONNECT" | "INVITE" | "SIGNUP" | "REAUTH" | "DOMAIN_CONNECT";
     /** After a provider's round trip: the page of this app it started from, if it named one. */
     returnTo?: string;
-    /** After a registration's round trip: B3's draft, moved into a cookie by the BFF. */
+    /** After a registration's round trip: the draft, moved into a cookie by the BFF. */
     signupDraft?: string;
 };

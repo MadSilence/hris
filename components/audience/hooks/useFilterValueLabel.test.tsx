@@ -15,7 +15,6 @@ const department = partialMock<AudienceField>({ key: "sys:department", label: "D
 const filter = { field: "sys:department", op: "in" as const, values: ["6cecf04d-a92c-49ee-b63e-c1b20784cb4d"] };
 
 describe("useFilterValueLabel", () => {
-  // Walk 2026-12-02: a department chip read its UUID until the departments arrived.
   it("never shows an id while the names are loading", () => {
     optionsState = { options: [], isLoading: true, hasOptions: false };
     const { result } = renderHook(() => useFilterValueLabel(department, null, filter));

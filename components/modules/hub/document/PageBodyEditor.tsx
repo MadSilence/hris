@@ -59,9 +59,8 @@ export const uploadHubImage = async (file: File): Promise<string | null> => {
 type Dragging = { slice: Slice; move: boolean };
 
 /**
- * The hover handle 32 to the left of a block (CM06): drag it to move the block. Ours, not TipTap's drag-handle
- * package (that one needs the collaboration extensions). It selects the block and hands ProseMirror a move, which
- * ProseMirror's own drop handling completes — the same mechanism the paid package uses.
+ * The hover handle left of a block: drag it to move the block. Ours, not TipTap's drag-handle package (that one needs
+ * the collaboration extensions); it hands ProseMirror a move, which ProseMirror's own drop handling completes.
  */
 const DragHandle: React.FC<{ editor: Editor; container: React.RefObject<HTMLDivElement | null> }> = ({ editor, container }) => {
   const t = useTranslations("hub");
@@ -123,10 +122,7 @@ const DragHandle: React.FC<{ editor: Editor; container: React.RefObject<HTMLDivE
   );
 };
 
-/**
- * CM06's body: a block editor with "/" for Heading, Text, Bulleted list, Numbered list, Image, Table, Link to a
- * page and Divider; a drag handle on hover; and the placeholder on an empty line.
- */
+/** A page's body: a block editor with a "/" menu, a drag handle on hover, and a placeholder on an empty line. */
 export const PageBodyEditor: React.FC<{ body: string; onChange: (body: string) => void; excludePageId?: string }> = ({
   body,
   onChange,

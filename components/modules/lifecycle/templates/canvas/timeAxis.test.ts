@@ -163,7 +163,6 @@ describe("lanes and blocks", () => {
     expect(week.height).toBe(layout.height);
   });
 
-  // Fit used to frame the whole axis — at least 104 days — so a short template opened at the minimum zoom.
   it("fits the columns the tasks sit in, not the whole axis", () => {
     const fit = boundsForTasks(layout);
     const xs = [...layout.positions.values()].map((p) => p.x);

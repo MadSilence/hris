@@ -16,9 +16,8 @@ type DateWriters = {
 };
 
 /**
- * A leave's dates with its halves (TIME_OFF.md § "Half days" 7, 9): "11 Dec, morning", "11 Dec afternoon – 13 Dec",
- * "9 – 11 Dec morning" written as "9 Dec – 11 Dec morning". Without a half it is the plain range, exactly as before —
- * a span shared with a month ("9–11 Dec") is only shortened when no half has to be named at an end.
+ * A leave's dates with its halves: "11 Dec, morning", "11 Dec afternoon – 13 Dec", "9 Dec – 11 Dec morning". Without a
+ * half it is the plain range; a shared month ("9–11 Dec") is shortened only when no end names a half.
  */
 export const leaveSpanText = (span: LeaveSpan, dates: DateWriters, say: SpanSentences): string => {
   if (!hasHalf(span)) return dates.range(span.start, span.end);

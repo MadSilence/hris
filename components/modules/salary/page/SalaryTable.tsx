@@ -14,17 +14,15 @@ import type { SalaryPersonDTO } from "@/models/salary";
 
 export type SalaryColumn = { key: string; label: string; align?: "end" };
 
-/** The pay period tab's grid (SL02): Person 320 · To be paid · Salary · Taken off · Added (190 each) · ⌄ · the rest. */
+/** The pay period tab's grid: Person 320 · To be paid · Salary · Taken off · Added (190 each) · ⌄ · the rest. */
 export const PAY_PERIOD_GRID = "320px repeat(4,190px) 60px minmax(0,1fr)";
-/** The Salaries tab's grid (SL18): Person 320 · Salary · Last raise · Since · Next change. */
+/** The Salaries tab's grid: Person 320 · Salary · Last raise · Since · Next change. */
 export const SALARIES_GRID = "320px 190px 190px 190px minmax(240px,1fr)";
 
 export const profileTab = (id: string, tab: "salary" | "attendance") => `/organization/people/${id}/${tab}`;
 
 /**
- * The Salary page's table — the Organization › People table's look, shared through its `people-grid` styles (B7, PM3):
- * column titles 40 with no vertical line, rows 48, lines inset to the page's margin, the hover plate, the vertical line
- * after Person in the rows only; the titles stay on top while the list scrolls, the bottom fades. No checkboxes — the
+ * The Salary page's table, in the People table's look through its shared `people-grid` styles. No checkboxes — the
  * page selects nothing — so Person starts on the margin.
  */
 export function SalaryGrid({
@@ -36,7 +34,7 @@ export function SalaryGrid({
 }: {
   columns: SalaryColumn[];
   template: string;
-  /** Instead of rows: a state centred in the free area under the titles (SL09–SL13). */
+  /** Instead of rows: a state centred in the free area under the titles. */
   overlay?: ReactNode;
   children?: ReactNode;
   label: string;
@@ -75,7 +73,7 @@ export function SalaryGrid({
   );
 }
 
-/** The Person cell (SL02, SL15): avatar 28 and the full name, cut with … and whole in the light tooltip. */
+/** The Person cell: avatar and full name, cut with … and whole in the tooltip. */
 export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: boolean }) {
   const name = (
     <span className="flex min-w-0 items-center gap-2.5">
@@ -96,14 +94,13 @@ export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: b
   );
 }
 
-/** A number cell, right-aligned (SL02). */
 export const NumberCell = ({ children, className }: { children: ReactNode; className?: string }) => (
   <span role="cell" className={cn("min-w-0 truncate px-3 text-right text-body tabular-nums", className)}>
     {children}
   </span>
 );
 
-/** ⌄ at the end of a hovered row (SL02) — opens the row in place; ↑ while open. */
+/** ⌄ at the end of a hovered row — opens the row in place; ↑ while open. */
 export function OpenToggle({ open, label, onClick }: { open: boolean; label: string; onClick: () => void }) {
   return (
     <span role="cell" className="flex items-center justify-center">
@@ -123,7 +120,7 @@ export function OpenToggle({ open, label, onClick }: { open: boolean; label: str
   );
 }
 
-/** One band of a grouped list (SL06, SL08): the People / Calendar band — label and count, no sums — that folds. */
+/** One band of a grouped list: the People / Calendar band — label and count, no sums — that folds. */
 export function SalaryGroupSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const t = useTranslations("salary");
@@ -143,7 +140,7 @@ export function SalaryGroupSection({ title, count, children }: { title: string; 
   );
 }
 
-/** A row while the list loads (SL11): a circle and a bar in Person, a bar in each number. */
+/** A row while the list loads: a circle and a bar in Person, a bar in each number. */
 export function SalarySkeletonRow({ template, cells, index }: { template: string; cells: number; index: number }) {
   const widths = ["w-16", "w-20", "w-14", "w-18"];
   return (

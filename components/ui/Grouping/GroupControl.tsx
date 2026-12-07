@@ -9,11 +9,8 @@ import { ChoiceMenuContent } from "@/components/desact/choice-menu";
 import { groupingLabel, type PeopleGrouping } from "./grouping";
 
 /**
- * Group (the calendar's N06c, N07; People's H04–H06). Ungrouped: a ghost **Group ▾**. Grouped: a picked pill —
- * accent-subtle, a 1 px accent ring, 32 high — "Group:" and the dimension in accent with ▾ (the menu), a short divider
- * and × (ungroups). The menu opens right under it, right edges aligned, 220 wide: "Group by" over None · Department ·
- * Team · Office, the picked one in accent with a tick. One dimension at a time, offered only where the reader could
- * filter by it. Off by default (PM3).
+ * The Group control: a ghost "Group ▾" ungrouped; grouped, a pill with the dimension (opens the menu) and × (ungroups).
+ * One dimension at a time, offered only where the reader could filter by it. Off by default.
  */
 export function GroupControl<G extends string = PeopleGrouping>({
   grouping,
@@ -24,10 +21,7 @@ export function GroupControl<G extends string = PeopleGrouping>({
   grouping: G | null;
   options: G[];
   onChange: (next: G | null) => void;
-  /**
-   * The name of a dimension the common ones do not cover — the Salary page's Currency (salary-page SL07). Unset, every
-   * option is one of the people dimensions.
-   */
+  /** The name of a dimension the people ones do not cover (the Salary page's Currency). Unset: people dimensions only. */
   labelOf?: (option: G) => string;
 }) {
   const t = useTranslations("common");

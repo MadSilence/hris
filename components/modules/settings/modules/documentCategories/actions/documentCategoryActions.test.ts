@@ -22,7 +22,7 @@ describe("saveDocumentCategoryAction", () => {
     });
 
     expect(result.status).toBe(ActionStatus.SUCCESS);
-    // AQ-19: no description and no Active switch go any more.
+    // No description and no Active switch go any more.
     expect(hrisDocumentsService.updateCategory).toHaveBeenCalledWith("cat-1", {
       name: "Contracts",
       version: 4,

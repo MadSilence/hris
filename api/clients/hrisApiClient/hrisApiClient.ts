@@ -19,8 +19,8 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/config/security/sessionCookieNa
 import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 
 /**
- * One renewal per refresh token at a time: two calls of the same action that both meet an expired token share it,
- * instead of the second trading a token the first has just spent (the backend rotates it on every use).
+ * One renewal per refresh token at a time: the backend rotates it on every use, so two calls meeting the same expired
+ * token must share one renewal.
  */
 const renewals = new Map<string, Promise<string | null>>();
 
@@ -44,23 +44,9 @@ const incomingHeaders = async (): Promise<HeaderReader | null> => {
 };
 
 /**
- * Who is really calling, carried to the backend.
- *
- * Every call to Java leaves from this server, so without these the backend saw **one caller for the
- * whole product**: the BFF's own address and Node's user agent. Sign-in's per-address throttle then
- * counted everybody together — ten mistyped sign-ins anywhere refused every unknown address for half an
- * hour — and the journal recorded this server as the author of every action.
- *
- * **The address is taken only from our own proxies** (HARDENING_PLAN 1.2). Next fills `x-forwarded-for` from the
- * socket *only when the request has none*, so a header the browser wrote itself reaches this code untouched — passing
- * the chain on let anybody choose the address the sign-in limits count. A proxy of ours appends the address it saw;
- * `APP_PROXY_HOPS` says how many of them stand in front of this server, and the address sent is the one the farthest
- * of them saw — `chain[length − hops]`. Everything left of it was written by the caller and is dropped. With no
- * proxy (`APP_PROXY_HOPS` unset or 0, as locally) nothing in the header can be trusted and none is sent: the backend
- * then counts this server's own address, one caller for everybody — set the hops in every deployment.
- *
- * The backend trusts the header only from this server — `server.tomcat.remoteip.internal-proxies` in
- * `application.yml` — so a caller reaching Java directly cannot choose its address either.
+ * The real caller's address for the backend (sign-in throttle, journal). Taken only from our own proxies: the address
+ * sent is `chain[length − APP_PROXY_HOPS]`, everything left of it is the caller's and dropped. With no hops (as
+ * locally) nothing is sent — set the hops in every deployment.
  */
 export const callerHeaders = (
   incoming: HeaderReader | null,
@@ -116,14 +102,7 @@ export class HrisApiClient {
     return this.request<T, B>("PATCH", path, body);
   }
 
-  /**
-   * A POST whose **response headers** matter as well as its body.
-   *
-   * Login and refresh are the two: the backend answers them with a `Set-Cookie` carrying the
-   * refresh token, and that header dies here unless somebody reads it. It used to — which is why
-   * the refresh token never reached the browser, and why `/auth/refresh` sat unused with nothing
-   * able to call it.
-   */
+  /** A POST whose response headers matter too — login and refresh, whose `Set-Cookie` carries the refresh token. */
   public async postWithResponse<T>(
     path: string,
     body?: Record<string, unknown>,
@@ -147,9 +126,9 @@ export class HrisApiClient {
   }
 
   /**
-   * A passthrough for SCIM (ENTERPRISE_ACCESS_DESIGN.md § 4.2): the IdP's request as it came, its own bearer
-   * token, the host's company named so Java can check it is the token's (A10). Nothing is logged here — the
-   * `Authorization` header is a credential (R2 point 4).
+   * A passthrough for SCIM: the IdP's request as it came, its own bearer
+   * token, the host's company named so Java can check it is the token's. Nothing is logged here — the
+   * `Authorization` header is a credential.
    */
   public async scim(path: string, init: { method: string; body?: string; authorization?: string; contentType?: string; subdomain: string }): Promise<Response> {
     const headers = await this.prepareHeaders(path);
@@ -180,10 +159,8 @@ export class HrisApiClient {
   }
 
   /**
-   * Raw passthrough for endpoints that do not return JSON — exports, ICS feeds.
-   *
-   * `accept` matters: an endpoint declaring `produces = "text/calendar"` answers 406 to a request
-   * that only accepts JSON, and the failure surfaces as a confusing 404 further up.
+   * Raw passthrough for endpoints that do not return JSON — exports, ICS feeds. `accept` matters: an endpoint
+   * producing `text/calendar` answers 406 to a JSON-only request.
    */
   public async fetch(path: string, accept = "application/json"): Promise<Response> {
     const headers = await this.prepareHeaders(path);
@@ -200,9 +177,8 @@ export class HrisApiClient {
   }
 
   /**
-   * The same raw passthrough for a POST with a JSON body — the People export, whose request is the
-   * whole table view (filters, columns, sort) and does not fit a query string. The body is returned
-   * unread, so a large file streams through instead of being buffered here.
+   * Raw passthrough for a POST with a JSON body (the People export sends its whole view). The body is returned unread,
+   * so a large file streams through.
    */
   public async postForBinary(path: string, body: unknown, accept = "*/*"): Promise<Response> {
     const headers = await this.prepareHeaders(path);
@@ -227,9 +203,8 @@ export class HrisApiClient {
    */
   private async send(path: string, init: RequestInit): Promise<Response> {
     const response = await this.reach(path, init);
-    // B1 (2026-11-18): an access token that expired is renewed here and the call made once more. A read from the
-    // browser renewed itself already (`internalApiClient`); a server action did not, and its first try after the
-    // expiry answered "An error occurred".
+    // An expired access token is renewed here and the call made once more: a server action, unlike a browser read
+    // (`internalApiClient`), does not renew itself.
     if (response.status !== 401 || isPublicBackendPath(path)) return response;
     const sent = new Headers(init.headers);
     if (!sent.get("Authorization")) return response;
@@ -371,10 +346,8 @@ export class HrisApiClient {
   }
 
   /**
-   * One parse, one shape. Every branch below gets `code`, `fieldErrors`, `params` and the request id,
-   * because
-   * losing any of them here means it cannot be recovered further up: this is the narrowest point of
-   * the pipe between Java and the browser.
+   * One parse, one shape: every branch keeps `code`, `fieldErrors`, `params` and the request id — anything lost here,
+   * the narrowest point between Java and the browser, cannot be recovered further up.
    */
   private async checkResponseStatus(response: Response) {
     if (response.status >= 200 && response.status < 300) {

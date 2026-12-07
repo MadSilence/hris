@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import type { AriaLabelConfig } from "@xyflow/react";
 
 /**
- * React Flow's own words — the zoom buttons, the keyboard hints, the live region — in the reader's language.
- * The library ships English defaults ("Zoom In", "Fit View") and takes the replacements through
- * `ariaLabelConfig`; every canvas passes this. Found on the i18n walk of 2026-11-05.
+ * React Flow's own words (zoom buttons, keyboard hints, the live region) in the reader's language; the library ships
+ * English defaults and takes replacements through `ariaLabelConfig`. Every canvas passes this.
  */
 export const useFlowAriaLabels = (): Partial<AriaLabelConfig> => {
   const t = useTranslations("common");

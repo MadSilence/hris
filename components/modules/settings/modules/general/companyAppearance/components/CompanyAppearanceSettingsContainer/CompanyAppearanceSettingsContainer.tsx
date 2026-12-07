@@ -34,11 +34,7 @@ function StepBar({ width }: { width: string }) {
   );
 }
 
-/**
- * Loading (L6-Loading): the real back button, heading and lead at once; skeletons shaped like the page — the step labels,
- * the drop zone, the ten rings on the 5-column grid, a full-width bar for the background — and the stage with its three
- * tab pills and one window, Mist with shimmer.
- */
+/** Loading: the real back button, heading and lead at once; skeletons shaped like the page and the stage. */
 export function AppearanceLoading({ companyName }: { companyName: string }) {
   const t = useTranslations("settings.appearance.stage");
   return (
@@ -93,7 +89,7 @@ export default function CompanyAppearanceSettingsContainer() {
   const remove = useDeleteCompanyLogo();
   const [uploading, setUploading] = React.useState<string | null>(null);
   const [refused, setRefused] = React.useState(false);
-  // The page runs edge to edge under the banners: the stage to the window's right and bottom (AP2).
+  // The page runs edge to edge under the banners: the stage to the window's right and bottom.
   useAppFrame("full");
 
   if (isLoading || (!appearance && !error)) return <AppearanceLoading companyName={company?.name ?? ""} />;

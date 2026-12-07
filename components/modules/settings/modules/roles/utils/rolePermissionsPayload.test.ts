@@ -98,9 +98,8 @@ describe("buildRolePermissionsPayload", () => {
   });
 
   it("keeps rows for resources this build of the UI doesn't know about", () => {
-    // Regression: the builder used to walk only the local catalogue, so anything the backend had
-    // added since (NOTIFICATION.* was the real case) was absent from the PUT body — and the backend
-    // replaces wholesale, so saving a role quietly revoked those grants.
+    // Regression: resources the backend added after the local catalogue (NOTIFICATION.*) must stay in the
+    // PUT body — the backend replaces wholesale, so dropping them revoked those grants.
     const draft = {
       "ROLES.ROLE": { VIEW: ["COMPANY"] },
       "FUTURE.RESOURCE": { MANAGE: ["COMPANY"] },

@@ -9,7 +9,7 @@ import { DaysInput } from "./parts";
 export type Direction = "BEFORE" | "AFTER";
 
 /**
- * Days relative to a date (PRODUCT-RULES § Controls): [N days] and Before / After side by side, with no label over
+ * Days relative to a date: [N days] and Before / After side by side, with no label over
  * them, and — where the date itself is a choice — "On the day" under them, which disables both.
  */
 export const RelativeDays: React.FC<{

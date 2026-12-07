@@ -56,9 +56,9 @@ type Props = {
 };
 
 /**
- * The side panel: every field of the selected task, beside the canvas rather than over it (design
- * direction). It is also the non-drag path for every drag (WCAG 2.5.7) — the day and the assignee here
- * are what moving a block changes. Edits apply as they are made; the template's Save keeps them.
+ * Every field of the selected task, beside the canvas rather than over it. It is also the non-drag path for every
+ * drag (WCAG 2.5.7): the day and the assignee here are what moving a block changes. Edits apply as they are made; the
+ * template's save keeps them.
  */
 export function TaskSidePanel({ item, items, type, readOnly, onChange, onRemove, onClose }: Props) {
   const t = useTranslations("lifecycle");
@@ -79,8 +79,7 @@ export function TaskSidePanel({ item, items, type, readOnly, onChange, onRemove,
       aria-label={t("sidePanel.label")}
       className="flex h-full w-full flex-col bg-subtle/40 md:w-[400px]"
     >
-      {/* The task's own title heads the panel and is edited where it stands, like the template's name: no
-          "Task" heading, no "Title" or "Description" label — a box appears on hover and while typing. */}
+      {/* The title heads the panel and is edited in place, with no label — a box appears on hover and while typing. */}
       <div className="flex items-start gap-1 px-3 pb-1 pt-3">
         <Textarea
           id={`${id}-title`}

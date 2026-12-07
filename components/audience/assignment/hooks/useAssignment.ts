@@ -58,7 +58,7 @@ export const useApplyAssignment = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<AssignmentApplyDTO, Error, AssignmentRequest>({
-    // Giving an administrator's role asks "confirm it is you" first (MFA_DESIGN.md § 3.5), then replays.
+    // Giving an administrator's role asks "confirm it is you" first, then replays.
     mutationFn: async (payload) => unwrap(await withStepUpAction(() => assignmentApplyAction(basePath, id, payload))),
     onSuccess: async () => {
       for (const key of invalidateKeys) {
@@ -87,14 +87,12 @@ export const useAssignmentJob = (basePath: string, id: string, jobId: string | n
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       if (status && isTerminalJobStatus(status)) return false;
-      /* A poll that cannot answer is not a job still running. Assigning a role to an audience that
-         includes you rotates your own `perm_hash`, so the next poll answers 401 and every one after
-         it — the dialog used to sit on "Adding people… 2 of 51" for as long as it was left open,
-         while the work had in fact finished on the server. */
+      /* A poll that errors is not a job still running: assigning a role to an audience that includes you
+         rotates your own `perm_hash`, so every later poll answers 401. */
       if (query.state.status === "error") return false;
       return 1500;
     },
-    // The dialog says it finishes on its own; it has to, in a background tab too (SWEEP Q6).
+    // The dialog says it finishes on its own; it has to, in a background tab too.
     refetchIntervalInBackground: true,
   });
 

@@ -7,9 +7,8 @@ import publicConfig from "@/config/publicConfig";
 import { companyOrigin } from "@/lib/companyAddress";
 
 /**
- * B2a: the company, its owner and a password. The session belongs to the new company's own address, which this host
- * cannot set cookies for, so the answer is where to go: that address's handoff, with a one-minute token
- * (SIGN_IN_IMPLEMENTATION_DESIGN.md § 6.2).
+ * The company, its owner and a password. The session belongs to the new company's own address, which this host
+ * cannot set cookies for, so the answer is where to go: that address's handoff, with a one-minute token.
  */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();

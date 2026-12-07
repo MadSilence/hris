@@ -31,8 +31,8 @@ const LANGUAGE_CODES =
 
 /**
  * The stored value is the English name — it is what profiles already hold and what filters compare — and only
- * the label is in the reader's language (I18N.md § 9: company data is not translated, the product's
- * own names are).
+ * the label is in the reader's language: company data is not translated, the product's
+ * own names are.
  */
 function displayName(type: "region" | "language" | "currency", code: string, locale = "en"): string | null {
   try {
@@ -53,7 +53,7 @@ function supportedValues(kind: "currency" | "timeZone"): string[] {
 }
 
 /**
- * Codes that are never money (SALARY_DESIGN.md § 3.6, SA8): RUB, the precious metals, units of account, fund and
+ * Codes that are never money: RUB, the precious metals, units of account, fund and
  * testing codes. The currency options leave them out even before the backend's list has arrived — the backend refuses
  * them on write either way, and the list it serves (`setAllowedCurrencies`) is what the options are once it is here.
  */
@@ -142,7 +142,7 @@ export function getCatalogOptions(type: AttributeType, language?: string): Catal
 }
 
 /**
- * A stored country or language read in the reader's language (the owner, 2026-11-14 — WALK_QUESTIONS § 27 (b)): the
+ * A stored country or language read in the reader's language: the
  * value stays as typed, and when it is one of the catalogue's names its label is shown instead. A value that matches
  * nothing — typed by hand, or imported — reads as it was written. No migration: the stored English name is the key.
  */

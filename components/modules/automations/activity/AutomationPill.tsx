@@ -11,10 +11,7 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { cn } from "@/lib/cn";
 import type { AutomationSummary } from "@/models/automations";
 
-/**
- * The Automation filter pill (V8 → V8b, PRODUCT-RULES § Controls): empty it reads "All automations ▾"; picked it
- * turns accent-subtle and reads "Automation: <name> ▾ | ×". The list it opens is searchable.
- */
+/** The Automation filter pill: "All automations" when empty, "Automation: <name>" with a × when picked. */
 export const AutomationPill: React.FC<{
   automations: AutomationSummary[];
   value: string | null;
@@ -36,7 +33,6 @@ export const AutomationPill: React.FC<{
           <li className="px-2.5 py-3 text-body text-tertiary">{t("activity.noAutomationMatches")}</li>
         ) : (
           shown.map((automation) => {
-            // A single choice (RC12, MENU): the picked one in the accent with a tick on the right, no icons.
             const on = automation.id === value;
             return (
               <li key={automation.id} role="option" aria-selected={on}>
@@ -75,8 +71,6 @@ export const AutomationPill: React.FC<{
   }
 
   return (
-    // H6: 32 high, padding 0 12, 6 between the parts; "Automation:" 13/18 400, the name 13/18 500, a 14 px chevron, a
-    // 1 × 14 divider and a 14 px × with no box of its own.
     <span className="inline-flex h-8 max-w-[360px] shrink-0 items-center gap-1.5 rounded-pill border border-accent-ring bg-accent-subtle px-3 text-label text-accent-text">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>

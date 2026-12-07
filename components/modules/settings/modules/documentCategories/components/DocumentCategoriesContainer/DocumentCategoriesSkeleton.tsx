@@ -3,13 +3,7 @@
 import * as React from "react";
 import { Skeleton } from "@/components/desact/skeleton";
 
-/**
- * The shape of the category rows, not a spinner.
- *
- * The real row's frameless shape (X9): 56 high with a hairline under it, the name in its 220 column, the rules on
- * the same line, ⋯ at the end — so nothing moves when the data lands. Rule:
- * `technical_documentation/ui/TABLES_AND_LISTS.md` § 2.
- */
+/** The shape of the category rows, not a spinner, so nothing moves when the data lands. */
 export const DocumentCategoriesSkeleton: React.FC<{ rows?: number }> = ({ rows = 4 }) => (
   <div>
     {Array.from({ length: rows }).map((_, i) => (

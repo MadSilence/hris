@@ -16,11 +16,8 @@ type Props = {
 };
 
 /**
- * A country's flag, served from `public/flags` (see the README there).
- *
- * Emoji flags are not an option: Chrome and Edge on Windows ship no flag glyphs, so `🇩🇪` renders as
- * two boxed letters. A local SVG looks the same everywhere and costs no third-party request. A code
- * that has no file — or fails to load — falls back to a small code chip.
+ * A country's flag, served from `public/flags`. Not emoji: Chrome and Edge on Windows ship no flag glyphs. A code with
+ * no file, or one that fails to load, falls back to a small code chip.
  */
 export const CountryFlag: FC<Props> = ({ countryCode, className, title }) => {
   const code = countryCode?.trim().toUpperCase() ?? "";

@@ -8,10 +8,8 @@ type Params = {
 };
 
 /**
- * The warning that comes before assigning: who among these people has no approver the chain can
- * resolve to, and who has no hire date for an anniversary policy to anchor on.
- *
- * Idle until a policy is picked — there is nothing to ask about before that.
+ * The warning before assigning: who has no approver the chain can resolve to, and who has no hire date
+ * for an anniversary policy to anchor on. Idle until a policy is picked.
  */
 export const useTimeOffAssignmentImpact = ({ policyId, userIds }: Params) => {
   return useQuery({

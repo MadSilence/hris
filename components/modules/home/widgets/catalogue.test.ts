@@ -57,7 +57,7 @@ describe("home's catalogue", () => {
     expect(HOME_WIDGETS.filter((w) => w.locked).map((w) => w.id)).toEqual(["waiting-on-you"]);
   });
 
-  it("offers Expiring documents in M only to a person who sees only their own documents (documents-expiry X10)", () => {
+  it("offers Expiring documents in M only to a person who sees only their own documents", () => {
     const sizes = (access: EffectiveAccess) => availableWidgets(access).find((w) => w.id === "expiring-documents")?.sizes;
     const own = accessWith({ ...DEFAULT_USER.permissions, "PEOPLE.DOCUMENTS": { VIEW: ["SELF"] } });
     const reports = accessWith({ ...DEFAULT_USER.permissions, "PEOPLE.DOCUMENTS": { VIEW: ["SELF", "DIRECT_REPORTS"] } });

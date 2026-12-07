@@ -15,12 +15,8 @@ import {
 } from "@/components/clients/exceptions";
 
 /**
- * What a route handler answers when it fails.
- *
- * `code` is what the frontend dictionary looks up — it, not `message`, is the user-facing key.
- * `message` stays the backend's technical English, kept for logs and diagnosis. Both `fieldErrors`
- * and `requestId` used to be dropped here: the type had only three fields, so anything richer the
- * backend sent could not survive the trip even though it arrived intact.
+ * What a route handler answers when it fails. `code` is the user-facing dictionary key; `message` is the backend's
+ * technical English, for logs and diagnosis.
  */
 export type ErrorResponse = {
   status: HttpStatusCode;
@@ -31,7 +27,7 @@ export type ErrorResponse = {
   /** The values the backend interpolated into its own message, so the dictionary can use them. */
   params?: string[];
   requestId?: string;
-  /** The login's refusal from the third wrong password in a row: the alert offers the reset link (U2). */
+  /** The login's refusal from the third wrong password in a row: the alert offers the reset link. */
   offerPasswordReset?: boolean;
 }
 
@@ -66,8 +62,7 @@ const getStatusCode = (e: unknown): HttpStatusCode => {
   if (e instanceof ValidationError) return HttpStatusCode.UNPROCESSABLE_ENTITY;
   if (e instanceof BadRequestError) return HttpStatusCode.BAD_REQUEST;
   if (e instanceof BackendUnavailableError) return HttpStatusCode.SERVICE_UNAVAILABLE;
-  // A refusal for asking too often is the caller's, not ours: it stays 429 (the fifth wrong code, a resend too soon).
-  // It came through as a 500 — found on the live walk of 2026-11-13.
+  // A refusal for asking too often stays 429 (the fifth wrong code, a resend too soon), not a 500.
   if (e instanceof ApiError && e.status === HttpStatusCode.TOO_MANY_REQUESTS) return HttpStatusCode.TOO_MANY_REQUESTS;
   return HttpStatusCode.INTERNAL_SERVER_ERROR;
 }

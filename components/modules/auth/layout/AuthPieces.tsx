@@ -10,11 +10,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 
-/**
- * One screen back: a ghost icon button 36, top-left of the white side, named and tooltipped "Back". `circle` is the
- * settings page's back (Appearance, sign-in-appearance L1): a white 40 circle with a hairline and a 16 Ink chevron;
- * the login screens keep the ghost.
- */
+/** One screen back. `circle` is the settings page's back (Appearance); the login screens keep the ghost. */
 export function AuthBack({ href, onClick, variant = "ghost" }: { href?: string; onClick?: () => void; variant?: "ghost" | "circle" }) {
   const t = useTranslations("common");
   const className =
@@ -36,10 +32,7 @@ export function AuthBack({ href, onClick, variant = "ghost" }: { href?: string; 
   );
 }
 
-/**
- * The heading of a step, its lead under it, and — for "check your email" or an error — the circle above: a block of
- * its own, 20 above the title (the designers' login fix A3; the head's own gap is 8, so 12 more here).
- */
+/** The heading of a step, its lead under it, and — for "check your email" or an error — the circle above. */
 export function AuthHeading({
   title,
   lead,
@@ -65,10 +58,8 @@ export function AuthHeading({
 }
 
 /**
- * A refusal on a login screen (the designers' login fix C10): the shared declined `InlineAlert`, drawn the login's way —
- * Declined soft with no border, radius 10, 12 inside, gap 8, 13/18 in Error text. It is the first thing in the form,
- * above the provider buttons or the first field, and every refusal takes this one place: a wrong password, too many
- * attempts, a provider's or our side's failure. Elsewhere the alert keeps its border.
+ * A refusal on a login screen: the shared declined `InlineAlert`, borderless, first in the form. Every refusal takes
+ * this one place; elsewhere the alert keeps its border.
  */
 export function AuthAlert({ children }: { children: React.ReactNode }) {
   return (
@@ -94,7 +85,7 @@ const PROVIDER_MARK = { GOOGLE: "/brand/providers/google.png", MICROSOFT: "/bran
 
 /**
  * Continue with Google / Microsoft: always the provider's standard white button with its official mark, never the
- * accent — also when it is the only way in (the providers' brand rules). A link, so the round trip is a navigation.
+ * accent (the providers' brand rules). A link, so the round trip is a navigation.
  */
 export function ProviderButton({
   provider,
@@ -120,7 +111,7 @@ export function ProviderButton({
         className,
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- a 20 px brand file, not a photo */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
       <img src={PROVIDER_MARK[provider]} alt="" width={20} height={20} className="block flex-none" />
       {label}
     </a>
@@ -128,8 +119,8 @@ export function ProviderButton({
 }
 
 /**
- * The six boxes a code is typed into (B2, C10, D1, D4, F6). Paste fills all six; the sixth digit submits by itself;
- * `one-time-code` lets the phone offer the code from the email or the SMS bar.
+ * The six boxes a code is typed into. Paste fills all six; the sixth digit submits by itself; `one-time-code` lets the
+ * phone offer the code.
  */
 export function CodeInput({
   value,

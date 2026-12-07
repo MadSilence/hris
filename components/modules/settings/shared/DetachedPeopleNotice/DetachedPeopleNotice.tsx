@@ -18,9 +18,8 @@ const fullName = (p: DetachedPeopleImpact["people"][number], unnamed: string) =>
   `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || unnamed;
 
 /**
- * Who loses the office or legal entity being deleted, by name — decided 2026-09-14: deleting detaches
- * its people, and says who first. Loading, failed and empty are three different sentences, because the
- * one thing the reader is settling before pressing Delete is exactly this.
+ * Who loses the office or legal entity being deleted, by name. Loading, failed and empty are three
+ * different sentences: this is exactly what the reader settles before pressing Delete.
  */
 export const DetachedPeopleNotice: React.FC<Props> = ({ impact, isLoading, isError, kind }) => {
   const t = useTranslations("settings");

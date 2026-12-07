@@ -1,6 +1,6 @@
 import type { ReportDefinition } from "./ReportDefinition";
 
-/** Mirrors `ReportDriversService` on the backend: a measure's change broken down by every dimension the caller may use (§ 10). */
+/** Mirrors `ReportDriversService` on the backend: a measure's change broken down by every dimension the caller may use. */
 
 /** Exactly one of `reportId` and `definition`; `from` must be before `to`. */
 export type ReportDriversRequest = {

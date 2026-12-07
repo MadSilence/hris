@@ -65,7 +65,7 @@ export function ProfileEditGuardProvider({ children }: { children: React.ReactNo
       {children}
       <ConfirmCancelModal
         isOpen={!!pendingHref}
-        // The owner's wording (person-profile plan 9.3): the question is about leaving, not discarding.
+        // The question is about leaving, not discarding.
         title={t("profile.leaveGuard.title")}
         description={t("profile.leaveGuard.description")}
         cancelText={tCommon("actions.keepEditing")}

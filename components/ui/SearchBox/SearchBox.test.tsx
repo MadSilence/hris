@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SearchBox } from "./SearchBox";
 
-/** DQ-04 and DT24 / B10: every search box reads "Search", and a filled one clears with the × inside it. */
+/** Every search box reads "Search", and a filled one clears with the × inside it. */
 describe("SearchBox", () => {
   it("reads Search, and shows its × only while there is something to clear", () => {
     const onChange = jest.fn();

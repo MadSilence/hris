@@ -40,7 +40,7 @@ export const finishSignIn = (origin: string, subdomain: string, result: SsoOutco
   return res;
 };
 
-/** Every refusal is one sentence on the login page; the reason is in the journal (§ 4.4). */
+/** Every refusal is one sentence on the login page; the reason is in the journal. */
 export const ssoFailed = (origin: string): NextResponse => {
   const res = NextResponse.redirect(new URL("/login?sso=failed", origin), 303);
   res.cookies.set({ name: SSO_STATE_COOKIE, value: "", httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });

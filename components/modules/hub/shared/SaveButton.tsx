@@ -14,10 +14,8 @@ import { saveHubItemAction, unsaveHubItemAction } from "../actions";
 import { unwrapHub, useInvalidateHub } from "../hooks";
 
 /**
- * Save / unsave a post or a page: toggles at once, with an Undo toast — "Saved" / "Removed from saved" (Home's
- * rule 11). The mark is the reader's own; the hub's counts refresh after. Saved is the same `bookmark-02` filled with the
- * accent, no checkmark (FIXES A17); `large` is the 20 px secondary icon of a page or a post (F6); `dialog` is the post
- * dialog's bare 36 key — radius 8, no border, Mist on hover, the icon 20 (company-hub-post-dialog).
+ * Save / unsave a post or a page: toggles at once, with an Undo toast. The mark is the reader's own; the hub's counts
+ * refresh after. `large` is the icon of a page or a post; `dialog` is the post dialog's bare key.
  */
 export const SaveButton: React.FC<{ type: SavedType; id: string; saved: boolean; large?: boolean; dialog?: boolean; className?: string }> = ({
   type,

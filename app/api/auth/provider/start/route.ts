@@ -5,7 +5,7 @@ import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/
 import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 /**
- * "Continue with Google / Microsoft" for somebody not signed in (SIGN_IN_IMPLEMENTATION_DESIGN.md § 4.2): logging in
+ * "Continue with Google / Microsoft" for somebody not signed in: logging in
  * and accepting an invitation on a company's address, registering on the root. Java opens the round trip; this keeps
  * its binding in `__Host-provider-origin` on this host, and the page the button was on in `__Host-provider-back`, and
  * sends the browser to the auth host. A link, so a GET.

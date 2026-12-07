@@ -13,9 +13,8 @@ export type AudienceValueSource =
   | "date"
   | "boolean"
   | "attributeOptions"
-  // A managed catalogue — ISO countries and languages, IANA time zones, ISO currencies
-  // (`models/attribute/managedCatalogs`). The attribute stores the entry's value as text, so the
-  // filter sends that same text; what changes is that it is picked, not typed.
+  // A managed catalogue (countries, languages, time zones, currencies). Stored and filtered as text; only
+  // picked rather than typed.
   | "catalog"
   | ReferenceValueSource;
 
@@ -40,19 +39,9 @@ export const isNegativeOperator = (op: AudienceOperator): boolean => NEGATIVE_OP
 
 // Operators allowed for a catalogue field, aligned 1:1 with what the backend segment engine
 // (UserRepositoryImpl.appendAttrPredicate / appendSegmentPredicates) actually resolves.
-// Custom attributes (attr:*) live in the EAV layer:
-//   NUMBER  -> numeric columns (int_value/dec_value): comparison + range
-//   DATE    -> date_value: eq + before/after/between
-//   SELECT  -> option_id: eq / is-any-of
-//   MULTI_SELECT -> tag table: has-any (set intersection)
-//   TEXT/EMAIL/URL/STATUS -> string_value: eq/contains/is-any-of
-// CHECKBOX/PERSON custom attrs are intentionally not filterable yet (see isFilterableField).
 export function operatorsForField(field: FieldDTO): AudienceOperator[] {
-  // References match on an entity id. What the backend resolves:
-  //   FK columns (office/legal entity/job/manager) — eq, neq, in, not_in
-  //   membership tables (department/team/calendar/role) — all six, including has_any
-  // Offered by cardinality rather than by storage: `has_any` on a single-valued field says the
-  // same thing as `in`, so it would only be a second name for one behaviour.
+  // References: FK columns — eq, neq, in, not_in; membership tables — all six including has_any.
+  // Offered by cardinality: `has_any` on a single-valued field would only be a second name for `in`.
   if (isReferenceField(field)) {
     // No multi people-picker yet, so manager stays on the single-value operators.
     if (field.valueSource === "people") return ["eq", "neq"];
@@ -72,8 +61,7 @@ export function operatorsForField(field: FieldDTO): AudienceOperator[] {
         return ["eq", "neq", "in", "not_in"];
       case "MULTI_SELECT":
         return ["has_any", "not_has_any"];
-      // Picked from a catalogue, so "contains" and "starts with" would only be ways of typing a
-      // country badly.
+      // Picked from a catalogue, so "contains" / "starts with" make no sense.
       case "COUNTRY":
       case "LANGUAGE":
       case "TIMEZONE":
@@ -96,22 +84,16 @@ export function operatorsForField(field: FieldDTO): AudienceOperator[] {
   }
 }
 
-// Human-facing operator labels live in the `access` catalogue, `audience.operators.<op>`. Deliberately
-// distinct wording for `in` vs `has_any`:
-//   in       — the field's (single) value is one of the chosen options
-//   has_any  — the user has at least one of the chosen options (multi-valued fields)
-// so the two never read as the same thing in the UI. A sentence built outside a component (automations,
-// attendance) reads them through this, with the caller's own `access` translator.
+// Operator labels live in `access` → `audience.operators.<op>`; `in` (single value is one of) and `has_any`
+// (multi-valued, has at least one of) are worded differently on purpose. Takes the caller's translator so a
+// sentence built outside a component can use it.
 export const operatorLabel = (t: AccessTranslator, op: AudienceOperator): string => t(`audience.operators.${op}`);
 
 // Custom CHECKBOX/PERSON attributes have no meaningful segment predicate yet, so they are
 // dropped from the builder rather than offered as a filter that returns nothing.
 function isFilterableField(field: FieldDTO): boolean {
-  // References always resolve — the value is an entity id picked from a catalogue.
   if (isReferenceField(field)) return true;
-  // A *custom* PERSON attribute matches on a user id but has no people-picker of its own, so the
-  // filter could only be used by typing a raw UUID. (`sys:manager` is a REFERENCE now and does
-  // have a picker, so it is no longer caught here.)
+  // A custom PERSON attribute has no people-picker of its own; the filter would need a raw UUID.
   if (field.type === "PERSON") return false;
   if (field.isSystem) return true;
   // LONG_TEXT lives in multiline_value and OBJECT is a repeatable record set — neither is read by the
@@ -130,8 +112,7 @@ function valueSourceForField(field: FieldDTO): AudienceValueSource {
 
   if (!field.isSystem) {
     switch (field.type) {
-      // Always the option list, even an empty one: the backend matches an option by its id and
-      // refuses anything else (SG00004), so a free-text box here could only produce a refusal.
+      // Always the option list, even empty: the backend matches by option id and refuses anything else (SG00004).
       case AttributeType.SELECT:
       case AttributeType.MULTI_SELECT:
         return "attributeOptions";
@@ -160,9 +141,8 @@ function valueSourceForField(field: FieldDTO): AudienceValueSource {
 }
 
 /**
- * Permission required to *read the catalogue* a reference points at. Distinct from field access,
- * which answers whether you may see the value on a given person: picking "Office = Berlin" needs
- * the office list, seeing that Petya sits in Berlin needs the field. Both, not either.
+ * Permission required to read the catalogue a reference points at. Distinct from field access: picking
+ * "Office = Berlin" needs the office list, seeing someone's office needs the field. Both are required.
  */
 export const REFERENCE_RESOURCE: Partial<Record<ReferenceValueSource, ResourceCode>> = {
   departments: "ORG.DEPARTMENT",
@@ -182,12 +162,9 @@ const groupOf = (field: FieldDTO): AudienceFieldGroup => {
   return field.isSystem ? "System" : "Custom";
 };
 
-// Builds the filterable field list for the audience builder, entirely from the server catalogue —
-// there is no second hardcoded list of org fields any more.
-// - Custom attributes the caller cannot view at COMPANY scope are dropped (backend rejects them
-//   with SG00001, and they must not be offered).
-// - A reference is dropped unless `canViewResource` says the caller can read its catalogue (no
-//   JOBS.TITLE VIEW → no Job filter). Without the predicate, nothing is gated.
+// The filterable field list for the audience builder, from the server catalogue.
+// - Custom attributes the caller cannot view at COMPANY scope are dropped (backend rejects them with SG00001).
+// - A reference is dropped unless `canViewResource` allows its catalogue. Without the predicate, nothing is gated.
 export function buildAudienceFields(
   fields: FieldDTO[] | undefined,
   canViewResource?: (resource: ResourceCode) => boolean,

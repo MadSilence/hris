@@ -9,7 +9,7 @@ const SUNFLOWER = "rgb(245, 197, 24)";
 const hotStrokes = (container: HTMLElement) =>
   [...container.querySelectorAll(".auth-pane circle.hot")].map((circle) => (circle as SVGElement).style.stroke);
 
-describe("the login's pane in the company's background (sign-in-appearance § Light)", () => {
+describe("the login's pane in the company's background", () => {
   it("is the company's colour unless the company chose Light", () => {
     const { container } = render(<AuthSplit brand={{ kind: "company", name: "Acme" }}>form</AuthSplit>);
 

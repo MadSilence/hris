@@ -14,10 +14,7 @@ export type ViewPayload = {
   grouping?: "DEPARTMENT" | "TEAM" | "OFFICE" | null;
 };
 
-/**
- * A saved People view — its author's alone, shared by a link that carries the state (SV1–SV3, 2026-12-01), as the
- * calendar's views are. The list comes back in the author's order.
- */
+/** A saved People view — its author's alone, shared by a link that carries the state. Listed in the author's order. */
 export type PeopleView = {
   id: string;
   name: string;

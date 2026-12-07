@@ -10,10 +10,8 @@ import { PRONOUNS, formatPronouns } from "@/models/user/pronouns";
 import type { SelfDescribedField } from "./ownFields";
 
 /**
- * One of the two system fields a person states about themselves (P6, 2026-12-03) on the welcome's W3 and on *Finish
- * your profile*, drawn as the profile's attribute row is: the label on the left, the editor on the right. The preferred
- * name is text; the pronouns are she/her, he/him, they/them or not set. The value is the wire's: text, or a code with
- * `""` for not set.
+ * One of the two system fields a person states about themselves, drawn as the profile's attribute row. The preferred
+ * name is text; the pronouns are a code, `""` for not set.
  */
 export const SelfDescribedFieldRow: React.FC<{
   field: SelfDescribedField;

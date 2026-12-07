@@ -36,14 +36,8 @@ const buildSchema = (t: OrganizationT) =>
   });
 
 /**
- * Adds a person from two fields.
- *
- * The result is a **draft**: a record with a name, not an employee, not in the directory, and with no
- * invitation sent. So the dialog does not leave the reader on a list the person is missing from — it
- * opens the new profile, which is where *Invite* lives.
- *
- * A hire date today or earlier enters somebody already working here; a later one, or none, somebody
- * who has not started (LIFECYCLE_PROCESSES.md § 2).
+ * Adds a person as a **draft** — not in the directory, no invitation sent — so it opens the new profile (where *Invite*
+ * lives) rather than a list the person is missing from.
  */
 export function AddPersonModal({ open, onCloseAction }: Props) {
   const router = useRouter();

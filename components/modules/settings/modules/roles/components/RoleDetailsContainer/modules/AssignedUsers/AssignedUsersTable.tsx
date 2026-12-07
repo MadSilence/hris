@@ -54,7 +54,7 @@ export default function AssignedUsersTable({
   return (
     <>
       <Card className="border-0 gap-3">
-        {/* Archiving took the role from everybody (WALK_QUESTIONS § 22), so the list below is empty;
+        {/* Archiving took the role from everybody, so the list below is empty;
             say why rather than letting someone try to assign people to it. */}
         {isArchived && (
           <Banner icon={Archive02Icon} title={t("roles.assigned.archivedTitle")}>

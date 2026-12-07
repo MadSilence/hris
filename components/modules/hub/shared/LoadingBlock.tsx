@@ -5,7 +5,7 @@ import { NodRing } from "@/components/desact/nod";
 import { Skeleton } from "@/components/desact/skeleton";
 import { cn } from "@/lib/cn";
 
-/** Which face a wait shows (SPEC § 12): nothing under 0.3 s, a nodding ring to 2 s, then the block's skeleton. */
+/** Which face a wait shows: nothing under 0.3 s, a nodding ring to 2 s, then the block's skeleton. */
 export const useLoadingPhase = (): "none" | "ring" | "skeleton" => {
   const [phase, setPhase] = React.useState<"none" | "ring" | "skeleton">("none");
   React.useEffect(() => {

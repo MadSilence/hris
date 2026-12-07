@@ -46,7 +46,7 @@ const messageOf = (error: unknown): string | null =>
   error instanceof Error ? error.message : null;
 
 /**
- * Settings › People › Document categories (documents-expiry X07, documents-categories AQ-19). A category has no
+ * Settings › People › Document categories. A category has no
  * description and no Active switch: its ⋯ holds Edit and Delete, and deleting one that documents carry asks whether
  * they keep the tag or move to another category. A category deleted with "keep" stays on its documents and leaves
  * this list and every picker.
@@ -70,7 +70,6 @@ export const DocumentCategoriesContainer: FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* X9 (X07): "Settings · People" 13/18 secondary, the title 24/32 600 with Add category on its row; no search. */}
       <header className="flex flex-col gap-2">
         <p className="text-label font-normal text-secondary">
           <Link href="/settings" className="text-secondary no-underline hover:underline">{tNav("menu.settings")}</Link>
@@ -96,8 +95,6 @@ export const DocumentCategoriesContainer: FC = () => {
           createLabel={t("add")}
         />
       ) : (
-        // X9 (X07): a frameless list — rows 56 with a hairline under each, the name in a 220 column, the rules on the
-        // same line in grey, ⋯ at the end.
         <div>
           {all.map((category) => (
             <div key={category.id} className="flex h-14 items-center gap-4 border-b border-divider px-2">
@@ -164,7 +161,7 @@ export const DocumentCategoriesContainer: FC = () => {
   );
 };
 
-/** The row's second line (AQ19a): "Expiry date required · remind 60 days before · visible to the person". */
+/** The row's second line: "Expiry date required · remind 60 days before · visible to the person". */
 function CategorySummary({ category }: { category: DocumentCategoryDTO }) {
   const t = useTranslations("settings.documentCategories");
   const parts = [
@@ -180,8 +177,8 @@ function CategorySummary({ category }: { category: DocumentCategoryDTO }) {
 }
 
 /**
- * AQ19b–d. A category nobody uses gets a plain confirm; one documents carry asks what happens to them — "Keep them as
- * they are" (the default: they keep the tag, nobody picks it again) or "Move them to another category", with a select.
+ * A category nobody uses gets a plain confirm; one documents carry asks whether they keep the tag (the default —
+ * nobody picks it again) or move to another category.
  */
 function DeleteCategoryDialog({ category, others, onCloseAction }: {
   category: DocumentCategoryDTO | null;
@@ -215,7 +212,7 @@ function DeleteCategoryDialog({ category, others, onCloseAction }: {
 
   const name = category?.name ?? "";
   const count = impact.data?.documents ?? 0;
-  // W10: the trash counts too — a move re-tags it, so the sentence and the choice both see it.
+  // The trash counts too — a move re-tags it, so the sentence and the choice both see it.
   const trashed = impact.data?.trashed ?? 0;
   const used = count + trashed > 0;
   const moving = used && strategy === "MOVE";
@@ -246,7 +243,7 @@ function DeleteCategoryDialog({ category, others, onCloseAction }: {
         >
           <DialogHeader>
             <DialogTitle>{t("deleteTitle", { name })}</DialogTitle>
-            {/* A div, not the default <p>: the skeleton is a div, and a div in a p is invalid (walk of 2026-11-23). */}
+            {/* A div, not the default <p>: the skeleton is a div, and a div in a p is invalid. */}
             <DialogDescription asChild>
               <div>{impact.isLoading ? <Skeleton className="h-4 w-48" /> : trashed > 0 ? t("deleteCountWithTrash", { count, trashed }) : t("deleteCount", { count })}</div>
             </DialogDescription>
@@ -353,7 +350,7 @@ const CategoryFormModal: FC<{
       <DialogContent hideClose size="md">
         <DialogHeader>
           <DialogTitle>{category ? t("editTitle") : t("newTitle")}</DialogTitle>
-          {/* X07: an edited category is named under the title; a new one still says what categories are for. */}
+          {/* An edited category is named under the title; a new one still says what categories are for. */}
           <DialogDescription>
             {category ? category.name : t("formDescription")}
           </DialogDescription>
@@ -374,7 +371,6 @@ const CategoryFormModal: FC<{
             <FieldError>{tried && !name.trim() ? tCommon("validation.enterName") : null}</FieldError>
           </div>
 
-          {/* documents-expiry X07 (X10): the expiry rule, the reminder and who sees a new file — no boxes around them. */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor="category-requires-expiry" className="text-body font-medium">{tExpiry("category.needsExpiry")}</Label>

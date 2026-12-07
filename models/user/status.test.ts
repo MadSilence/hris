@@ -5,7 +5,7 @@ import { formatUserStatus } from "./status";
 const tCommon = translatorFor("common") as unknown as ReturnType<typeof useTranslations<"common">>;
 
 describe("formatUserStatus", () => {
-  // W6: a person reads Active, Joining or Inactive everywhere; the stored codes stay PROSPECTIVE / ARCHIVED.
+  // A person reads Active, Joining or Inactive everywhere; the stored codes stay PROSPECTIVE / ARCHIVED.
   it.each([
     ["PROSPECTIVE", "Joining"],
     ["ACTIVE", "Active"],

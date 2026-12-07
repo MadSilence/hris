@@ -124,7 +124,7 @@ export class HrisApiLifecycleClient {
   completeMyTask(id: string, documentId?: string | null) {
     return hrisApiClient.post<Task>(`/tasks/${id}/complete`, { documentId: documentId ?? null });
   }
-  /** The profile's Tasks tab (LIFECYCLE_PROCESSES.md § 4.12). */
+  /** The profile's Tasks tab. */
   personTasks(userId: string, assignee?: string | null) {
     return hrisApiClient.get<PersonTasks>(`/users/${userId}/tasks${query({ assignee })}`);
   }

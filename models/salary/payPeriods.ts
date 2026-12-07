@@ -1,4 +1,3 @@
-/** Pay periods (`hris-api` `PayDTOs`, SALARY_DESIGN.md § 7.2). */
 import type { Money } from "./salary";
 
 export type PayPeriodStatus = "OPEN" | "FINISHED" | "CLOSED";
@@ -14,7 +13,7 @@ export type PayLineKind =
   | "EXTRA"
   | "CORRECTION";
 
-/** A run of days at one salary — a SALARY line whose salary changed inside the period (SK04). */
+/** A run of days at one salary — a SALARY line whose salary changed inside the period. */
 export type PaySegmentDTO = { from: string; to: string; amount: number };
 
 /**
@@ -52,7 +51,7 @@ export type PayPeriodDTO = {
   toBePaid: number;
   loggedMinutes: number | null;
   hourlyRate: Money | null;
-  /** Counted against attendance (SD3): missing days and overtime apply. */
+  /** Counted against attendance: missing days and overtime apply. */
   tracksAttendance: boolean;
   lines: PayLineDTO[];
 };
@@ -60,7 +59,7 @@ export type PayPeriodDTO = {
 export type PayTotalDTO = { currency: string; toBePaid: number; salary: number; takenOff: number; added: number };
 
 /**
- * `GET /users/{id}/salary/pay-periods?year=`: closed periods, the latest first. `firstPeriodEnd` (PP07): when nothing is
+ * `GET /users/{id}/salary/pay-periods?year=`: closed periods, the latest first. `firstPeriodEnd`: when nothing is
  * stored yet, the day the current period ends.
  */
 export type PayPeriodsDTO = {

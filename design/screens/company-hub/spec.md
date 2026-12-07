@@ -290,7 +290,7 @@ Every string in the frames, including example data, is in `words.md`.
 - Reused as they are: `SegmentedControl`, `FilterChip`, `EmptyState`, `ErrorState`, `Skeleton`, `NodRing`, `StatusBadge`, the light tooltip.
 
 ## Open questions
-Answered by the owner (2026-11-12, `(claude)/DECISIONS.md` § "The company hub — what the owner settled"): **Q-9** — HR only in v1, no team-lead mode yet; the right is granted in Manage hub → Settings, "Who can post and edit pages" (CH2, CH4). **Q-10** — as recommended: Pages and News from the hub's search over what the person may see; Ask noddo is Home's stub until the assistant exists. **Q-13** — as recommended: For me is a narrowed audience that includes the reader; Everyone is everything they may see; the last choice is kept.
+Answered by the owner (2026-11-12, `(claude)/DECISIONS.md` § "Company hub"): **Q-9** — HR only in v1, no team-lead mode yet; the right is granted in Manage hub → Settings, "Who can post and edit pages" (CH2, CH4). **Q-10** — as recommended: Pages and News from the hub's search over what the person may see; Ask noddo is Home's stub until the assistant exists. **Q-13** — as recommended: For me is a narrowed audience that includes the reader; Everyone is everything they may see; the last choice is kept.
 
 ---
 
@@ -299,7 +299,7 @@ Answered by the owner (2026-11-12, `(claude)/DECISIONS.md` § "The company hub �
 
 - **Where to see it:** `/hub`, `/hub/news`, `/hub/news/{id}`, `/hub/to-agree` — `components/modules/hub/reader/` (`HubHomeContainer`, `NewsContainer`). Built 2026-11-12; walked by the assistant the same day with the window hidden — **not yet looked at by a person**.
 - **Differs from the design:**
-  - The pinned post stays on top under *For me* on both `/hub` and *All news* (answered 2026-11-14, `WALK_QUESTIONS.md` § 34 (a)).
+  - The pinned post stays on top under *For me* on both `/hub` and *All news* (answered 2026-11-14, `DECISIONS.md` § "Company hub", WQ34).
   - The celebration tiles read "Today · {team}" — the person's first team by name, "Today" alone when they are in none or the reader may not see teams (B4, 2026-11-14).
   - "Ask noddo" in the ask box finds pages and posts only; there is no assistant yet, so no answer row.
   - The *Company news* widget on Home (Q-12) is not built; its settings toggle is hidden.

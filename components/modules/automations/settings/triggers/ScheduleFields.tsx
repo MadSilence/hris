@@ -50,7 +50,7 @@ const allZones = (): string[] => {
   return intl.supportedValuesOf?.("timeZone") ?? [];
 };
 
-/** A day cell (C25, C31): 32 high, 13/20, no border; the picked day a 28 circle in the muted accent, 600. */
+/** A day cell; the picked day a circle in the muted accent. */
 const DayCell: React.FC<{ day: number; picked: boolean; onPick: () => void }> = ({ day, picked, onPick }) => (
   <button
     type="button"
@@ -69,10 +69,7 @@ const DayCell: React.FC<{ day: number; picked: boolean; onPick: () => void }> = 
   </button>
 );
 
-/**
- * One day of the month, or the last (0) — C25: one grid box, 1 px divider, radius 10, 8 inside, 2 between cells of
- * 40 × 32; "Last day" spans four cells.
- */
+/** One day of the month, or the last (0); "Last day" spans four cells. */
 const DayGrid: React.FC<{ value: number | null | undefined; onChange: (day: number) => void; max?: number; lastDay?: boolean; label: string }> = ({
   value,
   onChange,
@@ -104,8 +101,8 @@ const DayGrid: React.FC<{ value: number | null | undefined; onChange: (day: numb
 };
 
 /**
- * The yearly date (C31): one field showing the date without a year ("1 March"), which opens a picker — the month with
- * its arrows, no year; the day grid; the hint inside the popover.
+ * The yearly date: one field showing the date without a year ("1 March"), which opens a picker — the month with its
+ * arrows, no year; the day grid; the hint inside the popover.
  */
 const YearDateField: React.FC<{ month: number; day: number; onChange: (month: number, day: number) => void; label: string }> = ({
   month,
@@ -199,7 +196,6 @@ const WeekdayButtons: React.FC<{ value: number[]; onChange: (days: number[]) => 
               else onChange(picked ? value.filter((x) => x !== d) : [...value, d].sort((a, b) => a - b));
             }}
             className={cn(
-              // C29: 32 high, radius 8, 13/20 500; picked in the muted accent, no border; the others outlined.
               "inline-flex h-8 flex-1 items-center justify-center rounded-control border text-label leading-5 outline-none focus-visible:shadow-focus",
               picked ? "border-transparent bg-accent-muted text-accent-text" : "border-field bg-transparent text-primary hover:bg-mist",
             )}
@@ -216,8 +212,8 @@ const WeekdayButtons: React.FC<{ value: number[]; onChange: (days: number[]) => 
 const cityOf = (zone: string): string => (zone.split("/").pop() ?? zone).replace(/_/g, " ");
 
 /**
- * The second lines of the time zone list (C32): who gets it when in each person's zone — the reader themselves, in the
- * zone of this browser — the company's zone by its name ("Europe/Vilnius · everyone at the same moment"), any zone.
+ * The second lines of the time zone list: when the reader would get it in each person's zone (this browser's), the
+ * company's zone by its name ("Europe/Vilnius · everyone at the same moment"), any zone.
  */
 const useZoneLines = (at: string, companyZone: string | null | undefined): Record<"PERSON" | "COMPANY" | "PICK", string> => {
   const t = useTranslations("automationsSettings");
@@ -251,16 +247,16 @@ const useQuarterHint = (monthOfPeriod: number, day: number) => {
   const list = new Intl.ListFormat(locale, { type: "conjunction" });
   const shortMonths = useMonthNames("short");
   if (day === 0) return t("schedule.quarterLastHint", { months: list.format(months.map((m) => shortMonths[m])) });
-  // C30: "Runs on 1 Jan, 1 Apr, 1 Jul and 1 Oct." — no comma before "and", whatever the language's list says.
+  // "Runs on 1 Jan, 1 Apr, 1 Jul and 1 Oct." — no comma before "and", whatever the language's list says.
   const year = new Date().getFullYear();
-  // The month's length in this year, not in a leap one: 31 in a quarter's second month is 28 February in 2026, and
-  // counted against 2024's 29 it rolled over to "1 Mar" (walk of 2026-11-07).
+  // The month's length in this year, not in a leap one: 31 in a quarter's second month is 28 February in 2026, not
+  // "1 Mar".
   const dates = months.map((m) => short.date(partsToISO(year, m, Math.min(day, new Date(year, m + 1, 0).getDate()))));
   return t("schedule.quarterHintList", { head: dates.slice(0, -1).join(", "), last: dates[dates.length - 1] });
 };
 
 /**
- * Schedule (T4a–T4d): every day, week, month, quarter or year; for a week its days, for a month a day or a weekday,
+ * Schedule: every day, week, month, quarter or year; for a week its days, for a month a day or a weekday,
  * for a quarter its month and day, for a year a month and day without a year; then the time and the time zone.
  */
 export const ScheduleFields: React.FC<TriggerPartProps> = ({ trigger, catalog, problems, onTrigger }) => {
@@ -371,7 +367,7 @@ export const ScheduleFields: React.FC<TriggerPartProps> = ({ trigger, catalog, p
         <TimeInput value={trigger.at ?? "09:00"} onChange={(at) => onTrigger({ at })} aria-label={t("schedule.at")} />
       </Field>
 
-      {/* C26: no hint under the time zone; C32: three options on two lines each, no search. */}
+      {/* No hint under the time zone; three options on two lines each, no search. */}
       <Field label={t("schedule.timeZone")} error={err("timeZone")}>
         <div className="flex flex-col gap-2">
           <CompactPick

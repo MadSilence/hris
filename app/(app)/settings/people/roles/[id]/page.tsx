@@ -18,9 +18,7 @@ export default function RolePage() {
   const role = (roles ?? []).find((r) => r.id === roleId);
   const roleName = role?.name ?? t("pages.roleDetail.fallbackName");
 
-  /* The name came from the list and the body was drawn regardless, so a role that no longer exists —
-     a deep link from a notification about a role since deleted — rendered an empty page titled
-     "Role", with tabs and an Assign button that could only fail. */
+  /* A role missing from the list (a deep link to a deleted one) must not draw an empty page whose actions can only fail. */
   if (roles && !role) {
     return (
       <PageGate resource="ROLES.ROLE" action="VIEW">

@@ -1,8 +1,7 @@
 import { formatDisplayDate, formatTime } from "@/lib/date";
 
 /**
- * A moment from the backend. Its `LocalDateTime` fields are UTC wall-clock with no zone suffix
- * (`hris-api/CLAUDE.md` § "Time and dates"), which `new Date` would read as local time. `language` is the
+ * A moment from the backend. Its `LocalDateTime` fields are UTC wall-clock with no zone suffix, which `new Date` would read as local time. `language` is the
  * page's (`useDisplayLanguage()`) — pass it during render.
  */
 export const formatMoment = (value: string | null | undefined, language?: string): string => {

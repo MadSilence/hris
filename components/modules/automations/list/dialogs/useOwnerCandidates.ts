@@ -16,10 +16,7 @@ type OwnerCandidateDTO = {
 /** A person the picker lists: `detail` is "{job title} · {office}"; `role` is the first role they hold, by name. */
 export type OwnerCandidate = { id: string; name: string; avatarUrl: string | null; detail: string; role: string | null };
 
-/**
- * The people the Change owner picker lists: only those who may manage automations (O1's "Only people who can manage
- * automations"), matching what is typed — `GET /automations/owner-candidates`.
- */
+/** The people the Change owner picker lists: only those who may manage automations, matching what is typed. */
 export const useOwnerCandidates = (q: string, enabled: boolean) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<OwnerCandidate[]>({

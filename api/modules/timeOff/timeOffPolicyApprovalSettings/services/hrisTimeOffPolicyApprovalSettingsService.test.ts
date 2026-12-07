@@ -51,7 +51,7 @@ describe("HrisTimeOffPolicyApprovalSettingsService", () => {
 
   it("delegates update to client", async () => {
     jest
-      // update resolves an UpdateResponse, not the settings — the old mock returned the wrong shape.
+      // update resolves an UpdateResponse, not the settings.
       .mocked(hrisApiTimeOffPolicyApprovalSettingsClient.update)
       .mockResolvedValue(updateResponse);
 

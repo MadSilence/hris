@@ -35,11 +35,7 @@ type Props = {
   onRequestCloseAction: () => void;
 };
 
-/**
- * Duplicating a position is creating one with the source prefilled — the copy carries the name,
- * family, level and description over, and only the code is left blank because it is unique per
- * company.
- */
+/** Duplicate is create with the source prefilled; only the code is left blank, as it is unique per company. */
 const COPY = {
   create: {
     titleKey: "jobModal.create.title",

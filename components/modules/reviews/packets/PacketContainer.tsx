@@ -25,11 +25,8 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { REVIEW_POTENTIAL_KEYS } from "@/models/reviews";
 
 /**
- * One person's review in one cycle (REVIEWS_DESIGN.md § 6.3). The person reads their self review and their
- * manager's once it is shared, and never a peer review (R5); their manager reads it all and shares it; a reader
- * with the result right reads it all too. Where the cycle asks for it, whoever approves the manager review reads it as
- * the manager does and approves it or sends it back with a comment (REVIEWS_PLAN.md 10.3). Upward reviews are shown
- * without their authors, once enough are in (A6). What this reader may see is the backend's answer.
+ * One person's review in one cycle. The person never reads a peer review; upward reviews are anonymous once enough
+ * are in. What this reader may see is the backend's answer.
  */
 export function PacketContainer({ participantId }: { participantId: string }) {
   const t = useTranslations("reviews");
@@ -48,7 +45,7 @@ export function PacketContainer({ participantId }: { participantId: string }) {
   if (!packet.data) return <Skeleton className="h-96 w-full max-w-4xl rounded-popover" aria-busy="true" />;
   const p = packet.data;
   const isSubject = user?.id === p.subject.userId;
-  // Somebody who runs cycles may share on the manager's behalf (A5); the manager shares their own.
+  // Somebody who runs cycles may share on the manager's behalf; the manager shares their own.
   const onBehalf = p.canShare && user?.id !== p.manager?.userId;
   const rating = p.finalRating != null ? p.scale.find((s) => s.value === p.finalRating) : null;
   const firstName = p.subject.name.split(" ")[0];
@@ -90,7 +87,7 @@ export function PacketContainer({ participantId }: { participantId: string }) {
         <div className="rounded-card border border-divider bg-card px-5 py-4">
           <div className="text-hint text-tertiary">{t("packet.overallRating")}</div>
           <div className="text-section-title text-primary">{rating.value} · {rating.label}</div>
-          {/* Never sent to the person reviewed (A26): the rating is theirs, why it moved is the reviewers'. */}
+          {/* Never sent to the person reviewed: the rating is theirs, why it moved is the reviewers'. */}
           {p.calibration && (
             <p className="mt-1 text-hint text-tertiary" data-test="calibration-note">
               {t("packet.calibrated", {

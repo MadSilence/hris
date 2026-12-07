@@ -6,9 +6,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 
 jest.mock("@/components/modules/lifecycle/actions/lifecycleActions");
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
-// The directory search behind the person field is not what is under test: a field that shows whom it holds.
+// The directory search behind the person field is not under test.
 jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
-  // As the real field writes it: first and last name.
   UserPickerField: ({
     id,
     value,
@@ -56,21 +55,21 @@ describe("AddTaskDialog", () => {
     expect(screen.queryByText("About")).not.toBeInTheDocument();
   });
 
-  it("on one's own profile: Task and Due only (TO2)", () => {
+  it("on one's own profile: Task and Due only", () => {
     render(<AddTaskDialog open own onClose={jest.fn()} onAdded={jest.fn()} viewer={anna} />);
     expect(screen.getByRole("heading", { name: "Add a task" })).toBeInTheDocument();
     expect(screen.queryByText("Who does it")).not.toBeInTheDocument();
     expect(screen.queryByText("About")).not.toBeInTheDocument();
   });
 
-  it("on the page: asks About, the reader doing it by default (TP4)", () => {
+  it("on the page: asks About, the reader doing it by default", () => {
     render(<AddTaskDialog open onClose={jest.fn()} onAdded={jest.fn()} viewer={emma} />);
     expect(screen.getByText("About")).toBeInTheDocument();
     expect(screen.getByText("The task shows on this person’s profile.")).toBeInTheDocument();
     expect(screen.getByLabelText("Who does it")).toHaveTextContent("Emma Brown (you)");
   });
 
-  it("never disables Add task: pressed empty, every field says how to fix it and nothing is sent (TN2)", async () => {
+  it("never disables Add task: pressed empty, every field says how to fix it and nothing is sent", async () => {
     render(<AddTaskDialog open onClose={jest.fn()} onAdded={jest.fn()} viewer={emma} subject={anna} />);
     fireEvent.click(screen.getByRole("button", { name: "Add task" }));
     expect(await screen.findByText("Write what needs to be done")).toBeInTheDocument();

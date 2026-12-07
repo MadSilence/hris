@@ -29,11 +29,7 @@ type Props = {
   onRemove: () => void;
 };
 
-/**
- * Step 1 (sign-in-appearance § Layout, L1/L4): a dashed drop zone with the logo tile — a logo without its own
- * background always sits on white — its name, "Drop a new one or choose a file." and Remove. Uploads and saves at
- * once; no Save. Shared in spirit with first-run-welcome's drop zone, which is the photo's.
- */
+/** Step 1: a drop zone with the logo tile, its name and Remove. Uploads and saves at once; no Save. */
 export function LogoDropZone({ companyName, logoUrl, fileName, uploading, refused, readOnly, onFile, onRemove }: Props) {
   const t = useTranslations("settings.appearance.logo");
   const input = React.useRef<HTMLInputElement>(null);
@@ -52,8 +48,8 @@ export function LogoDropZone({ companyName, logoUrl, fileName, uploading, refuse
 
   const letter = (companyName.trim()[0] ?? "").toUpperCase();
 
-  // The tile (L1, L1-NoLogo, L6b): white 56, radius 12, a hairline. Without a logo it shows the upload icon where a
-  // file can be dropped, and the company's first letter where it cannot (view only).
+  // Without a logo the tile shows the upload icon where a file can be dropped, and the company's first
+  // letter where it cannot (view only).
   const tile = (
     <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-tint border border-divider bg-card appearance-logo-letter text-accent-text">
       {uploading ? (
@@ -70,7 +66,7 @@ export function LogoDropZone({ companyName, logoUrl, fileName, uploading, refuse
     </span>
   );
 
-  // View only (L6-ReadOnly, L6b): the tile and the logo's name — nothing to drop, no hint.
+  // View only: the tile and the logo's name — nothing to drop, no hint.
   if (readOnly) {
     return (
       <div className="flex items-center gap-4 rounded-card border border-divider p-4">

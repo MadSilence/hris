@@ -27,9 +27,8 @@ const SIZES = {
 } as const;
 
 /**
- * A person's round avatar: their photo, or their initials on the tint their name picks (SPEC § 4.7) — 600 at about a
- * third of the size, whatever the size (the widgets fixes A1, hub A9; `AvatarFallback` measures it). `ring` draws the
- * 2 px ring in the card's colour, for faces that overlap.
+ * A person's round avatar: their photo, or their initials on the tint their name picks. `ring` draws a ring in the
+ * card's colour, for faces that overlap.
  */
 export const PersonAvatar: React.FC<{
   name: string | null | undefined;

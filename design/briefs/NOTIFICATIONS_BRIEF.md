@@ -3,7 +3,7 @@
 **From the owner's side, 2026-11-18. Input for drawing, not a spec.** Everything in §§ 2, 5–7 is built and running, but
 **none of it was drawn by you** — the inbox, the preferences table, the unsubscribe page and the emails were made by the
 code side on the noddo package and its rules. The owner answered the open questions the same day (`(claude)/DECISIONS.md`
-§ "Notifications and the inbox — the audit's answers"), and **most of the answers were built the same evening** — the
+§ "Notifications"), and **most of the answers were built the same evening** — the
 data and the behaviour, on the existing screens; new screens are yours. Where something decided is still not in the
 code, this brief says **Decided — to be built**; where it was built today, **Built 2026-11-18**. Each screen is still drawn into `screens/<name>/spec.md` by `../HANDOFF.md`, and built only when its spec
 says `status: ready`.
@@ -541,8 +541,7 @@ A *Coming soon* page. Behind it, everything in § 5 is a catalogue in code.
 
 ## 11 · Questions for you — answer in the spec
 
-The owner's questions for this area are all answered (`(claude)/DECISIONS.md` § "Notifications and the inbox — the
-audit's answers"). Yours:
+The owner's questions for this area are all answered (`(claude)/DECISIONS.md` § "Notifications"). Yours:
 
 1. The inbox row: avatar or type icon; where the buttons sit; how an outcome looks next to the buttons it replaced.
 2. *Needs action*: grouped by date, by *Decide / Do / Read*, or by due date — and how much of a row survives on Home
@@ -576,4 +575,4 @@ built (*Signing cancelled*, § 5.6).
 | Unsubscribe page, Emails sent | `components/modules/email/components/` |
 | The types, and how each is emailed | `hris-api/…/features/notifications/catalog/types/`, `…/notifications/email/NotificationEmailPolicies.java` |
 | Email words | `hris-api/src/main/resources/i18n/emails*.properties` |
-| How the subsystem works; the work decided | `(claude)/technical_documentation/NOTIFICATIONS.md`; `(claude)/development_plan/NOTIFICATIONS_PLAN.md` |
+| How the subsystem works; the work decided | `(claude)/technical_documentation/NOTIFICATIONS.md`; `(claude)/development_plan/FINALIZATION_PLAN.md` § "Waiting on the designers" |

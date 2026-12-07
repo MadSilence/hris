@@ -9,12 +9,12 @@ import { hubFileUrl } from "@/models/hub";
 import { ID_BLOCKS, isSafeHref, newBlockId } from "./doc";
 
 /*
- * The hub's editor schema (CH5: TipTap, every package MIT). It is the backend's whitelist (`HubDocument`), node
+ * The hub's editor schema (TipTap, every package MIT). It is the backend's whitelist (`HubDocument`), node
  * for node and attribute for attribute: a TipTap default the backend does not know — a link's `title`, a cell's
  * `align`, an image's `src` — is taken out here, because the backend refuses a body rather than cleaning it.
  */
 
-/** Every top-level block keeps a stable `id` (§ 7.3 compares revisions by it); a new or split block gets a fresh one. */
+/** Every top-level block keeps a stable `id` (revisions are compared by it); a new or split block gets a fresh one. */
 export const BlockId = Extension.create({
   name: "hubBlockId",
   addGlobalAttributes() {

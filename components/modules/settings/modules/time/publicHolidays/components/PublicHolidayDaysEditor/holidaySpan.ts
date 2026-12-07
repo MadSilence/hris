@@ -8,10 +8,7 @@ export function holidaySpanDays(start: string, end: string): number {
   return Math.floor((to - from) / 86_400_000) + 1;
 }
 
-/**
- * Days off, not rows. Since providers hand us multi-day holidays as one span, a row and a day
- * stopped being the same thing — "5 days added" for Eid Al-Adha is the honest count, "1" is not.
- */
+/** Days off, not rows: providers hand multi-day holidays over as one span. */
 export function totalDraftDays(holidays: DraftHoliday[]): number {
   return holidays.reduce(
     (total, holiday) =>

@@ -128,8 +128,8 @@ describe("AssignPeopleModal — everyone who matches", () => {
     expect(preview).toHaveTextContent("1 person already has a calendar from another live rule");
     expect(preview).toHaveTextContent("This creates a live rule — everyone who matches now, and anyone who matches later.");
 
-    // The rule's segment is the reader's filters only — not the picker's "not assigned yet" filter,
-    // which would make everybody the rule assigns stop matching at once.
+    // The rule's segment is the reader's filters only — a "not assigned yet" filter would make
+    // everybody the rule assigns stop matching at once.
     expect(previewLiveRuleAction).toHaveBeenCalledWith({
       assignableType: "PUBLIC_HOLIDAY_CALENDAR",
       assignableId: "cal-de",

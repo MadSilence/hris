@@ -176,7 +176,7 @@ beforeEach(() => {
 });
 
 describe("AutomationEditor — turning on", () => {
-  it("holds a turn-on with missing details: the banner, the card's line, the first step's settings (F3)", async () => {
+  it("holds a turn-on with missing details: the banner, the card's line, the first step's settings", async () => {
     runCheck.mockResolvedValue(check({ problems: [{ stepId: "s1", field: "assignee", code: "REQUIRED", message: "" }] }));
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
@@ -187,7 +187,7 @@ describe("AutomationEditor — turning on", () => {
     expect(actions.turnOnAutomationAction).not.toHaveBeenCalled();
   });
 
-  it("asks about the requests already waiting (V6), turns on, and offers Undo", async () => {
+  it("asks about the requests already waiting, turns on, and offers Undo", async () => {
     runCheck.mockResolvedValue(check({ waitingCases: 6 }));
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
@@ -205,20 +205,20 @@ describe("AutomationEditor — turning on", () => {
     expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
   });
 
-  it("opens the plain turn-on dialog (F4) when nothing is waiting", async () => {
+  it("opens the plain turn-on dialog when nothing is waiting", async () => {
     runCheck.mockResolvedValue(check({ audiences: ["MANAGER"] }));
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText((_, el) => el?.tagName === "SPAN" && /^It runs for \d+.(people|person)\.$/.test(el.textContent ?? ""))).toBeInTheDocument();
-    // Who hears from it in words, not the backend's code (walk of 2026-11-07: "MANAGER will get…").
+    // Who hears from it in words, not the backend's code.
     expect(within(dialog).getByText("Their manager will get requests and notifications from it.")).toBeInTheDocument();
     expect(within(dialog).queryByText("Who should it run for?")).not.toBeInTheDocument();
   });
 });
 
 describe("AutomationEditor — the step menu and leaving", () => {
-  it("removes a step at once, with Undo, and asks to save before leaving (H2)", async () => {
+  it("removes a step at once, with Undo, and asks to save before leaving", async () => {
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "card s2" }));
     fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
@@ -244,7 +244,7 @@ describe("AutomationEditor — the step menu and leaving", () => {
     expect(push).toHaveBeenCalledWith("/automations");
   });
 
-  it("saves the draft and leaves from H2", async () => {
+  it("saves the draft and leaves from the unsaved-changes dialog", async () => {
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "card s1" }));
     fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
@@ -261,7 +261,7 @@ describe("AutomationEditor — the step menu and leaving", () => {
 });
 
 describe("AutomationEditor — the test run", () => {
-  it("expands the test run into its dialog without a new window (walk of 2026-11-07: the pick and the result were lost)", () => {
+  it("expands the test run into its dialog without a new window, keeping the pick and the result", () => {
     (globalThis as { testRunMounts?: number }).testRunMounts = 0;
     renderEditor({ tool: "test" });
     expect(screen.getByText("test run window")).toBeInTheDocument();
@@ -282,7 +282,7 @@ describe("AutomationEditor — read mode", () => {
     expect(screen.getByText("This automation is on. Changes apply to runs that start after you save.")).toBeInTheDocument();
   });
 
-  it("does not call a paused automation on while it is edited (walk of 2026-12-05)", () => {
+  it("does not call a paused automation on while it is edited", () => {
     renderEditor({ automation: { ...automation, status: "PAUSED" } });
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.queryByText(/This automation is on/)).not.toBeInTheDocument();
@@ -291,7 +291,7 @@ describe("AutomationEditor — read mode", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps a system automation read only, with its banner and no Edit (N4)", () => {
+  it("keeps a system automation read only, with its banner and no Edit", () => {
     renderEditor({ automation: { ...automation, status: "ACTIVE", origin: "SYSTEM" } });
     expect(screen.getByText("noddo keeps this automation. You can see it, not change it.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
@@ -299,7 +299,7 @@ describe("AutomationEditor — read mode", () => {
 });
 
 describe("AutomationEditor — Split by a condition", () => {
-  it("adds a split from the Add a step list, with Path 1 named and Anyone else (S10b)", async () => {
+  it("adds a split from the Add a step list, with Path 1 named and Anyone else", async () => {
     const draft = { name: automation.name, description: "", icon: null, definition };
     render(
       <TooltipProvider>
@@ -323,7 +323,7 @@ describe("AutomationEditor — Split by a condition", () => {
     expect(split).toContain('"name":"Path 1"');
   });
 
-  it("names the path without a condition on the card when a turn-on is held (S10c)", async () => {
+  it("names the path without a condition on the card when a turn-on is held", async () => {
     const split: StepSpec = {
       ...newStep("s1", "SPLIT"),
       question: "Which office are they in?",

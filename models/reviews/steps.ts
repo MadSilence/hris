@@ -1,5 +1,5 @@
 /**
- * The steps of a review that are not writing one (REVIEWS_PLAN.md 10.2–10.3): nominating peers, approving them,
+ * The steps of a review that are not writing one: nominating peers, approving them,
  * approving a manager review. Where each one's page is, and the check a nomination passes before it is sent.
  */
 import type { Nomination, ReviewStepKind } from "./index";

@@ -19,7 +19,7 @@ import {
   usePeopleImportRows,
 } from "@/components/modules/settings/modules/peopleImport/hooks";
 
-/** The error a lead nobody has yet gets (S2-1) — what *Clear Unknown Leads* empties. */
+/** The error a lead nobody has yet gets — what *Clear Unknown Leads* empties. */
 const LEAD_NOT_FOUND = "IMP00229";
 
 type Props = { anImport: PeopleImportDTO };
@@ -27,7 +27,7 @@ type Props = { anImport: PeopleImportDTO };
 const key = (rowNumber: number, column: number) => `${rowNumber}:${column}`;
 
 /**
- * The preview with an editor (IMPORT_NEXT_DESIGN.md § 9, item 6; S2-2): every row the check refused, its
+ * The preview with an editor: every row the check refused, its
  * mapped cells editable in place, each error under the cell it is about. **Save and Check** sends the
  * changed cells and removed rows with the import's version, and the answer is the file checked again.
  * Nothing is written to the company here — only the import's own rows.

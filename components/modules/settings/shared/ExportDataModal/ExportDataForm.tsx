@@ -21,14 +21,9 @@ export interface ExportDataFormProps {
   isLoading?: boolean;
   includedText: string;
   /**
-   * How many rows are about to leave, when the caller can count them.
-   *
-   * The button said "Export" and nothing else, so **the only way to find out which set you had taken
-   * was to open the file — usually after sending it.** A filtered list and an unfiltered one look
-   * identical from inside this dialog.
-   *
-   * Optional because not every export is a list: a single office's sheet has no count worth stating,
-   * and inventing one would be worse than the plain verb.
+   * How many rows are about to leave, when the caller can count them: a filtered and an unfiltered list
+   * look identical from inside this dialog. Zero is stated, not hidden: it warns that the filter is wrong.
+   * Optional: not every export is a list.
    */
   rowCount?: number;
   /**
@@ -177,10 +172,3 @@ export const ExportDataForm: FC<ExportDataFormProps> = ({
     </form>
   );
 };
-
-/**
- * The button says "Export 128 roles", or just "Export" when there is nothing honest to count.
- *
- * Zero is stated rather than hidden: a button offering to export nothing is the clearest possible
- * warning that the filter above it is wrong.
- */

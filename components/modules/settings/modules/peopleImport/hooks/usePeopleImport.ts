@@ -40,7 +40,7 @@ const unwrap = <T,>(result: ActionResult<T>): T => {
 };
 
 /**
- * The import the page shows â the newest one that is not over, or the last report. While it is being
+ * The import the page shows — the newest one that is not over, or the last report. While it is being
  * applied the page asks every second and a half: the job has nothing to push its progress with.
  */
 export const useCurrentPeopleImport = () => {
@@ -96,7 +96,7 @@ const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleI
 };
 
 /**
- * The upload â through the route handler rather than an action (the action body limit), and through
+ * The upload — through the route handler rather than an action (the action body limit), and through
  * `InternalApiClient.fetch` so a refusal is typed and a stale session is renewed like everywhere else.
  */
 export const useUploadPeopleImport = () => {

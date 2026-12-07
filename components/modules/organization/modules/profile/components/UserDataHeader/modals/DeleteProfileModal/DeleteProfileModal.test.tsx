@@ -29,7 +29,7 @@ describe("DeleteProfileModal", () => {
     expect(screen.getByText(/terminate the employment instead/i)).toBeInTheDocument();
   });
 
-  // WALK_QUESTIONS § 17: an already terminated person has no Terminate button to point at.
+  // An already terminated person has no Terminate button to point at.
   it("does not advise terminating a person who is already terminated", () => {
     open(null);
     expect(screen.queryByText(/terminate the employment instead/i)).not.toBeInTheDocument();

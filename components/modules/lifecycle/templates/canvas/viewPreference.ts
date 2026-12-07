@@ -24,6 +24,6 @@ export const writeViewPreference = (view: EditorView) => {
 
 /**
  * The view actually shown. Narrower than `md` there is only the list: the canvas is an editor for a
- * desktop, and a pinch-zoomed timeline on a phone is not offered (research § B.5).
+ * desktop, and a pinch-zoomed timeline on a phone is not offered.
  */
 export const effectiveView = (preferred: EditorView, narrow: boolean): EditorView => (narrow ? "list" : preferred);

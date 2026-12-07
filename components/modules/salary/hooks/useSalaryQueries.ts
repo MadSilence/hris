@@ -30,7 +30,7 @@ export const salaryQueryKeys = {
 
 const yearQuery = (year: number | null) => (year === null ? "" : `?year=${year}`);
 
-/** The tab (SK01, SK18): the short view for oneself, the full one for whoever holds the right. */
+/** The tab: the short view for oneself, the full one for whoever holds the right. */
 export const useSalaryOverview = (userId: string) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<SalaryOverviewDTO>({
@@ -39,7 +39,7 @@ export const useSalaryOverview = (userId: string) => {
   });
 };
 
-/** All changes (SK13), by year; `null` is All. */
+/** All changes, by year; `null` is All. */
 export const useSalaryChanges = (userId: string, year: number | null, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<SalaryChangesDTO>({
@@ -50,7 +50,7 @@ export const useSalaryChanges = (userId: string, year: number | null, enabled = 
   });
 };
 
-/** The Pay periods window (PP02); `null` opens on the latest year with a period. */
+/** The Pay periods window; `null` opens on the latest year with a period. */
 export const usePayPeriods = (userId: string, year: number | null, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<PayPeriodsDTO>({

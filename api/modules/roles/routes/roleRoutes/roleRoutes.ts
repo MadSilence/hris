@@ -38,6 +38,4 @@ export class RoleRoutes {
     }
 }
 
-// Export is the one transport that has to stream a binary through untouched.
-
 export const roleRoutes = new RoleRoutes(hrisApiRolesService);

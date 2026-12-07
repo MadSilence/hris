@@ -6,12 +6,8 @@ import {
 } from "@/models/attribute/DeleteImpact";
 
 /**
- * How long a dialog is allowed to say "checking\u2026" before it admits it does not know.
- *
- * The default is three retries with exponential backoff, so a dead endpoint kept the confirmation
- * dialog on "checking what depends on this" for about seven seconds \u2014 with Delete enabled the whole
- * time. These numbers are a snapshot taken at the moment somebody decides; one retry is generosity
- * enough, and being told "unknown" quickly is worth more than being told nothing slowly.
+ * One retry: a dead impact endpoint should make the dialog say "unknown" quickly, not "checking" for
+ * seconds with Delete enabled.
  */
 const IMPACT_RETRY = 1;
 

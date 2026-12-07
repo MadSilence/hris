@@ -91,8 +91,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    // A switch between two views, not a widening of one. Rule:
-    // `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
+    // A switch between two views, not a widening of one.
     const base = policies.filter((p) =>
       showArchived
         ? p.status === TimeOffPolicyStatus.Archived
@@ -125,7 +124,6 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
           </PageDescription>
         </div>
 
-        {/* Info block */}
         <div className="space-y-1 pb-1 pt-5">
           <h2 className="text-section-title text-primary">{t("policies.list.heading")}</h2>
           <p className="text-body text-tertiary">
@@ -223,8 +221,6 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                                 {tCommon("actions.open")}
                               </RowAction>
 
-                              {/* A policy is nine sections and a wizard; copying one was the
-                                  only way to start from something that already works. */}
                               <RowAction
                                 icon={<Icon icon={Copy01Icon} size="sm" />}
                                 onClick={() => onDuplicateAction(policy)}
@@ -250,16 +246,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                                 </RowAction>
                               )}
 
-                              {/*
-                                Archiving a policy used to be permanent: there was an /archive
-                                endpoint and no inverse, and /activate refuses an archived policy
-                                outright. The row simply stopped being actionable, with nothing
-                                saying it was one-way.
-
-                                It comes back as a draft rather than active, so restoring a policy
-                                and resuming accrual for everybody assigned to it stay two
-                                decisions.
-                              */}
+                              {/* Restores as a draft, not active: restoring and resuming accrual stay two decisions. */}
                               {policy.status === TimeOffPolicyStatus.Archived && (
                                 <RowAction
                                   icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />}

@@ -101,7 +101,6 @@ export class HrisApiRolesService {
   }
 
   public async deleteRole(id: string): Promise<UpdatedEntity> {
-    // Backend responds 204 No Content (no body), so don't read from the response.
     await hrisApiRolesClient.deleteRole(id);
     return { id };
   }

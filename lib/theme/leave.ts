@@ -1,17 +1,8 @@
 import { toTagColor, type TagColor } from "@/lib/theme/tags";
 
 /*
- * The leave palette (K01, `hris/design/screens/leave-colours`): how a time off policy's colour is drawn wherever leave
- * shows. A policy still stores a tag name (`TagColor` — the backend's enum); this is a second, separate set of values
- * for the same names, the `--leave-<name>-fill | -edge | -text` tokens in `styles/globals.css`. **Leave never reads
- * the tag palette, and nothing but leave reads this one.** Gray is not a policy's colour: it is "Away", leave whose
- * type the reader may not see.
- *
- *   approved   a pill in the fill, its words in the text colour
- *   pending    white (the card), a 1.5 px dashed edge in the edge colour, the words in the text colour
- *   marker     a 16 px circle of the fill with an 8 px dot of the edge in the middle (`PolicyMarker`)
- *
- * Written out in full so Tailwind finds every class in the source.
+ * The leave palette (`--leave-<name>-*`): a policy stores a `TagColor` name, but leave never reads the tag palette and
+ * nothing but leave reads this one. Gray is "Away". Written out in full so Tailwind finds every class.
  */
 export type LeaveClasses = {
   /** The tint: an approved pill, the marker's circle. */
@@ -24,7 +15,7 @@ export type LeaveClasses = {
   border: string;
   /** An approved pill: the fill and the text colour. */
   approved: string;
-  /** A pending pill: the card, a 1.5 px dashed edge, the text colour. */
+  /** A pending pill: the card, a dashed edge, the text colour. */
   pending: string;
 };
 

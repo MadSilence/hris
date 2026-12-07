@@ -17,23 +17,18 @@ export type TaskBoardHandlers = {
   onTick: (task: Task) => void;
   onMove: (task: Task, dueDate: string) => void;
   busy: ReadonlySet<string>;
-  /** The task just added: its card wears the accent ring for a moment (TM2). */
+  /** The task just added: its card wears the accent ring for a moment. */
   justAdded: string | null;
 };
 
-/**
- * The four columns and Coming up (profile-tasks § Layout 3–5; the Tasks page the same): Overdue · Today · Tomorrow ·
- * This week, equal, 14 apart, **always 310 high** — three cards and a bit of the fourth — scrolling inside with the
- * fade, "Nothing due" when empty; then Coming up, grouped by period, the page scrolling rather than the list.
- */
+/** The four columns (fixed height, scrolling inside), then Coming up grouped by period. */
 export const TaskBoard: React.FC<
   TaskBoardHandlers & {
     tasks: Task[];
     today: string;
     who: TaskWho;
-    /** The last line of Coming up: "That’s everything planned for Anna." */
     endLine: string;
-    /** Coming up when it is empty: "Nothing coming up for Lena." — only when a filter left it so. */
+    /** Shown only when a filter left Coming up empty. */
     emptyComingUp?: string | null;
   }
 > = ({ tasks, today, who, endLine, emptyComingUp, ...handlers }) => {
@@ -131,7 +126,6 @@ export const TaskBoard: React.FC<
   );
 };
 
-/** The four skeleton columns and the skeleton rows while the tasks load (TG08, TP9). */
 export const TaskBoardSkeleton: React.FC = () => (
   <div className="flex flex-col gap-8" aria-busy="true">
     <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-4">

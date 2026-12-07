@@ -10,16 +10,13 @@ import { FolderGlyph } from "../PersonalDocumentsFolderCard/PersonalDocumentsFol
 type PersonalDocumentsBreadcrumbsProps = {
   items: BreadcrumbItem[];
   onNavigate: (index: number) => void;
-  /** The open folder's look, drawn as its icon tile before its name (T01, DT29); absent for the trash. */
+  /** The open folder's look, drawn as its icon tile before its name; absent for the trash. */
   current?: { icon?: string | null; color?: string | null } | null;
-  /** "4 files" after the trail (T01, T10). */
+  /** "4 files" after the trail. */
   count?: number;
 };
 
-/**
- * Inside a folder (documents-tab T01, DT29): "Documents" 18/26 grey › the folder's icon tile 28 and its name 18/26 600
- * in Ink, then "4 files". The trash opens the same way: Documents › Trash (T10).
- */
+/** Inside a folder: "Documents" › the folder's icon tile and its name, then "4 files". The trash: Documents › Trash. */
 export const PersonalDocumentsBreadcrumbs: React.FC<PersonalDocumentsBreadcrumbsProps> = ({
   items,
   onNavigate,

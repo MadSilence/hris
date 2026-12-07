@@ -41,11 +41,9 @@ const COUNT_KEYS: GoLiveCountKey[] = [
 ];
 
 /**
- * Settings → *Go live* (DEMO_PLAN.md 6.6; R5.3, B2, P3): the company's state, the Keep/Delete list of the example's
- * set-up with what goes regardless, one confirmation naming what cannot be undone — then "waiting for activation"
- * until the operator acts, then the progress, as the setup wizard's. One way only: nothing here leads back.
- *
- * The first build follows `technical_documentation/ui/` and waits for the designers' review (`hris/design/briefs/`).
+ * Settings → *Go live*: the Keep/Delete list of the example's set-up with what goes regardless, one confirmation naming
+ * what cannot be undone, then "waiting for activation" until the operator acts, then the progress. One way only:
+ * nothing here leads back.
  */
 export function GoLiveContainer() {
   const state = useCompanyState();
@@ -124,7 +122,7 @@ function Choose({ items, counts, demo, live }: {
 
   return (
     <>
-      {/* Walk of 2026-11-14: an empty trial was told its sample people would be deleted — it has none. */}
+      {/* An empty trial was told its sample people would be deleted — it has none. */}
       {demo && <p className="text-body text-secondary">{t("description")}</p>}
 
       {!demo ? (

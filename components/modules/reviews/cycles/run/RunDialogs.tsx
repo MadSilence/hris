@@ -24,7 +24,7 @@ import { REVIEW_KIND_KEYS, reviewNoticeLines, type Cycle, type PersonRow, type R
 
 const nameOf = (u: PickedUser, fallback: string) => [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || fallback;
 
-/** Peers for one person, chosen by whoever runs the cycle (R2), within the cycle's fewest and most. */
+/** Peers for one person, chosen by whoever runs the cycle, within the cycle's fewest and most. */
 export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }: {
   person: PersonRow | null;
   open: boolean;
@@ -103,7 +103,7 @@ export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }:
   );
 }
 
-/** Hands an open review to somebody else; what was typed goes with it (R6). */
+/** Hands an open review to somebody else; what was typed goes with it. */
 export function ReassignDialog({ target, open, onCloseAction, onDoneAction }: {
   target: { assignmentId: string; kind: ReviewKind; subjectName: string; reviewerName: string; suggestion?: PickedUser | null } | null;
   open: boolean;

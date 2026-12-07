@@ -27,11 +27,7 @@ jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({
   },
 }));
 
-/**
- * The walk of 2026-11-23: the first person assigned to a policy turned the empty state into the list,
- * and the open Assign window — drawn inside each branch — was remounted and reset to an empty picker,
- * losing the result it had just shown.
- */
+/** The first assignment turns the empty state into the list; the open Assign window must not remount and reset. */
 describe("PolicyAssignmentsTab — the first assignment", () => {
   it("keeps the open Assign window mounted when the empty state becomes the list", () => {
     assignments = [];

@@ -9,12 +9,8 @@ import type {
 import { toActionError } from "@/lib/errors/withActionError";
 
 /**
- * The person profile's one save: **one `PATCH /users/{id}`**, one transaction on the server.
- *
- * It used to be up to five calls — `/update`, then the manager, job, office and legal-entity
- * endpoints one after another — so a refusal on the fourth left the first three written. Now the
- * server checks every field the patch carries before it writes any of them, and a field the caller may
- * not edit refuses the whole save (as `/update` always did).
+ * The person profile's one save: **one `PATCH /users/{id}`**, one transaction on the server. The server checks every
+ * field the patch carries before it writes any of them, and a field the caller may not edit refuses the whole save.
  */
 export async function updateUserAction(
   submission: UpdateUserActionInput

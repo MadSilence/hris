@@ -24,12 +24,7 @@ export enum TimeOffRestrictionBehavior {
   Warn = "WARN",
 }
 
-/**
- * One rule that can stop leave being taken.
- *
- * Blackouts and coverage caps are two different rules and one object: they share a scope, a moment
- * of evaluation, a block-or-warn outcome, and the fact that the honest answer is per day.
- */
+/** One rule that can stop leave: a blackout or a coverage cap — same scope, evaluation and block-or-warn outcome. */
 export interface TimeOffPolicyRestrictionDTO {
   id: string;
   policyId: string;

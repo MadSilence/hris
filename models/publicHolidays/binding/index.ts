@@ -1,5 +1,5 @@
 /**
- * Who gets which holiday calendar (PUBLIC_HOLIDAYS.md § "Who gets which calendar"): a calendar bound to an
+ * Who gets which holiday calendar: a calendar bound to an
  * office, a legal entity or the company default reaches everybody who works there through a live rule of
  * the automation engine. Mirrors `HolidayCalendarBindingDTOs` and `AutomationDTOs.BindingRef` in Java.
  */

@@ -15,7 +15,7 @@ type PersonalDocumentsFoldersSectionProps = {
   onDropFiles?: (folder: DocumentFolderDTO, files: File[]) => void;
 };
 
-/** "Folders 4" and a row of tiles above the files, never as rows in the list (documents-tab § 2). */
+/** "Folders 4" and a row of tiles above the files, never as rows in the list. */
 export const PersonalDocumentsFoldersSection: React.FC<PersonalDocumentsFoldersSectionProps> = ({
   folders,
   fileCounts,

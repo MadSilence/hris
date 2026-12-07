@@ -6,8 +6,8 @@ import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { buttonVariants } from "@/components/desact/button";
 
 /**
- * `/link-expired` — where any token page sends a dead link that has nothing better to say (sign-in-link-pages N1).
- * The invitation (G5) and the phone photo (P10) keep their own.
+ * `/link-expired` — where any token page sends a dead link that has nothing better to say.
+ * The invitation and the phone photo keep their own.
  */
 export const dynamic = "force-dynamic";
 

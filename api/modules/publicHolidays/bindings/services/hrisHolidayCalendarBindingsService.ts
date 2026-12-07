@@ -7,7 +7,7 @@ import type {
 } from "@/models/publicHolidays/binding";
 
 /**
- * Who gets which holiday calendar (PUBLIC_HOLIDAYS.md § "Who gets which calendar"): a calendar bound to an
+ * Who gets which holiday calendar: a calendar bound to an
  * office, a legal entity or the company default. Java decides what binding means — this only carries it.
  */
 export class HrisHolidayCalendarBindingsService {

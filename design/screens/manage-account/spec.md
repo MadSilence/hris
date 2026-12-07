@@ -57,10 +57,10 @@ Every string above, sentence case, US English. First names in sentences, full na
 - **Images of the real screen:** not taken yet.
 
 ## Built from manage-account-answers (AQ-06, AQ-07, AQ-08 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/manage-account-answers`, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"
+*`hris/design/handoffs/2026-11-20-answers-from-design/specs/manage-account-answers`, the build `(claude)/HISTORY.md` § "Identity, sessions and isolation"
 item 6. Code: `ManageAccountDialog` and `modals/AccountAccessModal` (both with tests). Not walked yet.*
 - **AQ-06 · Reset two-step login** is one window: "Reset {first}’s two-step login?", the line, the admin's own proof, the
-  tick, Cancel · Reset. The proof follows step-up's rule (`MFA_DESIGN.md` § 3.5): **"Your password"** for an admin with
+  tick, Cancel · Reset. The proof follows step-up's rule (`(claude)/technical_documentation/MFA.md` § 4): **"Your password"** for an admin with
   no factor; **"Code from your authenticator app"** (with "Use a backup code") for an admin with one — the owner's rule
   kept; **"Enter the code we sent to you"** for an admin who logs in by code (the code is emailed as the window opens).
   The line's second sentence follows the proof. The proof rides on `POST /users/{id}/mfa/reset` and is the step-up.

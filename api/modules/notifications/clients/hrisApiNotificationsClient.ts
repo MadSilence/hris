@@ -21,7 +21,7 @@ import {
 export class HrisApiNotificationsClient {
   private readonly PATH = "/notifications";
 
-  /** One page of the inbox (B5). */
+  /** One page of the inbox. */
   public async list(query: NotificationPageQuery = {}): Promise<NotificationPage> {
     const dto = await hrisApiClient.get<{ items: NotificationDTO[]; nextCursor: string | null }>(
       `${this.PATH}${notificationPageQueryString(query)}`,
@@ -74,7 +74,7 @@ export class HrisApiNotificationsClient {
     await hrisApiClient.put<void>(`${this.PATH}/preferences/${category}/${channel}`, { enabled });
   }
 
-  /** What waits on the caller — one list for the inbox, Home and a profile (A1). Lives at `/me/actions`. */
+  /** What waits on the caller — one list for the inbox, Home and a profile. Lives at `/me/actions`. */
   public async waitingOnMe(): Promise<WaitingOnMe> {
     const dto = await hrisApiClient.get<Omit<WaitingOnMe, "requests"> & { requests: TimeOffRequestDTO[] }>("/me/actions");
     // Leave reads as the awaiting-me list does: through the time-off mapper, never as raw DTOs.

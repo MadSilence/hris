@@ -1,7 +1,7 @@
 import type { Overview } from "@/models/hub";
 
 /**
- * The *Must-read pages open* tile's hint (CM01; WALK_QUESTIONS § 44): "No must-read pages" only when there are none at
+ * The *Must-read pages open* tile's hint: "No must-read pages" only when there are none at
  * all — with none open but some past the deadline it counts those, as its neighbour *Missed the deadline* does.
  */
 export const mustReadHint = (

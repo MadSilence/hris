@@ -3,8 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DeleteGroupModal } from "./DeleteGroupModal";
 import { AttributeGroup } from "@/models/attribute/AttributeGroup";
 
-// The delete modals fetch an impact preview (values / people affected). That needs a QueryClient and
-// the app-data context, neither of which belongs in a modal rendering test — stub the hook instead.
+// The impact preview needs a QueryClient and the app-data context — stub the hook instead.
 const groupImpact = { data: undefined, isLoading: false, error: undefined } as {
   data?: { attributeCount: number; valueCount: number; peopleCount: number };
   isLoading: boolean;
@@ -86,7 +85,6 @@ describe("DeleteGroupModal", () => {
       ),
     ).toBeInTheDocument();
 
-    // The warning now talks about what happens to references, not about "employee data".
     expect(
       screen.getByText(/saved views or filters referencing them will be updated/i),
     ).toBeInTheDocument();
@@ -134,9 +132,7 @@ describe("DeleteGroupModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
   });
 
-  // Three outcomes, not two. Before this the loading state, the failure and a genuinely empty
-  // section all rendered the same vague sentence, so the reader could not tell an empty section
-  // from an unreachable API before pressing Delete.
+  // Loading, failure and a genuinely empty section must each read differently.
   describe("what it says about the impact", () => {
     it("says it is still asking, and will not let Delete be pressed meanwhile", () => {
       groupImpact.isLoading = true;

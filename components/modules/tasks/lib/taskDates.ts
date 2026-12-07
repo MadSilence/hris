@@ -7,11 +7,7 @@ const utc = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
 const capitalise = (text: string) => (text ? text[0].toLocaleUpperCase() + text.slice(1) : text);
 
-/**
- * The dates of the Tasks screens, in the page's language and the company's order (profile-tasks § Words): a task's
- * date with its weekday "Tue, 24 Nov" (another year "18 Dec 2025"), a column's day "Wed 25", a month group "December" —
- * "January 2027" in another year.
- */
+/** The Tasks screens' dates, in the page's language and the company's order; another year adds the year. */
 export const useTaskDates = () => {
   const dates = useShortDates();
   const locale = useDisplayLocale();

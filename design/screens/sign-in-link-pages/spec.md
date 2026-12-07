@@ -52,7 +52,7 @@ None.
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** N1 `/link-expired`, N3 `?reason=ended`. Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+- **Where to see it:** N1 `/link-expired`, N3 `?reason=ended`. Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:** nothing known.
 
 ### Built from the designers' answers of 2026-11-20 (2026-11-23)

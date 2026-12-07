@@ -5,9 +5,9 @@ import { cn } from "@/lib/cn";
 import { CurrencyCode, CurrencyMenu } from "./CurrencyMenu";
 
 /**
- * An amount and its currency in one field (SK04, SK09, SK25): the code with its chevron on the left — the currency
+ * An amount and its currency in one field: the code with its chevron on the left — the currency
  * menu, opening under the whole field — then the amount. The amount is typed as text and read by {@link parseAmount}.
- * Without `onCurrencyChange` the code is only shown: an extra is paid in the salary's currency (SD9, 2026-12-03).
+ * Without `onCurrencyChange` the code is only shown: an extra is paid in the salary's currency.
  */
 export function MoneyInput({
   id,

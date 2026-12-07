@@ -7,7 +7,6 @@ export default async function ProcessesPage() {
   const t = await getTranslations("lifecycle");
   return (
     <PageGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="VIEW">
-      {/* Full height for the same reason as Tasks — see that page. `6rem` is the shell's padding. */}
       <div className="flex h-(--page-fill-height) w-full max-w-6xl flex-col gap-4">
         <div className="shrink-0">
           <PageTitle>{t("pages.processesTitle")}</PageTitle>

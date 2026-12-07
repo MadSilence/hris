@@ -25,8 +25,7 @@ import { withTestLocale } from "@/test/nextIntl";
  * The one place a date becomes text.
  *
  * Two rules are worth pinning above all: a calendar date is never moved by a zone, and the order is the
- * company's, by its country — nobody chooses it and the browser has no say (DECISIONS.md § "The designers' Home
- * fixes, round 1").
+ * company's, by its country — nobody chooses it and the browser has no say.
  */
 describe("formatDisplayDate", () => {
   afterEach(() => resetDisplayPreferences());
@@ -67,8 +66,7 @@ describe("formatDisplayDate", () => {
   });
 
   it("reads an instant in the chosen zone", () => {
-    // 23:30 UTC is already the thirteenth in Warsaw and still the twelfth in New York. This is the
-    // question `analysis/DATES_NUMBERS_TZ_ANALYSIS.md` § 4 asked, answered.
+    // 23:30 UTC is already the thirteenth in Warsaw and still the twelfth in New York.
     const instant = "2026-03-12T23:30:00Z";
 
     setDisplayPreferences({ timeZone: "Europe/Warsaw" });
@@ -107,7 +105,7 @@ describe("formatDisplayDate", () => {
 /**
  * The server's position: no `LocaleBridge` has run and no `<html lang>` says anything — on the server neither
  * exists, and the module variable is never set there because it is shared by every request. A date rendered
- * there learns its language only from the caller (the walk saw an English date in a Russian sentence).
+ * there learns its language only from the caller.
  */
 describe("formatDisplayDate with an explicit language", () => {
   beforeEach(() => {
@@ -172,7 +170,7 @@ describe("useDateFormatter", () => {
   });
 });
 
-describe("the short style (C1)", () => {
+describe("the short style", () => {
   const today = new Date(2026, 10, 5);
   const en = { today, language: "en" } as const;
   const us = { today, language: "en", dateStyle: "US" } as const;
@@ -185,12 +183,12 @@ describe("the short style (C1)", () => {
     expect(formatShortDate("2025-11-11", us)).toBe("Nov 11, 2025");
   });
 
-  it("puts a comma after the weekday of one date in both orders (widgets A5)", () => {
+  it("puts a comma after the weekday of one date in both orders", () => {
     expect(formatShortDate("2026-11-18", { ...en, weekday: true })).toBe("Wed, 18 Nov");
     expect(formatShortDate("2026-11-18", { ...us, weekday: true })).toBe("Wed, Nov 18");
   });
 
-  it("drops any year with hideYear (widgets A7)", () => {
+  it("drops any year with hideYear", () => {
     expect(formatShortDate("2027-01-08", { ...en, hideYear: true })).toBe("8 Jan");
     expect(formatShortDate("2027-01-08", { ...us, hideYear: true })).toBe("Jan 8");
     expect(formatShortRange("2027-02-16", "2027-02-20", { ...en, hideYear: true })).toBe("16–20 Feb");
@@ -224,7 +222,7 @@ describe("the short style (C1)", () => {
     expect(formatShortDate("2026-11-18", { today, language: "ru", dateStyle: "US" })).toMatch(/^18 нояб/);
   });
 
-  it("writes September in three letters, never Sept (W7)", () => {
+  it("writes September in three letters, never Sept", () => {
     expect(formatShortDate("2026-09-14", en)).toBe("14 Sep");
     expect(formatShortDate("2026-09-14", us)).toBe("Sep 14");
     expect(formatShortRange("2026-09-14", "2026-09-18", en)).toBe("14–18 Sep");
@@ -259,7 +257,7 @@ describe("the week start", () => {
   });
 });
 
-describe("the company's clock (the owner, 2026-11-18)", () => {
+describe("the company's clock", () => {
   const morning = new Date(Date.UTC(2026, 10, 18, 9, 5));
   const evening = new Date(Date.UTC(2026, 10, 18, 21, 5));
 
@@ -282,7 +280,7 @@ describe("the company's clock (the owner, 2026-11-18)", () => {
   });
 });
 
-describe("a day inside this week (widgets A6)", () => {
+describe("a day inside this week", () => {
   // Thursday 19 November 2026; the week starts on Monday 16.
   const today = new Date(2026, 10, 19);
   const en = { today, language: "en", weekStartsOn: 1 } as const;
@@ -311,7 +309,7 @@ describe("a day inside this week (widgets A6)", () => {
   });
 });
 
-describe("relative time (widgets A8)", () => {
+describe("relative time", () => {
   const now = new Date("2026-11-19T12:00:00Z");
   const labels = { minutes: (n: number) => `${n}m ago`, hours: (n: number) => `${n}h ago`, yesterday: "Yesterday" };
 
@@ -333,7 +331,7 @@ describe("relative time (widgets A8)", () => {
   });
 });
 
-/** The date field takes a typed date (X5 / AQ-02) in the company's order (U9). */
+/** The date field takes a typed date in the company's order. */
 describe("parseTypedDate", () => {
   const iso = (d: Date | null) => (d ? dateToISO(d) : null);
   const today = new Date(2026, 10, 23);

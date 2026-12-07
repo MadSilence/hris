@@ -13,7 +13,7 @@ import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 const GRID = "minmax(0,1fr) 120px 160px";
 
 /**
- * Totals by currency (PP15): every currency with its people and its sum, most people first; a search on top; scrolls
+ * Totals by currency: every currency with its people and its sum, most people first; a search on top; scrolls
  * with the fade; a currency opens the page filtered to it. Opened from "Show all 30 currencies ›" under the total.
  */
 export function TotalsByCurrencyDialog({

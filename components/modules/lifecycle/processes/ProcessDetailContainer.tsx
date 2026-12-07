@@ -60,7 +60,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const [taskOf, setTaskOf] = useState<Task | null>(null);
   const canEdit = useCanAccess("PEOPLE.LIFECYCLE_PROCESSES", "EDIT");
   const { userId: me } = useCurrentUser();
-  // A1: how each Sign task's signing stands or ended — read only when the process has one.
+  // How each Sign task's signing stands or ended — read only when the process has one.
   const hasSigning = Boolean(process?.tasks.some((task) => task.kind === "SIGN" && task.envelopeId));
   const signings = useEnvelopesForPerson(hasSigning ? process?.target.id ?? "" : "");
 
@@ -71,7 +71,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
 
   const open = !process.closedAt;
   const leaving = process.type === "OFFBOARDING";
-  // The same role either way; an offboarding calls it by its own name (Q4 of 2026-11-02).
+  // The same role either way; an offboarding calls it by its own name.
   const managerLabel = assigneeKindText(t, "ONBOARDING_MANAGER", process.type);
   const leavingArg = leaving ? "yes" : "no";
   const act = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>, success?: string) => {
@@ -99,7 +99,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
               })}
             </h1>
             <ProcessStatusBadge status={process.status} />
-            {/* Said in the text line only, an archived process looked like any other (walk, SWEEP S11). */}
+            {/* Said in the text line only, an archived process looked like any other. */}
             {process.archivedAt && <StatusBadge status="archived" />}
           </div>
           <p className="text-body text-tertiary">
@@ -307,7 +307,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
         title={t("processDetail.deleteTitle")}
         confirmLabel={tCommon("actions.delete")}
         destructive
-        // Seen live: Delete was pressable while the dialog still said "Working out what this removes…".
+        // Not while the impact is still being worked out.
         confirmDisabled={impact.isLoading}
         onCancelAction={() => setDialog(null)}
         onConfirmAction={async () => {

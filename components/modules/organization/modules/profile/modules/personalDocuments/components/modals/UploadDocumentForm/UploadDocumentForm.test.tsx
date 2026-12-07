@@ -26,10 +26,8 @@ beforeAll(() => {
   });
 });
 
-// The real Select renders through a portal; a plain <select> keeps the assertions readable. They
-// are told apart by position (folder, visibility, category — the order they are rendered in) — a
-// label baked into the mock would have to be recomputed on every re-render, which is a race, not
-// a fixture.
+// The real Select renders through a portal; a plain <select> keeps the assertions readable. They are told apart by
+// position (folder, visibility, category): a label in the mock would be recomputed on every re-render, a race.
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/components/desact/select", () => ({
   Select: ({
@@ -105,7 +103,7 @@ describe("UploadDocumentForm", () => {
     renderForm();
 
     expect(screen.getByLabelText(/^files$/i)).toBeInTheDocument();
-    // M3 (DT14): the area itself is the button — no label above it, no button inside it.
+    // The area itself is the button — no label above it, no button inside it.
     expect(screen.getByText(/^drop files here$/i)).toBeInTheDocument();
     expect(screen.getByText(/^or choose them$/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /choose files/i })).not.toBeInTheDocument();
@@ -130,7 +128,7 @@ describe("UploadDocumentForm", () => {
   it("hides the category picker when the company has none", () => {
     renderForm();
 
-    // The folder remains (visibility is a segmented choice since M3); the category picker is the only conditional one.
+    // The folder remains (visibility is a segmented choice); the category picker is the only conditional one.
     expect(screen.queryAllByRole("combobox")).toHaveLength(1);
   });
 
@@ -185,7 +183,7 @@ describe("UploadDocumentForm", () => {
 
     const fileName = screen.getByTitle(longFile.name);
 
-    // One ellipsis character before the extension, never three dots (walk 2026-12-02: "n_e....jpg").
+    // One ellipsis character before the extension, never three dots.
     expect(fileName).toHaveTextContent(/^573100011_840662625139539_2498625148756301642_n_ext…\.jpg$/);
   });
 
@@ -298,7 +296,7 @@ describe("UploadDocumentForm", () => {
     expect(onCancelAction).toHaveBeenCalledTimes(1);
   });
 
-  it("holds the fields while loading, and keeps Cancel live (DT15)", () => {
+  it("holds the fields while loading, and keeps Cancel live", () => {
     renderForm({ isLoading: true });
 
     expect(screen.getByLabelText(/^files$/i)).toBeDisabled();
@@ -308,7 +306,7 @@ describe("UploadDocumentForm", () => {
     expect(screen.getByRole("button", { name: /^upload$/i })).toHaveAttribute("data-loading", "true");
   });
 
-  it("opens with the files dropped on it, and a refused file says why (M3)", () => {
+  it("opens with the files dropped on it, and a refused file says why", () => {
     const refused = new File(["x"], "virus.exe", { type: "application/octet-stream", lastModified: 1 });
     renderForm({
       initialFiles: [file, refused],

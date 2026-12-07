@@ -4,7 +4,7 @@ import { Calendar } from "./calendar";
 const nov = (d: number) => new Date(2026, 10, d);
 const day = (iso: string) => document.querySelector<HTMLButtonElement>(`[data-day="${iso}"]`)!;
 
-/** The one range look (DATE-RANGE, AQ-02): accent circles at the ends, the band centre to centre. */
+/** Range: accent circles at the ends, the band centre to centre. */
 describe("Calendar — a range", () => {
   it("fills the two ends and bands the days between", () => {
     render(<Calendar mode="range" selected={{ from: nov(3), to: nov(5) }} onSelect={() => {}} defaultMonth={nov(1)} />);

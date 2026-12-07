@@ -31,8 +31,7 @@ describe("usePeopleGroups — what a band is named from", () => {
     post.mockReset().mockImplementation(countFor);
   });
 
-  // Walk 2026-12-02: a Default User may not read /departments (a settings read); the 403 was swallowed and all twelve
-  // people were banded under "No department" while each row showed its department.
+  // A Default User may not read /departments (a settings read): the bands must not all fall under "No department".
   it("names the bands from the values of the field the reader may see, not from the settings catalogue", async () => {
     get.mockResolvedValue([
       { id: "d-sales", name: "Sales" },

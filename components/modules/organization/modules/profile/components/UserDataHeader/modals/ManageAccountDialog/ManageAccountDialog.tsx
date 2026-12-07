@@ -18,7 +18,7 @@ import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-// No "confirm it is you" on these acts (O3, QA31) but over a protected account: the server still asks then, and
+// No "confirm it is you" on these acts but over a protected account: the server still asks then, and
 // `withStepUpAction` answers that one case — on anybody else it is a plain call.
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { unlinkPersonFromProviderAction } from "@/components/modules/identity/actions";
@@ -61,14 +61,9 @@ type Props = {
 };
 
 /**
- * *Manage account* (manage-account spec, MA1–MA6): another person's sign-in in one 800 dialog — how they log in,
- * their devices, the emails sent to them, their data, and blocking. Opened from ⋯ by a holder of `PEOPLE.PROFILE`
- * BLOCK over the person (R13); a row needing another right is hidden — the emails need MANAGE, the export EDIT, the
- * company sign-on link `SETTINGS.IDENTITY` MANAGE. UX only: Java decides every read and every act.
- *
- * Reset two-step login, Block and Unblock open small windows over it (manage-account-answers: AQ-06 with the owner's
- * out-of-band tick, U3; AQ-07 with an optional reason); Unlock keeps its confirm (our lock stays, U2). The rest act at
- * once with a toast. A bounced address is the first row of Login, with "Try again" (AQ-08).
+ * *Manage account*: another person's sign-in — how they log in, their devices, the emails sent to them, their data, and
+ * blocking. Opened by a holder of `PEOPLE.PROFILE` BLOCK over the person; a row needing another right is hidden (emails
+ * MANAGE, export EDIT, the company sign-on link `SETTINGS.IDENTITY` MANAGE). UX only: Java decides every read and act.
  */
 export function ManageAccountDialog({ open, onCloseAction, user, fullName, onChangedAction }: Props) {
   const t = useTranslations("organization");
@@ -78,7 +73,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   const canUnlinkSso = useCanAccess("SETTINGS.IDENTITY", "MANAGE");
   const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
   const canSeeEmails = rights.includes("MANAGE");
-  // Carrying data out is an EDIT; never inside an impersonation, which Java refuses anyway (P17).
+  // Carrying data out is an EDIT; never inside an impersonation, which Java refuses anyway.
   const canExport = rights.includes("EDIT") && !impersonating;
 
   const [view, setView] = useState<"main" | "emails">("main");
@@ -144,7 +139,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   };
 
   const deviceName = (session: PersonSessionDTO) => {
-    // An outside AI client is named by itself and its host, not by a browser it does not have (1.6).
+    // An outside AI client is named by itself and its host, not by a browser it does not have.
     if (session.authMethod === "OAUTH_CLIENT") {
       const client = session.clientName ?? session.clientHost ?? t("profile.manageAccount.sessions.unknownDevice");
       return {
@@ -164,7 +159,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
 
   const overview = account.data;
   const isBlocked = overview?.accountStatus === "BLOCKED";
-  // Set to inactive ends the sign-in with a block of its own (U8): the person is Inactive, not Blocked, and comes back
+  // Set to inactive ends the sign-in with a block of its own: the person is Inactive, not Blocked, and comes back
   // through Set to active in the header's ⋯ rather than through Unblock.
   const isInactive = isBlocked && overview?.blockedBy === "INACTIVE";
   const loadFailed = account.isError || sessions.isError;
@@ -258,11 +253,10 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                 </div>
               )}
 
-              {/* Login */}
               <Section heading={t("profile.manageAccount.login.heading")}>
                 {!overview ? <SkeletonRows count={2} /> : (
                   <>
-                    {/* Only when an email bounced (AQ-08): Try again lifts the block and sends again at once. */}
+                    {/* Only when an email bounced: Try again lifts the block and sends again at once. */}
                     {suppression && address && (
                       <Row
                         label={t("profile.manageAccount.login.email")}
@@ -322,7 +316,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                         value={t("profile.manageAccount.login.twoStepOn")}
                         action={
                           // A protected account is reset only by a System Owner, or by an Admin when it is not an
-                          // owner's (MFA_DESIGN.md § 3.8, A-5): the server says which — no Reset it would refuse.
+                          // owner's: the server says which — no Reset it would refuse.
                           overview.mayReset && (
                             <RowLink onClick={() => setConfirm("RESET_MFA")}>
                               {t("profile.manageAccount.login.reset")}
@@ -378,7 +372,6 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                 )}
               </Section>
 
-              {/* Sessions */}
               <Section
                 heading={isBlocked || !sessions.data
                   ? t("profile.manageAccount.sessions.headingPlain")
@@ -400,7 +393,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                   sessions.data.map((session) => {
                     const name = deviceName(session);
                     return (
-                      // B2: the device and the time; the address it came from is in the tooltip.
+                      // The device and the time; the address it came from is in the tooltip.
                       <Row
                         key={session.id}
                         label={name.label}
@@ -501,7 +494,6 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
         </DialogContent>
       </Dialog>
 
-      {/* The small windows over the dialog: Block and Unblock (AQ-07), Reset two-step login (AQ-06, U3), Unlock (U2). */}
       <AccountAccessModal
         kind={confirm}
         userId={user.id}
@@ -511,7 +503,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
         onChangedAction={refresh}
       />
 
-      {/* MA5 — accent, not red: nothing is lost. */}
+      {/* Accent, not red: nothing is lost. */}
       <ConfirmActionModal
         isOpen={logOutAllOpen}
         title={t("profile.manageAccount.logOutConfirm.title", { name: firstName })}
@@ -540,7 +532,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   );
 }
 
-/** A section: a 16/24 heading over a line, an optional link on its right, rows below. */
+/** A section: a heading over a line, an optional link on its right, rows below. */
 function Section({ heading, action, children }: {
   heading: string;
   action?: React.ReactNode;
@@ -557,7 +549,7 @@ function Section({ heading, action, children }: {
   );
 }
 
-/** A row: key 200 · value · action, a line under it. `tooltip` replaces the value's own title. */
+/** A row: key · value · action. `tooltip` replaces the value's own title. */
 function Row({ label, value, action, tooltip }: {
   label: string;
   value: string;
@@ -582,7 +574,6 @@ function Row({ label, value, action, tooltip }: {
   );
 }
 
-/** The accent text link of a row or a heading, 13/20 500. */
 function RowLink({ onClick, busy = false, children }: { onClick: () => void; busy?: boolean; children: React.ReactNode }) {
   return (
     <Button type="button" variant="link" size="sm" className={cn("font-medium")} loading={busy} onClick={onClick}>

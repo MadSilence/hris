@@ -12,7 +12,7 @@ import { JoinsGroupFields, NoSettingsLine } from "./OtherTriggerFields";
 import type { TriggerPartProps } from "./triggerPartProps";
 
 /**
- * One trigger's settings (T1–T6) inside the step settings window, under "What starts it". Read mode (R3) shows icon
+ * One trigger's settings inside the step settings window, under "What starts it". Read mode shows icon
  * rows instead of fields. Nothing here when there is no trigger yet — the editor shows the trigger list then.
  */
 export const TriggerFields: React.FC<TriggerFieldsProps> = ({ definition, catalog, readOnly, problems, onChange, onOpenWho }) => {

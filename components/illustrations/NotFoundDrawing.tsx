@@ -6,15 +6,10 @@ import { cn } from "@/lib/cn";
 import { NOT_FOUND_MOVING, NOT_FOUND_STILL } from "./notFoundScenes";
 
 /*
- * The 404 page's drawing — its own page design, not an empty-state illustration, and the one picture in the
- * product that moves (empty-state spec, "404 page"; SPEC § 10 keeps every other illustration static).
+ * The 404 page's drawing — the one picture in the product that moves. The balls fall once and stay.
  *
- * 480 px wide, never wider than its column. The balls fall once and stay.
- *
- * **The timeline is restarted on mount.** SMIL counts from when the document's timeline began, not from when
- * this drawing appeared: reached by a link inside the app, the 3.6 s would long be over and the balls would
- * already lie in their row, never having fallen. Under `prefers-reduced-motion: reduce` the still cut is drawn
- * instead — the same picture at rest.
+ * The timeline is restarted on mount: SMIL counts from when the document's timeline began, so reached by an in-app
+ * link the animation would long be over. Under `prefers-reduced-motion: reduce` the still cut is drawn.
  */
 export function NotFoundDrawing({ className }: { className?: string }) {
   const svg = React.useRef<SVGSVGElement>(null);

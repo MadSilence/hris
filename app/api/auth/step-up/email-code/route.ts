@@ -6,8 +6,8 @@ import { hrisMfaService } from "@/api/modules/mfa/services";
 import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
- * "Confirm it is you" by email (owner, 2026-11-14): a code to the signed-in person's own address, bound to this
- * browser's `__Host-code` like every emailed code. Java offers it only to somebody with no password and no factor.
+ * "Confirm it is you" by email: a code to the signed-in person's own address, bound to this browser's `__Host-code`
+ * like every emailed code. Java offers it only to somebody with no password and no factor.
  */
 export const POST = withErrorMiddleware(async () => {
   const store = await cookies();

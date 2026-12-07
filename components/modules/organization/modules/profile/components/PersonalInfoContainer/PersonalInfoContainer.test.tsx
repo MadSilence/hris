@@ -128,9 +128,8 @@ describe("PersonalInfoContainer — what the caller may see", () => {
   });
 
   /**
-   * The shapes the app really gets: `/groups` spells an option id bare, a person's value spells it
-   * `opt:<uuid>`. Compared as strings they never matched, and the profile printed `opt:…` for every
-   * SELECT and MULTI_SELECT value (walk of 2026-09-21).
+   * The shapes the app really gets: `/groups` spells an option id bare, a person's value spells it `opt:<uuid>`.
+   * Compared as strings they never match, and every SELECT and MULTI_SELECT value printed as `opt:…`.
    */
   it("labels an option whose id the definitions spell without the prefix", () => {
     mockGroups([
@@ -180,8 +179,7 @@ describe("PersonalInfoContainer — what the caller may see", () => {
   });
 
   it("waits for the field catalogue before painting", () => {
-    // Rendering while `useUserFields` is still in flight showed a profile with no system-field
-    // sections and half a sidebar — the same defect that was fixed in the People table.
+    // Rendering while `useUserFields` is still in flight showed a profile with no system-field sections.
     mockGroups([group([attribute({ id: "a1", name: "City" })])]);
     (useUserFields as jest.Mock).mockReturnValue({ data: undefined, isLoading: true });
 
@@ -232,9 +230,8 @@ describe("PersonalInfoContainer — saving", () => {
   });
 
   it("does not save while a required field is being cleared, and says so beside it", () => {
-    // `required` means "cannot be cleared", which is the rule the server enforces. Treating it as
-    // "must be filled" made the client stricter than the API: one never-filled required attribute
-    // froze every other edit on the page.
+    // `required` means "cannot be cleared", the rule the server enforces — not "must be filled", which made one
+    // never-filled required attribute freeze every other edit on the page.
     mockGroups([group([attribute({ id: "a1", name: "City", required: true })])]);
 
     render(<PersonalInfoContainer user={editableUser({ "attr:a1": "Berlin" })} />);
@@ -272,10 +269,7 @@ describe("PersonalInfoContainer — saving", () => {
   });
 });
 
-/**
- * Blocks are opened one by one, by their own pencil — one page-wide Edit armed every field at once —
- * but they share one draft and one Save: the sticky bar at the bottom (person-profile plan 9.3).
- */
+/** Blocks are opened one by one, by their own pencil, but share one draft and one Save: the sticky bar at the bottom. */
 describe("PersonalInfoContainer — one draft, one Save", () => {
   const twoGroups = () => [
     group([attribute({ id: "a1", name: "City" })]),

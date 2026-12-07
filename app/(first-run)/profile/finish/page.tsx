@@ -11,10 +11,8 @@ export async function generateMetadata() {
 }
 
 /**
- * *Finish your profile* (the designers' screen `profile-finish`): the welcome's look, outside the app frame like it.
- *
- * <p>Guarded as the welcome is: a company still being set up goes to its setup, a person not yet welcomed to the
- * welcome, and an actor impersonating somebody to the product — the fields are the person's own to fill.
+ * *Finish your profile*, outside the app frame like the welcome, and guarded as it is: setup first, then the welcome;
+ * an impersonating actor goes to the product — the fields are the person's own.
  */
 export default async function FinishProfilePage() {
   const { setupNeeded, welcomeNeeded, impersonating } = await hrisFirstRunService.getFirstRunState();

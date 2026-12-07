@@ -49,9 +49,8 @@ export const runMoment = (run: AutomationRun): string | null =>
     : run.finishedAt ?? run.createdAt;
 
 /**
- * Activity (`automations-activity`, V8, V8b): every run in the company, or one automation's. Search over people, the
- * condition builder over people in a popover, the Automation pill, chips with counts, and an endless table. A row
- * opens the run in the editor; a run named in the address (`?run=`, "See why" on a card) opens beside the table.
+ * Activity: every run in the company, or one automation's. A row opens the run in the editor; a run named in the
+ * address (`?run=`, "See why" on a card) opens beside the table.
  */
 export const ActivityTab: React.FC<{
   automationId: string | null;
@@ -98,9 +97,8 @@ export const ActivityTab: React.FC<{
   };
 
   const toolbar = (
-    // Wraps rather than overlaps: beside an open run the column is narrow, and "Open in editor" sat on the pill.
+    // Wraps rather than overlaps: beside an open run the column is narrow.
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      {/* 8 between every item of the toolbar (H6). */}
       <div className="flex min-w-0 items-center gap-2">
         <SearchBox value={search} onChange={setSearch} />
         <Popover>
@@ -131,7 +129,6 @@ export const ActivityTab: React.FC<{
   );
 
   const chips = (
-    // H2: 6 apart, no check — the chips carry a count, 13/18 400.
     <div className="flex flex-wrap items-center gap-1.5" role="group">
       {ACTIVITY_CHIPS.map((entry) => (
         <FilterChip
@@ -185,7 +182,7 @@ export const ActivityTab: React.FC<{
         scene="automations"
         title={t("activity.empty.title")}
         description={t("activity.empty.description")}
-        // Centred in the space under the chips (H4, I1): the page has no height of its own to fill.
+        // Centred in the space under the chips: the page has no height of its own to fill.
         className="min-h-[calc(100cqh-20rem)] py-0"
         action={
           <Button type="button" variant="secondary" onClick={onGoToAutomations}>
@@ -210,7 +207,6 @@ export const ActivityTab: React.FC<{
 
   return (
     <div className="flex min-h-0 gap-4">
-      {/* Toolbar → 20 → chips → 20 → table (H3). */}
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         {toolbar}
         {chips}
@@ -225,11 +221,10 @@ export const ActivityTab: React.FC<{
   );
 };
 
-/** H5: header cells padding 8 12; body cells padding 12 with their content at the top, a hairline under each row. */
 const HEAD = "h-auto py-2 text-hint font-medium text-tertiary";
 const CELL = "h-auto p-3 align-top";
 
-/** The endless table (§ 13.5): Person · Automation · When · Status · See why; V8b drops Automation. */
+/** The endless table: Person · Automation · When · Status · See why; a single automation's own list drops Automation. */
 const RunsTable: React.FC<{
   oneAutomation: boolean;
   rows: AutomationRun[];
@@ -391,7 +386,7 @@ const useAboutLine = () => {
       return Number.isFinite(days) && days > 0 ? t("activity.about.leaveDays", { type, days }) : type;
     }
     if (about.kind === "PROCESS") return text("name");
-    // H5: "Last name: Novak" for a field change.
+    // "Last name: Novak" for a field change.
     const changed = fieldChange(run);
     if (changed) return changed;
     const date = text("anchorDate") || text("date");

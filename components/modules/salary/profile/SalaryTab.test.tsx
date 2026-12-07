@@ -85,7 +85,7 @@ const show = (data: SalaryOverviewDTO) => {
 beforeEach(() => act(() => resetAmountsHidden()));
 
 describe("Profile › Salary", () => {
-  it("opens with every amount hidden, and Show amounts shows them for the visit (SK03)", () => {
+  it("opens with every amount hidden, and Show amounts shows them for the visit", () => {
     show(full());
     expect(screen.getAllByText("€ ••••").length).toBeGreaterThan(1);
     expect(screen.queryAllByText(/€4,200|€120/)).toHaveLength(0);
@@ -95,7 +95,7 @@ describe("Profile › Salary", () => {
     expect(screen.getByRole("button", { name: "Hide amounts" })).toBeInTheDocument();
   });
 
-  it("shows the full tab to whoever holds the right: last change, extras, Change salary, All changes (SK01)", () => {
+  it("shows the full tab to whoever holds the right: last change, extras, Change salary, All changes", () => {
     show(full());
     expect(screen.getByText("· last change")).toBeInTheDocument();
     expect(screen.getByText("On top of salary")).toBeInTheDocument();
@@ -105,7 +105,7 @@ describe("Profile › Salary", () => {
     expect(screen.getByText("Salary history")).toBeInTheDocument();
   });
 
-  it("gives the person the short view of their own salary — nothing else (SK18)", () => {
+  it("gives the person the short view of their own salary — nothing else", () => {
     show(own());
     expect(screen.getByText("Salary history")).toBeInTheDocument();
     expect(screen.queryByText("· last change")).not.toBeInTheDocument();
@@ -121,13 +121,13 @@ describe("Profile › Salary", () => {
     expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
   });
 
-  it("with nothing on top, puts a quiet Add a bonus or allowance in the panel instead of the card (SK22)", () => {
+  it("with nothing on top, puts a quiet Add a bonus or allowance in the panel instead of the card", () => {
     show(full({ extras: [], extrasYearly: [] }));
     expect(screen.queryByText("On top of salary")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a bonus or allowance" })).toBeInTheDocument();
   });
 
-  it("says there is no salary yet, with Add salary only for whoever may add one (SK17)", () => {
+  it("says there is no salary yet, with Add salary only for whoever may add one", () => {
     const { unmount } = show(full({ current: null, monthly: null, yearly: null, history: [] }));
     expect(screen.getByText("No salary yet")).toBeInTheDocument();
     expect(screen.getByText("Add Kate’s salary to see their pay and how it changes.")).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("Profile › Salary", () => {
     expect(screen.queryByRole("button", { name: "Add salary" })).not.toBeInTheDocument();
   });
 
-  it("says it could not load, with Try again (SK20)", () => {
+  it("says it could not load, with Try again", () => {
     overviewResult = { isLoading: false, error: new Error("boom"), refetch: jest.fn() };
     render(<SalaryTab userId="kate" />);
     expect(screen.getByText("We couldn’t load the salary")).toBeInTheDocument();
@@ -149,8 +149,8 @@ describe("Profile › Salary", () => {
     expect(screen.queryByText("We couldn’t load the salary")).not.toBeInTheDocument();
   });
 
-  it("shows the current pay period only for somebody counted against attendance (SK01, SK15)", () => {
-    // The walk of 2026-12-02: the card stood for people who log no time, against SK15.
+  it("shows the current pay period only for somebody counted against attendance", () => {
+    // The Current pay period card is not shown for people who log no time.
     const period = (tracksAttendance: boolean) => ({
       periodStart: "2026-12-01", periodEnd: "2026-12-31", status: "OPEN" as const, currency: "EUR", basis: "MONTH" as const,
       salary: 4200, takenOff: 0, added: 0, toBePaid: 4200, loggedMinutes: null, hourlyRate: null, tracksAttendance, lines: [],

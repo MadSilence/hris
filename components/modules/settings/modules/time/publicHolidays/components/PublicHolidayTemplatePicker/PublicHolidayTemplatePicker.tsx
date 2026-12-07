@@ -14,12 +14,7 @@ import { cn } from "@/lib/cn";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import type { PublicHolidayTemplate } from "@/models/publicHolidays/template";
 
-/**
- * "Afghanistan holidays" → "Afghanistan".
- *
- * Every seeded template name ends in the same word, so repeating it on 237 rows is noise. The trim is
- * display-only — the stored name is what gets copied onto a new calendar.
- */
+/** "Afghanistan holidays" → "Afghanistan". Display-only: the stored name is what gets copied onto a new calendar. */
 export const templateDisplayName = (template: PublicHolidayTemplate): string =>
   template.name.replace(/\s+holidays$/i, "").trim() || template.name;
 
@@ -33,11 +28,8 @@ type Props = {
 };
 
 /**
- * Template picker whose trigger turns into the search field when it opens.
- *
- * A Radix `Select` with a search box inside its list stacks two bordered boxes on top of each other.
- * Here the control keeps exactly one border: closed it reads as a select, open it *is* the input, and
- * the list hangs off it with nothing but its own frame.
+ * Template picker whose trigger turns into the search field when it opens, so the control keeps one
+ * border instead of a search box stacked inside a select.
  */
 export const PublicHolidayTemplatePicker: FC<Props> = ({
   templates,
@@ -69,19 +61,10 @@ export const PublicHolidayTemplatePicker: FC<Props> = ({
   }, [open]);
 
   /*
-   * The list scrolls itself, with a non-passive listener, and that is not a flourish.
-   *
-   * Inside a dialog this list cannot scroll otherwise. Radix's dialog wraps the page in
-   * `react-remove-scroll` and allows exactly one subtree — the dialog's own content
-   * (`shards: [contentRef]`). This list is **portalled to `<body>`**, so every wheel event over it is
-   * outside both, and the lock calls `preventDefault()` on it: 237 countries, and the wheel does
-   * nothing. Moving the list inside the dialog instead is not the fix — `DialogContent` is
-   * `translate-x-[-50%]`, and a transformed ancestor makes the popover's fixed positioning land in
-   * the wrong place.
-   *
-   * So the list does the scrolling itself. The listener is native and non-passive because React
-   * attaches `onWheel` passively, where `preventDefault` is ignored — and without it the page would
-   * scroll *as well* on the screens where nothing is locked.
+   * The list scrolls itself. It is portalled to `<body>`, outside the Radix dialog's scroll-lock shard,
+   * so the lock swallows every wheel event over it. Moving it inside the dialog breaks positioning (the
+   * content is transformed). The listener is native and non-passive because React's `onWheel` is passive,
+   * and `preventDefault` keeps the page from scrolling too.
    */
   useEffect(() => {
     const list = listRef.current;
@@ -123,12 +106,9 @@ export const PublicHolidayTemplatePicker: FC<Props> = ({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {/*
-        * The box is the anchor, not the trigger, and the field inside it never unmounts.
-        *
-        * Both matter. A trigger around the whole box would toggle the list shut the moment the search
-        * field is clicked. And swapping the closed-state button out for an input on open dropped focus
-        * to <body> mid-click, which Radix reads as "focus left the layer" and dismisses on — the list
-        * closed the instant it appeared. One input, always mounted: focus never leaves.
+        * The box is the anchor, not the trigger, and the field inside never unmounts: a trigger would close
+        * the list on a click into the field, and swapping the input in on open dropped focus, which Radix
+        * read as a dismiss.
         */}
       <PopoverAnchor asChild>
         <div
@@ -160,11 +140,7 @@ export const PublicHolidayTemplatePicker: FC<Props> = ({
             value={open ? query : selected ? templateDisplayName(selected) : ""}
             placeholder={open ? t("publicHolidays.picker.search") : (placeholder ?? t("publicHolidays.picker.placeholder"))}
             onChange={(event) => setQuery(event.currentTarget.value)}
-            /*
-             * Opening on focus is wrong: a dialog autofocuses its first field, so the list flashed
-             * open and shut the moment the modal appeared. Only a real gesture opens it — the click
-             * on the box, or a key that means "show me the options".
-             */
+            /* Not opened on focus: a dialog autofocuses its first field. Only a click or an "open" key opens it. */
             onKeyDown={(event) => {
               if (open || disabled) return;
               if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) {

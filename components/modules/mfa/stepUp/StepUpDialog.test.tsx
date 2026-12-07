@@ -27,7 +27,7 @@ const openDialog = () => {
   return proved;
 };
 
-// The owner, 2026-11-14: somebody with no password and no factor confirms with a code to their own mailbox.
+// Somebody with no password and no factor confirms with a code to their own mailbox.
 describe("StepUpDialog, by email", () => {
   beforeEach(() => {
     get.mockReset();

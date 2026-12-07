@@ -12,8 +12,7 @@ jest.mock("@/components/audience/assignment/actions/assignmentActions", () => ({
 
 const apply = assignmentApplyAction as jest.MockedFunction<typeof assignmentApplyAction>;
 
-// Walk 2026-12-02 (3.1): the role page's Assign gave Admin with no "confirm it is you" — the server did not ask, and
-// the dialog did not answer the question when it was asked. It asks now, and the apply runs once more.
+// Assigning an Admin role asks "confirm it is you", then the apply runs once more.
 describe("useApplyAssignment", () => {
   afterEach(() => registerStepUpDialog(null));
 

@@ -24,11 +24,9 @@ type ColumnsManagerProps = {
 };
 
 /**
- * Columns (H17): a 240-wide popover titled "Columns" — a handle, a checkbox and the name per row; **Name is always on**,
- * a lock where its handle would be. A search field stands under the title for a company with many attributes (the
- * board draws six system columns; a long list is not drawn). Chosen columns sit at the top, in the order the table uses, and only they can be dragged: order
- * means nothing for a column that is not shown, and a grip handle on one is an invitation to a
- * change that does not happen.
+ * Columns: a popover with a handle, a checkbox and the name per row; **Name is always on**, a lock where its handle
+ * would be, and a search field for a company with many attributes. Chosen columns sit at the top, in the table's
+ * order, and only they can be dragged: order means nothing for a column that is not shown.
  */
 export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChange, pinnedId }) => {
   const t = useTranslations("organization");

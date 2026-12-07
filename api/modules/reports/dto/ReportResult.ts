@@ -1,5 +1,5 @@
 /**
- * Mirrors `ReportResult` on the backend: what running a report returns (REPORTS_DESIGN.md § 7). The same
+ * Mirrors `ReportResult` on the backend: what running a report returns. The same
  * shape for every shape of report, so a screen, an export, a publication and the assistant read one thing.
  * Java leaves out what is null, so most of it is optional.
  */

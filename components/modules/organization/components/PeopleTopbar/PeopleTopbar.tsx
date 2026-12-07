@@ -19,7 +19,7 @@ export type FieldMeta = Pick<FieldDTO, "id" | "key" | "label" | "type" | "isSyst
 const PINNED_COLUMN_ID = "sys:first_name";
 
 /**
- * How many applied filter chips People's toolbar shows before "+N more" (H15): three beside the 260 search and Filter;
+ * How many applied filter chips People's toolbar shows before "+N more": three beside the 260 search and Filter;
  * a picked Group pill takes one of them.
  */
 export const PEOPLE_CHIP_ROOM = 3;
@@ -32,7 +32,7 @@ type PeopleTopbarProps = {
   filters: FilterDTO[];
   onFiltersChangeAction: (next: FilterDTO[]) => void;
   fields: FieldDTO[];
-  /** Null is a flat list (off by default, PM3). */
+  /** Null is a flat list (off by default). */
   grouping: PeopleGrouping | null;
   /** What this reader may group by — a company-wide read on the field. */
   groupingOptions: PeopleGrouping[];
@@ -42,15 +42,13 @@ type PeopleTopbarProps = {
    * as zero for them, and a zero count draws nothing.
    */
   drafts?: { count: number; showing: boolean; onChange: (showDrafts: boolean) => void };
-  /** A demo's *Hide samples* (DEMO_PLAN.md 4.3). Omitted outside a demo. */
+  /** A demo's *Hide samples*. Omitted outside a demo. */
   samples?: { hiding: boolean; onChange: (hide: boolean) => void };
 };
 
 /**
- * People's toolbar (the package of 2026-12-01, P9–P13, H01, H14–H17): the calendar's `SearchBox` 260 × 36 · **Filter**
- * with its count and the applied chips, "+N more", Clear all … on the right **Group** · **Drafts 3** · **Columns**
- * (ghost; a 240 popover, Name locked) · in a demo company **Hide samples**, the same outlined chip as Drafts. Export,
- * Import and Add person live in the title row.
+ * People's toolbar: the search · Filter with its count and the applied chips, "+N more", Clear all; on the right Group
+ * · Drafts · Columns · in a demo company Hide samples. Export, Import and Add person live in the title row.
  */
 export default function PeopleTopbar({
   query,

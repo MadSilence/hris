@@ -6,12 +6,9 @@ import { isOperationError, operationsFor, runOperation } from "@/api/modules/ope
 import { CLIENT_CORS, MCP_PATH } from "./outsideClientDoor";
 
 /**
- * The MCP door (INTEGRATION_FOUNDATION_PLAN.md 6.4; MCP 2025-06-18, Streamable HTTP, stateless): JSON-RPC over POST,
- * answered as JSON, no session and no server-sent stream. It reads the operations registry for the `mcp` door and runs
- * a tool as the token's person — the token passes to Java, which decides everything (AI_HELPER_DESIGN.md § 4.3).
- *
- * Written by hand rather than with the official SDK, which is not among the approved dependencies: the stateless subset
- * is `initialize`, `ping`, `tools/list` and `tools/call`.
+ * The MCP door (2025-06-18, Streamable HTTP, stateless): JSON-RPC over POST answered as JSON, no session, no stream.
+ * Runs a tool from the `mcp` registry as the token's person; Java decides everything. Hand-written: the official SDK
+ * is not an approved dependency.
  */
 export const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26"] as const;
 const SERVER_INFO = { name: "noddo", title: "noddo", version: "1.0.0" };

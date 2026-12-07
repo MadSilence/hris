@@ -3,13 +3,8 @@ import { join } from "path";
 import { RESOURCE_GROUPS } from "./resourceRegistry";
 
 /**
- * The backend owns which resources exist; this catalogue owns their labels. When the two lists
- * drift, the permissions matrix silently stops showing whatever the backend added — and until the
- * payload builder was fixed, saving a role then wiped those grants (that is how the Default User
- * role lost its NOTIFICATION.* rights).
- *
- * Reading the Java source is crude, but it fails at the moment the drift is introduced instead of
- * in production three weeks later.
+ * The backend owns which resources exist; this catalogue owns their labels. When the lists drift, the permissions
+ * matrix silently stops showing what the backend added. Reading the Java source is crude, but it fails at the drift.
  */
 const REGISTRY_JAVA = join(
   __dirname,

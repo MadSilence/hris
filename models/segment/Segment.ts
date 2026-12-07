@@ -5,20 +5,12 @@ import type { DraftVisibility, FilterDTO } from "@/models/user/fields";
 export type Segment = {
   filters: FilterDTO[];
   excludeUserIds: string[];
-  /**
-   * A segment resolves to active people only unless this is set. It used to be an unnamed rule
-   * inside the query builder — visible now, and off by default, because "everyone" quietly meaning
-   * "everyone who still works here" is fine as a default but not as a secret.
-   */
+  /** A segment resolves to active people only unless this is set. */
   includeInactive?: boolean;
   /**
-   * Whether people nobody has started yet are in scope. Omitted means they are not — every stored
-   * audience, every access scope and the person-reference picker leave it alone. The "assign to"
-   * picker sets it from the same switch that widens the search to non-active people, so a person can
-   * be given their department, role and calendar before their first day.
-   *
-   * Preview and apply send the same segment on purpose: they resolve the same audience once, and a
-   * preview that counts people the apply then drops is a lie this codebase has already paid for.
+   * Whether people nobody has started yet are in scope; omitted means not. The "assign to" picker sets it, so a person
+   * can be given their department, role and calendar before their first day. Preview and apply send the same segment
+   * on purpose: a preview must count exactly whom the apply reaches.
    */
   drafts?: DraftVisibility;
 };
@@ -28,12 +20,10 @@ export type UserRoleRefDTO = {
   name: string;
 };
 
-// Identity projection returned by the resolver, plus a flexible `extras` bag of extra
-// projections requested via `include` (keyed by the same field keys as filters):
+// Identity projection returned by the resolver, plus `extras` requested via `include` (keyed like filters):
 //   "roles"       -> UserRoleRefDTO[]
 //   "attr:<uuid>" -> string | string[] (only when the caller can view the attribute)
-// No filterable field values leak here — extras only carries what was explicitly requested
-// and permitted, which is how "don't return values of fields the caller can't see" is met.
+// Only what was requested and permitted comes back — no other field values leak.
 export type UserRefDTO = {
   id: string;
   firstName?: string | null;
@@ -45,7 +35,6 @@ export type UserRefDTO = {
   extras?: Record<string, unknown> | null;
 };
 
-// Typed reader for the roles extra.
 export const rolesOf = (u: UserRefDTO): UserRoleRefDTO[] =>
   (u.extras?.roles as UserRoleRefDTO[] | undefined) ?? [];
 

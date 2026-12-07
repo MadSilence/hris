@@ -21,11 +21,8 @@ import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /**
- * "Cancel this request?" (profile-time-off Q31): 440, one column — the policy, the days and their length, what
- * cancelling means; **Keep it** and the red **Cancel request**, no accent button beside it (SPEC § 4.6). For a
- * request still waiting: cancelling an approved one is not in this round and keeps today's flow (a reason, in All
- * requests). The approver is **not named** — who approves is seen only by the people in that approval (the owner,
- * 2026-11-20); the drawn "Meryem won't need to approve it" is put to the designers with AQ-04.
+ * "Cancel this request?" for a request still waiting (cancelling an approved one keeps its own flow). The approver
+ * is deliberately not named — who approves is seen only by the people in that approval.
  */
 export const CancelLeaveRequestDialog: React.FC<{
   request: Pick<TimeOffRequest, "id" | "userId" | "startDate" | "endDate" | "requestedAmount"> | null;

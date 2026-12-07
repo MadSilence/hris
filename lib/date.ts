@@ -5,11 +5,8 @@ import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvid
 import { languageOf } from "@/i18n/locales";
 
 /**
- * Conversion between a `Date` and a `yyyy-MM-dd` string, the form a date takes over the API.
- *
- * Both directions work in **local** time, on purpose: `new Date("2026-01-01")` parses as UTC
- * midnight and `toISOString()` converts back to UTC, so in any zone west of Greenwich the date
- * shifts by a day. That is why a date is assembled and taken apart by its components.
+ * `Date` ↔ `yyyy-MM-dd`, in **local** time on purpose: `new Date("2026-01-01")` parses as UTC and `toISOString()`
+ * converts to UTC, shifting the date west of Greenwich. So dates are built and split by components.
  */
 export const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -25,29 +22,16 @@ export const partsToISO = (year: number, monthIndex: number, day: number): strin
   `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
 
 /**
- * A short English month is always three letters (W7, the owner 2026-11-23): `en-GB` writes September "Sept", and
+ * A short English month is always three letters: `en-GB` writes September "Sept", and
  * every short month on a screen reads "Sep". Every formatter that can write a short month passes through here —
  * those in this file and the few components that call `Intl` themselves. "September" is left alone.
  */
 export const threeLetterMonths = (text: string): string => text.replace(/\bSept\b/g, "Sep");
 
 /**
- * How dates are written on this page, and in whose zone.
- *
- * <p><b>The order is the company's, by its country</b> (DECISIONS.md § "The designers' Home fixes, round 1"): a
- * company in the US writes month first ("Nov 18", "11/18/2026"), every other company day first ("18 Nov",
- * "18.11.2026"). Nobody chooses it, and the browser's locale has no say. The language decides only the words; month
- * first exists only in English — a Russian page is day first for a US company too. The backend's twin is
- * `DateStyle.java`, which writes the emails.
- *
- * <p>A module-level value rather than a hook, because `formatDisplayDate` is called from table cells,
- * mappers and plain functions — threading a context through sixty call sites to change a format is
- * how the locale ended up hard-coded inside components in the first place. The hooks below read the company
- * from its context as well, so a component re-renders when the company arrives.
- *
- * <p><b>Only ever set in the browser.</b> On the server this module is shared by every request, so a
- * value written here would be one company's settings applied to the next company's page. The server keeps the
- * defaults, and so does the browser's first frame (the company is fetched after it), so the two agree.
+ * How dates are written on this page, and in whose zone. The order is the company's, by country (US month first) —
+ * not the browser's locale; the backend's twin is `DateStyle.java`. **Only ever set in the browser**: on the server
+ * this module is shared by every request and would leak one company's settings into another's page.
  */
 export type CompanyDateStyle = "US" | "EUROPEAN";
 
@@ -59,14 +43,13 @@ export const dateStyleOf = (raw: string | null | undefined): CompanyDateStyle =>
   raw === "US" ? "US" : DEFAULT_DATE_STYLE;
 
 type DisplayPreferences = {
-  /** IANA zone, or null to use the browser's — which is what it always was. */
+  /** IANA zone, or null to use the browser's. */
   timeZone: string | null;
   /** The company's order, set by `UserSettingsProvider` from the app-shell company read. */
   dateStyle: CompanyDateStyle;
   /**
-   * The language the application speaks (`i18n/locales`), set by `LocaleBridge`; null until it is, which is
-   * the browser's own locale — what every date did before there was a language. It decides the *words* of a
-   * date (a month's name), never its order: the order is the company's (I18N.md § 2, rule 6).
+   * The application's language, set by `LocaleBridge`; null until then (the browser's own locale). It decides a
+   * date's words, never its order.
    */
   language: string | null;
 };
@@ -89,8 +72,7 @@ export const resetDisplayPreferences = (): void => {
 /**
  * The application's language: what `LocaleBridge` set, or — before it has run — the page's own `<html lang>`,
  * which the server wrote before any script. Hydration does not render the tree in document order, so a
- * component can format a date before the bridge has; reading the attribute makes the order irrelevant
- * (found on the i18n walk: a Russian profile showed a Russian sentence with an English date).
+ * component can format a date before the bridge has; reading the attribute makes the order irrelevant.
  */
 const appLanguage = (explicit?: string): string | null => {
   if (explicit) return explicit.toLowerCase().split("-")[0];
@@ -113,13 +95,8 @@ const systemLocale = (explicit?: string): string | undefined => {
 };
 
 /**
- * The locale numbers, money and names are written in — {@link systemLocale}, exported for the formatters that
- * live outside this file (`Intl.NumberFormat`, `Intl.DisplayNames`, `toLocaleString`). No component may name a
- * locale of its own (DECISIONS.md § "Dates are formatted in one place"); it asks here. Undefined before the
- * language is known, which is the browser's own — what every one of them did before.
- *
- * <p>Pass `language` wherever the caller knows it — always during render (`useDisplayLocale()`), because on the
- * server neither `LocaleBridge` nor `<html lang>` exists and the fallback is Node's own English.
+ * The locale for numbers, money and names outside this file; no component names its own. Pass `language` during
+ * render (`useDisplayLocale()`) — the server has no `LocaleBridge` or `<html lang>`.
  */
 export const displayLocale = (language?: string): string | undefined => systemLocale(language);
 
@@ -155,27 +132,9 @@ export type DisplayDateOptions = {
 export type DateFormatter = (value: string | Date | null | undefined, options?: DisplayDateOptions) => string;
 
 /**
- * A date as a person reads it.
- *
- * **The one place a display format is chosen.** No component may name a locale of its own: a locale
- * inside a component is a setting stored where nobody can find or change it, which is how `ru-RU`
- * came to ship in an English-only product. See `DECISIONS.md` § "Dates are formatted in one place,
- * and no component holds a locale".
- *
- * The order is the company's (its country), the words the page's language; an explicit `locale` from the caller
- * is the one escape hatch.
- *
- * **A calendar date carries no zone and is never moved by one.** `2026-03-12` is the twelfth of March
- * to everybody; only an instant — a `createdAt`, a notification's timestamp — is read in somebody's
- * zone, and that is the question `analysis/DATES_NUMBERS_TZ_ANALYSIS.md` § 4 asked.
- *
- * `hideYear` serves the attribute option of the same name (birthdays, anniversaries).
- *
- * `language` is the application's language (`"ru"`). **Pass it during render** — through
- * {@link useDateFormatter} in a client component, `languageOf(await getLocale())` in a server one: on the server
- * there is no `LocaleBridge` and no `<html lang>` to fall back on, and a module variable there would be shared
- * by every request. Without it the language comes from those two, which is right only for code that runs in
- * the browser outside React (an event handler, an export built on click).
+ * A date as a person reads it — the one place a display format is chosen. A calendar date is never moved by a zone;
+ * only an instant is. Pass `language` during render ({@link useDateFormatter}, or `languageOf(await getLocale())` on
+ * the server); without it the language comes from `LocaleBridge`, right only for browser code outside React.
  */
 export const formatDisplayDate: DateFormatter = (value, options) => {
   if (value == null || value === "") return "";
@@ -190,8 +149,7 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
   const zone = isCalendarDate ? undefined : preferences.timeZone ?? undefined;
   const style = options?.style ?? "numeric";
 
-  // An explicit locale from the caller still wins: it is the escape hatch for a screen that has a
-  // reason, and there is exactly one such caller today.
+  // An explicit locale from the caller wins: the escape hatch for a screen that has a reason.
   if (options?.locale) {
     return threeLetterMonths(new Intl.DateTimeFormat(options.locale, {
       day: "2-digit",
@@ -256,17 +214,14 @@ export const weekStartsOnOf = (weekStartDay: string | null | undefined): WeekDay
 };
 
 /**
- * The day the company's week starts on, as `Date.getDay()` counts (0 = Sunday, 1 = Monday) — for every calendar,
- * picker and week view. The company's `weekStartDay` (Settings → Company, set from the country at setup);
+ * The day the company's week starts on, as `Date.getDay()` counts — for every calendar, picker and week view.
  * Monday until the company arrives, and outside the signed-in app.
  */
 export const useWeekStartsOn = (): WeekDayIndex => weekStartsOnOf(useOptionalCompanyData()?.company?.weekStartDay);
 
 /**
- * {@link formatDisplayDate} in the page's language — what every component formats a date with during render.
- * The language comes from `next-intl`'s `useLocale`, which the server knows per request, so the HTML the
- * server writes is already in the reader's language (a Russian page no longer says "Nov 12, 2026"), and the order
- * is the company's. The function is stable for a language and an order, safe in a dependency list.
+ * {@link formatDisplayDate} in the page's language (from `next-intl`, so the server's HTML matches) and the company's
+ * order. Stable for a language and an order, safe in a dependency list.
  */
 export const useDateFormatter = (): DateFormatter => {
   const dateStyle = useCompanyDateStyle();
@@ -295,24 +250,8 @@ const numericParts = (date: Date, zone: string | undefined): { day: string; mont
 };
 
 /**
- * The short style (the owner, 2026-11-05, C1; the order 2026-11-18): what a person reads in a panel or a dialog.
- * **No year for the current year**; the year appears for a date in another year, and on both ends of a range that
- * crosses one. The order is the company's, the words the page's language:
- *
- * | | European | US |
- * |---|---|---|
- * | a date | 18 Nov | Nov 18 |
- * | with its weekday | Wed, 18 Nov | Wed, Nov 18 |
- * | a span in a month | 25–27 Nov | Nov 25–27 |
- * | across months | 30 Nov – 2 Dec | Nov 30 – Dec 2 |
- * | with weekdays | Wed 25 – Fri 27 Nov | Wed, Nov 25 – Fri, Nov 27 |
- *
- * One date with its weekday takes a comma in both orders (SPEC § 1, the designers' widgets fixes A5, 2026-11-19:
- * "Fri, 20 Nov"); a span keeps the board's form without one ("Fri 4 – Mon 7 Dec"). A language other than English
- * keeps its own punctuation after a weekday ("ср, 18 нояб.").
- *
- * `hideYear` drops the year whatever it is — for the near dates a widget shows ("8 Jan", "back 4 Jan", widgets A7),
- * where the next year goes without saying.
+ * The short style for panels and dialogs: no year for the current year, the year on both ends of a range crossing
+ * one. One date with its weekday takes a comma ("Fri, 20 Nov"); a span does not. `hideYear` drops the year always.
  */
 export type ShortDateOptions = {
   weekday?: boolean;
@@ -415,7 +354,7 @@ export const formatLongDate = (
   const dm = mf ? `${monthName(date, locale, "long")} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale, "long")}`;
   const withYear = options?.hideYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
   if (!options?.weekday) {
-    // A language's own genitive ("18 ноября 2026 г.") is Intl's to know, not a concatenation's.
+    // A language's own genitive month form is Intl's to know, not a concatenation's.
     if ((appLanguage(options?.language) ?? "en") !== "en") {
       return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", ...(options?.hideYear ? {} : { year: "numeric" }) }).format(date);
     }
@@ -437,7 +376,7 @@ const calendarDaysBetween = (from: Date, to: Date): number =>
   Math.round((dayStart(to).getTime() - dayStart(from).getTime()) / 86_400_000);
 
 /**
- * A day as a widget names it (the designers' widgets fixes A6, 2026-11-19): **its weekday alone while it falls in
+ * A day as a widget names it: **its weekday alone while it falls in
  * this week** — the company's week, from `weekStartsOn` — "Thu", or "Thu 12" with `withDay`; **today** reads
  * `todayLabel` ("Today" / "today", from the caller's catalogue) when one is passed; any other day is the short date
  * without its weekday ("8 Jan", and with `hideYear` never a year). Past days of this week read the same ("Mon").
@@ -473,10 +412,9 @@ export type AgoLabels = {
 };
 
 /**
- * A moment as a widget's corner says it (the designers' widgets fixes A8, 2026-11-19): "5m ago" under an hour,
+ * A moment as a widget's corner says it: "5m ago" under an hour,
  * "15h ago" under a day, "Yesterday" for the calendar day before, the weekday ("Mon") inside the last week, and the
- * short date past that. A backend `LocalDateTime` has no zone suffix and is UTC wall-clock (`hris-api/CLAUDE.md` §
- * "Time and dates"), so a string without one is read as UTC, never as local time.
+ * short date past that. A backend `LocalDateTime` has no zone suffix and is UTC wall-clock, so a string without one is read as UTC, never as local time.
  */
 export const formatAgo = (
   value: string | Date | null | undefined,
@@ -500,13 +438,8 @@ export const formatAgo = (
 };
 
 /**
- * A time of day, the company's clock (the owner, 2026-11-18): a company in the US writes 12-hour times ("9:05 AM"),
- * every other company 24-hour ("09:05"). Nobody chooses it — like the month first, the 12-hour clock is English's, so
- * a Russian page of a US company reads "21:05". The backend's twin is `DateStyle.time`.
- *
- * <p>`timeZone` reads the instant in that zone (a company's, a schedule's); without it, the browser's — as every
- * time on a screen was read before this seam. `withZone` adds the zone's short name ("09:00 CET"), where a screen
- * draws one.
+ * A time of day on the company's clock: 12-hour for a US company on an English page, else 24-hour (backend twin:
+ * `DateStyle.time`). Without `timeZone`, the browser's zone.
  */
 export type TimeOptions = { language?: string; dateStyle?: CompanyDateStyle; timeZone?: string | null; withZone?: boolean };
 
@@ -602,8 +535,8 @@ export const useShortDates = () => {
 };
 
 /**
- * A date a person typed into the date field (X5 / AQ-02: "typing stays"), or null when it is not one. Read the way
- * the field writes it — the company's order (U9), the page's words: "14 Mar 2031", "Mar 14, 2031", "14 March 2031",
+ * A date a person typed into the date field ("typing stays"), or null when it is not one. Read the way
+ * the field writes it — the company's order, the page's words: "14 Mar 2031", "Mar 14, 2031", "14 March 2031",
  * "14.03.2031", "3/14/2031" for a US company and "14/03/2031" for everybody else, and the API's own `2031-03-14`. A
  * missing year is this year's. A day that does not exist ("31.02.2031") is not a date.
  */
@@ -638,7 +571,7 @@ export const parseTypedDate = (
       const d = new Date(2000, m, 1);
       for (const width of ["long", "short"] as const) {
         names.push({ name: monthName(d, loc, width).toLowerCase(), month: m });
-        // A language's genitive ("марта") is the form a written date takes.
+        // A language's genitive month form is the one a written date takes.
         const inDate = new Intl.DateTimeFormat(loc, { day: "numeric", month: width })
           .formatToParts(d)
           .find((p) => p.type === "month")

@@ -24,7 +24,6 @@ import { requiresFile, type Ref, type Task, type TaskSource } from "@/models/lif
 export const firstNameOf = (ref: Pick<Ref, "name" | "firstName"> | null | undefined): string =>
   ref?.firstName?.trim() || (ref?.name ?? "").trim().split(/\s+/)[0] || "";
 
-/** A face 18 or 20 — the photo, or the initials on their tint. */
 export const Face: React.FC<{ person: Ref | null | undefined; size?: 18 | 20; className?: string }> = ({ person, size = 18, className }) => (
   <PersonAvatar
     name={person?.name ?? ""}
@@ -34,7 +33,6 @@ export const Face: React.FC<{ person: Ref | null | undefined; size?: 18 | 20; cl
   />
 );
 
-/** The source tile's icon (ICONS.md): the board's house for onboarding, as drawn. */
 export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   PREBOARDING: Home03Icon,
   ONBOARDING: Home03Icon,
@@ -48,10 +46,7 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   AUTOMATION: FlashIcon,
 };
 
-/**
- * Where a task comes from in words — "Onboarding", "Signing", "From a note". A hand-made task says nothing (an open
- * question to the designers; the board draws none), so it is null.
- */
+/** Where a task comes from in words; null for a hand-made task. */
 export const useSourceLabel = () => {
   const t = useTranslations("tasks");
   return (source: TaskSource | undefined): string | null =>
@@ -63,9 +58,8 @@ export const isOneTick = (task: Task): boolean =>
   (task.kind === "TODO" && !requiresFile(task)) || task.kind === "ACKNOWLEDGE";
 
 /**
- * The card's and the row's left slot (profile-tasks § Layout 4): **a round tick** (20, 1.5 px #B4B4BA, SPEC 13.11)
- * where the reader can do the task; **the assignee's face** where somebody else does it, "Only Anna can tick this" in
- * the light tooltip; **an hourglass on Mist** while it waits for another task.
+ * The left slot: a tick where the reader can do the task; the assignee's face where somebody else does it; an
+ * hourglass while it waits for another task.
  */
 export const TickSlot: React.FC<{
   task: Task;
@@ -109,7 +103,7 @@ export const TickSlot: React.FC<{
   );
 };
 
-/** The done tick of the Completed list: always green (Ulia, 30 Nov), never the accent. */
+/** The done tick of the Completed list: always green, never the accent. */
 export const DoneTick: React.FC<{ label: string }> = ({ label }) => (
   <span role="img" aria-label={label} className="grid size-5 shrink-0 place-items-center rounded-pill bg-status-approved-fill text-on-accent">
     <Icon icon={Tick02Icon} size="sm" className="size-3" />

@@ -19,20 +19,16 @@ type Props = {
   onChange: (next: FilterDTO[]) => void;
   /** The button's height: `sm` in a dense toolbar (the People table), `md` otherwise. */
   size?: "sm" | "md";
-  /** The applied conditions as chips beside the button, with "+N more" and Clear all (N09c). On by default. */
+  /** The applied conditions as chips beside the button, with "+N more" and Clear all. On by default. */
   showChips?: boolean;
-  /** How many chips before "+N more" — three unless a crowded toolbar asks for fewer (the calendar's, W3). */
+  /** How many chips before "+N more" — three unless a crowded toolbar asks for fewer (the calendar's). */
   chipsShown?: number;
 };
 
 /**
- * The Filter button of a list of people, in the product's one filter design (`hris/design/screens/filter`): the button
- * with the number of conditions in force, the popover 620 wide (N09b) whose conditions scroll inside it while Reset and
- * Apply stay under a hairline (N09d), and the applied chips beside it (N09c). Applied on Apply.
- *
- * The People table, the calendar board and the Attendance overview all draw it from here. Field access is enforced
- * under the seam — filtering on a field you cannot read is a way of reading it. Department, Team and Office read their
- * values as the list's Group does (`peopleListFilter`).
+ * The Filter button of a list of people, with the applied chips beside it. Applied on Apply. Shared by the People
+ * table, the calendar board and Attendance. Department, Team and Office read their values as the list's Group does
+ * (`peopleListFilter`).
  */
 export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value, onChange, size = "md", showChips = true, chipsShown }) => {
   const t = useTranslations("access");
@@ -69,9 +65,8 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          // With conditions in force the builder opens on them: focus on the first field would open its list over them
-          // (the walk of 2026-12-02 — "+1 more" opened onto the Office field's menu). Empty, the new row's field list
-          // opening at once is the way in.
+          // With conditions in force, don't focus the first field: its list would open over them.
+          // Empty, the new row's field list opening at once is the way in.
           onOpenAutoFocus={(event) => {
             if (value.length === 0) return;
             event.preventDefault();

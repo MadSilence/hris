@@ -95,7 +95,7 @@ None blocking. Not drawn yet: the overtime pay setting (Settings › Attendance:
 ## Built
 - **Where to see it:** a profile → Salary (`/organization/people/{id}/salary`). Built 2026-12-01. Walked 2026-12-02 at 1710 × 1112 and 1440 × 932, measured against `measurements/`. Code: `components/modules/salary/profile/` (`SalaryTab`,
   `SalaryPanel`, `OnTopCard`, `PeriodAndHistory`, `ChangeSalaryDialog`, `ExtraDialog`, `AllChangesDialog`). The model
-  and its rules: `(claude)/technical_design/SALARY_DESIGN.md` (outside git).
+  and its rules: `(claude)/technical_documentation/SALARY.md` (outside git).
 - **Shared components a designer should know** (`components/modules/salary/`):
   - `hideAmounts/HideAmounts`: one Hide / Show amounts switch for the tab, every Salary window, the Pay periods window
     and the Salary page. It opens hidden on every visit (a reload hides again), and nothing is stored.

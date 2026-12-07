@@ -162,8 +162,7 @@ Page 1512 × 982. Left column 420, gap 56 to the stage; heading 44/46; rings 44 
     (the product has none; AQ-10).
   - **View only with no logo** (L6b): the letter tile and "{Company}’s logo", nothing to drop and no size hint. The
     view-only banner's text was already secondary (AP20).
-  - **AP0, the uploaded logo's URL — built 2026-11-23** (the owner's R3, `(claude)/DECISIONS.md` § "The walk of
-    2026-11-23 — the owner's answers"): the logo is `/uploads/…` on the company's own address, passed to the backend by
+  - **AP0, the uploaded logo's URL — built 2026-11-23** (the owner's R3, `(claude)/DECISIONS.md` § "Company addresses"): the logo is `/uploads/…` on the company's own address, passed to the backend by
     the web app, and the page's image policy is `'self'`; an email's logo is the company's address too. Not yet seen in
     a browser. Not done: the hydration warning #418 the
     designers saw on this page was not traced — it needs the page open in a browser.

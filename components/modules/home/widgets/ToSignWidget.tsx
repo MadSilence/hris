@@ -25,9 +25,8 @@ import type { HomeWidgetProps } from "./catalogue";
 import { signHref, toSignOf, type ToSignRow } from "./toSign";
 
 /**
- * To sign (`home-widgets` § 7, LW07; built with the designers' Home fixes, Q-7): the documents waiting for the reader's
- * signature, soonest due first. Sign opens the signing screen — a document is read before it is signed, never on Home.
- * Overdue turns the due line into the Declined status "Overdue". Only pending documents: a signed one leaves.
+ * Documents waiting for the reader's signature, soonest due first. Sign opens the signing screen: a document is read
+ * before it is signed, never on Home.
  */
 export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -63,7 +62,6 @@ export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  // "Due Fri, 20 Nov" (S1); 12/18 under the name in Medium, 13/20 beside Sign in Large (S4).
   const due = (row: ToSignRow, large: boolean) =>
     row.dueOn && row.dueOn < today ? (
       <StatusBadge status="declined" size="sm" label={t("toSign.overdue")} />
@@ -89,10 +87,8 @@ export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
 
   return (
     <WidgetCard title={title} size={size} aside={link}>
-      {/* S2: 40/40 in Medium and in Large (LW07's Large frame; it was 44/40 there, walk of 2026-11-19). */}
       <BigNumber size="m" value={rows.length} word={t("toSign.pending")} className="[&>span:first-child]:leading-10" />
       <WidgetScroll>
-        {/* S3: a hairline above every row, the first one too; rows as A4. */}
         <ul className="flex flex-col">
           {rows.map((row) => (
             <li key={row.envelopeId} className={cn("flex items-center border-t border-divider py-[9px]", size === "L" ? "gap-3" : "gap-2.5")}>
@@ -104,7 +100,7 @@ export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
               <Link href={signHref(row.envelopeId)} tabIndex={tab} className="flex min-w-0 flex-1 flex-col hover:underline underline-offset-4">
                 <span className={TWO_LINE_ROW.name}>{row.title}</span>
                 {size !== "L" && due(row, false)}
-                {/* S4: who sent it, by name — never "HR". */}
+                {/* Who sent it, by name — never "HR". */}
                 {size === "L" && row.from && <span className={TWO_LINE_ROW.line}>{t("toSign.from", { name: row.from })}</span>}
               </Link>
               {size === "L" && <span className="shrink-0">{due(row, true)}</span>}

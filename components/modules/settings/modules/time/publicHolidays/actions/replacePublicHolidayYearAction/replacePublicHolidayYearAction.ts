@@ -6,18 +6,7 @@ import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays
 import type { ReplaceYearHolidayItem } from "@/api/modules/publicHolidays/holidays/dto";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 
-/**
- * Saves one calendar-year of days in a single request.
- *
- * Replaces the old loop of create/update/delete calls: a 17-day calendar meant 17 round trips, and a
- * failure partway through left the calendar half-written with nothing to roll back to.
- *
- * This action used to special-case `BadRequestError` to keep `fieldErrors` — the overlap message
- * names the row and the day it hit, and losing that costs the whole year's edits. Two things made
- * the special case unnecessary: `toActionError` returns `fieldErrors` for every API error, and an
- * overlap now answers 409 rather than 400, so the old `instanceof` check would have stopped
- * matching anyway.
- */
+/** Saves one calendar-year of days in a single request, so a failure never leaves the year half-written. */
 export const replacePublicHolidayYearAction = async (
   submission: ReplacePublicHolidayYearActionInput
 ): Promise<ReplacePublicHolidayYearActionOutput> => {

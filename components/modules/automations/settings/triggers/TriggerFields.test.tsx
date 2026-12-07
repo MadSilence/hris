@@ -114,7 +114,7 @@ describe("TriggerFields", () => {
 
   it("time off: the event, Only when as an EventCondition tree, and what step days count from", () => {
     const seen = renderTrigger(defaultTrigger("TIME_OFF_REQUESTED"));
-    // C24: four events are a select, not a switch.
+    // Four events are a select, not a switch.
     fireEvent.change(screen.getByLabelText("Time off is"), { target: { value: "TIME_OFF_APPROVED" } });
     expect(seen.definition.trigger?.event).toBe("TIME_OFF_APPROVED");
     fireEvent.click(screen.getByRole("radio", { name: "Last day" }));
@@ -157,8 +157,7 @@ describe("TriggerFields", () => {
   });
 
   it("a quarter's 31st in its second month runs on the last day of February, not on 1 March", () => {
-    // Walk of 2026-11-07: the month's length came from 2024 (29 days) and the date from this year, so 2026's
-    // "29 February" rolled over to 1 March.
+    // The month's length must come from the same year as the date, or 2026's "29 February" rolls over to 1 March.
     jest.useFakeTimers({ now: new Date(2026, 10, 7) });
     try {
       renderTrigger({ type: "SCHEDULE", frequency: "QUARTERLY", monthOfPeriod: 2, dayOfMonth: 31, at: "09:00" });
@@ -174,7 +173,7 @@ describe("TriggerFields", () => {
     const seen = renderTrigger(defaultTrigger("JOINS_SEGMENT"), {
       conditions: { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] },
     });
-    // C27: the rule is on the button that opens Who it runs for (and said in the note above it).
+    // The rule is on the button that opens Who it runs for (and said in the note above it).
     expect(screen.getByText("Office is Vilnius")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Leave everything as it is" }));
     expect(seen.definition.trigger?.onLeave).toBe("KEEP");

@@ -6,9 +6,8 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /**
- * What a group band says (the calendar's N06c, People's H05–H06): the chevron that folds it, the group's name 13/18 600
- * in accent, its count 13/18 400 tertiary. The band around it — 32 high, a 2 px divider above and below, two bands in a
- * row sharing one line — is the list's own: the board and the table lay it out on their own geometry.
+ * What a group band says: the fold chevron, the group's name, its count. The band around it is the list's own — the
+ * board and the table lay it out on their own geometry.
  */
 export function GroupBandLabel({ title, count, collapsed }: { title: string; count: number; collapsed: boolean }) {
   const t = useTranslations("common");

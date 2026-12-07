@@ -5,7 +5,7 @@ export type DocumentFolderDTO = {
   parentId: string | null;
   userId: string;
   createdAt: string;
-  /** A Hugeicons key from the folder set; null draws the plain folder (documents-tab T03). */
+  /** A Hugeicons key from the folder set; null draws the plain folder. */
   icon?: string | null;
   /** A tag-palette colour; null is gray. */
   color?: string | null;
@@ -30,13 +30,13 @@ export type DocumentDTO = {
   expiresOn?: string | null;
   /** Null without a date. EXPIRING inside the category's reminder window (30 days without one). */
   expiryState?: DocumentExpiryState | null;
-  /** NOT_SCANNED until a malware scanner is connected (DOCUMENTS_DESIGN.md D7). */
+  /** NOT_SCANNED until a malware scanner is connected. */
   scanStatus?: "NOT_SCANNED" | "CLEAN" | "INFECTED" | "FAILED";
   sourceTemplateId?: string | null;
   envelopeId?: string | null;
   /** Set on the sealed result of a signing; such a document is final. */
   signedAt?: string | null;
-  /** When it went to the trash (T10's "Moved to trash"); null outside it. */
+  /** When it went to the trash ("Moved to trash"); null outside it. */
   deletedAt?: string | null;
 };
 
@@ -48,7 +48,7 @@ export type DocumentCategoryDTO = {
   id: string;
   name: string;
   /**
-   * False for a category deleted with "keep" (AQ-19): its documents keep the tag, nobody picks it for a new file, and
+   * False for a category deleted with "keep": its documents keep the tag, nobody picks it for a new file, and
    * the settings list no longer shows it.
    */
   isActive: boolean;
@@ -78,12 +78,12 @@ export type UpdateDocumentCategoryRequest = SaveDocumentCategoryRequest & {
   version?: number;
 };
 
-/** "{n} documents have this category" — what the delete dialog reads before it asks (AQ-19). */
+/** "{n} documents have this category" — what the delete dialog reads before it asks. */
 export type DocumentCategoryDeleteImpactDTO = {
   name: string;
   /** Live documents of the category. */
   documents: number;
-  /** Documents of it in the trash — a move re-tags them too (W10). */
+  /** Documents of it in the trash — a move re-tags them too. */
   trashed: number;
 };
 

@@ -33,7 +33,7 @@ async function run<T>(context: string, body: () => Promise<T>): Promise<ActionRe
 export async function saveCycleAction(input: { id: string | null; body: CycleWrite }): Promise<ActionResult<Cycle>> {
   return run("saveCycleAction", () => hrisApiReviewsService.saveCycle(input.id, input.body));
 }
-/** "Duplicate" (dates cleared, {@code shiftMonths} null) and "Repeat" (every date moved), REVIEWS_PLAN.md 11.1. */
+/** "Duplicate" (dates cleared, {@code shiftMonths} null) and "Repeat" (every date moved). */
 export async function duplicateCycleAction(input: { id: string; shiftMonths: number | null }): Promise<ActionResult<Cycle>> {
   return run("duplicateCycleAction", () => hrisApiReviewsService.duplicateCycle(input.id, input.shiftMonths));
 }
@@ -86,7 +86,7 @@ export async function declineReviewAction(input: { id: string; reason: string | 
 export async function shareReviewAction(participantId: string): Promise<ActionResult<Packet | null>> {
   return run("shareReviewAction", () => hrisApiReviewsService.share(participantId));
 }
-// Steps (REVIEWS_PLAN.md 10.2–10.3)
+// Steps
 export async function nominatePeersAction(input: { participantId: string; reviewerUserIds: string[] }): Promise<ActionResult<Nomination>> {
   return run("nominatePeersAction", () => hrisApiReviewsService.nominate(input.participantId, input.reviewerUserIds));
 }
@@ -104,7 +104,7 @@ export async function acknowledgeReviewAction(input: { participantId: string; co
   return run("acknowledgeReviewAction", () => hrisApiReviewsService.acknowledge(input.participantId, input.comment));
 }
 
-// Calibration (REVIEWS_PLAN.md 12.1–12.2)
+// Calibration
 export async function createCalibrationAction(input: { cycleId: string; name: string; segment: SegmentDTO }): Promise<ActionResult<CalibrationSession>> {
   return run("createCalibrationAction", () => hrisApiReviewsService.createCalibration(input.cycleId, input.name, input.segment));
 }

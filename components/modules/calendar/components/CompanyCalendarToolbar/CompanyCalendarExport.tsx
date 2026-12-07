@@ -31,10 +31,9 @@ type Props = {
 };
 
 /**
- * Export of the board (sitting 2, C9): the days on screen, the search and the filters as a file — one row per person,
- * one column per day, each cell what the board shows this reader. Offered with `PEOPLE.PROFILE` EDIT, the right the
- * server asks for it besides the board's own (EXPORT.md: carrying people out of the building is an EDIT; a control
- * that can only be refused is not offered). Print left the calendar on 2026-11-20 (the owner).
+ * Export of the board: the days on screen, the search and the filters as a file — one row per person, one column per
+ * day, each cell what the board shows this reader. Offered with `PEOPLE.PROFILE` EDIT, which the server also asks for:
+ * a control that can only be refused is not offered.
  */
 export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters }) => {
   const t = useTranslations("calendar");

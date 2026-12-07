@@ -39,7 +39,7 @@ const approved = (autoApproved: boolean): Nomination => ({
   canApprove: false,
 });
 
-/** The person's own view once the peers are settled (REVIEWS_PLAN.md 10.2, A7). */
+/** The person's own view once the peers are settled. */
 describe("NominationContainer", () => {
   it("names who approved a list somebody approved", () => {
     nomination = approved(false);
@@ -48,7 +48,7 @@ describe("NominationContainer", () => {
     expect(screen.getByText("3 peers were asked.")).toBeInTheDocument();
   });
 
-  // Walk of 2026-11-14: the page said "approved by Emma Rodriguez" over "Nobody approved by the approval date".
+  // Regression: the page said "approved by Emma Rodriguez" over "Nobody approved by the approval date".
   it("names nobody when the nomination stood because nobody approved it", () => {
     nomination = approved(true);
     render(<NominationContainer participantId="p" />);

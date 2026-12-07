@@ -29,17 +29,15 @@ const DATE_W = 64;
 
 const time = (iso: string) => isoToDate(iso).getTime();
 
-/** The history is longer than three years: the switch "3 years · All" shows, opening on 3 years (SK16b). */
+/** The history is longer than three years: the switch "3 years · All" shows, opening on 3 years. */
 export const spansMoreThanThreeYears = (points: StepPoint[], today: string): boolean =>
   points.length > 0 && time(today) - time(points[0].date) > 3 * 365.25 * DAY;
 
 /**
- * Salary history (SK01, SK07, SK16, SK16b; SPEC § 15): a step line — the amount holds until the next change. The axis
- * is the person's own min and max with room, 3–5 round steps, never from zero ({@link salaryAxis}). Each change has
- * its amount above its dot and its % beside its riser; labels that would collide are skipped, the current one always
- * shows. A scheduled change continues as a dashed step. **All** draws every step with small dots, amounts on the first
- * and the current one only, the axis in years, and a tooltip on hover. Hidden amounts keep the shape and lose every
- * number (SK03).
+ * Salary history as a step line — the amount holds until the next change. The axis is the person's own min and max
+ * with room, never from zero ({@link salaryAxis}). Colliding labels are skipped; the current one always shows. A
+ * scheduled change continues dashed. **All** draws every step, amounts on the first and the current only, with a
+ * tooltip. Hidden amounts keep the shape and lose every number.
  */
 export function StepChart({
   points,
@@ -76,7 +74,7 @@ export function StepChart({
     const nowT = time(today);
     const all = range === "ALL";
     const threeYearsAgo = nowT - 3 * 365.25 * DAY;
-    // In 3 years the line starts at the left edge with the salary in force then (SK16b).
+    // In 3 years the line starts at the left edge with the salary in force then.
     let shown = done;
     if (!all && done.length > 0 && time(done[0].date) < threeYearsAgo) {
       const before = done.filter((p) => time(p.date) <= threeYearsAgo);

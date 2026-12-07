@@ -10,8 +10,7 @@ import { PublicHoliday, PublicHolidayOverride } from "@/models/publicHolidays/ho
 export class PublicHolidayMapper {
   public mapPublicHolidayDTO(dto: PublicHolidayDTO): PublicHoliday {
     return {
-      // Everything the backend sends, then only what changes on the way. Listing fields one by one
-      // lost every field added later, silently — the working week once never reached the calendar.
+      // Spread first: a field listed by hand drops any the backend adds later, silently.
       ...dto,
       endDate: dto.endDate ?? dto.holidayDate,
       observedDate: dto.observedDate ?? null,

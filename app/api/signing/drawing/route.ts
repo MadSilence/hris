@@ -2,7 +2,7 @@ import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { isSigningParty } from "@/api/modules/signing/dto";
 
 /**
- * The drawing the phone sent, asked every few seconds while the signer's screen waits (G03e). A POST for the same
+ * The drawing the phone sent, asked every few seconds while the signer's screen waits. A POST for the same
  * reason as the PDF: a token travels in the body.
  */
 export async function POST(req: Request) {

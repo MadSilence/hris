@@ -44,7 +44,7 @@ import { Illustration } from "@/components/illustrations";
 const FORMS_HREF = "/reviews/forms";
 
 /**
- * Reviews → Forms → one form (REVIEWS_DESIGN.md § 4). The whole form is edited here and saved as one
+ * Reviews → Forms → one form. The whole form is edited here and saved as one
  * thing, with the version it was opened with; Preview shows it as a reviewer will see it.
  *
  * Read-only for somebody without EDIT, and for an archived form until it is unarchived.

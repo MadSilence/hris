@@ -16,8 +16,8 @@ import { remindCompanyAddressesAction } from "@/components/modules/companyAddres
 import { isEmail } from "@/lib/email";
 
 /**
- * "Find your company" (sign-in-root A3, A4). A4 reads the same whatever exists: no email arrives when the address can
- * log in nowhere, and the screen never says which (COMPANY_ADDRESSES.md § 5). Resend uses the same limit.
+ * "Find your company". The answer reads the same whatever exists: no email arrives when the address can
+ * log in nowhere, and the screen never says which. Resend uses the same limit.
  */
 export function FindCompanyContainer() {
   const t = useTranslations("auth");

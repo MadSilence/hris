@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * The draft lives in the page, so leaving the page loses it. The App Router cannot block a
- * navigation, so this catches the two ways out: closing or reloading the tab (`beforeunload`), and
- * clicking an in-app link anywhere on the page — the back arrow, the sidebar — which is held until
- * the reader confirms.
+ * The App Router cannot block a navigation, so this catches the two ways out of a page with a draft: closing or
+ * reloading the tab (`beforeunload`), and clicking an in-app link, which is held until the reader confirms.
  */
 export function useUnsavedChangesGuard(dirty: boolean) {
   const router = useRouter();

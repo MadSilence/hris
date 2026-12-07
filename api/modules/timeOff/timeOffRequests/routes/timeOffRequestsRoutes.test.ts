@@ -68,7 +68,7 @@ describe("TimeOffRequestsRoutes", () => {
       .mocked(hrisTimeOffRequestsService.listByUserId)
       .mockResolvedValue(partialMock([requestDto]));
 
-    // The route now reads year/status off the query string, so it needs a real URL.
+    // The route reads year/status off the query string, so it needs a real URL.
     const res = await timeOffRequestsRoutes.listByUserId(
       { url: "http://localhost/api/users/user-id/time-off-requests" } as Request,
       "user-id"

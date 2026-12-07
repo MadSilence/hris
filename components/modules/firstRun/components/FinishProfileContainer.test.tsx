@@ -61,7 +61,7 @@ beforeEach(() => {
   (toast.error as jest.Mock).mockReset();
 });
 
-/** profile-finish (P2), read through the real catalogue. */
+/** profile-finish, read through the real catalogue. */
 describe("FinishProfileContainer", () => {
   it("asks only for the blank fields the person may edit, with no stepper", async () => {
     show();
@@ -74,7 +74,7 @@ describe("FinishProfileContainer", () => {
     expect(screen.queryByText(/Step \d of/)).not.toBeInTheDocument();
   });
 
-  it("with nothing to finish goes back instead of showing an empty form (walk of 2026-11-19)", async () => {
+  it("with nothing to finish goes back instead of showing an empty form", async () => {
     mockWelcome = { ...welcomeData, values: { "attr:nick": "Jo", "attr:phone": "+370 600 00000" }, outstanding: false };
     show();
 

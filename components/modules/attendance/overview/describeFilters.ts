@@ -4,10 +4,8 @@ import type { useTranslations } from "next-intl";
 import { isReferenceField, type FieldDTO, type FilterDTO } from "@/models/user/fields";
 
 /**
- * A filter row as one line a person can read — the export dialog shows what the file will be made
- * from. An option field prints its options' labels. A reference field (an office, a team) holds ids,
- * so it prints the names from `referenceNames` — the catalogue, read by the caller — and falls back to
- * how many were picked only while a name is not known yet, rather than guessing or printing an id.
+ * A filter row as one readable line, for the export dialog. An option field prints its labels; a reference field
+ * prints names from `referenceNames`, falling back to how many were picked while a name is not known — never an id.
  */
 export const describeFilter = (
   filter: FilterDTO,

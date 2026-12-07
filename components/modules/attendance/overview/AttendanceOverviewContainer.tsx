@@ -22,13 +22,9 @@ import { useAttendanceView } from "./useAttendanceView";
 const SEARCH_DEBOUNCE_MS = 300;
 
 /**
- * The Attendance overview (technical_documentation/ATTENDANCE.md § 8): people — searched and filtered as on the
- * People table — over a month or a picked range, one row each. A row opens the person's log for the
- * same period, and the view survives the round trip because it lives in the URL.
- *
- * For those who manage attendance; the page is gated on `PEOPLE.ATTENDANCE MANAGE` and the rows are its
- * scope. Every number comes from the backend's one calculation, the same one the person page and the
- * file read.
+ * The Attendance overview: people, searched and filtered as on the People table, over a month or a range. A row opens
+ * the person's log for the same period; the view lives in the URL so it survives the round trip.
+ * Gated on `PEOPLE.ATTENDANCE MANAGE`; every number comes from the backend's one calculation.
  */
 export const AttendanceOverviewContainer: React.FC = () => {
   const t = useTranslations("attendance");

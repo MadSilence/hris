@@ -53,25 +53,10 @@ const refusedOtherThanTooLate = (result: ActionResult<unknown> | null) =>
   result !== null && result.status !== ActionStatus.SUCCESS && result.code !== HELD_ACTION_ALREADY_APPLIED;
 
 /**
- * An answer with Undo that is **held on the server** (DECISIONS.md § "Undo and the Admin role", U-1 – U-6;
- * `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 8): approve, task done, unpublish, remind.
- *
- * The answer is sent at once. The server checks it now — a refusal shows at once, as the direct call's would, and no
- * toast follows — stores it, and answers with the moment it takes effect; the server applies it then, whatever the
- * browser does meanwhile (a reload, a closed tab, a sign-out). The toast lasts exactly until that moment:
- *
- * - **Undo** cancels it on the server; too late, and the reader is told it was already applied;
- * - **closing the toast** (swiping it away) applies it now;
- * - **running out** does nothing here — the server applies it.
- *
- * Sonner pauses its own timer while the toast is hovered and while the page is hidden, and 2.0.7 has no option to turn
- * either off — so sonner is told the toast never ends, and the toast is closed here at the server's moment instead.
- *
- * While held, the server already reads the answer as given *for its author* (U-4): `invalidate` re-reads the lists the
- * kind touches, after the hold, after Undo, after closing, and once the moment has passed. Nothing is kept on the
- * page to hide what was answered.
- *
- * Resolves `true` once the answer is held and the lists are read again, `false` when it was refused.
+ * An answer with Undo **held on the server**: the server checks it at once (a refusal shows as a direct call's
+ * would), then applies it at its moment whatever the browser does. Undo cancels; closing the toast applies now.
+ * Sonner pauses its timer on hover and hidden pages, so the toast never ends on its own and is closed here at the
+ * server's moment. Resolves `true` once held, `false` when refused.
  */
 export const holdWithUndo = async ({
   kind,
@@ -90,10 +75,7 @@ export const holdWithUndo = async ({
   message: string;
   /** Re-reads what the kind changes for the reader. */
   invalidate: Invalidate;
-  /**
-   * A refusal is the caller's to show — a window that stays open with its own red line (the task window's TN4) — so
-   * no card slides in. Resolves `false` as usual.
-   */
+  /** The caller shows a refusal itself (a window with its own red line), so no card slides in. */
   quietRefusal?: boolean;
 }): Promise<boolean> => {
   const held = await call(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }));

@@ -9,7 +9,7 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
-/** A section with a draft, and a link elsewhere in the profile — a tab, or the header's next leave (B10). */
+/** A section with a draft, and a link elsewhere in the profile — a tab, or the header's next leave. */
 function Profile({ dirty }: { dirty: boolean }) {
   const { setDirty, guardLink } = useProfileEditGuard();
   React.useEffect(() => setDirty(dirty), [dirty, setDirty]);

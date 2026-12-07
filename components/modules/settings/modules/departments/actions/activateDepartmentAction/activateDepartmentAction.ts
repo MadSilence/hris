@@ -6,7 +6,7 @@ import { toActionError } from "@/lib/errors/withActionError";
 
 /**
  * Restores the department. `restoreUnitIds` names the archived sub-units chosen to come back with it;
- * absent or empty, it comes back alone — which is what every caller did before the choice existed.
+ * absent or empty, it comes back alone.
  */
 export async function activateDepartmentAction(
   id: string,

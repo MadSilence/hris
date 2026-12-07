@@ -6,7 +6,7 @@ import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/com
 
 /**
  * "Sign in with <provider>": Java builds the request to the IdP; this keeps the hash of `state` in
- * `__Host-sso` (R1.4) and sends the browser there. A link, so a GET.
+ * `__Host-sso` and sends the browser there. A link, so a GET.
  */
 export const GET = async (req: NextRequest) => {
   const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);

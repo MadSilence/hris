@@ -35,7 +35,7 @@ export default function LeaveTypesSettingsContainer() {
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingLeaveType, setEditingLeaveType] = useState<LeaveType | null>(null);
-  /** Archive confirms, like the other four acts that do — it used to fire on the menu click. */
+  /** Archive confirms. */
   const [archiveTarget, setArchiveTarget] = useState<LeaveType | null>(null);
   if (error instanceof ForbiddenError) return <AccessDenied/>;
   if (error) return <ErrorState error={error} />;

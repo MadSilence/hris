@@ -4,9 +4,8 @@ import type { WaitingOnMe } from "@/models/notifications/WaitingOnMe";
 export type ToSignRow = { envelopeId: string; title: string; dueOn: string | null; /** Who sent it, by name (never "HR"). */ from: string | null };
 
 /**
- * What the reader has to sign (`home-widgets` § 7; the profile menu's "{n} to sign", H13): a signature a task stands
- * for — a process's or an automation's — and one sent from a profile that no task stands for. Soonest due first; one
- * without a date last. A signed document leaves the list: `/me/actions` lists only what still waits.
+ * What the reader has to sign: a signature a task stands for, and one sent from a profile that no task stands for.
+ * Soonest due first, undated last; `/me/actions` lists only what still waits.
  */
 export const toSignOf = (waiting: WaitingOnMe | undefined): ToSignRow[] => {
   if (!waiting) return [];

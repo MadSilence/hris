@@ -4,7 +4,7 @@ import { hrisApiHubService } from "@/api/modules/hub/services";
 import { BadRequestError } from "@/components/clients/exceptions";
 import type { AudienceResolveRequest } from "@/models/hub";
 
-/** CM07's count, avatars and "See who": a read, sent as a POST because an audience does not fit a query string. */
+/** The audience picker's count, avatars and "See who": a read, sent as a POST because an audience does not fit a query string. */
 export const POST = apiRequestWrapper(async (req: Request) => {
   let body: Partial<AudienceResolveRequest>;
   try {

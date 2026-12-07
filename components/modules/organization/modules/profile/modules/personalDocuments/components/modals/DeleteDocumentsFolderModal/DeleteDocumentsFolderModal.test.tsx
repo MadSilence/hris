@@ -46,8 +46,7 @@ describe("DeleteDocumentsFolderModal", () => {
   });
 
   it("names what is inside and offers the choice", () => {
-    // A non-empty folder used to be refused with "empty it first". The deletion policy asks for a
-    // strategy instead, with the counts the server reported when the dialog opened.
+    // A non-empty folder asks for a strategy, with the counts the server reported when the dialog opened.
     renderModal({
       impact: { name: "Contracts", documents: 3, subfolders: 1, documentsInSubtree: 3, subfoldersInSubtree: 1 },
     });
@@ -57,14 +56,7 @@ describe("DeleteDocumentsFolderModal", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(2);
   });
 
-  /**
-   * The two options do not touch the same things, so they must not quote the same number.
-   *
-   * Both used to read the direct counts, which describe "keep the contents" and understate "delete
-   * the contents too" — that one takes the whole subtree. Measured on a four-level tree, the dialog
-   * said "1 document and 1 folder" while the delete correctly trashed four documents and three
-   * folders.
-   */
+  /** The two options do not touch the same things, so they must not quote the same number. */
   it("quotes the subtree for the destructive option and the direct contents for the safe one", () => {
     renderModal({
       impact: {

@@ -23,16 +23,12 @@ import { setDisplayPreferences } from "@/lib/date";
 import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
 import { languagesOffered, toLanguage } from "@/i18n/locales";
 
-/**
- * Not the shared `NONE_VALUE`: there is no "no value" state here. Everybody reads times in some zone,
- * and the question is whose — so this option is a real answer ("follow the company, wherever it
- * moves"), not an absence, and `FORMS_AND_FIELDS.md` § 5 is about absences.
- */
+/** Not the shared `NONE_VALUE`: "follow the company" is a real answer here, not an absence. */
 export const FOLLOW_COMPANY = "__company__";
 
 /**
  * A person's time zone: "same as the company" or one of a short list of real zones written as offsets. Shared by the
- * preferences page and the welcome's last step (W4). `null` is "follow the company".
+ * preferences page and the welcome's last step. `null` is "follow the company".
  */
 export function TimeZoneSelect({
   id,
@@ -83,7 +79,7 @@ export function TimeZoneSelect({
 }
 
 /**
- * A person's own language (I18N.md § 5; first-run-welcome W4). With `followLabel` the first option is "same as the
+ * A person's own language. With `followLabel` the first option is "same as the
  * company" (`null`); without it the list is the languages alone, preset to the one in effect.
  */
 export function LanguageSelect({
@@ -120,12 +116,9 @@ export function LanguageSelect({
 }
 
 /**
- * The preferences a person sets about how the product reads to them: the time zone and the language. The date
- * format is not one of them — it is the company's, by its country (DECISIONS.md § "The designers' Home fixes,
- * round 1"). A time format would be the third — the column is there — but nothing in the product writes a clock
- * time yet, and `DECISIONS.md` § "A setting that is offered must work" is why it is not on this screen.
- *
- * <p>The language is also asked in the welcome (W4); it is here so a person who chose one there can change it again.
+ * The preferences a person sets about how the product reads to them: the time zone and the language. The date format
+ * is the company's. No time format: nothing in the product writes a clock time yet, and a setting that is offered
+ * must work.
  */
 export const PersonalPreferencesForm: React.FC = () => {
   const queryClient = useQueryClient();

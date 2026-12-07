@@ -14,9 +14,8 @@ export type PinnedTotalRow = {
 };
 
 /**
- * The grey total pinned under a money table (SL01, PP02; `total-pinned`): `surface-subtle`, radius 12, one
- * 36-high line per currency — never one figure over two currencies (§ 3.7). It lays its cells on the table's own grid,
- * so each sum stands under its column. Only To be paid is 600; the rest are coloured as the rows (the caller's cells).
+ * The grey total pinned under a money table: one line per currency — never one figure over two currencies — laid on
+ * the table's own grid, so each sum stands under its column.
  */
 export function PinnedTotal({
   rows,
@@ -27,7 +26,7 @@ export function PinnedTotal({
   rows: PinnedTotalRow[];
   /** The table's `grid-template-columns`, the label's column first. */
   gridTemplate: string;
-  /** "Show all 30 currencies ›" (PP14), aligned with the word Total. */
+  /** "Show all 30 currencies ›", aligned with the word Total. */
   footer?: ReactNode;
   className?: string;
 }) {

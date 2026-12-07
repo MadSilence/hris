@@ -37,12 +37,8 @@ type Props = {
 const medium = (iso: string | null | undefined, formatDisplayDate: DateFormatter) => formatDisplayDate(iso, { style: "medium" });
 
 /**
- * The person's scheduled changes: a quiet entry in the profile header and a side panel listing what
- * will change, when, and who decided it — with Cancel, and Change Date where the kind can move.
- *
- * **Not drawn at all when nothing is scheduled** (or nothing the reader may act on): an entry that
- * opens an empty panel is a control that cannot work (`technical_documentation/ui/README.md`). A change
- * that has applied is no longer listed, so there is nothing left to cancel.
+ * The person's scheduled changes, with Cancel and Change Date. Not drawn when nothing is scheduled that the reader may
+ * act on — an entry opening an empty panel is a control that cannot work.
  */
 export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChangedAction }) => {
   const t = useTranslations("organization");
@@ -175,7 +171,7 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
       >
         {moving && (
           <div className="grid gap-1.5">
-            {/* Pre-filled and cannot be emptied, so no mark (FORMS_AND_FIELDS.md § 1). */}
+            {/* Pre-filled and cannot be emptied, so no mark. */}
             <RequiredLabel htmlFor="scheduled-change-date" required>{rescheduleDateLabelOf(t, moving)}</RequiredLabel>
             <DatePicker
               id="scheduled-change-date"

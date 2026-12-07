@@ -2,10 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/cn";
 
-/*
- * A card (SPEC § 7, § 13.9): white, a hairline border, the level-0 micro-shadow, radius 16. A clickable card
- * lifts to level 1 on hover — the caller adds `hover:shadow-raised`. One level of card, rarely two.
- */
+/* A card. A clickable card lifts on hover — the caller adds `hover:shadow-raised`. */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

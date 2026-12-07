@@ -107,7 +107,7 @@ describe("PeopleImportContainer", () => {
     kinds = ["ORG_STRUCTURE", "PEOPLE_CREATE", "LEAVE_BALANCES"];
   });
 
-  // DEMO_PLAN.md 5.3: a demo imports no people; departments and balances may still be tried.
+  // A demo imports no people; departments and balances may still be tried.
   it("in a demo, says people are added after going live instead of offering the upload", () => {
     demo = true;
     kinds = ["PEOPLE_CREATE"];

@@ -12,20 +12,16 @@ import type { CompanyCalendarAbsence } from "@/models/calendar";
 import type { PillSuffix } from "@/components/modules/calendar/lib/leaveText";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
-/** Narrower than this, a pill is colour only (N01: "a pill too short for text is colour only"). */
+/** Narrower than this, a pill is colour only. */
 export const PILL_TEXT_MIN_W = 44;
 
 /** Still being decided — drawn white under a dashed edge, with the clock. */
 export const isUndecided = (a: Pick<CompanyCalendarAbsence, "status">): boolean => a.status !== "APPROVED";
 
 /**
- * A pill in its policy's leave colour (K01, `lib/theme/leave.ts`) — in gray, "Away", when the policy was not sent: a
- * masked pill tinted with its colour would still name the type to anyone who has learnt the colour.
- *
- *   approved   the fill, the words in the text colour
- *   pending    white, a 1.5 px dashed edge in the edge colour, the words in the text colour, Clock 14 first
- *
- * The difference is never the colour alone: the dashes and the clock say it too.
+ * A pill in its policy's leave colour; in gray, "Away", when the policy was not sent — a masked pill in its colour
+ * would still name the type to anyone who has learnt the colour. Pending is white with a dashed edge and a clock:
+ * the difference is never the colour alone.
  */
 export const leavePillStyle = (a: Pick<CompanyCalendarAbsence, "status" | "policyColor">): CSSProperties => {
   const leave = leaveVars(a.policyColor);
@@ -33,7 +29,7 @@ export const leavePillStyle = (a: Pick<CompanyCalendarAbsence, "status" | "polic
   return { backgroundColor: "var(--surface-card)", border: `1.5px dashed ${leave.edge}`, color: leave.text };
 };
 
-/** A pill's name: its policy (the colour is the policy's, D2), or "Away" when the reader may not know it. */
+/** A pill's name: its policy (the colour is the policy's), or "Away" when the reader may not know it. */
 export const useLeaveName = () => {
   const t = useTranslations("calendar");
   return (a: Pick<CompanyCalendarAbsence, "policyName" | "leaveTypeName">): string =>
@@ -67,7 +63,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   absence: Pick<CompanyCalendarAbsence, "status" | "policyColor" | "policyName" | "leaveTypeName">;
   /** "· 9 days" and the like, already in words; null says the name alone. */
   suffix: string | null;
-  /** The leave started before the first loaded day: a square left end, a 40 px fade, the words 44 px in. */
+  /** The leave started before the first loaded day: a square left end, a fade, the words set in past it. */
   continuesLeft?: boolean;
   /** It goes on past the last loaded day: a square right end and an arrow after "back …". */
   continuesRight?: boolean;
@@ -76,10 +72,8 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 /**
- * One leave on a calendar (`hris/design/screens/company-calendar`, N01–N03): 28 high, radius full, "Annual leave ·
- * 5 days" in 12/16 500 with the second part 400. Hover lifts it — a white 2 px ring and a soft shadow, never a dark
- * outline — and there is **no tooltip**: a click opens the leave card. Shared by the company board and the profile's
- * calendar.
+ * One leave on a calendar, shared by the company board and the profile's calendar. No tooltip: a click opens the
+ * leave card.
  */
 export const LeavePill = forwardRef<HTMLButtonElement, Props>(function LeavePill(
   { absence, suffix, continuesLeft = false, continuesRight = false, width, className, style, ...rest },

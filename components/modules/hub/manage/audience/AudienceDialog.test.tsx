@@ -29,7 +29,7 @@ const renderDialog = (value: HubAudience = filtered) => {
   return onApply;
 };
 
-describe("AudienceDialog (CM07)", () => {
+describe("AudienceDialog", () => {
   it("hides Apply and says so while the audience reaches nobody", () => {
     resolved = { data: { total: 0, people: [], label: "0" }, isFetching: false };
     renderDialog();

@@ -4,7 +4,7 @@ export interface NotificationPreferenceDTO {
   enabled: boolean;
   mandatory: boolean;
   canManage: boolean;
-  /** Something in this category is ever emailed (EMAIL_NOTIFICATIONS_DESIGN.md § 5). */
+  /** Something in this category is ever emailed. */
   emailAvailable: boolean;
   /** The email column's state; always true where it is locked. */
   emailEnabled: boolean;

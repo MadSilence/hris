@@ -8,12 +8,7 @@ import {
 } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/actions/saveTimeOffPolicyAction";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 
-/**
- * One call for the whole policy, replacing ten in a row.
- *
- * It touches every section, so it invalidates the policy's whole subtree rather than naming each
- * query — the alternative is nine invalidations that drift apart from the nine payloads.
- */
+/** One call for the whole policy; it invalidates the policy's whole subtree rather than naming each query. */
 export const useSaveTimeOffPolicy = () => {
   const invalidateTimeOffPolicies = useInvalidateTimeOffPoliciesQuery();
   const queryClient = useQueryClient();

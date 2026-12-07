@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /**
- * Six one-digit boxes (documents-signing G03a, G05): typing moves on by itself, Backspace moves back, a pasted code
- * fills them all, and the sixth digit sends it. `invalid` turns them red and keeps the digits (G05, 2026-11-20): the
- * signer sees what they typed; the first edit hands the boxes back (`onEditAction`).
+ * Six one-digit boxes: typing moves on, Backspace moves back, a pasted code fills them all, and the sixth
+ * digit sends it. `invalid` turns them red and keeps the digits; the first edit hands them back.
  */
 export function CodeBoxes({
   onCompleteAction,

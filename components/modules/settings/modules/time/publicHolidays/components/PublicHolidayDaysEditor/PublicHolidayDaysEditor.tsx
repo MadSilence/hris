@@ -34,7 +34,7 @@ export type DraftHoliday = {
   endDate: string;
   /**
    * A half day is always "work the morning, leave at lunch", so no direction is stored. How it is
-   * deducted from a leave balance is still open — PUBLIC_HOLIDAYS_DESIGN.md §8 T2.
+   * deducted from a leave balance is still open.
    */
   dayPart?: PublicHolidayDayPart;
   /** Set for a day that came from a provider; carried so a save does not orphan it from its source. */
@@ -54,9 +54,8 @@ type Props = {
 };
 
 /**
- * Rows read as a table, not as a wall of boxes: every field hides its border until you point at it
- * (or focus it — you still have to see where you are typing). Invalid fields keep their border, or
- * the error message below would have nothing to point at.
+ * Rows read as a table: a field hides its border until hovered or focused. Invalid fields keep it,
+ * or the error message below would have nothing to point at.
  */
 const QUIET_FIELD =
   "border-transparent bg-transparent hover:border-field focus-visible:border-accent " +

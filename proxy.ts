@@ -8,16 +8,9 @@ import { contentSecurityPolicy, createNonce, NONCE_HEADER } from "@/lib/security
 import { SESSION_COOKIES } from "@/config/security/sessionCookieNames";
 
 /**
- * Routes a request by the host it came to — the root, or a company's own address — and sends somebody
- * plainly signed out to the login before an app page renders. The table and the reasons are in
- * `lib/companyAddress/hostRouting.ts`; this only carries it out.
- *
- * **Routing, not a security check** (`hris/CLAUDE.md` § "Security model"). It looks at whether a session
- * cookie exists, never at what it holds.
- *
- * It also gives every page its Content Security Policy with a fresh nonce (`lib/security`): the policy goes on
- * the request, where Next reads the nonce and stamps its own scripts with it, and on the response, where the
- * browser enforces it. That is transport hardening, like a header — it decides nothing about permissions.
+ * Routes a request by host (`lib/companyAddress/hostRouting.ts`) and sends somebody plainly signed out to the login.
+ * Routing, not a security check: it looks at whether a session cookie exists, never at what it holds. Also sets each
+ * page's CSP with a fresh nonce (`lib/security`).
  */
 export function proxy(request: NextRequest) {
   const rootDomain = process.env.APP_ROOT_DOMAIN || "localhost:3000";
@@ -63,6 +56,6 @@ const publicOrigin = (request: NextRequest): string => {
 
 export const config = {
   // Everything but Next's own assets, uploaded files (`app/uploads` passes them to the backend on every host, signed in
-  // or not — R3) and files with an extension (icons, fonts, images).
+  // or not) and files with an extension (icons, fonts, images).
   matcher: ["/((?!_next/|uploads/|.*\\..*).*)"],
 };

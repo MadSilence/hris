@@ -1,9 +1,6 @@
 /**
- * Module stand-ins for the automations settings' tests — the data hooks the windows read, answering from fixtures:
- *
- *   jest.mock("@/components/hooks/useReferenceOptions", () => jest.requireActual("@/test/automationSettingsMocks").referenceOptions);
- *
- * Plain functions, not `jest.fn()`: the suite runs with `resetMocks`, which would empty a `jest.fn` before each test.
+ * Stand-ins for the data hooks of the automations settings' tests, answering from fixtures. Plain functions, not
+ * `jest.fn()`: `resetMocks` would empty a `jest.fn` before each test.
  */
 import type { UserRefDTO } from "@/models/segment/Segment";
 import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";

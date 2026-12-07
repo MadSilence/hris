@@ -16,7 +16,7 @@ import {
 import { validateArgs } from "./validate";
 
 /**
- * Every operation, in one list (INTEGRATION_FOUNDATION_PLAN.md 6.1). `registry.test.ts` snapshots it, so a changed name,
+ * Every operation, in one list. `registry.test.ts` snapshots it, so a changed name,
  * description or schema is a reviewed change: a client — a model — reads these words.
  */
 export const OPERATIONS: readonly Operation[] = [

@@ -1,9 +1,6 @@
 /**
- * When a period's accrual lands.
- *
- * `EndOfPeriod` counts completed periods, so a monthly policy holds nothing until the end of
- * January; `StartOfPeriod` credits the period as it opens, which is what a company usually means by
- * "a day a month".
+ * When a period's accrual lands: `EndOfPeriod` counts completed periods (nothing until January ends);
+ * `StartOfPeriod` credits the period as it opens.
  */
 export enum TimeOffAccrualTiming {
   StartOfPeriod = "START_OF_PERIOD",

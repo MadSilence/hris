@@ -49,8 +49,7 @@ export const PersonChip = React.forwardRef<HTMLDivElement, Props>(function Perso
   const t = useTranslations("common");
   const title = [name, jobName, archived ? t("status.archived") : null].filter(Boolean).join(" · ");
 
-  // A node on a canvas (SPEC § 13.8): a card with the level-1 shadow; selected wears the accent's tint, a
-  // search match the accent ring, an archived person a dashed edge.
+  // Selected wears the accent's tint, a search match the accent ring, an archived person a dashed edge.
   const shared = cn(
     "border bg-card transition-colors duration-(--duration-hover)",
     selected ? "border-accent-ring bg-accent-subtle" : "border-divider hover:border-strong hover:bg-subtle",

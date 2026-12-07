@@ -2,13 +2,10 @@ import * as Sentry from "@sentry/nextjs";
 import { monitoringConfigFromEnv, sentryOptions } from "@/lib/monitoring";
 
 /**
- * The server side of Sentry (P10, HARDENING_PLAN 7.10): Next calls `register` once when the server starts. Only on
- * Node — `proxy.ts` runs there too since Next 16 — and only with a DSN, so a laptop and the tests send nothing.
- * The browser's side is `components/providers/SentryBrowser`.
+ * The server side of Sentry: Next calls `register` once at startup. Only on Node (`proxy.ts` runs there too since
+ * Next 16) and only with a DSN. The browser's side is `components/providers/SentryBrowser`.
  *
- * The same under `next dev`: a page that reloaded about once a second there was blamed on this SDK on 2026-12-05 and
- * turned out to be a stale Turbopack cache in `.next-dev` (the dev server and `next build` share the folder); with a
- * DSN and a clean cache the dev server is quiet.
+ * A dev page reloading about once a second is a stale Turbopack cache in `.next-dev`, not this SDK.
  */
 export async function register() {
   const config = monitoringConfigFromEnv();

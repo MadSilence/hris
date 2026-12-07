@@ -7,17 +7,9 @@ import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 export type SearchableOption = ComboboxOption;
 
 /**
- * A select for a list nobody can scan.
- *
- * <p>The rule of thumb this exists for: past a screenful, a `Select` is a scrollbar and a guess.
- * Two hundred and forty countries and four hundred time zones are both well past it, and the one
- * thing everybody knows about their own country or city is how it is spelled.
- *
- * <p>Deliberately not a replacement for `Select`. A list of four employment types is better as a
- * plain select — a search box in front of four options is furniture. Reach for this when the list is
- * long enough that the reader would otherwise scroll looking for something they can already name.
- *
- * <p>Since the designers' hub fixes A18 (2026-11-19) the field itself is the search — the shared {@link Combobox}.
+ * A select for a list nobody can scan — countries, time zones — where the reader can already name what they want.
+ * Deliberately not a replacement for `Select`: a short list is better as a plain select. The field itself is the
+ * search (the shared {@link Combobox}).
  */
 export const SearchableSelect: React.FC<{
   options: SearchableOption[];

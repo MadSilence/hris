@@ -29,15 +29,12 @@ type Row = UsersSearchItemDTO;
 
 export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
 
-/** The row checkbox at rest (P21): 1 px border-field, not the kit's 1.5 px strong one; ticked and partial as the kit. */
+/** The row checkbox at rest: a lighter border than the kit's strong one; ticked and partial as the kit. */
 export const ROW_CHECKBOX = "border border-field";
 
 /**
- * The People table (the package of 2026-12-01, P14–P23; the margin rule PM3) — no frame, no line above the column
- * titles, full width between the page's edges. One CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in
- * `globals.css`: titles 40 with a 14 px icon, rows 48, lines inset to the page's edges, the hover and selected plates,
- * the vertical line after Name in the rows only. The titles stay on top while the list scrolls; the bottom fades; a
- * narrow window scrolls sideways with the checkbox and Name held (QA23).
+ * The People table: one CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in `globals.css`. The titles
+ * stay on top while the list scrolls; the bottom fades; a narrow window scrolls sideways with the checkbox and Name held.
  */
 export const PeopleGrid: React.FC<{
   visibleColumns: PeopleColumn[];
@@ -49,7 +46,7 @@ export const PeopleGrid: React.FC<{
   onToggleAll?: (checked: boolean) => void;
   headerDisabled?: boolean;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
-  /** Instead of rows: a state centred in the free area under the column titles (P25). */
+  /** Instead of rows: a state centred in the free area under the column titles. */
   overlay?: React.ReactNode;
   children?: React.ReactNode;
 }> = ({
@@ -89,10 +86,10 @@ export const PeopleGrid: React.FC<{
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
   const template = gridTemplate(ids);
-  // QA23: Name and the checkbox are held only while Name is the first column, which is where it belongs.
+  // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
-  // As Documents (P22): a title toggles A–Z / Z–A; another column starts at A–Z.
+  // As Documents: a title toggles A–Z / Z–A; another column starts at A–Z.
   const toggleSort = (sortKey: string) =>
     onSortChange?.({ fieldId: sortKey, dir: sort?.fieldId === sortKey && sort.dir === "asc" ? "desc" : "asc" });
 
@@ -160,7 +157,7 @@ export const PeopleGrid: React.FC<{
   );
 };
 
-/** One person (P17–P20): 48 high; a click on the row opens the profile, the checkbox and links keep their own. */
+/** One person's row; a click on the row opens the profile, the checkbox and links keep their own. */
 export const PeopleRow = React.forwardRef<
   HTMLDivElement,
   {
@@ -215,7 +212,7 @@ PeopleRow.displayName = "PeopleRow";
 const BAR = "h-2.5 shimmer rounded-pill bg-mist";
 const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 
-/** A row while the list loads (P26, H18): the checkbox, a circle and a bar in Name, a bar per cell. */
+/** A row while the list loads: the checkbox, a circle and a bar in Name, a bar per cell. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
   return (
@@ -248,7 +245,7 @@ type PeopleTableProps = {
   onToggleAllOnPage?: (ids: string[], checked: boolean) => void;
   fieldsMeta?: FieldMeta[];
   visibleColumns: PeopleColumn[];
-  /** Instead of rows: the empty, no-results, no-match or error state (P25). */
+  /** Instead of rows: the empty, no-results, no-match or error state. */
   overlay?: React.ReactNode;
 };
 
@@ -290,7 +287,7 @@ export default function PeopleTable({
     return () => obs.disconnect();
   }, [hasMore, onLoadMore, data.length]);
 
-  // Only the rows near the viewport are drawn once a long list has been scrolled far (HARDENING_PLAN 5.4).
+  // Only the rows near the viewport are drawn once a long list has been scrolled far.
   const rows = useRowWindow(data.length, scrollRef);
 
   return (
@@ -324,7 +321,7 @@ export default function PeopleTable({
           {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
           <div ref={sentinelRef} />
           {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
-          {/* Room for the 72 px fade, so the last row can be read once scrolled to (P23). */}
+          {/* Room for the 72 px fade, so the last row can be read once scrolled to. */}
           <div aria-hidden className="h-18 flex-none" />
         </>
       )}

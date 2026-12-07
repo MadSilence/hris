@@ -13,7 +13,7 @@ import {
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
-// The board's card reads the request's decision context for a short balance (WALK_QUESTIONS § 66); none here.
+// The board's card reads the request's decision context for a short balance; none here.
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
   useLeaveRequestContext: () => ({ data: undefined }),
 }));
@@ -106,7 +106,7 @@ describe("toLaneSegments", () => {
 });
 
 describe("the name column", () => {
-  it("draws the job under the name when the row carries one (B5)", () => {
+  it("draws the job under the name when the row carries one", () => {
     renderInBoard(<CompanyCalendarRow user={{ ...user, jobName: "Product designer" }} marks={[]} absences={[]} />);
     expect(screen.getByText("Inga Ruiz")).toBeInTheDocument();
     expect(screen.getByText("Product designer")).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe("a row", () => {
   });
 });
 
-describe("a half day on the board (TIME_OFF.md § Half days 9)", () => {
+describe("a half day on the board", () => {
   it("draws a morning across the left half of its cell and an afternoon across the right, in one lane", () => {
     const { segments, lanes } = toLaneSegments(
       [

@@ -5,7 +5,7 @@ import { formatPronouns, isPronouns, PRONOUNS, pronounSelect } from "./pronouns"
 const tCommon = translatorFor("common") as unknown as ReturnType<typeof useTranslations<"common">>;
 const tNotes = translatorFor("notes") as unknown as (key: string, values: Record<string, string>) => string;
 
-describe("pronouns (P6, 2026-12-03)", () => {
+describe("pronouns", () => {
   it("names every code the backend sends (FieldRegistry.PRONOUN_OPTIONS)", () => {
     expect(PRONOUNS).toEqual(["SHE", "HE", "THEY"]);
     expect(PRONOUNS.map((p) => formatPronouns(tCommon, p))).toEqual(["she/her", "he/him", "they/them"]);

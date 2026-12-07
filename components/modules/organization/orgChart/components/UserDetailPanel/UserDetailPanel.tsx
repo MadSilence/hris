@@ -92,7 +92,6 @@ export function UserDetailPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Header */}
       <div className="flex flex-none items-start gap-3 border-b border-divider p-5">
         <Avatar className="h-12 w-12 flex-none">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={name} /> : null}
@@ -126,9 +125,7 @@ export function UserDetailPanel({
         </button>
       </div>
 
-      {/* Body */}
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
-        {/* Contacts */}
         <div>
           <SectionTitle>{t("orgChart.panel.contacts")}</SectionTitle>
           {user.email ? (
@@ -149,7 +146,6 @@ export function UserDetailPanel({
           </Link>
         </div>
 
-        {/* Reporting */}
         <div>
           <SectionTitle>{t("orgChart.panel.manager")}</SectionTitle>
           {manager ? (
@@ -157,9 +153,8 @@ export function UserDetailPanel({
           ) : (
             <p className="px-1.5 text-body text-tertiary">{t("orgChart.panel.topOfOrganisation")}</p>
           )}
-          {/* The drag is the fast way; this is the way that does not need the other person on screen.
-              Both write the profile's own manager field, so the rules (no cycles, not oneself) are the
-              server's, and a refusal arrives as a card. */}
+          {/* For when the other person is not on screen. Like the drag, it writes the profile's manager field, so the
+              rules are the server's and a refusal arrives as a card. */}
           {canEditManager && onChangeManager ? (
             <div className="mt-2 space-y-2 px-1.5">
               <UserPickerField
@@ -243,7 +238,6 @@ export function UserDetailPanel({
           )}
         </div>
 
-        {/* Organization */}
         {(orgRows.length > 0 || user.teams.length > 0) && (
           <div>
             <SectionTitle>{t("orgChart.panel.organization")}</SectionTitle>

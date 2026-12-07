@@ -18,7 +18,7 @@ export const homeQueryKeys = {
   automationsWeek: ["HOME", "AUTOMATIONS_WEEK"] as const,
 };
 
-/** Home's Automations widget: the last seven days, today's failures and the next step (the home redesign, Q-6). */
+/** Home's Automations widget: the last seven days, today's failures and the next step. */
 export const useAutomationsWeek = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<AutomationsWeek>({

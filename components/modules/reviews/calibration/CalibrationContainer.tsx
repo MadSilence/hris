@@ -45,8 +45,8 @@ import { NineBoxView } from "./NineBoxView";
 const NONE = "NONE";
 
 /**
- * One calibration session (REVIEWS_PLAN.md 12.1–12.2): the table, where a final rating changes with a reason and a
- * potential is set, and the 9-box over the same people. A person whose review is shared is read-only (A8); a closed
+ * One calibration session: the table, where a final rating changes with a reason and a
+ * potential is set, and the 9-box over the same people. A person whose review is shared is read-only; a closed
  * session is read-only throughout.
  */
 export function CalibrationContainer({ sessionId }: { sessionId: string }) {
@@ -239,7 +239,7 @@ function CalibrationTable({ session: s, onAdjust, onPotential }: {
   );
 }
 
-/** A new final rating, with the reason that is required for it (12.1). */
+/** A new final rating, with the reason that is required for it. */
 function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
   session: CalibrationSession;
   row: CalibrationRow | null;

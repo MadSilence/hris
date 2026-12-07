@@ -1,12 +1,7 @@
 /**
- * Stand-ins for the automations settings' compact pickers (`components/modules/automations/settings/conditions/chrome`)
- * as native selects — the same idea as `searchableSelectMock.tsx`: a test picks with
- * `fireEvent.change(getByLabelText("Field"), { target: { value: "sys:office" } })` instead of driving cmdk.
+ * Native-select stand-ins for the automations settings' compact pickers:
  *
  *   jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
- *
- * The module holds only these two (the condition card and the rest moved to `components/audience/ConditionChrome`,
- * which stays real). A pinned row ("Pick a date") is a button beside the select.
  */
 import * as React from "react";
 

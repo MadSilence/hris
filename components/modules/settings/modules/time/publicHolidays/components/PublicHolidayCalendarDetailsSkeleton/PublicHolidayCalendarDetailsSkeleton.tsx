@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/desact/skeleton";
 export const PublicHolidayCalendarDetailsSkeleton: React.FC = () => {
   return (
     <div className="flex h-(--page-fill-height) flex-col gap-5 overflow-hidden">
-      {/* Header + status + description */}
       <div className="flex flex-none flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -16,24 +15,19 @@ export const PublicHolidayCalendarDetailsSkeleton: React.FC = () => {
         <Skeleton className="h-4 w-full max-w-2xl" />
       </div>
 
-      {/* Tabs */}
       <Skeleton className="h-10 w-full flex-none rounded-control" />
 
-      {/* Holidays tab content */}
       <div className="flex min-h-0 flex-1 flex-col gap-6">
-        {/* Info block */}
         <div className="flex-none space-y-1.5 pb-1 pt-2">
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-4 w-72" />
         </div>
 
-        {/* Toolbar */}
         <div className="flex flex-none items-center justify-between gap-4">
           <Skeleton className="h-9 w-[260px]" />
           <Skeleton className="h-9 w-24" />
         </div>
 
-        {/* Table */}
         <div className="min-h-0 flex-1 overflow-hidden pr-1">
           <div className="flex gap-4 border-b border-divider pb-2 pl-4">
             <Skeleton className="h-4 w-1/2" />

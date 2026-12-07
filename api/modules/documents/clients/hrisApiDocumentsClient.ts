@@ -33,7 +33,7 @@ export class HrisApiDocumentsClient {
     return documentMapper.mapFolderContentDTO(dto);
   }
 
-  /** A folder's icon and colour (documents-tab T03). */
+  /** A folder's icon and colour. */
   public async updateFolderLook(userId: string, folderId: string, body: { icon: string | null; color: string | null }) {
     return hrisApiClient.patch<DocumentFolderDTO, typeof body>(`${this.BASE_PATH}/users/${userId}/folders/${folderId}/look`, body);
   }
@@ -115,7 +115,7 @@ export class HrisApiDocumentsClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${documentId}/rename`, body);
   }
 
-  /** HR only, or the person too — after upload (D3). */
+  /** HR only, or the person too — after upload. */
   public async changeVisibility(documentId: string, visibility: DocumentVisibility): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${documentId}/visibility`, { visibility });
   }
@@ -154,12 +154,12 @@ export class HrisApiDocumentsClient {
     return hrisApiClient.get<DocumentCategoryDeleteImpactDTO>(`${this.BASE_PATH}/categories/${id}/delete-impact`);
   }
 
-  /** AQ-19: no body is KEEP; a category no document carries is deleted whatever the body says. */
+  /** Deleting a category: no body is KEEP; a category no document carries is deleted whatever the body says. */
   public async deleteCategory(id: string, body?: DeleteDocumentCategoryRequest): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/categories/${id}/delete`, body ?? { strategy: "KEEP" });
   }
 
-  /** Several documents at once (D2): each checked and journalled as one, all or none. */
+  /** Several documents at once: each checked and journalled as one, all or none. */
   public async batch(
     operation: DocumentBatchOperation,
     body: { ids: string[]; folderId?: string | null; targetUserId?: string; starred?: boolean },

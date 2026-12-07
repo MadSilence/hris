@@ -1,13 +1,7 @@
 /**
- * A stand-in for the desact (Radix) `Select`, as a native `<select>` — so a test picks an option with
- * `fireEvent.change(getByLabelText("Trigger"), { target: { value: "DATE_OFFSET" } })` instead of
- * driving a portal listbox jsdom can barely open.
+ * A native-`<select>` stand-in for the desact `Select` (jsdom can barely open its portal listbox):
  *
- * Use it as the module factory:
  *   jest.mock("@/components/desact/select", () => jest.requireActual("@/test/selectMock"));
- *
- * The label comes from `SelectTrigger`'s `aria-label`; the options from every `SelectItem` inside
- * `SelectContent`, in order.
  */
 import * as React from "react";
 

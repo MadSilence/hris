@@ -21,12 +21,7 @@ const dto = (over: Partial<UserDTO> = {}): UserDTO =>
   });
 
 describe("UserMapper", () => {
-  /**
-   * The regression this file exists for: the profile's tabs and their gate read
-   * `user.capabilities` and nothing else, so a mapper that quietly dropped the field hid Documents
-   * and Time Off from **everyone** — own profile included — and turned a typed tab URL into a 403
-   * page. The backend had been sending it all along; this seam was the only thing in the way.
-   */
+  /** The profile's tabs and their gate read only `user.capabilities`: dropping it hid Documents and Time Off from everyone. */
   it("carries the per-target capability map through", () => {
     const user = userMapper.mapUserDTOtoUser(
       dto({

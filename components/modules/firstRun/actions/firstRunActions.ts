@@ -1,6 +1,6 @@
 "use server";
 
-// Every export is an explicit `async function` — the rule the auth actions established.
+// Every export is an explicit `async function` : Next refuses anything else in a "use server" file.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisFirstRunService } from "@/api/modules/firstRun/services";
@@ -13,11 +13,8 @@ import type {
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * Stores the owner's answers and starts building the company.
- *
- * Returns as soon as the answers are written: the work happens after the transaction commits, and
- * the screen follows it with `GET /company-setup`. A second submit while the first is running is
- * refused by the backend (CST0002) rather than doing everything twice.
+ * Stores the owner's answers and starts building the company. Returns once the answers are written; the screen
+ * follows the work with `GET /company-setup`. A second submit while the first runs is refused (CST0002).
  */
 export async function submitCompanySetupAction(
   payload: CompanySetupSubmitRequest,

@@ -10,15 +10,8 @@ import { setErrorLocale } from "@/lib/errors/errorMessages";
 import { setValidationLocale } from "@/lib/validationLocale";
 
 /**
- * Hands the application's language to the formatters that are plain functions, not hooks — `lib/date.ts`
- * today (I18N.md § 11, step 1). The same shape as `UserSettingsProvider`, and for the same reason: a
- * date is formatted in table cells and mappers, where no hook can reach. The error texts read on the client
- * (`messageForError`) take the language the same way, and so do yup's default validation messages
- * (`lib/validationLocale.ts`).
- *
- * Set during render rather than in an effect, so the first frame of every client component already formats
- * in the right language. It is an assignment to a module variable, not React state, and the same value on
- * every render; on the server `setDisplayPreferences` does nothing.
+ * Hands the language to formatters that are plain functions, not hooks (`lib/date.ts`, `messageForError`,
+ * `lib/validationLocale.ts`). Set during render, not in an effect, so the first frame formats right.
  */
 export const LocaleBridge: React.FC = () => {
   const locale = useLocale();

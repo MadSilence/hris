@@ -9,10 +9,9 @@ import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 
 /**
- * The frame of this part's windows (`automations-editor` § Values). On the left — Run history, Versions — it is the
- * editor's tool window (the designers' fixes E1–E3): joined to the tool block, full height, 320, a hairline and level
- * 3, a 53-high header with × at its right. On the right — the run window 340 — radius 16, level 2, a title and ×. The
- * editor places it; the window fills the height it is given and scrolls its body.
+ * The frame of this part's windows. On the left (Run history, Versions) it is the editor's tool window, joined to the
+ * tool block; on the right (the run window) a panel with a title and ×. The editor places it; the window fills the
+ * height it is given and scrolls its body.
  */
 export const ToolWindow: React.FC<{
   title: React.ReactNode;
@@ -21,7 +20,7 @@ export const ToolWindow: React.FC<{
   /** Icons before ×: the test run's expand. */
   actions?: React.ReactNode;
   width: 320 | 340 | 400;
-  /** `left`: a tool window joined to the tool block (E1–E2). */
+  /** `left`: a tool window joined to the tool block. */
   placement?: "left" | "right";
   onClose: () => void;
   children: React.ReactNode;
@@ -65,10 +64,7 @@ export const ToolWindow: React.FC<{
   );
 };
 
-/**
- * A window with nothing to show yet (the designers' fixes E3, rule I1): the picture, the title 15/22 600 and one line
- * 14/20, at most 240 wide, centred — horizontally and vertically — in the window under its header.
- */
+/** A window with nothing to show yet: the picture, a title and one line, centred in the window under its header. */
 export const WindowEmpty: React.FC<{ scene: Scene; title: string; description: string; action?: React.ReactNode }> = ({
   scene,
   title,

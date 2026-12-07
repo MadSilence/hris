@@ -2,7 +2,7 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { CompanyState, GoLivePreview, GoLiveStatus } from "@/models/demo";
 
 /**
- * The demo company, the trial and going live (DEMO_PLAN.md). Java owns every rule — who may go live
+ * The demo company, the trial and going live. Java owns every rule — who may go live
  * (`SETTINGS.BILLING`), what is kept, when anything is erased; this only carries the calls.
  */
 class DemoService {

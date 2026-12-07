@@ -13,8 +13,7 @@ export default function AttendanceTabPage() {
 
   return (
     <ProfileCapabilityGate userId={userId} resource="PEOPLE.ATTENDANCE">
-      {/* The tab is taller than the shell's viewport now that a table sits under the calendar, so the
-          scroll lives here rather than on the page, which the profile shell clips. */}
+      {/* The tab scrolls here rather than on the page, which the profile shell clips. */}
       <div className="h-full w-full overflow-y-auto pb-2">
         <PersonAttendanceTab userId={userId} initialMonth={month}/>
       </div>

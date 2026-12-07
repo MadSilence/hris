@@ -4,18 +4,9 @@ import { parseCalendarGrouping } from "@/components/modules/calendar/lib/groupin
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
 
 /**
- * A calendar state as an address (N10c, F0.2): what the link of Share carries, and what Home's Who's out opens. Read
- * once on load, written back as the reader changes it, so the address bar is always a link to what is on screen.
- *
- *   view    `everyone`, `my-team`, or a saved view's id — a saved view is personal, so another reader's link
- *           keeps only its filters, which travel beside it
- *   f       the filters, as JSON
- *   group   `department` | `team` | `office`
- *   scale   `week` (month is the default and is left out)
- *   from    the first day on screen, `YYYY-MM-DD`
- *   person  one person's id — the board shows that person alone (N21)
- *
- * **It carries no right.** The receiver sees what their own access lets them see: the same reads, the same scope.
+ * A calendar state as an address (Share, Home's Who's out): read once on load, written back as it changes. A saved
+ * view is personal, so another reader's link keeps only its filters. It carries no right — the receiver sees what
+ * their own access allows.
  */
 export type CalendarUrlState = {
   view: string | null;
@@ -73,6 +64,6 @@ export const calendarUrlQuery = (state: CalendarUrlState): string => {
   return query ? `?${query}` : "";
 };
 
-/** Home's Who's out opens the calendar on one person (F0.2). */
+/** Home's Who's out opens the calendar on one person. */
 export const calendarPersonHref = (userId: string): string =>
   `/calendar${calendarUrlQuery({ view: null, filters: [], grouping: null, scale: "month", from: null, person: userId })}`;

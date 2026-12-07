@@ -95,7 +95,7 @@ Q-51 ("With us" under a week) — answered in the code's way; not blocking.
   it. Not walked yet.
 
 ## Built from manage-account-answers (AQ-08, U8 — 2026-11-23)
-*The build: `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026". Not walked yet.*
+*The build: `(claude)/HISTORY.md` § "Person profile". Not walked yet.*
 - **The ⋯ per status**, two groups and a hairline: **Draft** — View in org chart, Start preboarding | Delete profile
   (red). **Joining** (invited) — View in org chart, Manage account, Start preboarding | Cancel invitation (Ink, red
   `cancel-01`). **Active** — View in org chart, Log in as {first}, Manage account | Start offboarding, Terminate

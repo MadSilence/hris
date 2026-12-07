@@ -3,10 +3,8 @@ import type { IconSvgElement } from "@/components/desact/icon";
 import type { ProcessType } from "@/models/lifecycle";
 
 /**
- * The process colours, product-wide (the Tasks package of 2026-11-30, "Changes to SPEC" 2; `--process-*` in
- * `styles/globals.css`): preboarding blue with Calendar03, onboarding green with Login03, offboarding the leave Bronze
- * with Logout03. A finished process is Mist with the green tick. Used by the Tasks tab's process lines, the profile
- * header's slot and Home › Processes.
+ * The process colours, product-wide (`--process-*` in `styles/globals.css`). Used by the Tasks tab's process lines,
+ * the profile header's slot and Home › Processes.
  */
 export const PROCESS_VISUALS: Record<ProcessType, { line: string; icon: IconSvgElement; iconClass: string; bar: string }> = {
   PREBOARDING: {

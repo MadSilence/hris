@@ -33,7 +33,7 @@ export type LeaveSegment = {
   startCol: number;
   endCol: number;
   /**
-   * Where the pill sits in half days — `from` inclusive, `to` exclusive (TIME_OFF.md § "Half days" 9): a request from an
+   * Where the pill sits in half days — `from` inclusive, `to` exclusive: a request from an
    * afternoon starts mid-day, a morning off is the left half of its cell. A half is drawn only where the bar's edge is
    * the request's own edge, never at a cut to the loaded days.
    */
@@ -45,8 +45,8 @@ export type LeaveSegment = {
 
 /**
  * Cuts the leave to the loaded days and packs it into lanes: each pill takes the first lane whose last pill ended
- * before it starts. Measured from the data, never from the DOM — a sticky name column over rows of varying height is
- * where this board's layout broke before.
+ * before it starts. Measured from the data, never from the DOM — a sticky name column over rows of varying height
+ * broke that before.
  */
 export const toLaneSegments = (
   absences: readonly CompanyCalendarAbsence[],
@@ -108,11 +108,8 @@ type RowProps = {
 const NO_ABSENCES: CompanyCalendarAbsence[] = [];
 
 /**
- * A person row (N01): avatar 28 and the name 14/20 500 in the people column, then the days. Every day is its own cell
- * — the dividers, the weekends, the month starts and the today line are the board's, drawn once behind all rows —
- * and on the row only what is the person's: their public holidays as a light tint of the company colour (accent 9 %,
- * no flag; the week view names it in the cell), and their leave as pills, centred, over everything but the people
- * column. Rows never shrink.
+ * A person row. Dividers, weekends, month starts and today are the board's, drawn once behind all rows; the row draws
+ * only what is the person's: their public holidays as a light tint and their leave as pills. Rows never shrink.
  */
 export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO_ABSENCES, onSelectRange }) => {
   const { geometry, setPicked } = useBoard();
@@ -184,7 +181,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
     <div
       data-test="calendar-row"
       className="group/row relative flex border-b border-divider hover:bg-row-hover/60"
-      // A row off screen is not laid out or painted (HARDENING_PLAN 5.4) — the board's endless list stays light. Its
+      // A row off screen is not laid out or painted — the board's endless list stays light. Its
       // size is set, so the scroll height does not move; the leave card opens in a portal, outside the row's clip.
       style={{
         height,
@@ -193,13 +190,13 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
         containIntrinsicSize: `${NAME_COL + dayCount * dayW}px ${height}px`,
       }}
     >
-      {/* The board is full-bleed (QA12): the name starts at the page's own left edge, the padding in from the sidebar. */}
+      {/* The board is full-bleed: the name starts at the page's own left edge, the padding in from the sidebar. */}
       <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-(--page-padding-narrow) group-hover/row:bg-row-hover xl:pl-(--page-padding)" style={{ width: NAME_COL }}>
         <Avatar className="size-7">
           {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
           <AvatarFallback name={name} />
         </Avatar>
-        {/* The name 14/20 500 over the job 12/16 tertiary (B5); both cut with … and whole in the tooltip (N19). */}
+        {/* Name and job both cut with … and whole in the tooltip. */}
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="flex min-w-0 flex-col">
@@ -262,7 +259,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
           );
         })}
 
-        {/* The days being picked: one soft band over the cells, not a tint per day (the owner, 2026-11-05). */}
+        {/* The days being picked: one soft band over the cells, not a tint per day. */}
         {drag !== null ? (
           <div
             aria-hidden="true"
@@ -292,7 +289,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
   );
 };
 
-/** A pill and its card (N04, N05): the card pops up centred on the pill, 6 px from it, kept inside the board. */
+/** A pill and its card: the card pops up centred on the pill, just off it, kept inside the board. */
 const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left: number; top: number; width: number }> = ({
   segment,
   suffix,
@@ -349,7 +346,7 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
   );
 };
 
-/** A placeholder row while the people load (N16): avatar and two bars, and a skeleton pill or two. */
+/** A placeholder row while the people load: avatar and two bars, and a skeleton pill or two. */
 export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => {
   const { geometry } = useBoard();
   const { dayW, dayCount, todayIndex } = geometry;
@@ -382,9 +379,8 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
 };
 
 /**
- * The board's leave card for someone who can decide it: it reads the request's decision context, the one read the
- * request's window makes, to know whether approving takes the balance below zero (WALK_QUESTIONS § 66). The card
- * itself stays content only.
+ * The board's leave card for someone who can decide it: reads the request's decision context to know whether
+ * approving takes the balance below zero.
  */
 const DecidableLeaveCard: FC<ComponentProps<typeof LeaveCard> & { requestId: string | null }> = ({ requestId, ...card }) => {
   const context = useLeaveRequestContext(requestId, { staleTime: 30_000 });

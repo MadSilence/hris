@@ -7,7 +7,7 @@ import { useAccess, useCanAccess } from "@/components/auth/useAccess";
 import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
 import { OrganizationNoAccess, OrganizationUnavailable } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
-/** While access or the address is read: the frame and nothing under it yet, so the title never jumps (H18). */
+/** While access or the address is read: the frame and nothing under it yet, so the title never jumps. */
 const waiting = <OrganizationFrame>{null}</OrganizationFrame>;
 
 export default function OrganizationPeoplePage() {

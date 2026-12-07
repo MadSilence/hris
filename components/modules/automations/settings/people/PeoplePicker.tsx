@@ -30,16 +30,13 @@ export type PeoplePickerProps = {
   "aria-labelledby"?: string;
   invalid?: boolean;
   disabled?: boolean;
-  /** The field's words after the chips — "Add a person or a role" (hub K2), "Search people or roles" (O6). None by default (C6). */
+  /** The field's words after the chips — "Add a person or a role", "Search people or roles". None by default. */
   placeholder?: string;
-  /**
-   * `compact`: the automations' chip, 26 high and words only (C6). `avatar`: 28 high, an avatar or the role's initials
-   * 20, padding 0 6 0 4, × 14 (the hub's K2 and O6).
-   */
+  /** `compact`: the automations' chip, words only. `avatar`: with an avatar or the role's initials. */
   chip?: "compact" | "avatar";
   /**
    * The words under a role row in place of the automations' own — a field outside the automations says what "The
-   * person" is there (documents-requests R03: the person's name).
+   * person" is there (the person's name).
    */
   roleHint?: (r: RecipientSpec) => string | undefined;
 };
@@ -57,7 +54,7 @@ const initials = (name: string) =>
     .toUpperCase() || "?";
 
 type OrgRef = { id: string; name: string };
-/** A row reads office and job (NEED_TO_DISCUSS § 33 A2, 2026-12-03). */
+/** A row reads office and job. */
 export const PEOPLE_EXTRAS = ["office", "job"];
 /** "job · office" — what the people search returns of them (the job only to whoever sees it company-wide). */
 const placeOf = (u: UserRefDTO): string =>
@@ -88,13 +85,8 @@ const Bolded: React.FC<{ text: string; query: string }> = ({ text, query }) => {
 };
 
 /**
- * Who gets it, who approves, who does it (S1b, S1c; PRODUCT-RULES § Controls): the picks as chips inside the field,
- * no placeholder; the list in two parts — Roles (the person, their manager, their manager's manager, department
- * head, onboarding manager, the company's roles) and People A–Z with their avatar and "job · office". Typing filters
- * both and the typed letters are bold. Values are `RecipientSpec`s — a person is `USER` with their id.
- *
- * <p>Keyboard: the field is a combobox — arrows move through the list, Enter picks, Escape closes, Backspace in an
- * empty field removes the last chip.
+ * Who gets it, approves or does it: picks as chips in a combobox, the list in Roles and People A–Z. Values are
+ * `RecipientSpec`s — a person is `USER` with their id.
  */
 export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   value,
@@ -252,8 +244,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
                       key === activeKey ? "bg-accent-subtle" : "hover:bg-accent-subtle",
                     )}
                   >
-                    {/* Name over its hint, as S1b draws it: side by side in a 340 window the hint pushed the name to
-                        "Their manag…" (walk of 2026-11-07). */}
+                    {/* Name over its hint: side by side in a narrow window the hint truncated the name. */}
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate">
                         <Bolded text={label(r)} query={query} />
@@ -308,7 +299,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
             {people.isFetchingNextPage && <ListLoading />}
           </div>
           {!people.isLoading && !people.isError && roles.length === 0 && found.length === 0 && (
-            // Hub A18: nothing matching is one muted row, as in every dropdown.
+            // Nothing matching is one muted row, as in every dropdown.
             <div className="px-2 py-1.5 text-body text-tertiary">{t("people.noOne")}</div>
           )}
         </div>
@@ -342,8 +333,6 @@ const RecipientChip: React.FC<{
   const text = spec.kind === "USER" ? <UserName id={spec.userId ?? ""} /> : label(spec);
   const name = typeof text === "string" ? text : null;
   return (
-    // C6: 26 high, a pill, Mist, 0 8 inside, 13/20 400, a 12 × with no box. With the avatar (hub K2): 28 high,
-    // padding 0 6 0 4, the avatar or the role's initials 20, a 14 ×.
     <span
       className={cn(
         "inline-flex max-w-full items-center gap-1.5 rounded-pill bg-mist text-label leading-5 font-normal text-primary",

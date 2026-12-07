@@ -22,11 +22,8 @@ export type FirstRunState = {
 };
 
 /**
- * Whether the session cookie says it is an impersonation — the `imp` claim, decoded on this server.
- *
- * Not a security check (`decodeJwt` verifies nothing; the backend refuses to complete a welcome
- * under impersonation on its own). It decides where somebody lands: the welcome belongs to the person
- * it greets, so an actor is never sent into it, and cannot spend it for them by pressing Skip.
+ * Whether the session cookie is an impersonation (the `imp` claim). Not a security check — `decodeJwt` verifies
+ * nothing; it only keeps an actor out of the welcome, which belongs to the person it greets.
  */
 const isImpersonatingSession = async (): Promise<boolean> => {
   try {
@@ -75,13 +72,9 @@ export class HrisFirstRunService {
   }
 
   /**
-   * The one question the app shell asks before it renders: where does this person belong right now?
-   *
-   * <p>Both reads go out together — they are independent, and doing them in sequence would put two
-   * round trips in front of every page. **Neither is allowed to keep anybody out of the product**:
-   * if either call fails, the answer is "no, nothing is owed", because a backend hiccup must not
-   * strand somebody on a setup screen they cannot get past. The gate is a redirect, not a security
-   * check — what a person may do is still the backend's answer on every request.
+   * Where does this person belong right now? Both reads go out together, and **neither may keep anybody out**: if
+   * either fails, nothing is owed — a backend hiccup must not strand somebody on a setup screen. A redirect, not a
+   * security check.
    */
   public async getFirstRunState(): Promise<FirstRunState> {
     const [setup, settings] = await Promise.allSettled([

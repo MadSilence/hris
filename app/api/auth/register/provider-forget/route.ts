@@ -4,7 +4,7 @@ import { requestOrigin } from "@/lib/companyAddress";
 import { SIGNUP_PROVIDER_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
- * B3's *Not you?*: the draft is forgotten and registration starts again at B1. The provider shows its account chooser
+ * *Not you?* on the provider draft: the draft is forgotten and registration starts again from the beginning. The provider shows its account chooser
  * next time (`prompt=select_account`), so another account can be picked there.
  */
 export const GET = async (req: NextRequest) => {

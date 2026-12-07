@@ -26,7 +26,7 @@ jest.mock("../shared", () => ({
   NewsRow: ({ post }: { post: PostCard }) => <li>row: {post.title}</li>,
 }));
 
-// WALK_QUESTIONS § 34 (a): the pinned post — written to everyone — stays on top of All news under "For me" too.
+// The pinned post — written to everyone — stays on top of All news under "For me" too.
 describe("NewsContainer", () => {
   beforeEach(() => {
     listed = [];

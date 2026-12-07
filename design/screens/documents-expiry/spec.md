@@ -90,7 +90,7 @@ None blocks this.
 
 - **Where to see it:** the tab's Expires column and Expiring view; Edit expiry date in a row's ⋯; Settings →
   Documents → Categories (X07); Home → Edit home → "Expiring documents" (`components/modules/home/widgets/
-  ExpiringDocumentsWidget.tsx`). Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents" → "The second part").
+  ExpiringDocumentsWidget.tsx`). Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents").
 - **Differs from the design:** the Home widget is offered to anyone with documents VIEW, in all three sizes — for the
   person it lists their own (the read is scoped), and since 2026-11-19 they are offered M only (a documents VIEW that reaches only their own record); whoever sees others' documents gets S · M · L.
 
@@ -108,7 +108,7 @@ None blocks this.
   Active (AQ-19) — both stay in the dialog; X9, the categories page's own layout (it keeps the settings page frame).
 
 ## Built from documents-categories (AQ-19 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/documents-categories`, the build `(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026"
+*`hris/design/handoffs/2026-11-20-answers-from-design/specs/documents-categories`, the build `(claude)/HISTORY.md` § "Documents"
 item 6. Code: `components/modules/settings/modules/documentCategories` (with a test). Not walked yet.*
 - **X07's rows** have **⋯ with Edit and Delete** only (AQ19a); a system category keeps its lock. The second line is the
   category's rules, as drawn ("Expiry date optional · remind 30 days before · visible to the person"). **No description

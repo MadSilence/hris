@@ -1,12 +1,9 @@
 import type { FieldDTO } from "@/models/user/fields";
 
 /**
- * What the welcome has to ask this person, and what it already knows.
- *
- * `fields` is what the backend decided they may fill in about themselves — their own custom
- * attributes, and nothing from the organization or employment groups. It is allowed to be empty:
- * with the default roles as shipped, an ordinary employee may view their own attributes and edit
- * none of them, and the first step is then the photo alone.
+ * What the welcome has to ask this person, and what it already knows. `fields` — what the backend lets them fill in
+ * about themselves — may be empty (with the shipped roles an employee edits none); the first step is then the photo
+ * alone.
  */
 export type WelcomeDTO = {
   fields: FieldDTO[];
@@ -17,10 +14,8 @@ export type WelcomeDTO = {
   avatarUrl: string | null;
   completed: boolean;
   /**
-   * There is still something worth doing on it — no photo, or a field of their own left blank.
-   *
-   * Separate from `completed` because skipping is an answer: the gate must never fire again, but
-   * "you never added a photo" stays true, and that is what the user menu offers a way back for.
+   * Something is still worth doing — no photo, or a field of their own left blank. Separate from `completed`: skipping
+   * is an answer and the gate never fires again, but the user menu still offers a way back.
    */
   outstanding: boolean;
 };

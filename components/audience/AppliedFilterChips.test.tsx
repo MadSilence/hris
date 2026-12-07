@@ -13,7 +13,7 @@ const fields: FieldDTO[] = ["a", "b", "c", "d", "e"].map(
 );
 const filters: FilterDTO[] = ["a", "b", "c", "d", "e"].map((k) => ({ field: `sys:${k}`, op: "eq", value: `Value ${k}` }));
 
-describe("AppliedFilterChips (N09c)", () => {
+describe("AppliedFilterChips", () => {
   it("shows nothing while no condition is in force", () => {
     const { container } = render(<AppliedFilterChips fields={fields} value={[]} onChange={jest.fn()} onShowAll={jest.fn()} />);
     expect(container).toBeEmptyDOMElement();
@@ -29,7 +29,7 @@ describe("AppliedFilterChips (N09c)", () => {
     expect(onShowAll).toHaveBeenCalled();
   });
 
-  it("folds into +N more earlier when a crowded toolbar asks for fewer chips (W3)", () => {
+  it("folds into +N more earlier when a crowded toolbar asks for fewer chips", () => {
     const { rerender } = render(
       <AppliedFilterChips fields={fields} value={filters.slice(0, 2)} onChange={jest.fn()} onShowAll={jest.fn()} shown={1} />,
     );

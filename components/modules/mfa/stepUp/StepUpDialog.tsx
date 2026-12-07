@@ -30,7 +30,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 const SIGN_IN_OVERVIEW_QK = ["ME", "SIGN_IN"] as const;
 
 /**
- * "Confirm it is you" (MFA_DESIGN.md § 3.5) — one dialog for every sensitive operation, mounted once in the
+ * "Confirm it is you" — one dialog for every sensitive operation, mounted once in the
  * app shell. A person with a factor answers a code or a backup code; one without, the password. On success
  * the operation that asked is replayed by whoever called `requestStepUp`.
  */
@@ -51,7 +51,7 @@ export const StepUpDialog: React.FC = () => {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [tried, setTried] = React.useState(false);
-  // Somebody with no password and no factor confirms with a code to their own mailbox (owner, 2026-11-14).
+  // Somebody with no password and no factor confirms with a code to their own mailbox.
   const [codeSent, setCodeSent] = React.useState(false);
 
   React.useEffect(() => {
@@ -73,7 +73,7 @@ export const StepUpDialog: React.FC = () => {
   };
 
   const enrolled = status.data?.enrolled ?? false;
-  // Without a factor, a fresh sign-in at Google or Microsoft proves it too (SOCIAL_SIGN_IN_DESIGN.md § 5.5). It leaves
+  // Without a factor, a fresh sign-in at Google or Microsoft proves it too. It leaves
   // the page, so the operation is not replayed: the person comes back and does it again.
   const hasPassword = ways.data?.hasPassword ?? true;
   const providers = enrolled ? [] : (ways.data?.accounts ?? [])

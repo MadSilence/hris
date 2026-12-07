@@ -13,11 +13,11 @@ const pickFile = (container: HTMLElement) => {
   fireEvent.change(input, { target: { files: [new File(["x"], "me.jpg", { type: "image/jpeg" })] } });
 };
 
-/** first-run-photo P6–P9 on the phone, read through the real catalogue. */
+/** The photo upload on the phone, read through the real catalogue. */
 describe("MobileAvatarUpload", () => {
   beforeEach(() => upload.mockReset());
 
-  it("P6 opens the gallery, not the camera: the input asks for an image and has no capture", () => {
+  it("opens the gallery, not the camera: the input asks for an image and has no capture", () => {
     const { container } = render(<MobileAvatarUpload token="t" firstName="Anna" lastName="Pol" company="Acme" />);
 
     expect(screen.getByRole("heading", { name: "Hi, Anna" })).toBeInTheDocument();
@@ -27,7 +27,7 @@ describe("MobileAvatarUpload", () => {
     expect(container.querySelector("input[type=file]")).not.toHaveAttribute("capture");
   });
 
-  it("P7 → P8: uploading, then that's your photo", async () => {
+  it("uploading, then that's your photo", async () => {
     let finish: (v: unknown) => void = () => {};
     upload.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const { container } = render(<MobileAvatarUpload token="t" firstName="Anna" company="Acme" />);
@@ -39,7 +39,7 @@ describe("MobileAvatarUpload", () => {
     expect(await screen.findByRole("heading", { name: "That’s your photo" })).toBeInTheDocument();
   });
 
-  it("P9: a failed upload asks for a new code", async () => {
+  it("a failed upload asks for a new code", async () => {
     upload.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No." });
     const { container } = render(<MobileAvatarUpload token="t" firstName="Anna" company="Acme" />);
 

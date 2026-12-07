@@ -1,4 +1,4 @@
-// Next 16's own flat configs (HARDENING_PLAN 3.3): `FlatCompat` over the legacy "next/…" names is gone with `next lint`.
+// Next 16's own flat configs: `FlatCompat` over the legacy "next/…" names is gone with `next lint`.
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
@@ -13,8 +13,7 @@ const eslintConfig = [
   {
     ignores: [
       "node_modules/**",
-      // Build output. `next.config.ts` sets distDir to `.next-dev`, so the default `.next` entry
-      // never matched and `npm run lint` was linting ~2800 findings out of generated code.
+      // Build output. `next.config.ts` sets distDir to `.next-dev`, which the default `.next` entry does not cover.
       ".next/**",
       ".next-dev/**",
       "out/**",
@@ -25,16 +24,11 @@ const eslintConfig = [
   },
   {
     rules: {
-      // Off since 2026-11-30: the `@modal` slot's `[...catchAll]` page (it keeps the news-post dialog from crashing
-      // Next's router, `app/(app)/@modal/[...catchAll]/page.tsx`) matches every address, so the rule began to call
-      // each `<a>` an internal page — the deliberate full loads to `/login` and the auth `/api/…` starts among them.
-      // In-app links go through `Link` by convention; the rule could not tell those apart any more.
+      // Off: the `@modal` slot's `[...catchAll]` page matches every address, so the rule calls every `<a>` an internal
+      // page, the deliberate full loads to `/login` and `/api/…` included. In-app links go through `Link` by convention.
       "@next/next/no-html-link-for-pages": "off",
-      // eslint-plugin-react-hooks 7 (with eslint-config-next 16, 2026-12-01) brought the React Compiler's rules as
-      // errors: 205 findings over code written for React without the compiler — setState in an effect, a ref read
-      // in render, a function used above its declaration, JSX inside an RSC page's try. None is a fault at run time
-      // without the compiler, and the compiler is not on. They are off until adopting it is its own piece of work
-      // (development_plan/HARDENING_PLAN.md § 5, 5.7); rules-of-hooks and exhaustive-deps stay as they were.
+      // The React Compiler's rules (eslint-plugin-react-hooks 7) are off: they flag code written for React without the
+      // compiler, which is not on. Off until adopting it is its own piece of work; rules-of-hooks and exhaustive-deps stay.
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/refs": "off",
       "react-hooks/immutability": "off",
@@ -42,11 +36,8 @@ const eslintConfig = [
       "react-hooks/preserve-manual-memoization": "off",
       "react-hooks/purity": "off",
       "react-hooks/use-memo": "off",
-      // The codebase already marks a deliberately-unused binding with a leading underscore —
-      // route handlers that ignore `req`, destructures that drop audit columns. Honour that
-      // convention so the rule reports only the genuinely leftover ones.
-      // Raised to error when there were no findings, so the move was free and dead imports stop
-      // accumulating silently.
+      // A leading underscore marks a deliberately unused binding (route handlers that ignore `req`, destructures that
+      // drop audit columns).
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -56,10 +47,9 @@ const eslintConfig = [
           destructuredArrayIgnorePattern: "^_",
         },
       ],
-      // Every colour is a role of the noddo design system (`styles/globals.css`): text, surface, border,
-      // accent, status, tag. A palette step — `brown-50`, `blue-700`, `success-600` — produces no CSS at
-      // all since Tailwind's palette was switched off, so this rule says so in the editor;
-      // `test/designSystemGuard.test.ts` says it for everything else. A category takes the tag palette.
+      // Every colour is a role of the noddo design system (`styles/globals.css`). A palette step (`blue-700`) produces
+      // no CSS since Tailwind's palette was switched off; `test/designSystemGuard.test.ts` says it for everything else. A
+      // category takes the tag palette.
       "no-restricted-syntax": [
         "error",
         {
@@ -70,10 +60,8 @@ const eslintConfig = [
           selector: `TemplateElement[value.raw=${RAW_HUE}]`,
           message: RAW_HUE_MESSAGE,
         },
-        // A button with no `type` is a submit button inside any form it ends up in, and Desact's
-        // Button sets no default. It swallowed a step of the welcome once (NEED_TO_DISCUSS § 20); the
-        // owner chose this rule over changing the kit (2026-10-27). `react/button-has-type` sees only
-        // the native element, so the selector covers `<Button>` too. `asChild` renders its child's tag.
+        // A button with no `type` is a submit button inside any form, and Desact's Button sets no default.
+        // `react/button-has-type` sees only the native element, so this covers `<Button>` too. `asChild` renders its child's tag.
         {
           selector:
             "JSXOpeningElement[name.name=/^(Button|button)$/]:not(:has(JSXAttribute[name.name='type'])):not(:has(JSXAttribute[name.name='asChild']))",

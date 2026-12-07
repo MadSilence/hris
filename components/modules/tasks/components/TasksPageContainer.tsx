@@ -21,15 +21,13 @@ import { firstNameOf } from "./TaskPieces";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
 
 /**
- * The sidebar page Tasks (hris/design/screens/tasks-page; LIFECYCLE_PROCESSES.md § 4.12): **My tasks** — what I do,
- * about anyone — and, for whoever sees other people's tasks, **All tasks** about the people they look after. An
- * employee with nobody else's tasks gets no tabs and no filters (TP3). Built from the profile tab's parts; no process
- * lines (they belong to one person) and no comments (O5).
+ * The Tasks page: My tasks (what I do, about anyone) and, for whoever sees other people's tasks, All tasks. An
+ * employee with nobody else's tasks gets no tabs and no filters. No process lines — they belong to one person.
  */
 export const TasksPageContainer: React.FC = () => {
   const t = useTranslations("tasks");
   const { user: viewer } = useCurrentUser();
-  // While the first answer is on its way, the tabs are drawn for whoever may see anybody's processes (TP9).
+  // While the first answer is on its way, the tabs are drawn for whoever may see anybody's processes.
   const mayHaveAll = useCanAccess("PEOPLE.LIFECYCLE_PROCESSES", "VIEW");
   const [view, setView] = React.useState<TasksView>("MINE");
   const [person, setPerson] = React.useState<string | null>(null);
@@ -41,8 +39,7 @@ export const TasksPageContainer: React.FC = () => {
   const completed = useTasksPageCompleted(view, person, view === "ALL" ? assignee : null, showCompleted);
   const invalidate = useInvalidateTasks();
   const data = query.data;
-  // The previous answer is kept while a new one loads, for the counts; the board itself shows only an answer for the
-  // tab that is picked — a switch draws the skeleton, not the other tab's tasks (walk 2026-11-30).
+  // The previous answer is kept for the counts while a new one loads; the board shows only the picked tab's answer.
   const board = data && data.view === view ? data : undefined;
   const canSeeAll = data ? data.canSeeAll : mayHaveAll;
   const people = useKeepPicked(board?.people, person);

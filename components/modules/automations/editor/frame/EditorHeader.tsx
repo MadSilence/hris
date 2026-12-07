@@ -14,12 +14,12 @@ import type { HeaderButton } from "../state/editorLogic";
 
 const PRIMARY: HeaderButton[] = ["turnOn", "saveChanges"];
 
-/** B7: whether what is on screen is saved — shown in edit mode only. */
+/** Whether what is on screen is saved — shown in edit mode only. */
 export type SaveState = "saved" | "unsaved" | "saving";
 
 /**
- * The editor's header (`automations-editor` → Layout 2): 64 high, ×, the icon and the name (click → Name and icon),
- * the status pill; on the right Test run, then the buttons of the status.
+ * The editor's header: ×, the icon and the name (click → Name and icon), the status pill; on the right Test run, then
+ * the buttons of the status.
  */
 export const EditorHeader: React.FC<{
   name: string;
@@ -30,9 +30,9 @@ export const EditorHeader: React.FC<{
   /** A button busy while it sends; nothing here is otherwise disabled (NEVER-DISABLED). */
   busy?: Partial<Record<HeaderButton, boolean>>;
   canRename: boolean;
-  /** B7: "All changes saved", "Unsaved changes", "Saving…"; null in read mode. */
+  /** "All changes saved", "Unsaved changes", "Saving…"; null in read mode. */
   saveState?: SaveState | null;
-  /** F1: the test run is open — its button shows pressed. */
+  /** The test run is open — its button shows pressed. */
   testRunOpen?: boolean;
   onRename: () => void;
   onClose: () => void;
@@ -106,7 +106,7 @@ export const EditorHeader: React.FC<{
   );
 };
 
-/** The header while the automation loads (F1): a skeleton name, no buttons. */
+/** The header while the automation loads: a skeleton name, no buttons. */
 export const EditorHeaderSkeleton: React.FC<{ onClose: () => void; announce?: boolean }> = ({ onClose, announce = true }) => {
   const t = useTranslations("automationsEditor");
   return (

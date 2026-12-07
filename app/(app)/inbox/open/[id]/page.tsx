@@ -11,7 +11,7 @@ import { languageOf } from "@/i18n/locales";
 type Props = { params: Promise<{ id: string }> };
 
 /**
- * Where an email's button lands (EMAIL_NOTIFICATIONS_DESIGN.md § 6.2). It marks the notification read and goes
+ * Where an email's button lands. It marks the notification read and goes
  * where the inbox would have gone — the presenter's own destination, so there is one map of destinations, not a
  * second one in the backend. A notification that is gone, or not this reader's, lands in the inbox.
  */

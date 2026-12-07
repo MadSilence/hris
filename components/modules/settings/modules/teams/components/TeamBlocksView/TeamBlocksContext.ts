@@ -4,10 +4,7 @@ import React, { createContext, useContext } from "react";
 
 import type { TeamPerson, TeamTreeNode } from "@/models/teams";
 
-/**
- * Node components inside React Flow only receive `data`, so everything the blocks need to call
- * back into the container travels through context instead.
- */
+/** React Flow nodes only receive `data`, so the blocks' callbacks into the container travel through context. */
 export type TeamBlocksHandlers = {
   selectedPersonId: string | null;
   matchedPersonIds: Set<string>;

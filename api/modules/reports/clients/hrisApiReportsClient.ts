@@ -28,7 +28,7 @@ import type {
 
 const path = (id: string) => `/reports/${encodeURIComponent(id)}`;
 
-/** `/reports` — the reports module (REPORTS_DESIGN.md § 11), and its one public route. */
+/** `/reports` — the reports module, and its one public route. */
 export class HrisApiReportsClient {
   public async list(): Promise<ReportSummaryDTO[]> {
     return hrisApiClient.get<ReportSummaryDTO[]>("/reports");

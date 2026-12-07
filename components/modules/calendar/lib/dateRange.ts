@@ -39,23 +39,16 @@ export const eachDay = (from: Date, to: Date): Date[] => {
 };
 
 /**
- * The company's working week, resolved once, shared by both calendars.
- *
- * `isWeekend` used to be a hardcoded `getDay() === 0 || === 6`, in two components. The company
- * already configures its working days — that setting exists precisely so a Sunday-to-Thursday week
- * gets the right answer — and the backend's day counting has always used it, so the shading and the
- * arithmetic disagreed for any company that is not Monday-to-Friday.
+ * The company's working week, shared by both calendars and matching the backend's day counting — never a hardcoded
+ * Saturday/Sunday.
  */
 const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 export const DEFAULT_WORKING_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
 
 /**
- * Builds the "is this a day off" test from a working-day list.
- *
- * An empty or missing list falls back to Monday–Friday rather than marking every day non-working:
- * the provider can be mid-flight, and a board shaded end to end would read as a bug, not as missing
- * data.
+ * Builds the "is this a day off" test from a working-day list. An empty or missing list falls back to Monday–Friday:
+ * the provider can be mid-flight, and a board shaded end to end would read as a bug.
  */
 export const nonWorkingDayTest = (workingDays?: string[]) => {
   const working = new Set(workingDays?.length ? workingDays : DEFAULT_WORKING_DAYS);
@@ -71,17 +64,9 @@ export const MONTH_KEYS = [
 ] as const;
 
 /**
- * Every day an inclusive `[start, end]` span covers, as ISO strings.
- *
- * One expander, because there used to be three. A holiday is stored as a span and each consumer that
- * wanted to mark days walked it for itself — the company board in Java, the profile calendar here,
- * the leave calculator in Java again — and the copies drifted: the board's walked **nominal** dates
- * while the other two walked observed ones, which is how `/calendar` came to draw a substituted
- * holiday on the day nobody is off. The board now draws spans directly and does not expand at all;
- * this is what is left on the client.
- *
- * Dates are read in local time via `toISO`, never `toISOString()`, so the day never slips a
- * timezone. The inline `${y}-${pad(m)}-${pad(d)}` this replaced was a fourth copy of that rule.
+ * Every day an inclusive `[start, end]` span covers, as ISO strings — the one expander on the client (copies of this
+ * walk drifted before). Dates are read in local time via `toISO`, never `toISOString()`, so the day never slips a
+ * timezone.
  */
 export const expandSpanToDays = (startISO: string, endISO?: string | null): string[] => {
   const end = endISO && endISO >= startISO ? endISO : startISO;

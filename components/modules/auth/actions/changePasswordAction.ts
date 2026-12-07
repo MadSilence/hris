@@ -1,6 +1,6 @@
 "use server";
 
-// Every export is an explicit `async function` — see acceptInviteAction for why.
+// Every export is an explicit `async function`: Next refuses anything else in a "use server" file.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiAuthService } from "@/api/modules/auth/services/hrisAuthService";

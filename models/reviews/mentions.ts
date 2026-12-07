@@ -1,5 +1,5 @@
 /**
- * Mentions in a review form (DECISIONS.md § "Performance reviews — the second sitting", Q2): a question's text names
+ * Mentions in a review form: a question's text names
  * people with `@` tokens, and every screen that shows a question replaces them through `replaceMentions`. The stored
  * text keeps the tokens. `{subjectFirstName}`, the brace form forms were first written with, still reads as `@subject`.
  * An `@word` that is not a token is left as it is.

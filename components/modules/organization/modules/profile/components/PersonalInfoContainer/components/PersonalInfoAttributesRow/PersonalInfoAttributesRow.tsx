@@ -196,9 +196,8 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
     case AttributeType.NUMBER: {
       const n = Number(rawValue);
       if (!Number.isFinite(n)) return <span>{String(rawValue)}</span>;
-      // `decScale` picked the storage column and nothing else, so a salary declared to two decimals
-      // was stored as 1200.50 and displayed as 1200.5. It is a property of the field, so it decides
-      // how the value reads as well as where it lives.
+      // `decScale` decides how the value reads as well as where it is stored: a salary declared to two decimals
+      // reads 1200.50, not 1200.5.
       return <span>{attribute.decScale != null ? n.toFixed(attribute.decScale) : String(n)}</span>;
     }
 
@@ -228,7 +227,7 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
   }
 }
 
-/** An option of a list field, as the tag it is (SPEC § 13.4): its colour's dot and its name. */
+/** An option of a list field, as the tag it is: its colour's dot and its name. */
 function OptionBadge({ label, color }: { label: string; color?: string }) {
   return <TagChip color={color}>{label}</TagChip>;
 }
@@ -428,24 +427,10 @@ export function isEmptyValue(raw: unknown): boolean {
   );
 }
 
-/** Client-side pre-validation for a single attribute value. Returns an error string or null.
- *  The server (UserAttributeValueWriter) remains authoritative; this is just inline feedback.
- *
- *  `required` is enforced as "cannot be cleared", which is the rule the server applies
- *  (`clear && attr.isRequired()`). Enforcing "must be filled" here instead made the client stricter
- *  than the API: one required attribute nobody had ever filled in disabled Save for the whole
- *  profile, and every other edit on the page with it. */
 /**
- * The PERSON editor.
- *
- * The value is **read** as the `{id, name}` the backend resolves and **written** as the bare id,
- * which is what `UserAttributeValueWriter` accepts — so the moment someone picks, the draft holds an
- * id that can no longer name anybody. Hence the memory of the last selection: the displayed person
- * is derived from the value plus that memory, never stored in place of it, so Cancel and a landed
- * save both put the row back where the server says it should be.
- *
- * Candidates come from the audience engine, which resolves them against the caller's scope — the
- * picker cannot offer people this caller is not allowed to see.
+ * The PERSON editor: read as `{id, name}`, written as the bare id — so after a pick the draft holds an id that names
+ * nobody. The displayed person is derived from the value plus a memory of the last pick, never stored in its place,
+ * so Cancel and a landed save show what the server says.
  */
 function PersonEditor({
   rawValue,
@@ -479,6 +464,11 @@ function PersonEditor({
 
 type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
+/**
+ * Client-side pre-validation of one attribute value: an error string or null. Inline feedback only; the server
+ * (UserAttributeValueWriter) is authoritative. `required` means "cannot be cleared", the rule the server applies —
+ * not "must be filled", or one never-filled required attribute would block Save for the whole profile.
+ */
 function fieldError(t: OrgTranslator, attribute: Attribute, raw: unknown, wasFilled: boolean): string | null {
   if (attribute.required && wasFilled && isEmptyValue(raw)) return t("profile.validation.cannotClear");
   if (isEmptyValue(raw)) return null;
@@ -585,7 +575,7 @@ function parseDate(raw: unknown): Date | null {
 function formatDate(raw: unknown, hideYear: boolean, formatDisplayDate: DateFormatter): string {
   const d = parseDate(raw);
   if (!d) return String(raw ?? "");
-  // Read, not scanned: "22 Jan 1965" (QA34), never "22.01.1965".
+  // Read, not scanned: "22 Jan 1965", never "22.01.1965".
   return formatDisplayDate(d, { hideYear, style: "medium" });
 }
 
@@ -601,10 +591,8 @@ function toInputDateValue(raw: unknown): string {
 }
 
 /*
- * Option values reach this component as option **ids** — `PersonalInfoContainer` unwraps the
- * `{ id, label }` pair once, on the way in. The colour lives only in the catalogue, so the option is
- * still looked up here; matching on the option's *text* used to happen too, in three places, each
- * half-written, and that is gone.
+ * Option values reach this component as option **ids** — `PersonalInfoContainer` unwraps the `{ id, label }` pair
+ * once, on the way in. The colour lives only in the catalogue, so the option is still looked up here.
  */
 
 function resolveSingleOption(

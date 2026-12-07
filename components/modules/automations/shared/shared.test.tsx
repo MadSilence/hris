@@ -38,7 +38,7 @@ describe("AiPromptField", () => {
     const onSubmit = jest.fn();
     render(<Field onSubmit={onSubmit} />);
 
-    // Never shown disabled (G3): with the field empty the button puts the focus in it.
+    // Never shown disabled: with the field empty the button puts the focus in it.
     const button = screen.getByRole("button", { name: "Draft with AI" });
     expect(button).toBeEnabled();
     fireEvent.click(button);

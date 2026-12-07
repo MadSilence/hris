@@ -1,13 +1,6 @@
 /**
- * The catalogues' own checks (I18N.md § 7.3). What `tsc` cannot see in JSON:
- *
- * - every message parses as ICU — a stray `{` or an unclosed plural breaks a page at render, not at build;
- * - a translation names the same arguments as English — a Russian sentence that forgot `{name}` drops the
- *   name, one that invented `{count}` prints the raw braces;
- * - a translation has no key English lacks — a key renamed in English and kept in Russian is dead text;
- * - English has no empty message.
- *
- * What a translation **lacks** is reported, not failed: it is read in English until somebody translates it.
+ * What `tsc` cannot see in the catalogues: ICU syntax, matching arguments, no extra keys, no empty English message.
+ * A missing translation is reported, not failed.
  */
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 
@@ -83,7 +76,6 @@ describe("the message catalogues", () => {
   it.each(Object.keys(catalogues))("reports what %s has not translated yet", (locale) => {
     const missing = [...english.keys()].filter((key) => !catalogues[locale].has(key));
     if (missing.length > 0) {
-      // A report, not a failure: the key is read in English meanwhile (i18n/messages.ts).
       console.info(`${locale}: ${missing.length} of ${english.size} keys untranslated, e.g. ${missing.slice(0, 5).join(", ")}`);
     }
     expect(missing.length).toBeLessThanOrEqual(english.size);

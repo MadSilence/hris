@@ -118,7 +118,6 @@ const setUp = (item: TemplateItemDTO) => {
 describe("TemplatePreview", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  /** Review item 7: an existing sensitive field is named as such, and its grant is not ticked for anybody. */
   it("marks a grant on an existing sensitive field and leaves it unticked", () => {
     setUp(role());
     render(<TemplatePreview templateKey="role.manager"/>);

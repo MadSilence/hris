@@ -16,14 +16,9 @@ const TONES: Record<Exclude<AutomationStatus, "PAUSED">, StatusTone> = {
 };
 
 /**
- * An automation's status (`automations-list`, Q-7): Active is approved, Draft the dashed draft, Archived archived.
- * **Paused has no tone of its own**: it wears the inactive tone with the `pause` icon. `StatusBadge` ties the icon to
- * the tone and takes no other, so Paused is drawn here with the inactive tone's own classes — the same pill, the
- * same sizes (`StatusBadge` would need an `icon` prop to draw it itself).
- *
- * **Draft is drawn here too** (the designers' Automations fixes A8, 2026-11-18 — the list card, the editor's header,
- * the Name dialog's preview): 22 high and transparent, a dashed hairline, the pen at 14 — not `StatusBadge`'s white
- * 24 px draft, which the rest of the product keeps.
+ * An automation's status. Paused has no tone of its own: it wears the inactive tone with the `pause` icon, drawn here
+ * with that tone's classes because `StatusBadge` ties the icon to the tone. Draft is drawn here too — shorter,
+ * transparent, a dashed hairline — not `StatusBadge`'s draft, which the rest of the product keeps.
  */
 export const AutomationStatusBadge: React.FC<AutomationStatusBadgeProps & { size?: "sm" | "md" }> = ({ status, size = "md" }) => {
   const t = useTranslations("automations");

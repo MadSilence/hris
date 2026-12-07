@@ -15,7 +15,7 @@ import { usePayLines } from "../lib/usePayLines";
 import { toneClass } from "../components/RowBreakdown";
 import { spansMoreThanThreeYears, StepChart, type StepPoint, type StepRange } from "../components/StepChart";
 
-/** A card of the tab (SK01; `.sj-c`): white, a hairline, radius 16, 20 inside; the title 15/22 and a link on the right. */
+/** A card of the tab: the title, a link on the right, the content. */
 export function SalaryCard({
   title,
   aside,
@@ -42,7 +42,7 @@ export function SalaryCard({
   );
 }
 
-/** "Attendance ›", "All changes ›" — 13/18 500 in the accent. */
+/** "Attendance ›", "All changes ›" — a link in the accent. */
 export function CardLink({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) {
   const className = "inline-flex items-center gap-0.5 text-label font-medium text-accent-text outline-none hover:underline focus-visible:underline";
   const body = (
@@ -62,7 +62,7 @@ export function CardLink({ href, onClick, children }: { href?: string; onClick?:
   );
 }
 
-/** "All pay periods" — a small quiet button under its card (PP01, PP10; as "Assign policy" under Time off balances). */
+/** "All pay periods" — a small quiet button under its card (as "Assign policy" under Time off balances). */
 export function AllPayPeriodsButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("salary");
   return (
@@ -78,7 +78,7 @@ export function AllPayPeriodsButton({ onClick }: { onClick: () => void }) {
 }
 
 /**
- * Current pay period (SK01, SK14, SK23): the dates, every line this salary pays with in a grey box — six visible, then
+ * Current pay period: the dates, every line this salary pays with in a grey box — six visible, then
  * it scrolls inside with the fade — and **To be paid** in the accent, always in view.
  */
 export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; userId: string }) {
@@ -131,9 +131,8 @@ export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
 };
 
 /**
- * The currency the person was paid in before the chart's run, and its last day — "Paid in EUR until 31 Jul 2026" under
- * the chart (WALK_QUESTIONS § 55.1, the owner 2026-12-03). Null when the run is the whole history or only the basis
- * changed.
+ * The currency the person was paid in before the chart's run, and its last day ("Paid in EUR until 31 Jul 2026").
+ * Null when the run is the whole history or only the basis changed.
  */
 export const earlierCurrency = (history: SalaryHistoryPointDTO[]): { currency: string; until: string } | null => {
   const done = history.filter((p) => !p.scheduled);
@@ -149,9 +148,8 @@ export const earlierCurrency = (history: SalaryHistoryPointDTO[]): { currency: s
 };
 
 /**
- * Salary history (SK01, SK07, SK16, SK16b, SK18 — renamed from "Pay over time" on 1 Dec, it read like overtime): the
- * step chart, "3 years · All" when the history is longer, and **All changes ›** for whoever may see them. Across a
- * currency change the chart draws the current currency's run, with the earlier currency named under it (§ 55.1).
+ * Salary history: the step chart, "3 years · All" when the history is longer, and **All changes ›** for whoever may
+ * see them. Across a currency change the chart draws the current currency's run, the earlier currency named under it.
  */
 export function HistoryCard({
   history,

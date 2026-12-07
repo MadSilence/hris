@@ -23,7 +23,7 @@ jest.mock("@/components/modules/settings/modules/peopleImport/actions", () => ({
 
 type StepOptions = CapturedReactQueryOptions & { onError: (...args: unknown[]) => unknown };
 
-/** I-B4: a step refused because somebody else saved first reloads the import instead of leaving the page stale. */
+/** A step refused because somebody else saved first reloads the import instead of leaving the page stale. */
 describe("useUpdatePeopleImport", () => {
   let captured!: StepOptions;
   const invalidateQueries = jest.fn();

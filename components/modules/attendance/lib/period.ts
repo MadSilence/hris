@@ -27,9 +27,8 @@ export const monthBounds = (month: string): { from: string; to: string } => {
 };
 
 /**
- * The period a month is read as. The current month counts "expected" up to today, a past or future
- * month to its end (the owner, 2026-09-28): on the 10th, 22 expected days against 7 logged reads as a
- * defect that is not there.
+ * The period a month is read as. The current month counts "expected" up to today, a past or future month to its end
+ * (on the 10th, 22 expected days against 7 logged would read as a defect).
  */
 export const monthPeriod = (month: string, today: string): AttendancePeriod => {
   const { from, to } = monthBounds(month);
@@ -60,9 +59,8 @@ export const minutesOfDay = (value: string): number | null => {
 };
 
 /**
- * Minutes between two times of one day. `null` when either end is missing or the span does not run
- * forwards — **a span that ends before it starts is not a night shift**, it is a typo. Crossing
- * midnight needs a second date and is refused by the backend too.
+ * Minutes between two times of one day. `null` when either end is missing or the span does not run forwards —
+ * a span that ends before it starts is a typo, not a night shift (the backend refuses it too).
  */
 export const spanMinutes = (from: string, to: string): number | null => {
   const start = minutesOfDay(from);

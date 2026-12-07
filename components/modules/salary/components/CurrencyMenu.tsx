@@ -11,12 +11,12 @@ import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
 import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
 
-/** Shown first, before the hairline (SK09b): the currencies most companies pay in. */
+/** Shown first, before the hairline: the currencies most companies pay in. */
 export const FIRST_CURRENCIES = ["EUR", "USD"] as const;
 
 /**
  * A currency's name in the reader's language, from `Intl.DisplayNames` — the backend sends codes only. English names
- * come title-cased ("US Dollar"); the product writes sentence case (NAMING.md), so the last word is lowered
+ * come title-cased ("US Dollar"); the product writes sentence case, so the last word is lowered
  * ("US dollar", "Swiss franc") — an adjective of a place keeps its capital.
  */
 export const currencyName = (code: string, locale: string | undefined): string => {
@@ -38,9 +38,9 @@ export const currencyName = (code: string, locale: string | undefined): string =
 export type CurrencyOption = { code: string; name: string };
 
 /**
- * The menu's order (SK09b, SA8): Euro and US dollar first, then every other currency A–Z by code. Only what the
+ * The menu's order: Euro and US dollar first, then every other currency A–Z by code. Only what the
  * backend serves — RUB and the codes that are not money are never in it — so the screen holds no list of its own.
- * A search keeps the order and matches a code or a name ("le" finds lev and leu, SK25).
+ * A search keeps the order and matches a code or a name ("le" finds lev and leu).
  */
 export const orderCurrencies = (
   codes: string[],
@@ -48,7 +48,7 @@ export const orderCurrencies = (
   query = "",
 ): { first: CurrencyOption[]; rest: CurrencyOption[] } => {
   const q = query.trim().toLowerCase();
-  // The served list never holds RUB (SA8); the menu holds the product rule too, so no list can bring it back.
+  // The served list never holds RUB; the menu holds the product rule too, so no list can bring it back.
   const options = codes.filter((code) => code !== "RUB").map((code) => ({ code, name: currencyName(code, locale) }));
   const hit = (o: CurrencyOption) => !q || o.code.toLowerCase().includes(q) || o.name.toLowerCase().includes(q);
   const first = FIRST_CURRENCIES.map((c) => options.find((o) => o.code === c)).filter(
@@ -64,8 +64,8 @@ type Props = {
   value: string | null;
   onChange: (code: string) => void;
   /**
-   * The field the menu opens under, 4 below it and as wide as it (SK09b) — the money field, not the code alone. It is
-   * handed the code-and-chevron button to place inside itself.
+   * The field the menu opens under, as wide as it — the money field, not the code alone. It is handed the
+   * code-and-chevron button to place inside itself.
    */
   renderField: (trigger: ReactNode) => ReactElement;
   /** The code with its chevron, inside the field. */
@@ -75,9 +75,8 @@ type Props = {
 };
 
 /**
- * One menu for every money field (SK09b; Change salary, Add a bonus or allowance, later the default currency): opens 4
- * under its field, search on top, Euro and US dollar first, a hairline, the rest A–Z by code; scrolls inside with the
- * fade; the current one ticked. **The Russian rouble is never offered** — the list is the backend's (SA8).
+ * One menu for every money field: search on top, Euro and US dollar first, a hairline, the rest A–Z by code, the
+ * current one ticked. **The Russian rouble is never offered** — the list is the backend's.
  */
 export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOpenChange }: Props) {
   const t = useTranslations("salary");
@@ -87,8 +86,8 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
   const codes = useMemo(() => (data ?? []).map((c) => c.code), [data]);
   const { first, rest } = useMemo(() => orderCurrencies(codes, locale, query), [codes, locale, query]);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  // The keyboard's place in the list while typing in the search: arrows move it, Enter picks it (the walk of 2026-12-02
-  // found no way to pick a currency without the mouse). A new search starts again from the first match.
+  // The keyboard's place in the list while typing in the search: arrows move it, Enter picks it. A new search starts
+  // again from the first match.
   const [active, setActive] = useState(0);
   const shown = useMemo(() => [...first, ...rest], [first, rest]);
 
@@ -182,7 +181,7 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
   );
 }
 
-/** The code inside a money field, with its chevron (SK04: "EUR ⌄", 14/20 tertiary, a hairline after it). */
+/** The code inside a money field, with its chevron ("EUR ⌄"). */
 export function CurrencyCode({ code }: { code: string | null }) {
   return (
     <span className="inline-flex items-center gap-1 border-r border-divider pr-2.5 text-body text-tertiary">

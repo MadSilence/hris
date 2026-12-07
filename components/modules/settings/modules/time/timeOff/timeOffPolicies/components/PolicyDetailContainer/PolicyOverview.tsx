@@ -24,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A missing value renders as an empty cell — no dash, no "Not set". Rule: ui/FORMS_AND_FIELDS.md 4. */
+/** A missing value renders as an empty cell — no dash, no "Not set". */
 function Row({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="flex items-center justify-between gap-4 py-1.5">

@@ -6,7 +6,7 @@ export type UserSettingsDTO = {
   timeZone: string | null;
   /** Which zone that currently is, so a screen can name it without a second call. */
   companyTimeZone: string;
-  /** The person's own language; null means "follow the company" (I18N.md § 5). */
+  /** The person's own language; null means "follow the company". */
   language: string | null;
   /** The company's language, beside it so one read resolves the locale. */
   companyLanguage: string;
@@ -17,7 +17,7 @@ export type UserSettingsDTO = {
   homeLayout: HomeWidgetPlacement[];
   /** Home's header: the accent band or plain white — the person's own choice, else `homeHeaderDefault`. */
   homeHeader: HomeHeaderStyle;
-  /** The company's default for it, from Appearance's background (sign-in-appearance § "Light"). */
+  /** The company's default for it, from Appearance's background. */
   homeHeaderDefault?: HomeHeaderStyle;
   /** The cards of Home's deck this person skipped, the last skipped last. */
   homeSkipped: string[];
@@ -25,7 +25,7 @@ export type UserSettingsDTO = {
   showBirthdayOnHome: boolean;
   /** The hour (0-23, own time zone) of the daily email digest; 8 unless chosen. */
   digestHour: number;
-  /** The columns this person hid, per table — `{ "documents": ["size"] }` (documents-tab T22–T23). */
+  /** The columns this person hid, per table — `{ "documents": ["size"] }`. */
   hiddenColumns?: Record<string, string[]>;
 };
 

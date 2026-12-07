@@ -15,7 +15,7 @@ import {
 } from "@/models/reviews";
 
 /*
- * Reviews on the status chip — SPEC § 4.5's lifecycle: Scheduled → In review → Submitted · Overdue.
+ * Reviews on the status chip — the lifecycle: Scheduled → In review → Submitted · Overdue.
  */
 
 /** A cycle: a draft is a draft, a running cycle is in review, a closed one is kept for history. */

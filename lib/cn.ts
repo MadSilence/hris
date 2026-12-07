@@ -2,15 +2,13 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /*
- * tailwind-merge resolves a conflict by knowing which classes set the same property. Out of the box it knows
- * Tailwind's default names, not the design system's: it would read `text-body` (a size) and `text-primary`
- * (a colour) as two colours and drop one. The names below are the ones `styles/globals.css` declares.
+ * tailwind-merge knows Tailwind's default names, not the design system's: it would read `text-body` (a size) and
+ * `text-primary` (a colour) as two colours and drop one. The names below are the ones `styles/globals.css` declares.
  */
 const twMerge = extendTailwindMerge({
   override: {
     theme: {
-      // Every size `styles/globals.css` declares (`--text-*`). One missing is dropped beside a colour: `text-home-greeting`
-      // with `text-primary` left Home's Light greeting at 14 px (the designers' fix L1, 2026-11-18).
+      // Every size `styles/globals.css` declares (`--text-*`); one missing here is dropped beside a colour.
       text: [
         "greeting", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
         "auth-display", "auth-lead", "auth-title", "deck-line", "widget-title",

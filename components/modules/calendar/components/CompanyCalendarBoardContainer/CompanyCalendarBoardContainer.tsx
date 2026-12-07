@@ -63,15 +63,15 @@ import { BUILT_IN_VIEWS, calendarUrlQuery, parseCalendarUrl } from "@/components
 import PageTitle from "@/components/layout/PageTitle";
 
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
-/** The export's window is a quarter at most (`COMPANY_CALENDAR.md` § 10). */
+/** The export's window is a quarter at most. */
 const EXPORT_MAX_DAYS = 93;
 
-/** "My team" (N01): the reader's own teams — not stored, so it follows them when they move. */
+/** "My team": the reader's own teams — not stored, so it follows them when they move. */
 const teamFilter = (teamIds: string[]): FilterDTO[] => [{ field: "sys:team", op: "has_any", values: teamIds }];
 
 /**
- * The company calendar (`hris/design/screens/company-calendar`, N01–N25): the header with Share and Export, the views
- * row, the toolbar and the board — and the state between them, which is also the page's address (F0.2): a link opens
+ * The company calendar: the header with Share and Export, the views
+ * row, the toolbar and the board — and the state between them, which is also the page's address: a link opens
  * the same view, filters, grouping, scale and days, within the receiver's own access.
  */
 export const CompanyCalendarBoardContainer: FC = () => {
@@ -95,11 +95,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
   // Which groups are folded. Not saved with a view and reset whenever the grouping changes.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(NO_COLLAPSED);
 
-  // ── The days: a run that grows at either end as the reader scrolls (the owner's R5) ──
+  // ── The days: a run that grows at either end as the reader scrolls ──
   const [range, setRange] = useState(() =>
     initialRange(initial.from ? isoToDate(initial.from) : new Date(), weekStartsOn),
   );
-  // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today (QA11).
+  // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today.
   const [target, setTarget] = useState(() => ({
     iso: initial.from ?? toISO(landingDay(new Date(), weekStartsOn, initial.scale)),
     nonce: 0,
@@ -138,7 +138,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const { userId: me, user: meUser } = useCurrentUser();
   const myTeamIds = useMemo(() => (meUser?.teams ?? []).map((team) => team.id), [meUser?.teams]);
 
-  // ── One person (N21): the board shows that person alone, read from their own record ──
+  // ── One person: the board shows that person alone, read from their own record ──
   const onePerson = person !== null;
   const { data: personRecord, error: personError } = useUser(person ?? "");
   const personUsers = useMemo<CompanyCalendarUser[]>(
@@ -190,7 +190,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     refetch: refetchAbsences,
   } = useCompanyCalendarAbsences({ from, to, userIds: flatIds });
 
-  // ── Requesting from the board (C7): one's own row; any row for a reader who may file leave for others ──
+  // ── Requesting from the board: one's own row; any row for a reader who may file leave for others ──
   const mayFileForOthers = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const [boardRequest, setBoardRequest] = useState<BoardRequest | null>(null);
   const requestFor = useCallback(
@@ -201,11 +201,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
     [me, mayFileForOthers],
   );
 
-  // ── Deciding from the card (N05; the owner reversed C7 on 2026-11-20) ──
+  // ── Deciding from the card ──
   const [declining, setDeclining] = useState<DeclineTarget | null>(null);
   const router = useRouter();
   const leaveHref = useLeaveRequestHref();
-  // Approve is held on the server with Undo (DECISIONS.md § "Undo and the Admin role"); while held, the board reads the
+  // Approve is held on the server with Undo; while held, the board reads the
   // card as answered for its reader (`awaitingYou` false), so re-reading it is all the page does.
   const invalidateLeave = useInvalidateLeaveAnswer();
   const refreshLeave = useCallback(
@@ -224,7 +224,6 @@ export const CompanyCalendarBoardContainer: FC = () => {
           invalidate: invalidateLeave,
         });
       },
-      // Decline is its own small window with an optional comment (AQ-13).
       decline: (a: CompanyCalendarAbsence, name?: string) =>
         a.requestId &&
         setDeclining({
@@ -245,7 +244,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
             size="icon-sm"
             className="-mr-1.5 size-7 text-tertiary"
             aria-label={t("card.openFull")}
-            // The request in full over the board (AQ-12 b): `?leaveRequest=` on this page, which the app shell opens.
+            // The request in full over the board: `?leaveRequest=` on this page, which the app shell opens.
             onClick={() => router.push(leaveHref(a.requestId!), { scroll: false })}
           >
             <Icon icon={ArrowExpand01Icon} size="sm" />
@@ -264,7 +263,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     [t, tCommon, myTeamIds.length],
   );
   const savedViews = useMemo(() => views ?? [], [views]);
-  // The count beside each view (B5): the people its filters show, within the reader's own scope.
+  // The count beside each view: the people its filters show, within the reader's own scope.
   const viewFilters = useMemo(
     () => [
       { id: BUILT_IN_VIEWS.everyone, filters: [] as FilterDTO[] },
@@ -351,7 +350,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     });
   }, []);
 
-  // ── The address follows the board (F0.2): a link to what is on screen ──
+  // ── The address follows the board: a link to what is on screen ──
   const urlState = useMemo(
     () => ({
       view: activeView,
@@ -359,7 +358,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       grouping: effectiveGrouping,
       scale,
       // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
-      // opens on that day's today rather than on a day that has since gone by (QA11).
+      // opens on that day's today rather than on a day that has since gone by.
       from: visible.first === toISO(landingDay(new Date(), weekStartsOn, scale)) ? null : visible.first,
       person,
     }),
@@ -503,7 +502,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
         />
       </div>
 
-      {/* Full-bleed (N01, QA12): past the page's padding left, right and below, 6 under the toolbar. */}
+      {/* Full-bleed: past the page's padding left, right and below. */}
       <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-1.5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
         <CompanyCalendarBoard
           range={range}

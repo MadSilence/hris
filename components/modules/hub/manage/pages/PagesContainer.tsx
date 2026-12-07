@@ -173,7 +173,7 @@ const MoveToDialog: React.FC<{ page: TreePage; sections: TreeSection[]; onClose:
   );
 };
 
-/** CM03, Pages: the handbook as a tree, searchable, with drag and drop, section menus and New section. */
+/** Pages: the handbook as a tree, searchable, with drag and drop, section menus and New section. */
 export const PagesContainer: React.FC = () => {
   const t = useTranslations("hub");
   const router = useRouter();
@@ -216,7 +216,7 @@ export const PagesContainer: React.FC = () => {
       return;
     }
     if (!undoable) return;
-    // Every drop of a page: saved at once, "Moved to {section}" with Undo (FIXES J13).
+    // Every drop of a page: saved at once, "Moved to {section}" with Undo.
     const name = before.find((s) => s.id === move.request.sectionId)?.name ?? "";
     if (move.kind === "move") {
       showUndoToast({
@@ -271,7 +271,7 @@ export const PagesContainer: React.FC = () => {
         await createHubSectionAction({
           name: t("manage.pages.newSection"),
           icon: "book",
-          // The next free tag colour from the first one — never gray, which disappears on the Mist cards (FIXES A14).
+          // The next free tag colour — never gray, which disappears on the Mist cards.
           color: nextFreeColor(sections.map((s) => s.color), HUB_COLORS.filter((c) => c !== "gray")),
           audience: null,
         }),
@@ -344,7 +344,6 @@ export const PagesContainer: React.FC = () => {
             <SearchBox className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.pages.search")} />
           </div>
           {shown.length === 0 ? (
-            // Centred in the list's own 1000 column (FIXES J11), the title 15/22 as U4.
             <HubState
               scene="no-results-s"
               size="s"

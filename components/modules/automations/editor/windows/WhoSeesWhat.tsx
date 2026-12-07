@@ -26,8 +26,8 @@ const firstName = (name: string | null | undefined) => (name ?? "").trim().split
 const roleOf = (step: StepSpec): RecipientKind | null => step.assignee?.kind ?? step.recipients?.[0]?.kind ?? null;
 
 /**
- * One place the example lands (the designers' fixes C13): "In Marta's inbox · the manager" 12/16 500 with a 14 icon,
- * then the item as it would look there — a white card, radius 10, 12 inside; an inbox item starts with its sender.
+ * One place the example lands ("In Marta's inbox · the manager"), then the item as it would look there; an inbox item
+ * starts with its sender.
  */
 const Place: React.FC<{ icon: IconSvgElement; label: string; sender?: string | null; children: React.ReactNode }> = ({
   icon,
@@ -52,9 +52,8 @@ const Place: React.FC<{ icon: IconSvgElement; label: string; sender?: string | n
 );
 
 /**
- * Who sees what (`automations-editor` → Layout 8, the designers' fixes C12–C13): under the step settings, the step
- * shown on real names in a Mist well — an inbox item, an email, a task, a profile field — headed "Example · nothing is
- * sent". A plain header since the designers' round: it no longer collapses.
+ * Who sees what: under the step settings, the step shown on real names — an inbox item, an email, a task, a profile
+ * field. Nothing is sent.
  */
 export const WhoSeesWhat: React.FC<{
   step: StepSpec;
@@ -65,7 +64,7 @@ export const WhoSeesWhat: React.FC<{
   timeOff: boolean;
   /**
    * Sample values for an event's own fields, by placeholder (`processName` → "Onboarding"): the example has no event to
-   * read them from, and "[Process]" left unfilled read as a bug (the designers' round, 2026-11-18).
+   * read them from.
    */
   samples?: Record<string, string>;
 }> = ({ step, example: given, loading, companyName, timeOff, samples = {} }) => {
@@ -83,7 +82,7 @@ export const WhoSeesWhat: React.FC<{
   }, [given, placeholderLabel, JSON.stringify(samples)]);
   const formatDate = useDateFormatter();
 
-  // A02: "by 17 Dec" — the template's days to sign, counted from today (the example's due date).
+  // "by 17 Dec": the template's days to sign, counted from today.
   const signBy = step.type === "SIGN_DOCUMENT" && example?.dueDate ? formatDate(example.dueDate) : null;
   const role = roleOf(step);
   const recipient = firstName(example?.recipients?.[0]?.name) || t("whoSeesWhat.someone");
@@ -110,11 +109,11 @@ export const WhoSeesWhat: React.FC<{
     if (!example) return <p className="text-body text-tertiary">{t("whoSeesWhat.waitingForDetails")}</p>;
     switch (step.type) {
       case "SIGN_DOCUMENT":
-        // A02: the person's inbox, then a line for the signers after them — their order is the template's.
+        // The person's inbox, then a line for the signers after them, in the template's order.
         return (
           <>
             <Place icon={InboxIcon} label={t("whoSeesWhat.withRole", { place: t("whoSeesWhat.inbox", { name: person }), role: t("whoSeesWhat.role.PERSON") })}>
-              {/* A02: the request comes from the company — its tile, 24, radius 6. */}
+              {/* The request comes from the company: its tile. */}
               <div className="flex items-start gap-2.5">
                 <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-tag bg-accent text-hint font-semibold text-on-accent">
                   {initials(companyName).slice(0, 1)}
@@ -189,7 +188,6 @@ export const WhoSeesWhat: React.FC<{
 
   return (
     <section aria-label={t("whoSeesWhat.title")} data-test="who-sees-what" className="shrink-0 rounded-card border border-divider bg-card shadow-raised">
-      {/* C12: a plain header, not a toggle — the eye, the title on one line, the hint on the right. */}
       <header className="flex items-center gap-2 px-5 pt-4 pb-3">
         <Icon icon={ViewIcon} className="shrink-0 text-secondary" />
         <h3 className="whitespace-nowrap text-card-title text-primary">{t("whoSeesWhat.title")}</h3>
@@ -201,8 +199,8 @@ export const WhoSeesWhat: React.FC<{
 };
 
 /**
- * A split's Who sees what (S10, S10b): "Who goes where" — a real person for each path that takes anybody, with the
- * path's name as a tag; before any path has a condition, what to add first.
+ * A split's Who sees what, "Who goes where": a real person for each path that takes anybody, with the path's name as a
+ * tag; before any path has a condition, what to add first.
  */
 const WhoGoesWhere: React.FC<{ step: StepSpec; example: StepExample | null | undefined }> = ({ step, example }) => {
   const t = useTranslations("automationsEditor");

@@ -42,8 +42,7 @@ export class HrisApiCompanyAppearanceClient {
       background: dto.background === "LIGHT" ? "LIGHT" : "COLOR",
       backgroundChosen: dto.backgroundChosen ?? false,
       logoColors: dto.logoColors ?? [],
-      // Named here because this mapper lists its fields: left out, the form would never have a
-      // version to send back, and every save would skip the check silently.
+      // This mapper lists its fields: without `version`, every save would skip the stale check silently.
       version: dto.version,
     };
   }

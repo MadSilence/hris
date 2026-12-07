@@ -30,11 +30,10 @@ export const eventValueLabel = (t: SettingsTranslator, value: string): string =>
   (LIST_VALUES as readonly string[]).includes(value) ? t(`processType.${value as KnownListValue}`) : value;
 
 /**
- * "Only when" of a time-off or process trigger (T3, T6): the same look as `ConditionBuilder`, over the event's own
- * fields (the catalogue's `events[].fields`) — a flat list joined by "and", as every condition list in automations
- * (the designers' fixes D6–D7, owner 2026-11-18). It writes the backend's `EventCondition` tree as one `ALL`. A tree
- * stored with "or" or groups loads as its comparisons in one list, with a note that saving a change joins them with
- * "and"; untouched, it is kept as stored.
+ * "Only when" of a time-off or process trigger: the look of `ConditionBuilder` over the event's own fields (the
+ * catalogue's `events[].fields`), a flat list joined by "and". It writes the backend's `EventCondition` tree as one
+ * `ALL`. A tree stored with "or" or groups loads as its comparisons in one list, with a note that saving a change joins
+ * them with "and"; untouched, it is kept as stored.
  */
 export const EventConditionBuilder: React.FC<{
   value: EventCondition | null | undefined;
@@ -119,7 +118,7 @@ const LeafCard: React.FC<{
   const [fieldOpen, setFieldOpen] = React.useState(autoOpen);
   const openField = () => setFieldOpen(true);
   if (!def) {
-    // D5: before a field is picked, the operator and the value look like any select and open the field list.
+    // Before a field is picked, the operator and the value look like any select and open the field list.
     return (
       <ConditionCard
         removeLabel={t("conditions.remove")}

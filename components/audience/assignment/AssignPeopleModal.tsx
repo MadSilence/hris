@@ -82,17 +82,13 @@ export type AssignPeopleModalProps = {
   temporal?: boolean;
   invalidateKeys?: QueryKey[];
   /**
-   * A warning about the people picked by hand, shown before Add — the impact-before-action contract.
-   * The domain supplies it because only the domain knows what a pair can get wrong (a leave policy
-   * whose approval chain resolves to nobody for this person). Not called for "everyone who matches":
-   * there is no list to ask about, and the preview step counts who would be skipped.
+   * A warning about the people picked by hand, shown before Add (e.g. a leave policy whose approval chain
+   * resolves to nobody). Not called for "everyone who matches": the preview counts the skips there.
    */
   renderSelectionWarning?: (userIds: string[]) => React.ReactNode;
   /**
-   * People who already hold the target — the fallback for a reader who may not filter by the domain's
-   * field. A time off policy's holders are filtered out by `sys:policy`, but that field is sensitive:
-   * a reader who manages policies without seeing the field company-wide would have the filter refused,
-   * so for them the holders stay in the list, greyed and unpickable.
+   * People who already hold the target — the fallback for a reader who may not filter by the domain's sensitive
+   * field (e.g. `sys:policy`); they stay in the list, greyed and unpickable.
    */
   currentHolderIds?: string[];
 };
@@ -100,10 +96,7 @@ export type AssignPeopleModalProps = {
 /**
  * `column` is what the picker shows about the person's current assignment; `excludeField` keeps
  * people who already have this one out of the list.
- *
- * Jobs carry no `column`: the resolver builds its extras from a fixed set that has no `job`, so a
- * "Current position" cell would need a backend change. The exclusion filter works without it, which
- * is the half that matters — and a duplicate the filter misses is skipped by the engine and reported.
+ * Jobs carry no `column`: the resolver's extras have no `job`. A duplicate the filter misses is skipped by the engine.
  */
 const DOMAIN_CONFIG: Record<string, { column?: PeopleColumn; excludeField: string }> = {
   "/jobs": { excludeField: "sys:job" },
@@ -117,15 +110,9 @@ const DOMAIN_CONFIG: Record<string, { column?: PeopleColumn; excludeField: strin
 };
 
 /**
- * Assign people to one target — eight surfaces, one modal (DECISIONS.md, 2026-10-16, decision 7).
- *
- * Two steps: pick, then **preview** ("N will be assigned, M skipped, and why") before Apply, on every
- * surface. Two modes, and they are different promises:
- *
- * - **Picked people** are assigned by hand, once, through the module's own `/apply` — a hand
- *   assignment, which no rule ever takes away.
- * - **Everyone who matches** creates a **live rule** (`/assignments/live-rules`): everyone who matches
- *   now, and anyone who matches later. The rule is listed in Settings → Automation like any other.
+ * Assign people to one target: pick, then preview ("N will be assigned, M skipped, and why"), then Apply.
+ * - **Picked people**: a one-off hand assignment through the module's `/apply`, which no rule takes away.
+ * - **Everyone who matches**: creates a live rule (`/assignments/live-rules`) — now and anyone who matches later.
  */
 export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   isOpen,
@@ -161,8 +148,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
 
   const assignableType = assignableTypeOf(basePath);
   const domain = DOMAIN_CONFIG[basePath];
-  // A domain without its own column shows none. `undefined` fell back to the picker's default, the
-  // roles column, so assigning a leave policy or a job listed everybody's roles (SWEEP S4).
+  // No column for a domain without its own: `undefined` would fall back to the picker's roles column.
   const pickerColumns = domain?.column ? [domain.column] : [];
   // "Not already assigned to this one" — which must keep people who are assigned to nothing at all,
   // hence includeEmpty. The picker only: see `liveSegment` for why the rule must not carry it.
@@ -245,18 +231,16 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
 
   const live = mode === "all";
   const matching = live ? Math.max(total - excluded.size, 0) : manual.size;
-  // A live rule's own number, so the button and the review agree (WALK_QUESTIONS.md § 21). The picker's total
-  // leaves out people the rule still matches, and counts nothing it would skip.
+  // The live rule's own count, so the button and the review agree; the picker's total leaves out people
+  // the rule still matches.
   const willAffect = live ? (ruleCount ?? matching) : manual.size;
   const overCap = !live && manual.size > MANUAL_CAP;
   // A live rule assigns each person from the day they start matching, so it takes no dates.
   const needsDate = temporal && !live && !effectiveFrom;
 
   /*
-   * The rule's segment is the reader's filters and nothing else. The picker also hides people who
-   * already have this target — but a rule whose segment says "does not have it" would see everyone it
-   * assigns stop matching at once, and take it back again. Somebody who already has it is skipped as
-   * a duplicate instead, and the preview says so.
+   * The rule's segment is the reader's filters only. A "does not have it" filter would make everyone it
+   * assigns stop matching at once and be taken back; existing holders are skipped as duplicates instead.
    */
   const liveSegment = (): Segment => ({
     filters,
@@ -338,11 +322,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
     applyManual.error?.message ??
     createLive.error?.message;
 
-  /*
-   * The modal stays open on a result and the reader closes it. Closing on "success" threw away who
-   * was added, who was passed over and why — the engine's characteristic bug is a correct answer
-   * nobody sees.
-   */
+  // The modal stays open on a result: who was added, who was passed over and why must be seen.
   const manualResult: ResultLike | null = applyManual.isSuccess ? applyManual.data : null;
   const done = Boolean(manualResult || liveResult);
 
@@ -415,11 +395,8 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
               <FieldError>{tried && matching === 0 ? t("audience.assign.pickSomeone") : null}</FieldError>
 
               {/*
-                The checkbox widens the *search* in two directions, and the engine treats the two
-                halves differently. `AssignmentRuleService` skips `!user.isActive()` — a leaver —
-                unconditionally, and no flag reaches it. Somebody who has not started, draft or not,
-                is not a leaver: assigning them a department or a calendar ahead of day one is the
-                whole point, and `ResolvedUser.isActive` says so.
+                The engine skips a leaver (`!user.isActive()`) unconditionally; somebody who has not started
+                is not a leaver, and assigning them ahead of day one is the point.
               */}
               {includeInactive && (
                 <p className="flex items-start gap-2 rounded-control bg-subtle px-4 py-3 text-body text-primary">
@@ -572,11 +549,8 @@ const LiveResultView: React.FC<{ result: LiveAssignmentCreated; kind: AssignTarg
 };
 
 /**
- * What the apply actually did.
- *
- * Three numbers, and the two that are not "created" carry their reasons. **A skip is not a failure
- * and they are not shown alike.** "Already there" and "archived" are the engine doing its job; a
- * `failed` row is the engine unable to write, which is the only line here anybody has to act on.
+ * What the apply did. A skip ("already there", "archived") is not a failure and is not shown like one;
+ * a `failed` row is the only line anybody has to act on.
  */
 const ResultView: React.FC<{ result: ResultLike; kind: AssignTargetKind }> = ({ result, kind }) => {
   const t = useTranslations("access");

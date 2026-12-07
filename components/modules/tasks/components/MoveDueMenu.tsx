@@ -19,9 +19,8 @@ import { addDays, nextMondayOf } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 
 /**
- * Moving a due date (TM3): the small calendar button a card shows on hover (Mist, 28), for whoever may move it —
- * `canMoveDue` — and the "Move to" menu: Today · Tomorrow · Next Monday, each with its date, a hairline, Pick a date
- * (the product date picker, Today only: the date is required). Picking says "Moved to Wed 25".
+ * Moving a due date: the calendar button a card shows on hover (for `canMoveDue`) and the "Move to" menu: Today ·
+ * Tomorrow · Next Monday · Pick a date (Today only: the date is required).
  */
 export const MoveDueMenu: React.FC<{
   today: string;

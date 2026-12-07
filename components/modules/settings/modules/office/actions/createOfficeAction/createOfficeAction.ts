@@ -34,8 +34,5 @@ export type CreateOfficeActionInput = {
   postCode?: string;
 };
 
-/**
- * The full envelope, not a narrowed copy of it: `toActionError` already returns `fieldErrors`, and
- * declaring only three of the fields is what hid them from every caller.
- */
+/** The full envelope, so callers also see the `fieldErrors` that `toActionError` returns. */
 export type CreateOfficeActionOutput = ActionResult<NewEntity>;

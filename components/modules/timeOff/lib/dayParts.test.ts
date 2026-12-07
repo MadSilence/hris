@@ -13,8 +13,8 @@ import {
 
 const { FullDay: FULL, FirstHalf: MORNING, SecondHalf: AFTERNOON } = TimeOffDayPart;
 
-describe("allowsHalfDays — the policy switch (TIME_OFF.md § Half days 6)", () => {
-  it("is off for whole days, on for half days and for hours, which behave as half days (H4)", () => {
+describe("allowsHalfDays — the policy switch", () => {
+  it("is off for whole days, on for half days and for hours, which behave as half days", () => {
     expect(allowsHalfDays(TimeOffRequestUnit.FullDay)).toBe(false);
     expect(allowsHalfDays(TimeOffRequestUnit.HalfDay)).toBe(true);
     expect(allowsHalfDays(TimeOffRequestUnit.Hours)).toBe(true);
@@ -22,7 +22,7 @@ describe("allowsHalfDays — the policy switch (TIME_OFF.md § Half days 6)", ()
   });
 });
 
-describe("the pairs a request may have (H2)", () => {
+describe("the pairs a request may have", () => {
   it("one day: the same part at both ends", () => {
     expect(isValidDayParts(true, { startPart: MORNING, endPart: MORNING })).toBe(true);
     expect(isValidDayParts(true, { startPart: AFTERNOON, endPart: AFTERNOON })).toBe(true);
@@ -51,7 +51,7 @@ describe("the pairs a request may have (H2)", () => {
   });
 });
 
-describe("the half pill's geometry (TIME_OFF.md § Half days 9)", () => {
+describe("the half pill's geometry", () => {
   const edges = { startIsEdge: true, endIsEdge: true };
 
   it("a morning is the left half of its cell, an afternoon the right half", () => {

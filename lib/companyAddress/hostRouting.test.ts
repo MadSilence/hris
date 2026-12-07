@@ -52,7 +52,7 @@ describe("routeForHost — the root, closed (the default)", () => {
     },
   );
 
-  it("still shows /login/problem, where a provider round trip that cannot be traced back ends (C4)", () => {
+  it("still shows /login/problem, where a provider round trip that cannot be traced back ends", () => {
     expect(routeForHost(root, "/login/problem", "?code=E3", SIGNED_OUT)).toEqual({ type: "next" });
     expect(routeForHost(root, "/login/problem", "", SIGNED_IN)).toEqual({ type: "next" });
   });

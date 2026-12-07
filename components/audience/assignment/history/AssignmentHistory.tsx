@@ -34,10 +34,7 @@ export const historySource = (item: AssignmentHistoryItem, t: AccessTranslator):
   return item.by?.name ? t("audience.history.byHandName", { name: item.by.name }) : t("audience.history.byHand");
 };
 
-/**
- * The quiet switch between who has a target now and who had it when — the same place, a second view.
- * Ghost and small: the roster is what the panel is for; the history is there when somebody asks.
- */
+/** The switch between who has a target now and who had it when. */
 export const HistoryToggle: React.FC<{ showing: boolean; onChange: (showing: boolean) => void; className?: string }> = ({
   showing,
   onChange,
@@ -59,10 +56,7 @@ export const HistoryToggle: React.FC<{ showing: boolean; onChange: (showing: boo
   );
 };
 
-/**
- * Who was assigned to one target, by which rule or by hand, and when — removals included (design
- * § 7: "assigned by rule *Berlin office* on 1 June, removed by hand on 3 July"). Newest first.
- */
+/** Who was assigned to one target, by which rule or by hand, and when — removals included. Newest first. */
 export const AssignmentHistoryList: React.FC<{ assignableType: AssignableType; assignableId: string; className?: string }> = ({
   assignableType,
   assignableId,

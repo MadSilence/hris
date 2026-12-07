@@ -5,11 +5,11 @@ export type EnvelopeSignerDTO = {
   id: string;
   /** 1–20; the same number signs at the same time, a lower one first. */
   order: number;
-  /** "Employee", "Employer" — from the template; null for a plain PDF (Q-31). */
+  /** "Employee", "Employer" — from the template; null for a plain PDF. */
   label: string | null;
   userId: string | null;
   name: string;
-  /** The person's photo, drawn in the steps (B5); null for a guest or somebody with none. */
+  /** The person's photo, drawn in the steps; null for a guest or somebody with none. */
   avatarUrl?: string | null;
   /** Hidden from other signers on a guest's page. */
   email: string | null;
@@ -47,7 +47,7 @@ export type EnvelopeDTO = {
   youSignerId?: string | null;
 };
 
-/** Who signs, in steps (S02–S05): a person in the company, or a guest by name and email. */
+/** Who signs, in steps: a person in the company, or a guest by name and email. */
 export type SignerInput = {
   key?: string | null;
   userId?: string | null;
@@ -68,7 +68,7 @@ export type SendForSignatureRequest = {
   signers?: SignerInput[];
 };
 
-/** S13: a document's signing history across all its signings, oldest first. */
+/** A document's signing history across all its signings, oldest first. */
 export type SigningHistoryEvent = {
   kind: "SENT" | "SENT_AGAIN" | "SIGNED" | "DECLINED" | "CANCELLED" | "EXPIRED" | "COMPLETED";
   at: string;
@@ -78,39 +78,39 @@ export type SigningHistoryEvent = {
   envelopeId: string;
 };
 
-/** What a guest's link opens (G09): the signing, which of its signers they are, and whose colours. */
+/** What a guest's link opens: the signing, which of its signers they are, and whose colours. */
 export type GuestSigningView = {
   envelope: EnvelopeDTO;
   signerId: string;
   companyName: string | null;
 };
 
-/** The phone hand-off (G03d): a one-time link, ten minutes. */
+/** The phone hand-off: a one-time link, ten minutes. */
 export type DrawingLink = { token: string; expiresAt: string };
 
-/** The phone's drawing once it is sent (G03e), as a PNG data URL; null while there is none. */
+/** The phone's drawing once it is sent, as a PNG data URL; null while there is none. */
 export type DrawingPickup = { drawing: string | null; at: string | null };
 
-/** The phone page (G03f): for which document, whose signature, in whose colours. */
+/** The phone page: for which document, whose signature, in whose colours. */
 export type DrawingHolder = { title: string; signerName: string; companyName: string | null; subdomain: string | null };
 
-/** How a signer signs (G03): the name typed (set in Marck Script), or drawn — a PNG data URL. */
+/** How a signer signs: the name typed (set in Marck Script), or drawn — a PNG data URL. */
 export type SignatureSubmission = { code: string; signedName: string; browserToken: string; drawing?: string | null };
 
-// ── the Documents sidebar item (D01–D04) ──────────────────────────────────────────────────────────────────────────
+// ── the Documents sidebar item ──────────────────────────────────────────────────────────────────────────
 
 export type SectionSort = "NAME" | "PERSON" | "CATEGORY" | "EXPIRES" | "UPLOADED";
 
-/** A file and whose it is; the person's photo is null when they have none (B8). */
+/** A file and whose it is; the person's photo is null when they have none. */
 export type SectionDocumentRow = { document: DocumentDTO; personId: string; personName: string; personAvatarUrl?: string | null };
 
 export type SectionDocumentsPage = { rows: SectionDocumentRow[]; total: number };
 
-/** What every view of the Documents section is narrowed by (DS5). */
+/** What every view of the Documents section is narrowed by. */
 export type SectionFilterQuery = { q?: string; personIds?: string[]; categoryIds?: string[] };
 
 export type SectionDocumentsQuery = SectionFilterQuery & {
-  /** Only PDFs — the files that can be sent for signature (D14, DS19). */
+  /** Only PDFs — the files that can be sent for signature. */
   pdfOnly?: boolean;
   sort?: SectionSort;
   asc?: boolean;
@@ -122,7 +122,7 @@ export type SectionSigningRow = {
   envelope: EnvelopeDTO;
   personName: string;
   categoryId: string | null;
-  /** The photo of the person the signing is about (B8). */
+  /** The photo of the person the signing is about. */
   personAvatarUrl?: string | null;
 };
 
@@ -142,7 +142,7 @@ export type DocumentRequestRow = {
   status: DocumentRequestStatus;
   uploadedAt: string | null;
   documentId: string | null;
-  /** The photos of the three people the row names (B8); null for somebody with none. */
+  /** The photos of the three people the row names; null for somebody with none. */
   personAvatarUrl?: string | null;
   uploaderAvatarUrl?: string | null;
   askedByAvatarUrl?: string | null;
@@ -153,8 +153,8 @@ export type SectionCounts = { all: number; expiring: number; signing: number; re
 export type ExpiringRow = { document: DocumentDTO; personId: string; personName: string };
 
 /**
- * One choice of the Person or Category filter, with how many documents it holds (D05, DS7, DS8). A person carries their
- * photo; a picked person also their job and department for the strip (D06, B8) — each absent when the reader may not
+ * One choice of the Person or Category filter, with how many documents it holds. A person carries their
+ * photo; a picked person also their job and department for the strip — each absent when the reader may not
  * see that field.
  */
 export type SectionFacet = {
@@ -168,10 +168,10 @@ export type SectionFacet = {
 
 export type SectionFacets = { people: SectionFacet[]; categories: SectionFacet[] };
 
-/** An Expiring row of the section (D02): with the day it was asked for again, while that request is open (DS16). */
+/** An Expiring row of the section: with the day it was asked for again, while that request is open. */
 export type SectionExpiringRow = ExpiringRow & { askedOn: string | null; personAvatarUrl?: string | null };
 
-// ── requests (R02–R10) ───────────────────────────────────────────────────────────────────────────────────────────
+// ── requests ───────────────────────────────────────────────────────────────────────────────────────────
 
 export type DocumentRequestPayload = {
   userIds?: string[];
@@ -180,11 +180,11 @@ export type DocumentRequestPayload = {
   title?: string | null;
   note?: string | null;
   dueDate?: string | null;
-  /** Someone else uploads it for the person (R03); only for one person. */
+  /** Someone else uploads it for the person; only for one person. */
   uploaderId?: string | null;
   /** The folder of the document it replaces. */
   folderId?: string | null;
-  /** The expiring document it replaces (R01) — the Expiring view then says "Asked on …" (DS16). */
+  /** The expiring document it replaces — the Expiring view then says "Asked on …". */
   replacesDocumentId?: string | null;
 };
 
@@ -194,7 +194,7 @@ export type DocumentRequestResult = {
 };
 export * from "./party";
 
-/** One signer a template asks for (DOCUMENTS_DESIGN.md § 5.3). */
+/** One signer a template asks for. */
 export type TemplateSigner = {
   key: string;
   kind: "PERSON" | "MANAGER" | "USER" | "GUEST";
@@ -203,7 +203,7 @@ export type TemplateSigner = {
   label?: string | null;
 };
 
-/** A document template as Settings, the profile and the automations read it (§ 12). */
+/** A document template as Settings, the profile and the automations read it. */
 export type DocumentTemplateDTO = {
   id: string;
   name: string;

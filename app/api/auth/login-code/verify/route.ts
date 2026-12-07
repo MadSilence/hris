@@ -9,7 +9,7 @@ import publicConfig from "@/config/publicConfig";
 import { EMAIL_CODE_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost, safeReturnPath } from "@/lib/companyAddress";
 
-/** C10: the typed code. A session, or the second step — answered as where the browser goes next. */
+/** The login code as typed. A session, or the second step — answered as where the browser goes next. */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
   const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);

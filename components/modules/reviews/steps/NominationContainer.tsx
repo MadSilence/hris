@@ -27,9 +27,9 @@ import {
 const nameOf = (u: PickedUser, fallback: string) => [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || fallback;
 
 /**
- * Peers nominated by the person reviewed (REVIEWS_PLAN.md 10.2). One page, two views: the person picks their peers
+ * Peers nominated by the person reviewed. One page, two views: the person picks their peers
  * within the cycle's least and most — never themselves or their manager — and sends them; their manager approves the
- * list as it is, or removes and adds first. Nominations nobody approves by the approval date stand (A7). Whoever runs
+ * list as it is, or removes and adds first. Nominations nobody approves by the approval date stand. Whoever runs
  * cycles reads the page without acting.
  */
 export function NominationContainer({ participantId }: { participantId: string }) {

@@ -22,7 +22,7 @@ type Fields = { title: string; subject: PickedUser | null; assignee: PickedUser 
 type FieldKey = "title" | "subjectUserId" | "assigneeUserId" | "dueDate";
 export type AddTaskErrors = Partial<Record<FieldKey, string>>;
 
-/** What the form refuses before it is sent — each empty field says how to fix it (TN2); the button is never disabled. */
+/** What the form refuses before it is sent; the button is never disabled. */
 export const validateAddTask = (
   fields: Pick<Fields, "title" | "subject" | "dueDate">,
   words: { title: string; due: string; about: string },
@@ -35,25 +35,16 @@ export const validateAddTask = (
 };
 
 const picked = (person: AddTaskPerson, label?: string): PickedUser => {
-  // The field shows first + last as the server wrote them ("Anna Miller", "Emma Brown (you)"); split at the first
-  // space so a face without a photo keeps both initials (walk 2026-11-30: "Ulia Tykoon (you)" drew "U").
+  // The field shows first + last ("Emma Brown (you)"); split at the first space so a face without a photo keeps both initials.
   const shown = label ?? person.name;
   const first = shown.split(" ")[0] ?? shown;
   return { id: person.id, firstName: first, lastName: shown.slice(first.length).trim(), avatarUrl: person.avatarUrl ?? null };
 };
 
 /**
- * Add task (TL4, TN2, TN3, TO2; tasks-page TP4): the simple window, 520 / radius 24, title 22/30.
- *
- * - **On a profile** — "Add a task for Anna": Task · Who does it (Anna by default, anyone can be picked) · Due.
- * - **On the page** — "Add a task": Task · **About** (pick a person; "The task shows on this person's profile.") ·
- *   Who does it (you by default, "Emma Brown (you)") · Due.
- * - **One's own** (`own`: one's own profile without the right, or an employee's page) — "Add a task": Task + Due; it is
- *   theirs, about themselves.
- *
- * Due is the one date field with Today only — it is required, so no Clear. No note field. Cancel asks first when
- * something was typed. Added → the window closes, "Task added", and `onAdded` gets the new id (the card lands with a
- * ring).
+ * Add task. On a profile: Task · Who does it (the profile's person by default) · Due. On the page: Task · About ·
+ * Who does it (you by default) · Due. `own` (one's own profile without the right, or an employee's page): Task + Due,
+ * about oneself. Due is required, so no Clear. `onAdded` gets the new id.
  */
 export const AddTaskDialog: React.FC<{
   open: boolean;
@@ -74,7 +65,6 @@ export const AddTaskDialog: React.FC<{
       assignee: own ? null : subject ? (subject.id === viewer.id ? you : picked(subject)) : you,
       dueDate: "",
     }),
-    // `you` follows `viewer`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [own, subject, viewer],
   );
@@ -115,7 +105,7 @@ export const AddTaskDialog: React.FC<{
       const res = await createTaskAction({
         title: fields.title.trim(),
         subjectUserId: fields.subject.id,
-        // Null is the writer — oneself, and anybody picking themselves.
+        // Null means the writer does it.
         assigneeUserId: own || !fields.assignee || fields.assignee.id === viewer.id ? null : fields.assignee.id,
         dueDate: fields.dueDate,
       });

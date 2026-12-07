@@ -179,9 +179,8 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
     }));
   };
 
-  // The form is opened here, so its values and its version are taken together at this moment. A
-  // background refetch while the user types must not swap in a newer version under older values —
-  // that is precisely the overwrite the version exists to refuse.
+  // Values and version are taken together when the form opens: a background refetch must not swap a newer
+  // version in under older values.
   const handleEdit = () => {
     updateAction.reset();
     setValues(mapOffice(office));

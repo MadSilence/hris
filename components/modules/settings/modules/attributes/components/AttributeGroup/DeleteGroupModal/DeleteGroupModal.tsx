@@ -73,11 +73,7 @@ export const DeleteGroupModal: FC<DeleteGroupModalProps> = ({
               <h4 className="mb-1 font-medium text-primary">{t("warning")}</h4>
 
               <div className="space-y-1 text-body text-secondary">
-                {/*
-                  The `else` branch used to catch three different situations \u2014 still loading, failed
-                  to load, and genuinely empty \u2014 and told the reader the same vague sentence for all
-                  three. Split, following `DeleteRoleModal`.
-                */}
+                {/* Still loading, failed to load and genuinely empty each get their own sentence. */}
                 {isImpactLoading && <p>{t("impactLoading")}</p>}
 
                 {!isImpactLoading && !impact && !!impactError && (
@@ -101,7 +97,7 @@ export const DeleteGroupModal: FC<DeleteGroupModalProps> = ({
                   <p>{t("empty")}</p>
                 )}
 
-                {/* Nothing asked yet, and nothing to report: the sentence this block always had. */}
+                {/* Nothing asked yet, and nothing to report. */}
                 {!isImpactLoading && !impact && !impactError && (
                   <p>{t("attributesDeleted")}</p>
                 )}

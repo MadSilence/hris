@@ -51,8 +51,6 @@ const tabs: Tab[] = [
   },
 ];
 
-/** The column count the tab strip needs; a class per count, because Tailwind cannot build one at runtime. */
-
 /**
  * Settings → Preboarding, Onboarding & Offboarding: one header and a tab per process, the way Legal
  * Entities & Offices is laid out. Each tab is its own route, so a link can land on one.

@@ -1,14 +1,7 @@
 /**
- * The react-query options object a hook hands to `useQuery` / `useMutation`, captured in tests so the
- * callbacks inside it can be invoked directly.
- *
- * Every member is declared present even though a given hook only passes some: tests capture the
- * options of one specific hook and then call the one callback that hook is about, so an optional
- * signature would only add a non-null assertion at every call site. If a hook stops passing the
- * callback a test invokes, the test fails at runtime — which is the failure you want anyway.
- *
- * Arguments are `unknown` rather than typed per hook: the tests assert on what the callback *does*
- * (which service it calls, what it invalidates), not on its signature.
+ * The react-query options a hook hands to `useQuery` / `useMutation`, captured so a test can invoke its callbacks.
+ * Every member is declared present to spare a non-null assertion at each call site; a missing one fails at runtime.
+ * Arguments are `unknown`: tests assert on what a callback does, not on its signature.
  */
 export type CapturedReactQueryOptions = {
   queryKey?: unknown;
@@ -19,22 +12,12 @@ export type CapturedReactQueryOptions = {
 };
 
 /**
- * A test double that fills in only the fields the test cares about.
- *
- * Replaces `{ ... } as any` at mock boundaries. Unlike `any` it still checks the fields you *do*
- * write against the real type, so a renamed field breaks the test instead of silently mocking a
- * property nothing reads.
+ * A test double that fills in only the fields the test cares about. Unlike `as any`, the fields you do write are
+ * checked against the real type. `NoInfer` makes `T` come from where the result is used, not from the literal.
  */
-// `NoInfer` keeps the argument from driving inference, so `T` comes from where the result is
-// used — the mock's real return type — instead of from the literal being passed in.
 export const partialMock = <T>(value: NoInfer<Partial<T>>): T => value as T;
 
-/**
- * The props a form test double reads from the real form it stands in for.
- *
- * Deliberately has no index signature: reaching for a prop that is not listed here should fail to
- * compile, which is what makes the double honest about what it depends on.
- */
+/** The props a form test double reads. No index signature on purpose: an unlisted prop fails to compile. */
 export type MockedFormProps = {
   isLoading?: boolean;
   submitText?: string;

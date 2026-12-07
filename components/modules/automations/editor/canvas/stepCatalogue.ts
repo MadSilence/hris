@@ -1,10 +1,9 @@
 import type { AutomationStepType } from "@/models/automations";
 
 /**
- * The Add a step list (D2): four groups, in the design's order. "Assign or unassign" is one entry — the step's own
+ * The Add a step list: four groups, in a fixed order. "Assign or unassign" is one entry — the step's own
  * fields pick which (UNASSIGN is never listed on its own). SEND_SURVEY is not offered: there is no survey module and
- * every run skips it (NOT_CONNECTED). A rule that already holds one keeps it, with its "not connected" mark
- * (FIXES_AND_FOUNDATION_PLAN.md A8).
+ * every run skips it. A rule that already holds one keeps it, with its "not connected" mark.
  */
 export const STEP_GROUPS: { key: "ask" | "tell" | "change" | "flow"; types: AutomationStepType[] }[] = [
   { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT"] },
@@ -13,7 +12,7 @@ export const STEP_GROUPS: { key: "ask" | "tell" | "change" | "flow"; types: Auto
   { key: "flow", types: ["WAIT_UNTIL", "SPLIT"] },
 ];
 
-/** The quick add's short list (D4; automations-send-for-signature A01), before anything is typed. */
+/** The quick add's short list, before anything is typed. */
 export const COMMON_STEPS: AutomationStepType[] = ["NOTIFY", "SEND_EMAIL", "CREATE_TASK", "SIGN_DOCUMENT", "WAIT_UNTIL"];
 
 /** The groups with only what the catalogue offers, filtered by a search over the names. */

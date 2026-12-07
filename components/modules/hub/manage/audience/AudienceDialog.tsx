@@ -17,7 +17,7 @@ import { canApplyAudience, normalizeAudience, sameAudience } from "./audienceDra
 import { HubPeopleField } from "./HubPeopleField";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
-/** "See who": the people the audience reaches, 360 wide, with search. */
+/** "See who": the people the audience reaches, with search. */
 const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
@@ -53,7 +53,7 @@ const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
   );
 };
 
-/** The summary under the choice: avatars, "{n} people", whether new people join, and See who (CM07). */
+/** The summary under the choice: avatars, "{n} people", whether new people join, and See who. */
 export const AudienceSummary: React.FC<{ audience: HubAudience; resolved: AudienceResolved | undefined; loading: boolean }> = ({
   audience,
   resolved,
@@ -63,7 +63,6 @@ export const AudienceSummary: React.FC<{ audience: HubAudience; resolved: Audien
   const company = useCompanyName();
   const total = resolved?.total ?? 0;
   return (
-    // #F7F7F8, 50 high; avatars 26 with a 2 px white border, 18 apart; "{n} people" 13/18 500 (FIXES O7).
     <div className="flex min-h-[50px] items-center gap-3 rounded-tint bg-subtle px-3.5 py-2">
       {loading && !resolved ? (
         <NodRing size="sm" />
@@ -96,9 +95,9 @@ export const AudienceSummary: React.FC<{ audience: HubAudience; resolved: Audien
 };
 
 /**
- * CM07, Who sees it: Everyone, Filter people (the People filter builder, plus "Also add" people and roles), or
- * Choose people. The live count comes from `/hub/audience/resolve`; Apply is hidden while it reaches nobody.
- * Closing with changes asks first.
+ * Who sees it: Everyone, Filter people (the People filter builder, plus "Also add" people and roles), or Choose people.
+ * The live count comes from `/hub/audience/resolve`; Apply is hidden while it reaches nobody. Closing with changes
+ * asks first.
  */
 export const AudienceDialog: React.FC<{
   open: boolean;
@@ -128,13 +127,11 @@ export const AudienceDialog: React.FC<{
     <>
       <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
         <DialogContent hideClose className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-[640px]">
-          {/* 56 high, the title centred on the 32 close, the close secondary (FIXES O1). */}
           <DialogHeader className="flex-row items-center justify-between gap-4 py-3 pr-6 pl-6">
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription className="sr-only">{title}</DialogDescription>
             <HubDialogClose onClick={close} />
           </DialogHeader>
-          {/* 22 between the parts, padding 16 24 0, 22 to the footer's hairline (O2). */}
           <div className="flex flex-1 flex-col gap-5.5 overflow-y-auto px-6 pt-4 pb-5.5">
             <HubSegmented<HubAudienceMode>
               aria-label={title}
@@ -155,7 +152,6 @@ export const AudienceDialog: React.FC<{
                   value={draft.filters}
                   onChange={(filters) => setDraft((d) => ({ ...d, filters }))}
                 />
-                {/* "Also add" 13/18 500 Ink + " (optional)" 400 tertiary; the field 42, padding 6 8 (O6). */}
                 <label className="mt-3 text-label text-primary" htmlFor="hub-also-add">
                   {t("audience.alsoAdd")}<OptionalMark />
                 </label>

@@ -7,10 +7,8 @@ import { useScrollFade } from "./useScrollFade";
 type ScrollFadeProps = React.HTMLAttributes<HTMLDivElement>;
 
 /**
- * A vertically scrolling box whose cut edge fades (RULES-2026-11-30 § 5): 24 px at the top when there is more above,
- * 24 px at the bottom when there is more below, nothing at either end. The caller sets the height (`max-h-…`,
- * `flex-1 min-h-0`); everything else is a plain `div`. For an element that is not a `div`, use `useScrollFade` with
- * the `scroll-fade` class.
+ * A vertically scrolling box whose cut edge fades where there is more to scroll. The caller sets the height. For an
+ * element that is not a `div`, use `useScrollFade` with the `scroll-fade` class.
  */
 const ScrollFade = React.forwardRef<HTMLDivElement, ScrollFadeProps>(({ className, ...props }, forwarded) => {
   const fadeRef = useScrollFade<HTMLDivElement>();

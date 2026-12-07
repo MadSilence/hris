@@ -15,9 +15,8 @@ const MAX_LENGTH = 4000;
 type Result = { status: ActionStatus; data?: TaskComment[]; errorMessage?: string };
 
 /**
- * A task's comments — and the messages of a process, which has no other thread (DECISIONS.md § "Lifecycle
- * tasks", C3). The surface supplies how to read and how to write: the app through its session, the preboarding
- * page through its token. Writing answers with the whole thread.
+ * A task's comments — and the messages of a process, which has no other thread. The surface supplies how to read and
+ * write: the app through its session, the preboarding page through its token. Writing answers with the whole thread.
  */
 export function TaskComments({ load, send }: {
   load: () => Promise<Result>;

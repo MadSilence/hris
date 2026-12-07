@@ -60,7 +60,6 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
     >
       <Handle type="target" position={Position.Top} className={hiddenHandle} isConnectable={false} />
 
-      {/* Identity */}
       <div className="flex flex-none items-center gap-2.5">
         <Avatar className="h-10 w-10 flex-none">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={name} /> : null}
@@ -76,7 +75,6 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
         </div>
       </div>
 
-      {/* Department */}
       <div className="mt-2.5 flex-1 overflow-hidden">
         {user.department ? (
           <span className="inline-block max-w-full truncate rounded-tag border border-divider bg-subtle px-1.5 py-0.5 text-hint leading-none text-secondary">
@@ -85,7 +83,6 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
         ) : null}
       </div>
 
-      {/* Footer: status + reports */}
       <div
         className={cn(
           "flex flex-none items-center justify-between gap-2 border-t pt-2 text-hint leading-none",

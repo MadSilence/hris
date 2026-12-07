@@ -32,10 +32,7 @@ export const scheduleInForce = (schedules: WorkSchedule[], today?: string): Work
 const weeklyHours = (schedule: WorkSchedule) =>
   WEEKDAY_FIELDS.reduce((sum, field) => sum + Number(schedule[field.key] ?? 0), 0);
 
-/**
- * A person's working week over time. Read-only history plus one
- * action: add a schedule from a date. Somebody with no schedule works the company week.
- */
+/** A person's working week over time: read-only history plus "add a schedule from a date". No schedule means the company week. */
 export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) => {
   const formatDisplayDate = useDateFormatter();
   const t = useTranslations("attendance");

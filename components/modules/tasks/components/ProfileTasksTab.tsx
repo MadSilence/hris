@@ -17,7 +17,6 @@ import { TaskBoardSkeleton } from "./TaskBoard";
 import { firstNameOf } from "./TaskPieces";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
 
-/** The bar's right end: Completed (secondary, the tick) · Add task (primary), 8 apart. */
 export const BarActions: React.FC<{ onCompleted: () => void; onAdd?: () => void }> = ({ onCompleted, onAdd }) => {
   const t = useTranslations("tasks");
   return (
@@ -35,10 +34,8 @@ export const BarActions: React.FC<{ onCompleted: () => void; onAdd?: () => void 
 };
 
 /**
- * The profile's Tasks tab (hris/design/screens/profile-tasks; LIFECYCLE_PROCESSES.md § 4.12): what is still to do
- * **about this person**, whoever does it. Process lines for whoever may see the person's processes; the bar — "All
- * tasks 11" · Assignee, or "Your tasks 3" on one's own profile without the right (TG05) — with Completed and Add
- * task; the four columns and Coming up; Completed as a sub-view with a trail, like Documents › Trash.
+ * The profile's Tasks tab: what is still to do **about this person**, whoever does it. Process lines for whoever may
+ * see the person's processes; Completed is a sub-view with a trail.
  */
 export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const t = useTranslations("tasks");

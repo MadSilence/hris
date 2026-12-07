@@ -8,13 +8,9 @@ import { buttonVariants } from "./button";
 import { dialogWidths } from "./dialog";
 
 /*
- * A confirmation (SPEC § 13.7): 400 px. The title names the object ("Remove 3 employees?"), one line says the
- * consequence, the button repeats the verb. When the action destroys something, `AlertDialogAction` takes
- * `destructive` — the red fill, the only place it exists — and the dialog then has no accent button.
- * Like every dialog it fades in and does not animate out (styles/globals.css says why).
- *
- * One column, 16 apart — title → text, paragraph → paragraph, text → buttons — in every confirmation (the designers' G12,
- * 2026-11-18, product-wide): the header and the content both step 16.
+ * A confirmation. The title names the object ("Remove 3 employees?"), one line says the consequence, the
+ * button repeats the verb. A destroying action takes `destructive` on `AlertDialogAction` — the only red fill —
+ * and the dialog then has no accent button. It does not animate out (styles/globals.css says why).
  */
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

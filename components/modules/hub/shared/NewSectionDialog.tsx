@@ -12,9 +12,8 @@ import { createHubSectionAction } from "../actions";
 import { HUB_COLORS } from "./hubVisuals";
 
 /**
- * "New section", asked before a page when the hub has none (FIXES-round2 RC7, the owner's B8 of 2026-11-23): the
- * section's name — "New section" until the author types another — then Create; the page opens in it right away. A new
- * section takes the first tag colour, never gray (FIXES A14). No new words: the dialog reuses the tree's own.
+ * "New section", asked before a page when the hub has none: the section's name, then Create; the page opens in it
+ * right away. A new section takes the first tag colour, never gray.
  */
 export const NewSectionDialog: React.FC<{ onClose: () => void; onCreated: (sectionId: string) => void }> = ({ onClose, onCreated }) => {
   const t = useTranslations("hub");

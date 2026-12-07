@@ -79,7 +79,6 @@ describe("showUndoToast", () => {
 
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Undo"]);
     expect(document.body.querySelector('[style*="undo-drain"]')).toBeNull();
-    // Five seconds, as every toast (SPEC § 13.7).
     expect(UNDO_WINDOW_MS).toBe(5000);
   });
 });

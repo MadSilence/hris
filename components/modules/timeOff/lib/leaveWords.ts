@@ -16,10 +16,7 @@ export const unitOf = (
   return "days";
 };
 
-/**
- * The unit of one request's length: the request's own counting method when it carries one (B5 — "5 working days" or
- * "5 days"), else the policy's.
- */
+/** The unit of one request's length: the request's own counting method when it carries one, else the policy's. */
 export const requestUnitOf = (
   policy: Pick<TimeOffPolicy, "unit" | "countingMode"> | null | undefined,
   countingMode: TimeOffPolicyCountingMode | `${TimeOffPolicyCountingMode}` | null | undefined,

@@ -16,7 +16,7 @@ const open = (onConfirmAction = jest.fn()) => {
   return onConfirmAction;
 };
 
-// WALK_QUESTIONS § 36 (a): whether the leave is regrettable is decided in the Terminate dialog, or the rate stays zero.
+// Whether the leave is regrettable is decided in the Terminate dialog, or the rate stays zero.
 describe("TerminateEmploymentModal", () => {
   it("sends that the loss is regrettable when it is switched on", () => {
     const onConfirm = open();

@@ -2,8 +2,8 @@ import { CLIENT_CORS, doorCompany, notFound, passThrough } from "@/api/modules/o
 import { hrisOAuthService } from "@/api/modules/oauth/services";
 
 /**
- * The token endpoint (RFC 6749 § 3.2; INTEGRATION_FOUNDATION_PLAN.md 1.4): the form passes to Java as it came, with the
- * company named by the host. Bare by design (hris/CLAUDE.md § "Guard"): no session is read, and the answer — a
+ * The token endpoint (RFC 6749 § 3.2): the form passes to Java as it came, with the
+ * company named by the host. Bare by design: no session is read, and the answer — a
  * refusal included — is the OAuth protocol's, `no-store`.
  */
 export async function POST(request: Request): Promise<Response> {

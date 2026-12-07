@@ -38,9 +38,8 @@ type Props = {
 const NONE = "__none__";
 
 /**
- * Choose a calendar, review what it does to the people who work here, apply. Two steps in one dialog: the
- * preview is the owner's requirement (DECISIONS.md, 2026-10-16, item 8) — nobody's calendar changes before
- * the counts have been seen.
+ * Choose a calendar, review what it does to the people who work here, apply. The preview is required:
+ * nobody's calendar changes before the counts have been seen.
  */
 export const HolidayCalendarBindingDialog: React.FC<Props> = ({
   isOpen,

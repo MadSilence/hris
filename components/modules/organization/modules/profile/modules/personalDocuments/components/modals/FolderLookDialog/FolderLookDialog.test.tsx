@@ -20,7 +20,7 @@ const folder = (icon: string | null): DocumentFolderDTO => ({
   color: "berry",
 });
 
-// R15 (2026-11-23), the designers' DT6 and DT20: sixteen icons and eight colour dots.
+// Sixteen icons and eight colour dots.
 describe("FolderLookDialog", () => {
   it("offers eight colour dots and sixteen icons, the folder's own ones picked", () => {
     render(<FolderLookDialog userId="u1" folder={folder("id-card")} onCloseAction={jest.fn()} onSavedAction={jest.fn()} />);
@@ -36,7 +36,7 @@ describe("FolderLookDialog", () => {
     expect(screen.getByRole("radio", { name: "ID card" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("keeps an icon offered before R15 when only the colour changes", async () => {
+  it("keeps an icon from the old set when only the colour changes", async () => {
     update.mockResolvedValue({ status: ActionStatus.SUCCESS });
     render(<FolderLookDialog userId="u1" folder={folder("briefcase")} onCloseAction={jest.fn()} onSavedAction={jest.fn()} />);
 

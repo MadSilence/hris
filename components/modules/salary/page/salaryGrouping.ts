@@ -1,7 +1,7 @@
 import type { PeopleGrouping } from "@/components/ui/Grouping";
 import type { SalaryPersonDTO } from "@/models/salary";
 
-/** The Salary page's Group menu (SL07): None · Currency · Department · Team · Office. Off by default (PM3). */
+/** The Salary page's Group menu: None · Currency · Department · Team · Office. Off by default. */
 export type SalaryGrouping = "CURRENCY" | PeopleGrouping;
 
 export const SALARY_GROUPINGS: SalaryGrouping[] = ["CURRENCY", "DEPARTMENT", "TEAM", "OFFICE"];
@@ -11,7 +11,7 @@ export const parseSalaryGrouping = (value: string | null): SalaryGrouping | null
 
 /**
  * The dimensions the rows can be grouped by: Currency always; a people dimension only when some row carries it — the
- * server fills department / team / office only for a reader who may see that column (SALARY_DESIGN.md § 7.3), so a
+ * server fills department / team / office only for a reader who may see that column, so a
  * column nobody has, or nobody may see, is not offered.
  */
 export const availableSalaryGroupings = (rows: { person: SalaryPersonDTO }[]): SalaryGrouping[] => {
@@ -24,7 +24,7 @@ export const availableSalaryGroupings = (rows: { person: SalaryPersonDTO }[]): S
 export type SalaryGroup<R> = { key: string; id: string | null; name: string | null; rows: R[] };
 
 /**
- * Rows in bands (SL06, SL08): one band per value, A–Z, the "no value" band last; a person in two teams stands in both.
+ * Rows in bands: one band per value, A–Z, the "no value" band last; a person in two teams stands in both.
  * Currency bands go most people first, as the pills. People stay A–Z by first name inside a band — the server's order.
  */
 export const groupSalaryRows = <R extends { person: SalaryPersonDTO; currency: string }>(

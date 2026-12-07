@@ -7,9 +7,9 @@ import { rootSiteOpen } from "@/config/rootSite";
 
 /**
  * `/login/problem` — a provider's round trip that cannot be sent back anywhere: the request is unknown or has run out,
- * so nobody knows which company the person came from (sign-in-provider E3). On the root's look; *Go to login* is A1.
+ * so nobody knows which company the person came from. On the root's look; *Go to login* opens the root's login.
  *
- * It stays open on the closed root (C4); *Go to login* is dropped there, since the root's login answers 404.
+ * It stays open on the closed root; *Go to login* is dropped there, since the root's login answers 404.
  */
 export default async function ProviderProblemPage() {
   const t = await getTranslations("auth");

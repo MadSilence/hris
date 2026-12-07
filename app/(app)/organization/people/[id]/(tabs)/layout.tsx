@@ -22,9 +22,8 @@ export default async function UserTabsLayout({
     user = await getUserServer(id);
   } catch (e) {
     if (e instanceof ForbiddenError) return <AccessDenied/>;
-    // An expired or invalidated token (the 30-minute access token running out, or a rotated perm-hash) is not
-    // a session that is over: a server component cannot renew it, so the browser does, and only goes to the
-    // login if the renewal is refused. A plain redirect here signed the owner out mid-walk (2026-11-23).
+    // An expired or invalidated token is not an ended session: a server component cannot renew it, so the browser
+    // does, and goes to the login only if the renewal is refused.
     if (e instanceof UnauthorizedError) return <RenewSession/>;
     throw e;
   }

@@ -80,10 +80,10 @@ Email template (moment / notice), facts table, code box, steps flow (M18).
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** Mailpit — `LoginEmail` / `LoginEmailLayout` (Moment, Notice, Light), the ring and icon PNGs drawn by
-  `design/email-images.mjs` into `public/email/`. Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+  `design/email-images.mjs` into `public/email/`. Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
   - **The ring row for a company's own colour and for Light uses the nearest preset's PNG** — no image is drawn per
-    company yet (`SIGN_IN_PLAN.md` A17, Q-28).
+    company yet (`(claude)/DECISIONS.md` § "Signing in", A17, Q-28).
   - **No postal address in the footer**: the product has no such field; the line names the company only (A21).
   - **M14 (SSO logins failing) is not built** — it waits on what counts as a run of failures (A6).
   - M5 for a locked person without a factor says to ask the administrator — no reset is sent to such an account (A15).

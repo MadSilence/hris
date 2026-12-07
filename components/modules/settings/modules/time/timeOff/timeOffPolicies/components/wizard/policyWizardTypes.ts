@@ -54,9 +54,8 @@ import type {
 } from "@/api/modules/timeOff/timeOffPolicyTenureRules/dto";
 import type { TimeOffPolicy, TimeOffPolicyApprovalSettings } from "@/models/timeOff";
 
-// Weekday bitmask: Mon=1, Tue=2, Wed=4, Thu=8, Fri=16, Sat=32, Sun=64
-/** Minimal user shape carried by a specific-user approval step. Structurally compatible with
- *  UserPickerField's PickedUser; on edit-prefill only `id` is known (name resolved in the UI). */
+/** The user on a specific-user approval step (compatible with UserPickerField's PickedUser); on edit-prefill
+ *  only `id` is known and the name is resolved in the UI. */
 export type WizardApproverUser = {
   id: string;
   firstName?: string | null;
@@ -70,13 +69,7 @@ export type WizardApprover = {
   user: WizardApproverUser | null;
 };
 
-/**
- * One row of the Restrictions step: a blackout or a coverage cap.
- *
- * Two different rules, one editor — they share a scope, a block-or-warn outcome and the moment they
- * are evaluated, and keeping them in two steps meant the scope existed on one of them and the
- * warning on the other.
- */
+/** One row of the Restrictions step: a blackout or a coverage cap, which share a scope and a block-or-warn outcome. */
 export type WizardRestriction = {
   type: TimeOffRestrictionType;
   scope: TimeOffRestrictionScope;
@@ -99,7 +92,7 @@ export type PolicyWizardValues = {
   // Basics
   name: string;
   description: string;
-  /** A tag colour but gray (the designers' answer 2.4). */
+  /** A tag colour, but not gray. */
   color: TagColor;
   unit: TimeOffPolicyUnit;
   paid: boolean;
@@ -146,19 +139,15 @@ export type PolicyWizardValues = {
 
   // Approvals (approval-settings)
   apprRequiresApproval: boolean;
-  /**
-   * How a set of approvers decides. Replaced `allApprovalsRequired` + `approvalOrderStrict`, which
-   * described one mechanism in two overlapping switches and could not express "any two of these
-   * three" at all.
-   */
+  /** How a set of approvers decides; N_OF_M expresses "any two of these three". */
   apprMode: "SEQUENTIAL" | "ALL" | "N_OF_M";
   /** Only for N_OF_M: how many of the listed approvers have to sign. */
   apprRequiredCount: string;
   apprApprovers: WizardApprover[];
   /**
    * Whose holders decide a step that resolves to nobody (a leaver, an empty manager step, an approver
-   * away with nobody standing in). `apprFallbackDefault`: not chosen yet on settings being created —
-   * nothing is sent and the backend gives the mandatory Admin role, which every company has (A-5).
+   * away with nobody standing in). `apprFallbackDefault`: not chosen yet on new settings, so nothing is
+   * sent and the backend gives the mandatory Admin role.
    */
   apprFallbackDefault: boolean;
   apprFallbackRoleId: string | null;
@@ -196,10 +185,8 @@ export type PolicyWizardValues = {
   editAllowPastEdits: boolean;
 
   /**
-   * The policy's version the wizard was filled from (edit only; absent when creating). Sent back
-   * with the save so a colleague's save in between is refused with E00409 instead of overwritten.
-   * It travels with the values rather than being read off the live query at save time: a refetch
-   * while the wizard is open would otherwise hand the save a version the form was never filled from.
+   * The version the wizard was filled from (edit only), sent back so a colleague's save in between is
+   * refused (E00409). Carried in the values, not read at save time, so a refetch cannot replace it.
    */
   version?: number;
 };
@@ -367,8 +354,7 @@ export function validatePolicyStep(
           return t("policyWizard.validation.specificUser");
         }
         if (v.apprMode === "N_OF_M") {
-          // The same rule the API enforces: "any 3 of these 2" is a policy nothing can ever approve,
-          // which is the dead end the empty chain already had.
+          // As the API enforces: "any 3 of these 2" could never be approved.
           const n = toNumber(v.apprRequiredCount);
           if (n === null || n < 1) return t("policyWizard.validation.requiredCount");
           if (n > v.apprApprovers.length) {
@@ -536,17 +522,14 @@ export function buildEditRulesRequest(
 export function buildApprovalRequest(
   v: PolicyWizardValues,
 ): UpdateTimeOffPolicyApprovalSettingsRequest {
-  // "Approval off" is now a value the policy carries rather than the absence of a settings row.
-  // Returning null used to mean the call was skipped: no row was written, requests still went to
-  // PENDING, and reopening the wizard showed the toggle back on.
+  // "Approval off" is a value the policy carries, not the absence of a settings row.
   return {
     approvalRequired: v.apprRequiresApproval,
     approvalMode: v.apprMode,
     requiredApprovalsCount:
       v.apprMode === "N_OF_M" ? toNumber(v.apprRequiredCount) ?? 1 : null,
-    // The fallback role: a chosen one, "none" said explicitly, or — not chosen on settings being
-    // created — nothing, and the backend gives the mandatory Admin role (A-5). (allowSubstituteApprovers went:
-    // delegation is always allowed, so there is no switch for it.)
+    // The fallback role: a chosen one, "none" said explicitly, or (not chosen on new settings) nothing,
+    // and the backend gives the mandatory Admin role.
     fallbackRoleId: v.apprFallbackDefault ? null : v.apprFallbackRoleId,
     ...(v.apprFallbackDefault || v.apprFallbackRoleId ? {} : { noFallbackRole: true }),
     approvers: v.apprApprovers.map((a, i) => ({
@@ -593,8 +576,7 @@ export function buildRestrictionsRequest(
         scope: r.scope,
         behavior: r.behavior,
         name: r.name.trim() || null,
-        // Each type carries its own payload and not the other's — the API refuses a mixture, and
-        // sending the other half is how the two used to drift apart.
+        // Each type carries its own payload only: the API refuses a mixture.
         startDate: blackout ? r.startDate : null,
         endDate: blackout ? r.endDate : null,
         recurrence: blackout ? r.recurrence : TimeOffRestrictionRecurrence.None,
@@ -682,10 +664,8 @@ export function policyToWizardValues(
 ): PolicyWizardValues {
   const d = defaultPolicyWizardValues;
   const hasApprovers = (approval?.approvers.length ?? 0) > 0;
-  // "Requires approval" is the policy's own answer, not a guess from whether anyone is listed.
-  // Reading it off the approver list is what made the toggle come back on when the wizard was
-  // reopened: turning it off wrote nothing, so the next read saw the old chain and inferred "yes".
-  // `configured` distinguishes "nobody has set this up" from "set up, and the answer is no".
+  // "Requires approval" is the policy's own answer, not inferred from the approver list. `configured`
+  // distinguishes "nobody has set this up" from "set up, and the answer is no".
   const requiresApproval = approval?.configured
     ? approval.approvalRequired
     : hasApprovers;
@@ -767,8 +747,6 @@ export function policyToWizardValues(
     eligDelayUnit: eligibility?.eligibilityDelayUnit ?? d.eligDelayUnit,
     eligReference: eligibility?.eligibilityReference ?? d.eligReference,
 
-    // Coverage
-
     // Accrual
     accrualFrequency: accrual?.accrualFrequency ?? d.accrualFrequency,
     accrualAmount: numToStr(accrual?.accrualAmount),
@@ -807,10 +785,9 @@ export function policyToWizardValues(
 }
 
 /**
- * Whether the approval step was changed from what the wizard opened with — every `appr*` value. A policy nobody set up
- * approval for is read as "required, an administrator decides" by the backend; the wizard shows it as "not required",
- * so saving that section untouched switched approvals off for good. An edit of the colour alone made Annual Leave
- * approve itself (walk of 2026-11-05) — the edit now leaves an untouched, unconfigured approval out of the save.
+ * Whether any `appr*` value changed since the wizard opened. The backend reads unconfigured approval as
+ * "required, an administrator decides" while the wizard shows "not required", so an untouched,
+ * unconfigured approval is left out of the save.
  */
 export function approvalStepChanged(opened: PolicyWizardValues, current: PolicyWizardValues): boolean {
   const keys = (Object.keys(current) as (keyof PolicyWizardValues)[]).filter((k) => k.startsWith("appr"));

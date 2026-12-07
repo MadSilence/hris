@@ -24,8 +24,8 @@ export const useAudienceLabel = () => {
 };
 
 /**
- * An audience in a row's meta: "Everyone" or "{n} people" — never "Everyone at {company}" (company-hub Words, Row
- * meta; FIXES H3). The longer form stays for the places that name the company (CM05's hint, CP02).
+ * An audience in a row's meta: "Everyone" or "{n} people" — never "Everyone at {company}", which stays for the places
+ * that name the company.
  */
 export const useRowAudience = () => {
   const t = useTranslations("hub");
@@ -43,8 +43,8 @@ export const useRowAudience = () => {
 export const useCompanyName = (): string => useCompanyData().company?.name ?? "";
 
 /**
- * The hub's dates, in the page's language: `short` is "12 Nov" this year and "12 Nov 2025" otherwise (CH01);
- * `long` always has its year (CP02's "updated 3 Nov 2026"); `time` is "9:00".
+ * The hub's dates, in the page's language: `short` is "12 Nov" this year and "12 Nov 2025" otherwise; `long` always
+ * has its year; `time` is "9:00".
  */
 export const useHubDates = () => {
   const short = useShortDates();
@@ -69,7 +69,7 @@ export const useHubDates = () => {
   };
 };
 
-/** A count on the agree call-out: up to 99, then "99+" (CH01 Long content). */
+/** A count on the agree call-out: up to 99, then "99+". */
 export const capCount = (n: number): string => (n > 99 ? "99+" : String(n));
 
 /** The first word of a name: "Anna" of "Anna Petrova". */

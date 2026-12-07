@@ -34,10 +34,9 @@ type Props = {
 };
 
 /**
- * A question's text with its mentions (Q2): typing `@` offers the tokens, and each token sits on a coloured background.
- * The field is the ordinary input or textarea, on a transparent background; behind it a mirror with the same box and
- * the same text — invisible — paints a background under each token. The text the reader types and selects is the real
- * field's, so nothing about editing changes.
+ * A question's text with its mentions: typing `@` offers the tokens, each shown on a coloured background. The real
+ * field sits transparent over an invisible mirror with the same box and text, which paints the backgrounds; typing
+ * and selecting stay the real field's.
  */
 export function MentionField({
   id, value, onChange, multiline, rows = 2, disabled, className, "aria-label": ariaLabel, "aria-invalid": ariaInvalid,

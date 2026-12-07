@@ -65,7 +65,7 @@ import type { DepartmentPerson, DepartmentTreeNode } from "@/models/departments"
 import { Illustration } from "@/components/illustrations";
 import dynamic from "next/dynamic";
 
-// The canvases carry xyflow: loaded apart, so the page around them is not held back by it (HARDENING_PLAN 5.5).
+// The canvases carry xyflow: loaded apart, so the page around them is not held back by it.
 const DepartmentCanvas = dynamic(
   () => import("@/components/modules/settings/modules/departments/components/DepartmentCanvas").then((m) => m.DepartmentCanvas),
   { ssr: false },
@@ -82,15 +82,9 @@ const DepartmentBlocksView = dynamic(
 const MAX_DEPTH = 10;
 /** Drop id of the Unassigned panel: dropping there takes the person out of the structure. */
 const UNASSIGNED_DROP_ID = "unassigned";
-/**
- * The Blocks view is parked, not deleted: the chart is the only view for now. Everything it needs is
- * still here, so flipping this back to `true` brings back both the view and its person drag-and-drop.
- */
+/** The Blocks view is parked, not deleted: `true` brings back the view and its person drag-and-drop. */
 const BLOCKS_VIEW_ENABLED: boolean = false;
-/**
- * Search is departments-only for now, so the units/people switch is not drawn. The people
- * branch behind it is untouched — flip this back to `true` to offer the mode again.
- */
+/** Search is departments-only for now; `true` brings back the units/people switch and its people branch. */
 const PEOPLE_SEARCH_ENABLED: boolean = false;
 /** Same deal for the panel's Unassigned tab: hidden for now, Details is the only view. */
 const UNASSIGNED_TAB_ENABLED: boolean = false;
@@ -652,7 +646,6 @@ export default function DepartmentsContainer() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Toolbar: search and the archived toggle on the left, actions on the right */}
       <div className="mb-3 flex flex-none items-center gap-3">
         {BLOCKS_VIEW_ENABLED && (
           <Tabs value={view} onValueChange={(next) => setView(next as ViewMode)}>
@@ -736,7 +729,6 @@ export default function DepartmentsContainer() {
         </div>
       </div>
 
-      {/* Canvas / blocks + docked panel (flush, one unified surface) */}
       <DndContext
         sensors={sensors}
         collisionDetection={underPointer}
@@ -745,10 +737,7 @@ export default function DepartmentsContainer() {
         <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-popover border border-divider">
           <div className="relative min-w-0 flex-1 bg-subtle/40">{renderCanvasArea()}</div>
 
-          {/*
-            * The collapse control is a tab on the panel's edge rather than a row inside it: a header
-            * that exists only to hold one button leaves a band of empty space above the content.
-            */}
+          {/* The collapse control is a tab on the panel's edge, so no header row exists just to hold it. */}
           <button
             type="button"
             onClick={() => setIsPanelCollapsed((current) => !current)}

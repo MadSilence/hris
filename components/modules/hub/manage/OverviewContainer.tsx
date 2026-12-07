@@ -16,7 +16,7 @@ import { ManageFrame } from "./ManageFrame";
 import { ManagePostRowView, PostEditorDialog, usePostDialog } from "./posts";
 import { useRemind } from "./remind";
 
-/** A compact stat tile (`StatTile`, product rule 35): the label, the number, one line of hint. Pending tint only. */
+/** A compact stat tile: the label, the number, one line of hint. */
 export const StatTile: React.FC<{ label: string; value: React.ReactNode; hint: string; href: string; pending?: boolean }> = ({
   label,
   value,
@@ -31,14 +31,13 @@ export const StatTile: React.FC<{ label: string; value: React.ReactNode; hint: s
       pending ? "bg-status-pending-bg text-status-pending-text hover:brightness-95" : "bg-subtle hover:bg-mist",
     )}
   >
-    {/* The number's top 32 under the label's; the hint 12/16 tertiary at the tile's foot (FIXES H1). */}
     <span className={cn("text-hint", pending ? "text-status-pending-text" : "text-tertiary")}>{label}</span>
     <span className={cn("mt-4 text-hub-stat tabular-nums", pending ? "text-status-pending-text" : "text-primary")}>{value}</span>
     <span className={cn("mt-auto truncate text-hint", pending ? "text-status-pending-text" : "text-tertiary")}>{hint}</span>
   </Link>
 );
 
-/** The tiles' hints, from the overview's numbers (CM01 Words). */
+/** The tiles' hints, from the overview's numbers. */
 export const useOverviewHints = () => {
   const t = useTranslations("hub");
   const dates = useHubDates();
@@ -81,7 +80,6 @@ const MustReadRow: React.FC<{ page: OverviewPage }> = ({ page }) => {
   const dates = useHubDates();
   const remind = useRemind();
   return (
-    // Padding 16 0, a hairline under every row; 8 to the bar, 8 to "Due", 16 between title and count (FIXES H5).
     <li className="relative flex items-center gap-4 border-b border-divider py-4">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-baseline gap-4">
@@ -106,7 +104,7 @@ const MustReadRow: React.FC<{ page: OverviewPage }> = ({ page }) => {
   );
 };
 
-/** CM01, Overview: four tiles, the newest posts, and the open must-read pages with Remind. */
+/** Overview: four tiles, the newest posts, and the open must-read pages with Remind. */
 export const OverviewContainer: React.FC = () => {
   const t = useTranslations("hub");
   const overview = useHubOverview();
@@ -132,7 +130,6 @@ export const OverviewContainer: React.FC = () => {
       {overview.isLoading ? (
         <LoadingBlock
           skeleton={
-            // The tiles and the two columns (FIXES U3).
             <div className="flex flex-col gap-10">
               <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
@@ -168,7 +165,6 @@ export const OverviewContainer: React.FC = () => {
             />
           </div>
           <div className="mt-10 grid grid-cols-1 gap-16 min-[1280px]:grid-cols-[7fr_5fr]">
-            {/* Heading rows 36 high, the links 13/20 500 accent, the content 8 under (FIXES A8). */}
             <section className="flex min-w-0 flex-col gap-2" aria-labelledby="hub-overview-posts">
               <div className="flex h-9 items-center">
                 <HubHeading id="hub-overview-posts">{t("manage.postsColumn")}</HubHeading>

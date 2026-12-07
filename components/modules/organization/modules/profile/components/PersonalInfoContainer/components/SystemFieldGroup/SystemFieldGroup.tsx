@@ -51,14 +51,10 @@ export const PROFILE_HIDDEN_SYSTEM_FIELDS = new Set([
   "sys:updated_at",
 ]);
 
-/**
- * The shared sentinel. Radix `Select` cannot hold an empty string, so every module invented its own
- * — `ROOT_VALUE`, `"__none__"`, `"None"` — and its own label with it.
- */
+/** The shared sentinel: Radix `Select` cannot hold an empty string. */
 const NONE = NONE_VALUE;
 
-/** The same date as a person reads it. One formatter, no locale here — see `lib/date.ts`. */
-// Read, not scanned: "25 Jun 2018" (QA34), never "25.06.2018".
+/** The date as a person reads it — "25 Jun 2018", never "25.06.2018". One formatter, no locale here: `lib/date.ts`. */
 const formatDate = (iso: string | null | undefined, formatDisplayDate: DateFormatter) =>
   (iso ? formatDisplayDate(iso, { style: "medium" }) : null);
 
@@ -70,9 +66,8 @@ type Props = {
   /** Whether this block is open for editing. */
   isEdit: boolean;
   /**
-   * The page's draft of the built-in fields — owned by the container, because one Save at the
-   * bottom of the page writes every block at once (person-profile plan 9.3). Null while no system
-   * block is open.
+   * The page's draft of the built-in fields — owned by the container, because one Save writes every block at once.
+   * Null while no system block is open.
    */
   draft: SystemDraft | null;
   onDraftChange: (update: (draft: SystemDraft) => SystemDraft) => void;
@@ -84,22 +79,17 @@ type Props = {
    */
   scheduledChanges?: ScheduledChange[];
   /**
-   * Whose decision each assigned value is — by hand or by which live rule (AUTOMATIONS.md § 7).
+   * Whose decision each assigned value is — by hand or by which live rule.
    * Undefined while it loads; nothing is drawn then.
    */
   provenance?: AssignmentProvenance[];
 };
 
 /**
- * One section of built-in fields, rendered from the server catalogue rather than a hand-written
- * list — adding a field to `FieldRegistry` makes it appear here without touching this file.
- *
- * Editability is per field and comes from `user.fieldAccess`, the same map custom attributes read.
- * It used to be one module-level flag for the whole section, which meant anyone who could edit a
- * person could edit every field about them.
- *
- * It no longer saves itself: the block renders its editors over the page's draft, and the sticky
- * save bar sends every block's changes in one `PATCH`.
+ * One section of built-in fields, rendered from the server catalogue — adding a field to `FieldRegistry` makes it
+ * appear here without touching this file. Editability is per field, from `user.fieldAccess`, the same map custom
+ * attributes read. The block does not save itself: it renders its editors over the page's draft, and the sticky save
+ * bar sends every block's changes in one `PATCH`.
  */
 export const SystemFieldGroup: React.FC<Props> = ({
   user,
@@ -324,8 +314,7 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
   const tCommon = useTranslations("common");
   const { mutate } = useSWRConfig();
   const [isOpen, setIsOpen] = useState(false);
-  // Read when the modal opens, not with the page: an employee viewing a profile may not list roles,
-  // and every profile visit used to be refused twice (SWEEP_QUESTIONS S2).
+  // Read when the modal opens, not with the page: an employee viewing a profile may not list roles.
   const { data: allRoles } = useRoles({ enabled: isOpen });
   const assignRoles = useAssignUserRolesAction();
 
@@ -382,10 +371,10 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
       return <>{formatDate(user.probationEnd, formatDisplayDate) ?? <NotSet />}</>;
     case "sys:termination_date":
       return <>{formatDate(user.terminationDate, formatDisplayDate) ?? <NotSet />}</>;
-    // The whole date, year included, to whoever may see the field (P2 of 2026-11-15).
+    // The whole date, year included, to whoever may see the field.
     case "sys:date_of_birth":
       return <>{formatDate(user.dateOfBirth, formatDisplayDate) ?? <NotSet />}</>;
-    // Shown as a field of its own; where it replaces the first name elsewhere is the designers' Q-79.
+    // Shown as a field of its own; where it replaces the first name elsewhere.
     case "sys:preferred_name":
       return <>{user.preferredName || <NotSet />}</>;
     case "sys:pronouns":
@@ -416,7 +405,7 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
     // which a value picker on the profile could not express.
     case "sys:policy":
       return <RefChips values={user.policies} />;
-    // Computed and read-only (B1): switched on from Profile → Security, reset from the kebab — never typed here.
+    // Computed and read-only: switched on from Profile → Security, reset from the kebab — never typed here.
     case "sys:two_step":
       return user.twoStep ? <TwoStepBadge state={user.twoStep} /> : <NotSet />;
     case "sys:manager":

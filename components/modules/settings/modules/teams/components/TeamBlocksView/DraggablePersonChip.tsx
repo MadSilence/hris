@@ -22,9 +22,8 @@ type Props = {
 };
 
 /**
- * The same chip, but grabbable: dragging carries the person and the block they came from. Archived
- * people stay put — the assignment engine would refuse them anyway, and a drag that silently does
- * nothing is worse than one that never starts.
+ * The same chip, but grabbable. Archived people stay put: the engine would refuse them, and a drag
+ * that silently does nothing is worse than one that never starts.
  */
 export function DraggablePersonChip({
   person,

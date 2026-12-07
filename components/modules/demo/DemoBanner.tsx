@@ -12,10 +12,10 @@ import { useCompanyState } from "@/components/modules/demo/hooks";
 export const GO_LIVE_HREF = "/settings/admin/subscription";
 
 /**
- * The company's state on every page (DEMO_PLAN.md 4.2, the owner's B1): a demo says so and offers *Go live*; a trial
- * counts its days; a company whose trial ended says it is read-only. A page banner is neutral — it states the state of
- * the whole app (SPEC § 13.7). The button is for whoever may go live (`SETTINGS.BILLING`); everybody else is told whom
- * to ask. Nothing shows for a company that is live.
+ * The company's state on every page: a demo says so and offers *Go live*; a trial counts its days; a company whose
+ * trial ended says it is read-only; while going live, its progress. Nothing shows for a live company. The button is
+ * for whoever may go live (`SETTINGS.BILLING` MANAGE); everyone else sees the same text with no button and no word
+ * on whom to ask.
  */
 export function DemoBanner() {
   const t = useTranslations("demo.banner");
@@ -60,7 +60,6 @@ export function DemoBanner() {
     >
       <div className="flex min-w-0 items-center gap-2">
         <Icon icon={icon} size="sm" className="shrink-0" />
-        {/* No "Ask your account owner to go live." for the others (the designers' fix B1, 2026-11-18). */}
         <span className="min-w-0">{text}</span>
       </div>
       {mayGoLive && action && (

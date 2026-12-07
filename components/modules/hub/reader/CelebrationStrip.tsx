@@ -19,8 +19,8 @@ import { LoadingBlock } from "../shared/LoadingBlock";
 const nameOf = (c: Celebration) => `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
 
 /**
- * Today's birthdays and anniversaries, this calendar week's joiners (the API counts the week from the company's first
- * day, FIXES B10) — each kind only while the company keeps it on (CM04).
+ * Today's birthdays and anniversaries and this calendar week's joiners (the API counts the week from the company's
+ * first day) — each kind only while the company keeps it on.
  */
 export const pickCelebrations = (items: Celebration[], flags: HubCelebrations, today: string) => {
   if (!flags.enabled) return { birthdays: [], anniversaries: [], joiners: [] };
@@ -31,7 +31,7 @@ export const pickCelebrations = (items: Celebration[], flags: HubCelebrations, t
   };
 };
 
-/** The tiles share the row — (row − 2 × 12) / 3 — and more than three scroll sideways (FIXES B11). */
+/** The tiles share the row three across; more than three scroll sideways. */
 const TILE_WIDTH = "w-[calc((100%_-_24px)/3)]";
 
 const Tile: React.FC<{ tint: string; href?: string; children: React.ReactNode }> = ({ tint, href, children }) => {
@@ -46,10 +46,9 @@ const Tile: React.FC<{ tint: string; href?: string; children: React.ReactNode }>
 };
 
 /**
- * The celebrations strip (`CelebrationStrip`, CH01): one row of tiles that scrolls sideways with a fade at the right.
- * Birthdays are Berry, anniversaries Ocean, the welcome Teal — the colour is decoration, the words carry it. The data
- * is Home's This week (`/home/celebrations`), which already leaves out a person who hid their own birthday (Q-7).
- * Nothing to celebrate, or celebrations off: the strip is not drawn at all.
+ * One row of tiles that scrolls sideways. The colour is decoration, the words carry it. The data is Home's This week
+ * (`/home/celebrations`), which already leaves out a person who hid their own birthday. Nothing to celebrate, or
+ * celebrations off: the strip is not drawn at all.
  */
 export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }) => {
   const t = useTranslations("hub");
@@ -82,7 +81,7 @@ export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }
   }
 
   const { birthdays, anniversaries, joiners } = pickCelebrations(query.data?.items ?? [], flags, today);
-  // "Today · {team}" as drawn (CH01); a person in no team, or a reader who may not see teams, reads "Today".
+  // "Today · {team}"; a person in no team, or a reader who may not see teams, reads "Today".
   const todayLine = (c: Celebration) => (c.teamName ? t("home.todayTeam", { team: c.teamName }) : t("home.today"));
   if (birthdays.length + anniversaries.length + joiners.length === 0) return null;
   const firstNames = joiners.map((j) => j.firstName ?? nameOf(j));

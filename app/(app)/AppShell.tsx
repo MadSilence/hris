@@ -49,8 +49,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
   const [collapsed, setCollapsed] = useState(false);
   const { access } = useAccess();
-  // A canvas page (the automation editor) folds the sidebar to 64 px; hovering opens it over the page. A manual
-  // unfold there lasts while the page is open and is not remembered (AppFrame).
+  // A canvas page (the automation editor) folds the sidebar; hovering opens it over the page. A manual unfold is not remembered.
   const frameMode = useAppFrameMode();
   const canvas = frameMode === "canvas";
   // A canvas or a full page draws its own edges: no page padding, and the page itself decides what scrolls.
@@ -72,10 +71,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   const handleSignOut = useSignOut();
 
-  // Non-GET calls through InternalApiClient still announce a refusal this way (reads do not — a
-  // failed read belongs to the region that did not load); only the client can dispatch it
-  // can — a server action runs on the server and has no window. Mutations reach the same cards
-  // through showActionError instead.
+  // Non-GET calls through InternalApiClient announce a refusal this way (a failed read belongs to its own region).
+  // Server actions have no window; mutations reach the same cards through showActionError.
   useEffect(() => {
     const handleForbidden = (e: Event) => {
       const detail: unknown = (e as CustomEvent).detail;
@@ -93,19 +90,16 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("hris:forbidden", handleForbidden);
   }, []);
 
-  // Settings hub is visible when the hub would offer the user at least one item.
   const seesSettings = settingsGroups.some((group) => group.items.some((item) => canSeeSettingsItem(access, item)));
 
-  // The order and the two groups of the sidebar spec (D1, 2026-11-30): Home and Chat on top, then *Personal* — what is
-  // about me — and *Company*. Each item keeps its own gate; a group whose items are all hidden loses its label too.
-  // Reports joins *Company* when its screens exist (the designers' brief is still out) — an item must lead somewhere.
+  // Home and Chat on top, then *Personal* and *Company*. Each item keeps its own gate; a group whose items are all
+  // hidden loses its label too.
   const allTopItems: (NavItem & { resources?: ResourceCode[]; widerThanSelf?: boolean; action?: AccessAction })[] = [
     { label: t("menu.home"), href: "/dashboard", icon: Home01Icon },
-    // The general AI chat is not drawn yet: the item opens the coming-soon page, always in the accent (D3).
+    // The general AI chat is not drawn yet: the item opens the coming-soon page, always in the accent.
     { label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true },
     { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
-    // Where tasks assigned to me land, a preboarding's included once the person registers
-    // (LIFECYCLE_PROCESSES.md § 5.3). Everyone has one.
+    // Where tasks assigned to me land, a preboarding's included once the person registers. Everyone has one.
     { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon, group: "personal" },
     { label: t("menu.organization"), href: "/organization/people", icon: UserGroupIcon, resources: ["PEOPLE.PROFILE"], group: "company" },
     {
@@ -113,27 +107,26 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       href: "/calendar",
       icon: Calendar03Icon,
       resources: ["PEOPLE.CALENDAR"],
-      // A grant that reaches nobody but yourself builds a board with one row; the item is offered
-      // only when the scope reaches further. `canAccess` without a scope passed on any grant at all.
+      // Offered only when the scope reaches past oneself: a self-only grant builds a one-row board, and `canAccess`
+      // without a scope passes on any grant.
       widerThanSelf: true,
       group: "company",
     },
     // The company's attendance, for those who manage it (MANAGE). Everybody logs their own time on
     // their profile; the overview is not theirs to see.
     { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE", group: "company" },
-    // Everyone's pay (salary-page, SA6): the salary right, reaching past oneself — one's own salary is on one's profile.
+    // Everyone's pay: the salary right, reaching past oneself — one's own salary is on one's profile.
     { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
-    // The company hub (COMPANY_HUB_DESIGN.md): everybody reads it; what each person sees is each item's audience.
+    // The company hub: everybody reads it; what each person sees is each item's audience.
     { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon, group: "company" },
-    // Everyone's documents (documents-section, Q-41): only for those whose view of people's documents reaches past
+    // Everyone's documents only for those whose view of people's documents reaches past
     // themselves; an employee's own are on their profile.
     { label: t("menu.documents"), href: "/documents", icon: File01Icon, resources: ["PEOPLE.DOCUMENTS"], widerThanSelf: true, group: "company" },
     { label: t("menu.processes"), href: "/processes", icon: WorkflowSquare03Icon, resources: ["PEOPLE.LIFECYCLE_PROCESSES"], group: "company" },
-    // Performance reviews (REVIEWS_DESIGN.md § 12.1): everybody's — anybody may have a review to write or to read.
+    // Performance reviews: everybody's — anybody may have a review to write or to read.
     // Overview sends somebody who does not run cycles on to My Reviews.
     { label: t("menu.reviews"), href: "/reviews", icon: StarIcon, group: "company" },
-    // Automations left Settings for the main navigation (AUTOMATIONS_REDESIGN_PLAN batch 8); the right keeps its
-    // code (K11). Viewers see the list without actions.
+    // Viewers see the list without actions.
     { label: t("menu.automations"), href: "/automations", icon: FlashIcon, resources: ["SETTINGS.AUTOMATIONS"], group: "company" },
   ];
 
@@ -170,7 +163,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   return (
-    // The shell is exactly the window (the designers' fix RC9): a banner on top, then the sidebar + main row filling
+    // The shell is exactly the window: a banner on top, then the sidebar + main row filling
     // the rest. Only `main` scrolls, and only when its page is taller — a banner never makes the window scroll.
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <ImpersonationBanner/>
@@ -180,7 +173,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       <Sidebar
         collapsed={canvas ? !canvasUnfolded : collapsed}
         onToggle={() => (canvas ? setCanvasUnfolded((current) => !current) : setCollapsed((current) => !current))}
-        // Folded anywhere, hovering opens the full sidebar over the page (the designers' fix S1, J4) — there is no
+        // Folded anywhere, hovering opens the full sidebar over the page — there is no
         // expand button in the folded column; the open sidebar's own button unfolds it.
         peekOnHover={canvas ? !canvasUnfolded : collapsed}
         topItems={top}
@@ -192,23 +185,19 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         onSignOut={handleSignOut}
         // An impersonated session's password is the subject's, and not the actor's to change.
         onChangePassword={isImpersonating ? undefined : () => setIsChangePasswordOpen(true)}
-        // Skipping the welcome is an answer and never asks again — but a blank field of their own stays
-        // blank, and this is the offer to come back to it (`/profile/finish`) rather than a second interruption.
+        // Skipping the welcome never asks again; this is the offer to come back to a field left blank.
         showFinishProfile={Boolean(welcome?.outstanding) && !isImpersonating}
       />
 
-        {/* `main` is a size container: a page that fills the area under the banners measures it in `cqh`
-            (`h-(--page-fill-height)`, `styles/globals.css`), never in `dvh`/`svh`, which counts the banner too and made the page scroll by its
-            height (RC9). */}
+        {/* `main` is a size container: a page filling the area under the banners measures it in `cqh`
+            (`h-(--page-fill-height)`), never in `dvh`/`svh`, which count the banner too. */}
         <main
           className={cn(
             "min-h-0 min-w-0 [container-type:size]",
             bleed ? "overflow-hidden" : "overflow-auto",
           )}
         >
-          {/* Page margins (PM1, `DESIGN_SYSTEM.md` § 7): 48 left and right, 32 below a 1280 px viewport; 32 top and
-              bottom at every width, so a title starts 32 from the top; none on a canvas page. One element either way,
-              so switching the mode never remounts the page. */}
+          {/* Page margins; none on a canvas page. One element either way, so switching the mode never remounts the page. */}
           <div
             className={
               bleed
@@ -228,19 +217,18 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         onCloseAction={() => setIsChangePasswordOpen(false)}
       />
 
-      {/* "Confirm it is you" — one dialog for every sensitive operation (MFA_DESIGN.md § 3.5). */}
+      {/* "Confirm it is you" — one dialog for every sensitive operation. */}
       <StepUpDialog/>
 
-      {/* A time off request opened over whatever page carries `?leaveRequest=` (AQ-12 b). */}
+      {/* A time off request opened over whatever page carries `?leaveRequest=` */}
       <LeaveRequestHost/>
 
-      {/* The trail every back link returns along (QA43); `useSearchParams` needs its own Suspense boundary. */}
+      {/* The trail every back link returns along; `useSearchParams` needs its own Suspense boundary. */}
       <React.Suspense fallback={null}>
         <NavigationTrail/>
       </React.Suspense>
 
-      {/* Toasts sit at the content's bottom-left, 32 in from its edge — never over the sidebar (T09, DT17). The
-          sidebar's width follows its fold; on a phone (sonner's own breakpoint) the sidebar is gone. */}
+      {/* Toasts sit at the content's bottom-left, never over the sidebar. */}
       <Toaster
         offset={{
           left: `calc(var(${(canvas ? !canvasUnfolded : collapsed) ? "--sidebar-collapsed" : "--sidebar-width"}) + 32px)`,
@@ -253,12 +241,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * Everything the signed-in app draws around a page: the sidebar, the providers, the toaster.
- *
- * <p>Split out of the route's own layout so that layout can be a <b>server</b> component. The gate it
- * now carries — is this company set up, has this person seen the welcome — has to be answered before
- * anything renders, or the reader gets a flash of the product they are about to be redirected out of.
- * A client-side check cannot do that; it can only undo it.
+ * Everything the signed-in app draws around a page. Split out so the route's layout can be a server component: its
+ * gate (company set up, welcome seen) must be answered before anything renders, or the reader sees a flash first.
  */
 export default function AppShell({ children }: { children: ReactNode }) {
   return (

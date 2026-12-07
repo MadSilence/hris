@@ -54,15 +54,10 @@ const LEDGER_REASONS = ["YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "QUOTA_CH
 type LedgerReason = (typeof LEDGER_REASONS)[number];
 
 /**
- * **A policy's balance history** (profile-time-off Q20, Q21, Q22, Q32), opened from a balance row: 800 wide; the
- * policy as the title (no person's name — the profile says whose); a grey card with what is left and **Adjust
- * balance** for whoever may (`PEOPLE.TIME_OFF` MANAGE, the endpoint's own gate); a request still waiting, apart on
- * top; then one line per change — Date · Change · Balance · What happened — newest first, every period of the policy
- * under its year's tag. With no limit: the days taken per year, no balance column, no Adjust (Q22).
- *
- * **A waiting request is not counted** (U7, AQ-03): "days left" is the balance, and a request still waiting is shown
- * apart, on top — "Waiting for approval · Time off · Mon 30 Nov – Fri 4 Dec · 5 days … Not counted yet". A hand
- * adjustment names who made it: "Adjusted by Ulia Tykoon: start date corrected" (B5).
+ * A policy's balance history, opened from a balance row: what is left, and **Adjust balance** for whoever may
+ * (`PEOPLE.TIME_OFF` MANAGE, the endpoint's own gate); a request still waiting, apart on top and not counted; then
+ * one line per change, newest first, every period under its year. With no limit: the days taken per year, no balance
+ * column, no Adjust.
  */
 export const BalanceHistoryDialog: FC<{
   userId: string;
@@ -107,8 +102,8 @@ export const BalanceHistoryDialog: FC<{
   const waiting = requests.filter((r) => r.policyId === policy?.id && r.status === TimeOffRequestStatus.Pending);
   const tookAny = history.some((p) => p.rows.some((r) => r.tx.type === TimeOffBalanceTransactionType.Usage));
 
-  // A reason the system wrote is a code the screen translates (QA16, `BalanceLedgerReasons`); one somebody typed, or
-  // one written before the codes, is shown as it is.
+  // A reason the system wrote is a code the screen translates (`BalanceLedgerReasons`); one somebody typed, or one
+  // written before the codes, is shown as it is.
   const reasonOf = (raw: string | null | undefined): string | null | undefined =>
     raw && (LEDGER_REASONS as readonly string[]).includes(raw) ? t(`history.reasons.${raw as LedgerReason}`) : raw;
 
@@ -262,10 +257,7 @@ export const BalanceHistoryDialog: FC<{
   );
 };
 
-/**
- * Adjusting by hand (Q21), inside the grey card's place: + or −, the days, the reason; "Balance after" follows as one
- * types; Cancel · Save. Saving adds a line to the history and says "Balance adjusted".
- */
+/** Adjusting by hand: + or −, the days, the reason; "Balance after" follows as one types. */
 const AdjustForm: FC<{
   userId: string;
   balance: EmployeeTimeOffBalance;
@@ -280,7 +272,7 @@ const AdjustForm: FC<{
   const [sign, setSign] = useState<"add" | "deduct">("add");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  // Today by default, past or future (Q21b): a past date takes its place in the history, a future one waits there.
+  // Today by default, past or future: a past date takes its place in the history, a future one waits there.
   const [effectiveDate, setEffectiveDate] = useState(() => dateToISO(new Date()));
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);

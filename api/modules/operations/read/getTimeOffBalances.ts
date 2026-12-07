@@ -2,7 +2,7 @@ import { hrisEmployeeTimeOffBalancesService } from "@/api/modules/timeOff/employ
 import { cut, type Operation } from "../operation";
 import { policyNames } from "./names";
 
-/** R4 — a person's balances, per policy, with the policy's name. */
+/** A person's balances, per policy, with the policy's name. */
 export const getTimeOffBalances: Operation<{ personId: string }> = {
   name: "get_time_off_balances",
   description:

@@ -15,7 +15,7 @@ const SkeletonCard: React.FC<{ wide?: boolean }> = ({ wide }) => (
   </div>
 );
 
-/** Loading (F1): the header with a skeleton name, the tool block, and skeleton cards — When and two steps. */
+/** Loading: the header with a skeleton name, the tool block, and skeleton cards — When and two steps. */
 export const EditorLoading: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   <div className="flex h-full min-h-0 flex-col bg-canvas" data-test="editor-loading">
     <EditorHeaderSkeleton onClose={onClose} />
@@ -32,10 +32,7 @@ export const EditorLoading: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   </div>
 );
 
-/**
- * The automation could not be loaded (`automations-editor` → States, NOT-DRAWN N7): in the canvas area, the
- * something-broke scene, "It keeps running as it was.", Try again and Back to automations.
- */
+/** The automation could not be loaded: "It keeps running as it was.", Try again and Back to automations. */
 export const EditorLoadError: React.FC<{ onRetry: () => void; onBack: () => void }> = ({ onRetry, onBack }) => {
   const t = useTranslations("automationsEditor");
   return (

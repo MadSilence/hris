@@ -30,8 +30,8 @@ export const groupByMonth = (posts: PostCard[]): MonthGroup[] => {
 };
 
 /**
- * CH02, All news: For me / Everyone, search, the pinned post, then the posts by month — 20 at a time, the next 20 as
- * the reader nears the end. Posts have no type, so there are no type chips (FIXES Q1).
+ * All news: For me / Everyone, search, the pinned post, then the posts by month — 20 at a time, the next 20 as
+ * the reader nears the end. Posts have no type, so there are no type chips.
  */
 export const NewsContainer: React.FC = () => {
   const t = useTranslations("hub");
@@ -44,7 +44,7 @@ export const NewsContainer: React.FC = () => {
 
   const items = React.useMemo(() => posts.data?.pages.flatMap((p) => p.items) ?? [], [posts.data]);
   // The pinned post is the company's one message to everybody: it stays on top under "For me" as well, where the list
-  // itself holds only what is written to the reader (WALK_QUESTIONS § 34 (a)). The hub's home answers it either way.
+  // itself holds only what is written to the reader. The hub's home answers it either way.
   const home = useHubHome(scope);
   const pinned = !q ? items.find((p) => p.pinned) ?? (scope === "FOR_ME" ? home.data?.pinned ?? null : null) : null;
   const rest = pinned ? items.filter((p) => p.id !== pinned.id) : items;
@@ -75,7 +75,6 @@ export const NewsContainer: React.FC = () => {
       <BackLink parent={{ href: "/hub", label: t("home.title") }} />
       <div className="mt-3 flex items-center gap-4">
         <HubTitle>{t("news.title")}</HubTitle>
-        {/* The toolbar search, 240 × 32, as on Automations (the designers' round 2, RC8). */}
         <SearchBox className="ml-auto" value={query} onChange={setQuery} aria-label={t("news.search")} />
       </div>
       <div className="mt-7 flex items-center">
@@ -89,7 +88,6 @@ export const NewsContainer: React.FC = () => {
           <HubLoadError error={posts.error} title={t("news.error")} onRetry={() => void posts.refetch()} />
         ) : items.length === 0 && !pinned ? (
           searched ? (
-            // A search, so the magnifier (FIXES U4), centred in the free area under the controls.
             <HubState
               scene="no-results-s"
               size="s"
@@ -112,7 +110,6 @@ export const NewsContainer: React.FC = () => {
           )
         ) : (
           <>
-            {/* Under the pinned post: 28, a hairline, then 28 to the first group (FIXES C3). */}
             {pinned && (
               <div className="-mb-1 border-b border-divider pb-7">
                 <PinnedPost post={pinned} wide />

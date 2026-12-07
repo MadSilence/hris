@@ -24,7 +24,7 @@ import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { SalaryActionError, useCreateSalaryChange, useUpdateSalaryChange } from "../hooks/useSalaryQueries";
 
-/** SK06's seven, in that order. */
+/** The seven reasons for a change, in that order. */
 export const SALARY_REASONS: SalaryReason[] = [
   "ANNUAL_REVIEW",
   "PROMOTION",
@@ -35,7 +35,7 @@ export const SALARY_REASONS: SalaryReason[] = [
   "OTHER",
 ];
 
-/** A change's percentage against the salary it follows, rounded half-up to one decimal — as the server does (§ 3.3). */
+/** A change's percentage against the salary it follows, rounded half-up to one decimal — as the server does. */
 export const changePercent = (before: number, after: number): number => Math.round(((after - before) / before) * 1000) / 10;
 
 export type ChangeMode = { kind: "new" } | { kind: "first" } | { kind: "edit"; change: SalaryScheduledDTO };
@@ -48,16 +48,13 @@ type Props = {
   mode: ChangeMode;
   current: SalaryRowDTO | null;
   scheduled: SalaryScheduledDTO | null;
-  /** The company's currency, pre-set for a person's first salary (SK25, C8). */
+  /** The company's currency, pre-set for a person's first salary. */
   defaultCurrency: string | null;
 };
 
 /**
- * Change salary (SK04, SK05, SK06, SK25), Add salary (SK17's action) and Edit scheduled change (SK08) — one window.
- * New monthly salary with its currency; From, today by default — a date ahead turns the button into "Schedule the
- * change"; the change live (old → new, %, a year; across currencies "New currency", never a %); Why, a single-choice
- * menu (not asked on the first salary, which reads "Start"); Note, optional. A second change ahead replaces the first
- * after a warning (Q3).
+ * Change salary, Add salary and Edit scheduled change — one window. A date ahead schedules the change; a second change
+ * ahead replaces the first after a warning. Across currencies no % is shown.
  */
 export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency }: Props) {
   const t = useTranslations("salary");
@@ -112,7 +109,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const ahead = from > today;
   const dirty =
     amount !== initial.amount || currency !== initial.currency || from !== initial.from || reason !== initial.reason || note !== initial.note;
-  // Edit keeps its own row; a new change ahead with another already scheduled replaces it, and says so first (Q3).
+  // Edit keeps its own row; a new change ahead with another already scheduled replaces it, and says so first.
   const replacing = mode.kind === "new" && ahead && scheduled !== null;
   const busy = create.isPending || update.isPending;
 

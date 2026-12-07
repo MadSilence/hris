@@ -53,7 +53,6 @@ export function TeamNode({ data }: NodeProps<TeamFlowNode>) {
     >
       <Handle type="target" position={Position.Top} className={hiddenHandle} isConnectable={false} />
 
-      {/* Top row: team icon (left) + code (right) */}
       <div className="flex flex-none items-center justify-between">
         <div
           className={cn(
@@ -71,7 +70,6 @@ export function TeamNode({ data }: NodeProps<TeamFlowNode>) {
         )}
       </div>
 
-      {/* Name */}
       <div className="mt-2.5 flex-1 overflow-hidden">
         <p className="line-clamp-2 text-body font-semibold leading-snug text-primary" title={team.name}>
           {team.name}
@@ -81,7 +79,6 @@ export function TeamNode({ data }: NodeProps<TeamFlowNode>) {
         )}
       </div>
 
-      {/* Footer: Members + Subs */}
       <div
         className={cn(
           "flex flex-none items-center gap-4 border-t pt-2 text-hint leading-none text-tertiary",

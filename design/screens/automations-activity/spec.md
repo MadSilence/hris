@@ -92,7 +92,7 @@ This is a **query screen** (TABLES_AND_LISTS § 1a): column filters, infinite sc
 None: `ListToolbar`, `SearchBox`, `FilterChip`, the ConditionBuilder popover, `StatusBadge`, and the table.
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-8** — as recommended: anyone who may view automations; rows outside access hidden and counted.
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-8** — as recommended: anyone who may view automations; rows outside access hidden and counted.
 
 ---
 

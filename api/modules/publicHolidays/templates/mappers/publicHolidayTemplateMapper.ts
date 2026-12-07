@@ -14,8 +14,7 @@ export class PublicHolidayTemplateMapper {
     dto: PublicHolidayTemplateDTO
   ): PublicHolidayTemplate {
     return {
-      // Everything the backend sends, then only what changes on the way. Listing fields one by one
-      // lost every field added later, silently — the working week once never reached the calendar.
+      // Spread first: a field listed by hand drops any the backend adds later, silently.
       ...dto,
     };
   }
@@ -30,8 +29,7 @@ export class PublicHolidayTemplateMapper {
     dto: PublicHolidayTemplatePreviewDTO
   ): PublicHolidayTemplatePreview {
     return {
-      // Everything the backend sends, then only what changes on the way. Listing fields one by one
-      // lost every field added later, silently — the working week once never reached the calendar.
+      // Spread first: a field listed by hand drops any the backend adds later, silently.
       ...dto,
       regionCode: dto.regionCode ?? null,
       holidays: this.mapPublicHolidayTemplatePreviewItemDTOs(dto.holidays),

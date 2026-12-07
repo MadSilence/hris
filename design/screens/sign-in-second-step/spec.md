@@ -11,7 +11,7 @@ updated: 2026-11-13
 After the first step, a person with two-step login enters a code from their authenticator app (or a backup code); a person whose company requires two-step and who has none sets it up right there and saves backup codes.
 
 ## Where it lives
-`<company>.<root>/login/second-step`, `/login/set-up-two-step`. Session in a "first step done" state, 5 minutes. Company look (everyday base). Behaviour: Notion § 14.4, MFA_DESIGN. Common: `sign-in-root/spec.md` § "Common". Only at login — setting two-step up from inside the product is the person's preferences (not in this round).
+`<company>.<root>/login/second-step`, `/login/set-up-two-step`. Session in a "first step done" state, 5 minutes. Company look (everyday base). Behaviour: `(claude)/technical_documentation/LOGIN.md`, `(claude)/technical_documentation/MFA.md`. Common: `sign-in-root/spec.md` § "Common". Only at login — setting two-step up from inside the product is the person's preferences (not in this round).
 
 ## Layout
 - **D1** back arrow (= "Start over" → company login) · "Two-step login" · "Enter the 6-digit code from your authenticator app." · `CodeInput` (sends itself on the 6th digit) · checkbox "Remember this device for 30 days" (only when the company allows it and the person is not a System Owner; the length comes from the company's setting — Q-16) · "Log in" · link "Use a backup code".
@@ -71,7 +71,7 @@ None beyond § Common.
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** D1–D6 and the timeout at `/login/second-step` and `/login/set-up-two-step` (single sign-on sends a
-  second step there too). Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+  second step there too). Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
   - "Remember this device for {n} days" takes the company's days and shows only when the company allows it (Q-16, as
     recommended).

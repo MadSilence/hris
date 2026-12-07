@@ -37,12 +37,12 @@ import { ScrollFade } from "@/components/ui/ScrollFade";
 
 type Placed = PlacedWidget<HomeWidgetDefinition>;
 
-/** Home's grid in true pixels: rows of 160, a gap of 24 (Part 3). */
+/** Home's grid in true pixels. */
 const ROW = 160;
 const GAP = 24;
-/** The widest Home's container gets (Part 3). Its padding on either side is the page margin (PM1), read from the page. */
+/** The widest Home's container gets. Its padding on either side is the page margin, read from the page. */
 const HOME_MAX = 1200;
-/** The panel is 480 wide and the edit bar stops 40 short of it (E2). */
+/** The edit panel's width; the edit bar stops short of it. */
 const PANEL = 480;
 /** A press that moves less than this is a click, not a drag. */
 const DRAG_THRESHOLD = 4;
@@ -52,10 +52,10 @@ const pixelsOf = (size: HomeWidgetSize, column: number) => ({
   w: SIZE_CELLS[size].columns * column + (SIZE_CELLS[size].columns - 1) * GAP,
   h: SIZE_CELLS[size].rows * ROW + (SIZE_CELLS[size].rows - 1) * GAP,
 });
-/** The panel's preview box: 156 × 132 on Mist, the widget scaled to fit 140 × 116, drawn at a 254 column. */
+/** The panel's preview box: the widget scaled to fit, drawn at a 254 column. */
 const PREVIEW = { w: 140, h: 116, column: 254 };
 
-/** The sizes a widget comes in: the small switch, 28 high (E11b). */
+/** The sizes a widget comes in. */
 const SizeSwitch: React.FC<{
   widget: HomeWidgetDefinition;
   value: HomeWidgetSize;
@@ -76,7 +76,7 @@ const SizeSwitch: React.FC<{
 };
 
 /**
- * A widget as it is on Home, but nothing in it can be clicked (E18): the same colours and buttons, never greyed —
+ * A widget as it is on Home, but nothing in it can be clicked: the same colours and buttons, never greyed —
  * `pointer-events: none` on its content, and `preview` keeps it out of the tab order.
  */
 const Inert: React.FC<{ widget: HomeWidgetDefinition; size: HomeWidgetSize }> = ({ widget, size }) => (
@@ -96,7 +96,7 @@ const ScaledWidget: React.FC<{ widget: HomeWidgetDefinition; size: HomeWidgetSiz
   );
 };
 
-/** The "+" of a panel row (E11): a 32 outline square in the accent, a plus icon 16 centred. */
+/** The "+" of a panel row. */
 const AddButton: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
   <button
     type="button"
@@ -110,7 +110,7 @@ const AddButton: React.FC<{ label: string; onClick: () => void }> = ({ label, on
   </button>
 );
 
-/** One row of the widgets panel (E10, E19, E20): preview, name, description, sizes, and + or "On your home". */
+/** One row of the widgets panel: preview, name, description, sizes, and + or "On your home". */
 const CatalogRow: React.FC<{
   widget: HomeWidgetDefinition;
   onHome: boolean;
@@ -135,8 +135,8 @@ const CatalogRow: React.FC<{
     );
   };
   return (
-    // EH2 (2026-11-19): the hover fill sits around the content — 12 on every side, radius 12, #F7F7F8 — so the
-    // preview's own Mist tile stays readable on it and the "+" stays inside the fill.
+    // The hover fill sits around the content, so the preview's own Mist tile stays readable on it and the "+" stays
+    // inside the fill.
     <li className={cn("flex items-center gap-4 py-3", !onHome && "hover:-mx-3 hover:rounded-tint hover:bg-row-hover hover:px-3")}>
       <span
         onPointerDown={onHome ? undefined : onPress}
@@ -162,7 +162,7 @@ const CatalogRow: React.FC<{
   );
 };
 
-/** The panel's search (E12): one 36-high field, the icon inside on the left, a plain × inside on the right. */
+/** The panel's search, with a plain × to clear it. */
 const PanelSearch: React.FC<{ value: string; onChange: (value: string) => void; label: string; clearLabel: string }> = ({
   value,
   onChange,
@@ -213,7 +213,7 @@ type Drag = {
   grabY: number;
 };
 
-/** The edit bar's width and Home's content width — the zoom is one over the other (E2, E3). */
+/** The edit bar's width and Home's content width — the zoom is one over the other. */
 const useMeasures = () => {
   const root = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -238,11 +238,8 @@ const useMeasures = () => {
 };
 
 /**
- * Edit home (`home-edit`; the designers' Home fixes E1–E21): Home's own page at its true width, zoomed to the edit
- * bar's width beside the widgets panel. Add, drag (pointer events — from the panel and on the page), resize, remove,
- * the header and Reset — and nothing changes until Save. Each widget keeps the cell it is dropped on; empty cells are
- * allowed, and a widget dropped on another pushes that one down. Undo in a toast for add, remove and reset, and the
- * session's toasts leave with it. Cancel confirms only when there are changes.
+ * Edit home: Home's page at its true width, zoomed to fit beside the widgets panel. Nothing changes until Save. A
+ * widget keeps the cell it is dropped on; one dropped on another pushes it down.
  */
 export const EditHome: React.FC<{
   available: HomeWidgetDefinition[];
@@ -258,7 +255,7 @@ export const EditHome: React.FC<{
   const save = useSaveHomeSettings();
   const [placed, setPlaced] = useState<Placed[]>(start);
   const [header, setHeaderState] = useState<HomeHeaderStyle>(startHeader);
-  /** After Reset the header follows the company again, until the person picks one (sign-in-appearance, Q-26). */
+  /** After Reset the header follows the company again, until the person picks one. */
   const [followCompany, setFollowCompany] = useState(false);
   const setHeader = (next: HomeHeaderStyle) => {
     setHeaderState(next);
@@ -279,12 +276,12 @@ export const EditHome: React.FC<{
   const column = (homeWidth - (COLUMNS - 1) * GAP) / COLUMNS;
   const colour = header === "COLOUR";
 
-  // E1: opened from the end of Home, the editor starts at its top — the bar, Cancel and Save in view.
+  // Opened from the end of Home, the editor starts at its top — the bar, Cancel and Save in view.
   useEffect(() => {
     root.current?.scrollIntoView({ block: "start" });
   }, [root]);
 
-  // E16: this session's toasts never outlive it — and never offer Undo for a session that is gone.
+  // This session's toasts never outlive it — and never offer Undo for a session that is gone.
   const close = useCallback(() => {
     toasts.current.forEach((id) => toast.dismiss(id));
     toasts.current = [];
@@ -356,7 +353,7 @@ export const EditHome: React.FC<{
 
   const cancel = () => (changed ? setConfirming(true) : close());
 
-  // ── drag and drop (E14, E15): pointer events, a lifted widget, a drop place in grid cells ─────────────────────
+  // ── drag and drop: pointer events, a lifted widget, a drop place in grid cells ─────────────────────
   /** The cell the dragged widget's top-left corner would land on, or null off the grid. */
   const cellAt = useCallback(
     (d: Drag): { col: number; row: number } | null => {
@@ -452,7 +449,7 @@ export const EditHome: React.FC<{
     />
   );
 
-  /** E8: the category chips — Mist with no border, the picked one Ink with white words. */
+  /** The category chips. */
   const chip = (key: string, label: string, count: number, picked: boolean, onClick: () => void) => (
     <button
       key={key}
@@ -530,8 +527,7 @@ export const EditHome: React.FC<{
         <span aria-hidden className="pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 text-tertiary">
           <Icon icon={DragDropVerticalIcon} size="sm" className="rotate-90" />
         </span>
-        {/* EH1 (2026-11-19): no size tag on the widget — the size is changed in the panel and the size popover — and
-            the remove "−" on the top-right corner: 22, round, white, the level-2 shadow, a 12 red minus. */}
+        {/* No size tag on the widget — the size is changed in the panel and the size popover — only the remove "−". */}
         {!widget.locked && (
           <button
             type="button"
@@ -569,7 +565,7 @@ export const EditHome: React.FC<{
   // Room under the last row to drop into.
   const rows = Math.max(rowsUsed(placed), dropCell ? dropCell.row + SIZE_CELLS[drag?.size ?? "S"].rows - 1 : 0, 2) + 2;
 
-  /** The widget under the pointer while it is dragged: lifted, tilted, at the page's zoom (E14, E15). */
+  /** The widget under the pointer while it is dragged: lifted, tilted, at the page's zoom. */
   const draggedWidget = drag && available.find((w) => w.id === drag.id);
   const ghost =
     drag && draggedWidget ? (
@@ -587,7 +583,7 @@ export const EditHome: React.FC<{
       </div>
     ) : null;
 
-  // The band ends part-way down the zoomed first row, never on a widget's edge (E3): 189 + 198 × zoom.
+  // The band ends part-way down the zoomed first row, never on a widget's edge: 189 + 198 × zoom.
   const bandHeight = Math.round(189 + 198 * zoom);
 
   return (
@@ -608,7 +604,7 @@ export const EditHome: React.FC<{
               <p className={cn("text-label font-normal", colour ? "on-band-tint" : "text-tertiary")}>{t("edit.line")}</p>
             </div>
             <div className="flex shrink-0 gap-2">
-              {/* Cancel — an exception to the secondary button: transparent, 38 high (E5). */}
+              {/* Cancel — an exception to the secondary button: transparent. */}
               <button
                 type="button"
                 onClick={cancel}
@@ -645,7 +641,7 @@ export const EditHome: React.FC<{
                 ]}
               />
             </span>
-            {/* Reset — a plain text link, no button box (E6). */}
+            {/* Reset — a plain text link, no button box. */}
             <button
               type="button"
               onClick={reset}
@@ -656,7 +652,7 @@ export const EditHome: React.FC<{
           </div>
         </div>
 
-        {/* Home at its own width, zoomed to the bar's (E2, E3); a container, so it is four columns as on Home. */}
+        {/* Home at its own width, zoomed to the bar's; a container, so it is four columns as on Home. */}
         <div style={{ width: homeWidth, zoom }} className="@container pb-24">
           <WidgetGrid ref={grid} style={{ gridTemplateRows: `repeat(${rows}, ${ROW}px)` }}>
             {cells}
@@ -683,10 +679,8 @@ export const EditHome: React.FC<{
         )}
         {!term && <p className="text-hint leading-5 text-tertiary">{t("edit.hint")}</p>}
         {term && found.length > 0 && <p className="text-label font-semibold text-secondary">{t("edit.found", { count: found.length })}</p>}
-        {/* QA21: the cut edge fades (RULES-2026-11-30 § 5). */}
         <ScrollFade className="flex min-h-0 flex-1 flex-col">
           {term && found.length === 0 ? (
-            // E13: centred in the list's area.
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
               <Illustration scene="no-results-s" size="s" />
               <p className="text-card-title text-primary">{t("edit.noResultsTitle", { text: search.trim() })}</p>

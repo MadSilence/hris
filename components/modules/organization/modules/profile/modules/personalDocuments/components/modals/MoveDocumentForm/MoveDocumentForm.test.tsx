@@ -14,7 +14,7 @@ const folders = [
   },
 ];
 
-/** T06 (DT21): a list of where the files can go — no select with a search inside it. */
+/** A list of where the files can go — no select with a search inside it. */
 describe("MoveDocumentForm", () => {
   it("lists Not in a folder and every folder, the current one picked", () => {
     render(

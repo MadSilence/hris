@@ -74,9 +74,8 @@ export const AttributeOptions: React.FC<AttributeOptionsProps> = ({
   const t = useTranslations("settings.attributes.form");
   const tEdit = useTranslations("settings.attributes.editForm");
   const tCommon = useTranslations("common");
-  // The type is fixed at creation — changing it would have to migrate every stored value between
-  // storage columns, so the editor shows it read-only (the backend has no `type` on its update
-  // request either, so the old picker silently did nothing).
+  // The type is fixed at creation — changing it would migrate every stored value between storage
+  // columns, and the update request has no `type` — so it is shown read-only.
   const type = attribute.type as AttributeType;
 
   const [name, setName] = React.useState<string>(attribute.name);

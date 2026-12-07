@@ -24,7 +24,7 @@ export type ConnectorData = {
   actions: AutomationStepType[];
   onInsert: (type: AutomationStepType, target: InsertTarget) => void;
   onAllSteps: (target: InsertTarget) => void;
-  /** S10c: this path of a split has no condition — its label is drawn in the declined colours. */
+  /** This path of a split has no condition — its label is drawn in the declined colours. */
   pathError?: boolean;
 };
 export type ConnectorFlowEdge = Edge<ConnectorData, "connector">;
@@ -35,7 +35,7 @@ export const BranchPill: React.FC<{ label: BranchLabel; error?: boolean }> = ({ 
   if (label.kind === "APPROVED") return <StatusBadge status="approved" size="sm" label={t("canvas.approved")} />;
   if (label.kind === "DECLINED") return <StatusBadge status="declined" size="sm" label={t("canvas.declined")} />;
   const text = label.name?.trim() || (label.kind === "OTHERWISE" ? t("canvas.otherwise") : t("canvas.pathUnnamed", { letter: letter(label.index) }));
-  // S10: a split's path label — 24 high, radius 6, white, the field border, 12/16 500; S10c: in the declined colours.
+  // A split's path label, in the declined colours when the path has no condition.
   return (
     <span
       className={cn(
@@ -48,12 +48,12 @@ export const BranchPill: React.FC<{ label: BranchLabel; error?: boolean }> = ({ 
   );
 };
 
-/** A split's path (S10), not an approval's Approved / Declined: its own geometry and label. */
+/** A split's path, not an approval's Approved / Declined: its own geometry and label. */
 const splitPath = (branch: BranchLabel | null | undefined): boolean => branch?.kind === "PATH" || branch?.kind === "OTHERWISE";
 
 /**
- * A connector (§ 13.8): 1.5 px in the strong border colour, rounded corners; into a path, the bar runs under the
- * branch point and the path's pill sits on its own segment. The "+" on it opens the quick add (D4).
+ * A connector; into a path, the bar runs under the branch point and the path's pill sits on its own segment. The "+"
+ * on it opens the quick add.
  */
 export function ConnectorEdge({ id, sourceX, sourceY, targetX, targetY, data }: EdgeProps<ConnectorFlowEdge>) {
   const t = useTranslations("automationsEditor");

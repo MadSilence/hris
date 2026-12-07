@@ -1,14 +1,8 @@
 import { backendTunnelHeaders } from "@/config/backendTunnel";
 
 /**
- * Uploaded files — a logo, a photo, the login page's picture — on the company's own address (the owner's R3,
- * 2026-11-23). The backend serves them under `/uploads/<key>` (`PublicAssetController`: only a key still referenced
- * as a logo, an avatar or a login image, with its own `Cache-Control` and `Content-Security-Policy: sandbox`); every
- * host of this app passes `/uploads/*` to it, so the app writes the path relative and the page's image policy is
- * `'self'`.
- *
- * A route handler rather than a rewrite in `next.config.ts`: a rewrite's destination is fixed when the app is built,
- * and `BACKEND_URL` is read when it runs.
+ * Uploaded files on the company's own address (`/uploads/<key>`, relative, image policy `'self'`). A route handler,
+ * not a `next.config.ts` rewrite: a rewrite's destination is fixed at build time, `BACKEND_URL` is read at run time.
  */
 
 /** The backend's answer headers a browser needs to show and cache the file — nothing else travels. */

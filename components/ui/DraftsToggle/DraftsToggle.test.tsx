@@ -6,8 +6,7 @@ describe("DraftsToggle", () => {
   it("is absent when there is nothing to show", () => {
     const { container } = render(<DraftsToggle count={0} showingDrafts={false} onChange={jest.fn()} />);
 
-    // A control that can only open an empty list is not drawn at all — the rule the archived
-    // segment already follows, and the reason the prop is a count rather than a boolean.
+    // A control that can only open an empty list is not drawn at all.
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -21,8 +20,7 @@ describe("DraftsToggle", () => {
     const onChange = jest.fn();
     render(<DraftsToggle count={0} showingDrafts onChange={onChange} />);
 
-    // Inviting the last draft while the segment is open would otherwise leave an empty list with
-    // the only way back out of it gone.
+    // Inviting the last draft while the segment is open must not leave an empty list with no way back.
     expect(onChange).toHaveBeenCalledWith(false);
   });
 });

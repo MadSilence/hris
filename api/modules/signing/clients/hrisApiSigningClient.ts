@@ -39,7 +39,7 @@ function query(params: Record<string, QueryValue>): string {
 }
 
 /**
- * Signing and the Documents section (DOCUMENTS_PLAN.md batches 7 and 9): the sender's side, the signer's side in the
+ * Signing and the Documents section: the sender's side, the signer's side in the
  * company, the guest's and the phone's public pages, and the company-wide lists. URLs and DTOs only.
  */
 export class HrisApiSigningClient {
@@ -73,7 +73,7 @@ export class HrisApiSigningClient {
   sendCode(id: string, browserToken: string) {
     return hrisApiClient.post<void>(`${ENVELOPES}/${id}/code`, { browserToken });
   }
-  /** G0: the code checked on the code step, before the signature. */
+  /** The code checked on the code step, before the signature. */
   checkCode(id: string, code: string, browserToken: string) {
     return hrisApiClient.post<void>(`${ENVELOPES}/${id}/code/check`, { code, browserToken });
   }
@@ -119,7 +119,7 @@ export class HrisApiSigningClient {
     return hrisApiClient.post<DrawingPickup>(`${PUBLIC}/drawing`, { token });
   }
 
-  // ── a new joiner, from their preboarding page (P08): the page's token and the SIGN task ──
+  // ── a new joiner, from their preboarding page: the page's token and the SIGN task ──
   joinerView(token: string, taskId: string) {
     return hrisApiClient.post<EnvelopeDTO>(`/public/preboarding/tasks/${taskId}/sign/view`, { token });
   }
@@ -160,20 +160,20 @@ export class HrisApiSigningClient {
   sectionRequests(q: SectionFilterQuery = {}) {
     return hrisApiClient.get<DocumentRequestRow[]>(`${SECTION}/requests${query(q as Record<string, QueryValue>)}`);
   }
-  /** What is expiring, filtered like the other views, with "Asked on" (D02, DS5, DS16). */
+  /** What is expiring, filtered like the other views, with "Asked on". */
   sectionExpiring(q: SectionFilterQuery = {}) {
     return hrisApiClient.get<SectionExpiringRow[]>(`${SECTION}/expiring${query(q as Record<string, QueryValue>)}`);
   }
-  /** The Person and Category menus with their counts (D05). */
+  /** The Person and Category menus with their counts. */
   sectionFacets(q: Pick<SectionFilterQuery, "personIds" | "categoryIds"> = {}) {
     return hrisApiClient.get<SectionFacets>(`${SECTION}/facets${query(q as Record<string, QueryValue>)}`);
   }
-  /** The view switch's counts, following the filters (DS5). */
+  /** The view switch's counts, following the filters. */
   sectionCounts(q: SectionFilterQuery = {}) {
     return hrisApiClient.get<SectionCounts>(`${SECTION}/counts${query(q as Record<string, QueryValue>)}`);
   }
 
-  /** A document's date and description (documents-expiry X04); `clearExpiresOn` removes the date. */
+  /** A document's date and description; `clearExpiresOn` removes the date. */
   updateDetails(documentId: string, body: { expiresOn?: string | null; clearExpiresOn?: boolean; description?: string | null }) {
     return hrisApiClient.patch<unknown, typeof body>(`/documents/${documentId}`, body);
   }

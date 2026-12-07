@@ -91,11 +91,7 @@ describe("DeleteRoleModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
   });
 
-  /**
-   * The dialog used to render the same vague sentence whether the role had no holders or the API
-   * could not be reached. Deleting on that basis is a decision made blind, which is what the smoke
-   * run of 2026-08-28 caught.
-   */
+  /** An impact that could not be read must not look like a role with no holders. */
   it("says the impact is unknown when it could not be read", () => {
     renderModal({ impact: null, impactError: new BackendUnavailableError("boom") });
 

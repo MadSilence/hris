@@ -55,15 +55,13 @@ export const LegalEntityComponent: React.FC<Props> = ({
   const createLegalEntityAction = useCreateLegalEntityAction();
   const archiveAction = useArchiveLegalEntityAction();
   const restoreAction = useRestoreLegalEntityAction();
-  // Archive is reached from the row as well as from the detail page, like every other list that
-  // has it (`technical_documentation/ui/ACTIONS_AND_MENUS.md` §§ 1–2). The dialog is the detail
-  // page's own: it asks what happens to the people assigned here.
+  // Archive is reached from the row as well as the detail page. The dialog is the detail page's own: it asks
+  // what happens to the people assigned here.
   const [archiving, setArchiving] = useState<LegalEntity | null>(null);
   const router = useRouter();
 
-  // Success closes the dialog; a refusal keeps it open with the reason in it. Closing on ERROR too
-  // is what made a rejected create look like a create that worked — the action answers 200 either
-  // way, so the envelope was the only thing that ever said no, and nothing read it.
+  // Success closes the dialog; a refusal keeps it open with the reason. The action answers 200 either way,
+  // so only the envelope says no.
   useEffect(() => {
     if (createLegalEntityAction.data?.status === ActionStatus.SUCCESS) {
       setIsCreateLegalEntityModalOpen(false);
@@ -133,11 +131,7 @@ export const LegalEntityComponent: React.FC<Props> = ({
   const filteredSorted = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    /*
-       A switch between two views, not a widening of one: on shows **only** archived, off shows
-       everything else. It used to be additive, so "show archived" meant "show everything" and there
-       was no way to look at just the archive. Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
-    */
+    /* A switch between two views: on shows only archived, off shows everything else. */
     const base = initialEntities.filter((e) => (showArchived ? e.archived : !e.archived));
 
     const rows = q

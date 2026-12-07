@@ -1,12 +1,7 @@
 /**
- * `next-intl` as jest sees it (mapped in `jest.config.ts`).
- *
- * Components are tested in English through the **real** ICU formatter and the real catalogue — a key that is
- * missing, a broken plural or a forgotten argument fails the test exactly as it would fail the page — but
- * without a provider: a component under test does not have to be wrapped, so the ~320 existing tests keep
- * asserting the English text they always asserted.
- *
- * A test that wants another language wraps its render in `withTestLocale("ru", () => …)`.
+ * `next-intl` as jest sees it (mapped in `jest.config.ts`): the real ICU formatter and the real English catalogue, so a
+ * missing key, a broken plural or a forgotten argument fails the test as it would the page — but with no provider to
+ * wrap. A test that wants another language wraps its render in `withTestLocale("ru", () => …)`.
  */
 import * as React from "react";
 import { createTranslator } from "use-intl/core";

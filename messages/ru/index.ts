@@ -2,7 +2,7 @@ import type { DeepPartial } from "@/i18n/messages";
 
 /**
  * The Russian catalogue. Partial by type: a key missing here is read from English (`i18n/messages.ts`), and
- * the catalogue test lists what is missing. Machine-translated first, then read by a person (§ 8).
+ * the catalogue test lists what is missing. Machine-translated first, then read by a person.
  */
 import common from "./common.json";
 import navigation from "./navigation.json";

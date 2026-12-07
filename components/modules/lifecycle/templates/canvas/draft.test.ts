@@ -94,7 +94,7 @@ describe("a draft and the template it saves as", () => {
     expect(write.items.map((i) => i.key)).toEqual(["i1", "i3", "i2"]);
     expect(write.items.find((i) => i.key === "i3")).toMatchObject({ waitsFor: ["i1"], assigneeUserId: "u1" });
     expect(write.items.find((i) => i.key === "i2")).toMatchObject({ dueKind: "BEFORE_START", offsetDays: null, config: { materials: null } });
-    // A document task names no category any more (owner, 2026-11-02): one an older template held is dropped.
+    // A document task names no category any more: one an older template held is dropped.
     expect(write.items.find((i) => i.key === "i2")?.config).not.toHaveProperty("categoryId");
   });
 
@@ -134,7 +134,7 @@ describe("words", () => {
   });
 });
 
-describe("what a task carries (DECISIONS.md § \"Lifecycle tasks\")", () => {
+describe("what a task carries", () => {
   const draft = (items: DraftItem[]) => ({ name: "T", description: "", items });
 
   it("writes a to-do's required file, a questionnaire's questions and anybody's material", () => {

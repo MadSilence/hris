@@ -5,7 +5,7 @@ rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` 
 version taken in.
 
 - **2026-12-05** — **A quick Approve on a short balance: "Approve anyway" and an amber mark** (the owner's answer to
-  WALK_QUESTIONS § 66; walked). Where approving takes the requester's balance below zero, Home's *Waiting on you*, the
+  a walk's question, `DECISIONS.md` § "Time Off", WQ66; walked). Where approving takes the requester's balance below zero, Home's *Waiting on you*, the
   inbox row and the calendar's leave card keep their quick button, renamed "Approve anyway" as in the request's window,
   with a line above or beside it: a warning icon and "Approving it takes the balance below zero", in the pending
   (amber) tone, label size, medium (`components/modules/timeOff/ShortBalanceWarning`). Drawn by the code side; worth a look on

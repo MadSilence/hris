@@ -16,9 +16,8 @@ type Props = {
   fallback?: ReactNode;
   loadingFallback?: ReactNode;
   /**
-   * Shown when the permissions could not be fetched at all. Defaults to the region-level error
-   * rather than `fallback`: "you do not have permission" is a claim, and we have no grounds for it
-   * when the answer never arrived.
+   * Shown when the permissions could not be fetched at all. Defaults to the error state, not `fallback`:
+   * we have no grounds to claim "no permission".
    */
   unavailableFallback?: ReactNode;
 };
@@ -45,10 +44,8 @@ export const PermissionGate: React.FC<Props> = ({
     return (
       <>
         {/*
-          A full reload, not a refetch. Verifying the token needs the backend's signing key, and the
-          JWKS client caches that lookup inside the Next process — including its failure. A
-          client-side refetch keeps hitting the poisoned cache and the button does nothing, which the
-          smoke run of 2026-08-27 caught. Reloading gets a fresh process-side attempt.
+          A full reload, not a refetch: the JWKS client caches its lookup (failure included) inside the Next
+          process, so a client-side refetch keeps hitting the poisoned cache.
         */}
         {unavailableFallback ?? <ErrorState error={error} title={t("access.permissionsDidNotLoad")} />}
       </>

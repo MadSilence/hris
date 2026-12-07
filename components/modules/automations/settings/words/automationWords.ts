@@ -100,7 +100,7 @@ export const automationWords = (d: WordsDeps) => {
     const users = list.filter((r) => r.kind === "USER");
     const people = users.length;
     const named = list.filter((r) => r.kind !== "USER").map(recipient);
-    // One picked person is named (§ 33 A4, 2026-12-03); several are counted, so a title stays a title.
+    // One picked person is named; several are counted, so a title stays a title.
     if (people > 1) named.push(t("words.people", { count: people }));
     else if (people === 1) named.push(recipient(users[0]));
     return d.list(named);
@@ -369,11 +369,7 @@ export const automationWords = (d: WordsDeps) => {
 
   const words = (text: string | null | undefined) => tokensAsWords(text, names.placeholder).trim();
 
-  /**
-   * A wait on a task or a signing, said of what it waits for: "The task is done", "Offer letter is signed". The
-   * definition tells a signing from a task; without it the wait reads as a task's.
-   */
-  /** The signing a wait points at, or null when it waits on a task (§ 47: one name for what a wait waits on). */
+  /** The signing a wait points at, or null when it waits on a task. */
   const signingWaitedOn = (
     step: StepSpec,
     definition?: Pick<AutomationDefinition, "steps"> | null,
@@ -385,6 +381,10 @@ export const automationWords = (d: WordsDeps) => {
 
   const signingTitle = (on: StepSpec): string => on.title?.trim() || t("wait.untitledDocument");
 
+  /**
+   * A wait on a task or a signing, said of what it waits for: "The task is done", "Offer letter is signed". Without
+   * the definition the wait reads as a task's.
+   */
   const waitDone = (
     step: StepSpec,
     definition?: Pick<AutomationDefinition, "steps"> | null,
@@ -503,7 +503,7 @@ export const automationWords = (d: WordsDeps) => {
         break;
     }
     const when = timing(step.when);
-    // A chosen time is what the author looks for on the canvas; the default 09:00 says nothing new (WALK_QUESTIONS § 32 (a)).
+    // A chosen time is what the author looks for on the canvas; the default 09:00 says nothing new.
     if (when)
       parts.push(
         step.when?.at && step.when.at !== "09:00"

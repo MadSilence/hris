@@ -8,7 +8,7 @@ import { showUndoToast } from "@/lib/feedback/undoToast";
 import { AutomationsListContainer } from "./AutomationsListContainer";
 import { summary } from "./testSummary";
 
-// The card reads who is looking (the paused owner is told, not offered a take-over — WALK_QUESTIONS § 28).
+// The card reads who is looking (the paused owner is told, not offered a take-over).
 jest.mock("@/components/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ user: { id: "viewer" } }),
 }));
@@ -166,7 +166,7 @@ describe("the cards", () => {
     expect(push).toHaveBeenLastCalledWith("/automations?tab=activity&automation=a1");
   });
 
-  it("offer a viewer no menu and no buttons (E6)", () => {
+  it("offer a viewer no menu and no buttons", () => {
     renderList(false);
 
     screen.getAllByTestId("automation-card").forEach((card) => expect(within(card).queryAllByRole("menuitem")).toHaveLength(0));
@@ -206,7 +206,7 @@ describe("the filters", () => {
 });
 
 describe("the states", () => {
-  it("E2: nothing yet — the AI field and the two ways, no toolbar", () => {
+  it("nothing yet — the AI field and the two ways, no toolbar", () => {
     list = [];
     const { onOpenNew } = renderList();
 
@@ -220,7 +220,7 @@ describe("the states", () => {
     expect(push).toHaveBeenLastCalledWith("/automations/new?ai=Remind%20managers");
   });
 
-  it("E7: an error, with a way to try again", () => {
+  it("an error, with a way to try again", () => {
     listState = { isLoading: false, error: new Error("boom") };
     renderList();
 
@@ -242,7 +242,7 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Automation duplicated");
   });
 
-  it("Archive (H3) counts what waits, archives, and Undo unarchives", async () => {
+  it("Archive counts what waits, archives, and Undo unarchives", async () => {
     mocked(actions.archiveAutomationAction).mockResolvedValue(ok());
     mocked(actions.unarchiveAutomationAction).mockResolvedValue(ok());
     list[0] = summary({ ...list[0], waiting: 3 });
@@ -274,7 +274,7 @@ describe("the dialogs", () => {
     expect(screen.getByText("Archive New hire: first week?")).toBeInTheDocument();
   });
 
-  it("Delete (H5) deletes a draft", async () => {
+  it("Delete deletes a draft", async () => {
     mocked(actions.deleteAutomationAction).mockResolvedValue(ok());
     renderList();
 
@@ -312,7 +312,7 @@ describe("the dialogs", () => {
     expect(showUndoToast).not.toHaveBeenCalled();
   });
 
-  it("Make me the owner (H6) names who left and can turn it on now", async () => {
+  it("Make me the owner names who left and can turn it on now", async () => {
     mocked(actions.takeOverAutomationAction).mockResolvedValue(ok());
     renderList();
 
@@ -325,7 +325,7 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("You're the owner now");
   });
 
-  it("Change owner (O1 → O2) pressed with nobody picked says so under the picker", async () => {
+  it("Change owner pressed with nobody picked says so under the picker", async () => {
     mocked(actions.changeAutomationOwnerAction).mockResolvedValue(ok());
     renderList();
 

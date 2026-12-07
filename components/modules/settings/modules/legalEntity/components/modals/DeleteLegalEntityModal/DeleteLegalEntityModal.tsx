@@ -28,10 +28,7 @@ type DeleteLegalEntityModalProps = {
   impactError?: boolean;
 };
 
-/**
- * The same shape as the office's delete (`DeleteOfficeModal`): one flow, one dialog. The two had a
- * question title on one side and an icon, a heading and a "Warning" block on the other (SWEEP S6).
- */
+/** The same shape as the office's delete (`DeleteOfficeModal`): one flow, one dialog. */
 export const DeleteLegalEntityModal: FC<DeleteLegalEntityModalProps> = ({
   isOpen,
   isLoading = false,

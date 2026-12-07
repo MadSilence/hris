@@ -6,11 +6,11 @@ import type { DrawingLink, SignatureSubmission, SigningParty } from "@/api/modul
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * The signer's mutations (documents-signing G03–G06), for each of the three signers: a person in the company, a guest
+ * The signer's mutations, for each of the three signers: a person in the company, a guest
  * by their link, a new joiner by their preboarding page. Java decides every one of them; nothing is checked here.
  */
 
-/** A 6-digit code to the signer's email (G03a); bound to this browser. */
+/** A 6-digit code to the signer's email; bound to this browser. */
 export async function sendSigningCodeAction(party: SigningParty, browserToken: string): Promise<ActionResult<void>> {
   try {
     if (party.kind === "member") await hrisApiSigningService.sendCode(party.envelopeId, browserToken);
@@ -22,7 +22,7 @@ export async function sendSigningCodeAction(party: SigningParty, browserToken: s
   }
 }
 
-/** G0: the code checked on its own, on the code step; a wrong one counts one of its five tries. */
+/** The code checked on its own, on the code step; a wrong one counts one of its five tries. */
 export async function checkSigningCodeAction(party: SigningParty, code: string, browserToken: string): Promise<ActionResult<void>> {
   try {
     if (party.kind === "member") await hrisApiSigningService.checkCode(party.envelopeId, code, browserToken);
@@ -34,8 +34,7 @@ export async function checkSigningCodeAction(party: SigningParty, code: string, 
   }
 }
 
-/** The signature itself (G03 → G04): the code, the name, and the drawing when it was drawn. */
-/** Signs; `completed` says whether this was the last signature, so the screen can say the copy is on its way. */
+/** Signs with the code, the name and the drawing when drawn; `completed` says whether this was the last signature. */
 export async function signAction(party: SigningParty, body: SignatureSubmission): Promise<ActionResult<{ completed: boolean }>> {
   try {
     const after =
@@ -51,7 +50,7 @@ export async function signAction(party: SigningParty, body: SignatureSubmission)
   }
 }
 
-/** Decline with a comment (G06); a joiner declines through their HR, not here. */
+/** Decline with a comment; a joiner declines through their HR, not here. */
 export async function declineSigningAction(party: SigningParty, reason: string): Promise<ActionResult<void>> {
   try {
     if (party.kind === "member") await hrisApiSigningService.decline(party.envelopeId, reason);
@@ -63,7 +62,7 @@ export async function declineSigningAction(party: SigningParty, reason: string):
   }
 }
 
-/** A one-time link to draw on the phone (G03d); a new one ends the last. */
+/** A one-time link to draw on the phone; a new one ends the last. */
 export async function drawingLinkAction(party: SigningParty): Promise<ActionResult<DrawingLink>> {
   try {
     const data =
@@ -78,7 +77,7 @@ export async function drawingLinkAction(party: SigningParty): Promise<ActionResu
   }
 }
 
-/** The phone sends its drawing (G03h); the link is spent. */
+/** The phone sends its drawing; the link is spent. */
 export async function uploadPhoneDrawingAction(token: string, drawing: string): Promise<ActionResult<void>> {
   try {
     await hrisApiSigningService.drawUpload(token, drawing);

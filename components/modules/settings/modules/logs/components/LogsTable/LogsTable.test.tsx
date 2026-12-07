@@ -21,7 +21,7 @@ describe("exportFacts", () => {
   });
 });
 
-describe("failureSentence (WALK_QUESTIONS § 58)", () => {
+describe("failureSentence", () => {
   it("says a refusal in the catalogue's words when the row carries its code", () => {
     expect(failureSentence({ errorCode: "AUTH00002", error: "Too many failed attempts…" })).toBe(
       "Too many failed attempts. Try again in 30 minutes.",
@@ -37,7 +37,7 @@ describe("failureSentence (WALK_QUESTIONS § 58)", () => {
   });
 });
 
-describe("useSourceLabel (walk of 2026-12-05)", () => {
+describe("useSourceLabel", () => {
   it("names a background process in words, not by its class", () => {
     const label = renderHook(() => useSourceLabel()).result.current;
     expect(label("ScheduledChangeScheduler")).toBe("the scheduler");

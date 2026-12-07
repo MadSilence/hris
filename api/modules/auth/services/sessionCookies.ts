@@ -10,43 +10,30 @@ import {
 } from "@/config/security/sessionCookieNames";
 
 /**
- * 30 days, the backend's absolute session lifetime (`app.sessions.absolute-days`) — a cookie that
- * outlives its session is a lie. The session itself lives on the server now (R1.1): it ends on sign-out,
- * on a block or a password change, or after two weeks unused, whatever the cookie says.
+ * 30 days, the backend's absolute session lifetime (`app.sessions.absolute-days`). The session itself lives on the
+ * server and may end sooner, whatever the cookie says.
  */
 const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 /**
- * The access token's own lifetime is 30 minutes; the cookie is given the session's instead.
- *
- * A cookie shorter than the session is what caused "Access denied" on a perfectly good session: the
- * access cookie and the marker had no `maxAge` at all, so they were *session* cookies — closing the
- * browser threw them away while a long-lived refresh token sat there unused. `useAccess` then read no
- * marker, returned null **without asking the server**, and every gate on every page rendered a
- * refusal. Outliving the access token is correct and intended: the value inside it expiring is what
- * triggers renew-and-replay, and renewal is exactly what the refresh token is for.
+ * The access token lives 30 minutes; its cookie gets the session's lifetime on purpose. As a browser-session cookie it
+ * vanished on close while the refresh token stayed, and every gate rendered a refusal. The expired value inside is
+ * what triggers renew-and-replay.
  */
 const SESSION_MAX_AGE_SECONDS = REFRESH_MAX_AGE_SECONDS;
 
 /**
- * Writes the session onto the browser: the access token to send, the refresh token to renew it with,
- * and the readable marker the app checks to know a session exists.
- *
- * Shared by login, refresh and impersonation so the three cookies cannot drift apart — the kind of
- * drift where a renewed session keeps an old marker and the client decides it has no rights.
- *
- * **`Secure` always**, which the `__Host-` prefix demands anyway (R1.1) — it used to follow
- * `NODE_ENV`, so a production build served over http would have sent the session in the clear. The
- * refresh token is `SameSite=Strict`: only the app itself ever sends it. The access cookie stays `Lax`,
- * because a link from a mail is a cross-site navigation and must land signed in.
- */
-/**
- * Where a session's cookies can be written: a route handler's response, or — in a server action or a route handler —
- * the request's own cookie store (`{ cookies: await cookies() }`), which is how an action renews an expired token
- * (`hrisApiClient`, B1).
+ * Where a session's cookies can be written: a route handler's response, or the request's own cookie store
+ * (`{ cookies: await cookies() }`), which is how a server action renews an expired token.
  */
 type CookieTarget = { cookies: Pick<NextResponse["cookies"], "set"> };
 
+/**
+ * Writes the session onto the browser — the access token, the refresh token and the readable marker the app checks —
+ * shared by login, refresh and impersonation so the three cannot drift apart. Always `Secure` (the `__Host-` prefix
+ * demands it). The refresh token is `SameSite=Strict`; the access cookie stays `Lax`, so a link from a mail lands
+ * signed in.
+ */
 export const setSessionCookies = (res: CookieTarget, tokens: SessionTokens): void => {
   res.cookies.set({
     name: ACCESS_COOKIE,
@@ -83,7 +70,7 @@ export const setSessionCookies = (res: CookieTarget, tokens: SessionTokens): voi
 };
 
 /**
- * The sign-in challenge (MFA_DESIGN.md § 3.2): five minutes to answer the code, fifteen to set one up.
+ * The sign-in challenge: five minutes to answer the code, fifteen to set one up.
  * The cookie outlives neither.
  */
 export const setMfaChallengeCookie = (res: NextResponse, token: string, purpose: "CHALLENGE" | "ENROL"): void => {
@@ -102,7 +89,7 @@ export const clearMfaChallengeCookie = (res: NextResponse): void => {
   res.cookies.set({ name: MFA_CHALLENGE_COOKIE, value: "", httpOnly: true, sameSite: "strict", secure: true, path: "/", maxAge: 0 });
 };
 
-/** "Remember this device" (M1): its own cookie, for at most the 30 days a company may choose. */
+/** "Remember this device": its own cookie, for at most the 30 days a company may choose. */
 export const setTrustedDeviceCookie = (res: NextResponse, token: string): void => {
   res.cookies.set({
     name: TRUSTED_DEVICE_COOKIE,

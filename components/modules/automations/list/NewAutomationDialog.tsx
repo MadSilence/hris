@@ -26,8 +26,7 @@ const isKnownCategory = (category: string): category is TemplateCategory =>
   (TEMPLATE_CATEGORIES as readonly string[]).includes(category);
 
 /**
- * The code's templates (`AutomationTemplates.java`), each with one short line of what it does — "Email the new
- * teammate", "Task for their manager" (the designers' Automations fixes, Words, 2026-11-18). A template not listed
+ * The code's templates (`AutomationTemplates.java`), each with one short line of what it does. A template not listed
  * here shows its first step's title instead.
  */
 export const TEMPLATE_KEYS = [
@@ -50,9 +49,9 @@ type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 const isKnownTemplate = (key: string): key is TemplateKey => (TEMPLATE_KEYS as readonly string[]).includes(key);
 
 /**
- * New automation (`automations-start` → Main): 960 wide and as high as its content — describe it to noddo AI, pick a
- * template by category, or start from scratch. On a short window only the template grid scrolls (G1). Each way leaves
- * for the editor: `/automations/new?ai=…`, `?template=<key>`, or nothing. Nothing is kept on close.
+ * New automation: describe it to noddo AI, pick a template by category, or start from scratch. On a short window only
+ * the template grid scrolls. Each way leaves for the editor: `/automations/new?ai=…`, `?template=<key>`, or nothing.
+ * Nothing is kept on close.
  */
 export const NewAutomationDialog: React.FC<{
   open: boolean;
@@ -91,7 +90,6 @@ export const NewAutomationDialog: React.FC<{
         aria-describedby={undefined}
         className="flex max-h-[calc(100dvh-4rem)] flex-col gap-0 bg-card p-0 sm:max-w-[960px]"
       >
-        {/* G2: padding 24 24 0; a 36 px close with a 20 px icon. */}
         <DialogHeader className="flex-row items-center justify-between gap-4 px-6 pt-6 pr-6">
           <DialogTitle>{t("newDialog.title")}</DialogTitle>
           <DialogClose asChild>
@@ -111,7 +109,6 @@ export const NewAutomationDialog: React.FC<{
           />
         </div>
 
-        {/* G4: the heading 15/22 600 with a hairline after it, 24 above; the chips 12 under it. */}
         <div ref={templatesRef} className="flex shrink-0 flex-col gap-3 px-6 pt-6">
           <div className="flex items-center gap-3">
             <h3 className="shrink-0 text-card-title text-primary">{t("newDialog.section")}</h3>
@@ -137,7 +134,6 @@ export const NewAutomationDialog: React.FC<{
           ) : templates.error ? (
             <ErrorState error={templates.error} title={t("newDialog.templatesError")} compact onRetry={() => void templates.refetch()} />
           ) : (
-            // G5: three to a row, 12 apart; the cards of a row as high as the highest.
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {shown.map((template) => (
                 <li key={template.key} className="flex">
@@ -158,7 +154,7 @@ export const NewAutomationDialog: React.FC<{
   );
 };
 
-/** A template: its category, its name, what starts it and what it does. Radius 16, a hairline, the level-0 shadow (G5). */
+/** A template: its category, its name, what starts it and what it does. */
 const TemplateCard: React.FC<{ template: AutomationTemplate }> = ({ template }) => {
   const t = useTranslations("automationsList");
   const words = useAutomationWords();

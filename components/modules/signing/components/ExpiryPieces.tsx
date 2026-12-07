@@ -18,10 +18,7 @@ import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { updateDocumentExpiryAction } from "../actions";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
-/**
- * The Expires cell (documents-expiry X01, X1): just the date — 14/20 500 amber with an hourglass 14 when it is soon,
- * red with a crossed circle 14 when it is past; grey 400 when valid; "—" with none.
- */
+/** The Expires cell: the date, amber with an hourglass when soon, red when past, grey when valid, "—" with none. */
 export function ExpiryCell({ document }: { document: Pick<DocumentDTO, "expiresOn" | "expiryState"> }) {
   const formatDate = useDateFormatter();
   if (!document.expiresOn) return <span className="text-tertiary">—</span>;
@@ -44,9 +41,9 @@ export function ExpiryCell({ document }: { document: Pick<DocumentDTO, "expiresO
 }
 
 /**
- * Expiry date (X04, X3): a date, or Remove date; a category that requires one refuses the removal (D00029). The hint
- * names the person by first name and the days from the category (30 without one, X11). Neither button is ever greyed:
- * Remove date shows only while there is a date, and Save with the field cleared removes it.
+ * Edit expiry date: a date, or Remove date; a category that requires one refuses the removal (D00029). The hint
+ * names the person and the category's reminder days (30 by default). Remove date shows only while there is a
+ * date, and Save with the field cleared removes it.
  */
 export function EditExpiryDialog({
   document,

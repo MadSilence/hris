@@ -9,9 +9,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";
 
 /**
- * The columns a person hid in one table, remembered in their own settings (documents-tab T22–T23). The change shows at
- * once and is saved behind it; a refusal puts it back and says so. `defaultHidden` is what a person who never chose
- * sees hidden (documents DT10: Size is off until someone turns it on).
+ * The columns a person hid in one table, remembered in their own settings. Shown at once and saved behind it; a
+ * refusal puts it back and says so. `defaultHidden` is what a person who never chose sees hidden.
  */
 const NONE: string[] = [];
 

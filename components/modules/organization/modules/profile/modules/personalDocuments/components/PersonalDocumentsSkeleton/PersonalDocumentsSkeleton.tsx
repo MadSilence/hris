@@ -5,10 +5,7 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
 
 /**
- * The tab while it loads, in its real shape (documents-tab T16, DT26): the real "Folders" label over four tile shapes
- * 68 high, a 260 × 32 shape for the view switch, the real column header row, then six rows — a 28 tile shape and bars
- * — with shimmer. A bare `border` here once drew every block in black (walk of 2026-11-18): Tailwind 4 colours it with
- * the text.
+ * The tab while it loads, in its real shape. A bare `border` draws black here: Tailwind 4 colours it with the text.
  */
 export const PersonalDocumentsSkeleton: React.FC = () => {
   const t = useTranslations("organization");

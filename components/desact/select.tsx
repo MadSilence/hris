@@ -8,10 +8,6 @@ import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 import { fieldClasses } from "./input";
 
-/*
- * A select (SPEC § 13.3): the field chrome of an input with `arrow-down-01`; its list is a menu (§ 13.7) —
- * radius 10, the level-2 shadow, 32 px items with the accent's subtle tint, the chosen one ticked.
- */
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }

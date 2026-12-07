@@ -5,9 +5,8 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /*
- * The text under a field that says how to fix it (SPEC § 12): an alert icon and one sentence in error red. It
- * replaces the field's hint, and the field itself turns red through `aria-invalid`. Nothing when there is no
- * message, so it can sit under every field unconditionally.
+ * The sentence under a field that says how to fix it. It replaces the field's hint; the field turns red through
+ * `aria-invalid`. Renders nothing without a message, so it can sit under every field.
  */
 function FieldError({ children, className, id }: { children?: React.ReactNode; className?: string; id?: string }) {
   if (!children) return null;

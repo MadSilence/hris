@@ -1,4 +1,4 @@
-/** Two-step sign-in, as the signed-in person sees it — `GET /auth/mfa` (MFA_DESIGN.md § 5). */
+/** Two-step sign-in, as the signed-in person sees it — `GET /auth/mfa`. */
 export type TrustedDeviceDTO = {
   id: string;
   label: string | null;
@@ -23,7 +23,7 @@ export type BackupCodesDTO = { backupCodes: string[] };
 
 export type MfaRequirement = "NOBODY" | "PRIVILEGED" | "EVERYONE";
 
-/** Settings → Security (§ 4). */
+/** Settings → Security. */
 export type SecuritySettingsDTO = {
   mfaRequired: MfaRequirement;
   mfaRememberDays: number;
@@ -39,12 +39,12 @@ export type SecuritySettingsUpdate = Partial<Pick<SecuritySettingsDTO, "mfaRequi
 export type StepUpRequest = { code?: string; backupCode?: string; password?: string };
 
 /**
- * `sys:two_step` — a person's two-step login (MFA_DESIGN.md § 6): a factor in use or not, and whether the company's
+ * `sys:two_step` — a person's two-step login: a factor in use or not, and whether the company's
  * requirement covers them. The People table's column and filter, and the list on Settings → Login & SSO.
  */
 export type TwoStepState = "ON" | "ON_REQUIRED" | "OFF" | "OFF_REQUIRED";
 
-/** One person the requirement covers — `GET /company/security-settings/coverage` (B3). */
+/** One person the requirement covers — `GET /company/security-settings/coverage`. */
 export type TwoStepCoveredPersonDTO = {
   id: string;
   firstName?: string | null;

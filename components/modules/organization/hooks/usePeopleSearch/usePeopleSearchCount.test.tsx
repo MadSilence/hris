@@ -14,7 +14,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe("usePeopleSearchCount", () => {
-  // DEMO_PLAN D1: the N of "Select all N matching" is the rows shown — with samples hidden, without them.
+  // The N of "Select all N matching" is the rows shown — with samples hidden, without them.
   it("counts with the table's Hide samples", async () => {
     post.mockResolvedValue({ count: 12 });
     const { result } = renderHook(

@@ -16,21 +16,18 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 type Props = {
   /** The link: this page's address with the state on screen. */
   href: () => string;
-  /** The page's own sentence over the summary — "The link opens the calendar / the list as you see it now:". */
+  /** The page's own sentence over the summary. */
   description: string;
   /** What the link keeps: the view's pill, the filter chips, the page's own (the calendar's period). */
   children: ReactNode;
 };
 
-/** A chip of the summary: outlined, 32 high, the value in ink. */
 export const shareChipClass =
   "inline-flex h-8 items-center gap-1.5 rounded-pill border border-field bg-card px-3 text-label font-normal text-tertiary";
 
 /**
- * Share this view — the calendar's N10c / N10d and People's H12 / H13, one component (the People round's B1): a small
- * window under Share, right edges aligned — "Share this view", the page's sentence, what the link keeps, "People see
- * only what they have access to." and **Copy link**; after copying, the toast "Link copied". The link carries no right:
- * the receiver's own access decides what it shows them.
+ * Share this view: a small window with what the link keeps and Copy link. The link carries no right — the receiver's
+ * own access decides what it shows them.
  */
 export const ShareViewPopover: FC<Props> = ({ href, description, children }) => {
   const t = useTranslations("common");
@@ -42,8 +39,7 @@ export const ShareViewPopover: FC<Props> = ({ href, description, children }) => 
       setOpen(false);
       showSuccess(t("shareView.copied"));
     } catch {
-      // A browser that refuses the clipboard says so in its own words ("Write permission denied"); the reader gets
-      // ours. The page keeps its state in the address bar, so the same link is there to copy by hand.
+      // Not the browser's own refusal text: ours. The state is in the address bar, so the link can be copied by hand.
       showError(new Error(t("shareView.copyFailed")));
     }
   };

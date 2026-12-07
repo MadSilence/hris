@@ -1,7 +1,7 @@
 import { resolveBackendAssetUrl } from "./resolveBackendAssetUrl";
 
 describe("resolveBackendAssetUrl", () => {
-  // R3 (2026-11-23): every company host serves /uploads itself, so an upload is never written with the backend's address.
+  // Every company host serves /uploads itself, so an upload is never written with the backend's address.
   it("keeps an upload relative, even with BACKEND_URL set", () => {
     process.env.BACKEND_URL = "http://backend:8081";
     expect(resolveBackendAssetUrl("/uploads/a/b.png")).toBe("/uploads/a/b.png");

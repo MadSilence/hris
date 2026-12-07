@@ -12,7 +12,7 @@ export type SessionTokens = {
 };
 
 /**
- * What a password comes to: a session, or a second step first (MFA_DESIGN.md § 3.2). A challenge carries
+ * What a password comes to: a session, or a second step first. A challenge carries
  * no token that opens anything; its value goes into the `__Host-mfa` cookie, never to the page.
  */
 export type SignInResult =
@@ -39,34 +39,30 @@ export const cookieFrom = (response: Response, name: string): string | undefined
 };
 
 /**
- * Reads the refresh token out of the backend's `Set-Cookie`.
- *
- * The backend answers login and refresh with an httpOnly cookie — addressed to whoever made the
- * request, which is this server, not the browser. Nothing forwarded it, so the browser never had a
- * refresh token and `POST /auth/refresh` had no possible caller. Pulling the value out here is what
- * lets the route set it as a cookie of our own.
+ * Reads the refresh token out of the backend's `Set-Cookie`, which is addressed to this server, not the browser — so the
+ * route can set it as a cookie of our own.
  */
 export const refreshTokenFrom = (response: Response): string | undefined => cookieFrom(response, REFRESH_COOKIE);
 
 /** A registration's details form, after the code: where the company lives and the token that opens its session there. */
 export type Registered = { subdomain: string; handoffToken: string };
 
-/** B3: what a provider said about the person registering. */
+/** What a provider said about the person registering. */
 export type ProviderDraft = { provider: "GOOGLE" | "MICROSOFT"; email: string; firstName: string | null; lastName: string | null };
 
 class HrisAuthSessionService {
-  /** B1 → B2: a six-digit code to the address (sign-in-registration). `browserToken` is the `__Host-code` cookie. */
+  /** A six-digit code to the address. `browserToken` is the `__Host-code` cookie. */
   public async registrationCode(email: string, browserToken: string): Promise<void> {
     await hrisApiClient.post<void>("/auth/register/code", { email, browserToken });
   }
 
-  /** B2 → B2a: the code was right; a draft token for the details form. */
+  /** The code was right; a draft token for the details form. */
   public async registrationVerify(email: string, code: string, browserToken: string): Promise<string> {
     const data = await hrisApiClient.post<{ draftToken: string }>("/auth/register/verify", { email, code, browserToken });
     return data.draftToken;
   }
 
-  /** B2a: the company, its owner, and the handoff to its address. */
+  /** The company, its owner, and the handoff to its address. */
   public async registrationComplete(body: {
     draftToken: string;
     firstName: string;
@@ -77,22 +73,22 @@ class HrisAuthSessionService {
     return hrisApiClient.post<Registered>("/auth/register/complete", body);
   }
 
-  /** B3's read: who the provider says this is, while the draft lives (`AUTH00025` once it has run out — B3a). */
+  /** Registration's provider draft: who the provider says this is (`AUTH00025` once the draft has run out). */
   public async registrationProviderDraft(draftToken: string): Promise<ProviderDraft> {
     return hrisApiClient.post<ProviderDraft>("/auth/register/provider-draft", { draftToken });
   }
 
-  /** B3: the company from the draft, and the handoff to its address. No password (S7). */
+  /** The company from the draft, and the handoff to its address. No password. */
   public async registrationProviderComplete(body: { draftToken: string; firstName: string; lastName: string; companyName: string }): Promise<Registered> {
     return hrisApiClient.post<Registered>("/auth/register/provider-complete", body);
   }
 
-  /** C10: a login code to the address, if it can log in here — the same answer either way. */
+  /** A login code to the address, if it can log in here — the same answer either way. */
   public async loginCodeSend(subdomain: string, email: string, browserToken: string): Promise<void> {
     await hrisApiClient.post<void>("/auth/login-code", { subdomain, email, browserToken });
   }
 
-  /** C10: the code typed, or (`linkToken`) the email's one-click link — then exactly what follows a password. */
+  /** The code typed, or (`linkToken`) the email's one-click link — then exactly what follows a password. */
   public async loginCodeLogIn(
     body: { subdomain: string; browserToken: string } & ({ email: string; code: string } | { linkToken: string }),
     trustedDeviceToken?: string,
@@ -109,7 +105,7 @@ class HrisAuthSessionService {
     return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
   }
 
-  /** Accepts an invitation with a password: a session, or the second step when the company requires one (G1). */
+  /** Accepts an invitation with a password: a session, or the second step when the company requires one. */
   public async acceptInvite(token: string, password: string, trustedDeviceToken?: string): Promise<SignInResult> {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/invite/accept",
@@ -122,7 +118,7 @@ class HrisAuthSessionService {
     return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
   }
 
-  /** Redeems a handoff on the company's own address: a session, or the second step (SIGN_IN_IMPLEMENTATION_DESIGN.md § 6.2). */
+  /** Redeems a handoff on the company's own address: a session, or the second step. */
   public async handoff(token: string, subdomain: string, trustedDeviceToken?: string): Promise<SignInResult> {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/handoff",
@@ -137,7 +133,7 @@ class HrisAuthSessionService {
 
   /**
    * Signs in with a password. The remembered-device cookie travels with it, so a device remembered at a
-   * previous sign-in can skip the code (M1) — it is the backend that decides.
+   * previous sign-in can skip the code — it is the backend that decides.
    */
   public async login(payload: LoginRequest, trustedDeviceToken?: string): Promise<SignInResult> {
     // Rebuilt from the fields it declares: the backend refuses an unknown property, and the browser's
@@ -169,7 +165,6 @@ class HrisAuthSessionService {
     };
   }
 
-  /** The company requires a factor the person has not got: the key to scan. */
   /**
    * What the second step's screen shows before anything is typed: the step, and for how many days *Remember this
    * device* would remember — 0 when it is not offered (the company does not allow it, or a System Owner).
@@ -182,6 +177,7 @@ class HrisAuthSessionService {
     return data;
   }
 
+  /** The company requires a factor the person has not got: the key to scan. */
   public async enrolAtSignInStart(challengeToken: string, subdomain: string): Promise<{ otpauthUri: string; secret: string }> {
     const { data } = await hrisApiClient.postWithResponse<{ otpauthUri: string; secret: string }>(
       "/auth/mfa/enrol-at-sign-in/start",
@@ -202,12 +198,7 @@ class HrisAuthSessionService {
     };
   }
 
-  /**
-   * Exchanges a refresh token for a new pair.
-   *
-   * The backend reads the token from a cookie on the request, so it is sent as one — this server is
-   * acting on the browser's behalf and has to look like the browser to the API.
-   */
+  /** Exchanges a refresh token for a new pair. The backend reads it from a cookie, so it is sent as one. */
   public async refresh(refreshToken: string): Promise<SessionTokens> {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/refresh",
@@ -217,10 +208,7 @@ class HrisAuthSessionService {
     return { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) };
   }
 
-  /**
-   * Ends the session on the server. Before sessions lived there (R1.1) sign-out cleared this browser's
-   * cookies and nothing else: a copied refresh token kept working for its whole life.
-   */
+  /** Ends the session on the server, so a copied refresh token stops working too. */
   public async logout(refreshToken: string): Promise<void> {
     await hrisApiClient.postNoContent("/auth/logout", { Cookie: `${REFRESH_COOKIE}=${refreshToken}` });
   }

@@ -15,26 +15,26 @@ export type StepCardProps = {
   /** The step's number, top right; the trigger has none. */
   number?: string;
   title: string;
-  /** The title as drawn, when it holds a field: the field as a token chip (the designers' Words, "Welcome [Full name]"). */
+  /** The title as drawn, when it holds a field: the field as a token chip. */
   titleNode?: React.ReactNode;
   subtitle?: string | null;
   height: number;
   selected?: boolean;
   readOnly?: boolean;
   skipped?: boolean;
-  /** On a live automation, a card changed since the last save (F5). */
+  /** On a live automation, a card changed since the last save. */
   edited?: boolean;
-  /** F3: the "Add …" / "Choose …" line, with the declined border. */
+  /** The "Add …" / "Choose …" line, with the declined border. */
   needsDetails?: string | null;
-  /** S8b, S8c: "Skipped if it fails", "Skipped if step 1 is skipped" — a meta line of its own, the second in amber. */
+  /** "Skipped if it fails", "Skipped if step 1 is skipped" — a meta line of its own, the second in amber. */
   note?: { text: string; tone: "skip" | "pending" } | null;
-  /** The title is a placeholder ("Add a question" on a split with none, S10b): drawn in the secondary grey. */
+  /** The title is a placeholder ("Add a question" on a split with none): drawn in the secondary grey. */
   titleMuted?: boolean;
-  /** K9: the step saves, a run skips it. */
+  /** Not connected yet: the step saves, a run skips it. */
   notConnected?: boolean;
-  /** A run is open: this step's state in it (V1). */
+  /** A run is open: this step's state in it. */
   runState?: RunCardState | null;
-  /** H1: what noddo AI changed here. */
+  /** What noddo AI changed here. */
   changedByAi?: string | null;
   dragging?: boolean;
   /** A dragged card or step is about to land here. */
@@ -52,9 +52,8 @@ const RUN_TONE: Record<Exclude<RunCardState, "notStarted">, StatusTone> = {
 };
 
 /**
- * One card of the canvas (`automations-editor` → New components → StepCard): the kind with its icon, the number, the
- * title and the subtitle; on an open run, the run's state left of the number. 320 wide, radius 10, level 1 (the
- * designers' fixes B4: the kind 12/16 500 with its icon 8 apart, 8 to the title; 80 high, 96 with the meta line).
+ * One card of the canvas: the kind with its icon, the number, the title and the subtitle; on an open run, the run's
+ * state left of the number.
  */
 export const StepCard: React.FC<StepCardProps> = ({
   kindLabel,

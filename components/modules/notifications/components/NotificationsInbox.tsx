@@ -75,8 +75,7 @@ const NotificationRow: FC<{
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          {/* The titles are written in sentence case where they are built; `capitalize` here title-cased every
-              word on top of that and produced "Holidays Changed At The Source". */}
+          {/* No `capitalize`: titles are already sentence case where they are built. */}
           <p className="truncate font-medium text-primary">{title}</p>
           {!notification.read && <span className="h-2 w-2 shrink-0 rounded-pill bg-accent" />}
         </div>
@@ -133,7 +132,7 @@ export const NotificationsInbox: FC = () => {
   const restore = useRestoreNotification();
 
   /* The status filter lives in the URL (`?filter=needs-action`), so a link can open the inbox on it — home's
-     *Waiting on You* and the board's "Review" do (sitting 2, H5). */
+     *Waiting on You* and the board's "Review" do. */
   const status: InboxFilter = parseInboxFilter(searchParams?.get("filter"));
   const setStatus = (next: InboxFilter) => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
@@ -145,12 +144,12 @@ export const NotificationsInbox: FC = () => {
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
   const [query, setQuery] = useState("");
 
-  /* A page at a time (B5): the status and the category are asked of the server; the counts and the chips come from
+  /* A page at a time: the status and the category are asked of the server; the counts and the chips come from
      its summary of the whole inbox, not from what happens to be loaded. */
   const { data: summary } = useInboxSummary();
   const pages = useNotificationPages(status, category === ALL_CATEGORIES ? null : category);
   const isLoading = pages.isLoading;
-  /** Deleted (B2): hidden at once while the delete is on its way; back if it is refused or undone. */
+  /** Deleted: hidden at once while the delete is on its way; back if it is refused or undone. */
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const all = useMemo(
     () => (pages.data?.pages ?? []).flatMap((page) => page.items).filter((n) => !hiddenIds.has(n.id)),
@@ -181,7 +180,7 @@ export const NotificationsInbox: FC = () => {
   const categories = summary?.categories ?? [];
 
   /* Search reads the words on the screen, which only the browser composes — so a search keeps loading pages until the
-     whole inbox is in hand. An inbox is bounded (read lines are kept a year, B1). */
+     whole inbox is in hand. An inbox is bounded (read lines are kept a year). */
   const searching = query.trim().length > 0;
   useEffect(() => {
     if (searching && pages.hasNextPage && !pages.isFetchingNextPage) void pages.fetchNextPage();
@@ -206,10 +205,7 @@ export const NotificationsInbox: FC = () => {
       return next;
     });
 
-  /**
-   * A reversal (DECISIONS.md § "Undo and the Admin role", U-1): a delete tells nobody, so it is sent at once and Undo
-   * restores the line. Nothing waits in the page.
-   */
+  /** A reversal: a delete tells nobody, so it is sent at once and Undo restores the line. */
   const deleteWithUndo = (n: Notification) => {
     setHiddenIds((prev) => new Set(prev).add(n.id));
     remove.mutate(n.id, {
@@ -265,7 +261,7 @@ export const NotificationsInbox: FC = () => {
       markRead.mutate(n.id);
     }
     const { href } = presentNotification(n, t);
-    // A request opens in full over the inbox, not over Home (AQ-12 b).
+    // A request opens in full over the inbox, not over Home.
     const requestId = requestIdOf(href);
     if (requestId) {
       router.push(leaveHref(requestId));
@@ -277,7 +273,7 @@ export const NotificationsInbox: FC = () => {
 
   const busy = setStarred.isPending || remove.isPending;
 
-  // A view that holds nothing yet; a search that missed is NoResults below (the designers' ES2, ES5).
+  // A view that holds nothing yet; a search that missed is NoResults below.
   const emptyTitle =
     status === "unread"
       ? t("inbox.empty.unread")
@@ -383,7 +379,7 @@ export const NotificationsInbox: FC = () => {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        // A search that missed is the magnifier; a search narrowed by a status or a category too, the funnel (I2).
+        // A search that missed is the magnifier; a search narrowed by a status or a category too, the funnel.
         query.trim() ? (
           <NoResults
             fill

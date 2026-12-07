@@ -13,11 +13,9 @@ import {
 } from "@hugeicons/core-free-icons";
 
 /**
- * The People table's grid (the package of 2026-12-01, P15): **40 · minmax(220, 1.5fr) · 180 · 140 · 130 ·
- * minmax(160, 1fr) · 220** for checkbox · Name · Job title · Department · Team · Manager · Status. Job title, Department
- * and Team are a tight group; Name and Manager take the free width. A column the board does not draw keeps the width it
- * had (the designers' round 2, PE2): Email 240, a date 110, Two-step 140; every other column — an attribute, a
- * reference — shares the free width like Manager.
+ * The People table's grid: checkbox · Name · Job title · Department · Team · Manager · Status. Job title, Department
+ * and Team are a tight group; Name and Manager take the free width. Email, a date and Two-step have fixed widths; every
+ * other column — an attribute, a reference — shares the free width like Manager.
  */
 type Track = { css: string; min: number };
 
@@ -58,15 +56,12 @@ export function gridTemplate(ids: string[]): string {
   return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id).css)].join(" ");
 }
 
-/** The least width of the columns — under it the table scrolls sideways with the checkbox and Name held (QA23). */
+/** The least width of the columns — under it the table scrolls sideways with the checkbox and Name held. */
 export function gridMinWidth(ids: string[]): number {
   return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id).min, 0);
 }
 
-/**
- * The 14 px icon before a column title (P16): Name `user`, Job title `briefcase-01`, Department `building-03`, Team
- * `user-group`, Manager `user`, Status `activity-01` as drawn; the rest by their kind.
- */
+/** The icon before a column title: the system columns as drawn; the rest by their kind. */
 const SYSTEM_ICONS: Record<string, IconSvgElement> = {
   first_name: UserIcon,
   job: Briefcase01Icon,

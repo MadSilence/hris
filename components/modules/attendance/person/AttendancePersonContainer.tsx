@@ -54,9 +54,8 @@ const TOTALS = [
 const COLUMNS = 6;
 
 /**
- * One person's log for a period (technical_documentation/ATTENDANCE.md § 8) — opened from a row of the
- * overview, read-only. Every expected day is listed and a missing one is marked; several spans on a day
- * are several lines under one date. Logging happens on the person's own profile, nowhere else.
+ * One person's log for a period, read-only, opened from the overview. Every expected day is listed and a missing one
+ * marked. Logging happens on the person's own profile, nowhere else.
  */
 export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
   const formatDisplayDate = useDateFormatter();
@@ -80,7 +79,6 @@ export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
 
   return (
     <div className="space-y-6">
-      {/* The one back link (QA43): the screen one came from, or the overview with its period and filters. */}
       <BackLink parent={{ href: backHref, label: tNav("menu.attendance") }} />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -192,7 +190,6 @@ export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
                               <TableCell className="text-right tabular-nums">{formatMinutes(entry.minutes)}</TableCell>
                               <TableCell className="truncate" title={entry.description ?? undefined}>
                                 {entry.description ?? ""}
-                                {/* U4: somebody else wrote it. */}
                                 {entry.loggedBy && entry.loggedBy.id !== entry.userId && (
                                   <span className="block truncate text-label font-normal text-tertiary">
                                     {t("log.loggedBy", { name: entry.loggedBy.fullName ?? t("log.loggedByUnknown") })}

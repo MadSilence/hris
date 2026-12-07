@@ -33,7 +33,7 @@ export type CalendarTimeOffEvent = {
   startDate: string;
   endDate: string;
   tone: "approved" | "pending";
-  /** The leave type's tag colour (SPEC § 13.13); gray when it is not known. */
+  /** The leave type's tag colour; gray when it is not known. */
   color?: string | null;
 };
 
@@ -63,9 +63,8 @@ type Props = {
    */
   onSelectRange?: (startISO: string, endISO: string) => void;
   /**
-   * The span drawn as picked, after the drag has finished — `onSelectRange` reports it, this keeps it
-   * on screen. A single day is `start === end`. The run is one soft band per week row, and its first and last
-   * day carry their number in a soft circle, so a span of one and a span of five are the same kind of thing.
+   * The span drawn as picked after the drag has finished — `onSelectRange` reports it, this keeps it on screen. A
+   * single day is `start === end`.
    */
   selectedRange?: { start: string; end: string } | null;
   /**
@@ -121,8 +120,8 @@ type TimeOffSegment = {
 };
 
 /**
- * A leave bar as the company calendar draws one (K01, `lib/theme/leave.ts`): approved is the policy's leave fill with
- * its text colour, pending white under a 1.5 px dashed edge — so the two differ in print too.
+ * A leave bar as the company calendar draws one (`lib/theme/leave.ts`): approved is the policy's leave fill with
+ * its text colour, pending white under a dashed edge — so the two differ in print too.
  */
 const timeOffStyle = (tone: CalendarTimeOffEvent["tone"], color?: string | null): CSSProperties => {
   const leave = leaveVars(color);
@@ -235,8 +234,7 @@ export const UserCalendar: FC<Props> = ({
   const compact = variant === "compact";
   const selectable = Boolean(onSelectRange);
   const gridClass = "grid grid-cols-7";
-  // The company's own week, not a hardcoded Saturday/Sunday — shared with the company board so the
-  // two calendars cannot drift apart, and matching what the backend counts.
+  // The company's own week, shared with the company board and matching what the backend counts.
   const { company } = useCompanyData();
   const isNonWorkingDay = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   // The grid starts on the company's first day of the week, as every calendar does.
@@ -247,8 +245,7 @@ export const UserCalendar: FC<Props> = ({
   );
   // Memoised so the month grid's useMemo does not see a new Date identity on every render.
   const today = useMemo(() => new Date(), []);
-  // Without this the grid opened on today and told the tab so on mount, undoing the month it was asked to open on
-  // (the walk of 2026-12-02: "Open attendance" at October showed December).
+  // Starts on `initialMonth` when given, so the mount does not report today's month over it.
   const [cursor, setCursor] = useState(() => {
     const asked = initialMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(initialMonth) ? initialMonth : null;
     return asked
@@ -277,10 +274,8 @@ export const UserCalendar: FC<Props> = ({
     // Only a pointer's pick ends on a release: a keyboard pick ends on its own second Enter, and a click
     // elsewhere on the page must not commit it.
     if (!drag || drag.by !== "pointer") return;
-    // The range used to be reported from inside the setDrag updater. React runs updaters during
-    // the render phase, so calling the parent's setState from there warned about updating one
-    // component while rendering another. The effect re-subscribes whenever `drag` changes, so the
-    // closure already holds the current value — no updater needed.
+    // Reported here, not from the setDrag updater: updaters run during render, and the parent's setState from there
+    // warns. The effect re-subscribes on every `drag`, so the closure is current.
     const finish = () => finishPick(drag);
     window.addEventListener("pointerup", finish);
     return () => window.removeEventListener("pointerup", finish);
@@ -296,10 +291,8 @@ export const UserCalendar: FC<Props> = ({
     return map;
   }, [holidays]);
 
-  // Which days a run of leave covers. The bars are laid out per week from the spans themselves, so
-  // this exists only for `renderDay` — through the shared expander, like every other
-  // walk over a span in this module.
-  // The labels too, keyed by day, so a day cell can name the leave it holds to a screen reader.
+  // Which days a run of leave covers, and its labels by day — only for `renderDay` and the cells' screen-reader names;
+  // the bars are laid out per week from the spans themselves.
   const timeOffByDay = useMemo(() => {
     const byDay = new Map<string, string[]>();
     for (const t of timeOff) {
@@ -309,8 +302,7 @@ export const UserCalendar: FC<Props> = ({
   }, [timeOff]);
   const timeOffDates = useMemo(() => new Set(timeOffByDay.keys()), [timeOffByDay]);
 
-  // As many week-rows as the visible month touches — four to six. The grid used to be a fixed six,
-  // so a month that fits in five drew a whole extra week of the next one.
+  // As many week-rows as the visible month touches — four to six.
   const weekCount = weeksInMonth(cursor.year, cursor.month, weekStartsOn);
 
   const weeks = useMemo<DayCell[][]>(() => {
@@ -447,9 +439,7 @@ export const UserCalendar: FC<Props> = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Toolbar — month name + navigation grouped on the left; optional action on the right.
-          Wraps: the action slot holds up to four buttons and below ~1100px the last one used to
-          run off the right edge instead of dropping to a second row. */}
+      {/* Toolbar. It wraps: the action slot holds up to four buttons. */}
       {toolbar === "split" ? (
         <div className="flex-none pb-4">
           <div className="flex items-center justify-between gap-2">
@@ -506,7 +496,6 @@ export const UserCalendar: FC<Props> = ({
         className="min-h-0 flex-1 overflow-y-auto"
         {...(selectable ? { role: "grid", "aria-label": monthTitle, "aria-busy": isLoading || undefined } : {})}
       >
-        {/* Weekday header */}
         <div className={`${gridClass} border-b border-divider`} role={selectable ? "row" : undefined}>
           {weekdays.map((d) => (
             <div
@@ -573,7 +562,7 @@ export const UserCalendar: FC<Props> = ({
                         // so Sunday never matched it and kept an outer border.
                         "border-b border-divider",
                         dIdx < week.length - 1 ? "border-r" : "",
-                        // A table cell's focus (SPEC § 13.1): the accent outline inset, so the neighbours are untouched.
+                        // A table cell's focus: the accent outline inset, so the neighbours are untouched.
                         selectable
                           ? "cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                           : "",
@@ -584,7 +573,6 @@ export const UserCalendar: FC<Props> = ({
                         <span
                           className={[
                             "inline-flex items-center justify-center rounded-pill text-hint",
-                            // A picked range's ends are a 24 circle (the designers' profile fixes A1, 2026-11-19).
                             !cell.isToday && isRangeEnd(cell.iso, band) ? "-my-0.5 size-6" : "h-5 min-w-5 px-1",
                             cell.isToday
                               ? "bg-accent font-semibold text-on-accent"
@@ -613,15 +601,14 @@ export const UserCalendar: FC<Props> = ({
                   );
                 })}
 
-                {/* The picked range as one soft band per week row, laid over the day borders (design fixes of
-                    2026-11-04, fix 2) — one shape for a run, not a box per day. It grows with the drag, unanimated. */}
+                {/* The picked range as one soft band per week row, over the day borders. */}
                 {weekBand ? (
                   <span
                     aria-hidden="true"
                     data-band-start={weekBand.start}
                     data-band-len={weekBand.len}
                     // While the pointer is still choosing, the band is a Mist preview; it takes the accent once the
-                    // range is picked (the designers' answer 1.5).
+                    // range is picked.
                     className={`pointer-events-none absolute bottom-1 top-1 rounded-popover ${selRange ? "bg-mist" : "bg-accent-subtle"}`}
                     style={{
                       left: `calc(${weekBand.start} * 100% / 7 + 4px)`,
@@ -630,12 +617,9 @@ export const UserCalendar: FC<Props> = ({
                   />
                 ) : null}
 
-                {/* Continuous time-off bars for this week, laid over the day cells. An equal gap is
-                    left on every OUTER edge — top/bottom (drawn from the cell's top border, not from
-                    the day number, which sits above via z-10) and the sides of the terminal days
-                    (a true start/end gets a side margin; a run continuing across a week edge stays
-                    flush so it reads as one line). Multiple overlapping runs split the height. */}
-                {/* Hidden from a screen reader in the grid: each day cell already names the leave it holds. */}
+                {/* Continuous time-off bars for this week, over the day cells: an equal gap on every outer edge; a run
+                    continuing across a week edge stays flush so it reads as one line. Overlapping runs split the
+                    height. Hidden from a screen reader in the grid: each day cell already names the leave it holds. */}
                 <div
                   aria-hidden={selectable || undefined}
                   className={`pointer-events-none absolute inset-x-0 bottom-1.5 top-1.5 auto-rows-fr gap-y-1 ${gridClass}`}
@@ -667,7 +651,6 @@ export const UserCalendar: FC<Props> = ({
 
       {footer ? <div className="flex-none pt-3">{footer(dayInfo.flat())}</div> : null}
 
-      {/* Legend */}
       {!compact && (
         <div className="flex flex-none flex-wrap items-center gap-4 pt-4 text-hint text-tertiary">
           <span className="flex items-center gap-1.5">

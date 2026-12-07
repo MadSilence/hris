@@ -1,12 +1,8 @@
-// Frontend mirror of the backend `Action` enum (com.example.security.access.Action:
-// VIEW | EDIT | MANAGE | BLOCK). Same values and order. Kept prefixed as `AccessAction` on purpose —
-// bare `Action` would collide with this codebase's pervasive "server action" terminology.
-// Do not rename to match the backend; the names differ intentionally, the semantics do not.
+// Frontend mirror of the backend `Action` enum: same values and order. Prefixed `AccessAction` on purpose — bare
+// `Action` would collide with "server action"; do not rename to match the backend.
 //
-// BLOCK — blocking, unblocking and sending a password reset — is supported by PEOPLE.PROFILE alone
-// (see resourceRegistry). It was missing here while the backend had it, which made it more than an
-// absent column: `buildRolePermissionsPayload` walks the actions listed in ACCESS_ACTION_RANK, so
-// saving a role's permissions silently dropped any BLOCK grant it held.
+// BLOCK is offered by PEOPLE.PROFILE alone. It must be listed here: `buildRolePermissionsPayload` walks
+// ACCESS_ACTION_RANK, so a missing action is silently dropped from a role's saved grants.
 export const ACCESS_ACTIONS = ["VIEW", "EDIT", "MANAGE", "BLOCK"] as const;
 
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];

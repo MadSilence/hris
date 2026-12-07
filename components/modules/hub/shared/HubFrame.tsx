@@ -13,9 +13,8 @@ import { cn } from "@/lib/cn";
 import { HubLoadError } from "./HubStates";
 
 /**
- * A hub page: on the shell's own margins and nothing more — 48 at the sides since the product-wide margin (PM1)
- * made every page as calm as the hub was (company-hub, Changes to SPEC 2). `width` is CH02/CH03's 920 column, or
- * full. It reaches the bottom of the viewport, so a state can sit in the centre of the free area under the title (FIXES S2, U1, U4–U6) and CP02's agree bar at its foot (F4).
+ * A hub page, on the shell's own margins. `width` is the 920 column or full. It reaches the bottom of the viewport, so
+ * a state can sit in the centre of the free area under the title and the agree bar at its foot.
  */
 export const HubPage: React.FC<{ children: React.ReactNode; width?: "full" | "column"; className?: string }> = ({
   children,
@@ -27,7 +26,7 @@ export const HubPage: React.FC<{ children: React.ReactNode; width?: "full" | "co
   </div>
 );
 
-/** Breadcrumbs (CP02, CM08): every item an accent link, the last included; "/" 12/16 tertiary; 6 apart (FIXES A5). */
+/** Breadcrumbs: every item an accent link, the last included. */
 export const HubBreadcrumbs: React.FC<{ items: { href: string; label: string }[]; label: string; className?: string }> = ({
   items,
   label,
@@ -53,12 +52,10 @@ export const HubBreadcrumbs: React.FC<{ items: { href: string; label: string }[]
   </nav>
 );
 
-/** The hub's page title (32/40 600, company-hub Changes to SPEC 1). */
 export const HubTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <h1 className={cn("text-hub-title text-primary", className)}>{children}</h1>
 );
 
-/** A column heading (22/28; Changes to SPEC 6). */
 export const HubHeading: React.FC<{ children: React.ReactNode; id?: string; className?: string }> = ({ children, id, className }) => (
   <h2 id={id} className={cn("text-hub-heading text-primary", className)}>{children}</h2>
 );
@@ -91,7 +88,6 @@ export const HubReadError: React.FC<{ error: unknown; back: { href: string; labe
   return <ErrorState error={error} onRetry={onRetry} />;
 };
 
-/** A dialog's close (CM05, CM07): a 32 icon button, `cancel-01` 20 secondary (FIXES L1, O1). */
 export const HubDialogClose: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   const t = useTranslations("common");
   return (

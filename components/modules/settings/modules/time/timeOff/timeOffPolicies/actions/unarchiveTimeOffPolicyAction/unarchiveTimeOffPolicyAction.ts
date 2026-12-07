@@ -5,13 +5,7 @@ import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicie
 import type { UpdateResponse } from "@/api/models/misc";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/**
- * Takes a policy back out of the archive.
- *
- * There was no such action, because there was no such endpoint: a policy could be archived and
- * never brought back, which is the one thing `DECISIONS.md` \u00a7 "Every archive is reversible"
- * forbids. It returns DRAFT \u2014 activating it again is a separate, deliberate step.
- */
+/** Takes a policy back out of the archive, as DRAFT: activating it again is a separate, deliberate step. */
 export const unarchiveTimeOffPolicyAction = async (
   submission: UnarchiveTimeOffPolicyActionInput
 ): Promise<UnarchiveTimeOffPolicyActionOutput> => {

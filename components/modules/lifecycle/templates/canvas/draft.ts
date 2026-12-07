@@ -1,9 +1,6 @@
 /**
- * The template canvas's working copy of a template, and every rule about it that is not drawing.
- *
- * The canvas is a view of a list of tasks: a block's place is derived from the task — its day from the
- * due offset, its lane from who does it — and never stored (research § B, "positions derived from data").
- * So the list view, the side panel and the canvas all edit this one shape.
+ * The canvas's working copy of a template and its non-drawing rules. A block's place is derived from the task (day
+ * from the due offset, lane from the assignee), never stored — so list view, side panel and canvas edit one shape.
  */
 import {
   type AccessProblem,
@@ -27,24 +24,24 @@ export type DraftItem = {
   title: string;
   description: string;
   dueKind: DueKind;
-  /** Null exactly when `dueKind` is BEFORE_START. Calendar days from the start day (decision 12). */
+  /** Null exactly when `dueKind` is BEFORE_START. Calendar days from the start day. */
   offsetDays: number | null;
   assigneeKind: TemplateAssigneeKind;
   assigneeUserId: string | null;
   assigneeName: string | null;
   assigneeProblem: AssigneeProblem | null;
   attributeIds: string[];
-  /** DOCUMENT: the file's category. TODO: when set, the to-do requires a file of it (B2). */
+  /** DOCUMENT: the file's category. TODO: when set, the to-do requires a file of it. */
   categoryId: string | null;
-  /** HR's files and links, on any kind (B1). */
+  /** HR's files and links, on any kind. */
   materials: Material[];
-  /** QUESTIONNAIRE: its questions (A5). */
+  /** QUESTIONNAIRE: its questions. */
   questions: Question[];
-  /** SIGN: the document template made and sent when the task opens (process-sign-task P01a). */
+  /** SIGN: the document template made and sent when the task opens. */
   templateId?: string | null;
   /** Keys of the tasks this one waits for. */
   waitsFor: string[];
-  /** A named person who cannot do it for anybody — read from the saved template, not worked out here (C4). */
+  /** A named person who cannot do it for anybody — read from the saved template, not worked out here. */
   accessProblem?: AccessProblem | null;
 };
 
@@ -112,7 +109,7 @@ const configOf = (i: DraftItem): TemplateItemWrite["config"] => {
   const materials = i.materials.length ? i.materials : null;
   switch (i.kind) {
     case "FILL_FIELDS": return { attributeIds: i.attributeIds, materials };
-    // No category (owner, 2026-11-02): one an older template carried is dropped with its next save.
+    // No category: one an older template carried is dropped with its next save.
     case "DOCUMENT": return { materials };
     case "TODO": return { categoryId: i.categoryId, materials };
     case "QUESTIONNAIRE": return { questions: i.questions, materials };
@@ -229,7 +226,7 @@ const MINUS = "−";
 
 /**
  * "By the start day", "Day 1", "3 days after start", "3 days before start" — as people say them, and
- * agreeing with the ruler's "+3". Offsets count calendar days (decision 12). An offboarding counts from the
+ * agreeing with the ruler's "+3". Offsets count calendar days. An offboarding counts from the
  * last working day instead: "By the last day", "Last day", "2 days after the last day".
  */
 export const dayLabel = (i: Pick<DraftItem, "dueKind" | "offsetDays">, t: LifecycleT, type?: ProcessType): string =>

@@ -92,10 +92,9 @@ Heading 40/44 Inter Tight 600 (Changes to SPEC, § Common), lead 15/22, controls
 
 - **Where to see it:** the trial on the root (`/signup` since the login round of 2026-11-19, below) —
   `AuthFirstExperience` with the orbit; the code is `EmailCodeService` (six digits, ten minutes, five tries, bound to the
-  browser). Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+  browser). Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
-  - **Terms and Privacy policy are plain text**, no checkbox and no links: the pages do not exist yet (`SIGN_IN_PLAN.md`
-    A4, Q-15).
+  - **Terms and Privacy policy are plain text**, no checkbox and no links: the pages do not exist yet (Q-15).
   - The provider buttons show only when the installation has Google and Microsoft configured.
   - The old confirmation link and its page are gone; a draft that runs out starts again at B1.
 

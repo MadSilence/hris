@@ -1,10 +1,9 @@
 import type { Task } from "@/models/lifecycle";
 
 /**
- * Where a task sits on the Tasks tab and page (screens/profile-tasks, tasks-page § Layout): four columns — Overdue,
- * Today, Tomorrow, This week (to Sunday) — and, after them, Coming up grouped by period: next week (Monday to Sunday),
- * then one group per month. Everything is counted from the **company's** today the server sends (`today`), never the
- * browser's. Dates are ISO `yyyy-MM-dd` strings, compared as strings and moved by whole days in UTC.
+ * Where a task sits: four columns (Overdue, Today, Tomorrow, This week to Sunday), then Coming up grouped by next
+ * week and then by month. Counted from the **company's** today the server sends, never the browser's. Dates are ISO
+ * `yyyy-MM-dd`, compared as strings and moved by whole days in UTC.
  */
 
 export type ColumnKey = "overdue" | "today" | "tomorrow" | "thisWeek";
@@ -111,12 +110,11 @@ export const bucketTasks = (tasks: Task[], today: string): TaskBuckets => {
   return { columns, comingUp };
 };
 
-/** How many tasks Coming up holds. */
 export const comingUpCount = (groups: ComingUpGroup[]): number => groups.reduce((n, g) => n + g.tasks.length, 0);
 
 /**
  * Done tasks grouped by the month they were done in, the latest first as the server sends them: "This month" for
- * `today`'s month, then each month by name — another year carries its year (the Completed list, TG10).
+ * `today`'s month, then each month by name — another year carries its year (the Completed list).
  */
 export const groupByMonth = (tasks: Task[]): { month: string; tasks: Task[] }[] => {
   const groups: { month: string; tasks: Task[] }[] = [];

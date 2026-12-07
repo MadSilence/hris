@@ -13,17 +13,15 @@ import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueL
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { cn } from "@/lib/cn";
 
-/** How many applied conditions show as chips before "+N more" (N09c), unless a toolbar asks for fewer. */
+/** How many applied conditions show as chips before "+N more", unless a toolbar asks for fewer. */
 export const APPLIED_CHIPS_SHOWN = 3;
 
 const chipClasses =
   "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border border-field bg-card text-label text-tertiary";
 
 /**
- * One applied condition in a toolbar (N09c): an outlined white pill, 32 high — the field in tertiary, the value in
- * 500 Ink ("Team **Design**"), then ×. Not a `FilterChip`, which is a choice that is on or off (DESIGN_SYSTEM § 5):
- * this one says what narrows the list and takes it off. An operator other than "is" is said between the two
- * ("Office is not Vilnius").
+ * One applied condition in a toolbar: field, value, then ×. Not a `FilterChip` (a choice that is on or off): this says
+ * what narrows the list and takes it off. An operator other than "is" is said between the two ("Office is not Vilnius").
  */
 export const AppliedFilterChip: React.FC<{
   filter: FilterDTO;
@@ -57,10 +55,7 @@ export const AppliedFilterChip: React.FC<{
   );
 };
 
-/**
- * The conditions in force, beside the Filter button (N09c): the first three as {@link AppliedFilterChip}s, then an
- * outlined "+N more" that opens the filter with all of them, then "Clear all" (ghost sm).
- */
+/** The conditions in force beside the Filter button: the first few as chips, then "+N more" (opens the filter), then "Clear all". */
 export const AppliedFilterChips: React.FC<{
   fields: FieldDTO[] | undefined;
   value: FilterDTO[];
@@ -71,7 +66,7 @@ export const AppliedFilterChips: React.FC<{
   showingAll?: boolean;
   /**
    * How many chips before "+N more" — three by default. A crowded toolbar asks for fewer so it keeps one line (the
-   * calendar's, W3); zero folds every condition into "+N more".
+   * calendar's); zero folds every condition into "+N more".
    */
   shown?: number;
 }> = ({ fields, value, onChange, onShowAll, showingAll = false, shown = APPLIED_CHIPS_SHOWN }) => {

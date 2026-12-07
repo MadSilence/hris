@@ -25,14 +25,8 @@ import { NodRing } from "@/components/desact/nod";
 const COLUMNS = 6;
 
 /**
- * The company's journal, read-only.
- *
- * <p><b>The row opens in place.</b> The diff, the actor's role at the time, the address and the
- * reference are all *about* the row, and a side panel would be the same content behind more state.
- *
- * <p><b>People are chips, and a deleted one is still a chip.</b> The names are snapshotted on the row
- * when it is written, precisely because the trail outlives the people in it; a row whose actor has
- * since been deleted keeps the name and loses the link.
+ * The company's journal, read-only; a row opens in place. People are chips built from the names snapshotted on
+ * the row, so an actor deleted since keeps the name and loses the link.
  */
 export const LogsTable: React.FC<{
   items: ActivityLogEntry[];
@@ -50,12 +44,8 @@ export const LogsTable: React.FC<{
   const sentinel = React.useRef<HTMLDivElement | null>(null);
 
   /*
-   * A sentinel below the last row, watched **against the scroll container** — the same shape the
-   * People table uses.
-   *
-   * The `root` is the point. Watching against the viewport, which is the default, means the next page
-   * arrives only when the sentinel scrolls into the *window*; inside a table with its own scrollbar
-   * that can be never, and the list silently stops at fifty rows with no way to ask for more.
+   * A sentinel below the last row, observed with the scroll container as `root`. Against the viewport (the
+   * default) it may never fire inside a table with its own scrollbar, and the list would stop at fifty rows.
    */
   React.useEffect(() => {
     const root = scroller.current;
@@ -81,10 +71,6 @@ export const LogsTable: React.FC<{
     });
 
   return (
-    /*
-     * The shared `Table` used to be the scrollport its own sticky header stuck to; this list worked
-     * around it with `[&>div]:overflow-x-visible`. `stickyHeader` is that fix, in the shared piece.
-     */
     <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
       <Table stickyHeader>
         <TableHeader className="sticky top-0 z-10 bg-page">
@@ -189,7 +175,7 @@ export const LogsTable: React.FC<{
         </TableBody>
       </Table>
 
-      {/* `data-has-more` is not decoration: it is how the live walk told "the observer never fired"
+      {/* `data-has-more` is not decoration: it is how to tell "the observer never fired"
           apart from "there was nothing left to fetch". */}
       <div ref={sentinel} data-has-more={hasMore}/>
       {isLoadingMore && (
@@ -202,9 +188,8 @@ export const LogsTable: React.FC<{
 type SourceKey = Parameters<ReturnType<typeof useTranslations<"settings.logs.table.sources">>>[0];
 
 /**
- * A background process is written to the journal by its class name (`SystemActorContext`); the reader is shown what
- * it is — "the scheduler", never "ScheduledChangeScheduler" (the walk of 2026-12-05). A process with no label yet
- * reads as "a background process".
+ * A background process is journaled by its class name (`SystemActorContext`); the reader sees what it is — "the
+ * scheduler" — or "a background process" when it has no label yet.
  */
 export function useSourceLabel(): (source: string) => string {
   const t = useTranslations("settings.logs.table.sources");
@@ -312,7 +297,7 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
 };
 
 /**
- * A failure said as a sentence, beside the JSON (WALK_QUESTIONS § 58): the refusal's own words from the errors
+ * A failure said as a sentence, beside the JSON: the refusal's own words from the errors
  * catalogue when the row carries its code, otherwise the technical text as it was recorded.
  */
 export const failureSentence = (metadata: Record<string, unknown>): string | null => {
@@ -349,8 +334,8 @@ const MENTION_LABELS = {
   parentId: "mentions.parentId",
   oldParentId: "mentions.oldParentId",
   assignableId: "mentions.assignableId",
-  // The grantee of a shared report, one key per kind — and of a shared People view in the journal rows written before
-  // views became their author's alone (2026-12-01, SV1): the journal keeps what happened.
+  // The grantee of a shared report, one key per kind — and of a shared People view in older rows: the journal
+  // keeps what happened.
   granteeUserId: "mentions.granteeUserId",
   teamId: "mentions.teamId",
   departmentId: "mentions.departmentId",
@@ -411,7 +396,7 @@ const humanise = (code: string | null): string => {
 };
 
 /**
- * "30 Nov, 08:34" (QA41): the short date in the company's order — the year only for another year — and the company's
+ * "30 Nov, 08:34": the short date in the company's order — the year only for another year — and the company's
  * clock, "Nov 30, 8:34 AM" in the US.
  */
 const formatWhen = (

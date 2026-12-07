@@ -30,7 +30,6 @@ const trial: CompanyState = {
   goLive: null,
 };
 
-/** Settings → Go live (DEMO_PLAN.md 6.6; R5.3, P3). */
 describe("GoLiveContainer", () => {
   beforeEach(() => {
     state = trial;
@@ -54,8 +53,7 @@ describe("GoLiveContainer", () => {
     expect(screen.getByText("From the example")).toBeInTheDocument();
   });
 
-  // Walk 2026-12-05: a sample department a real person's saved view names read "Used by your people" — the screen
-  // dropped `usedBy`, so the owner could not tell which rule would break (DEMO_PLAN.md D3).
+  // A row's `usedBy` is named, so the owner can tell which rule would break.
   it("names the automation, view or report that uses a row", () => {
     preview.items[0] = {
       ...preview.items[0], reason: "IN_USE",

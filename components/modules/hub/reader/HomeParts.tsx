@@ -18,7 +18,7 @@ import { capCount, HUB_ICONS, hubIcon, IconTile, useHubDates } from "../shared";
 
 const FEED_SCOPE_KEY = "hub.feedScope";
 
-/** For me / Everyone, kept for the person (Q-13: "the reader's last choice is kept"). Everyone until they choose. */
+/** For me / Everyone, kept for the person; Everyone until they choose. */
 export const useFeedScope = (): [FeedScope, (next: FeedScope) => void] => {
   const [scope, setScope] = React.useState<FeedScope>("ALL");
   React.useEffect(() => {
@@ -40,10 +40,7 @@ export const useFeedScope = (): [FeedScope, (next: FeedScope) => void] => {
   return [scope, change];
 };
 
-/**
- * "Pages need your yes" (`AgreeCallout`, CH01): a pill on `accent-muted` with an accent counter, the label and an
- * arrow, then "Nearest by {date}". Shown only while at least one page waits for the reader.
- */
+/** "Pages need your yes": shown only while at least one page waits for the reader. */
 export const AgreeCallout: React.FC<{ waiting: Waiting }> = ({ waiting }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
@@ -65,7 +62,7 @@ export const AgreeCallout: React.FC<{ waiting: Waiting }> = ({ waiting }) => {
   );
 };
 
-/** "Saved · {n}": a popover 360 wide of saved posts and pages, newest first; no "See all" (CH01 Actions). */
+/** "Saved · {n}": a popover of saved posts and pages, newest first; no "See all". */
 export const SavedPopover: React.FC<{ count: number }> = ({ count }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
@@ -88,7 +85,6 @@ export const SavedPopover: React.FC<{ count: number }> = ({ count }) => {
         ) : saved.isError ? (
           <ErrorState compact error={saved.error} onRetry={() => void saved.refetch()} />
         ) : (saved.data ?? []).length === 0 ? (
-          // FIXES Q5/U6: the `saved-s` scene 96, 12, the title 15/22, 4, the line; padding 40 24.
           <div className="flex flex-col items-center px-6 py-10 text-center">
             <Illustration scene="saved-s" size="s" />
             <p className="mt-3 text-card-title text-primary">{t("home.savedEmptyTitle")}</p>
@@ -126,10 +122,7 @@ export const SavedPopover: React.FC<{ count: number }> = ({ count }) => {
   );
 };
 
-/**
- * A section on CH01's grid (`HandbookSectionCard`): its tile, name, "{n} pages" and what waits for the reader —
- * Mist #F7F7F8, padding 10, the name 13/18, "· {n} to agree" 12/16 500 accent (FIXES B8).
- */
+/** A section card on the hub's home: its tile, name, "{n} pages" and what waits for the reader. */
 export const HandbookSectionCard: React.FC<{ section: SectionCard }> = ({ section }) => {
   const t = useTranslations("hub");
   const waits = section.toAgree > 0;

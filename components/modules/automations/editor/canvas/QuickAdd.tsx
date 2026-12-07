@@ -9,7 +9,7 @@ import { STEP_TYPE_ICONS } from "@/components/modules/automations/shared";
 import type { AutomationStepType } from "@/models/automations";
 import { COMMON_STEPS, filterGroups } from "./stepCatalogue";
 
-/** The "+" on a connector (D4): Search, the common steps, and All steps (the Add a step window). */
+/** The "+" on a connector: Search, the common steps, and All steps (the Add a step window). */
 export const QuickAdd: React.FC<{
   actions: AutomationStepType[];
   onPick: (type: AutomationStepType) => void;
@@ -47,7 +47,7 @@ export const QuickAdd: React.FC<{
         >
           <Icon icon={STEP_TYPE_ICONS[type]} size="sm" className="text-tertiary" />
           {nameOf(type)}
-          {/* A01: Send for signature is new in the quick add. */}
+          {/* Send for signature carries a "New" badge in the quick add. */}
           {type === "SIGN_DOCUMENT" && (
             <span className="ml-auto inline-flex h-[18px] items-center rounded-pill bg-accent-subtle px-1.5 text-hint font-semibold text-accent-text">
               {t("addStep.new")}

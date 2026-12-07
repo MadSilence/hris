@@ -8,21 +8,9 @@ import { Icon } from "@/components/desact/icon";
 import { showError } from "@/lib/errors/errorToast";
 
 /**
- * "Done — undo?", for five seconds (SPEC § 13.7).
- *
- * Decided 2026-09-02. **A trash and an undo answer different needs**: a trash is asked for after
- * regret, days later, and an undo after a slip — a click on the wrong row, the menu item above the
- * one you meant — which is the case that actually happens. The product has one trash, for documents,
- * and deliberately no others; deactivation covers the rest of the formula. What it had nowhere was
- * the ten seconds after a slip.
- *
- * **It is not a confirmation dialog and must not replace one.** This is for an act that is already
- * reversible — archiving, deactivating, unassigning — where a dialog asking "are you sure" for the
- * fifteenth time buys nothing. An irreversible act still gets its dialog, with its impact counts.
- *
- * **This is the reversal** (DECISIONS.md § "Undo and the Admin role", U-1): the act is already sent, and Undo calls its
- * inverse. An answer that journals, notifies or triggers is not taken back this way — it is held on the server, through
- * `holdWithUndo` beside this file. Nothing is ever held in the browser (U-2).
+ * "Done — undo?" for five seconds: the act is already sent; Undo calls its inverse. Only for an already reversible
+ * act — never a replacement for a confirmation dialog. An answer that journals, notifies or triggers uses
+ * `holdWithUndo`. Nothing is held in the browser.
  */
 export const showUndoToast = ({
   message,
@@ -30,7 +18,7 @@ export const showUndoToast = ({
 }: {
   /**
    * What just happened, in the past tense: "Annual Leave archived". A node when part of it must give way first — a long
-   * name is cut, the verb kept (T09, QA37).
+   * name is cut, the verb kept.
    */
   message: React.ReactNode;
   /** Puts it back. Its failure is surfaced as an ordinary error card. */
@@ -59,12 +47,11 @@ export const showUndoToast = ({
   );
 };
 
-/** Five seconds, as every toast (SPEC § 13.7; three until 2026-11-23). Named so a caller widening it has to say so. */
+/** Five seconds, as every toast. Named so a caller widening it has to say so. */
 export const UNDO_WINDOW_MS = 5000;
 
 /**
- * The card both kinds of Undo show, as the designers drew it (T09 in `design/screens/documents-tab`, LW01c in
- * `home-widgets`; SPEC § 13.7): the round Pine check, what happened, and Undo as the one text action in the accent — no
+ * The card both kinds of Undo show: the round Pine check, what happened, and Undo as the one text action in the accent — no
  * icon on it, no close button, no bar. It goes on its own when its window ends.
  */
 export const UndoCard: React.FC<{

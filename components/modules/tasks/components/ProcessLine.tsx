@@ -11,10 +11,8 @@ import { useTaskDates } from "../lib/taskDates";
 import { FINISHED_PROCESS_VISUAL, PROCESS_VISUALS } from "./processVisuals";
 
 /**
- * One process of a person in one line (profile-tasks § Layout 1, `ProcessLine`): a pill 40 high in the process's colour
- * — its icon, **its name**, "· starts Tue, 1 Dec" / "· last day Fri, 18 Dec", "· 4 of 12 done", the overdue pill on
- * white, and "Open ›" (a white pill) to the process page. A finished one is Mist with the green tick, "finished Fri,
- * 18 Dec" — the server keeps it for 7 days. The template's name is not shown.
+ * One process of a person in one line: icon, name, start / last day, progress, overdue, and "Open ›" to the process
+ * page. A finished one shows the green tick — the server keeps it for 7 days.
  */
 export const ProcessLine: React.FC<{ process: PersonProcessSummary }> = ({ process }) => {
   const t = useTranslations("tasks");

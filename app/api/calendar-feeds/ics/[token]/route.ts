@@ -5,20 +5,14 @@ type RouteContext = {
 };
 
 /**
- * Streams an ICS feed from the backend.
- *
- * Deliberately NOT wrapped in `apiRequestWrapper`: Outlook and Google Calendar fetch this URL with no
- * cookie and no Authorization header, so requiring a session would break the whole point. The token
- * in the path is the credential and the backend is what checks it.
- *
- * The proxy exists so the URL a person copies is on the app's own origin — the backend host is not
- * public configuration, and a link to it would not survive a deployment change.
+ * Streams an ICS feed from the backend. Deliberately not wrapped in `apiRequestWrapper`: calendar apps fetch it with no
+ * cookie and no Authorization header; the token in the path is the credential, and the backend checks it. Proxied so
+ * the URL a person copies is on the app's own origin, not the backend's.
  */
 export async function GET(_req: Request, context: RouteContext) {
   const { token: segment } = await context.params;
 
-  // The dynamic segment carries the extension too ("<token>.ics"), so strip it before validating —
-  // otherwise the dot fails the check and every real feed 404s before it reaches the backend.
+  // The segment carries the extension ("<token>.ics"): strip it, or the dot fails the check below.
   const token = segment.replace(/\.ics$/i, "");
 
   // Any path segment is a token, so refuse anything that could climb out of the feed namespace.

@@ -35,7 +35,7 @@ class HrisJobFamilyClient {
   }
 
   public async activateJobFamily({ id, restoreJobIds }: ActivateJobFamilyRequest) {
-    // No body at all when nothing is chosen: the backend reads that as "the family alone", as before.
+    // No body at all when nothing is chosen: the backend reads that as "the family alone".
     return hrisApiClient.post<UpdateResponse>(
       `${this.BASE_PATH}/${id}/activate`,
       restoreJobIds?.length ? { restoreJobIds } : undefined,

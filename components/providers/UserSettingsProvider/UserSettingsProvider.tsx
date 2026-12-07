@@ -7,17 +7,8 @@ import { useCompanyData } from "@/components/providers/CompanyDataProvider/Compa
 import { dateStyleOf, setDisplayPreferences } from "@/lib/date";
 
 /**
- * Applies the signed-in person's zone and the company's date order to the one place a date becomes text.
- *
- * <p>It renders nothing and provides no context. That is deliberate: `formatDisplayDate` is called
- * from table cells, mappers and plain functions, and a context would mean threading a hook through
- * sixty call sites to change a format. The answer is pushed into `lib/date` instead, which is
- * the module that already owns it — every caller keeps working and none of them changes. (The hooks in
- * `lib/date` read the company themselves, so a component re-renders when it arrives.)
- *
- * <p>The order is the company's, by its country — nobody chooses it (DECISIONS.md § "The designers' Home fixes,
- * round 1"). Until the company and the settings arrive the defaults apply: the European order and the browser's
- * zone.
+ * Pushes the person's zone and the company's date order into `lib/date` (renders nothing): `formatDisplayDate` is
+ * called from plain functions no hook reaches. Until it arrives: European order, the browser's zone.
  */
 export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { data } = useUserSettings();

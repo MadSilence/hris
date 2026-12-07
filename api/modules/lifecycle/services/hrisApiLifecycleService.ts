@@ -63,7 +63,7 @@ export class HrisApiLifecycleService {
 
   myTasks = (includeDone: boolean) => hrisApiLifecycleClient.myTasks(includeDone);
   completeMyTask = (id: string, documentId?: string | null) => hrisApiLifecycleClient.completeMyTask(id, documentId);
-  /** The profile's Tasks tab, the header's process slot and the sidebar page (LIFECYCLE_PROCESSES.md § 4.12). */
+  /** The profile's Tasks tab, the header's process slot and the sidebar page. */
   personTasks = async (userId: string, assignee?: string | null): Promise<PersonTasks> => {
     const res = await hrisApiLifecycleClient.personTasks(userId, assignee);
     return { ...res, tasks: res.tasks.map(taskWithPhotos), assignees: res.assignees.map(withPhoto) };

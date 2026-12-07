@@ -12,11 +12,8 @@ export const useDeleteUserAvatar = () => {
 
   return useMutation({
     /*
-     * The action *returns* its failure rather than throwing it, so a removal that did not happen
-     * counted as a success: `onSuccess` invalidated every query, the caller went on to refresh the
-     * person, and the profile — not the dialog — showed the error. With the backend down the whole
-     * page was replaced by "Something went wrong" and the dialog carrying the real message was
-     * unmounted with it. Rethrow, so the caller's own catch can say what failed, where it happened.
+     * The action returns its failure rather than throwing it. Rethrow, so a failed removal is not taken as a success
+     * and the caller's own catch shows the error in the dialog.
      */
     mutationFn: async (payload: DeleteUserAvatarActionInput) => {
       const result = await deleteUserAvatarAction(payload);

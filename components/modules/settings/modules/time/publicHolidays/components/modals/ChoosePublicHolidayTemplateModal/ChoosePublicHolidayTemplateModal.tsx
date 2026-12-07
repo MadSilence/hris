@@ -100,8 +100,7 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
     router.push(`/settings/time/public-holidays/new?templateId=${selectedTemplate.id}${region}`);
   };
 
-  // Below every hook on purpose: an early return above them would change how many hooks
-  // this render calls. A failed read is still an answer, so it gets a region, not a crash.
+  // Below every hook: an early return above them would change the hook count.
   if (error) return <ErrorState error={error} compact />;
 
   return (
@@ -146,10 +145,7 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
             ) : null}
           </div>
 
-          {/*
-            * Only shown when the source actually has subdivisions. Google publishes country-level
-            * calendars only, so its templates answer with an empty list and the field stays hidden.
-            */}
+          {/* Only when the source has subdivisions: Google's templates are country-level and return none. */}
           {selectedTemplate && (isRegionsFetching || regions.length > 0) ? (
             <div className="space-y-2">
               <Label htmlFor="template-region">{t("publicHolidays.chooseTemplate.region")}</Label>
@@ -226,8 +222,7 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
   }
 
   return (
-    // No frame: the summary is the only thing in this half of the dialog, and a box around it just
-    // draws a second border inside the dialog's own.
+    // No frame: it would draw a second border inside the dialog's own.
     <div>
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -238,7 +233,7 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
           </p>
 
           {template.regional ? (
-            // A kind, not a status: the tag palette (SPEC § 4.7).
+            // A kind, not a status: the tag palette.
             <TagChip color="plum">{t("publicHolidays.chooseTemplate.regional")}</TagChip>
           ) : (
             <TagChip color="ocean">{t("publicHolidays.chooseTemplate.national")}</TagChip>

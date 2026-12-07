@@ -14,10 +14,9 @@ import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 /*
- * Joining a company from an invitation (sign-in-invitation G1–G4). The pane says "Welcome to Acme, Anna."; the white
- * side "Join your team", the address the invitation is for, Google and Microsoft first when the company allows them,
- * then a password. Under required company SSO there is no password: one accent button through the company's provider
- * (G4). Joining opens the session — or the second step when the company requires one — and the welcome follows.
+ * Joining a company from an invitation: Google and Microsoft first when the company allows them, then a password.
+ * Under required company SSO there is no password: one button through the company's provider. Joining opens the
+ * session — or the second step when the company requires one — and the welcome follows.
  */
 
 export type SharedProvider = "GOOGLE" | "MICROSOFT";
@@ -28,10 +27,10 @@ type Props = {
   token: string;
   firstName: string | null;
   email: string | null;
-  /** The company's provider when its SSO is required and this person keeps no password (G4). */
+  /** The company's provider when its SSO is required and this person keeps no password. */
   ssoProvider: string | null;
   providers: SharedProvider[];
-  /** A provider sent the person back refused (G2) or with an account somebody else here uses (I9). */
+  /** A provider sent the person back refused, or with an account somebody else here uses. */
   failure?: { provider: SharedProvider; usedElsewhere: boolean } | null;
 };
 

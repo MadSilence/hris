@@ -14,7 +14,7 @@ export const backPage = (kept: string | null | undefined): string => {
 
 /**
  * The page a refusal returns to: the one the button was on, with the provider named — and, when the account is
- * somebody else's here (`IDN00013`, the invitation's I9), saying so.
+ * somebody else's here (`IDN00013`), saying so.
  */
 export const failedPage = (back: string, provider: string | null, inUse: boolean): string => {
   const query = new URLSearchParams();

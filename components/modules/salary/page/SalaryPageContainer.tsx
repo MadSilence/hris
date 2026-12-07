@@ -46,11 +46,9 @@ import { useSalaryPageView, type SalaryPageView } from "./useSalaryPageView";
 const SEARCH_DEBOUNCE_MS = 300;
 
 /**
- * The Salary page (`hris/design/screens/salary-page`, SL01–SL22, SL18b, PP12–PP15): everyone's pay at once, for whoever
- * holds `PEOPLE.SALARY` beyond themselves. Two tabs — **Pay period** (what each person gets this period and how it adds
- * up) and **Salaries** (everyone's current salary) — over one toolbar: Search · Filter … Group · the period ‹ › or
- * Month · Year; the currency pills; the People table's look; a grey total pinned at the bottom, one line per currency.
- * Both tabs open with amounts hidden. Everything the page shows is in the address.
+ * The Salary page: everyone's pay at once, for whoever holds `PEOPLE.SALARY` beyond themselves. Two tabs — **Pay
+ * period** (what each person gets this period and how it adds up) and **Salaries** (everyone's current salary) — over
+ * one toolbar, with a grey total per currency pinned at the bottom. Amounts open hidden; the view is in the address.
  */
 export function SalaryPageContainer() {
   const t = useTranslations("salary");
@@ -73,7 +71,7 @@ export function SalaryPageContainer() {
   const refused = active.error instanceof ForbiddenError;
   const [exporting, setExporting] = useState(false);
 
-  // The header's Export has no dialog in the package (SALARY_DESIGN.md § 7.4): the current view — tab, period,
+  // The header's Export has no dialog: the current view — tab, period,
   // currency, search, filters — as an XLSX file, at once.
   const exportView = async () => {
     setExporting(true);
@@ -161,7 +159,7 @@ export function SalaryPageContainer() {
   );
 }
 
-/** ‹ 1–30 Nov › (SL01): a period at a time; no period ahead of the current one, so no › there. */
+/** ‹ 1–30 Nov ›: a period at a time; no period ahead of the current one, so no › there. */
 function PeriodSwitch({
   label,
   previous,
@@ -197,7 +195,7 @@ function PeriodSwitch({
   );
 }
 
-/** The four misses of a list (SL09–SL13), centred under the column titles. */
+/** The four misses of a list, centred under the column titles. */
 function useListState({
   error,
   isLoading,
@@ -329,7 +327,7 @@ function PayPeriodTab({
       </div>
     );
     if (!open) return <div key={key}>{body}</div>;
-    // SL03: the row and what it is made of on one grey plate, as wide as the hover plate.
+    // The row and what it is made of on one grey plate, as wide as the hover plate.
     return (
       <div key={key} className="relative">
         <span aria-hidden className="absolute inset-y-0 right-[calc(var(--edge)-12px)] left-[calc(var(--edge)-12px)] rounded-popover bg-subtle" />
@@ -474,7 +472,7 @@ function SalariesTab({
     { key: "since", label: t("page.since"), align: "end" as const },
     { key: "next", label: t("page.nextChange"), align: "end" as const },
   ];
-  // SL18b: Year is a month × 12; an hourly person stays "€30 an hour" in both.
+  // Year is a month × 12; an hourly person stays "€30 an hour" in both.
   const scaled = (amount: number, currency: string, basis: "MONTH" | "HOUR") =>
     basis === "HOUR"
       ? t("perAmount.HOUR", { amount: money({ amount, currency }, { cents: true }) })

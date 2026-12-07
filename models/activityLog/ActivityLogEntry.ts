@@ -29,7 +29,7 @@ export type ActivityLogEntry = {
   metadata: Record<string, unknown> | null;
   /**
    * What the row names by id — an office, a policy, a manager — by its name today, or by the name the row
-   * kept when it was written once it is gone (`gone`). WALK_QUESTIONS § 4. Absent on older answers.
+   * kept when it was written once it is gone (`gone`). Absent on older answers.
    */
   mentions?: ActivityLogMention[];
 };

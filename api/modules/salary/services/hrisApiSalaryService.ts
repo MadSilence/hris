@@ -51,7 +51,7 @@ export class HrisApiSalaryService {
     return { ...report, rows: report.rows.map((r) => ({ ...r, person: person(r.person) })) };
   };
 
-  /** Totals by currency (PP15): the whole period, no search, no filters, no currency pick — and no rows. */
+  /** Totals by currency: the whole period, no search, no filters, no currency pick — and no rows. */
   totals = async (periodStart: string | null): Promise<PayTotalsDTO> => {
     const wire = await hrisApiSalaryClient.payReport({ periodStart, q: null, filters: null, currency: null });
     return { period: wire.period, currencies: wire.currencies, totals: wire.totals };

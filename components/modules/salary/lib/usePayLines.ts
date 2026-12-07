@@ -13,9 +13,9 @@ import { formatHours } from "./money";
 export const shortHours = (minutes: number): string => (minutes % 60 === 0 ? String(minutes / 60) : formatHours(minutes));
 
 /**
- * A pay period's lines in words (SALARY_DESIGN.md § 4.3 — the backend sends codes and numbers, the screen writes them).
- * `card` is the tab's Current pay period (SK01, SK23: "Monthly salary", "2 days missing · Thu 12, Fri 13 Nov"); `table`
- * is a row opened on the Salary page or in Pay periods (SL03: "Salary · November", "Bonus · Q3 sales target").
+ * A pay period's lines in words (the backend sends codes and numbers, the screen writes them).
+ * `card` is the tab's Current pay period ("Monthly salary", "2 days missing · Thu 12, Fri 13 Nov"); `table`
+ * is a row opened on the Salary page or in Pay periods ("Salary · November", "Bonus · Q3 sales target").
  */
 export const usePayLines = () => {
   const t = useTranslations("salary");
@@ -36,7 +36,7 @@ export const usePayLines = () => {
     [language],
   );
   /**
-   * "Thu 12, Fri 13 Nov": each day with its weekday, the month once at the end (SK01). A US company's order writes each
+   * "Thu 12, Fri 13 Nov": each day with its weekday, the month once at the end. A US company's order writes each
    * date whole ("Thu, Nov 12 · Fri, Nov 13"), since the month leads there.
    */
   const days = useCallback(

@@ -15,11 +15,7 @@ export const USER_SETTINGS_QK = ["USER_SETTINGS"];
 export const WELCOME_QK = ["WELCOME"];
 
 /**
- * Where the company's setup stands.
- *
- * `poll` turns it into the progress screen's clock: while the seeding runs there is nothing to push
- * the answer, so the screen asks. Two seconds is fast enough that a step change is not missed and
- * slow enough that a hundred and fifty people are not seeded under a request every 200ms.
+ * Where the company's setup stands. `poll` asks every two seconds: nothing pushes the answer while the seeding runs.
  */
 export const useCompanySetup = (poll = false) => {
   const { internalApiClient } = useAppDataContext();
@@ -54,11 +50,8 @@ export const useUserSettings = () => {
 };
 
 /**
- * What the welcome should ask this person, and what it already knows about them.
- *
- * Held for five minutes because the app shell reads it on every full page load, for one boolean —
- * whether to offer *Finish Your Profile* — while the answer behind it is the whole field-access map
- * for this person. The welcome screen itself invalidates the key when a photo lands.
+ * What the welcome should ask this person, and what it already knows about them. Held for five minutes: the app
+ * shell reads it on every full page load for one boolean — whether to offer *Finish Your Profile*.
  */
 export const useWelcome = () => {
   const { internalApiClient } = useAppDataContext();

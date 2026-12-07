@@ -13,8 +13,8 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
 
 /**
- * The half an end circle of `range` stands for, if any (TIME_OFF.md § "Half days" 9): a one-day range its own half; a range's
- * first day its afternoon, its last day its morning. Time runs left to right, so a morning is the circle's left half.
+ * The half an end circle of `range` stands for, if any: a one-day range its own half; a range's first day its
+ * afternoon, its last day its morning. Time runs left to right, so a morning is the left half.
  */
 export const endHalf = (iso: string, range: DayRange | null): "left" | "right" | null => {
   if (!range) return null;
@@ -30,14 +30,9 @@ export const endHalf = (iso: string, range: DayRange | null): "left" | "right" |
 };
 
 /**
- * The month a request's days are picked on and shown on (profile-time-off Q13, Q30, Q30d, Q30f): a bordered box,
- * radius 16; the weekdays as letters; the company's days off as grey tiles; the person's office holidays tinted;
- * today ringed. The range is drawn by the one rule (`7-product-wide/DATE-RANGE.md`, `FORMS_AND_FIELDS.md` § "Date
- * fields"): the first and last day filled accent circles, the band between them the accent at 6 % from the centre of
- * the first circle to the centre of the last, as tall as the circles (34 here, 28 in the small grids), no rounded ends;
- * days off inside it take the band too; a range from the month before comes in from the grid's left edge. Read-only
- * when `onDayClick` is absent. An end that is half a day (`range.startPart` / `endPart`) is an accent ring with only
- * its half filled — the left half a morning, the right half an afternoon (TIME_OFF.md § "Half days" 9).
+ * The month a request's days are picked on and shown on. The range: filled end circles, the band between them from
+ * centre to centre; days off inside it take the band too; a range from the month before comes in from the left edge.
+ * A half-day end is a ring with only its half filled. Read-only when `onDayClick` is absent.
  */
 type MonthProps = {
   year: number;
@@ -45,7 +40,7 @@ type MonthProps = {
   range: DayRange | null;
   /** The range is still being chosen: the end is the day under the pointer — a subtle circle in an accent ring. */
   preview?: boolean;
-  /** `md` the request window (cells 38, circle 34); `sm` two months side by side (32 / 28). */
+  /** `md` the request window; `sm` two months side by side. */
   size?: "md" | "sm";
   /** The neighbours' days: dimmed (one month) or left blank (two months). */
   otherMonthDays?: "dim" | "blank";
@@ -55,7 +50,7 @@ type MonthProps = {
   onStep?: (by: -1 | 1) => void;
   onDayClick?: (iso: string) => void;
   onDayHover?: (iso: string | null) => void;
-  /** Six week rows whatever the month (QA27): a month of five weeks leaves its last row blank, so nothing moves. */
+  /** Six week rows whatever the month: a month of five weeks leaves its last row blank, so nothing moves. */
   sixRows?: boolean;
   className?: string;
 };
@@ -206,10 +201,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   );
 };
 
-/**
- * Many months in one row (Q30f): each month a small grid of squares — the leave's working days filled in the accent
- * at 45 %, the days off a darker grey, the rest Mist; the neighbours' days blank.
- */
+/** Many months in one row, each a small grid: the leave's working days, the days off, the rest. */
 export const LeaveMonthsStrip: React.FC<{
   range: DayRange;
   isNonWorking: (d: Date) => boolean;
@@ -243,7 +235,7 @@ export const LeaveMonthsStrip: React.FC<{
   );
 };
 
-/** A request's days, one month, two side by side, or many in a row — whichever fits (Q30, Q30d, Q30f). */
+/** A request's days, one month, two side by side, or many in a row — whichever fits. */
 export const LeaveDays: React.FC<{
   range: DayRange;
   holidays?: ReadonlySet<string>;

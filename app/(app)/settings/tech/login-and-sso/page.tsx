@@ -8,8 +8,8 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useTranslations } from "next-intl";
 
 /**
- * Login & SSO: sign-in security — two-step sign-in, remembered devices, the idle timeout (MFA_DESIGN.md § 4)
- * — and, behind `SETTINGS.IDENTITY`, single sign-on and provisioning (ENTERPRISE_ACCESS_DESIGN.md § 4.6).
+ * Login & SSO: sign-in security — two-step sign-in, remembered devices, the idle timeout
+ * — and, behind `SETTINGS.IDENTITY`, single sign-on and provisioning.
  */
 export default function LoginSsoSettingsPage() {
   const t = useTranslations("settings");

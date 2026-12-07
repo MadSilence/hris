@@ -22,7 +22,7 @@ import { HubAskBox, HubHeading, HubLoadError, HubPage, HubSegmented, HubState, H
 import { CelebrationStrip } from "./CelebrationStrip";
 import { AgreeCallout, HandbookSectionCard, orderSectionCards, SavedPopover, SectionLinkArrow, useFeedScope } from "./HomeParts";
 
-/** The For me / Everyone switch over the news (CH01, CH02). */
+/** The For me / Everyone switch over the news. */
 export const FeedScopeSwitch: React.FC<{ value: FeedScope; onChange: (next: FeedScope) => void }> = ({ value, onChange }) => {
   const t = useTranslations("hub");
   return (
@@ -69,7 +69,6 @@ const NewsColumn: React.FC<{ home: HubHome; scope: FeedScope; onScope: (next: Fe
       ) : (
         <>
           {home.pinned && <PinnedPost post={home.pinned} />}
-          {/* A hairline above the first row too, under the pinned post (FIXES B7). */}
           <ul className={cn("flex flex-col", home.pinned && "border-t border-divider")}>
             {rows.map((post) => (
               <NewsRow key={post.id} post={post} />
@@ -100,9 +99,8 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
         </SectionLinkArrow>
       </div>
       {cards.length === 0 ? (
-        // FIXES S1–S5: documents at 160; Add a page only for someone who can manage the hub. Centred in a fixed area
-        // 320 high, 16 under the heading row (the section's gap), whatever the News column does: switching For me /
-        // Everyone never moves it (FIXES-2026-11-20 RC10).
+        // Add a page only for someone who can manage the hub. A fixed area, so switching For me / Everyone never
+        // moves it.
         <HubState
           scene="documents"
           size="m160"
@@ -156,9 +154,9 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
 };
 
 /**
- * Creates a draft page and opens it in the editor (CM03 "New page", from anywhere). In a hub with no section yet it
- * first asks for one in the New section dialog and then opens the page in it (FIXES-round2 RC7, the owner's B8): render
- * `dialog` beside the button. The backend still makes a section of its own for a page sent without one.
+ * Creates a draft page and opens it in the editor. In a hub with no section yet it first asks for one in the New
+ * section dialog: render `dialog` beside the button. The backend still makes a section of its own for a page sent
+ * without one.
  */
 export const useNewPage = () => {
   const router = useRouter();
@@ -209,8 +207,8 @@ export const useNewPage = () => {
 };
 
 /**
- * CH01, the hub's home: what waits on the reader, the ask box, today's celebrations, then News and the Handbook
- * side by side (7fr / 5fr, 64 apart; stacked under 1280). Each block loads and fails on its own.
+ * The hub's home: what waits on the reader, the ask box, today's celebrations, then News and the Handbook side by
+ * side. Each block loads and fails on its own.
  */
 export const HubHomeContainer: React.FC = () => {
   const t = useTranslations("hub");

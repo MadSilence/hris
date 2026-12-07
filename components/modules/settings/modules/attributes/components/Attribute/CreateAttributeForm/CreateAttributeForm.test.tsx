@@ -28,8 +28,7 @@ jest.mock(
   }),
 );
 
-// Decimal scale is a plain inline field and the two flags are SettingToggle switches, so all three
-// render for real here instead of being mocked like the pickers above.
+// Decimal scale and the two SettingToggle flags render for real, unlike the mocked pickers above.
 
 const renderForm = (
   props?: Partial<ComponentProps<typeof CreateAttributeForm>>,

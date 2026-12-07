@@ -1,5 +1,5 @@
 import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-/** Home's two reads of its own (`HOME_AND_SEARCH.md` §§ 4–5). Every other widget reads its module's endpoint. */
+/** Home's two reads of its own. Every other widget reads its module's endpoint. */
 
 export type WhosOutRange = "TODAY" | "WEEK";
 export type WhosOutAudience = "TEAM" | "EVERYONE";
@@ -25,11 +25,11 @@ export type WhosOutPerson = {
   firstDay?: string | null;
   /** The leave's own last working day, not clipped to the window (Today's card cuts `endDate` to today). */
   lastDay?: string | null;
-  /** The person's next working day after the leave — "back Mon" (widgets O4); the same day when it ends on a morning. */
+  /** The person's next working day after the leave — "back Mon"; the same day when it ends on a morning. */
   backOn?: string | null;
   /**
    * The half of the row's first and last day, already cut to the row: present only where that day is the leave's own
-   * edge — "Anna · morning" (TIME_OFF.md § "Half days" 9). Absent is a whole day.
+   * edge — "Anna · morning". Absent is a whole day.
    */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
@@ -45,7 +45,7 @@ export type WhosOut = {
   people: WhosOutPerson[];
   /** Rows the cap left out. */
   more: number;
-  /** WEEK only: leave starting in the two weeks after this one — "Upcoming" under the lanes (H12). */
+  /** WEEK only: leave starting in the two weeks after this one — "Upcoming" under the lanes. */
   upcoming?: WhosOutPerson[];
 };
 
@@ -63,7 +63,7 @@ export type Celebration = {
   date: string;
   /** Anniversaries only. */
   years?: number;
-  /** The person's team, first by name; absent when none or the reader may not see teams (the hub's tiles, B4). */
+  /** The person's team, first by name; absent when none or the reader may not see teams (the hub's tiles). */
   teamName?: string | null;
 };
 
@@ -75,13 +75,13 @@ export type Celebrations = {
   items: Celebration[];
 };
 
-/** A widget's size on Home's grid: Small 1 × 1, Medium 1 × 2, Large 2 × 2 (the home redesign). */
+/** A widget's size on Home's grid: Small 1 × 1, Medium 1 × 2, Large 2 × 2. */
 export type HomeWidgetSize = "S" | "M" | "L";
 
 /**
  * One widget in a person's own arrangement of home; `size` null is the widget's default. `col` and `row` are the cell
  * it was dropped on in the four-column grid, 1-based — null for an arrangement saved before cells existed, which is
- * placed in its order (the designers' Home fixes, E15: empty cells are allowed).
+ * placed in its order.
  */
 export type HomeWidgetPlacement = {
   id: string;

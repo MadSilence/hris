@@ -94,7 +94,6 @@ describe("StepFields", () => {
     fireEvent.change(screen.getByLabelText("What happens then"), { target: { value: "DECLINE" } });
     expect(seen.step.ifNoAnswer).toBe("DECLINE");
     expect(screen.getByRole("option", { name: "Count as declined" })).toBeInTheDocument();
-    // C15: a toggle on the right.
     fireEvent.click(screen.getByRole("switch", { name: "Remind them every day" }));
     expect(seen.step.remindDaily).toBe(true);
   });
@@ -188,13 +187,13 @@ describe("StepFields", () => {
     expect(seen.step.question).toBe("Which office are they in?");
     fireEvent.click(screen.getByRole("button", { name: "Add a path" }));
     expect(seen.step.paths).toHaveLength(2);
-    // S10b: a new path is named "Path 2", ready to be renamed.
+    // A new path is named "Path 2", ready to be renamed.
     expect(seen.step.paths?.[1]).toMatchObject({ id: "p2", name: "Path 2", steps: [] });
     expect(screen.getByText("Anyone else")).toBeInTheDocument();
     expect(screen.getByText("Each person goes down the first path they match, from the top.")).toBeInTheDocument();
   });
 
-  it("Split by a condition: a path without a condition says what to add while the check holds a turn-on (S10c)", () => {
+  it("Split by a condition: a path without a condition says what to add while the check holds a turn-on", () => {
     renderStep(
       { id: "s1", type: "SPLIT", question: "Which office?", paths: [{ id: "p1", name: "Vilnius", condition: null, steps: [] }],
         otherwise: { id: "otherwise", name: "", steps: [] } },
@@ -203,7 +202,7 @@ describe("StepFields", () => {
     expect(screen.getByText("Add a condition, or remove this path.")).toBeInTheDocument();
   });
 
-  it("If it fails: stop and tell the owner by default; Skip names the Wait until that is skipped with it (S8–S8c)", () => {
+  it("If it fails: stop and tell the owner by default; Skip names the Wait until that is skipped with it", () => {
     const task: StepSpec = { id: "t1", type: "CREATE_TASK", title: "Book the review" };
     const wait: StepSpec = { id: "w1", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "t1", maxDays: 10 };
     const seen = renderStep(task, { definition: definitionFixture({ steps: [task, wait] }) });

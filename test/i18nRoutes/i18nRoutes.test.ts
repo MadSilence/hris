@@ -10,7 +10,7 @@ const scan = require("./scan.js") as {
 const ROOT = path.resolve(__dirname, "../..");
 
 /**
- * The browser gets only the namespaces its page can read (HARDENING_PLAN 5.6). If a component starts reading a
+ * The browser gets only the namespaces its page can read. If a component starts reading a
  * namespace its area is not given, `t()` there would show raw keys — this fails first.
  */
 describe("message namespaces by area", () => {

@@ -10,8 +10,7 @@ export const endTimeOffPolicyAssignmentAction = async (
   submission: EndTimeOffPolicyAssignmentActionInput
 ): Promise<EndTimeOffPolicyAssignmentActionOutput> => {
   try {
-    // policyId only rides along so the calling hook knows which cache to invalidate — it is not part
-    // of the request, and forwarding it sent the backend a field its DTO does not declare.
+    // policyId is only for the hook's cache invalidation; the backend DTO does not declare it.
     const { assignmentId, policyId: _policyId, ...body } = submission;
     const data = await hrisTimeOffPolicyAssignmentsService.end(
       assignmentId,

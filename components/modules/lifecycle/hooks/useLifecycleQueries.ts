@@ -69,7 +69,7 @@ export const useMyTasks = (includeDone: boolean) => {
   });
 };
 
-/** A person's answered questionnaires — the profile's Forms tab (DECISIONS.md § "Lifecycle tasks", E1). */
+/** A person's answered questionnaires — the profile's Forms tab. */
 export const useQuestionnaires = (userId: string) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<QuestionnaireResponse[]>({

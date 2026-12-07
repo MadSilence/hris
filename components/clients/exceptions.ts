@@ -1,25 +1,15 @@
 /**
- * Everything the backend can tell us about a refusal, carried in one shape.
- *
- * `code` is the key the user-facing dictionary looks up — the `message` is the backend's technical
- * English, written for a developer and a log, and is never rendered as-is. `requestId` is the
- * `X-Request-Id` the API echoes on every response; it is what someone quotes to support.
+ * Everything the backend can tell us about a refusal. `code` is what the user-facing dictionary looks up; `message`
+ * is the backend's technical English and is never rendered as-is. `requestId` is the `X-Request-Id` quoted to support.
  */
 export type ApiErrorInit = ErrorOptions & {
   status?: number;
   code?: string;
   fieldErrors?: Record<string, string>;
   requestId?: string;
-  /**
-   * The values the backend interpolated into its own message, sent separately.
-   *
-   * Forty-six codes carry data in their text ("Unknown attribute: {0}"), and while the parameters
-   * were only available inside the formatted sentence the dictionary could not own those messages —
-   * a fixed entry would have dropped the part that says *which* attribute. With these, the entry can
-   * carry the placeholders and we write the wording.
-   */
+  /** The values the backend interpolated into its own message, sent separately so the dictionary entry can carry the placeholders. */
   params?: string[];
-  /** The login's wrong-password refusal from the third in a row for the address: offer the reset link (U2). */
+  /** The login's wrong-password refusal from the third in a row for the address: offer the reset link. */
   offerPasswordReset?: boolean;
 };
 
@@ -49,10 +39,7 @@ export class ServerError extends ApiError {}
 
 export class NotFoundError extends ApiError {}
 
-/**
- * A 400 from the API: the request itself could not be read. Domain refusals no longer land here —
- * they answer 409 or 422 since the error classes were introduced.
- */
+/** A 400: the request itself could not be read. Domain refusals answer 409 or 422. */
 export class BadRequestError extends ApiError {}
 
 /**
@@ -72,9 +59,8 @@ export class UnauthorizedError extends ApiError {}
 export class ForbiddenError extends ApiError {}
 
 /**
- * 402 — the company has not bought this, or its trial has ended (DEMO_PLAN.md 3.4). Not a ForbiddenError on purpose:
- * that one sends the reader to ask for a permission, and only the company's owner can fix this, by going live. It
- * never dispatches `hris:forbidden`; the card says what happened, by its code.
+ * 402 — the company has not bought this, or its trial has ended. Not a ForbiddenError on purpose: only the company's
+ * owner can fix it by going live, so it never sends the reader to ask for a permission or dispatches `hris:forbidden`.
  */
 export class NotEntitledError extends ApiError {}
 
@@ -82,10 +68,8 @@ export class NotEntitledError extends ApiError {}
 export const BACKEND_UNAVAILABLE_CODE = "E00503";
 
 /**
- * The backend could not be reached at all — the request never became an HTTP exchange. Distinct
- * from ServerError on purpose: "the API is down" and "the API failed" are diagnosed in different
- * places, and only the second one leaves a trace in the backend logs. It carries no `requestId` for
- * the same reason: nothing on the other side ever issued one.
+ * The backend could not be reached at all. Distinct from ServerError: "the API is down" leaves no trace in the
+ * backend logs, so it carries no `requestId`.
  */
 export class BackendUnavailableError extends ApiError {
   public constructor(message?: string, init: ApiErrorInit = {}) {

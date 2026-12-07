@@ -15,10 +15,9 @@ type BackLinkProps = {
 };
 
 /**
- * The one back link (‹ …) of the product (QA43, RULES-2026-11-30 § 1): it returns to the screen the person was just
- * on — the same tab, filter and scroll — and is labelled with that screen's name ("‹ Manage hub"). Only a page opened
- * directly (a new tab, a link from an email or a notification) goes back to its `parent`. The trail is
- * `lib/navigation/backTrail`, kept by `NavigationTrail` in the app shell. 13/20 500 accent, the arrow 16, 4 apart.
+ * The one back link of the product: it returns to the screen the person was just on — same tab, filter and scroll —
+ * labelled with that screen's name. Only a page opened directly (new tab, a link from an email) goes back to `parent`.
+ * The trail is `lib/navigation/backTrail`, kept by `NavigationTrail`.
  */
 export default function BackLink({ parent, className }: BackLinkProps) {
   const t = useTranslations("common");

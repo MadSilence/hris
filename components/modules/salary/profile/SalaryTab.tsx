@@ -23,10 +23,10 @@ import { AllPayPeriodsButton, CurrentPeriodCard, HistoryCard } from "./PeriodAnd
 import { SalaryPanel } from "./SalaryPanel";
 
 /**
- * Profile › Salary (`hris/design/screens/profile-salary`, SK01–SK25). For whoever holds `PEOPLE.SALARY` on the person
+ * Profile › Salary. For whoever holds `PEOPLE.SALARY` on the person
  * the full tab: the salary panel with what is paid on top, the current pay period, the salary history and their
- * windows. On one's own profile the short view (SK18): the salary and its history, nothing else. The server says which
- * (`view`); the tab only draws it. Every amount opens hidden (SA7).
+ * windows. On one's own profile the short view: the salary and its history, nothing else. The server says which
+ * (`view`); the tab only draws it. Every amount opens hidden.
  */
 export function SalaryTab({ userId }: { userId: string }) {
   const t = useTranslations("salary");
@@ -158,7 +158,7 @@ function SalaryTabBody({
     </>
   );
 
-  // SK17: no salary yet — the payroll illustration and, for whoever may, Add salary.
+  // No salary yet — the payroll illustration and, for whoever may, Add salary.
   if (!overview.current) {
     return (
       <>
@@ -176,7 +176,7 @@ function SalaryTabBody({
   }
 
   const hourly = overview.current.basis === "HOUR";
-  // SK15: no Current pay period for somebody not counted against attendance (SD3) — the history takes the width.
+  // No Current pay period for somebody not counted against attendance — the history takes the width.
   const periods = own ? [] : (overview.currentPeriod ?? []).filter((p) => p.tracksAttendance);
   const history = (
     <HistoryCard
@@ -201,7 +201,7 @@ function SalaryTabBody({
         onRemoveExtra={setRemoving}
       />
 
-      {/* SK01: the pay period and the history side by side, not stretched to each other; SK15 / SK18: the history alone. */}
+      {/* The pay period and the history side by side, not stretched to each other; with no pay period, the history alone. */}
       <div className={cn("grid items-start gap-5", periods.length > 0 && "lg:grid-cols-[minmax(0,519fr)_minmax(0,701fr)]")}>
         {periods.length > 0 ? (
           <div className="flex min-w-0 flex-col gap-3">
@@ -221,7 +221,7 @@ function SalaryTabBody({
   );
 }
 
-/** SK19: skeletons in the same places, the panel and the two cards. */
+/** Skeletons in the same places, the panel and the two cards. */
 function SalaryTabSkeleton() {
   return (
     <div className="flex max-w-310 flex-col gap-5" aria-busy="true">

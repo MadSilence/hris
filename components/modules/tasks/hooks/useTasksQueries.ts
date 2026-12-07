@@ -6,7 +6,7 @@ import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
 import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TasksPage, TasksView } from "@/models/lifecycle";
 
-/** The Tasks tab, the Tasks page and the header's process slot (LIFECYCLE_PROCESSES.md § 4.12). */
+/** The Tasks tab, the Tasks page and the header's process slot. */
 export const tasksQueryKeys = {
   root: ["TASKS"] as const,
   person: (userId: string, assignee: string | null) => ["TASKS", "PERSON", userId, assignee ?? "ALL"] as const,
@@ -34,8 +34,7 @@ export const usePersonTasks = (userId: string, assignee: string | null) => {
   return useQuery<PersonTasks>({
     queryKey: tasksQueryKeys.person(userId, assignee),
     queryFn: () => internalApiClient.get<PersonTasks>(`/users/${userId}/tasks${qs({ assignee })}`),
-    // A filter change keeps the board and the counts in place until the answer comes (walk 2026-11-30: the page
-    // went back to skeletons and the counts vanished on every switch) — but never another person's board.
+    // Keep the board and counts while a filter change loads — but never another person's board.
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === userId ? previous : undefined),
   });
 };

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import PageTitle from "@/components/layout/PageTitle";
 
-/** SL14: opened by a link without the salary right — the title, then "Not available to you". */
+/** Opened by a link without the salary right — the title, then "Not available to you". */
 export function SalaryNoAccess() {
   const t = useTranslations("salary");
   return (

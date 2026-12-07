@@ -38,13 +38,9 @@ type Props = {
 };
 
 /**
- * A new review form: blank under a name, or a copy of one of the library's forms (REVIEWS_PLAN.md 9.3)
- * — either way it opens in the editor next, where everything about it can change.
- *
- * A library form is applied like any template — previewed for this company, then applied with the
- * preview's defaults — so the copy is recorded as an application and a name already taken here gets
- * the library's "(template)" suffix instead of a refusal. A library form this company added before is not
- * added twice — the template leaves it as the company has it — so the dialog opens that one instead.
+ * A new review form: blank under a name, or a copy of one of the library's forms; either way it opens in the editor.
+ * A library form is applied like any template, so a name already taken here gets the "(template)" suffix rather than a
+ * refusal, and a library form added here before is not added twice — the dialog opens that one instead.
  */
 export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existingForms = [] }: Props) {
   const t = useTranslations("reviews");
@@ -88,7 +84,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   }, [application.data]);
 
   // Only while a template is chosen: the preview keeps its last answer after a switch back to Blank, and "Added here
-  // before" then opened the old form instead of creating the blank one (walk of 2026-11-12).
+  // before" would open the old form instead of creating the blank one.
   const previewItem = template ? preview.data?.parts.flatMap((p) => p.items).find((i) => i.type === "FORM") ?? null : null;
   const addedBefore = previewItem?.outcome === "EXISTING"
     ? existingForms.find((f) => f.name === previewItem.existingName) ?? null

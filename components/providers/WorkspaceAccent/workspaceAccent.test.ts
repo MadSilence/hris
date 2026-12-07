@@ -1,8 +1,7 @@
 /**
- * `workspaceAccent` fails silently on purpose — a colour is never worth an error screen — which is exactly the
- * kind of behaviour nobody notices breaking. These pin the gates: no session and no company means no request at
- * all and the default; a failing backend means the default, not a thrown render; and a company's own address
- * wears its colour before anybody signs in.
+ * `workspaceAccent` fails silently on purpose, so nobody would notice it breaking. These pin the gates: no session
+ * and no company → no request and the default; a failing backend → the default, not a thrown render; a company's
+ * own address wears its colour before sign-in.
  */
 const cookieValue: { current: string | undefined } = { current: undefined };
 const subdomain: { current: string | null } = { current: null };

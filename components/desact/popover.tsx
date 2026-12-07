@@ -5,7 +5,6 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/cn";
 
-/* A popover (SPEC § 13.7): a quick pick or a person preview. Radius 10, the level-2 shadow; it fades in. */
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }

@@ -1,27 +1,6 @@
 /**
- * The time zones a person is offered, and how they are written.
- *
- * <h2>Why a short list and not all four hundred</h2>
- *
- * `Intl.supportedValuesOf("timeZone")` answers with every zone the browser knows — around four
- * hundred, alphabetical, starting at `Africa/Abidjan`. Correct, complete and unusable: nobody scrolls
- * past Africa looking for Warsaw, and most of those entries are aliases of each other.
- *
- * <h2>Why cities and not bare offsets</h2>
- *
- * "UTC+01:00" as a *stored value* is a fixed offset, and a fixed offset does not observe daylight
- * saving. Somebody in Warsaw who picked it would read every summer timestamp an hour early — and
- * "when did this happen" is the one question these settings exist to answer correctly.
- *
- * So the **value** stays a real zone and the **label** carries the offset the person asked to see:
- * `(UTC+01:00) Warsaw`. Searching matches the city, the region and the offset, so typing "warsaw",
- * "europe" or "+01" all find it.
- *
- * <h2>The list is a sample, not a catalogue</h2>
- *
- * One or two representative zones per offset, chosen for population. Somebody whose own city is
- * missing picks a neighbour on the same offset with the same daylight-saving rule — which is what a
- * zone actually is. A zone already stored on the person is always kept, whether it is listed or not.
+ * The time zones a person is offered: a short sample, one or two per offset; a zone already stored on the person is
+ * always kept. The value is a real zone, never a bare offset — a fixed offset ignores daylight saving.
  */
 
 /** One representative zone per offset, roughly west to east, chosen for population. */

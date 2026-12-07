@@ -4,19 +4,8 @@ import { cn } from "@/lib/cn";
 import { SCENE_LABELS, SCENES, type Scene } from "./scenes";
 
 /*
- * A ring illustration (SPEC § 10). Static — the nod belongs to loaders and Approve. Never alone: it heads an
- * empty state, an error page or a success screen, above a title, a line of text and an action.
- *
- *   s   96 px    panels, dropdowns, module headers (use the `-s` cuts, which drop the support lines)
- *   m   200 px   empty pages and tabs — the default
- *   l   360 px   onboarding, success, the website
- *
- * Decorative by default: the title beside it says the same thing. Pass `labelled` when it stands for content.
- *
- * <p><b>A scene without an `-s` cut is never shown under M 160</b> (the designers' hub fixes S, 2026-11-19;
- * `technical_documentation/ui/DESIGN_SYSTEM.md` § "Illustrations"): scaled to 96 its 3-unit support lines drop to
- * 1.2 px, under the 2 px minimum. So `size="s"` draws the scene's `-s` cut when it has one, and otherwise the scene
- * itself at 160. Home's widgets are the one exception (`keepSmall`): a widget card has no room for 160.
+ * A ring illustration (static). Decorative unless `labelled`. A scene without an `-s` cut is never drawn under 160
+ * (its lines would fall under 2 px), so `size="s"` draws the `-s` cut or the scene at 160 — except `keepSmall`.
  */
 const WIDTHS = { s: 96, m: 200, l: 360 } as const;
 /** The smallest an uncut scene is drawn — M's lower bound. */
@@ -39,7 +28,7 @@ export function Illustration({
   scene: Scene;
   size?: keyof typeof WIDTHS;
   labelled?: boolean;
-  /** Home's widgets only: an uncut scene stays at 96 (widgets Q). */
+  /** Home's widgets only: an uncut scene stays at 96. */
   keepSmall?: boolean;
   className?: string;
 }) {

@@ -15,8 +15,7 @@ export const CODE_TOO_MANY = "AUTH00031";
 
 /**
  * What a code step shows under its field: the refusal's sentence; for a wrong code the sentence and a separate *Send a
- * new code* (the designers' E, 2026-11-20); for an expired one, or one used up by wrong tries (DQ-17), the sentence with
- * its link.
+ * new code*; for an expired one, or one used up by wrong tries, the sentence with its link.
  */
 export type CodeError =
   | { kind: "text"; message: string }
@@ -27,8 +26,8 @@ export type CodeError =
 
 /**
  * A refusal from verifying a code, as {@link CodeError}. `usedUp`: this step's code was already spent by wrong tries —
- * the server then answers "expired" for it, and the step keeps saying "Too many wrong codes" instead, because the code
- * never ran out of time (DQ-17; the designers' login rule C14: never "expired" for a code that did not expire).
+ * the server then answers "expired", and the step keeps saying "Too many wrong codes": never "expired" for a code that
+ * did not expire.
  */
 export const codeErrorOf = (err: unknown, usedUp = false): CodeError => {
   const code = err instanceof ApiError ? err.code : undefined;
@@ -39,9 +38,8 @@ export const codeErrorOf = (err: unknown, usedUp = false): CodeError => {
 };
 
 /**
- * The refusal under a code's boxes. *Send a new one* / *Send a new code* sends a new code at once (the designers' fix
- * C1: every code step, the login's and the registration's). `onSend` answers null when it went, or the refusal's
- * sentence.
+ * The refusal under a code's boxes; *Send a new code* sends one at once. `onSend` answers null when it went, or the
+ * refusal's sentence.
  */
 export function CodeErrorMessage({ error, onSend, onSent }: {
   error: CodeError;
@@ -67,7 +65,7 @@ export function CodeErrorMessage({ error, onSend, onSent }: {
     </button>
   );
 
-  // E: plain text, and the action a separate link under it — the same as the signing page's code step.
+  // A wrong code: plain text, and the action a separate link under it.
   if (error.kind === "wrong") {
     return (
       <>

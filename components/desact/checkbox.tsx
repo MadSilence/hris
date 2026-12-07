@@ -8,12 +8,10 @@ import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
 /*
- * Checkboxes (SPEC § 13.12, § 13.11).
- *
- *   square   row selection: 16 px, a 1.5 px strong border, the 4 px glyph corner
+ *   square   row selection
  *   round    tasks and checklists, shaped like the ring
  *
- * Checked: the accent fill with the on-accent check. The hit area reaches 24 px around the 16 px glyph.
+ * The hit area reaches 24 px around the 16 px glyph.
  */
 type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> & {
   shape?: "square" | "round";

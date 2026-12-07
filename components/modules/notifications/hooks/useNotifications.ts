@@ -8,7 +8,7 @@ import {
 import type { InboxStatus } from "@/models/notifications";
 
 /**
- * The inbox, a page at a time (B5): newest first, one status filter and one category asked of the server; the next
+ * The inbox, a page at a time: newest first, one status filter and one category asked of the server; the next
  * page starts after the last line of the one before.
  */
 export const useNotificationPages = (status: InboxStatus, category: string | null) =>

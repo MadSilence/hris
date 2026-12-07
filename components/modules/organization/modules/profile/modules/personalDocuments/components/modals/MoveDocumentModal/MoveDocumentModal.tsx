@@ -22,7 +22,7 @@ export interface MoveDocumentModalProps {
   errorMessage?: string | null;
   onCancelAction: () => void;
   onConfirmAction: (values: MoveDocumentFormValues) => void;
-  /** T06's "New folder" in the footer. */
+  /** The "New folder" in the footer. */
   onNewFolderAction?: () => void;
 }
 
@@ -55,7 +55,7 @@ export const MoveDocumentModal: FC<MoveDocumentModalProps> = ({
     >
       <DialogContent hideClose className="sm:max-w-lg">
         <DialogHeader>
-          {/* T06: "Move 3 files" / "Pick where they go"; one file says its own name. */}
+          {/* "Move 3 files" / "Pick where they go"; one file says its own name. */}
           <DialogTitle className="truncate">
             {count === 1 && documentName
               ? t("documents.moveDocument.titleOne", { name: documentName })

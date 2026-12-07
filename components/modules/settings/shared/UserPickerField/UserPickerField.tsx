@@ -34,7 +34,7 @@ type Props = {
   id?: string;
   /**
    * A read route that answers `?q=` with people, used instead of the directory's search — for a picker an ordinary
-   * employee must be able to use whatever their directory rights (the Nominate Peers page, REVIEWS_PLAN.md 11.0).
+   * employee must be able to use whatever their directory rights (the Nominate Peers page).
    */
   searchPath?: string;
 };

@@ -18,8 +18,8 @@ import {
 type Props = { anImport: PeopleImportDTO };
 
 /**
- * Step 4 (design § 3): what is about to happen, in the product's own words, and the one choice left —
- * whether everybody with an email is invited once the import is done (decision 5).
+ * Step 4: what is about to happen, in the product's own words, and the one choice left —
+ * whether everybody with an email is invited once the import is done.
  */
 export const ConfirmStep: React.FC<Props> = ({ anImport }) => {
   const t = useTranslations("peopleImport");

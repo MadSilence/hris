@@ -28,7 +28,7 @@ export const useReviewCycles = (enabled = true) => {
   });
 };
 
-/** The cycle templates (REVIEWS_PLAN.md 11.2): the overview's Templates section and "From a Template". */
+/** The cycle templates: the overview's Templates section and "From a Template". */
 export const useReviewCycleTemplates = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<CycleSummary[]>({
@@ -101,7 +101,7 @@ export const useReviewPacket = (participantId: string) => {
   });
 };
 
-/** A person's nomination of their peers — for them to nominate, for their manager to approve (10.2). */
+/** A person's nomination of their peers — for them to nominate, for their manager to approve. */
 export const useReviewNomination = (participantId: string) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<Nomination>({
@@ -127,7 +127,7 @@ export const usePersonReviews = (userId: string) => {
   });
 };
 
-/** A cycle's calibration sessions (REVIEWS_PLAN.md 12.1). */
+/** A cycle's calibration sessions. */
 export const useCalibrations = (cycleId: string, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<CalibrationSummary[]>({
@@ -145,7 +145,7 @@ export const useCalibration = (id: string) => {
   });
 };
 
-/** A cycle's results reports (12.3): numbers only. */
+/** A cycle's results reports: numbers only. */
 export const useCycleResults = (cycleId: string, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<CycleResults>({

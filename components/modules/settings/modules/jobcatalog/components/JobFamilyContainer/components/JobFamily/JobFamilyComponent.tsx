@@ -84,8 +84,8 @@ export const JobFamilyComponent: FC<JobFamilyComponentProps> = ({
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  // A new family is sorted in by name, so it can land anywhere — including below the fold. Open it,
-  // put it in edit mode (adding positions is what you want next) and scroll it into view.
+  // A new family is sorted in by name, possibly below the fold: open it, put it in edit mode (adding
+  // positions comes next) and scroll it into view.
   useEffect(() => {
     if (!focusFamilyId) return;
     if (!all.some((f) => f.id === focusFamilyId)) return;
@@ -107,8 +107,7 @@ export const JobFamilyComponent: FC<JobFamilyComponentProps> = ({
   const archivedCount = useMemo(() => all.filter((f) => f.archived).length, [all]);
 
   const families = useMemo(() => {
-    // A switch between two views, not a widening of one. Rule:
-    // `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
+    // A switch between two views, not a widening of one.
     const inView = all.filter((f) => (showArchived ? f.archived : !f.archived));
 
     if (!needle) return inView;
@@ -419,7 +418,6 @@ const FamilySection: FC<FamilySectionProps> = ({
           />
         ))}
 
-        {/* Add-job affordance (edit mode only) as a dashed trailing row. */}
         {editing && (
           <PermissionGate resource="JOBS.TITLE" action="EDIT">
             <button
@@ -465,10 +463,7 @@ const JobRow: FC<JobRowProps> = ({
   const tCommon = useTranslations("common");
   return (
   <div className={notLast ? "border-b border-divider" : ""}>
-    {/* Archived positions stay in the list, dimmed — hiding them would make the catalogue lie
-        about what used to exist. */}
-    {/* Not dimmed: the chip says it, and fading a whole row makes its text harder to read for a
-        reason that is already on screen. Rule: ui/STATUS_AND_BADGES.md § 2. */}
+    {/* Archived positions stay in the list, not dimmed: the chip says it, and a faded row is harder to read. */}
     <div className={`${GRID} min-h-11 px-3 py-1.5`}>
       <div className="min-w-0">
         <span className="truncate text-body font-medium text-primary" title={job.description ?? undefined}>
@@ -507,15 +502,7 @@ const JobRow: FC<JobRowProps> = ({
                   {tCommon("actions.duplicate")}
                 </RowAction>
 
-                {/*
-                  The engine has had a job adapter and a full set of endpoints \u2014 preview, apply,
-                  segment apply with async status \u2014 since it was built, and the catalog offered no
-                  way in. The modal is the same one Departments, Teams, Roles and Policies use, so
-                  this is one menu item rather than a feature.
-
-                  Not offered on an archived position: the adapter refuses those, and offering an
-                  action that is certain to be skipped is the defect this wave exists to remove.
-                */}
+                {/* Not offered on an archived position: the assignment engine refuses those. */}
                 {!job.archived && (
                   <RowAction icon={<Icon icon={UserGroupIcon} size="sm" />} onClick={() => onAssignJob(job)}>
                     {t("job.assign")}

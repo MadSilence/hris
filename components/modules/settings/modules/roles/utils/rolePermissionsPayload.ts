@@ -62,18 +62,6 @@ export function draftFromPermissions(permissions: RolePermissionDTO[]): RolePerm
   return draft;
 }
 
-// Builds the PUT body. The backend does a full replace and matches actions literally
-// (MANAGE does NOT imply EDIT/VIEW), so the caller must have granted every action it
-// wants explicitly — this function never expands or infers anything.
-//
-// Rows are dropped when the combination is unsupported (422 RA00001/RA00002/RA00003)
-// or the scope list is empty. An empty list is NOT sent as a row: the backend would keep
-// the row and let can() pass, which reads as access rather than as a denial.
-//
-// It walks the draft's own resources as well as the catalogue's. The draft is built from what
-// the server returned, so a resource this build of the UI doesn't know about still gets written
-// back. Iterating the catalogue alone made every save a silent purge of anything newer than the
-// frontend — that is how roles lost their NOTIFICATION.* grants.
 /**
  * Filters behind CUSTOM grants, keyed the same way as the draft. Kept alongside rather than inside
  * it so every existing reader of the draft keeps working unchanged.
@@ -82,6 +70,10 @@ export type RoleScopeFilters = Partial<
   Record<ResourceCode, Partial<Record<AccessAction, Segment>>>
 >;
 
+// Builds the PUT body. The backend replaces wholesale and matches actions literally (MANAGE does not imply
+// EDIT/VIEW), so nothing is expanded or inferred. Unsupported combinations (422 RA00001–RA00003) and empty
+// scope lists are dropped — an empty list sent as a row would let can() pass. It walks the draft's own
+// resources as well as the catalogue's, so a resource newer than this UI is written back, not purged.
 export function buildRolePermissionsPayload(
   draft: RolePermissionsDraft,
   scopeFilters?: RoleScopeFilters,

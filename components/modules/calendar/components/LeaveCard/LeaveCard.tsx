@@ -19,26 +19,21 @@ import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWa
 type Props = {
   absence: CompanyCalendarAbsence;
   isNonWorkingDay: (d: Date) => boolean;
-  /** Pending: who else on the board is away then (N05's amber line). */
+  /** Pending: who else on the board is away then (the amber line). */
   alsoAway?: AlsoAway | null;
-  /** ↗ — the request in full (profile-time-off Q30). A rendered control, so the caller decides dialog or page. */
+  /** ↗ — the request in full. A rendered control, so the caller decides dialog or page. */
   openFull?: ReactNode;
   /** Decline / Approve — given only to someone who can decide this request. */
   onApprove?: () => void;
   onDecline?: () => void;
-  /** Approving it takes the balance below zero (WALK_QUESTIONS § 66): "Approve anyway" beside a warning. */
+  /** Approving it takes the balance below zero: "Approve anyway" beside a warning. */
   shortBalance?: boolean;
 };
 
 /**
- * The compact leave card (N04 approved, N05 pending; reduced A3): 300 wide, padding 16, gap 12. The policy and its status with ↗
- * at the top right; the dates 18/26 600, then "5 days · back Mon 23 Nov"; the person's comment as a grey bubble; on a
- * pending request the line about who else is away, and Decline / Approve for whoever can decide it. No person row, no
- * "Open request" button.
- *
- * **What it says is what the server sent** (`COMPANY_CALENDAR.md` § 6, the owner's R4): the length and the comment
- * come only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" —
- * and the dates. The card is content only; the caller places it (a popover on the board, the profile's own panel).
+ * The compact leave card (approved or pending). What it says is what the server sent: the length and the comment come
+ * only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" — and
+ * the dates. Content only; the caller places it.
  */
 export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, shortBalance }) => {
   const t = useTranslations("calendar");
@@ -57,7 +52,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
           ? t("card.workingDays", { count: absence.amount, amount: formatDayAmount(absence.amount) })
           : t("card.days", { count: absence.amount, amount: formatDayAmount(absence.amount) });
   const pending = absence.status !== "APPROVED";
-  // A3: a reader who may not see this time off — no length came, and they cannot open it — gets the policy (or
+  // A reader who may not see this time off — no length came, and they cannot open it — gets the policy (or
   // "Away"), the dates and the day they are back. No status, no comment, no ↗, no actions.
   const reduced = (absence.amount === undefined || absence.amount === null) && !absence.requestId;
 
@@ -108,7 +103,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
       </div>
 
       {absence.comment ? (
-        // The speech bubble's corner (N04): square where it "comes from", round elsewhere — no radius role says that.
+        // The speech bubble's corner: square where it "comes from", round elsewhere — no radius role says that.
         <p
           className="max-w-full self-start bg-mist px-3 py-2 text-body whitespace-pre-line text-primary"
           style={{ borderRadius: "4px 12px 12px 12px" }}

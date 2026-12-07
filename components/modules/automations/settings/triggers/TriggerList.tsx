@@ -11,9 +11,8 @@ import type { TriggerListProps } from "../../contracts";
 import { TRIGGER_CHOICES, TRIGGER_GROUPS, choiceOf, defaultTrigger, offered, type TriggerChoiceKey } from "./triggerChoices";
 
 /**
- * The trigger list (F2), inside the "What starts it" tool window: Search, then the events in their groups — People,
- * Dates, Time off, Processes. Each row 36 high, radius 8, accent-subtle on hover (§ 13.7 menu item). Picking one
- * hands the editor the trigger with its defaults; picking the row already in use keeps its settings.
+ * The trigger list: Search, then the events in their groups. Picking one hands the editor the trigger with its
+ * defaults; picking the row already in use keeps its settings.
  */
 export const TriggerList: React.FC<TriggerListProps> = ({ catalog, current, onPick }) => {
   const t = useTranslations("automationsSettings");

@@ -66,8 +66,7 @@ function sanitizeConfig(type: AttributeType, c: AttributeConfig): AttributeConfi
     minValue: isNumber ? c.minValue ?? null : null,
     maxValue: isNumber ? c.maxValue ?? null : null,
     onlyPositive: isNumber ? !!c.onlyPositive : false,
-    // Long text carries length limits too (the editor offers them) — stripping them here silently
-    // dropped what the admin typed.
+    // Long text carries length limits too (the editor offers them).
     minLength: isText || isLongText ? c.minLength ?? null : null,
     maxLength: isText || isLongText ? c.maxLength ?? null : null,
     regex: isText && c.regex?.trim() ? c.regex.trim() : null,

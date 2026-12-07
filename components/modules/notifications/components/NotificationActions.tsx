@@ -57,14 +57,9 @@ const ACTIONABLE_TYPES = new Set(["TIMEOFF_APPROVAL_REQUESTED", "TIMEOFF_CANCELL
 const PUBLIC_HOLIDAY_DRIFT_TYPE = "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT";
 
 /**
- * Renders the type-specific action controls for an actionable notification, gated by the live source
- * status (§5). This is the single place the (generic) inbox couples to a domain (time-off approve/
- * reject, the answer to a cancellation, and a holiday source drift to apply or dismiss); new actionable
- * types add a branch here. When the source is
- * no longer open, the resolved outcome is shown instead of buttons.
- *
- * Answering from the inbox also marks the notification read: the question has been dealt with, and
- * leaving it bold made the inbox claim there was still something to do.
+ * The type-specific controls of an actionable notification, gated by the live source status; once the source is no
+ * longer open, the outcome instead. The one place the generic inbox couples to a domain: a new actionable type adds
+ * a branch here. Answering from the inbox also marks it read, so the inbox does not claim something is still to do.
  */
 export const NotificationActions: FC<{ notification: Notification }> = ({ notification }) => {
   const t = useTranslations("notifications");
@@ -146,12 +141,12 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
     );
   }
 
-  // Decline is the shared window (AQ-13), as on the leave cards and Home: an optional comment, the toast
+  // Decline is the shared window, as on the leave cards and Home: an optional comment, the toast
   // "Time off declined". It answers the notification only once the decline went through.
   const params = notification.params ?? {};
   const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-  // Approving it takes the balance below zero (WALK_QUESTIONS § 66): the backend says so live, beside the status; the
+  // Approving it takes the balance below zero: the backend says so live, beside the status; the
   // button stays, says "anyway", and a mark says why.
   const short = source.details?.shortBalance === true;
 

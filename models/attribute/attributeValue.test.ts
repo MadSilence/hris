@@ -6,8 +6,7 @@ import {
 } from "@/models/attribute/attributeValue";
 
 /**
- * A SELECT value is `{ id, label }` and **the id is the identity** — see `DECISIONS.md` § "A SELECT
- * value travels as {id, label}". These cases are the boundary the rest of the frontend relies on:
+ * A SELECT value is `{ id, label }` and **the id is the identity**. These cases are the boundary the rest of the frontend relies on:
  * it reads the label and sends the id, and nothing anywhere resolves an option by its text.
  */
 describe("option values", () => {

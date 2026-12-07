@@ -41,7 +41,7 @@ The editor header: "Test run", "Turn on", "Save changes" (`automations-editor`).
 - **Who should it run for?** (DQ-02, 2026-11-20 — the five word sets; no option carries "They start right away."):
   - requests: Only new requests / Also run it now for {n} waiting requests — no hint;
   - hires: Only new hires / Also run it now for {n} recent hires — hint "First day still ahead";
-  - dates: Only dates still to come / Also run it now for {n} people it missed — no hint ("missed" looks back 30 days — the owner's default, `DECISIONS.md` § "The designers' answers of 2026-11-20");
+  - dates: Only dates still to come / Also run it now for {n} people it missed — no hint ("missed" looks back 30 days — the owner's default, `DECISIONS.md` § "Automations and live rules");
   - people: Only people who start to match / Also run it now for {n} people who match — no hint;
   - cases: Only new cases / Also run it now for {n} waiting cases — no hint.
 - If the choice sends more than 200 messages, a pending `InlineAlert` appears: "This sends **{n} messages** right away." + ☐ "I understand, send them". Turn on stays disabled until it is ticked.
@@ -118,7 +118,7 @@ The editor header: "Test run", "Turn on", "Save changes" (`automations-editor`).
 - **TestRunResult**: a list of steps with a badge, title, hint and "Send it to me". States per row: would happen, skipped, sent to you.
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-1** — (a): real cases from the last 30 days, limited to people the tester may see; with none, a made-up example person.
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-1** — (a): real cases from the last 30 days, limited to people the tester may see; with none, a made-up example person.
 
 ---
 

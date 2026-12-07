@@ -3,8 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DeleteOfficeModal } from "./DeleteOfficeModal";
 import { Office } from "@/models/office";
 
-// Rewritten to match the modal as it stands: it moved to the desact AlertDialog and renamed its
-// callbacks to *Action, so the old hand-rolled Modal/Button mocks pointed at modules that are gone.
 const mockOffice = {
   id: "1",
   name: "Berlin Office",

@@ -1,4 +1,4 @@
-/** Settings → Login & SSO (ENTERPRISE_ACCESS_DESIGN.md § 4.5). */
+/** Settings → Login & SSO. */
 export type IdentityConnectionDTO = {
   configured: boolean;
   provider: "OKTA" | "ENTRA" | "OTHER" | "GOOGLE_WORKSPACE" | "MICROSOFT_365" | null;
@@ -16,29 +16,29 @@ export type IdentityConnectionDTO = {
   scimEnabled: boolean;
   /** The provider's own second factor stands in for ours. */
   trustIdpMfa: boolean;
-  /** Only a System Owner may change the provider, its address and the two trusts (A-4) — an Admin too changes the rest. */
+  /** Only a System Owner may change the provider, its address and the two trusts — an Admin too changes the rest. */
   mayChangeProvider: boolean;
   redirectUri: string;
   samlAcsUrl: string;
   samlEntityId: string;
   scimBaseUrl: string;
-  /** `SHARED`: the company's Google Workspace or Microsoft 365 through our application (SOCIAL_SIGN_IN_DESIGN.md § 11.4). */
+  /** `SHARED`: the company's Google Workspace or Microsoft 365 through our application. */
   clientKind: "OWN" | "SHARED";
   /** The pinned organisation: Google's domain, Microsoft's tenant. */
   hostedDomain: string | null;
   tenantId: string | null;
   /** Which of Google and Microsoft a domain can be connected through on this installation. */
   domainProviders: ("GOOGLE" | "MICROSOFT")[];
-  /** What a tile in the provider's dashboard opens: our own sign-in (E-Q2). */
+  /** What a tile in the provider's dashboard opens: our own sign-in. */
   tileUrl: string;
-  /** An owner believes this provider's email without `email_verified` (T-Q1). */
+  /** An owner believes this provider's email without `email_verified`. */
   trustEmail: boolean;
-  /** `yyyy-MM-dd`: the client secret as typed, the SAML certificate as read. Warned 30 and 7 days before (E-Q4). */
+  /** `yyyy-MM-dd`: the client secret as typed, the SAML certificate as read. Warned 30 and 7 days before. */
   secretExpiresAt: string | null;
   samlCertificateExpiresAt: string | null;
-  /** How many people are linked — what *Change provider* and *Remove* undo (E-Q9). */
+  /** How many people are linked — what *Change provider* and *Remove* undo. */
   linkedCount: number;
-  /** How many people's email here differs from the one the provider sent through SCIM (B4) — shown, never reconciled. */
+  /** How many people's email here differs from the one the provider sent through SCIM — shown, never reconciled. */
   emailDriftCount: number;
   version: number | null;
 };

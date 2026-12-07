@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe("PostDialog", () => {
-  it("shows the post: the title as the dialog's name, Save, the author row and the text (N1, N2)", () => {
+  it("shows the post: the title as the dialog's name, Save, the author row and the text", () => {
     query = loaded(post());
     render(<PostDialog id="p1" onClose={jest.fn()} />);
     expect(screen.getByRole("dialog", { name: "Summer party" })).toBeInTheDocument();
@@ -56,14 +56,14 @@ describe("PostDialog", () => {
     expect(screen.getByText("Food, music and the whole team on the terrace.")).toBeInTheDocument();
   });
 
-  it("draws the cover when the post has one, and no text block for a title-only post (N1, N6)", () => {
+  it("draws the cover when the post has one, and no text block for a title-only post", () => {
     query = loaded(post({ coverFileId: "f1", body: body("") }));
     render(<PostDialog id="p1" onClose={jest.fn()} />);
     expect(screen.getByRole("img", { name: "Photo from the post" })).toBeInTheDocument();
     expect(screen.queryByText("Food, music and the whole team on the terrace.")).not.toBeInTheDocument();
   });
 
-  it("marks a saved post as saved (N1b)", () => {
+  it("marks a saved post as saved", () => {
     query = loaded(post({ saved: true }));
     render(<PostDialog id="p1" onClose={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
@@ -77,7 +77,7 @@ describe("PostDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("shows nothing, then the ring, while loading — and × at once (N4)", () => {
+  it("shows nothing, then the ring, while loading — and × at once", () => {
     jest.useFakeTimers();
     query = { isLoading: true, isError: false, error: null, refetch: jest.fn() };
     render(<PostDialog id="p1" onClose={jest.fn()} />);
@@ -90,7 +90,7 @@ describe("PostDialog", () => {
     jest.useRealTimers();
   });
 
-  it("says the post could not load, with Try again and no code (N5)", () => {
+  it("says the post could not load, with Try again and no code", () => {
     const refetch = jest.fn();
     query = { isLoading: false, isError: true, error: new ApiError("walk", { status: 500, code: "E00500" }), refetch };
     render(<PostDialog id="p1" onClose={jest.fn()} />);
@@ -136,7 +136,7 @@ describe("PostDialogRoute", () => {
   });
 });
 
-// C1: the route structure the dialog depends on. A move inside the app is caught by the `@modal` slot of the app's
+// The route structure the dialog depends on. A move inside the app is caught by the `@modal` slot of the app's
 // layout; a direct load is the post's own page, which draws the News list under the dialog.
 describe("the post's routes", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- read once, only here
@@ -152,10 +152,9 @@ describe("the post's routes", () => {
     expect(read("layout.tsx")).toMatch(/\{modal\}/);
   });
 
-  // Walk 2026-11-30: with `(.)` and no slot page under the other sections, a post opened from `/tasks` or Home crashed
-  // the router ("initialTree is not iterable"); it worked only from `/hub`. Since HARDENING_PLAN 3.5 every section has
-  // its own empty slot page, not one root catch-all (which took `/login` with it) — `test/strictRouteMatching.test.ts`
-  // checks every address; these are the two the walk met.
+  // Every section has its own empty slot page, not one root catch-all (which took `/login` with it); without them a
+  // post opened outside `/hub` crashed the router. `test/strictRouteMatching.test.ts` checks every address; these
+  // are the two that matter.
   it("catches from the app's root and matches every other address with an empty slot", () => {
     expect(fs.existsSync(path.join(app, "@modal/(.)hub"))).toBe(false);
     expect(fs.existsSync(path.join(app, "@modal/[...catchAll]"))).toBe(false);

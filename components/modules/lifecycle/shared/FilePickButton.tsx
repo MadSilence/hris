@@ -7,9 +7,8 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 
 /**
- * Choosing a file, as a button and the chosen name beside it. The browser's own file input draws its
- * "Choose File · No file chosen" in its own font and baseline, which sat crooked in every form it was put in
- * (owner, 2026-11-02); the input stays, hidden, and does the picking.
+ * Choosing a file, as a button and the chosen name beside it. The browser's own file input draws in its own font and
+ * baseline and sits crooked in a form; it stays, hidden, and does the picking.
  */
 export function FilePickButton({ id, label: labelProp, file, disabled, onPickAction }: {
   id?: string;

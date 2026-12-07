@@ -281,7 +281,7 @@ describe("NotificationActions — answering a cancellation", () => {
   });
 });
 
-describe("NotificationActions — a short balance (WALK_QUESTIONS § 66, 2026-12-05)", () => {
+describe("NotificationActions — a short balance", () => {
   it("keeps the quick Approve, says anyway, and marks that the balance goes below zero", async () => {
     approveMutateAsync.mockResolvedValue(undefined);
     render(<NotificationActions notification={notification({ source: source({ details: { shortBalance: true } }) })} />);

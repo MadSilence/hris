@@ -56,18 +56,9 @@ async function fetchMeAccess(internalApiClient: InternalApiClient): Promise<Effe
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   if (path === "/login" || path.startsWith("/auth")) return null;
 
-  // `has_session` is deliberately NOT consulted here.
-  //
-  // It is the only non-httpOnly cookie we set, which makes it the first one a script, an extension
-  // or a partial "clear site data" removes -- while the session itself, `access_token` and
-  // `refresh_token`, is httpOnly and survives. This function used to short-circuit on its absence
-  // and return `null`, and `null` is also what "this person may do nothing" looks like, so every
-  // gate on every page rendered "403 Access denied" against a perfectly good session. **A confident
-  // answer to a question nobody asked.**
-  //
-  // Asking costs one request, and the request is the only thing that actually knows. If the session
-  // really is gone the answer is a 401, and what to do about a 401 is decided in one place --
-  // `InternalApiClient`, which refreshes, then probes, and only then redirects.
+  // `has_session` is deliberately NOT consulted: it is the only non-httpOnly cookie, so the first one a script
+  // or "clear site data" removes while the session survives — and `null` here would read as "may do nothing".
+  // A dead session answers 401, which `InternalApiClient` handles (refresh, probe, then redirect).
 
   const { etag, payload: cachedPayload } = loadFromStorage();
 
@@ -90,9 +81,8 @@ async function fetchMeAccess(internalApiClient: InternalApiClient): Promise<Effe
     }
     return payload;
   } catch (err) {
-    // 401 here means the cached snapshot is worthless — drop it and answer "no access yet". Whether
-    // this is a dead session or just a rotated perm-hash is decided in one place, the API client,
-    // which redirects only after confirming the session is actually gone.
+    // 401: the cached snapshot is worthless — drop it and answer "no access yet". The API client decides
+    // whether the session is really gone.
     if (err instanceof UnauthorizedError) {
       clearPermissionsStorage();
       return null;
@@ -109,9 +99,8 @@ const useHydrated = () => useSyncExternalStore(noSubscription, () => true, () =>
 export function useAccess() {
   const { internalApiClient } = useAppDataContext();
   const hydrated = useHydrated();
-  // The last answer this browser was given (HARDENING_PLAN 5.1): pages draw from it at once while `/me/access` is
-  // asked again, instead of a skeleton until it answers. Only after hydration — the server never has it, and a first
-  // client render that differs from the server's is a hydration error. UI gating only: Java decides every request.
+  // The last answer this browser was given, so pages draw at once while `/me/access` is asked again. Only after
+  // hydration, or the first client render differs from the server's. UI gating only: Java decides every request.
   const cached = useMemo(() => (hydrated ? loadFromStorage().payload : null), [hydrated]);
 
   const query = useQuery<EffectiveAccess | null>({
@@ -122,20 +111,13 @@ export function useAccess() {
     placeholderData: cached ?? undefined,
   });
 
-  // While React hydrates, answer what the server answered — "not known yet" — even when the query already holds data.
-  // A page under a Suspense boundary (`loading.tsx`) hydrates late, after the sidebar has read /me/access: drawing
-  // the page then, against the server's skeleton, was a hydration error on every gated page (found 2026-12-01).
+  // While React hydrates, answer what the server answered ("not known yet") even when the query holds data: a page
+  // under a Suspense boundary hydrates after the sidebar has read /me/access.
   return {
     access: hydrated ? query.data ?? null : null,
     loading: !hydrated || query.isLoading,
     error: query.error,
-    /**
-     * We do not know what this person may do, as opposed to knowing they may not.
-     *
-     * Without this the two are the same value — `access: null` — and every gate concluded "no
-     * permission". With the backend down that put "403 Access denied" on every page, which is a
-     * confident answer to a question we could not ask.
-     */
+    /** We do not know what this person may do, as opposed to knowing they may not (e.g. the backend is down). */
     unavailable: hydrated && !!query.error && !query.data,
     refresh: query.refetch,
   };

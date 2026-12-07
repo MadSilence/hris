@@ -1,11 +1,6 @@
 /**
- * The company hub (COMPANY_HUB_DESIGN.md § 12.2): news, a handbook of pages, and pages people agree to.
- *
- * Every shape mirrors a record of `HubDTOs.java` field by field. Bodies are ProseMirror JSON **in a string**; a
- * `LocalDate` is `yyyy-MM-dd`, an `OffsetDateTime` an ISO string with its offset.
- *
- * `audienceLabel` is machine-readable, not words: `"EVERYONE"`, or the number of people it reaches as a decimal
- * string ("118"). The screen words it through the catalogue (`useAudienceLabel`).
+ * The company hub, mirroring `HubDTOs.java`. Bodies are ProseMirror JSON **in a string**. `audienceLabel` is not
+ * words: `"EVERYONE"` or a count as a string, worded by `useAudienceLabel`.
  */
 import type { FilterDTO } from "@/models/user/fields";
 
@@ -103,7 +98,7 @@ export type HubPage = {
 export type AgreeRequest = { revisionId: string };
 export type AgreeResult = { versionNo: number; agreedAt: string };
 
-/** CH03: one page waiting for the reader, or one they agreed to. */
+/** One must-read page waiting for the reader, or one they agreed to. */
 export type AgreementRow = {
   pageId: string;
   title: string;
@@ -114,7 +109,7 @@ export type AgreementRow = {
   /** What the meta line says: never agreed, a newer version of an agreed page, or past its date. */
   what: "NEW" | "CHANGED" | "OVERDUE" | null;
   changesCount: number;
-  /** The waiting version's "What changed" points, for a reader who agreed to an earlier one; empty otherwise (W15). */
+  /** The waiting version's "What changed" points, for a reader who agreed to an earlier one; empty otherwise. */
   whatChanged: string[];
   agreedVersion: number | null;
   previousAgreedAt: string | null;
@@ -179,7 +174,7 @@ export type PostWrite = {
   coverFileId: string | null;
   audience: HubAudience;
   pinned: boolean | null;
-  /** Stored from the start, never shown in v1 (Q-12): always false. */
+  /** Stored from the start, never shown in v1: always false. */
   showOnHome: boolean | null;
   notifyPeople: boolean | null;
 };
@@ -258,7 +253,7 @@ export type PageTree = { sectionCount: number; pageCount: number; sections: Tree
 
 export type PageCreate = { sectionId: string | null };
 
-/** The editor's view of a page: the draft, its properties, and what is published (CM06). */
+/** The editor's view of a page: the draft, its properties, and what is published. */
 export type PageEdit = {
   id: string;
   sectionId: string | null;
@@ -398,5 +393,5 @@ export type AudienceResolved = { total: number; people: PersonRef[]; label: Audi
 
 export type FileUploaded = { id: string };
 
-/** Where a hub image is read from: a session-bound route, never a public URL (design § 6.3). */
+/** Where a hub image is read from: a session-bound route, never a public URL. */
 export const hubFileUrl = (fileId: string): string => `/api/hub/files/${fileId}`;

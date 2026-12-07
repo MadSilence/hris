@@ -82,9 +82,7 @@ export default function TimeOffPoliciesSettingsContainer({
 
     const policyId = res.data?.id;
     if (policyId) {
-      // Sub-resources are keyed by policyId, so they are saved after the create — but in one call
-      // and one transaction, not eight. A refusal partway used to leave a policy that exists and is
-      // configured with half of what the person typed.
+      // Sub-resources are keyed by policyId, so they are saved after the create, in one call and one transaction.
       await saveMutation.mutateAsync({
         id: policyId,
         policy: buildUpdatePolicyRequest(values),
@@ -115,13 +113,8 @@ export default function TimeOffPoliciesSettingsContainer({
   };
 
   /**
-   * Archive confirms, per `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7.
-   *
-   * <p>It used to fire straight from the menu **with no error handling at all**, so a refused
-   * archive was completely silent. The undo toast that briefly replaced that is kept as well: the
-   * dialog answers "did you mean to", the undo answers "I meant to and I was wrong", and on an act
-   * that removes a policy from every list it is worth having both. If that turns out to be one step
-   * too many in use, the undo is the half to drop — the confirmation is the rule.
+   * Archive confirms, and also offers undo: the dialog answers "did you mean to", the undo "I was wrong".
+   * If that proves one step too many, drop the undo; the confirmation is the rule.
    */
   const confirmArchive = async () => {
     if (!archiveTarget) return;
@@ -149,10 +142,7 @@ export default function TimeOffPoliciesSettingsContainer({
     }
   };
 
-  /**
-   * Copies the policy, as a draft, under a name proposed from the original's. A dialog rather than the
-   * native prompt it was: a refusal — a name already taken — stays beside the field (SWEEP S3).
-   */
+  /** Copies the policy as a draft under a proposed name; a refusal (name taken) stays beside the field. */
 
   const handleDuplicate = (policy: TimeOffPolicy) => {
     setDuplicateError(null);
