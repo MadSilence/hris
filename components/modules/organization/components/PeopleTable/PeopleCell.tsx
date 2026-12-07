@@ -14,6 +14,7 @@ import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
 import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
+import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
 import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
@@ -138,7 +139,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
       case "hire_date":
         return date(row.hireDate);
       case "employment_type":
-        return <Text value={row.employmentType} />;
+        return <Text value={formatEmploymentType(t, row.employmentType)} />;
       case "probation_end":
         return date(row.probationEnd);
       case "termination_date":

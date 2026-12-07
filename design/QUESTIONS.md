@@ -240,3 +240,10 @@ DQ-26. Four settled points to carry into the package (no session-expiry dialog �
 asked for: the suppressed-figure state for groups under five, where a preferred name and pronouns show, the
 preboarding page's team / first-day plan / welcome, and a trial's request for more days or credits.
 **Blocks:** profile (preferred name, pronouns), the preboarding page, Settings → Subscription
+
+## Q-80 — The weekday on a day label in the Notes list · profile-notes · from code · 2026-12-06
+The boards show the weekday for recent days ("Thu, 19 Nov") and not for "28 Oct", but say no rule. The build draws it
+for the last three weeks (`NotesTab.tsx`, `WEEKDAY_DAYS = 21`). What is the rule — a number of days, the current
+month, the current year?
+Recommended: the last three weeks, as built, unless the system has a rule for every list.
+**Blocks:** nothing

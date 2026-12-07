@@ -128,7 +128,7 @@ None. Tasks themselves (the Tasks tab, the task page that "Open" leads to) are n
 
 - **Where to see it:** the person profile → Notes, `/organization/people/{id}/notes` — `components/modules/notes/`
   (`NotesTab`, `editor/NoteComposer`, `view/NoteCard`, `view/MakeTaskDialog`, `view/TaskLinkChip`). Built 2026-11-27
-  (`(claude)/development_plan/PROFILE_NOTES_PLAN.md`). **Walked 2026-11-27** at 1710 × 1112, 1470 × 956 and
+  (`(claude)/HISTORY.md` § "Profile → Notes"). **Walked 2026-11-27** at 1710 × 1112, 1470 × 956 and
   1440 × 932, measured against the boards' values (`(claude)/HISTORY.md` § "Profile → Notes"); not yet looked at by a
   person. The full package (measurements, components, `tools/overlay.html`) is
   in `design-packages/2026-11-27/` beside the repositories.

@@ -1,5 +1,5 @@
 /*
- * The Notes tab's shapes (development_plan/PROFILE_NOTES_PLAN.md; the backend's `NoteDTOs`). A body is the composer's
+ * The Notes tab's shapes (HISTORY.md § "Profile → Notes"; the backend's `NoteDTOs`). A body is the composer's
  * ProseMirror JSON as a string; it is drawn from the JSON, never as HTML (`NoteBodyView`).
  */
 

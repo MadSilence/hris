@@ -32,6 +32,14 @@
       "label": "Automation",
       "description": "Read automation rules and their run log (View); create, publish, enable and pause them (Manage). A rule can only do what its author may do by hand."
     },
+    "settingsIntegrations": {
+      "label": "Integrations",
+      "description": "The company's switches for the assistant, outside AI clients and webhooks; webhook endpoints and their log; connections to other services. Manage only."
+    },
+    "assistantMcp": {
+      "label": "Outside AI clients",
+      "description": "Connect an AI client such as Claude or ChatGPT to one's own account. It reads what the person can see and proposes changes they apply themselves; it never writes."
+    },
     "peopleProfile": {
       "label": "Profiles",
       "description": "Employee profiles and personal information. Block covers blocking, unblocking and sending a password reset."

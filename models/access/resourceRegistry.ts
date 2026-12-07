@@ -86,6 +86,20 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedActions: ["VIEW", "MANAGE"],
         supportedScopes: COMPANY_ONLY,
       },
+      {
+        // INTEGRATION_FOUNDATION_PLAN.md 8.1: the company's switches, its webhooks and its connections.
+        code: "SETTINGS.INTEGRATIONS",
+        messageKey: "settingsIntegrations",
+        supportedActions: ["MANAGE"],
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
+        // Connecting an outside AI client to one's own account; it reads and proposes, never writes.
+        code: "ASSISTANT.MCP",
+        messageKey: "assistantMcp",
+        supportedActions: ["VIEW"],
+        supportedScopes: COMPANY_ONLY,
+      },
     ],
   },
   {

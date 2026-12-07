@@ -1,0 +1,58 @@
+import { UnauthorizedError } from "@/components/clients/exceptions";
+import { toActionError } from "@/lib/errors/withActionError";
+import type { Door, Operation, OperationError } from "./operation";
+import {
+  checkTimeOff,
+  getPerson,
+  getScheduledChanges,
+  getTimeOffBalances,
+  listOrgUnits,
+  listPeopleFields,
+  listRequestsAwaitingMe,
+  listTimeOffPolicies,
+  listTimeOffRequests,
+  searchPeople,
+} from "./read";
+import { validateArgs } from "./validate";
+
+/**
+ * Every operation, in one list (INTEGRATION_FOUNDATION_PLAN.md 6.1). `registry.test.ts` snapshots it, so a changed name,
+ * description or schema is a reviewed change: a client — a model — reads these words.
+ */
+export const OPERATIONS: readonly Operation[] = [
+  listPeopleFields,
+  searchPeople,
+  getPerson,
+  getTimeOffBalances,
+  listTimeOffRequests,
+  listRequestsAwaitingMe,
+  checkTimeOff,
+  listOrgUnits,
+  listTimeOffPolicies,
+  getScheduledChanges,
+] as readonly Operation[];
+
+export const operationsFor = (door: Door): readonly Operation[] => OPERATIONS.filter((o) => o.doors.includes(door));
+
+/**
+ * Runs one operation through one door: unknown and malformed calls are refused before any service is called, and a
+ * refusal from Java comes back as a result carrying the dictionary's sentence, not as a thrown error — the reader is a
+ * model, and it should say the refusal aloud.
+ */
+export const runOperation = async (door: Door, name: string, args: unknown): Promise<unknown | OperationError> => {
+  const op = operationsFor(door).find((o) => o.name === name);
+  if (!op) return { error: { code: "UNKNOWN_OPERATION", message: `There is no operation "${name}".` } };
+  const problem = validateArgs(op.inputSchema, args);
+  if (problem) return { error: { code: "INVALID_ARGUMENTS", message: problem } };
+  try {
+    return await op.handler((args ?? {}) as Record<string, unknown>);
+  } catch (error) {
+    // A token that stopped working is the door's to answer (401, so the client refreshes), not the operation's.
+    if (error instanceof UnauthorizedError) throw error;
+    const result = await toActionError(error, `operation ${name}`);
+    return { error: { code: result.code, message: result.errorMessage ?? "Something went wrong." } };
+  }
+};
+
+export const isOperationError = (value: unknown): value is OperationError =>
+  typeof value === "object" && value !== null && "error" in value;

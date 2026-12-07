@@ -157,7 +157,8 @@
     "AReviewCycle": "без названия",
     "yourCycle": "без названия",
     "aReviewer": "Оценивающий",
-    "oneOfYourPeople": "Ваш подчинённый"
+    "oneOfYourPeople": "Ваш подчинённый",
+    "anApp": "приложение"
   },
   "presenter": {
     "withReason": "{message} Причина: {reason}",
@@ -516,6 +517,15 @@
     "span": {
       "day": "{date}, {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {весь день}}",
       "range": "{start}{startPart, select, SECOND_HALF { после обеда} other {}} – {end}{endPart, select, FIRST_HALF {, утро} other {}}"
+    },
+    "outsideClientConnected": {
+      "title": "К вашей учётной записи подключено приложение",
+      "message": "{client} теперь может читать noddo от вашего имени и предлагать изменения. Если это были не вы, отключите его в своих сеансах."
+    },
+    "integrationFailing": {
+      "title": "Интеграция перестала работать",
+      "webhookDisabled": "Вебхуки на {name} отключены: они не доходили сутки. Исправьте принимающую сторону и включите их снова.",
+      "connectionBroken": "Подключение к {name} перестало работать. Подключите его заново."
     }
   },
   "unsubscribe": {

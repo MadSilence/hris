@@ -38,4 +38,12 @@ describe("PeopleTable — computed and derived system columns", () => {
     renderWith("sys:level", "Level", [row({ level: { id: "l1", name: "Senior" } })]);
     expect(screen.getByText("Senior")).toBeInTheDocument();
   });
+
+  /** The column showed the stored code ("FULL_TIME") where the profile shows the type's name. */
+  it("shows the employment type in words, and an unknown code as it is", () => {
+    renderWith("sys:employment_type", "Employment type", [row({ employmentType: "FULL_TIME" }), row({ id: "u2", employmentType: "SEASONAL" })]);
+    expect(screen.getByText("Full-time")).toBeInTheDocument();
+    expect(screen.queryByText("FULL_TIME")).toBeNull();
+    expect(screen.getByText("SEASONAL")).toBeInTheDocument();
+  });
 });

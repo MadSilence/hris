@@ -144,6 +144,14 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   };
 
   const deviceName = (session: PersonSessionDTO) => {
+    // An outside AI client is named by itself and its host, not by a browser it does not have (1.6).
+    if (session.authMethod === "OAUTH_CLIENT") {
+      const client = session.clientName ?? session.clientHost ?? t("profile.manageAccount.sessions.unknownDevice");
+      return {
+        device: client,
+        label: t("profile.manageAccount.sessions.device", { device: client, browser: session.clientHost ?? "" }),
+      };
+    }
     const { device, browser } = deviceOf(session.userAgent);
     return {
       device: device ?? t("profile.manageAccount.sessions.unknownDevice"),

@@ -1,0 +1,270 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`the operations registry is pinned: a name, a description or a schema a model reads is a reviewed change 1`] = `
+[
+  {
+    "description": "Lists the people fields you may filter and sort by, with their type and, for choice fields, their options. Call it before search_people.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_people_fields",
+  },
+  {
+    "description": "Searches people by name and by field filters (keys from list_people_fields). Returns at most 25 people with the total count.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "description": "Field keys (from list_people_fields) to return, e.g. sys:department.",
+          "items": {
+            "maxLength": 100,
+            "type": "string",
+          },
+          "maxItems": 12,
+          "type": "array",
+        },
+        "filters": {
+          "items": {
+            "description": "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte.",
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "query": {
+          "description": "Free text: a name or an email.",
+          "maxLength": 200,
+          "type": "string",
+        },
+        "sortDir": {
+          "enum": [
+            "asc",
+            "desc",
+          ],
+          "type": "string",
+        },
+        "sortField": {
+          "maxLength": 100,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "search_people",
+  },
+  {
+    "description": "Reads one person's profile as you may see it. Fields you may not see come back as notVisibleToYou.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_person",
+  },
+  {
+    "description": "Reads a person's time-off balances per policy: what is left, what pending requests reserve, and what remains after them.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_time_off_balances",
+  },
+  {
+    "description": "Lists a person's time-off requests, optionally for one year and one status.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "status": {
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED",
+            "CANCELLED",
+          ],
+          "type": "string",
+        },
+        "year": {
+          "maximum": 2100,
+          "minimum": 2000,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_time_off_requests",
+  },
+  {
+    "description": "Lists the time-off requests waiting for your decision.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_requests_awaiting_me",
+  },
+  {
+    "description": "Says how many days a request for these dates would charge under a policy assignment, and which requests it overlaps. Use it instead of counting days.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "assignmentId": {
+          "description": "The person's policy assignment, from get_time_off_balances.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "endDate": {
+          "format": "date",
+          "type": "string",
+        },
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "startDate": {
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+        "assignmentId",
+        "startDate",
+        "endDate",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "check_time_off",
+  },
+  {
+    "description": "Looks up departments, teams, offices, legal entities or jobs by name, with their ids.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "department",
+            "team",
+            "office",
+            "legal_entity",
+            "job",
+          ],
+          "type": "string",
+        },
+        "query": {
+          "description": "Part of the name.",
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "kind",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_org_units",
+  },
+  {
+    "description": "Lists the company's time-off policies and leave types.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_time_off_policies",
+  },
+  {
+    "description": "Lists the changes already scheduled for a person, each with the day it takes effect.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_scheduled_changes",
+  },
+]
+`;

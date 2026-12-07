@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ComputerIcon } from "@hugeicons/core-free-icons";
+import { ComputerIcon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -25,6 +25,7 @@ const METHOD_LABEL = {
   GOOGLE: "sessions.method.google",
   MICROSOFT: "sessions.method.microsoft",
   EMAIL_CODE: "sessions.method.emailCode",
+  OAUTH_CLIENT: "sessions.method.outsideClient",
 } as const satisfies Record<SessionDTO["authMethod"], string>;
 
 /**
@@ -73,10 +74,13 @@ export const MySessionsSection: React.FC = () => {
         {rows.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <Icon icon={ComputerIcon} className="flex-none text-tertiary" />
+              <Icon icon={s.authMethod === "OAUTH_CLIENT" ? LinkSquare02Icon : ComputerIcon} className="flex-none text-tertiary" />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-body font-medium text-primary">{describeUserAgent(s.userAgent, t)}</span>
+                  <span className="truncate text-body font-medium text-primary">{s.authMethod === "OAUTH_CLIENT"
+                      ? t("sessions.outsideClient", { client: s.clientName ?? s.clientHost ?? "", host: s.clientHost ?? "" })
+                      : describeUserAgent(s.userAgent, t)}
+                  </span>
                   {s.isCurrent && <StatusBadge status="active" label={t("sessions.thisBrowser")} />}
                 </div>
                 <p className="truncate text-hint text-tertiary">

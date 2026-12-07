@@ -157,7 +157,8 @@
     "AReviewCycle": "A review cycle",
     "yourCycle": "your cycle",
     "aReviewer": "A reviewer",
-    "oneOfYourPeople": "One of your people"
+    "oneOfYourPeople": "One of your people",
+    "anApp": "an app"
   },
   "presenter": {
     "withReason": "{message} Reason: {reason}",
@@ -516,6 +517,15 @@
     "span": {
       "day": "{date}, {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {all day}}",
       "range": "{start}{startPart, select, SECOND_HALF { afternoon} other {}} – {end}{endPart, select, FIRST_HALF { morning} other {}}"
+    },
+    "outsideClientConnected": {
+      "title": "An app was connected to your account",
+      "message": "{client} can now read noddo as you and propose changes. If this wasn't you, end it in your sessions."
+    },
+    "integrationFailing": {
+      "title": "An integration stopped working",
+      "webhookDisabled": "Webhooks to {name} were switched off after failing for a day. Fix the receiving side, then switch them back on.",
+      "connectionBroken": "The connection to {name} stopped working. Connect it again."
     }
   },
   "unsubscribe": {

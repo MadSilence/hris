@@ -23,6 +23,9 @@ export const PUBLIC_BACKEND_EXACT_PATHS = [
 ] as const;
 
 export const PUBLIC_BACKEND_PREFIX_PATHS = [
+  // An outside client's OAuth (INTEGRATION_FOUNDATION_PLAN.md batch 1): the metadata and the token request come from a
+  // client that has no session, and a browser's session must never ride along into a token exchange.
+  "/public/oauth/",
   // Forgot password and the reset link: the person cannot sign in, and the token is the credential.
   // The signed-in change (`/me/password`) is deliberately not here — it needs the session.
   "/auth/password/",

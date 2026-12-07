@@ -816,6 +816,27 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: securityUserId ? `/organization/people/${securityUserId}/personal` : "/settings/tech/login-and-sso",
       };
     }
+    case "OUTSIDE_CLIENT_CONNECTED":
+      // Only to the person whose account it is (INTEGRATION_FOUNDATION_PLAN.md 1.8); ending it is in their sessions.
+      return {
+        title: t("presenter.outsideClientConnected.title"),
+        message: t("presenter.outsideClientConnected.message", { client: str(p.clientName) || t("fallback.anApp") }),
+        icon: SquareLock02Icon,
+        href: "/preferences",
+      };
+    case "INTEGRATION_FAILING": {
+      // To whoever set it up (4.2, 5.3). Settings → Integrations has no screen yet (8.4), so there is nowhere to send them.
+      const name = str(p.name) || t("fallback.anApp");
+      return {
+        title: t("presenter.integrationFailing.title"),
+        message:
+          str(p.event) === "WEBHOOK_ENDPOINT_DISABLED"
+            ? t("presenter.integrationFailing.webhookDisabled", { name })
+            : t("presenter.integrationFailing.connectionBroken", { name }),
+        icon: Alert02Icon,
+        href: null,
+      };
+    }
     // Performance reviews (REVIEWS_DESIGN.md § 8.3). A review's own page is the reviewer's; a cycle's is its runner's.
     case "REVIEW_CYCLE_LAUNCHED": {
       return {
@@ -1025,7 +1046,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/hub/manage",
       };
     }
-    // Notes about a person (PROFILE_NOTES_PLAN.md; PN6): who and about whom, never the note's text.
+    // Notes about a person (HISTORY.md § "Profile → Notes"; PN6): who and about whom, never the note's text.
     case "PERSON_NOTE_MENTIONED":
       return {
         title: t("presenter.noteMention.title"),

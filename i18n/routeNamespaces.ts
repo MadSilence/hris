@@ -25,6 +25,7 @@ export const AREA_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   "(company-login)/company-login": [],
   "(company)/(auth)": [],
   "(company)/m": ["firstRun","signing"],
+  "(company)/oauth": [],
   "(company)/preboarding": ["lifecycle","signing"],
   "(company)/sign": ["signing"],
   "(company)/unsubscribe": ["notifications"],

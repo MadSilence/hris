@@ -10,6 +10,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from "@/components/clients/exceptions";
+import { scopedBearer } from "./bearerScope";
 import { cookies, headers as nextHeaders } from "next/headers";
 import publicConfig from "@/config/publicConfig";
 import { backendTunnelHeaders } from "@/config/backendTunnel";
@@ -159,6 +160,17 @@ export class HrisApiClient {
     return this.send(path, { method: init.method, body: init.body, headers, cache: "no-store" });
   }
 
+  /**
+   * A passthrough whose answer is the caller's to read whatever its status — the OAuth endpoints, whose refusals are
+   * the client's protocol (`{"error": "invalid_grant"}`), not the app's. No session travels on a public path.
+   */
+  public async raw(path: string, init: { method: string; body?: string; contentType?: string }): Promise<Response> {
+    const headers = await this.prepareHeaders(path);
+    headers.set("Accept", "application/json");
+    if (init.contentType) headers.set("Content-Type", init.contentType);
+    return this.send(path, { method: init.method, body: init.body, headers, cache: "no-store" });
+  }
+
   /** A POST with no body either way and headers of its own — sign-out, which sends only the refresh cookie. */
   public async postNoContent(path: string, extraHeaders?: Record<string, string>): Promise<void> {
     const headers = await this.prepareHeaders(path);
@@ -246,6 +258,8 @@ export class HrisApiClient {
    * the refresh token the browser still holds, and its next request would be refused. Null when it could not renew.
    */
   private async renewSession(): Promise<string | null> {
+    // A client's token is its client's to refresh, never through the browser's cookies.
+    if (scopedBearer()) return null;
     let store: Awaited<ReturnType<typeof cookies>>;
     try {
       store = await cookies();
@@ -337,8 +351,8 @@ export class HrisApiClient {
   }
 
   private async prepareHeaders(path: string) {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(ACCESS_COOKIE)?.value ?? "";
+    // A door that is not the browser calls as its client's person (bearerScope.ts); the cookie is not read at all.
+    const token = scopedBearer() ?? (await cookies()).get(ACCESS_COOKIE)?.value ?? "";
     const headers = new Headers();
 
     if (!isPublicBackendPath(path) && token) {
