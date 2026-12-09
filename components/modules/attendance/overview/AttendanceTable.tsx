@@ -10,6 +10,7 @@ import { formatAmounts } from "@/components/modules/attendance/lib";
 import type { Messages } from "@/i18n/messages";
 import { useDisplayLocale } from "@/lib/date";
 import { useRowWindow } from "@/components/ui/DataTable";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   rows: AttendanceReportRow[];
@@ -23,7 +24,7 @@ type Props = {
 };
 
 export const personName = (p: AttendanceReportRow["person"]) =>
-  `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.email || "";
+  displayName(p) || p.email || "";
 
 type AttendanceColumn = {
   key: string;

@@ -3,7 +3,18 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Calendar03Icon,
+  CalendarClockIcon,
+  ChartIncreaseIcon,
+  Coins01Icon,
+  MinusSignCircleIcon,
+  PlusSignCircleIcon,
+  UserIcon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
@@ -17,13 +28,13 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { GroupControl, bandTitle, groupingLabel, type PeopleGrouping } from "@/components/ui/Grouping";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { showError } from "@/lib/errors/errorToast";
 import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import type { SalaryPayPeriodRowDTO, SalarySalariesRowDTO } from "@/models/salary";
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
 import { usePayLines } from "../lib/usePayLines";
-import { CurrencyPills, PILLS_SHOWN, byPeople } from "../components/CurrencyPills";
+import { CurrencyPills, PILLS_SHOWN, byPeople, useWholeListCounts } from "../components/CurrencyPills";
 import { PinnedTotal } from "../components/PinnedTotal";
 import { BreakdownLink, RowBreakdown } from "../components/RowBreakdown";
 import { AmountText, PayPeriodsDialog } from "../payPeriods/PayPeriodsDialog";
@@ -33,8 +44,10 @@ import {
   NumberCell,
   OpenToggle,
   PAY_PERIOD_GRID,
+  PAY_PERIOD_MIN,
   PersonCell,
   SALARIES_GRID,
+  SALARIES_MIN,
   SalaryGrid,
   SalaryGroupSection,
   SalarySkeletonRow,
@@ -91,6 +104,15 @@ export function SalaryPageContainer() {
     }
   };
 
+  const group = (
+    <GroupControl<SalaryGrouping>
+      grouping={view.grouping}
+      options={availableSalaryGroupings(view.tab === "PAY_PERIOD" ? payPeriod.data?.rows ?? [] : salaries.data?.rows ?? [])}
+      onChange={setGrouping}
+      labelOf={(g) => (g === "CURRENCY" ? t("page.groupCurrency") : groupingLabel(tCommon, g as PeopleGrouping))}
+    />
+  );
+
   return (
     <div className="flex h-(--page-fill-height) min-h-0 flex-col">
       <section className="flex flex-none items-center gap-3">
@@ -119,14 +141,7 @@ export function SalaryPageContainer() {
             <SearchBox size="md" fullWidth value={search} onChange={setSearch} className="w-65" aria-label={t("page.search")} />
             <FilterPopover fields={fields.data ?? []} isLoadingFields={fields.isLoading} value={view.filters} onChange={setFilters} />
             <span className="flex-1" />
-            <GroupControl<SalaryGrouping>
-              grouping={view.grouping}
-              options={availableSalaryGroupings(
-                view.tab === "PAY_PERIOD" ? payPeriod.data?.rows ?? [] : salaries.data?.rows ?? [],
-              )}
-              onChange={setGrouping}
-              labelOf={(g) => (g === "CURRENCY" ? t("page.groupCurrency") : groupingLabel(tCommon, g as PeopleGrouping))}
-            />
+            {view.tab === "PAY_PERIOD" ? group : null}
             {view.tab === "PAY_PERIOD" ? (
               <PeriodSwitch
                 label={payPeriod.data?.period ? { periodStart: payPeriod.data.period.start, periodEnd: payPeriod.data.period.end } : null}
@@ -146,6 +161,7 @@ export function SalaryPageContainer() {
                 ]}
               />
             )}
+            {view.tab === "SALARIES" ? group : null}
           </div>
 
           {view.tab === "PAY_PERIOD" ? (
@@ -283,6 +299,7 @@ function PayPeriodTab({
   const [periodsOf, setPeriodsOf] = useState<SalaryPayPeriodRowDTO["person"] | null>(null);
   const [allTotals, setAllTotals] = useState(false);
   const data = report.data;
+  const pillCounts = useWholeListCounts(data?.currencies, view.query.trim().length >= 2);
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const state = useListState({
     error: report.error,
@@ -298,11 +315,11 @@ function PayPeriodTab({
     },
   });
   const columns = [
-    { key: "person", label: t("page.person") },
-    { key: "toBePaid", label: t("page.toBePaid"), align: "end" as const },
-    { key: "salary", label: t("page.salary"), align: "end" as const },
-    { key: "takenOff", label: t("page.takenOff"), align: "end" as const },
-    { key: "added", label: t("page.added"), align: "end" as const },
+    { key: "person", label: t("page.person"), icon: UserIcon },
+    { key: "toBePaid", label: t("page.toBePaid"), icon: Wallet01Icon, align: "end" as const },
+    { key: "salary", label: t("page.salary"), icon: Coins01Icon, align: "end" as const },
+    { key: "takenOff", label: t("page.takenOff"), icon: MinusSignCircleIcon, align: "end" as const },
+    { key: "added", label: t("page.added"), icon: PlusSignCircleIcon, align: "end" as const },
     { key: "open", label: "" },
     { key: "rest", label: "" },
   ];
@@ -336,7 +353,7 @@ function PayPeriodTab({
           className="relative pb-4 pl-[calc(var(--edge)+32px)]"
           lines={r.lines.map((line) => lineWords(line, r, "table"))}
           totalLabel={t("period.toBePaid")}
-          total={m(r.toBePaid)}
+          total={money({ amount: r.toBePaid, currency: r.currency }, { cents: true })}
           links={
             <>
               <BreakdownLink href={profileTab(r.person.id, "salary")}>{t("payPeriods.openSalary")}</BreakdownLink>
@@ -369,10 +386,10 @@ function PayPeriodTab({
   return (
     <>
       <div className="mt-5 flex-none">
-        {data ? <CurrencyPills counts={data.currencies} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
+        {pillCounts ? <CurrencyPills counts={pillCounts} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
       </div>
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
-        <SalaryGrid columns={columns} template={PAY_PERIOD_GRID} overlay={state.overlay} label={t("page.tabs.payPeriod")}>
+        <SalaryGrid columns={columns} template={PAY_PERIOD_GRID} minWidth={PAY_PERIOD_MIN} overlay={state.overlay} label={t("page.tabs.payPeriod")}>
           {state.loading
             ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={PAY_PERIOD_GRID} cells={4} />)
             : groups
@@ -447,10 +464,11 @@ function SalariesTab({
 }) {
   const t = useTranslations("salary");
   const tCommon = useTranslations("common");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent } = useMoney();
   const [allTotals, setAllTotals] = useState(false);
   const data = report.data;
+  const pillCounts = useWholeListCounts(data?.currencies, view.query.trim().length >= 2);
   const rows = useMemo(() => (data?.rows ?? []).map((r) => ({ ...r, currency: r.current.currency })), [data]);
   const state = useListState({
     error: report.error,
@@ -466,11 +484,12 @@ function SalariesTab({
   });
   const year = view.unit === "YEAR";
   const columns = [
-    { key: "person", label: t("page.person") },
-    { key: "salary", label: t("page.salary"), align: "end" as const },
-    { key: "raise", label: t("page.lastRaise"), align: "end" as const },
-    { key: "since", label: t("page.since"), align: "end" as const },
-    { key: "next", label: t("page.nextChange"), align: "end" as const },
+    { key: "person", label: t("page.person"), icon: UserIcon },
+    { key: "salary", label: t("page.salary"), icon: Coins01Icon },
+    { key: "raise", label: t("page.lastRaise"), icon: ChartIncreaseIcon },
+    { key: "since", label: t("page.since"), icon: Calendar03Icon },
+    { key: "next", label: t("page.nextChange"), icon: CalendarClockIcon },
+    { key: "rest", label: "" },
   ];
   // Year is a month × 12; an hourly person stays "€30 an hour" in both.
   const scaled = (amount: number, currency: string, basis: "MONTH" | "HOUR") =>
@@ -488,8 +507,8 @@ function SalariesTab({
       style={{ gridTemplateColumns: SALARIES_GRID }}
     >
       <PersonCell person={r.person} />
-      <NumberCell className="font-semibold text-primary">{scaled(r.current.amount, r.current.currency, r.current.basis)}</NumberCell>
-      <span role="cell" className="flex justify-end px-3">
+      <NumberCell start className="font-semibold text-primary">{scaled(r.current.amount, r.current.currency, r.current.basis)}</NumberCell>
+      <span role="cell" className="flex px-3">
         {r.lastChange?.kind === "START" ? (
           <span className="text-body text-tertiary">{t("page.new")}</span>
         ) : r.lastChange && r.lastChange.percent !== null && (r.lastChange.kind === "RAISE" || r.lastChange.kind === "CUT") ? (
@@ -503,12 +522,13 @@ function SalariesTab({
           <span className="text-body text-tertiary">{t("none")}</span>
         )}
       </span>
-      <NumberCell className="text-secondary">{r.since ? formatDate(r.since) : t("none")}</NumberCell>
-      <NumberCell className={r.next ? "text-primary" : "text-tertiary"}>
+      <NumberCell start className={r.since ? "text-secondary" : "text-tertiary"}>{r.since ? formatDate(r.since) : t("none")}</NumberCell>
+      <NumberCell start className={r.next ? "text-secondary" : "text-tertiary"}>
         {r.next
           ? t("page.nextOn", { amount: scaled(r.next.amount, r.next.currency, r.current.basis), date: formatDate(r.next.effectiveFrom) })
           : t("none")}
       </NumberCell>
+      <span />
     </Link>
   );
 
@@ -519,12 +539,12 @@ function SalariesTab({
   return (
     <>
       <div className="mt-5 flex-none">
-        {data ? <CurrencyPills counts={data.currencies} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
+        {pillCounts ? <CurrencyPills counts={pillCounts} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
       </div>
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
-        <SalaryGrid columns={columns} template={SALARIES_GRID} overlay={state.overlay} label={t("page.tabs.salaries")}>
+        <SalaryGrid columns={columns} template={SALARIES_GRID} minWidth={SALARIES_MIN} overlay={state.overlay} label={t("page.tabs.salaries")}>
           {state.loading
-            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={SALARIES_GRID} cells={4} />)
+            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={SALARIES_GRID} cells={4} start />)
             : groups
               ? groups.map((g) => (
                   <SalaryGroupSection
@@ -547,12 +567,13 @@ function SalariesTab({
             label: t("page.total", { currency: total.currency }),
             note: t("page.people", { count: total.people }),
             cells: [
-              <span key="s" className="block text-right font-semibold text-primary tabular-nums">
+              <span key="s" className="block font-semibold text-primary tabular-nums">
                 {money({ amount: year ? total.monthly * 12 : total.monthly, currency: total.currency })}
               </span>,
               <span key="r" />,
               <span key="d" />,
               <span key="n" />,
+              <span key="x" />,
             ],
           }))}
           footer={

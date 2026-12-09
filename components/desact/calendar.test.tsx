@@ -29,6 +29,23 @@ describe("Calendar — a range", () => {
     expect(day("2026-11-01").dataset.inRange).toBe("true");
   });
 
+  it("draws the range as one capsule whose round ends reach past the end circles", () => {
+    render(<Calendar mode="range" selected={{ from: nov(3), to: nov(5) }} onSelect={() => {}} defaultMonth={nov(1)} />);
+    const capsule = (iso: string) => day(iso).parentElement!.querySelector("[data-capsule]")!;
+    expect(capsule("2026-11-03").className).toContain("rounded-l-pill");
+    expect(capsule("2026-11-03").className).toContain("left-[calc(50%-21px)]");
+    expect(capsule("2026-11-05").className).toContain("rounded-r-pill");
+    expect(capsule("2026-11-04").getAttribute("data-capsule")).toBe("middle");
+  });
+
+  it("puts days off on a grey tile, but not inside the range", () => {
+    // Outside a company the days off are Saturday and Sunday: 7 and 8 Nov 2026.
+    render(<Calendar mode="range" selected={{ from: nov(6), to: nov(7) }} onSelect={() => {}} defaultMonth={nov(1)} />);
+    expect(day("2026-11-08").parentElement).toHaveAttribute("data-day-off", "true");
+    expect(day("2026-11-07").parentElement).not.toHaveAttribute("data-day-off");
+    expect(day("2026-11-09").parentElement).not.toHaveAttribute("data-day-off");
+  });
+
   it("draws only the month's own days", () => {
     render(<Calendar mode="single" onSelect={() => {}} defaultMonth={nov(1)} />);
     expect(day("2026-10-31")).toBeNull();
@@ -62,5 +79,17 @@ describe("Calendar — a single day", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(onToday).toHaveBeenCalled();
     expect(onClear).toHaveBeenCalled();
+  });
+});
+
+describe("Calendar — today", () => {
+  beforeAll(() => jest.useFakeTimers({ now: new Date(2026, 10, 18, 9, 0, 0) }));
+  afterAll(() => jest.useRealTimers());
+
+  it("is a tint without a ring — the ring means picked", () => {
+    render(<Calendar mode="single" onSelect={() => {}} defaultMonth={nov(1)} />);
+    expect(day("2026-11-18")).toHaveAttribute("data-today", "true");
+    expect(day("2026-11-18").className).toContain("bg-accent-muted");
+    expect(day("2026-11-18").className).not.toContain("ring");
   });
 });

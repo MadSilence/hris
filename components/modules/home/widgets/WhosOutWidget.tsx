@@ -27,6 +27,7 @@ import type { HomeWidgetProps } from "./catalogue";
 import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
+import { givenName } from "@/models/user/personName";
 
 const PENDING = new Set(["PENDING", "CANCELLATION_PENDING"]);
 const AUDIENCE_KEY = "home.whosOut.audience";
@@ -203,7 +204,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             outToday.length > 0 && (
               <span className="flex -space-x-2">
                 {outToday.slice(0, 3).map((p) => {
-                  const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                  const name = fullName(p) || t("card.unnamed");
                   return <PersonFace key={`${p.userId}-${p.startDate}`} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
                 })}
               </span>
@@ -224,7 +225,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
           <WidgetScroll>
             <ul className="flex flex-col divide-y divide-divider">
               {people.map((p) => {
-                const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                const name = fullName(p) || t("card.unnamed");
                 return (
                   <li key={`${p.userId}-${p.startDate}`}>
                     <Link
@@ -283,7 +284,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             {lanes.map((row) => (
               <li key={row.map(({ p }) => `${p.userId}-${p.startDate}`).join("|")} className="grid grid-cols-5 gap-1">
                 {row.map(({ p, first, last: lastIndex, runsOff }) => {
-              const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+              const name = fullName(p) || t("card.unnamed");
               const color = leaveClasses(p.policyColor);
               const pending = PENDING.has(p.status);
               const oneDay = first === lastIndex && !runsOff;
@@ -305,10 +306,10 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         <span className="truncate pr-2">
                           {oneDay
                             ? rowHalf(p)
-                              ? t("whosOut.laneHalf", { name: p.firstName ?? name, part: rowHalf(p) ?? "" })
-                              : (p.firstName ?? name)
+                              ? t("whosOut.laneHalf", { name: givenName(p) || name, part: rowHalf(p) ?? "" })
+                              : (givenName(p) || name)
                             : t("whosOut.lane", {
-                                name: p.firstName ?? name,
+                                name: givenName(p) || name,
                                 type: typeOf(p, away).toLocaleLowerCase(locale),
                                 runsOff: runsOff ? "yes" : "no",
                                 back: back(p),
@@ -333,7 +334,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             ) : (
               <ul className="flex flex-col gap-2">
                 {upcoming.map((p) => {
-                  const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                  const name = fullName(p) || t("card.unnamed");
                   return (
                     <li key={`${p.userId}-${p.startDate}`}>
                       {/* A person opens the calendar on them, not their profile. */}
@@ -343,7 +344,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         className="flex min-w-0 items-center gap-2 rounded-control text-label font-normal hover:bg-row-hover"
                       >
                         <PersonFace name={name} avatarUrl={p.avatarUrl} size={24} />
-                        <span className="shrink-0 font-medium text-primary">{p.firstName ?? name}</span>
+                        <span className="shrink-0 font-medium text-primary">{givenName(p) || name}</span>
                         <span className="min-w-0 truncate text-tertiary">{typeOf(p, away).toLocaleLowerCase()}</span>
                         <span className="ml-auto shrink-0 text-secondary">{spanText(rowSpan(p), { weekday: true, hideYear: true })}</span>
                       </Link>

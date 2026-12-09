@@ -252,10 +252,14 @@ const numericParts = (date: Date, zone: string | undefined): { day: string; mont
 /**
  * The short style for panels and dialogs: no year for the current year, the year on both ends of a range crossing
  * one. One date with its weekday takes a comma ("Fri, 20 Nov"); a span does not. `hideYear` drops the year always.
+ * `weekday` names the day only where no year is written: "Thu, 12 Nov" this year, "14 Dec 2025" in another — a
+ * weekday beside a year is noise, and a day label means the same in every list.
  */
 export type ShortDateOptions = {
   weekday?: boolean;
   hideYear?: boolean;
+  /** The year even in the current one — a date in a sentence or a table cell ("since 1 Jul 2026"). */
+  withYear?: boolean;
   language?: string;
   today?: Date;
   dateStyle?: CompanyDateStyle;
@@ -287,9 +291,9 @@ export const formatShortDate = (value: string | Date | null | undefined, options
   const { mf, locale } = shapes(options);
   const thisYear = (options?.today ?? new Date()).getFullYear();
   const dm = mf ? `${monthName(date, locale)} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale)}`;
-  const withYear =
-    options?.hideYear || date.getFullYear() === thisYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
-  return options?.weekday ? `${weekdayName(date, locale)}, ${withYear}` : withYear;
+  const dropYear = options?.hideYear || (!options?.withYear && date.getFullYear() === thisYear);
+  const withYear = dropYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
+  return options?.weekday && withYear === dm ? `${weekdayName(date, locale)}, ${withYear}` : withYear;
 };
 
 /**
@@ -312,7 +316,9 @@ export const formatShortRange = (
   const { mf, locale, afterWeekday } = shapes(options);
   const thisYear = (options?.today ?? new Date()).getFullYear();
   const crossesYear = a.getFullYear() !== b.getFullYear();
-  const wd = (d: Date) => (options?.weekday ? `${weekdayName(d, locale)}${afterWeekday}` : "");
+  const yearless = options?.hideYear || (!crossesYear && a.getFullYear() === thisYear);
+  const weekday = Boolean(options?.weekday) && yearless;
+  const wd = (d: Date) => (weekday ? `${weekdayName(d, locale)}${afterWeekday}` : "");
 
   if (crossesYear || a.getMonth() !== b.getMonth()) {
     // Both ends in full; a span crossing a year names the year on both, one away from this year at its end.
@@ -328,7 +334,7 @@ export const formatShortRange = (
 
   const month = monthName(a, locale);
   const year = options?.hideYear || a.getFullYear() === thisYear ? null : a.getFullYear();
-  if (options?.weekday) {
+  if (weekday) {
     // Each end its weekday: "Wed 25 – Fri 27 Nov", "Wed, Nov 25 – Fri, Nov 27".
     const left = mf ? `${wd(a)}${month} ${a.getDate()}` : `${wd(a)}${a.getDate()}`;
     const right = mf ? `${wd(b)}${month} ${b.getDate()}` : `${wd(b)}${b.getDate()} ${month}`;

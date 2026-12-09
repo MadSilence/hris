@@ -172,3 +172,341 @@ None blocks this.
 - **DT5: one gap under the profile's tab row, 40, for every tab** — the owner's call between Documents' 24 and Time
   off's and Notes' 40. `ProfileShell` gives it (`pb-10`, the system's 40); Notes' own 8 on top is gone, so it is 40
   there too. No other tab adds space of its own above its content.
+
+
+
+---
+
+# Round of 8 Dec 2026 — drag into a folder, a new folder while uploading (D1–D4)
+
+
+## Documents — drag a file into a folder; a new folder while uploading
+
+Added 2026-12-08 — approved by Ulia (frames D1–D4). Built on the existing documents-tab screens (upload M3, move T06, list V2). Full description: `handoffs/2026-12-08-answers-and-documents/FIXES-documents.md`.
+
+### States
+| State | Frame |
+|---|---|
+| Upload dialog, Folder menu open, ends with "New folder…" | D1 |
+| New folder typed in the Folder field | D2 |
+| Dragging an uploaded file onto a folder tile | D3 |
+| Dropped: toast "Moved to {Folder}" + Undo | D4 |
+Empty name / existing name errors are text only (see FIXES); every other state of the tab is as built.
+
+---
+
+### Built
+- Drag: a row (or the selection it belongs to) drags onto a folder tile — the row at 40 %, a ghost (file-type tile + name, or "3 files"), the tile in `--accent-subtle` with a 1.5 dashed `--accent-ring` line drawn around the folder and its tab. A drop moves through the batch Move (Move to…'s permission), the toast "Moved to {Folder}" with Undo puts each file back into the folder it came from. Esc or a drop elsewhere cancels; a file already in that folder is left alone. Not offered while searching.
+- Upload: the Folder menu ends with "New folder…" (accent, dashed plus tile) past a hairline; the field becomes a focused name field with the folder icon, the hint and "Pick an existing one". On Upload: "Name the folder" / "There’s already a folder called {name}" under the field; the folder is made in the folder open now, then the files go into it; a retry of failed files reuses it. The drop zone is 220 high.
+- The new folder takes the plain folder and gray, which is what New folder gives today — "the first unused" look does not exist in the code (open with the designers).
+
+### Icons drawn by hand on the board — use these Hugeicons
+- D1 "New folder…" plus in the dashed tile → `PlusSignIcon` 16.
+- D2 folder icon in the name field → `Folder01Icon` 16, `--text-tertiary`.
+- D4 toast tick → `Tick02Icon` 12 (in the green success circle, as every success toast).
+- D3 the dashed outline around the folder shape is an SVG path, not an icon: 1.5 px dashed `--accent-ring` following the tile and its tab.
+
+### Words of this round
+
+### Words — documents-tab
+
+Every visible string per frame, top to bottom, as drawn (the sidebar is left out; in dialog frames the page behind the scrim is listed too, marked as such where it matters). English, sentence case. The spec’s Words rules apply.
+
+#### D1-UploadFolderMenu
+_D1 · Upload: the Folder menu ends with “New folder…”_
+
+- MA
+- Meryem Alaoui
+- Manager
+- Team
+- With us
+- Senior product designer
+- Tomas Petrauskas
+- TP
+- Design
+- 2 y 4 m
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Folders
+- 4
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 28 files
+- Training
+- 2 files
+- Not in a folder
+- 7
+- All documents
+- 44
+- Starred
+- Name
+- Category
+- Who can see
+- Uploaded
+- Passport.pdf
+- Visible
+- 3 Feb 2024
+- Employment contract.pdf
+- 14 Jul 2024
+- Offer letter.docx
+- 2 Jul 2024
+- Equipment handover.xlsx
+- —
+- Hidden
+- 15 Jul 2024
+- Photo for the badge.jpg
+- 10 Jul 2024
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- 20 Jul 2024
+- Old certificates.zip
+- Certificates
+- 9 Sep 2025
+- Upload documents
+- To Meryem Alaoui’s documents
+- Drop files here
+- or
+- choose them
+- Visa 2026.pdf
+- 1.1 MB
+- Residence card — both sides.jpg
+- 2.3 MB
+- Folder
+- New folder…
+- (optional)
+- No category
+- Hidden from Meryem
+- Visible to Meryem
+- Only people with access to Meryem’s documents see them.
+- Cancel
+- Upload 2 files
+
+#### D2-UploadNewFolder
+_D2 · New folder typed right in the Folder field; created with the upload_
+
+- MA
+- Meryem Alaoui
+- Manager
+- Team
+- With us
+- Senior product designer
+- Tomas Petrauskas
+- TP
+- Design
+- 2 y 4 m
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Folders
+- 4
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 28 files
+- Training
+- 2 files
+- Not in a folder
+- 7
+- All documents
+- 44
+- Starred
+- Name
+- Category
+- Who can see
+- Uploaded
+- Passport.pdf
+- Visible
+- 3 Feb 2024
+- Employment contract.pdf
+- 14 Jul 2024
+- Offer letter.docx
+- 2 Jul 2024
+- Equipment handover.xlsx
+- —
+- Hidden
+- 15 Jul 2024
+- Photo for the badge.jpg
+- 10 Jul 2024
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- 20 Jul 2024
+- Old certificates.zip
+- Certificates
+- 9 Sep 2025
+- Upload documents
+- To Meryem Alaoui’s documents
+- Drop files here
+- or
+- choose them
+- Visa 2026.pdf
+- 1.1 MB
+- Residence card — both sides.jpg
+- 2.3 MB
+- Folder
+- Salaries
+- New folder — it’s created with the upload.
+- Pick an existing one
+- (optional)
+- No category
+- Hidden from Meryem
+- Visible to Meryem
+- Only people with access to Meryem’s documents see them.
+- Cancel
+- Upload 2 files
+
+#### D3-DragToFolder
+_D3 · Drag an uploaded file onto a folder tile: the tile is the drop target_
+
+- MA
+- Meryem Alaoui
+- Manager
+- Team
+- With us
+- Senior product designer
+- Tomas Petrauskas
+- TP
+- Design
+- 2 y 4 m
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Folders
+- 4
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 28 files
+- Training
+- 2 files
+- Not in a folder
+- 7
+- All documents
+- 44
+- Starred
+- Name
+- Category
+- Who can see
+- Uploaded
+- Passport.pdf
+- Visible
+- 3 Feb 2024
+- Employment contract.pdf
+- 14 Jul 2024
+- Offer letter.docx
+- 2 Jul 2024
+- Equipment handover.xlsx
+- —
+- Hidden
+- 15 Jul 2024
+- Photo for the badge.jpg
+- 10 Jul 2024
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- 20 Jul 2024
+- Old certificates.zip
+- Certificates
+- 9 Sep 2025
+- PDF
+
+#### D4-Moved
+_D4 · Dropped: the file leaves the list, the count grows, toast “Moved to Payslips” with Undo_
+
+- MA
+- Meryem Alaoui
+- Manager
+- Team
+- With us
+- Senior product designer
+- Tomas Petrauskas
+- TP
+- Design
+- 2 y 4 m
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Folders
+- 4
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 29 files
+- Training
+- 2 files
+- Not in a folder
+- 6
+- All documents
+- 44
+- Starred
+- Name
+- Category
+- Who can see
+- Uploaded
+- Employment contract.pdf
+- Visible
+- 14 Jul 2024
+- Offer letter.docx
+- 2 Jul 2024
+- Equipment handover.xlsx
+- —
+- Hidden
+- 15 Jul 2024
+- Photo for the badge.jpg
+- 10 Jul 2024
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- 20 Jul 2024
+- Old certificates.zip
+- Certificates
+- 9 Sep 2025
+- Moved to Payslips
+- Undo

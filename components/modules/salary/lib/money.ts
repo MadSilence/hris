@@ -1,9 +1,11 @@
 import { displayLocale } from "@/lib/date";
 
 /**
- * How Salary writes money (its word rules): each amount in its own currency, never converted; whole units
- * where the amount is whole ("€4,200"), cents only where there are some ("€24.25"); a code Intl has no sign for
- * written as its code ("MDL 85,000"). Hidden, an amount keeps its currency and loses its figures ("€ ••••").
+ * How Salary writes money (its word rules): each amount in its own currency, never converted; whole units, rounded,
+ * wherever amounts stand side by side ("€6,691" beside "€4,200" in a column); `cents` keeps them where parts must add
+ * up to a sum — an opened row's lines and its To be paid, a rate, an amount echoed back as typed ("€24.25"). A code
+ * Intl has no sign for is written as its code ("MDL 85,000"). Hidden, an amount keeps its currency and loses its
+ * figures and its sign ("€ ••••").
  */
 export type MoneyValue = { amount: number; currency: string };
 
@@ -19,21 +21,21 @@ const formatter = (currency: string, locale: string | undefined, fraction: numbe
     signDisplay: signed ? "exceptZero" : "auto",
   });
 
-/** "€4,200", "€24.25"; `signed` writes "+€97" and "−€420" (a real minus sign, as the boards). */
+/** "€4,200", "€6,691"; with `cents` "€24.25"; `signed` writes "+€97" and "−€420" (a real minus sign, as the boards). */
 export const formatMoney = (
   value: MoneyValue,
   options?: { locale?: string; signed?: boolean; cents?: boolean },
 ): string => {
   const whole = Math.abs(value.amount - Math.round(value.amount)) < 0.005;
-  const fraction = options?.cents === false || whole ? 0 : 2;
+  const fraction = options?.cents && !whole ? 2 : 0;
+  // Away from zero on a half, both ways (Math.round takes −0.5 up), and never a "−€0".
+  const amount = fraction ? value.amount : Math.sign(value.amount) * Math.round(Math.abs(value.amount)) || 0;
   try {
-    return formatter(value.currency, options?.locale, fraction, Boolean(options?.signed))
-      .format(options?.cents === false ? Math.round(value.amount) : value.amount)
-      .replace("-", "−");
+    return formatter(value.currency, options?.locale, fraction, Boolean(options?.signed)).format(amount).replace("-", "−");
   } catch {
     // A code Intl does not know still prints, rather than taking the whole card down.
-    const sign = options?.signed && value.amount > 0 ? "+" : value.amount < 0 ? "−" : "";
-    return `${sign}${value.currency} ${Math.abs(value.amount).toFixed(fraction)}`;
+    const sign = options?.signed && amount > 0 ? "+" : amount < 0 ? "−" : "";
+    return `${sign}${value.currency} ${Math.abs(amount).toFixed(fraction)}`;
   }
 };
 
@@ -47,9 +49,9 @@ export const currencySign = (currency: string, locale?: string): string => {
   }
 };
 
-/** An amount while amounts are hidden: "€ ••••", "+€ ••••". */
-export const hiddenMoney = (currency: string, options?: { locale?: string; sign?: "+" | "−" }): string =>
-  `${options?.sign ?? ""}${currencySign(currency, options?.locale)} ${DOTS}`;
+/** An amount while amounts are hidden: "€ ••••" — no sign, its colour says added or taken off. */
+export const hiddenMoney = (currency: string, options?: { locale?: string }): string =>
+  `${currencySign(currency, options?.locale)} ${DOTS}`;
 
 /** A percentage while amounts are hidden: "••%". */
 export const HIDDEN_PERCENT = "••%";

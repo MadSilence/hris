@@ -130,3 +130,77 @@ None blocking. Not drawn yet: the overtime pay setting (Settings › Attendance:
 - **Fixed by the walk:** no Current pay period for somebody not counted against attendance (SK15); the scheduled
   change's label never covers the current amount on the chart (it moves to the dot's right or is left out).
 - **Still differs:** From reads "2 Dec 2026", not "Today, 30 Nov 2026" — the shared date field (asked, 12).
+
+
+
+---
+
+# Round of 4 Dec 2026 — the Current pay period card without attendance (SK15b, SK15c)
+
+
+## Profile › Salary — Current pay period when attendance is off
+
+### Added 4 Dec 2026 — approved by Ulia
+Before (SK15, now outdated): attendance off → no Current pay period card, Salary history full width. **Now: the card always stays.** Live today (Catalina Soto) still follows the old SK15 — change it.
+
+Layout: exactly as SK01 / PP01 — the two-column row under the salary panel: Current pay period card on the left (with "All pay periods" under it), Salary history on the right. Card sizes, paddings, radii, type: unchanged from PP01 (see `measurements/profile-salary/`).
+
+What changes inside the card when attendance is off for the person:
+- Title row: "Current pay period" + dates ("1–30 Nov"). **No "Attendance ›" link.**
+- Lines block (grey `--surface-subtle`, radius 14, lines 44 high, hairline #EAEAEC between):
+  - "Monthly salary" · amount (always first);
+  - then **each extra paid with salary in this period**, one line each: name 14/20 + details 13 `--text-tertiary` · amount 15/22 500 `--status-approved-text` with "+" (SK15b: "Home office  Oct–Dec · paid with salary  +€150");
+  - **no** missing days, overtime or other attendance lines.
+- If nothing extra is paid this period → the block holds only "Monthly salary" (SK15c).
+- "To be paid" block as always (accent-subtle, radius 14, label 14/20 600 `--accent-text`, amount Inter Tight 22/28 600): salary + extras (SK15b €4,350; SK15c €4,200).
+- "All pay periods" ghost button under the card, as PP01.
+
+Hourly people without attendance: not a case — hourly pay needs attendance (SK14).
+Hidden amounts: as everywhere ("€ ••••", no sign).
+States: loading / error of the tab as SK19 / SK20.
+
+### Words
+See `words.md`.
+
+### Changes to SPEC
+None.
+
+### Words of this round
+
+### Words — Current pay period, attendance off (4 Dec 2026)
+- Current pay period
+- 1–30 Nov  (the period's dates)
+- Monthly salary
+- {Extra name}  {details} · paid with salary   e.g. "Home office  Oct–Dec · paid with salary"
+- To be paid
+- All pay periods
+Removed in this state: "Attendance ›".
+
+### Built (round of 4 Dec)
+Built 2026-12-08, not yet walked. Covers this round's fixes to the tab, the Salary page, the Pay periods window and
+the People list.
+- **The card without attendance (SK15b/c):** the Current pay period card always shows, with the lines the period pays
+  (salary, extras paid with it, and "Not employed" when the person joined or left inside the period — that is
+  employment, not attendance), To be paid and All pay periods; no Attendance link.
+- **History card width (SAL-QA6):** the card was shrunk to its content by a left alignment in its column; it now fills
+  the column, so both cards end on the panel's right edge.
+- **% labels (SAL-QA7):** beside the riser, under the higher step — right of it for a rise, left of it for a fall — and
+  skipped when the next or previous riser leaves under 50 px; the current step's always shows. A fall reads
+  "↓ 2.6%" (arrow icon and the value), in the fall colour.
+- **Pay periods (SAL-QA1):** the list starts with the last finished period even before it closes (a period stays open
+  for five days of late timesheets after its end); that period is computed exactly as the Salary page computes it.
+- **Money (MONEY-1):** whole amounts everywhere except an opened row (its lines and its To be paid), rates ("2 days ×
+  €258.10", "€30 an hour") and the Change salary / bonus windows, which echo the typed amount. Halves round away from
+  zero. Hidden amounts carry no sign (SAL-QA4).
+- **Dates (DATE-QA1):** every Salary date in a sentence or cell is "1 Apr 2026", the year always written; "Paid in EUR
+  until 30 Nov" keeps no year where the period gives it.
+- **Salary page:** Person is `minmax(260px, 320px)` instead of 320 — the only way the Pay period tab (4 × 190 money
+  columns) fits a 1440 screen with the sidebar; the table scrolls sideways only below that. The Salaries grid is the
+  drawn one with that Person. The toolbar's Month · Year then Group order applies to the Salaries tab only; on Pay
+  period Group stays before ‹ period › (asked). The pills keep the counts of the last answer without a search while a
+  term is in the box.
+- **Tables (TBL-FADE-1, PL-STICKY-1):** no bottom fade and no 72 spacer on People and Salary; the grid holds the page's
+  scroll (`overscroll-behavior` contained), its titles sticky as before.
+- **People:** the loading state draws the default columns' titles, a pill in Status, and the Group button before the
+  fields arrive. "Job" is "Job title" and "Level" is "Job level" wherever the system field is named (Columns, filters,
+  bulk edit, field access), not only in the column title.

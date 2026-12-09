@@ -20,6 +20,7 @@ import { WorkSchedulePanel } from "@/components/modules/attendance/schedule";
 import { PeriodControl } from "@/components/modules/attendance/overview/PeriodControl";
 import { useAttendanceView } from "@/components/modules/attendance/overview";
 import BackLink from "@/components/layout/BackLink";
+import { displayName } from "@/models/user/personName";
 
 type Props = { userId: string };
 
@@ -71,7 +72,7 @@ export const AttendancePersonContainer: React.FC<Props> = ({ userId }) => {
   if (log.error instanceof ForbiddenError) return <AccessDenied/>;
 
   const person = log.data?.person;
-  const name = person ? `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() : "";
+  const name = person ? displayName(person) : "";
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   const backHref = `/attendance${view.search ? `?${view.search}` : ""}`;
   const days = log.data ? daysShown(log.data.days) : [];

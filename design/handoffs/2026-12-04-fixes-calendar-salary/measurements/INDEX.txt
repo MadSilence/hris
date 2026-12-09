@@ -1,0 +1,5 @@
+company-calendar/N01b-PersonTitle: 764 elements
+company-calendar/N03c-DragNow: 763 elements
+company-calendar/N03d-DragPick: 763 elements
+profile-salary/SK15b-NoAttendanceCard: 119 elements
+profile-salary/SK15c-NoAttendanceSalaryOnly: 115 elements

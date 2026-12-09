@@ -38,6 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast:
             "group flex w-[356px] items-start gap-3 rounded-popover border border-divider bg-overlay px-4 py-3 text-body text-primary shadow-popover",
+          content: "min-w-0 flex-1",
           title: "font-medium",
           description: "mt-1 text-hint text-tertiary select-all",
           icon: "mt-px",

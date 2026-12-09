@@ -30,7 +30,7 @@ import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
-import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
@@ -43,7 +43,7 @@ import {
   WHOLE_DAYS,
   type DayParts,
 } from "@/components/modules/timeOff/lib/dayParts";
-import { spanOf } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 type Props = {
   isOpen: boolean;
@@ -83,6 +83,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const editMutation = useEditTimeOffRequest();
   const sending = createMutation.isPending || editMutation.isPending;
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const { company } = useCompanyData();
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const { data: holidayRows } = useUserPublicHolidays({ userId });
@@ -160,7 +161,7 @@ export const RequestTimeOffModal: FC<Props> = ({
     : 0;
   const after = available - days;
   // A half-day holiday among the picked days costs half a day — the server says which they are. Not
-  // said of a request that counts nothing: an afternoon on such a day is the holiday's whole, and
+  // said of a request that counts nothing: a second half on such a day is the holiday's whole, and
   // "counts as half a day" would be false.
   const halfDays = picked && days > 0 ? (durationPreview?.halfDayHolidays ?? []) : [];
   // A range reaching into the next balance period is split by date between the two: each period is charged its
@@ -302,31 +303,21 @@ export const RequestTimeOffModal: FC<Props> = ({
       );
     }
     if (periodRows.length === 2) {
-      // Across the period boundary the request is split by date: each period shows what it gives and what is
-      // left of it after, under its own line.
       return (
-        <div className="flex flex-col gap-2">
-          {periodRows.map((p, i) => (
-            <LeaveBalanceRow
-              key={p.periodStart}
-              change={lengthOf(t, p.amount, unit, "−")}
-              note={i === 0
-                ? t("request.periodUntil", { date: formatDisplayDate(p.periodEnd ?? p.periodStart, { style: "medium" }) })
-                : t("request.periodFrom", { date: formatDisplayDate(p.periodStart, { style: "medium" }) })}
-              noLimit={unlimited ? t("noLimit") : undefined}
-              short={p.short}
-              value={formatDayAmount(p.after)}
-              unit={p.short
-                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
-                : t("leftAfter", { unit: bUnit, count: p.after })}
-            />
-          ))}
-        </div>
+        <SplitBalanceRow
+          change={lengthOf(t, days, unit, "−")}
+          current={periodRows[0]}
+          next={periodRows[1]}
+          unit={unit}
+          noLimit={unlimited ? t("noLimit") : undefined}
+        />
       );
     }
+    const sentSpan = { start: startDate, end: pickedEnd, ...sent };
     return (
       <LeaveBalanceRow
         change={lengthOf(t, days, unit, "−")}
+        note={hasHalf(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
         noLimit={unlimited ? t("noLimit") : undefined}
         short={short}
         value={formatDayAmount(after)}

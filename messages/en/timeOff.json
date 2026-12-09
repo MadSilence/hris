@@ -613,7 +613,7 @@
       "minDuration": "Min duration per request",
       "minDurationHint": "Optional (e.g. minimum a week).",
       "halfDays": "Allow half days",
-      "halfDaysHint": "People can take a morning or an afternoon off — as a one-day request, or as the first or last day of a longer one.",
+      "halfDaysHint": "People can take the first or the second half of a day off — as a one-day request, or as the first or last day of a longer one.",
       "overlapping": "Allow overlapping requests",
       "overlappingHint": "Let an employee have two requests on the same dates.",
       "maxDuration": "Max duration per request",

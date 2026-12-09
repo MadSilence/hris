@@ -75,7 +75,7 @@ import { useHiddenColumns } from "@/components/hooks/useHiddenColumns";
 import { DOCUMENT_COLUMNS, DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT } from "../PersonalDocumentsFilesTable/PersonalDocumentsFilesTable";
 import type { DocumentsView } from "../../hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { FolderLookDialog } from "../modals/FolderLookDialog";
-import { uploadFileKey, type UploadFileStatus } from "../modals/UploadDocumentForm";
+import { uploadFileKey, type UploadDocumentFormValues, type UploadFileStatus } from "../modals/UploadDocumentForm";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useIsDemo } from "@/components/modules/demo";
@@ -194,7 +194,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const [uploadStatuses, setUploadStatuses] = useState<Record<string, UploadFileStatus>>({});
   const [uploadRound, setUploadRound] = useState(0);
   const [uploading, setUploading] = useState(false);
+  // A folder typed in the upload's Folder field, once made: a retry of the files that failed goes into it again.
+  const [uploadNewFolder, setUploadNewFolder] = useState<{ name: string; id: string } | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const openUpload = (folderId: string | null | undefined, files: File[] = []) => {
+    setUploadNewFolder(null);
+    setUploadError(null);
     setUploadFolderId(folderId);
     setDroppedFiles(files);
     setUploadStatuses({});
@@ -202,16 +207,35 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     setAddDocumentOpen(true);
   };
   /** One file after another, each with its own outcome: a refused one stays in the list with why; the rest go in. */
-  const uploadEach = async (values: { files: File[]; folderId?: string; categoryId?: string; visibility: DocumentVisibility; expiresOn?: string }) => {
+  const uploadEach = async (values: UploadDocumentFormValues) => {
     const todo = values.files.filter((f) => uploadStatuses[uploadFileKey(f)]?.state !== "done");
     setUploading(true);
+    setUploadError(null);
+    let folderId = values.folderId;
+    if (values.newFolderName) {
+      if (uploadNewFolder?.name === values.newFolderName) {
+        folderId = uploadNewFolder.id;
+      } else {
+        try {
+          const made = (await createFolder(values.newFolderName)) as { data?: { id?: string } } | undefined;
+          folderId = made?.data?.id;
+          if (folderId) setUploadNewFolder({ name: values.newFolderName, id: folderId });
+          resetCreateFolder();
+        } catch (e) {
+          setUploading(false);
+          setUploadError(messageOf(e) ?? messageForError(e) ?? "");
+          resetCreateFolder();
+          return;
+        }
+      }
+    }
     setUploadStatuses((prev) => ({ ...prev, ...Object.fromEntries(todo.map((f) => [uploadFileKey(f), { state: "waiting" as const }])) }));
     let failed = 0;
     for (const file of todo) {
       const key = uploadFileKey(file);
       setUploadStatuses((prev) => ({ ...prev, [key]: { state: "uploading" } }));
       try {
-        await uploadFiles([file], values.folderId ?? null, values.categoryId ?? null, values.visibility, values.expiresOn ?? null);
+        await uploadFiles([file], folderId ?? null, values.categoryId ?? null, values.visibility, values.expiresOn ?? null);
         setUploadStatuses((prev) => ({ ...prev, [key]: { state: "done" } }));
       } catch (e) {
         failed++;
@@ -298,6 +322,32 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       onUndo: async () => {
         const result = await batchDocumentsAction({ operation: "restore", ids });
         if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage);
+        refreshAll();
+      },
+    });
+  };
+
+  /** Rows dropped on a folder tile: Move to… without the dialog, and Undo puts each file back where it was. */
+  const moveByDrag = async (folder: DocumentFolderDTO, ids: string[]) => {
+    const from = new Map(documents.map((d) => [d.id, d.folderId ?? null] as const));
+    const moving = ids.filter((id) => from.has(id) && from.get(id) !== folder.id);
+    if (moving.length === 0) return;
+    const result = await batchDocumentsAction({ operation: "move", ids: moving, targetUserId: userId, folderId: folder.id });
+    if (result.status === ActionStatus.ERROR) {
+      showError(new Error(result.errorMessage ?? t("documents.table.batchFailed")));
+      return;
+    }
+    clearSelection();
+    refreshAll();
+    showUndoToast({
+      message: t("documents.table.movedTo", { folder: folder.name }),
+      onUndo: async () => {
+        const back = new Map<string | null, string[]>();
+        moving.forEach((id) => back.set(from.get(id) ?? null, [...(back.get(from.get(id) ?? null) ?? []), id]));
+        for (const [folderId, group] of back) {
+          const undone = await batchDocumentsAction({ operation: "move", ids: group, targetUserId: userId, folderId });
+          if (undone.status === ActionStatus.ERROR) throw new Error(undone.errorMessage);
+        }
         refreshAll();
       },
     });
@@ -524,6 +574,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     onDelete={canManage ? (folder) => setDeleteFolderState(folder) : undefined}
                     onUploadHere={canEdit ? (folder) => openUpload(folder.id) : undefined}
                     onDropFiles={canEdit ? (folder, files) => openUpload(folder.id, files) : undefined}
+                    onDropDocuments={canEdit ? (folder, ids) => void moveByDrag(folder, ids) : undefined}
                     onChangeLook={canEdit ? (folder) => setLookState(folder) : undefined}
                   />
                 )}
@@ -603,6 +654,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   onEditExpiry={canEdit ? (document) => setExpiryState(document) : undefined}
                   getDownloadUrl={documentService.getPersonalDocumentDownloadUrl}
                   selectedIds={new Set(selectedIds)}
+                  draggableToFolders={canEdit && !isFiltered && folders.length > 0}
                   onToggleSelected={toggleSelected}
                   onToggleAllSelected={toggleAllSelected}
                   hiddenColumns={hiddenColumns}
@@ -706,13 +758,13 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         isLoading={uploading || isUploadingFile}
         initialFiles={droppedFiles}
         statuses={uploadStatuses}
-        folders={folderOptions}
+        folders={folderOptions.filter((f) => f.id !== uploadNewFolder?.id)}
         categories={categories?.filter((c) => c.isActive)}
         personFirstName={isOwnSpace ? null : ownerFirstName}
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}
         defaultVisibility={isOwnSpace ? "VISIBLE_TO_EMPLOYEE" : "HR_ONLY"}
-        errorMessage={null}
+        errorMessage={uploadError}
         onCancelAction={() => {
           setAddDocumentOpen(false);
           resetUploadFile();

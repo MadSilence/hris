@@ -16,13 +16,21 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { dateToISO } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
-import type { SalaryBasis, SalaryReason, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
+import type { SalaryBasis, SalaryExtraDTO, SalaryReason, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
-import { SalaryActionError, useCreateSalaryChange, useUpdateSalaryChange } from "../hooks/useSalaryQueries";
+import {
+  SalaryActionError,
+  useCreateSalaryChange,
+  useDeleteSalaryExtra,
+  useUpdateSalaryChange,
+  useUpdateSalaryExtra,
+} from "../hooks/useSalaryQueries";
+import { OLD_CURRENCY_EXTRAS_CODE, dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
 
 /** The seven reasons for a change, in that order. */
 export const SALARY_REASONS: SalaryReason[] = [
@@ -50,20 +58,24 @@ type Props = {
   scheduled: SalaryScheduledDTO | null;
   /** The company's currency, pre-set for a person's first salary. */
   defaultCurrency: string | null;
+  /** What is paid on top: a new currency is refused while one in the old is still paid, and listed here to end. */
+  extras: SalaryExtraDTO[];
 };
 
 /**
  * Change salary, Add salary and Edit scheduled change — one window. A date ahead schedules the change; a second change
  * ahead replaces the first after a warning. Across currencies no % is shown.
  */
-export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency }: Props) {
+export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency, extras }: Props) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent } = useMoney();
   const today = dateToISO(new Date());
   const ids = { amount: useId(), from: useId(), why: useId(), note: useId() };
   const create = useCreateSalaryChange(userId);
   const update = useUpdateSalaryChange(userId);
+  const endExtra = useUpdateSalaryExtra(userId);
+  const removeExtra = useDeleteSalaryExtra(userId);
 
   const initial = useMemo(() => {
     if (mode.kind === "edit") {
@@ -90,6 +102,9 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [confirmClose, setConfirmClose] = useState(false);
+  // The server refused the new currency over extras still paid in the old one; they are listed at the currency.
+  const [oldCurrencyRefused, setOldCurrencyRefused] = useState(false);
+  const [ending, setEnding] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -102,6 +117,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     setTried(false);
     setServerError(null);
     setFieldErrors({});
+    setOldCurrencyRefused(false);
   }, [open, initial]);
 
   const first = mode.kind === "first" || current === null;
@@ -131,6 +147,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     setTried(true);
     setServerError(null);
     setFieldErrors({});
+    setOldCurrencyRefused(false);
     if (parsed === null || !currency || !from || (!first && !reason)) return;
     const body = {
       amount: parsed,
@@ -152,9 +169,32 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     } catch (error) {
       if (error instanceof SalaryActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
+        setOldCurrencyRefused(error.code === OLD_CURRENCY_EXTRAS_CODE);
       } else {
         setServerError(error instanceof Error ? error.message : null);
       }
+    }
+  };
+
+  const inTheWay = oldCurrencyRefused && currency && from ? extrasInOtherCurrencyOn(extras, currency, from) : [];
+
+  const takeOutOfTheWay = async (extra: SalaryExtraDTO) => {
+    if (!from || ending) return;
+    setEnding(extra.id);
+    try {
+      const how = endBefore(extra, from);
+      if (how.kind === "end") await endExtra.mutateAsync({ userId, extraId: extra.id, ...how.write });
+      else await removeExtra.mutateAsync({ userId, extraId: extra.id });
+      showSuccess(t("change.oldCurrencyExtras.ended", { name: extra.name }));
+      // The last one out of the way, the currency is no longer refused: the next save says for itself.
+      if (inTheWay.every((e) => e.id === extra.id)) {
+        setOldCurrencyRefused(false);
+        setFieldErrors(({ currency: _gone, ...rest }) => rest);
+      }
+    } catch (error) {
+      setServerError(error instanceof Error ? error.message : null);
+    } finally {
+      setEnding(null);
     }
   };
 
@@ -166,9 +206,9 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
 
   const info = (() => {
     if (!after) return null;
-    const amountText = money(after);
+    const amountText = money(after, { cents: true });
     if (first) return t("change.infoFirst", { name: firstName, amount: amountText, date: formatDate(from) });
-    const currentText = before ? money(before) : "";
+    const currentText = before ? money(before, { cents: true }) : "";
     if (before && after.currency !== before.currency) {
       return t("change.infoNewCurrency", { name: firstName, currency: after.currency, date: formatDate(from), current: currentText });
     }
@@ -226,6 +266,35 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
                   currencyLabel={t("currency.label")}
                 />
                 <FieldError>{errors.amount ?? errors.currency}</FieldError>
+                {inTheWay.length > 0 && from ? (
+                  <ul className="flex flex-col gap-1">
+                    {inTheWay.map((extra) => {
+                      const how = endBefore(extra, from);
+                      return (
+                        <li key={extra.id} className="flex items-center gap-2 text-label">
+                          <span className="min-w-0 flex-1 truncate text-primary">
+                            {extra.name}
+                            {extra.amount !== null && extra.currency ? (
+                              <span className="text-tertiary"> · {money({ amount: extra.amount, currency: extra.currency }, { cents: true })}</span>
+                            ) : null}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            loading={ending === extra.id}
+                            disabled={ending !== null && ending !== extra.id}
+                            onClick={() => void takeOutOfTheWay(extra)}
+                          >
+                            {how.kind === "end"
+                              ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
+                              : t("change.oldCurrencyExtras.remove")}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <RequiredLabel htmlFor={ids.from} required>{t("change.from")}</RequiredLabel>
@@ -236,9 +305,9 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
 
             {!first && before && after ? (
               <div className="flex items-center gap-3 rounded-task-column bg-accent-subtle px-4 py-3.5">
-                <span className="text-body text-tertiary line-through">{money(before)}</span>
+                <span className="text-body text-tertiary line-through">{money(before, { cents: true })}</span>
                 <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
-                <span className="font-heading text-section-title text-primary tabular-nums">{money(after)}</span>
+                <span className="font-heading text-section-title text-primary tabular-nums">{money(after, { cents: true })}</span>
                 {pct !== null && pct !== 0 ? (
                   <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
                     {pct > 0 ? "↑" : "↓"} {percent(pct)}
@@ -267,8 +336,8 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
                       id={ids.why}
                       type="button"
                       className={cn(
-                        "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-left text-body outline-none",
-                        "hover:border-field-hover focus-visible:border-accent focus-visible:shadow-focus",
+                        "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-left text-body outline-none",
+                        "hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
                         errors.reason && "border-danger",
                       )}
                     >
@@ -299,7 +368,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
             {replacing && scheduled ? (
               <InlineAlert tone="pending">
                 {t("change.replaces", {
-                  amount: money({ amount: scheduled.amount, currency: scheduled.currency }),
+                  amount: money({ amount: scheduled.amount, currency: scheduled.currency }, { cents: true }),
                   date: formatDate(scheduled.effectiveFrom),
                 })}
               </InlineAlert>

@@ -92,3 +92,32 @@ export const scheduledLabelAnchor = (
   if (start.right <= rightEdge && !touches(start, current)) return "start";
   return null;
 };
+
+/** Room a "+12.5%" (or a fall's arrow and "12.5%") takes at 10 px semibold; its gap from the riser and the step above. */
+const PERCENT_W = 44;
+const PERCENT_GAP = 6;
+const PERCENT_DROP = 13;
+
+/**
+ * Where a step's "+2.6%" goes: beside its riser, under the higher of the two steps — right of the riser for a rise,
+ * left of it for a fall — so it never sits on a line however short the rise. Null when the neighbouring riser leaves
+ * no room; the current step's always shows.
+ */
+export const percentLabelPlacement = (
+  xs: number[],
+  ys: number[],
+  i: number,
+  rise: boolean,
+): { x: number; y: number } | null => {
+  if (i < 1) return null;
+  const current = i === xs.length - 1;
+  if (rise) {
+    const room = current ? Infinity : xs[i + 1] - xs[i];
+    if (room < PERCENT_W + PERCENT_GAP && !current) return null;
+    return { x: xs[i] + PERCENT_GAP, y: ys[i] + PERCENT_DROP };
+  }
+  const room = xs[i] - xs[i - 1];
+  if (room < PERCENT_W + PERCENT_GAP && !current) return null;
+  // Starts where its room starts, so the arrow before the value has a known place.
+  return { x: xs[i] - PERCENT_GAP - PERCENT_W, y: ys[i - 1] + PERCENT_DROP };
+};

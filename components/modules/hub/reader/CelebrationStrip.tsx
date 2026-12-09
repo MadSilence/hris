@@ -15,8 +15,9 @@ import type { HubCelebrations } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { PersonAvatar, TruncatedTitle } from "../shared";
 import { LoadingBlock } from "../shared/LoadingBlock";
+import { displayName, givenName } from "@/models/user/personName";
 
-const nameOf = (c: Celebration) => `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
+const nameOf = (c: Celebration) => displayName(c);
 
 /**
  * Today's birthdays and anniversaries and this calendar week's joiners (the API counts the week from the company's
@@ -84,7 +85,7 @@ export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }
   // "Today · {team}"; a person in no team, or a reader who may not see teams, reads "Today".
   const todayLine = (c: Celebration) => (c.teamName ? t("home.todayTeam", { team: c.teamName }) : t("home.today"));
   if (birthdays.length + anniversaries.length + joiners.length === 0) return null;
-  const firstNames = joiners.map((j) => j.firstName ?? nameOf(j));
+  const firstNames = joiners.map((j) => givenName(j) || nameOf(j));
   const tiles = birthdays.length + anniversaries.length + (joiners.length > 0 ? 1 : 0);
 
   return (
@@ -99,7 +100,7 @@ export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }
               </span>
             </span>
             <span className="flex min-w-0 flex-col">
-              <TruncatedTitle title={t("home.birthday", { name: c.firstName ?? nameOf(c) })} className="text-hub-tile text-primary" />
+              <TruncatedTitle title={t("home.birthday", { name: givenName(c) || nameOf(c) })} className="text-hub-tile text-primary" />
               <span className="truncate text-hub-small text-secondary">{todayLine(c)}</span>
             </span>
           </Tile>
@@ -109,7 +110,7 @@ export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }
             <span className="text-hub-celebration text-tag-ocean-text tabular-nums">{c.years ?? 1}</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <TruncatedTitle
-                title={t("home.anniversary", { count: c.years ?? 1, name: c.firstName ?? nameOf(c) })}
+                title={t("home.anniversary", { count: c.years ?? 1, name: givenName(c) || nameOf(c) })}
                 className="text-hub-tile text-tag-ocean-text"
               />
               <span className="truncate text-hub-small text-tag-ocean-text opacity-85">{todayLine(c)}</span>

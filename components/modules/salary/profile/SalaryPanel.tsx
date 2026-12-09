@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
@@ -54,7 +54,7 @@ export function SalaryPanel({
   onRemoveExtra,
 }: Props) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent } = useMoney();
   const units = unitsFor(overview, own);
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);

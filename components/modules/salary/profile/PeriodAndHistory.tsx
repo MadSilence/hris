@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import type { PayPeriodDTO, SalaryHistoryPointDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { usePayLines } from "../lib/usePayLines";
@@ -165,7 +165,7 @@ export function HistoryCard({
   className?: string;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const points = chartPoints(history);
   const earlier = earlierCurrency(history);
   const long = spansMoreThanThreeYears(points, today);

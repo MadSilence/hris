@@ -52,6 +52,7 @@ export function EditDepartmentModal({ open, onClose, department, parentOptions }
           id: department.lead.id,
           firstName: department.lead.firstName,
           lastName: department.lead.lastName,
+          preferredName: department.lead.preferredName,
           avatarUrl: department.lead.avatarUrl,
         }
       : null,

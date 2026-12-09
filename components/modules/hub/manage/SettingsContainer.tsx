@@ -81,7 +81,7 @@ export const SettingsContainer: React.FC = () => {
             <section className="flex flex-col gap-4 pb-8">
               <HubHeading>{t("settings.editors")}</HubHeading>
               {/* The roles that always stay are chips without ×, then the people and roles added here. */}
-              <div className="flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-control border border-field bg-card px-2 py-1.5 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus">
+              <div className="flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-control border border-strong bg-card px-2 py-1.5 transition-[border-color,box-shadow] hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
                 {fixedRoles.map((role) => (
                   <span key={role.id} className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-mist pr-1.5 pl-1 text-hub-small text-primary">
                     <PersonAvatar person={{ name: role.name, avatarUrl: null }} size={20} />

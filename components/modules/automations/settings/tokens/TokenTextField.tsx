@@ -283,8 +283,8 @@ export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFi
             onInput={onInput}
             onPaste={onPaste}
             className={cn(
-              "w-full rounded-control border border-field bg-card px-3 text-body text-primary outline-none",
-              "transition-[border-color,box-shadow] hover:border-field-hover focus:border-accent focus:shadow-focus",
+              "w-full rounded-control border border-strong bg-card px-3 text-body text-primary outline-none",
+              "transition-[border-color,box-shadow] hover:bg-subtle focus:border-accent focus:shadow-focus",
               "aria-invalid:border-danger",
               multiline ? "min-h-[88px] whitespace-pre-wrap break-words py-2.5 leading-[22px]" : "flex h-9 items-center overflow-hidden whitespace-nowrap text-ellipsis",
               disabled && "cursor-not-allowed bg-subtle text-disabled",

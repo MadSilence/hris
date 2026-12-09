@@ -50,6 +50,7 @@ import {
 } from "@/models/user/fields";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { InlineAlert } from "@/components/desact/alert";
+import { displayName } from "@/models/user/personName";
 
 export type BulkEditTarget =
   | { kind: "ids"; userIds: string[] }
@@ -189,7 +190,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
   };
 
   const fullName = (b: { firstName?: string | null; lastName?: string | null; email: string }) =>
-    `${b.firstName ?? ""} ${b.lastName ?? ""}`.trim() || b.email;
+    displayName(b) || b.email;
 
   const targetLabel = count == null ? t("bulkEdit.targetAll") : tCommon("people.count", { count });
   const busy = bulkEdit.isPending || !!jobId;

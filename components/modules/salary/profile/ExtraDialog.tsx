@@ -122,7 +122,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       return t("extra.hintPercent", { amount: money({ amount: sum, currency: current.currency }), name: firstName });
     }
     if (amount === null || !form.currency) return null;
-    if (once) return t("extra.hintOnce", { amount: money({ amount, currency: form.currency }), name: firstName, month });
+    if (once) return t("extra.hintOnce", { amount: money({ amount, currency: form.currency }, { cents: true }), name: firstName, month });
     return t("extra.hintYearly", {
       amount: money({ amount: amount * PAYMENTS_A_YEAR[form.frequency], currency: form.currency }),
       name: firstName,
@@ -226,7 +226,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                 {form.usePercent ? (
                   <div
                     className={cn(
-                      "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-body",
+                      "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-body hover:bg-subtle",
                       "focus-within:border-accent focus-within:shadow-focus",
                       errors.percent && "border-danger",
                     )}

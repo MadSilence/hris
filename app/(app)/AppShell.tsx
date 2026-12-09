@@ -44,6 +44,7 @@ import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost"
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
 import { cn } from "@/lib/cn";
 import { NavigationTrail } from "@/components/layout/BackLink";
+import { displayName } from "@/models/user/personName";
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
@@ -152,7 +153,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   const profile = useMemo(() => {
     const fullName = user
-      ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()
+      ? displayName(user)
       : "";
     return {
       id: user?.id ?? "",
@@ -231,8 +232,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       {/* Toasts sit at the content's bottom-left, never over the sidebar. */}
       <Toaster
         offset={{
-          left: `calc(var(${(canvas ? !canvasUnfolded : collapsed) ? "--sidebar-collapsed" : "--sidebar-width"}) + 32px)`,
-          bottom: 32,
+          left: `calc(var(${(canvas ? !canvasUnfolded : collapsed) ? "--sidebar-collapsed" : "--sidebar-width"}) + 24px)`,
+          bottom: 24,
         }}
         mobileOffset={{ left: 16, bottom: 16 }}
       />

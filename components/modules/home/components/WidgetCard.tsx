@@ -13,6 +13,7 @@ import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import { ScrollFade } from "@/components/ui/ScrollFade";
+import { displayName, type NameParts } from "@/models/user/personName";
 
 /**
  * One widget on Home. **It never grows with its content**: it fills its grid cell, and a long list scrolls inside
@@ -215,9 +216,8 @@ const initialsOf = (name: string) =>
     .map((part) => part.charAt(0).toUpperCase())
     .join("") || "?";
 
-/** The person's name, or "" when they have none. */
-export const fullName = (first?: string | null, last?: string | null) =>
-  [first, last].filter((part) => part && part.trim()).join(" ");
+/** The name the person goes by, or "" when they have none. */
+export const fullName = (person: NameParts) => displayName(person);
 
 /** A face; hovering it shows the full name and, when known, what the person does (a light tooltip). */
 export const PersonFace: React.FC<{

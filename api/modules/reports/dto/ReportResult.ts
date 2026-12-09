@@ -44,13 +44,20 @@ export type ReportRow = {
   compare?: Record<string, ReportMeasureValue>;
   /** How many people the group holds. */
   people?: number;
-  /** The measures left out because the group is too small to show them. */
+  /** The measures hidden because the group is under five and its figure would give someone away. */
   suppressed?: string[];
   /** A TABLE row's person. */
   userId?: string;
   /** A TABLE row's columns, by field id. */
   fields?: Record<string, ReportCell>;
 };
+
+/**
+ * Whether a measure's value is hidden in this row — a group under five whose figure would give someone away. The
+ * row's `people` still holds the count.
+ */
+export const isSuppressed = (row: ReportRow, measureKey: string): boolean =>
+  row.suppressed?.includes(measureKey) ?? false;
 
 /** `from`: the first day the field has history; null when it has none at all. */
 export type ReportCoverage = {

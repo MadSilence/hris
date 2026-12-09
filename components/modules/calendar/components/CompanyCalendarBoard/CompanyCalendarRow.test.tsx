@@ -208,6 +208,19 @@ describe("a row", () => {
     expect(onSelectRange).toHaveBeenCalledWith("2026-11-03", "2026-11-06");
   });
 
+  it("draws the band while dragging, and Escape drops the drag without opening a request", () => {
+    const onSelectRange = jest.fn();
+    renderInBoard(<CompanyCalendarRow user={user} marks={[]} onSelectRange={onSelectRange} />);
+    const days = screen.getByTestId("calendar-row-days");
+    fireEvent.mouseDown(days, { button: 0, clientX: 1 * DAY_W + 5 });
+    fireEvent.mouseMove(window, { clientX: 3 * DAY_W + 5 });
+    expect(screen.getByTestId("calendar-drag-band").className).toContain("border-dashed");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("calendar-drag-band")).not.toBeInTheDocument();
+    fireEvent.mouseUp(window);
+    expect(onSelectRange).not.toHaveBeenCalled();
+  });
+
   it("offers nothing on a row the reader may not request for", () => {
     renderInBoard(<CompanyCalendarRow user={user} marks={[]} />);
     expect(screen.getByTestId("calendar-row-days").className).not.toContain("cursor-cell");

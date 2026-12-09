@@ -1,3 +1,5 @@
+import { displayName } from "@/models/user/personName";
+
 type NameParts = {
   firstName: string | null;
   lastName: string | null;
@@ -5,7 +7,7 @@ type NameParts = {
 };
 
 export function personDisplayName(person: NameParts): string {
-  return `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() || person.email;
+  return displayName(person) || person.email;
 }
 
 export function personInitials(person: NameParts): string {

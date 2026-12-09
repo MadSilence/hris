@@ -2,12 +2,13 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import type { CompanyState, GoLivePreview, GoLiveStatus } from "@/models/demo";
+import type { CompanyState, GoLivePreview, GoLiveStatus, TrialView } from "@/models/demo";
 
 export const demoQueryKeys = {
   state: ["COMPANY_STATE"] as const,
   goLive: ["GO_LIVE"] as const,
   preview: ["GO_LIVE_PREVIEW"] as const,
+  trial: ["TRIAL"] as const,
 };
 
 /** Whether the company is a demo, in its trial, read-only — for the banner and the demo's limits. */
@@ -45,6 +46,20 @@ export const useGoLivePreview = (enabled: boolean) => {
   });
 };
 
+/**
+ * The trial as an admin who may manage billing sees it — Settings › Subscription and the banner's ask. Off for
+ * everyone else: the backend refuses them, and they see nothing of the trial.
+ */
+export const useTrial = (enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<TrialView | null>({
+    queryKey: demoQueryKeys.trial,
+    queryFn: async () => (await internalApiClient.get<TrialView | null>("/billing/trial")) ?? null,
+    enabled,
+    staleTime: 60_000,
+  });
+};
+
 export const useInvalidateDemo = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -52,5 +67,6 @@ export const useInvalidateDemo = () => {
       queryClient.invalidateQueries({ queryKey: demoQueryKeys.state }),
       queryClient.invalidateQueries({ queryKey: demoQueryKeys.goLive }),
       queryClient.invalidateQueries({ queryKey: demoQueryKeys.preview }),
+      queryClient.invalidateQueries({ queryKey: demoQueryKeys.trial }),
     ]);
 };

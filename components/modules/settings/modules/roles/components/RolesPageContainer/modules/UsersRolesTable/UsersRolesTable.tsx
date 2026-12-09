@@ -15,6 +15,7 @@ import {
 } from "@/components/modules/settings/modules/roles/components/RolesPageContainer/modules/UsersRolesTable/modals/AssignRolesModal";
 
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
+import { displayName } from "@/models/user/personName";
 
 export interface UsersRolesTableProps {
   userRows?: UsersSearchItemDTO[];
@@ -72,7 +73,7 @@ export default function UsersRolesTable({
               hasUsers &&
               userRows!.map((u) => {
                 const fullName =
-                  `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() ||
+                  displayName(u) ||
                   u.email ||
                   t("roles.assigned.unnamed");
                 const rowClass = `border-divider ${canAssignRoles ? "cursor-pointer hover:bg-subtle" : ""}`;

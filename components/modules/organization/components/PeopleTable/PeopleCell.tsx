@@ -18,14 +18,15 @@ import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
 import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
+import { displayName } from "@/models/user/personName";
 
 /** The Name column — both names in one (there is no Last name column). */
 export const NAME_COLUMN = "sys:first_name";
 
 export const profileHref = (id: string) => `/organization/people/${id}/personal`;
 
-export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "email">): string =>
-  [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.email || "";
+export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "preferredName" | "email">): string =>
+  displayName(row) || row.email || "";
 
 const initialsOf = (name: string): string => {
   const words = name.trim().split(/\s+/).filter(Boolean);

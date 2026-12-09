@@ -2,6 +2,8 @@
 
 import { FC, ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { UserIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
 import { MONTH_KEYS, WEEKDAY_KEYS, addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
@@ -293,7 +295,15 @@ export const CompanyCalendarBoard: FC<Props> = ({
                 </div>
               </div>
               <div className="relative flex border-b border-divider" style={{ height: DAY_ROW_H[scale] }}>
-                <div className="sticky left-0 z-10 shrink-0 bg-card" style={{ width: NAME_COL }} />
+                {/* Not sortable: the board's order is the view's. Centred on the day numbers' line. */}
+                <div
+                  data-test="calendar-person-title"
+                  className="sticky left-0 z-10 flex shrink-0 items-end gap-1.5 bg-card pb-2.5 pl-(--page-padding-narrow) text-label whitespace-nowrap text-tertiary xl:pl-(--page-padding)"
+                  style={{ width: NAME_COL }}
+                >
+                  <Icon icon={UserIcon} size="sm" className="mb-0.5 size-3.5 shrink-0" />
+                  <span>{t("board.person")}</span>
+                </div>
                 <div className="relative flex-1">
                   {days.map((d, i) => (
                     <DayHead
@@ -394,7 +404,7 @@ const DayHead: FC<{
         className={cn(
           "font-medium",
           week && "text-hint",
-          today || holiday ? "text-accent-text" : "text-tertiary",
+          today || holiday || inPick ? "text-accent-text" : "text-tertiary",
         )}
         // The month's weekday letter is 10/12 (`k-dn .w`), a size no type role has.
         style={week ? undefined : { fontSize: 10, lineHeight: "12px" }}
@@ -405,17 +415,15 @@ const DayHead: FC<{
         className={cn(
           "inline-flex items-center justify-center rounded-pill tabular-nums",
           week ? "size-6.5 font-heading text-card-title" : "size-6 text-hint font-medium",
-          today
+          today || pickEnd
             ? "bg-accent font-semibold text-on-accent"
-            : holiday
-              ? "text-accent-text"
-              : pickEnd
-                ? "bg-accent-muted font-semibold text-accent-text"
-                : inPick
-                  ? "font-semibold text-accent-text"
-                  : weekend
-                    ? "text-disabled"
-                    : "text-secondary",
+            : inPick
+              ? "font-semibold text-accent-text"
+              : holiday
+                ? "text-accent-text"
+                : weekend
+                  ? "text-disabled"
+                  : "text-secondary",
         )}
       >
         {day.getDate()}

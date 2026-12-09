@@ -25,7 +25,7 @@ import { displayName, useBoard } from "@/components/modules/calendar/components/
 /**
  * One leave on a row, cut to the loaded days and given a lane. Two leaves of one person that overlap — a request and
  * its cancellation, two policies on one day — take two lanes, and the row grows; one lane keeps the row at 52. A
- * morning and an afternoon on one day do not overlap: they share a lane, each on its half of the cell.
+ * first half and a second half of one day do not overlap: they share a lane, each on its half of the cell.
  */
 export type LeaveSegment = {
   absence: CompanyCalendarAbsence;
@@ -33,8 +33,8 @@ export type LeaveSegment = {
   startCol: number;
   endCol: number;
   /**
-   * Where the pill sits in half days — `from` inclusive, `to` exclusive: a request from an
-   * afternoon starts mid-day, a morning off is the left half of its cell. A half is drawn only where the bar's edge is
+   * Where the pill sits in half days — `from` inclusive, `to` exclusive: a request from a
+   * second half starts mid-day, a first half off is the left half of its cell. A half is drawn only where the bar's edge is
    * the request's own edge, never at a cut to the loaded days.
    */
   halves: { from: number; to: number };
@@ -155,11 +155,16 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
       setDrag(null);
       onSelectRange(dayISO(a), dayISO(b));
     };
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrag(null);
+    };
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", finish);
+    window.addEventListener("keydown", cancel);
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", finish);
+      window.removeEventListener("keydown", cancel);
     };
   });
 
@@ -259,11 +264,14 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
           );
         })}
 
-        {/* The days being picked: one soft band over the cells, not a tint per day. */}
+        {/* The days being picked: one band over the cells, not a tint per day. Drawn after the holiday tints so it
+            reads over them and over the board's weekends; the pills stay above it. Its fill is twice the subtle
+            accent, which would vanish on a tinted day. */}
         {drag !== null ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-1 rounded-control bg-accent-subtle"
+            data-test="calendar-drag-band"
+            className="pointer-events-none absolute inset-y-1 z-[1] rounded-control border-[1.5px] border-dashed border-accent bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
             style={{
               left: Math.min(drag.from, drag.to) * dayW + 4,
               width: (Math.abs(drag.to - drag.from) + 1) * dayW - 8,

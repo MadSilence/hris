@@ -12,6 +12,8 @@ export type WhosOutPerson = {
   userId: string;
   firstName: string | null;
   lastName: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   avatarUrl: string | null;
   /** Trimmed to the first and last day of the window the person would have worked. */
   startDate: string;
@@ -58,6 +60,8 @@ export type Celebration = {
   userId: string;
   firstName: string | null;
   lastName: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   avatarUrl: string | null;
   /** This window's occurrence — never a birth year. */
   date: string;

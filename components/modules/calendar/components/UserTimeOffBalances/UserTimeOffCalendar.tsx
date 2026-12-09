@@ -29,6 +29,7 @@ import { TimeOffMonth } from "./TimeOffMonth";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 import { AllRequestsDialog } from "./AllRequestsDialog";
+import { givenName } from "@/models/user/personName";
 
 type Props = { userId: string };
 
@@ -52,7 +53,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const { company } = useCompanyData();
   const canAdjust = useCanAccess("PEOPLE.TIME_OFF", "MANAGE");
   const own = me === userId;
-  const firstName = own ? null : person?.firstName ?? null;
+  const firstName = own ? null : person ? givenName(person) || null : null;
   const todayISO = useMemo(() => dateToISO(new Date()), []);
 
   const balances = balancesQuery.data;
@@ -216,7 +217,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               endDate: declined.endDate,
               policyName: policyMap.get(declined.policyId)?.name ?? null,
               policyColor: policyMap.get(declined.policyId)?.color ?? null,
-              firstName: person?.firstName ?? null,
+              firstName: person ? givenName(person) || null : null,
             }
           : null}
         onClose={() => setDeclining(null)}

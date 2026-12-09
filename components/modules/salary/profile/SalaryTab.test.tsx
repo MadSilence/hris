@@ -149,16 +149,40 @@ describe("Profile › Salary", () => {
     expect(screen.queryByText("We couldn’t load the salary")).not.toBeInTheDocument();
   });
 
-  it("shows the current pay period only for somebody counted against attendance", () => {
-    // The Current pay period card is not shown for people who log no time.
+  it("keeps the current pay period without attendance: the salary, what is paid with it, no Attendance link", () => {
+    const salaryLine = {
+      kind: "SALARY" as const, amount: 4200, label: null, detail: null, from: "2026-12-01", to: "2026-12-31", dates: [],
+      days: null, minutes: null, rate: null, extraKind: null, correctsPeriodStart: null, correctsKind: null, segments: null,
+    };
     const period = (tracksAttendance: boolean) => ({
       periodStart: "2026-12-01", periodEnd: "2026-12-31", status: "OPEN" as const, currency: "EUR", basis: "MONTH" as const,
-      salary: 4200, takenOff: 0, added: 0, toBePaid: 4200, loggedMinutes: null, hourlyRate: null, tracksAttendance, lines: [],
+      salary: 4200, takenOff: 0, added: 150, toBePaid: 4350, loggedMinutes: null, hourlyRate: null, tracksAttendance,
+      lines: [salaryLine, { ...salaryLine, kind: "EXTRA" as const, amount: 150, label: "Home office", detail: "Oct–Dec · paid with salary" }],
     });
     const { unmount } = show(full({ currentPeriod: [period(false)] }));
-    expect(screen.queryByText("Current pay period")).not.toBeInTheDocument();
+    expect(screen.getByText("Current pay period")).toBeInTheDocument();
+    expect(screen.getByText("Monthly salary")).toBeInTheDocument();
+    expect(screen.getByText("Home office")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All pay periods" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Attendance/ })).not.toBeInTheDocument();
     unmount();
     show(full({ currentPeriod: [period(true)] }));
-    expect(screen.getByText("Current pay period")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Attendance/ })).toBeInTheDocument();
+  });
+
+  it("shows whole amounts on the cards and hidden ones without a sign", () => {
+    const period = {
+      periodStart: "2026-12-01", periodEnd: "2026-12-31", status: "OPEN" as const, currency: "EUR", basis: "MONTH" as const,
+      salary: 4200, takenOff: 0, added: 150.92, toBePaid: 4350.92, loggedMinutes: null, hourlyRate: null, tracksAttendance: false,
+      lines: [{
+        kind: "EXTRA" as const, amount: 150.92, label: "Home office", detail: null, from: null, to: null, dates: [], days: null,
+        minutes: null, rate: null, extraKind: "ALLOWANCE" as const, correctsPeriodStart: null, correctsKind: null, segments: null,
+      }],
+    };
+    show(full({ currentPeriod: [period] }));
+    expect(screen.queryByText(/^[+−]€ ••••$/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getByText("+€151")).toBeInTheDocument();
+    expect(screen.getByText("€4,351")).toBeInTheDocument();
   });
 });

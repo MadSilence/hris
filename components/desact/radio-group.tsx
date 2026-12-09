@@ -16,7 +16,7 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
       className={cn(
         "relative aspect-square size-4 shrink-0 rounded-pill border-[1.5px] border-strong bg-card",
         "transition-colors duration-(--duration-hover) before:absolute before:-inset-1 before:content-['']",
-        "hover:border-field-hover data-[state=checked]:border-accent",
+        "data-[state=unchecked]:hover:bg-subtle data-[state=checked]:border-accent",
         "aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-field disabled:bg-subtle",
         className,
       )}

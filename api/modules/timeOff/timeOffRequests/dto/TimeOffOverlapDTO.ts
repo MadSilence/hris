@@ -6,6 +6,8 @@ export interface TimeOffOverlapDTO {
   userId: string;
   firstName: string;
   lastName: string;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   avatarUrl: string | null;
   startDate: string;
   endDate: string;

@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { CompanyCalendarAbsence, CompanyCalendarUser } from "@/models/calendar";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
+import { displayName as personDisplayName } from "@/models/user/personName";
 
 /** Where the board's days are: the first loaded day, how many, how wide, and which day is today. */
 export type BoardGeometry = {
@@ -58,8 +59,8 @@ export class BoardRegistry {
   }
 }
 
-export const displayName = (u: Pick<CompanyCalendarUser, "firstName" | "lastName" | "email">): string =>
-  `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+export const displayName = (u: Pick<CompanyCalendarUser, "firstName" | "lastName" | "preferredName" | "email">): string =>
+  personDisplayName(u) || u.email;
 
 export type BoardContextValue = {
   geometry: BoardGeometry;

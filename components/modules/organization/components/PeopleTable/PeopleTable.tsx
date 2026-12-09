@@ -7,7 +7,6 @@ import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
-import { useScrollFade } from "@/components/ui/ScrollFade/useScrollFade";
 import { cn } from "@/lib/cn";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
@@ -29,12 +28,9 @@ type Row = UsersSearchItemDTO;
 
 export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
 
-/** The row checkbox at rest: a lighter border than the kit's strong one; ticked and partial as the kit. */
-export const ROW_CHECKBOX = "border border-field";
-
 /**
  * The People table: one CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in `globals.css`. The titles
- * stay on top while the list scrolls; the bottom fades; a narrow window scrolls sideways with the checkbox and Name held.
+ * stay on top while the list scrolls; a narrow window scrolls sideways with the checkbox and Name held.
  */
 export const PeopleGrid: React.FC<{
   visibleColumns: PeopleColumn[];
@@ -62,15 +58,13 @@ export const PeopleGrid: React.FC<{
   children,
 }) => {
   const t = useTranslations("organization");
-  const fadeRef = useScrollFade<HTMLDivElement>();
   const ownRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
       ownRef.current = el;
-      fadeRef(el);
       if (scrollRef) (scrollRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
     },
-    [fadeRef, scrollRef],
+    [scrollRef],
   );
 
   // The checkbox and Name paint the page behind themselves only while something is scrolled under them.
@@ -107,7 +101,6 @@ export const PeopleGrid: React.FC<{
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
           <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
             <Checkbox
-              className={ROW_CHECKBOX}
               checked={headerChecked}
               onCheckedChange={(checked) => onToggleAll?.(checked === true)}
               aria-label={t("table.selectAll")}
@@ -187,7 +180,6 @@ export const PeopleRow = React.forwardRef<
     >
       <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
         <Checkbox
-          className={ROW_CHECKBOX}
           checked={checked}
           onCheckedChange={(v) => onToggle?.(row.id, v === true)}
           aria-label={t("table.selectRow")}
@@ -212,20 +204,24 @@ PeopleRow.displayName = "PeopleRow";
 const BAR = "h-2.5 shimmer rounded-pill bg-mist";
 const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 
-/** A row while the list loads: the checkbox, a circle and a bar in Name, a bar per cell. */
+/** A row while the list loads: the checkbox, a circle and a bar in Name and Manager, a pill in Status, a bar elsewhere. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
   return (
     <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids) }}>
       <span className="flex items-center justify-center">
-        <span className="block size-4 rounded-glyph border border-field bg-card" />
+        <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
       </span>
       {ids.map((id, col) => (
         <span key={id} className="flex items-center gap-2.5 px-3">
           {id === NAME_COLUMN || id === "sys:manager" ? (
             <span className={cn("shrink-0 shimmer rounded-pill bg-mist", id === NAME_COLUMN ? "size-7" : "size-5")} />
           ) : null}
-          <span className={cn(BAR, SKELETON_BARS[(index + col) % SKELETON_BARS.length])} />
+          {id === "sys:status" ? (
+            <span className="h-5 w-16 shimmer rounded-pill bg-mist" />
+          ) : (
+            <span className={cn(BAR, SKELETON_BARS[(index + col) % SKELETON_BARS.length])} />
+          )}
         </span>
       ))}
     </div>
@@ -321,8 +317,6 @@ export default function PeopleTable({
           {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
           <div ref={sentinelRef} />
           {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
-          {/* Room for the 72 px fade, so the last row can be read once scrolled to. */}
-          <div aria-hidden className="h-18 flex-none" />
         </>
       )}
     </PeopleGrid>

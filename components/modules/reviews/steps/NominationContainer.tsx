@@ -23,8 +23,9 @@ import {
   type Nomination,
   type PersonRef,
 } from "@/models/reviews";
+import { displayName } from "@/models/user/personName";
 
-const nameOf = (u: PickedUser, fallback: string) => [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || fallback;
+const nameOf = (u: PickedUser, fallback: string) => displayName(u) || u.email || fallback;
 
 /**
  * Peers nominated by the person reviewed. One page, two views: the person picks their peers

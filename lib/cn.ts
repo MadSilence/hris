@@ -18,6 +18,7 @@ const twMerge = extendTailwindMerge({
         "hub-celebration", "hub-cover", "hub-doc-title", "hub-sheet-title", "hub-heading", "hub-hero", "hub-reading", "hub-stat", "hub-title",
         "hub-pinned", "hub-card", "hub-tile", "hub-ask", "hub-small", "hub-lead",
         "leave-balance", "leave-dates", "profile-name", "profile-job", "account-section", "task-title", "task-body",
+        "status-tile", "status-line",
       ],
       radius: ["tag", "control", "popover", "card", "panel", "pill", "glyph", "simple-dialog", "task-column", "tint"],
       shadow: ["card", "raised", "popover", "dialog", "drag", "focus"],

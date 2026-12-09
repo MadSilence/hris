@@ -31,8 +31,8 @@ export function MoneyInput({
   const field = (trigger: ReactNode) => (
     <div
       className={cn(
-        "flex h-9 w-full items-center gap-2.5 rounded-control border border-field bg-card px-3 text-body",
-        "transition-[border-color,box-shadow] duration-(--duration-hover) hover:border-field-hover",
+        "flex h-9 w-full items-center gap-2.5 rounded-control border border-strong bg-card px-3 text-body",
+        "transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle",
         "focus-within:border-accent focus-within:shadow-focus",
         invalid && "border-danger hover:border-danger",
       )}

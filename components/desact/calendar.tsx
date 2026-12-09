@@ -6,12 +6,16 @@ import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/c
 
 import { cn } from "@/lib/cn";
 import { dateToISO, useDisplayLocale, useWeekStartsOn } from "@/lib/date";
+import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
+import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { ChoiceMenu } from "./choice-menu";
 import { Icon } from "./icon";
 
 /*
- * The month behind every date field. Only the month's own days are drawn. A range's band runs centre to centre and
- * follows the pointer while only the first day is picked.
+ * The month behind every date field, drawn as every day-picking month in the product is. Only the month's own days are
+ * drawn. A range is one capsule holding its filled end circles, cut square at a week's edge, and follows the pointer
+ * while only the first day is picked. Today is a tint without a ring — the ring means picked. The company's days off
+ * sit on a grey tile; outside a company (no provider) they are Saturday and Sunday.
  */
 
 export type CalendarRange = { from: Date; to?: Date };
@@ -58,6 +62,8 @@ function Calendar(props: CalendarProps) {
   const t = useTranslations("common");
   const locale = useDisplayLocale();
   const weekStartsOn = useWeekStartsOn();
+  const workingDays = useOptionalCompanyData()?.company?.workingDays;
+  const isDayOff = React.useMemo(() => nonWorkingDayTest(workingDays), [workingDays]);
   const today = React.useMemo(() => new Date(), []);
   const isRange = props.mode === "range";
   const single = props.mode === "single" ? props.selected : undefined;
@@ -194,8 +200,8 @@ function Calendar(props: CalendarProps) {
     </div>
   );
 
-  const cellHeight = isRange ? "h-[34px]" : "h-9";
-  const circle = isRange ? "size-[30px] text-label font-normal" : "size-8 text-body";
+  const cellHeight = "h-[42px]";
+  const circle = "size-[34px] text-body";
 
   const firstISO = dateToISO(startOfMonth(month));
   const lastISO = dateToISO(new Date(month.getFullYear(), month.getMonth() + 1, 0));
@@ -210,7 +216,7 @@ function Calendar(props: CalendarProps) {
         ))}
       </div>
       {weeks.map((week, w) => (
-        <div key={w} role="row" className="grid grid-cols-7">
+        <div key={w} role="row" className="mt-1 grid grid-cols-7">
           {week.map((day, col) => {
             // A blank cell carries the band only where the range goes on past the month: from the grid's left edge
             // when it began in the month before, to its right edge when it ends in the next.
@@ -220,7 +226,7 @@ function Calendar(props: CalendarProps) {
                 band !== null && (before ? band.from < firstISO && band.to >= firstISO : band.to > lastISO && band.from <= lastISO);
               return (
                 <span key={col} role="gridcell" aria-hidden className={cn("relative", cellHeight)}>
-                  {carried ? <span aria-hidden className={cn(bandClass, "inset-x-0")} /> : null}
+                  {carried ? <span aria-hidden className={cn(capsuleClass, "inset-x-0")} /> : null}
                 </span>
               );
             }
@@ -234,12 +240,26 @@ function Calendar(props: CalendarProps) {
               : sameDay(day, single);
             const previewEnd = isRange && choosing && pointer !== null && sameDay(day, pointer) && !isEnd;
             const isToday = sameDay(day, today);
+            const dayOff = isDayOff(day) && !inBand;
             return (
-              <span key={col} role="gridcell" className={cn("relative flex items-center justify-center", cellHeight)}>
+              <span
+                key={col}
+                role="gridcell"
+                data-day-off={dayOff || undefined}
+                className={cn("relative flex items-center justify-center", cellHeight, dayOff && "bg-subtle")}
+              >
                 {inBand && !(bandStart && bandEnd) ? (
                   <span
                     aria-hidden
-                    className={cn(bandClass, bandStart ? "right-0 left-1/2" : bandEnd ? "right-1/2 left-0" : "inset-x-0")}
+                    data-capsule={bandStart ? "start" : bandEnd ? "end" : "middle"}
+                    className={cn(
+                      capsuleClass,
+                      bandStart
+                        ? "right-0 left-[calc(50%-21px)] rounded-l-pill"
+                        : bandEnd
+                          ? "right-[calc(50%-21px)] left-0 rounded-r-pill"
+                          : "inset-x-0",
+                    )}
                   />
                 ) : null}
                 <button
@@ -250,6 +270,7 @@ function Calendar(props: CalendarProps) {
                   data-day={iso}
                   data-preview-end={previewEnd || undefined}
                   data-in-range={inBand || undefined}
+                  data-today={isToday || undefined}
                   onClick={() => props.onSelect(day)}
                   onMouseEnter={() => isRange && setPointer(day)}
                   onFocus={() => isRange && setPointer(day)}
@@ -264,8 +285,8 @@ function Calendar(props: CalendarProps) {
                         : off
                           ? "cursor-default text-disabled"
                           : isToday
-                            ? "font-semibold text-accent-text hover:bg-mist"
-                            : cn("text-primary", !inBand && "hover:bg-mist"),
+                            ? "bg-accent-muted font-semibold text-accent-text"
+                            : cn(dayOff ? "text-tertiary" : "text-primary", !inBand && "hover:bg-mist"),
                   )}
                 >
                   {day.getDate()}
@@ -306,7 +327,7 @@ const headerButton =
   "inline-flex h-7 items-center gap-1 rounded-control px-2 text-body font-semibold text-primary outline-none hover:bg-mist focus-visible:shadow-focus data-[state=open]:bg-mist";
 const navButton =
   "inline-flex size-7 items-center justify-center rounded-control text-secondary outline-none hover:bg-mist focus-visible:shadow-focus";
-/** The band: the accent at 6 %, as tall as the circles, centred in the cell. */
-const bandClass = "absolute top-1/2 h-[calc(100%-4px)] -translate-y-1/2 bg-accent-subtle";
+/** The range's capsule: the accent at 6 %, as tall as the cell; its round ends sit 4 px outside the end circles. */
+const capsuleClass = "absolute inset-y-0 bg-accent-subtle";
 
 export { Calendar };

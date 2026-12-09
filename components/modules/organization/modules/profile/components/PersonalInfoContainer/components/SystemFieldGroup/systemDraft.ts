@@ -108,8 +108,8 @@ const FIELD_WRITERS: Record<
     write: (d) => ({ preferredName: d.preferredName.trim() }),
   },
   "sys:pronouns": {
-    changed: (d, i) => d.pronouns !== i.pronouns,
-    write: (d) => ({ pronouns: d.pronouns === NONE_VALUE ? "" : d.pronouns }),
+    changed: (d, i) => d.pronouns.trim() !== i.pronouns.trim(),
+    write: (d) => ({ pronouns: d.pronouns === NONE_VALUE ? "" : d.pronouns.trim() }),
   },
   "sys:manager": {
     changed: (d, i) => (d.manager?.id ?? null) !== (i.manager?.id ?? null),

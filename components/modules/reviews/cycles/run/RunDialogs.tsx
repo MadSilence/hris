@@ -21,8 +21,9 @@ import {
   updateCycleDatesAction,
 } from "@/components/modules/reviews/actions/reviewCycleActions";
 import { REVIEW_KIND_KEYS, reviewNoticeLines, type Cycle, type PersonRow, type ReviewKind } from "@/models/reviews";
+import { displayName } from "@/models/user/personName";
 
-const nameOf = (u: PickedUser, fallback: string) => [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || fallback;
+const nameOf = (u: PickedUser, fallback: string) => displayName(u) || u.email || fallback;
 
 /** Peers for one person, chosen by whoever runs the cycle, within the cycle's fewest and most. */
 export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }: {

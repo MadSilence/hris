@@ -88,33 +88,55 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
   });
 
-  it("shows one balance row per period when the request reaches into the next one", () => {
+  const acrossNewYear = (thisYear: { amount: number; available: number }, nextYear: { amount: number; available: number }) =>
     duration.mockReturnValue(
       partialMock({
         data: {
-          amount: 5,
+          amount: thisYear.amount + nextYear.amount,
           countingMode: TimeOffPolicyCountingMode.WorkingDays,
           halfDayHolidays: [],
           periods: [
-            { periodStart: "2026-01-01", periodEnd: "2026-12-31", amount: 3, available: 2 },
-            { periodStart: "2027-01-01", periodEnd: "2027-12-31", amount: 2, available: 25 },
+            { periodStart: "2026-01-01", periodEnd: "2026-12-31", ...thisYear },
+            { periodStart: "2027-01-01", periodEnd: "2027-12-31", ...nextYear },
           ],
         },
         isError: false,
       }),
     );
+
+  it("shows one balance row across the period boundary: the whole change, the next year's share, this year's figure", () => {
+    acrossNewYear({ amount: 2, available: 25 }, { amount: 1, available: 25 });
+    open({ initialStartDate: "2026-12-30", initialEndDate: "2027-01-04" });
+
+    const rows = document.querySelectorAll(".rounded-tint");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).not.toHaveAttribute("data-short");
+    expect(rows[0]).toHaveTextContent("−3 working days");
+    expect(rows[0]).toHaveTextContent("1 of them comes from 2027");
+    expect(rows[0]).toHaveTextContent("23");
+    expect(rows[0]).toHaveTextContent("days left in 2026");
+    expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
+  });
+
+  it("turns the one row red when this year is short — what next year holds does not make up for it", () => {
+    acrossNewYear({ amount: 3, available: 2 }, { amount: 2, available: 25 });
     open({ initialStartDate: "2026-12-29", initialEndDate: "2027-01-04" });
 
     const rows = document.querySelectorAll(".rounded-tint");
-    expect(rows).toHaveLength(2);
-    // The old period is short on its own — what the new one holds does not make up for it.
+    expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveAttribute("data-short", "true");
-    expect(rows[0]).toHaveTextContent("This period, until 31 Dec 2026");
-    expect(rows[0]).toHaveTextContent("-1");
-    expect(rows[1]).not.toHaveAttribute("data-short");
-    expect(rows[1]).toHaveTextContent("Next period, from 1 Jan 2027");
-    expect(rows[1]).toHaveTextContent("23");
-    expect(screen.getByRole("button", { name: "Request 5 days" })).toBeInTheDocument();
+    expect(rows[0]).toHaveTextContent("−1");
+  });
+
+  it("turns the one row red and says by how much when next year is the short one", () => {
+    acrossNewYear({ amount: 1, available: 10 }, { amount: 2, available: 1 });
+    open({ initialStartDate: "2026-12-31", initialEndDate: "2027-01-04" });
+
+    const rows = document.querySelectorAll(".rounded-tint");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveAttribute("data-short", "true");
+    expect(rows[0]).toHaveTextContent("2 of them come from 2027, which is 1 day short");
+    expect(rows[0]).toHaveTextContent("9");
   });
 
   it("says the count failed rather than shimmering for ever", () => {
@@ -184,7 +206,7 @@ describe("RequestTimeOffModal — half days", () => {
     editRequest.mockReset();
   });
 
-  it("names a half-day holiday only while the request still counts something — an afternoon on one counts nothing", () => {
+  it("names a half-day holiday only while the request still counts something — a second half on one counts nothing", () => {
     const withHoliday = (amount: number) =>
       duration.mockReturnValue(
         partialMock({
@@ -210,14 +232,14 @@ describe("RequestTimeOffModal — half days", () => {
     expect(lastPartsAsked()).toEqual({ startPart: TimeOffDayPart.FullDay, endPart: TimeOffDayPart.FullDay });
   });
 
-  it("for a range offers First day: Full day · From afternoon and Last day: Full day · Morning only", () => {
+  it("for a range offers First day: Full day · Second half and Last day: Full day · First half", () => {
     counted(3);
     open({ policyMap: withUnit(TimeOffRequestUnit.HalfDay) });
     const [first, last] = screen.getAllByRole("radiogroup");
     expect(first).toHaveAccessibleName("First day");
-    expect(Array.from(first.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "From afternoon"]);
+    expect(Array.from(first.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "Second half"]);
     expect(last).toHaveAccessibleName("Last day");
-    expect(Array.from(last.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "Morning only"]);
+    expect(Array.from(last.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "First half"]);
   });
 
   it("asks the count with the halves, follows the server's amount and sends what it shows", async () => {
@@ -225,7 +247,7 @@ describe("RequestTimeOffModal — half days", () => {
     createRequest.mockResolvedValue({ data: {} });
     open({ policyMap: withUnit(TimeOffRequestUnit.HalfDay) });
 
-    fireEvent.click(screen.getByRole("radio", { name: "From afternoon" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Second half" }));
     expect(lastPartsAsked()).toEqual({ startPart: TimeOffDayPart.SecondHalf, endPart: TimeOffDayPart.FullDay });
 
     fireEvent.click(screen.getByRole("button", { name: "Request 2.5 days" }));
@@ -238,14 +260,14 @@ describe("RequestTimeOffModal — half days", () => {
     });
   });
 
-  it("treats HOURS as half days: one day offers Full day · Morning · Afternoon", async () => {
+  it("treats HOURS as half days: one day offers Full day · First half · Second half", async () => {
     counted(0.5);
     createRequest.mockResolvedValue({ data: {} });
     open({ policyMap: withUnit(TimeOffRequestUnit.Hours), initialStartDate: "2026-11-20", initialEndDate: "2026-11-20" });
 
     const group = screen.getByRole("radiogroup", { name: "Part of the day" });
-    expect(Array.from(group.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "Morning", "Afternoon"]);
-    fireEvent.click(screen.getByRole("radio", { name: "Morning" }));
+    expect(Array.from(group.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "First half", "Second half"]);
+    fireEvent.click(screen.getByRole("radio", { name: "First half" }));
     fireEvent.click(screen.getByRole("button", { name: "Request 0.5 days" }));
     await waitFor(() => expect(createRequest).toHaveBeenCalled());
     expect(createRequest.mock.calls[0][0]).toMatchObject({ startPart: TimeOffDayPart.FirstHalf, endPart: TimeOffDayPart.FirstHalf });
@@ -254,9 +276,9 @@ describe("RequestTimeOffModal — half days", () => {
   it("starts again from whole days when the picked days change shape", () => {
     counted(3);
     open({ policyMap: withUnit(TimeOffRequestUnit.HalfDay) });
-    fireEvent.click(screen.getByRole("radio", { name: "From afternoon" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Second half" }));
 
-    // A new first click is one day — a range's "From afternoon" does not become that day's afternoon.
+    // A new first click is one day — a range's second half does not become that day's second half.
     fireEvent.click(screen.getByRole("button", { name: "pick 8 Dec" }));
     expect(screen.getByRole("radio", { name: "Full day" })).toHaveAttribute("aria-checked", "true");
     expect(lastPartsAsked()).toEqual({ startPart: TimeOffDayPart.FullDay, endPart: TimeOffDayPart.FullDay });
@@ -280,7 +302,7 @@ describe("RequestTimeOffModal — half days", () => {
     // The policy's rules were not sent (as today for a reader who does not manage policies): the request's own half
     // still shows, so it can be kept or made whole.
     open({ editing });
-    expect(screen.getByRole("radio", { name: "From afternoon" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Second half" })).toHaveAttribute("aria-checked", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(editRequest).toHaveBeenCalled());

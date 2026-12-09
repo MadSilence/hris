@@ -16,6 +16,7 @@ import { CompactPick } from "../conditions/chrome";
 import { Field, FieldStack, Hint, Indented, TimeInput } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import type { TriggerPartProps } from "./triggerPartProps";
+import { givenName } from "@/models/user/personName";
 
 const FREQUENCIES: ScheduleFrequency[] = ["DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -130,7 +131,7 @@ const YearDateField: React.FC<{ month: number; day: number; onChange: (month: nu
           aria-expanded={open}
           className={cn(
             "flex h-9 w-full items-center justify-between gap-2 rounded-control border bg-card px-3 text-body text-primary outline-none transition-[border-color,box-shadow]",
-            open ? "border-accent shadow-focus" : "border-field hover:border-field-hover focus-visible:border-accent focus-visible:shadow-focus",
+            open ? "border-accent shadow-focus" : "border-strong hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
           )}
         >
           <span className="truncate">{text}</span>
@@ -221,8 +222,8 @@ const useZoneLines = (at: string, companyZone: string | null | undefined): Recor
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
   const city = cityOf(zone);
   return {
-    PERSON: user?.firstName
-      ? t("schedule.zoneLine.PERSON", { name: user.firstName, city, time: at })
+    PERSON: user && givenName(user)
+      ? t("schedule.zoneLine.PERSON", { name: givenName(user), city, time: at })
       : t("schedule.zoneHint.PERSON"),
     COMPANY: companyZone ? t("schedule.zoneLine.COMPANY", { zone: companyZone }) : t("schedule.zoneHint.COMPANY"),
     PICK: t("schedule.zoneHint.PICK"),

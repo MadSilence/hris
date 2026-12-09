@@ -39,7 +39,8 @@ import { ProvenanceMarker } from "@/components/audience/assignment/provenance/Pr
 import type { AssignmentProvenance } from "@/models/automations";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { TwoStepBadge } from "@/components/ui/StatusBadge";
-import { PRONOUNS, formatPronouns } from "@/models/user/pronouns";
+import { formatPronouns } from "@/models/user/pronouns";
+import { PronounsField } from "@/components/ui/PronounsField";
 
 /**
  * System fields that already live somewhere better on this page: the header shows the name badge
@@ -174,15 +175,10 @@ export const SystemFieldGroup: React.FC<Props> = ({
         );
       case "sys:pronouns":
         return (
-          <SearchableSelect
-            options={[
-              { value: NONE, label: tCommon("values.notSet") },
-              ...PRONOUNS.map((code) => ({ value: code, label: formatPronouns(tCommon, code) })),
-            ]}
-            value={d.pronouns || NONE}
-            onChange={(v) => set({ pronouns: v ?? NONE })}
-            placeholder={tCommon("actions.select")}
-            clearable={false}
+          <PronounsField
+            ariaLabel={t("profile.system.pronouns")}
+            value={d.pronouns === NONE ? "" : d.pronouns}
+            onChange={(v) => set({ pronouns: v === "" ? NONE : v })}
           />
         );
       case "sys:manager":

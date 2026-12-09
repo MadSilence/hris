@@ -30,6 +30,7 @@ export class TeamMapper {
           id: dto.lead.id,
           firstName: dto.lead.firstName,
           lastName: dto.lead.lastName,
+          preferredName: dto.lead.preferredName,
           avatarUrl: dto.lead.avatarUrl,
         }
       : null;

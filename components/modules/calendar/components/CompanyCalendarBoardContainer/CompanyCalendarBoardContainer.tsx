@@ -144,7 +144,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const personUsers = useMemo<CompanyCalendarUser[]>(
     () =>
       person && personRecord
-        ? [{ id: person, firstName: personRecord.firstName, lastName: personRecord.lastName, email: personRecord.email ?? "", avatarUrl: personRecord.avatarUrl }]
+        ? [{ id: person, firstName: personRecord.firstName, lastName: personRecord.lastName, preferredName: personRecord.preferredName, email: personRecord.email ?? "", avatarUrl: personRecord.avatarUrl }]
         : [],
     [person, personRecord],
   );

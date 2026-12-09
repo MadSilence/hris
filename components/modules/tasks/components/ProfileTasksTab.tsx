@@ -16,6 +16,7 @@ import { ProcessLine } from "./ProcessLine";
 import { TaskBoardSkeleton } from "./TaskBoard";
 import { firstNameOf } from "./TaskPieces";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
+import { displayName, givenName } from "@/models/user/personName";
 
 export const BarActions: React.FC<{ onCompleted: () => void; onAdd?: () => void }> = ({ onCompleted, onAdd }) => {
   const t = useTranslations("tasks");
@@ -52,11 +53,11 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const assignees = useKeepPicked(data?.assignees, assignee);
 
   const personFirst = person?.firstName ?? "";
-  const personName = person ? `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() : "";
+  const personName = person ? displayName(person) : "";
   const viewerPerson: AddTaskPerson | null = viewer
-    ? { id: viewer.id, name: `${viewer.firstName ?? ""} ${viewer.lastName ?? ""}`.trim(), firstName: viewer.firstName, avatarUrl: viewer.avatarUrl }
+    ? { id: viewer.id, name: displayName(viewer), firstName: givenName(viewer), avatarUrl: viewer.avatarUrl }
     : null;
-  const subject: AddTaskPerson | null = person ? { id: userId, name: personName, firstName: person.firstName, avatarUrl: person.avatarUrl } : null;
+  const subject: AddTaskPerson | null = person ? { id: userId, name: personName, firstName: givenName(person), avatarUrl: person.avatarUrl } : null;
 
   if (showCompleted) {
     return (

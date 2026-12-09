@@ -63,8 +63,8 @@ export const TimePicker: FC<Props> = ({
           disabled={disabled}
           aria-label={ariaLabel}
           className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-body outline-none transition-colors",
-            "hover:border-strong disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors",
+            "hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50",
             "focus-visible:border-accent focus-visible:ring-accent-ring/50 focus-visible:ring-[3px]",
             className,
           )}

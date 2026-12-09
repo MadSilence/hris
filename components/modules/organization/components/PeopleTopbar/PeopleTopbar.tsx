@@ -36,6 +36,8 @@ type PeopleTopbarProps = {
   grouping: PeopleGrouping | null;
   /** What this reader may group by — a company-wide read on the field. */
   groupingOptions: PeopleGrouping[];
+  /** While the fields load the Group button already stands, as on the loaded page. */
+  groupingLoading?: boolean;
   onGroupingChangeAction: (next: PeopleGrouping | null) => void;
   /**
    * The Drafts segment. Omitted entirely for a reader who cannot reach drafts — the count comes back
@@ -60,6 +62,7 @@ export default function PeopleTopbar({
   fields,
   grouping,
   groupingOptions,
+  groupingLoading = false,
   onGroupingChangeAction,
   drafts,
   samples,
@@ -80,7 +83,7 @@ export default function PeopleTopbar({
 
       <span className="flex-1" />
 
-      {groupingOptions.length > 0 || grouping !== null ? (
+      {groupingLoading || groupingOptions.length > 0 || grouping !== null ? (
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChangeAction} />
       ) : null}
 

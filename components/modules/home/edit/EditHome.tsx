@@ -174,7 +174,7 @@ const PanelSearch: React.FC<{ value: string; onChange: (value: string) => void; 
   <div
     className={cn(
       "flex h-9 w-full items-center gap-2 rounded-control border px-3",
-      value ? "border-accent" : "border-field focus-within:border-accent",
+      value ? "border-accent" : "border-strong hover:bg-subtle focus-within:border-accent",
     )}
   >
     <Icon icon={Search01Icon} size="sm" className="text-tertiary" />

@@ -99,8 +99,8 @@ export const AddConditionButton: React.FC<{ onClick: () => void; children: React
 
 /** The small white control inside a condition card. */
 export const compactTrigger = cn(
-  "flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-control border border-field bg-card pr-2 pl-2.5 text-label font-normal text-primary",
-  "outline-none transition-colors hover:border-strong focus-visible:border-accent focus-visible:shadow-focus",
+  "flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-control border border-strong bg-card pr-2 pl-2.5 text-label font-normal text-primary",
+  "outline-none transition-colors hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
   "data-[state=open]:border-accent data-[state=open]:shadow-focus",
 );
 

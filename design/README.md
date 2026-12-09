@@ -11,7 +11,7 @@ with Claude Code. Both read this folder, so nobody works from a retelling of som
 |---|---|---|
 | How it looks: colour, type, spacing, radii, icons, motion | the designers | `../styles/noddo/` — the package |
 | How a screen flows: what is on it, in what order, which states it has | the designers | `screens/<name>/spec.md` |
-| What the product does: data, permissions, what is possible | the owner | `rules/`, and answers in `QUESTIONS.md` |
+| What the product does: data, permissions, what is possible | the owners — Petr and Ulia, together, as equals | `rules/`, and answers in `QUESTIONS.md` |
 | Whether a design can be built as drawn | the code side | the screen's spec, section "Built" |
 
 A disagreement is a question in `QUESTIONS.md`, not an edit on the other side's file.

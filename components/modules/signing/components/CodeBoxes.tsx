@@ -78,7 +78,7 @@ export function CodeBoxes({
           className={cn(
             "h-13 w-11 min-w-0 shrink rounded-control border bg-card text-center text-deck-line font-semibold outline-none",
             "focus:border-accent focus:ring-2 focus:ring-accent-ring",
-            invalid ? "border-danger text-danger" : "border-field text-primary",
+            invalid ? "border-danger text-danger" : "border-strong text-primary hover:bg-subtle",
           )}
         />
       ))}

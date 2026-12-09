@@ -213,7 +213,7 @@
     },
     "approvalsDelegated": {
       "title": "Вам переданы согласования",
-      "message": "{delegator} передаёт вам согласование отпусков{hasDates, select, yes { · {dates}} other {}}{onLeave, select, yes {, пока находится в отпуске} other {}}. Запросы приходят вам обоим; решает тот, кто ответит первым."
+      "message": "{delegator} передаёт вам согласование отпусков{hasDates, select, yes { · {dates}} other {}}{onLeave, select, yes {, пока {pronoun, select, she {она} he {он} other {находится}} в отпуске} other {}}. Запросы приходят вам обоим; решает тот, кто ответит первым."
     },
     "balanceAdjusted": {
       "title": "Баланс скорректирован",
@@ -364,7 +364,7 @@
     },
     "invitationFailed": {
       "title": "Приглашение не отправлено",
-      "message": "Запланированное приглашение для: {target} — не удалось отправить. Откройте профиль, чтобы пригласить снова."
+      "message": "Запланированное приглашение для: {target} — не удалось отправить. Откройте профиль, чтобы пригласить {pronoun, select, she {её} he {его} other {сотрудника}} снова."
     },
     "roleAccessChanged": {
       "title": "Изменился доступ роли",
@@ -375,7 +375,7 @@
     },
     "accountLocked": {
       "title": "Учётная запись заблокирована",
-      "message": "Учётная запись ({name}) заблокирована после слишком многих неудачных попыток входа. Отправьте ссылку для сброса пароля, чтобы разблокировать её."
+      "message": "Учётная запись ({name}) заблокирована после слишком многих неудачных попыток входа. Отправьте {pronoun, select, she {ей} he {ему} other {сотруднику}} ссылку для сброса пароля, чтобы разблокировать учётную запись."
     },
     "securityChanged": {
       "title": "Изменилась безопасность входа",
@@ -515,8 +515,8 @@
       "message": "{hasActor, select, yes {{actor}: } other {}}отчёт{hasName, select, yes { «{name}»} other {}} — теперь доступно вам."
     },
     "span": {
-      "day": "{date}, {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {весь день}}",
-      "range": "{start}{startPart, select, SECOND_HALF { после обеда} other {}} – {end}{endPart, select, FIRST_HALF {, утро} other {}}"
+      "day": "{date}, {part, select, FIRST_HALF {первая половина} SECOND_HALF {вторая половина} other {весь день}}",
+      "range": "{start}{startPart, select, SECOND_HALF { вторая половина} other {}} – {end}{endPart, select, FIRST_HALF { первая половина} other {}}"
     },
     "outsideClientConnected": {
       "title": "К вашей учётной записи подключено приложение",
@@ -526,6 +526,10 @@
       "title": "Интеграция перестала работать",
       "webhookDisabled": "Вебхуки на {name} отключены: они не доходили сутки. Исправьте принимающую сторону и включите их снова.",
       "connectionBroken": "Подключение к {name} перестало работать. Подключите его заново."
+    },
+    "trialExtended": {
+      "title": "Пробный период продлён",
+      "message": "{what, select, both {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} и {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}} days {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}} other {Ещё {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}}} в пробном периоде.{hasUntil, select, yes { Теперь он заканчивается {until}.} other {}}"
     }
   },
   "unsubscribe": {

@@ -95,7 +95,7 @@ export const ChangeOwnerDialog: React.FC<{
                 <div
                   className={cn(
                     "flex h-9 items-center gap-2 rounded-control border bg-card px-2",
-                    open ? "border-accent shadow-focus" : "border-field hover:border-field-hover",
+                    open ? "border-accent shadow-focus" : "border-strong hover:bg-subtle",
                   )}
                   onClick={() => {
                     setOpen(true);

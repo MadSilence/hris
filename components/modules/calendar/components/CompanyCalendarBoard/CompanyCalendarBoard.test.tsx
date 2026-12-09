@@ -29,3 +29,23 @@ describe("the months row", () => {
     }
   });
 });
+
+describe("the people column", () => {
+  it("has a title over the names", () => {
+    const { getByTestId } = render(
+      <CompanyCalendarBoard
+        range={{ start: new Date(2026, 10, 29), length: 10 }}
+        scale="month"
+        todayISO="2026-12-02"
+        isNonWorkingDay={() => false}
+        onExtend={() => {}}
+        scrollTarget={{ iso: "2026-11-29", nonce: 0 }}
+        onVisibleChange={() => {}}
+        users={[]}
+        marks={[]}
+        decisions={{ canDecide: () => false, approve: () => {}, decline: () => {}, openFull: () => null }}
+      />,
+    );
+    expect(getByTestId("calendar-person-title")).toHaveTextContent("Person");
+  });
+});

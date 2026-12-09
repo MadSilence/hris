@@ -65,6 +65,9 @@ import {
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
+import { displayName, givenName } from "@/models/user/personName";
+import { formatPronouns } from "@/models/user/pronouns";
+import { TruncatedText } from "@/components/ui/DataTable";
 
 export type UserDataHeaderProps = {
   userId: string;
@@ -75,6 +78,7 @@ type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
 export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) {
   const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const tDemo = useTranslations("demo.sample");
   const isDemo = useIsDemo();
@@ -223,7 +227,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Identity always arrives; the email may be withheld by field access, so it cannot be the last
   // resort. An unnamed person is a data problem, not a permission one.
   const fullName =
-    `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email || t("profile.header.unnamed");
+    displayName(user) || user.email || t("profile.header.unnamed");
+  const pronouns = user.pronouns ? formatPronouns(tCommon, user.pronouns) : null;
   const isOwnProfile = currentUserId === user.id;
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   /*
@@ -237,7 +242,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // A demo invites nobody: its people are samples, and Java refuses it (BIL00010).
   const mayInvite = !isOwnProfile && !isArchived && canBeInvited(user.accountStatus) && !isDemo;
   const isInvited = user.accountStatus === "INVITED";
-  const firstName = user.firstName?.trim() || fullName;
+  const firstName = givenName(user) || fullName;
   /*
    * The ⋯ per status: a person is Draft (not invited yet), Joining (invited), Active (also with a last
    * day ahead) or Inactive (archived — by hand, or after the last day). Every item is shown only where it can act.
@@ -329,12 +334,12 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3">
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-3.5">
-                <h1
-                  title={fullName}
-                  className={cn("truncate font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}
-                >
-                  {fullName}
-                </h1>
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <h1 className={cn("min-w-0 font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}>
+                    <TruncatedText text={fullName} className="block" />
+                  </h1>
+                  {pronouns && <span className="flex-none text-profile-job text-tertiary">{pronouns}</span>}
+                </div>
                 {/* Sample is said only in a demo (a person added by hand is real). */}
                 {isDemo && user.isSample && <SampleBadge />}
                 {nameStatus && <NameStatusMark status={nameStatus} userId={user.id} />}
@@ -522,7 +527,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         {/* What the reader has to do about this person. Never on your own profile: nothing waits on you there. */}
         {!isOwnProfile && (
           <div className="mt-5">
-            <WaitingOnYou userId={user.id} firstName={user.firstName ?? fullName} />
+            <WaitingOnYou userId={user.id} firstName={givenName(user) || fullName} />
           </div>
         )}
       </header>

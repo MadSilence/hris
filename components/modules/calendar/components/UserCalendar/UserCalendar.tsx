@@ -607,9 +607,14 @@ export const UserCalendar: FC<Props> = ({
                     aria-hidden="true"
                     data-band-start={weekBand.start}
                     data-band-len={weekBand.len}
-                    // While the pointer is still choosing, the band is a Mist preview; it takes the accent once the
-                    // range is picked.
-                    className={`pointer-events-none absolute bottom-1 top-1 rounded-popover ${selRange ? "bg-mist" : "bg-accent-subtle"}`}
+                    data-band-state={selRange ? "choosing" : "picked"}
+                    // While the pointer is still choosing, the band is the company calendar's drag band, so it reads
+                    // over weekends and holidays; it settles to the soft accent once the range is picked.
+                    className={`pointer-events-none absolute bottom-1 top-1 rounded-popover ${
+                      selRange
+                        ? "border-[1.5px] border-dashed border-accent bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
+                        : "bg-accent-subtle"
+                    }`}
                     style={{
                       left: `calc(${weekBand.start} * 100% / 7 + 4px)`,
                       width: `calc(${weekBand.len} * 100% / 7 - 8px)`,

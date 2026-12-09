@@ -12,6 +12,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { useDateFormatter } from "@/lib/date";
 import { CompactMultiPick, CompactPick } from "./chrome";
 import { isMultiOp, isRangeOp, type ConditionRow } from "./segmentRows";
+import { displayName } from "@/models/user/personName";
 
 /** A system yes/no field (On probation) has no option list; its two answers are ours. */
 const useBooleanOptions = () => {
@@ -138,7 +139,7 @@ export const ConditionValue: React.FC<{
 const PickedPerson: React.FC<{ id: string; onPick: (id: string) => void }> = ({ id, onPick }) => {
   const { data } = useUser(id);
   const value = data
-    ? { id, firstName: data.firstName, lastName: data.lastName, email: data.email, avatarUrl: data.avatarUrl }
+    ? { id, firstName: data.firstName, lastName: data.lastName, preferredName: data.preferredName, email: data.email, avatarUrl: data.avatarUrl }
     : { id };
   return <UserPickerField value={value} onChange={(u) => onPick(u?.id ?? "")} />;
 };
@@ -156,7 +157,7 @@ export const useFilterValueText = (field: AudienceField | null, dto: FieldDTO | 
     if (source === "date") return formatDate(v, { style: "medium" });
     if (source === "people") {
       const d = person.data;
-      return d ? `${d.firstName ?? ""} ${d.lastName ?? ""}`.trim() || t("conditions.aPerson") : t("conditions.aPerson");
+      return d ? displayName(d) || t("conditions.aPerson") : t("conditions.aPerson");
     }
     return options.find((o) => o.id === v)?.label ?? v;
   };

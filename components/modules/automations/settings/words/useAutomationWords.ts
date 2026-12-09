@@ -21,6 +21,7 @@ import { useFillableLabel } from "../steps/WaitFields";
 import { usePlaceholderLabel } from "../tokens/TokenTextField";
 import { eventValueLabel, useEventFieldLabel } from "../conditions/EventConditionBuilder";
 import { automationWords, type NameBook } from "./automationWords";
+import { displayName } from "@/models/user/personName";
 
 const ASSIGNABLE_SOURCE: Record<string, ReferenceValueSource> = {
   ROLE: "roles",
@@ -103,7 +104,7 @@ const usePeopleNames = (ids: string[]): { names: Map<string, string>; loading: b
   );
   const out = new Map<string, string>();
   (data ?? []).forEach((u, i) => {
-    const name = u ? `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() : "";
+    const name = u ? displayName(u) : "";
     if (name) out.set(ids[i], name);
   });
   return { names: out, loading: ids.length > 0 && isLoading };

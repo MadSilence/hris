@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
+import { givenName } from "@/models/user/personName";
 
 export function ImpersonationBanner() {
   const t = useTranslations("auth");
@@ -16,8 +17,8 @@ export function ImpersonationBanner() {
 
   if (!isImpersonating) return null;
 
-  // The first name; the email only when the profile has no name.
-  const displayName = user?.firstName?.trim() || user?.email || t("impersonation.thisUser");
+  // The name they go by; the email only when the profile has no name.
+  const displayName = givenName(user ?? {}) || user?.email || t("impersonation.thisUser");
 
   return (
     <div className="flex items-center justify-between gap-4 bg-accent-subtle px-6 py-3 text-body font-medium text-accent-text">

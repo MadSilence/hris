@@ -17,7 +17,7 @@ import {
  * after an inserted token, so the element is drawn here with the same classes.
  */
 const TEXTAREA = cn(
-  "resize-none placeholder:text-tertiary focus-visible:border-accent focus-visible:ring-accent-ring/50 focus:border-accent aria-invalid:ring-status-declined-border/20 aria-invalid:border-danger flex field-sizing-content min-h-20 w-full rounded-control border border-field bg-card px-3 py-3 text-body transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-body",
+  "resize-none placeholder:text-tertiary focus-visible:border-accent focus-visible:ring-accent-ring/50 focus:border-accent aria-invalid:ring-status-declined-border/20 aria-invalid:border-danger flex field-sizing-content min-h-20 w-full rounded-control border border-strong bg-card px-3 py-3 text-body hover:bg-subtle transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-body",
   "hover:border-strong",
 );
 

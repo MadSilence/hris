@@ -443,7 +443,7 @@ const PickedPersonField: React.FC<{ id: string; onValue: (v: string) => void }> 
   const t = useTranslations("access");
   const { data } = useUser(id);
   const value = data
-    ? { id, firstName: data.firstName, lastName: data.lastName, email: data.email, avatarUrl: data.avatarUrl }
+    ? { id, firstName: data.firstName, lastName: data.lastName, preferredName: data.preferredName, email: data.email, avatarUrl: data.avatarUrl }
     : { id };
   return (
     <UserPickerField

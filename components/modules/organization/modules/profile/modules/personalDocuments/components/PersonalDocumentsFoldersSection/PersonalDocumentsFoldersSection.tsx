@@ -13,6 +13,7 @@ type PersonalDocumentsFoldersSectionProps = {
   onUploadHere?: (folder: DocumentFolderDTO) => void;
   onChangeLook?: (folder: DocumentFolderDTO) => void;
   onDropFiles?: (folder: DocumentFolderDTO, files: File[]) => void;
+  onDropDocuments?: (folder: DocumentFolderDTO, ids: string[]) => void;
 };
 
 /** "Folders 4" and a row of tiles above the files, never as rows in the list. */
@@ -25,6 +26,7 @@ export const PersonalDocumentsFoldersSection: React.FC<PersonalDocumentsFoldersS
   onUploadHere,
   onChangeLook,
   onDropFiles,
+  onDropDocuments,
 }) => {
   const t = useTranslations("organization");
   if (!folders.length) return null;
@@ -46,6 +48,7 @@ export const PersonalDocumentsFoldersSection: React.FC<PersonalDocumentsFoldersS
             onUploadHere={onUploadHere}
             onChangeLook={onChangeLook}
             onDropFiles={onDropFiles}
+            onDropDocuments={onDropDocuments}
           />
         ))}
       </div>

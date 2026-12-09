@@ -1827,6 +1827,11 @@
 .rf-stat.wait{background:color-mix(in srgb,#FFF3DF 50%,#fff)}.rf-stat.ok{background:color-mix(in srgb,#E6F4EC 50%,#fff)}
 .cl-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.cl-two .cl-cal{margin-top:0;padding:12px 10px 12px}
 .cl-two .rm-d{height:32px}.cl-two .rm-d i{width:28px;height:28px;font-size:13px}
+/* Range band ends inside the end circles and is as tall as the circles (Ulia 20 Nov: the band must not run to the cell edges) */
+.rm-g .rm-d.sel,.cl-cal .rm-g .rm-d.we.sel{border-radius:0;background:linear-gradient(color-mix(in srgb,var(--accent) 6%,#fff),color-mix(in srgb,var(--accent) 6%,#fff)) center/100% calc(100% - 4px) no-repeat}
+.rm-g .rm-d.sel.s0,.cl-cal .rm-g .rm-d.we.sel.s0{background:linear-gradient(to right,transparent 50%,color-mix(in srgb,var(--accent) 6%,#fff) 50%) center/100% calc(100% - 4px) no-repeat}
+.rm-g .rm-d.sel.s1,.cl-cal .rm-g .rm-d.we.sel.s1{background:linear-gradient(to left,transparent 50%,color-mix(in srgb,var(--accent) 6%,#fff) 50%) center/100% calc(100% - 4px) no-repeat}
+.rm-g .rm-d.sel.s0.s1{background:none}
 .lv-mid{display:flex;align-items:center;gap:12px;margin-top:10px;font:400 13px/18px var(--font-text);color:var(--text-secondary)}.lv-dash{flex:1;border-top:1.5px dashed var(--border-divider)}
 .mm-row{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:16px;border:1px solid var(--border-divider);border-radius:16px;padding:14px 16px}
 .mm b{display:block;font:500 12px/16px var(--font-text);color:var(--text-secondary);margin-bottom:6px}

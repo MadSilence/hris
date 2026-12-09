@@ -1,4 +1,4 @@
-import { salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
+import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
 import { formatAxisMoney, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
 import { orderCurrencies } from "./components/CurrencyMenu";
 import { byPeople } from "./components/CurrencyPills";
@@ -41,6 +41,19 @@ describe("salaryAxis", () => {
     if (Math.min(...values) > axis.step * 2) expect(axis.min).toBeGreaterThan(0);
   });
 
+  it("puts a percentage beside its riser under the higher step, never on a line", () => {
+    const xs = [50, 200, 230, 400];
+    const ys = [120, 115, 110, 130];
+    // A short rise: right of the riser, below the new step's line — not halfway up the riser.
+    expect(percentLabelPlacement(xs, ys, 1, true)).toBeNull();
+    expect(percentLabelPlacement([50, 200, 400], [120, 115, 110], 1, true)).toEqual({ x: 206, y: 128 });
+    // A fall: left of the riser, under the step before it, its room starting 44 + 6 before the riser.
+    expect(percentLabelPlacement(xs, ys, 3, false)).toEqual({ x: 350, y: 123 });
+    // The current one shows even when crowded.
+    expect(percentLabelPlacement([50, 60], [120, 110], 1, true)).toEqual({ x: 66, y: 123 });
+    expect(percentLabelPlacement(xs, ys, 0, true)).toBeNull();
+  });
+
   it("skips colliding labels and always keeps the current one", () => {
     expect(visibleLabels([0, 100, 120, 300, 310], 60, 4)).toEqual([true, true, false, false, true]);
     expect(visibleLabels([0, 10, 20], 60, 2)).toEqual([false, false, true]);
@@ -48,9 +61,15 @@ describe("salaryAxis", () => {
 });
 
 describe("money as Salary writes it", () => {
-  it("writes whole amounts without cents, cents where there are some, and a real minus", () => {
+  it("writes whole amounts to the nearest unit; cents only when asked and there are some; a real minus", () => {
     expect(formatMoney({ amount: 4200, currency: "EUR" }, { locale: "en-GB" })).toBe("€4,200");
-    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB" })).toBe("€24.25");
+    expect(formatMoney({ amount: 6690.92, currency: "EUR" }, { locale: "en-GB" })).toBe("€6,691");
+    expect(formatMoney({ amount: 150.92, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("+€151");
+    expect(formatMoney({ amount: -516.5, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("−€517");
+    expect(formatMoney({ amount: -0.4, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("€0");
+    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB" })).toBe("€24");
+    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB", cents: true })).toBe("€24.25");
+    expect(formatMoney({ amount: 4200, currency: "EUR" }, { locale: "en-GB", cents: true })).toBe("€4,200");
     expect(formatMoney({ amount: -420, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("−€420");
     expect(formatMoney({ amount: 97, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("+€97");
   });

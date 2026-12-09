@@ -31,6 +31,7 @@ import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
 import { greetingFor, hourInZone, isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { displayName, givenName } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};
 
@@ -75,7 +76,7 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
   const canSeeTimeOff = useCanAccess("PEOPLE.TIME_OFF", "VIEW");
   const canSeeDocuments = useCanAccess("PEOPLE.DOCUMENTS", "VIEW");
   const canSeeAttendance = useCanAccess("PEOPLE.ATTENDANCE", "VIEW");
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const name = displayName(user ?? {});
   const toSign = useToSignCount(canSeeDocuments);
   const profile = (tab: string) => (userId ? `/organization/people/${userId}/${tab}` : "/organization/people");
 
@@ -157,7 +158,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
   const companyZone = settings.data?.companyTimeZone ?? null;
   const hour = hourInZone(now, settings.data?.timeZone ?? companyZone);
   const today = isoDateInZone(now, companyZone);
-  const name = user?.firstName?.trim();
+  const name = givenName(user ?? {}) || undefined;
 
   return (
     <div

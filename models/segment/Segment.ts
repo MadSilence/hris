@@ -28,6 +28,8 @@ export type UserRefDTO = {
   id: string;
   firstName?: string | null;
   lastName?: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   /** Null when the reader may not see `sys:email` — the server masks it like every list of people. */
   email: string | null;
   avatarUrl?: string | null;

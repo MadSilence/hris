@@ -295,6 +295,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasDates: has(dates(p, t, language)),
           dates: dates(p, t, language),
           onLeave: yesNo(str(p.delegationSource) === "LEAVE"),
+          pronoun: pronounSelect(str(p.delegatorPronouns)),
         }),
         icon: UserGroupIcon,
         href: "/preferences",
@@ -741,7 +742,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const userId = str(p.userId);
       return {
         title: t("presenter.invitationFailed.title"),
-        message: t("presenter.invitationFailed.message", { target: person }),
+        message: t("presenter.invitationFailed.message", { target: person, pronoun: pronounSelect(str(p.targetPronouns)) }),
         icon: Alert02Icon,
         href: userId ? `/organization/people/${userId}` : null,
       };
@@ -784,7 +785,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const userId = str(p.userId);
       return {
         title: t("presenter.accountLocked.title"),
-        message: t("presenter.accountLocked.message", { name: str(p.name) || t("fallback.somebody") }),
+        message: t("presenter.accountLocked.message", { name: str(p.name) || t("fallback.somebody"), pronoun: pronounSelect(str(p.pronouns)) }),
         icon: SquareLock02Icon,
         href: userId ? `/organization/people/${userId}/personal` : null,
       };
@@ -814,6 +815,19 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message,
         icon: SquareLock02Icon,
         href: securityUserId ? `/organization/people/${securityUserId}/personal` : "/settings/tech/login-and-sso",
+      };
+    }
+    case "TRIAL_EXTENDED": {
+      // To the admins who manage billing. No name: the days come from noddo, not from a person.
+      const days = Number(p.days) || 0;
+      const credits = Number(p.credits) || 0;
+      const what = days > 0 && credits > 0 ? "both" : days > 0 ? "days" : "credits";
+      const until = sentenceDate(p.trialEndsOn, language);
+      return {
+        title: t("presenter.trialExtended.title"),
+        message: t("presenter.trialExtended.message", { what, days, credits, hasUntil: yesNo(Boolean(until)), until }),
+        icon: CheckmarkCircle02Icon,
+        href: "/settings/admin/subscription",
       };
     }
     case "OUTSIDE_CLIENT_CONNECTED":

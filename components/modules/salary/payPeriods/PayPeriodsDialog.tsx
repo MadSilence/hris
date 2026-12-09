@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { PayPeriodDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -68,7 +68,7 @@ export function PayPeriodsDialog({
   fullName?: string;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const { lineWords, periodLabel } = usePayLines();
   const [year, setYear] = useState<number | null>(null);
@@ -185,7 +185,7 @@ export function PayPeriodsDialog({
                       className="ml-3 pb-3"
                       lines={p.lines.map((line) => lineWords(line, p, "table"))}
                       totalLabel={t("period.toBePaid")}
-                      total={m(p.toBePaid)}
+                      total={money({ amount: p.toBePaid, currency: p.currency }, { cents: true })}
                       links={
                         p.tracksAttendance ? (
                           <BreakdownLink href={`/organization/people/${userId}/attendance?month=${p.periodStart.slice(0, 7)}`}>{t("payPeriods.openAttendance")}</BreakdownLink>

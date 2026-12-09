@@ -10,7 +10,8 @@ import { ForbiddenError } from "@/components/clients/exceptions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { dateToISO } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -54,7 +55,7 @@ function SalaryTabBody({
   firstName: string;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const today = dateToISO(new Date());
   const own = overview.view === "OWN";
@@ -79,6 +80,7 @@ function SalaryTabBody({
           current={overview.current}
           scheduled={overview.scheduled}
           defaultCurrency={overview.defaultCurrency}
+          extras={overview.extras ?? []}
         />
       ) : null}
       {extraDialog ? (
@@ -176,16 +178,10 @@ function SalaryTabBody({
   }
 
   const hourly = overview.current.basis === "HOUR";
-  // No Current pay period for somebody not counted against attendance — the history takes the width.
-  const periods = own ? [] : (overview.currentPeriod ?? []).filter((p) => p.tracksAttendance);
+  // Somebody not counted against attendance keeps the card too: their salary and what is paid with it.
+  const periods = own ? [] : overview.currentPeriod ?? [];
   const history = (
-    <HistoryCard
-      history={overview.history}
-      today={today}
-      hourly={hourly}
-      onAllChanges={own ? undefined : () => setAllChanges(true)}
-      className={periods.length > 0 ? "self-start" : undefined}
-    />
+    <HistoryCard history={overview.history} today={today} hourly={hourly} onAllChanges={own ? undefined : () => setAllChanges(true)} />
   );
 
   return (

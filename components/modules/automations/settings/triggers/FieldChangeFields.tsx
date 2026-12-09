@@ -180,7 +180,7 @@ const ManagerValue: React.FC<{ value: string | null; onChange: (v: string | null
   const { data } = useUser(value ?? "");
   const picked = value
     ? data
-      ? { id: value, firstName: data.firstName, lastName: data.lastName, email: data.email, avatarUrl: data.avatarUrl }
+      ? { id: value, firstName: data.firstName, lastName: data.lastName, preferredName: data.preferredName, email: data.email, avatarUrl: data.avatarUrl }
       : { id: value }
     : null;
   return <UserPickerField value={picked} onChange={(u) => onChange(u?.id ?? null)} placeholder={any} />;

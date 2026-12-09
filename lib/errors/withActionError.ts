@@ -1,6 +1,8 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ApiError, BackendUnavailableError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/components/clients/exceptions";
 import { getLocale } from "next-intl/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { type AppLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import { fallbackErrorMessage, hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
@@ -48,8 +50,34 @@ const requestLocale = async (): Promise<AppLocale> => {
   }
 };
 
+/**
+ * The backend's words for "this session is over" — a wrong password or code is a 401 too, and stays an error. The
+ * expired token was already renewed once by the client, so `TOKEN_INVALID` here means it could not be.
+ */
+const SESSION_GONE = new Set(["SESSION_ENDED", "TOKEN_INVALID", "USER_NOT_FOUND"]);
+
+/**
+ * A server action whose session ended goes to the login, as a browser read does: a toast would leave the person
+ * pressing buttons on a page that can no longer save anything. The page comes from the referer so signing in again
+ * returns to it; only its path, never another host.
+ */
+const sessionEndedRedirect = async (): Promise<never> => {
+  let next = "/";
+  try {
+    const referer = (await headers()).get("referer");
+    if (referer) {
+      const url = new URL(referer);
+      next = `${url.pathname}${url.search}`;
+    }
+  } catch {
+    // no request to read: the login's own default
+  }
+  redirect(`/login?${new URLSearchParams({ next, reason: "ended" }).toString()}`);
+};
+
 /** Turns a caught error into the answer a caller reads. Exported for actions that cannot be wrapped. */
 export const toActionError = async (error: unknown, context?: string): Promise<ActionResult<never>> => {
+  if (error instanceof UnauthorizedError && error.code && SESSION_GONE.has(error.code)) await sessionEndedRedirect();
   const locale = await requestLocale();
   if (error instanceof ApiError) {
     // The log line is the technical half — the backend's own wording plus the request id, which is

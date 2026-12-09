@@ -17,6 +17,7 @@ import { TeamPeopleTab } from "@/components/modules/settings/modules/teams/compo
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   team: TeamTreeNode;
@@ -51,7 +52,7 @@ function LeadSection({ team }: { team: TeamTreeNode }) {
       {lead ? (
         <UserChip
           id={lead.id}
-          name={`${lead.firstName ?? ""} ${lead.lastName ?? ""}`.trim() || tShared("lead")}
+          name={displayName(lead) || tShared("lead")}
           firstName={lead.firstName}
           lastName={lead.lastName}
           avatarUrl={lead.avatarUrl}

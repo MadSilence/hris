@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { dateToISO, isoToDate, useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { ArrowDown02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
+import { dateToISO, isoToDate, useDisplayLocale } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import { useMoney } from "../hideAmounts";
 import { formatAxisMoney } from "../lib/money";
-import { salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
+import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
 
 /** One step of the history: from its date, this amount; `percent` against the step before, none across currencies. */
 export type StepPoint = {
@@ -53,7 +56,7 @@ export function StepChart({
 }) {
   const t = useTranslations("salary");
   const locale = useDisplayLocale();
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent, hidden } = useMoney();
   const gradientId = useId();
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -113,6 +116,7 @@ export function StepChart({
   const amountShown = all
     ? shown.map((_, i) => i === 0 || i === last)
     : visibleLabels(xs, AMOUNT_W, last);
+  const pct = shown.map((p, i) => (p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
   const monthLabel = (iso: string) => {
     const d = isoToDate(iso);
     return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(d).replace(/\.$/, "");
@@ -228,11 +232,20 @@ export function StepChart({
                   {money({ amount: p.amount, currency: p.currency })}
                 </text>
               ) : null}
-              {!hidden && !all && p.percent !== null && i > 0 && amountShown[i] ? (
-                <text x={xs[i] + 6} y={(ys[i] + ys[i - 1]) / 2 + 4} fontSize={10} className="fill-accent-text font-semibold">
-                  {p.percent > 0 ? "+" : "−"}
-                  {percent(p.percent)}
-                </text>
+              {!hidden && !all && p.percent !== null && pct[i] ? (
+                p.percent < 0 ? (
+                  // A fall is told by its arrow as well as its colour, which a red workspace turns grey.
+                  <g className="text-chart-down">
+                    <Icon icon={ArrowDown02Icon} size="sm" x={pct[i]!.x} y={pct[i]!.y - 9} className="size-2.5" strokeWidth={2.5} />
+                    <text x={pct[i]!.x + 11} y={pct[i]!.y} fontSize={10} className="fill-chart-down font-semibold">
+                      {percent(p.percent)}
+                    </text>
+                  </g>
+                ) : (
+                  <text x={pct[i]!.x} y={pct[i]!.y} fontSize={10} className="fill-accent-text font-semibold">
+                    +{percent(p.percent)}
+                  </text>
+                )
               ) : null}
             </g>
           );

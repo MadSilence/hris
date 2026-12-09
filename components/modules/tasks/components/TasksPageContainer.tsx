@@ -19,6 +19,7 @@ import { TaskBoardSkeleton } from "./TaskBoard";
 import type { TaskWho } from "./TaskCard";
 import { firstNameOf } from "./TaskPieces";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
+import { displayName, givenName } from "@/models/user/personName";
 
 /**
  * The Tasks page: My tasks (what I do, about anyone) and, for whoever sees other people's tasks, All tasks. An
@@ -52,7 +53,7 @@ export const TasksPageContainer: React.FC = () => {
   };
 
   const viewerPerson: AddTaskPerson | null = viewer
-    ? { id: viewer.id, name: `${viewer.firstName ?? ""} ${viewer.lastName ?? ""}`.trim(), firstName: viewer.firstName, avatarUrl: viewer.avatarUrl }
+    ? { id: viewer.id, name: displayName(viewer), firstName: givenName(viewer), avatarUrl: viewer.avatarUrl }
     : null;
 
   const who: TaskWho = !canSeeAll ? "none" : view === "ALL" ? "subjectName" : "subject";

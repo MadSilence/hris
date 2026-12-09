@@ -14,7 +14,7 @@ import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
 
 /**
  * The half an end circle of `range` stands for, if any: a one-day range its own half; a range's first day its
- * afternoon, its last day its morning. Time runs left to right, so a morning is the left half.
+ * second half, its last day its first half. Time runs left to right, so the first half is the left one.
  */
 export const endHalf = (iso: string, range: DayRange | null): "left" | "right" | null => {
   if (!range) return null;
@@ -30,9 +30,10 @@ export const endHalf = (iso: string, range: DayRange | null): "left" | "right" |
 };
 
 /**
- * The month a request's days are picked on and shown on. The range: filled end circles, the band between them from
- * centre to centre; days off inside it take the band too; a range from the month before comes in from the left edge.
- * A half-day end is a ring with only its half filled. Read-only when `onDayClick` is absent.
+ * The month a request's days are picked on and shown on, drawn as every day-picking month in the product is: the range
+ * is one capsule that holds its filled end circles, cut square at a week's edge; days off inside it take the capsule
+ * too; a range from the month before comes in from the left edge. A half-day end is a ring with only its half filled.
+ * Today is a tint without a ring — the ring means picked. Read-only when `onDayClick` is absent.
  */
 type MonthProps = {
   year: number;
@@ -91,8 +92,11 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const weekStartsOn = useWeekStartsOn();
   const weeks = React.useMemo(() => monthWeeks(year, month, weekStartsOn), [year, month, weekStartsOn]);
   const todayISO = dateToISO(new Date());
-  const cell = size === "md" ? "h-[38px]" : "h-8";
+  const cell = size === "md" ? "h-[42px]" : "h-8";
   const circle = size === "md" ? "size-[34px]" : "size-7";
+  // The capsule's round ends sit 4 px outside the end circles, measured from the cell's centre.
+  const capsuleFrom = size === "md" ? "left-[calc(50%-21px)]" : "left-[calc(50%-18px)]";
+  const capsuleTo = size === "md" ? "right-[calc(50%-21px)]" : "right-[calc(50%-18px)]";
 
   return (
     <div className={cn("rounded-card border border-divider px-4 pt-3 pb-3.5", className)}>
@@ -118,7 +122,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
         ))}
       </div>
 
-      <div onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}>
+      <div className="flex flex-col gap-1" onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}>
         {weeks.map((week) => (
           <div key={week[0].iso} className="grid grid-cols-7">
             {week.map((c) => {
@@ -137,13 +141,14 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const Day = onDayClick && !blank ? "button" : "span";
               const half = isEnd ? endHalf(c.iso, range) : null;
               return (
-                <div key={c.iso} className={cn("relative flex items-center justify-center", cell, off && !band && "bg-mist")}>
+                <div key={c.iso} className={cn("relative flex items-center justify-center", cell, off && !band && "bg-subtle")}>
                   {band && !(bandStart && bandEnd) ? (
                     <span
                       aria-hidden
+                      data-capsule={bandStart ? "start" : bandEnd ? "end" : "middle"}
                       className={cn(
-                        "absolute inset-y-0.5 bg-accent-subtle",
-                        bandStart ? "right-0 left-1/2" : bandEnd ? "right-1/2 left-0" : "inset-x-0",
+                        "absolute inset-y-0 bg-accent-subtle",
+                        bandStart ? cn("right-0 rounded-l-pill", capsuleFrom) : bandEnd ? cn("left-0 rounded-r-pill", capsuleTo) : "inset-x-0",
                       )}
                     />
                   ) : null}
@@ -157,22 +162,27 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                           }
                         : {})}
                       data-day={c.iso}
+                      data-today={today || undefined}
                       className={cn(
-                        "relative inline-flex items-center justify-center rounded-pill text-label tabular-nums",
+                        "relative inline-flex items-center justify-center rounded-pill tabular-nums",
+                        size === "md" ? "text-body" : "text-label",
                         circle,
-                        Day === "button" && !isEnd && !band && "hover:bg-mist",
+                        Day === "button" && !isEnd && !band && !today && "hover:bg-mist",
                         half
-                          ? "font-semibold text-primary ring-[1.5px] ring-accent ring-inset"
+                          ? "bg-card font-semibold text-primary ring-[1.5px] ring-accent ring-inset"
                           : isEnd
                           ? "bg-accent font-semibold text-on-accent"
                           : previewEnd
                             ? "bg-accent-subtle text-primary ring-[1.5px] ring-accent ring-inset"
+                          : today
+                            ? "bg-accent-muted font-semibold text-accent-text"
                           : holiday
                             ? "bg-accent/9 text-accent-text"
-                            : c.inMonth
-                              ? "font-normal text-primary"
-                              : "font-normal text-disabled",
-                        today && !isEnd && "ring-1 ring-accent ring-inset",
+                            : off && !band
+                              ? "font-normal text-tertiary"
+                              : c.inMonth
+                                ? "font-normal text-primary"
+                                : "font-normal text-disabled",
                       )}
                     >
                       {half ? (
@@ -180,7 +190,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                           aria-hidden
                           data-half={half}
                           className={cn(
-                            "pointer-events-none absolute inset-y-0 w-1/2 bg-accent/40",
+                            "pointer-events-none absolute inset-y-0 w-1/2 bg-accent-ring",
                             half === "left" ? "left-0 rounded-l-pill" : "right-0 rounded-r-pill",
                           )}
                         />

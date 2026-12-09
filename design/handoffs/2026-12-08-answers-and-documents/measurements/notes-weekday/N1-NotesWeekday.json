@@ -1,0 +1,1123 @@
+{
+ "title": "Q-80 · When a day label in Notes carries the weekday",
+ "els": [
+  {
+   "sel": "div.qx-sheet",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "bg": "rgb(255, 255, 255) (--surface-card)",
+   "padding": "56px 64px"
+  },
+  {
+   "sel": "div.qx-sheet > h1.qx-h1",
+   "x": 64,
+   "y": 56,
+   "w": 1312,
+   "h": 40,
+   "text": "Q-80 · The weekday on a day label",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.64px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.qx-sheet > p.qx-sub",
+   "x": 64,
+   "y": 104,
+   "w": 900,
+   "h": 48,
+   "text": "Today is Tue, 8 Dec 2026. The same eight notes under four rules. A year is added only when it isn’t this year (the product-wide date rule).",
+   "font": "Inter 16px/24px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-sheet > div.qx-grid.qx-g4 > div.qx-card.qx-pk",
+   "x": 64,
+   "y": 192,
+   "w": 310,
+   "h": 545,
+   "bg": "rgb(255, 255, 255) (--surface-card)",
+   "border": "1px solid color(srgb 0.715686 0.543137 0.594118) (--accent-ring)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px",
+   "padding": "24px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div.qx-grid.qx-g4 > div.qx-card.qx-pk > div.qx-lab",
+   "x": 89,
+   "y": 217,
+   "w": 260,
+   "h": 24,
+   "text": "Last 3 weeks",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-lab > span.qx-key.on",
+   "x": 89,
+   "y": 217,
+   "w": 24,
+   "h": 24,
+   "text": "A",
+   "font": "Inter 12px/16px 600",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-lab > span.qx-rec",
+   "x": 308,
+   "y": 221,
+   "w": 41,
+   "h": 16,
+   "text": "as built",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 267,
+   "w": 260,
+   "h": 16,
+   "text": "Mon, 7 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 285,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 313,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 324,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 2 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 342,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 370,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 381,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 26 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 399,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 427,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 438,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 19 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 456,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 484,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 495,
+   "w": 260,
+   "h": 16,
+   "text": "12 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 513,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 541,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 552,
+   "w": 260,
+   "h": 16,
+   "text": "28 Oct",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 570,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 598,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 609,
+   "w": 260,
+   "h": 16,
+   "text": "3 Sep",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 627,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card.qx-pk > div.qx-col > div",
+   "x": 89,
+   "y": 655,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 666,
+   "w": 260,
+   "h": 16,
+   "text": "14 Dec 2025",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 89,
+   "y": 684,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-sheet > div.qx-grid.qx-g4 > div.qx-card",
+   "x": 398,
+   "y": 192,
+   "w": 310,
+   "h": 545,
+   "bg": "rgb(255, 255, 255) (--surface-card)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px",
+   "padding": "24px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div.qx-grid.qx-g4 > div.qx-card > div.qx-lab",
+   "x": 423,
+   "y": 217,
+   "w": 260,
+   "h": 24,
+   "text": "This month only",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.qx-card > div.qx-lab > span.qx-key",
+   "x": 423,
+   "y": 217,
+   "w": 24,
+   "h": 24,
+   "text": "B",
+   "font": "Inter 12px/16px 600",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 267,
+   "w": 260,
+   "h": 16,
+   "text": "Mon, 7 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 285,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 313,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 324,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 2 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 342,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 370,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 381,
+   "w": 260,
+   "h": 16,
+   "text": "26 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 399,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 427,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 438,
+   "w": 260,
+   "h": 16,
+   "text": "19 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 456,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 484,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 495,
+   "w": 260,
+   "h": 16,
+   "text": "12 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 513,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 541,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 552,
+   "w": 260,
+   "h": 16,
+   "text": "28 Oct",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 570,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 598,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 609,
+   "w": 260,
+   "h": 16,
+   "text": "3 Sep",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 627,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 423,
+   "y": 655,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 666,
+   "w": 260,
+   "h": 16,
+   "text": "14 Dec 2025",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 423,
+   "y": 684,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-sheet > div.qx-grid.qx-g4 > div.qx-card",
+   "x": 732,
+   "y": 192,
+   "w": 310,
+   "h": 545,
+   "bg": "rgb(255, 255, 255) (--surface-card)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px",
+   "padding": "24px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div.qx-grid.qx-g4 > div.qx-card > div.qx-lab",
+   "x": 757,
+   "y": 217,
+   "w": 260,
+   "h": 24,
+   "text": "This year",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.qx-card > div.qx-lab > span.qx-key",
+   "x": 757,
+   "y": 217,
+   "w": 24,
+   "h": 24,
+   "text": "C",
+   "font": "Inter 12px/16px 600",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 267,
+   "w": 260,
+   "h": 16,
+   "text": "Mon, 7 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 285,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 313,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 324,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 2 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 342,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 370,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 381,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 26 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 399,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 427,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 438,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 19 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 456,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 484,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 495,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 12 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 513,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 541,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 552,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 28 Oct",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 570,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 598,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 609,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 3 Sep",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 627,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 757,
+   "y": 655,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 666,
+   "w": 260,
+   "h": 16,
+   "text": "14 Dec 2025",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 757,
+   "y": 684,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-sheet > div.qx-grid.qx-g4 > div.qx-card",
+   "x": 1066,
+   "y": 192,
+   "w": 310,
+   "h": 545,
+   "bg": "rgb(255, 255, 255) (--surface-card)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px",
+   "padding": "24px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div.qx-grid.qx-g4 > div.qx-card > div.qx-lab",
+   "x": 1091,
+   "y": 217,
+   "w": 260,
+   "h": 24,
+   "text": "Always",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.qx-card > div.qx-lab > span.qx-key",
+   "x": 1091,
+   "y": 217,
+   "w": 24,
+   "h": 24,
+   "text": "D",
+   "font": "Inter 12px/16px 600",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 267,
+   "w": 260,
+   "h": 16,
+   "text": "Mon, 7 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 285,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 313,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 324,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 2 Dec",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 342,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 370,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 381,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 26 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 399,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 427,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 438,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 19 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 456,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 484,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 495,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 12 Nov",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 513,
+   "w": 260,
+   "h": 18,
+   "text": "David Clark · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 541,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 552,
+   "w": 260,
+   "h": 16,
+   "text": "Wed, 28 Oct",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 570,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 598,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 609,
+   "w": 260,
+   "h": 16,
+   "text": "Thu, 3 Sep",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 627,
+   "w": 260,
+   "h": 18,
+   "text": "Lena Novak · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-card > div.qx-col > div",
+   "x": 1091,
+   "y": 655,
+   "w": 260,
+   "h": 57,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "10px 0px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 666,
+   "w": 260,
+   "h": 16,
+   "text": "Sun, 14 Dec 2025",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.qx-col > div > span",
+   "x": 1091,
+   "y": 684,
+   "w": 260,
+   "h": 18,
+   "text": "Mary Johnson · a note",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.qx-sheet > p.qx-txt",
+   "x": 64,
+   "y": 761,
+   "w": 900,
+   "h": 36,
+   "text": "The weekday helps where a person remembers “it was a Thursday” — recent notes. Further back it is noise. Other lists (inbox, requests, histo",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  }
+ ]
+}

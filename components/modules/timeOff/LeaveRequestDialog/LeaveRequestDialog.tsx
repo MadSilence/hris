@@ -39,12 +39,13 @@ import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDia
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { balanceUnit, lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
-import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
+import { displayName } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
 
@@ -60,7 +61,7 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 export type SplitRow = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
 
 /**
- * The two rows of a filed request across the period boundary, each with what is left of its own period after it:
+ * The two shares of a filed request across the period boundary, each with what is left of its own period after it:
  * while waiting, the available balance (the part is reserved); while its cancel is answered, the balance with the
  * part given back; otherwise the balance, which already counts it. Null inside one period or while a balance is unknown.
  */
@@ -289,7 +290,7 @@ const LeaveRequestBody: React.FC<{
       };
     }
     if (pending && awaitingYou) {
-      return { tone: "pending", face: <Face name={meUser ? `${meUser.firstName} ${meUser.lastName}` : null} url={meUser?.avatarUrl} className="size-9" />,
+      return { tone: "pending", face: <Face name={meUser ? displayName(meUser) : null} url={meUser?.avatarUrl} className="size-9" />,
         title: t("full.waitingForYou"), sub: t("full.youApprove", { name: firstName ?? "" }) };
     }
     if (pending) {
@@ -305,8 +306,8 @@ const LeaveRequestBody: React.FC<{
     }
     if (request.status === TimeOffRequestStatus.Rejected) {
       const byName = declinedStepName
-        ?? (request.rejectedBy && request.rejectedBy === me && meUser ? `${meUser.firstName} ${meUser.lastName}`.trim() : null)
-        ?? (rejecter ? `${rejecter.firstName ?? ""} ${rejecter.lastName ?? ""}`.trim() || null : null);
+        ?? (request.rejectedBy && request.rejectedBy === me && meUser ? displayName(meUser) : null)
+        ?? (rejecter ? displayName(rejecter) || null : null);
       return {
         tone: "declined",
         face: null,
@@ -421,7 +422,7 @@ const LeaveRequestBody: React.FC<{
       </p>
 
       {showsSteps ? (
-        <ApprovalSteps data={data} me={me} meName={meUser ? `${meUser.firstName} ${meUser.lastName}` : null} meAvatar={meUser?.avatarUrl} />
+        <ApprovalSteps data={data} me={me} meName={meUser ? displayName(meUser) : null} meAvatar={meUser?.avatarUrl} />
       ) : statusBlock ? (
         <div
           className={cn(
@@ -444,25 +445,16 @@ const LeaveRequestBody: React.FC<{
       </div>
 
       {counted && periodParts ? (
-        <div className="mt-3 flex flex-col gap-2">
-          {periodParts.map((p, i) => (
-            <LeaveBalanceRow
-              key={p.periodStart}
-              short={p.short}
-              change={answeringCancel
-                ? t("full.changeBack", { length: lengthOf(t, p.amount, unit, "+") })
-                : lengthOf(t, p.amount, unit, "−")}
-              note={i === 0
-                ? t("request.periodUntil", { date: shortDates.date(p.periodEnd ?? p.periodStart) })
-                : t("request.periodFrom", { date: shortDates.date(p.periodStart) })}
-              noLimit={unlimited ? t("noLimit") : undefined}
-              value={p.after < 0 ? `−${formatDayAmount(-p.after)}` : formatDayAmount(p.after)}
-              unit={p.short
-                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
-                : t("leftAfter", { unit: bUnit, count: p.after })}
-            />
-          ))}
-        </div>
+        <SplitBalanceRow
+          className="mt-3"
+          change={answeringCancel
+            ? t("full.changeBack", { length: lengthOf(t, request.requestedAmount, unit, "+") })
+            : lengthOf(t, request.requestedAmount, unit, "−")}
+          current={periodParts[0]}
+          next={periodParts[1]}
+          unit={unit}
+          noLimit={unlimited ? t("noLimit") : undefined}
+        />
       ) : counted ? (
         <LeaveBalanceRow
           className="mt-3"

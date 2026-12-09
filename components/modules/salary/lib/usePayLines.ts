@@ -12,10 +12,15 @@ import { formatHours } from "./money";
 /** Hours as the boards write them in a line: "4" for whole hours ("4 h overtime"), "3:15" otherwise. */
 export const shortHours = (minutes: number): string => (minutes % 60 === 0 ? String(minutes / 60) : formatHours(minutes));
 
+/** A back-dated change puts several corrections, dateless, into one period: what each corrects tells them apart. */
+export const payLineKey = (line: PayLineDTO): string =>
+  [line.kind, line.from ?? "", line.label ?? "", line.dates.join(), line.correctsPeriodStart ?? "", line.correctsKind ?? ""].join("-");
+
 /**
  * A pay period's lines in words (the backend sends codes and numbers, the screen writes them).
  * `card` is the tab's Current pay period ("Monthly salary", "2 days missing · Thu 12, Fri 13 Nov"); `table`
- * is a row opened on the Salary page or in Pay periods ("Salary · November", "Bonus · Q3 sales target").
+ * is a row opened on the Salary page or in Pay periods ("Salary · November", "Missing days · Thu 12, Fri 13 Nov · 2 days ×
+ * €258.10").
  */
 export const usePayLines = () => {
   const t = useTranslations("salary");
@@ -55,10 +60,14 @@ export const usePayLines = () => {
     (line: PayLineDTO, period: PayPeriodDTO, variant: "card" | "table"): BreakdownLine => {
       const currency = period.currency;
       const rate = line.rate === null ? "" : money({ amount: line.rate, currency }, { cents: true });
-      const amount = money({ amount: line.amount, currency }, { signed: line.kind !== "SALARY" && line.kind !== "HOURS" });
+      // An opened row's lines must add up to its To be paid, so they keep their cents; the card shows whole amounts.
+      const amount = money(
+        { amount: line.amount, currency },
+        { signed: line.kind !== "SALARY" && line.kind !== "HOURS", cents: variant === "table" },
+      );
       const base = { amount, tone: line.kind === "SALARY" || line.kind === "HOURS" ? ("neutral" as const) : toneOf(line.amount) };
       const minutes = line.minutes ?? 0;
-      const key = `${line.kind}-${line.from ?? ""}-${line.label ?? ""}-${line.dates.join()}`;
+      const key = payLineKey(line);
       switch (line.kind) {
         case "SALARY":
           return { key, ...base, what: variant === "card" ? t("line.monthlySalary") : t("line.salary"), detail: variant === "card" ? null : monthOf(period.periodStart) };
@@ -76,7 +85,14 @@ export const usePayLines = () => {
         case "NOT_EMPLOYED":
           return { key, ...base, what: t("line.notEmployed"), detail: t("line.daysTimesRate", { dates: span(line.from, line.to), count: line.days ?? 0, rate }) };
         case "MISSING_DAYS":
-          return { key, ...base, what: t("line.missingDays", { count: line.days ?? line.dates.length }), detail: days(line.dates) };
+          return variant === "card"
+            ? { key, ...base, what: t("line.missingDays", { count: line.days ?? line.dates.length }), detail: days(line.dates) }
+            : {
+                key,
+                ...base,
+                what: t("line.missingDaysTitle"),
+                detail: t("line.daysTimesRate", { dates: days(line.dates), count: line.days ?? line.dates.length, rate }),
+              };
         case "UNPAID_LEAVE":
           return {
             key,

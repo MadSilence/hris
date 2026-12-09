@@ -125,7 +125,7 @@ export const AiComposer: React.FC<{
   };
   return (
     <div className="shrink-0 border-t border-divider px-5 pt-4 pb-5">
-      <div className="flex items-end gap-2 rounded-control border border-field bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:border-field-hover focus-within:border-accent focus-within:shadow-focus">
+      <div className="flex items-end gap-2 rounded-control border border-strong bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
         <textarea
           ref={ref}
           value={value}

@@ -5,8 +5,17 @@ import {
   BackendUnavailableError,
   ConflictError,
   ServerError,
+  UnauthorizedError,
   ValidationError,
 } from "@/components/clients/exceptions";
+import { redirect } from "next/navigation";
+
+jest.mock("next/navigation", () => ({
+  redirect: jest.fn(),
+}));
+jest.mock("next/headers", () => ({
+  headers: async () => new Headers({ referer: "https://acme.noddo.so/welcome?step=2" }),
+}));
 
 describe("toActionError", () => {
   beforeEach(() => {
@@ -135,3 +144,35 @@ describe("the field-bound message", () => {
     expect((await toActionError(error)).fieldErrors).toEqual({ building: "must not be blank" });
   });
 });
+
+describe("toActionError and an ended session", () => {
+  beforeEach(() => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    (redirect as unknown as jest.Mock).mockReset().mockImplementation(() => {
+      throw new Error("NEXT_REDIRECT");
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("sends the person to the login, back to the page they were on", async () => {
+    await expect(
+      toActionError(new UnauthorizedError("Session ended", { code: "SESSION_ENDED", status: 401 })),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith("/login?next=%2Fwelcome%3Fstep%3D2&reason=ended");
+  });
+
+  it("keeps a wrong code an error the form shows", async () => {
+    const result = await toActionError(
+      new UnauthorizedError("The code is not correct", { code: "AUTH00006", status: 401 }),
+    );
+
+    expect(redirect).not.toHaveBeenCalled();
+    expect(result.status).toBe(ActionStatus.ERROR);
+    expect(result.code).toBe("AUTH00006");
+  });
+});
+

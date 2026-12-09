@@ -88,7 +88,7 @@ export const InlineRename: React.FC<{
             cancel();
           }
         }}
-        className="min-w-0 flex-1 rounded-tag border border-field bg-card px-1 outline-none focus-visible:border-accent"
+        className="min-w-0 flex-1 rounded-tag border border-strong bg-card px-1 outline-none focus-visible:border-accent"
       />
       {ext && <span className="shrink-0 text-tertiary">{ext}</span>}
     </span>

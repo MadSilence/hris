@@ -33,6 +33,7 @@ import { PhotoStep } from "./PhotoStep";
 import { SkipButton, StepBars, WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
 import { ATTR_PREFIX, ownEditableAttributes, ownSelfDescribedFields, selfDescribedPatch } from "./ownFields";
 import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
+import { displayName, givenName } from "@/models/user/personName";
 
 type Provider = "GOOGLE" | "MICROSOFT";
 const PROVIDER_LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
@@ -136,8 +137,8 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     if (next) setStep(next);
   };
 
-  const firstName = welcome.data.firstName ?? "";
-  const fullName = `${welcome.data.firstName ?? ""} ${welcome.data.lastName ?? ""}`.trim();
+  const firstName = givenName(welcome.data);
+  const fullName = displayName(welcome.data);
 
   const saveAbout = async () => {
     setBusy(true);

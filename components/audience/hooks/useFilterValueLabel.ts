@@ -6,6 +6,7 @@ import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudience
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDateFormatter } from "@/lib/date";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
+import { displayName } from "@/models/user/personName";
 
 const isMulti = (op: FilterDTO["op"]) => op === "in" || op === "has_any" || op === "not_in" || op === "not_has_any";
 
@@ -27,7 +28,7 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
     if (source === "date") return formatDate(v, { style: "medium" });
     if (source === "people") {
       const d = person.data;
-      return d ? `${d.firstName ?? ""} ${d.lastName ?? ""}`.trim() : "";
+      return d ? displayName(d) : "";
     }
     // While the names load, show a placeholder rather than an id.
     return options.find((o) => o.id === v)?.label ?? (isLoading ? "…" : v);

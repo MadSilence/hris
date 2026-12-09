@@ -144,3 +144,69 @@ looked at in a browser — **pictures are owed from the live walk**.
   the leave ends on a morning); Decline's window too.
 - **Home's Who's out** names the half ("Annual leave · morning") but draws its lane a whole day wide — five columns,
   not ten; a half-width lane is a question for the designers if they want one.
+
+
+
+---
+
+# Round of 4 Dec 2026 — drag picking (N03d), the Person title (N01b)
+
+
+## Company calendar — picking days by drag, and the people column title
+
+### Added 4 Dec 2026 — approved by Ulia
+
+#### 1. Picking days by drag (N03d)
+What it is for: a person drags across days on a row (their own, or someone's they may file for) to start a time off request. While dragging, the picked days must be clearly visible — on white days, weekends and holidays alike.
+
+Where: `CompanyCalendarRow.tsx` (the band, ~line 265) and the day header (`CompanyCalendarBoard.tsx`, `picked`).
+
+The band (one per row, over the picked days):
+| Property | Value | Token / SPEC |
+|---|---|---|
+| Fill | accent at 12 % | `color-mix(in srgb, var(--accent) 12%, transparent)` |
+| Border | 1.5 px dashed accent | `var(--accent)` (same language as a pending request pill) |
+| Radius | 8 | `--radius-control` |
+| Inset | 4 from the first and last day's cell edges; 4 from row top and bottom | as now (`inset-y-1`, +4 / −8) |
+| Layer | **above** the weekend tint (`bg-subtle`), the holiday tint (`--holiday-tint`) and the row hover; **under** leave pills | z-order |
+| Row | the row under the pointer keeps its hover background `--surface-subtle` | — |
+
+Day header while dragging (all picked days, the day columns stay as they are):
+| Part | Value | Token |
+|---|---|---|
+| Weekday letter of a picked day | 10/12 500 | `--accent-text` |
+| Number of a picked day | 12/16 **600** | `--accent-text` |
+| First and last picked day | filled circle 24, number white 600 | bg `--accent`, text `--on-accent` (same look as today's circle) |
+| No band behind the header numbers | — | — |
+| Today | keeps its own look when it is not an end | — |
+
+Actions: release → opens the request window for the picked days (as now). Escape → cancels the drag, everything returns to normal. A one-day pick: one filled circle in the header, the band over one day.
+
+States: idle (no band) · dragging over white days · over weekends · over holidays (all drawn in N03d: 23–29 Nov crosses a holiday pair and a weekend). No loading/empty/error of its own.
+
+#### 2. The people column title (N01b)
+The first header cell above the names is no longer empty.
+| Part | Value | Token |
+|---|---|---|
+| Icon | Hugeicons **`UserIcon`**, 14 × 14, stroke 1.5 | `--text-tertiary` |
+| Gap | 6 | — |
+| Label | "Person", Inter 13/18 500 | `--text-tertiary` |
+| Position | bottom-aligned with the day numbers' line (label box top 252 at 1710, icon top 254); left = the names' left edge | — |
+Same component as the People and Salary column titles (`PeopleTable` title: icon 14 · gap 6 · label). Not sortable.
+
+### Words
+See `words.md`.
+
+### Changes to SPEC
+None. Every value is an existing token.
+
+### Built (round of 4 Dec)
+Built as drawn, not yet checked over the PNGs:
+- **N03d:** the drag band is accent 12 % with a 1.5 dashed accent edge, radius 8, inset 4; it lies over the weekend and holiday tints and under the pills. In the header the picked days' letters and numbers turn `--accent-text`, the numbers 600, the first and last picked day a filled accent circle. Escape drops the drag without opening the request. The profile's own month (the Time off tab) draws the same band while the pointer is still choosing.
+- **N01b:** "Person" with the person icon (14, gap 6, 13/18 500 tertiary) in the first header cell, centred on the day numbers' line, left on the names' edge; not sortable.
+
+### Words of this round
+
+### Words — company calendar additions (4 Dec 2026)
+- Person  (the people column title)
+No other new strings. The request window that opens on release keeps its words.

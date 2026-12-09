@@ -168,7 +168,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(mockApprove).toHaveBeenCalledWith({ requestId: "r1" });
   });
 
-  it("draws the two periods' rows of a request across the period boundary, as the window did", () => {
+  it("draws one balance row for a request across the period boundary, as the window does", () => {
     mockContext = context({
       awaitingYou: true,
       request: { ...context().request, requestedAmount: 1, nextBalanceId: "b-next", nextPeriodAmount: 0.5 },
@@ -180,10 +180,11 @@ describe("LeaveRequestDialog — the request in full", () => {
       }),
     });
     open();
-    expect(screen.getByText(/This period, until/)).toBeInTheDocument();
-    expect(screen.getByText(/Next period, from/)).toBeInTheDocument();
+    expect(screen.getByText("0.5 of them come from 2027")).toBeInTheDocument();
     expect(screen.getByText("20")).toBeInTheDocument();
-    expect(screen.getByText("24.5")).toBeInTheDocument();
+    expect(screen.getByText("days left in 2026")).toBeInTheDocument();
+    // The next period's own figure is not shown.
+    expect(screen.queryByText("24.5")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Approve anyway" })).not.toBeInTheDocument();
   });
 

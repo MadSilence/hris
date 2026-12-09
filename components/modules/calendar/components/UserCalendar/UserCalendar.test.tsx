@@ -112,7 +112,7 @@ describe("UserCalendar — the keyboard", () => {
   afterAll(() => jest.useRealTimers());
 
   const cell = (iso: string) => document.querySelector<HTMLElement>(`[data-day="${iso}"]`)!;
-  const mistBand = () => document.querySelector("span.bg-mist");
+  const choosingBand = () => document.querySelector('span[data-band-state="choosing"]');
 
   it("keeps exactly one day in the tab order, and moves it with the focus", async () => {
     const user = userEvent.setup();
@@ -163,19 +163,19 @@ describe("UserCalendar — the keyboard", () => {
     renderCalendar({ onSelectRange: typed });
     act(() => cell("2026-10-15").focus());
     await user.keyboard("{ArrowLeft>8/}{Enter}");
-    expect(mistBand()).toHaveAttribute("data-band-len", "1");
+    expect(choosingBand()).toHaveAttribute("data-band-len", "1");
     expect(cell("2026-10-09")).toHaveAttribute("aria-selected", "false");
 
     await user.keyboard("{ArrowRight}{ArrowRight}");
-    expect(mistBand()).toHaveAttribute("data-band-start", "2");
-    expect(mistBand()).toHaveAttribute("data-band-len", "3");
+    expect(choosingBand()).toHaveAttribute("data-band-start", "2");
+    expect(choosingBand()).toHaveAttribute("data-band-len", "3");
     expect(cell("2026-10-08")).toHaveAttribute("aria-selected", "true");
     expect(typed).not.toHaveBeenCalled();
 
     await user.keyboard(" ");
     expect(typed).toHaveBeenCalledWith("2026-10-07", "2026-10-09");
     expect(typed.mock.calls).toEqual(dragged.mock.calls);
-    expect(mistBand()).toBeNull();
+    expect(choosingBand()).toBeNull();
   });
 
   it("extends a pick with Shift and the arrows, backwards too", async () => {
@@ -185,7 +185,7 @@ describe("UserCalendar — the keyboard", () => {
     act(() => cell("2026-10-09").focus());
 
     await user.keyboard("{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}");
-    expect(mistBand()).toHaveAttribute("data-band-len", "3");
+    expect(choosingBand()).toHaveAttribute("data-band-len", "3");
     await user.keyboard("{Enter}");
 
     expect(onSelectRange).toHaveBeenCalledWith("2026-10-07", "2026-10-09");
@@ -198,10 +198,10 @@ describe("UserCalendar — the keyboard", () => {
     act(() => cell("2026-10-07").focus());
 
     await user.keyboard("{Enter}{ArrowRight}");
-    expect(mistBand()).not.toBeNull();
+    expect(choosingBand()).not.toBeNull();
     await user.keyboard("{Escape}");
 
-    expect(mistBand()).toBeNull();
+    expect(choosingBand()).toBeNull();
     expect(cell("2026-10-08")).toHaveFocus();
     // A pointer release elsewhere does not commit a keyboard pick either.
     await user.keyboard("{Enter}");

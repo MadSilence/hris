@@ -44,8 +44,8 @@ export const outsideBounds = (min?: string, max?: string) => (day: Date) => {
 /** The field's own look — the input and its icons — shared with the range field. */
 export const dateFieldClasses = (invalid: boolean, className?: string) =>
   cn(
-    "flex h-9 w-full cursor-text items-center gap-2 rounded-control border border-field bg-card px-2.5 text-body outline-none transition-[border-color,box-shadow] duration-(--duration-hover)",
-    "hover:border-field-hover focus-within:border-accent focus-within:shadow-focus",
+    "flex h-9 w-full cursor-text items-center gap-2 rounded-control border border-strong bg-card px-2.5 text-body outline-none transition-[border-color,box-shadow,background-color] duration-(--duration-hover)",
+    "hover:bg-subtle focus-within:border-accent focus-within:bg-card focus-within:shadow-focus",
     invalid && "border-danger hover:border-danger",
     className,
   );

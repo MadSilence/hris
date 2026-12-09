@@ -20,7 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 
-import PeopleTable, { PeopleGrid, PeopleSkeletonRow } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import PeopleTable, { PeopleGrid, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
 import {
   PeopleGroupedRows,
   usePeopleGroups,
@@ -117,6 +118,7 @@ const PeopleTableContainer: React.FC = () => {
   const tCommon = useTranslations("common");
   const tSigning = useTranslations("signing");
   const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
+  const tAccess = useTranslations("access");
   const nameLabel = tCommon("fields.personName");
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -198,6 +200,18 @@ const PeopleTableContainer: React.FC = () => {
   }, [fieldsData, visibleFields, nameLabel]);
 
   const visibleColumns = useMemo(() => columns.filter((c) => c.checked), [columns]);
+  // Before the fields arrive the titles are the default columns', so the skeleton has its titles and bars.
+  const shownColumns = useMemo<PeopleColumn[]>(
+    () =>
+      columns.length > 0
+        ? visibleColumns
+        : DEFAULT_COLUMNS.map((id) => ({
+            id,
+            label: id === NAME_COLUMN_ID ? nameLabel : tAccess(SYSTEM_FIELD_KEYS[id as keyof typeof SYSTEM_FIELD_KEYS]),
+            checked: true,
+          })),
+    [columns.length, visibleColumns, nameLabel, tAccess],
+  );
   const selectedAttrFields = useMemo(
     () => visibleColumns.filter((c) => c.id.startsWith("attr:")).map((c) => c.id),
     [visibleColumns],
@@ -581,6 +595,7 @@ const PeopleTableContainer: React.FC = () => {
               fields={fieldsData ?? []}
               grouping={grouping}
               groupingOptions={groupingOptions}
+              groupingLoading={fieldsLoading}
               onGroupingChangeAction={changeGrouping}
               drafts={{ count: draftCount?.count ?? 0, showing: showDrafts, onChange: setShowDrafts }}
               samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
@@ -604,12 +619,12 @@ const PeopleTableContainer: React.FC = () => {
             onToggleOne={toggleShown}
             onToggleAllOnPage={toggleAll}
             fieldsMeta={fieldsData ?? []}
-            visibleColumns={visibleColumns}
+            visibleColumns={shownColumns}
             overlay={overlay}
           />
         ) : (
           <PeopleGrid
-            visibleColumns={visibleColumns}
+            visibleColumns={shownColumns}
             fieldsMeta={fieldsData ?? []}
             sort={sort}
             onSortChange={setSort}
@@ -619,23 +634,20 @@ const PeopleTableContainer: React.FC = () => {
             overlay={loading ? undefined : overlay}
           >
             {loading ? (
-              Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)
+              Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={shownColumns} />)
             ) : (
-              <>
-                <PeopleGroupedRows
-                  grouping={grouping}
-                  groups={groups}
-                  params={params}
-                  visibleColumns={visibleColumns}
-                  fieldsMeta={fieldsData ?? []}
-                  selectedIds={shownIds}
-                  onToggleOne={toggleShown}
-                  collapsed={collapsed}
-                  onToggleGroup={toggleGroup}
-                  onRows={onGroupRows}
-                />
-                <div aria-hidden className="h-18 flex-none" />
-              </>
+              <PeopleGroupedRows
+                grouping={grouping}
+                groups={groups}
+                params={params}
+                visibleColumns={shownColumns}
+                fieldsMeta={fieldsData ?? []}
+                selectedIds={shownIds}
+                onToggleOne={toggleShown}
+                collapsed={collapsed}
+                onToggleGroup={toggleGroup}
+                onRows={onGroupRows}
+              />
             )}
           </PeopleGrid>
         )}

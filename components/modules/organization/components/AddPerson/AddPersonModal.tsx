@@ -17,6 +17,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createUserAction } from "@/components/modules/organization/components/AddPerson/actions/createUserAction";
 import { FieldError } from "@/components/desact/field-error";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 
 type Props = {
   open: boolean;
@@ -76,6 +77,14 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   }, [open]);
 
   const busy = formik.isSubmitting;
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  // What was typed is not thrown away on Escape or a click outside: a dirty form asks first.
+  const requestClose = () => {
+    if (busy) return;
+    if (formik.dirty) setConfirmClose(true);
+    else onCloseAction();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -85,7 +94,8 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v && !busy) onCloseAction(); }}>
+    <>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
       <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("addPerson.title")}</DialogTitle>
@@ -160,7 +170,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>
+          <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
             {tCommon("actions.cancel")}
           </Button>
           <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
@@ -169,5 +179,14 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal
+      isOpen={confirmClose}
+      onCancelAction={() => setConfirmClose(false)}
+      onConfirmAction={() => {
+        setConfirmClose(false);
+        onCloseAction();
+      }}
+    />
+    </>
   );
 }

@@ -94,3 +94,49 @@ export type GoLiveStatus = {
 
 /** The key the backend reads a kept row by: `KIND:id`. */
 export const keepKey = (item: Pick<GoLiveItem, "kind" | "id">): string => `${item.kind}:${item.id}`;
+
+/** The trial's person at noddo, as the page shows them. */
+export type TrialPerson = { name: string; avatarUrl: string | null };
+
+/** A call booked through NeetoCal; its time is a moment, its zone the invitee's. */
+export type TrialCall = {
+  startsAt: string;
+  endsAt: string | null;
+  timeZone: string | null;
+  meetingUrl: string | null;
+  rescheduleUrl: string | null;
+};
+
+/** What is waiting on noddo: the note, if one was sent, and the call, while one is booked. */
+export type TrialAsk = {
+  id: string;
+  note: string | null;
+  noteSentAt: string | null;
+  requestedByEmail: string | null;
+  call: TrialCall | null;
+};
+
+/** The last grant this admin has not dismissed. */
+export type TrialGrant = { id: string; days: number; credits: number; grantedAt: string };
+
+/** Where the window's embed books the call; null when no call can be booked. */
+export type TrialBooking = { organization: string; slug: string };
+
+/** Settings › Subscription for an admin who may manage billing (`GET /billing/trial`); null outside a trial. */
+export type TrialView = {
+  status: SubscriptionStatus;
+  startedAt: string;
+  endsAt: string | null;
+  heldUntil: string | null;
+  daysTotal: number;
+  daysLeft: number;
+  creditsTotal: number;
+  creditsUsed: number;
+  person: TrialPerson;
+  ask: TrialAsk | null;
+  grant: TrialGrant | null;
+  booking: TrialBooking | null;
+};
+
+/** The banner and the ask come only in the trial's last days. */
+export const TRIAL_ASK_DAYS = 5;

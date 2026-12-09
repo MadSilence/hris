@@ -28,6 +28,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
+import { displayName } from "@/models/user/personName";
 
 const BASE_PATH = "/teams";
 
@@ -223,7 +224,7 @@ export function TeamPeopleTab({
               >
                 <UserChip
                   id={member.id}
-                  name={`${member.firstName ?? ""} ${member.lastName ?? ""}`.trim() || member.email}
+                  name={displayName(member) || member.email}
                   firstName={member.firstName}
                   lastName={member.lastName}
                   email={member.email}
@@ -259,7 +260,7 @@ export function TeamPeopleTab({
         description={
           removeTarget
             ? t("people.removeBody", {
-                name: `${removeTarget.firstName ?? ""} ${removeTarget.lastName ?? ""}`.trim() || removeTarget.email,
+                name: displayName(removeTarget) || removeTarget.email,
               })
             : t("people.removeBodyAnonymous")
         }

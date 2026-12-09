@@ -16,6 +16,7 @@ import { cn } from "@/lib/cn";
 import { PersonAvatar } from "../../shared";
 import { ListError, ListLoading } from "../parts/parts";
 import { addRecipient, recipientKey, removeRecipient, roleChoices, splitMatch, includesRecipient } from "./recipients";
+import { displayName } from "@/models/user/personName";
 
 export type PeoplePickerProps = {
   value: RecipientSpec[];
@@ -42,7 +43,7 @@ export type PeoplePickerProps = {
 };
 
 const fullName = (u: { firstName?: string | null; lastName?: string | null; email?: string | null }) =>
-  `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || "";
+  displayName(u) || u.email || "";
 
 const initials = (name: string) =>
   name
@@ -173,8 +174,8 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
           }}
           data-invalid={invalid || undefined}
           className={cn(
-            "flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-control border border-field bg-card px-1.5 py-1",
-            "transition-[border-color,box-shadow] hover:border-field-hover focus-within:border-accent focus-within:shadow-focus",
+            "flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-control border border-strong bg-card px-1.5 py-1",
+            "transition-[border-color,box-shadow] hover:bg-subtle focus-within:border-accent focus-within:shadow-focus",
             "data-[invalid]:border-danger",
             disabled && "cursor-not-allowed bg-subtle",
           )}

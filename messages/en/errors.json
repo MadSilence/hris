@@ -119,10 +119,9 @@
   "BIL00024": "The list changed since it was opened. Reload the page and choose again.",
   "BIL00025": "The operator who activates must be named.",
   "BIL00030": "Only a company on its trial can ask for more trial.",
-  "BIL00031": "Your company has already asked for more trial — there is one extension per trial.",
-  "BIL00032": "Ask for 1 to 30 days, for assistant credits, or for both.",
-  "BIL00033": "This company has not asked for more trial.",
-  "BIL00034": "This extension has already been granted.",
+  "BIL00032": "Give 1 to 30 days, assistant credits, or both.",
+  "BIL00035": "Write a few words first.",
+  "BIL00036": "There is no booked call to mark as missed.",
   "CST0001": "This company has already been set up.",
   "CST0002": "Your company is being set up right now — this page will follow along.",
   "CST0003": "Pick what you would like to start with.",
@@ -449,7 +448,7 @@
   "TORQ00046": "This policy has no balance period after {0}, so the request has to end by then.",
   "TORQ00047": "Not enough balance. The period ending {0} has {1} left and the request takes {2} of it; the period from {3} has {4} left and the request takes {5}.",
   "TORQ00048": "This policy takes whole days only.",
-  "TORQ00049": "A one-day request is the whole day, the morning or the afternoon. A longer one may start in the afternoon and end in the morning.",
+  "TORQ00049": "A one-day request is the full day, its first half or its second half. A longer one may start with the second half of its first day and end with the first half of its last.",
   "TORQ00050": "{0} is not a working day for this person, so half of it cannot be taken.",
   "E00409": "Somebody else changed this while you were working on it. Reload and try again.",
   "HELD00001": "Already applied.",
@@ -741,5 +740,6 @@
   "SAL00017": "The end date must be on or after the start. A one-off has no end date.",
   "SAL00018": "This is not a pay period.",
   "SAL00019": "Pay periods before {0} are closed. Choose that date or a later one.",
-  "SAL00020": "An extra is paid in the salary's currency, {0}."
+  "SAL00020": "An extra is paid in the salary's currency, {0}.",
+  "SAL00021": "{1} would still be paid in {0} after this date. End them first."
 }

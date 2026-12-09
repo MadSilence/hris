@@ -46,7 +46,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
         className={cn(
           "flex flex-col gap-2 rounded-control border bg-card p-3",
           "transition-[border-color,box-shadow] duration-(--duration-hover)",
-          error ? "border-danger" : "border-field hover:border-field-hover focus-within:border-accent focus-within:shadow-focus",
+          error ? "border-danger" : "border-strong hover:bg-subtle focus-within:border-accent focus-within:shadow-focus",
         )}
       >
         <textarea

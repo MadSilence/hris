@@ -35,8 +35,14 @@
     "titleFor": "Запросить отпуск для: {name}",
     "editTitle": "Изменить даты",
     "countFailed": "Не удалось посчитать дни",
-    "periodUntil": "Этот период, до {date}",
-    "periodFrom": "Следующий период, с {date}",
+    "split": {
+      "fromYear": "{count, plural, one {Из них {amount} — за счёт {year} года} few {Из них {amount} — за счёт {year} года} many {Из них {amount} — за счёт {year} года} other {Из них {amount} — за счёт {year} года}}",
+      "fromYearShort": "{count, plural, one {Из них {amount} — за счёт {year} года, где не хватает {missing}} few {Из них {amount} — за счёт {year} года, где не хватает {missing}} many {Из них {amount} — за счёт {year} года, где не хватает {missing}} other {Из них {amount} — за счёт {year} года, где не хватает {missing}}}",
+      "fromDate": "{count, plural, one {Из них {amount} — за счёт периода с {date}} few {Из них {amount} — за счёт периода с {date}} many {Из них {amount} — за счёт периода с {date}} other {Из них {amount} — за счёт периода с {date}}}",
+      "fromDateShort": "{count, plural, one {Из них {amount} — за счёт периода с {date}, где не хватает {missing}} few {Из них {amount} — за счёт периода с {date}, где не хватает {missing}} many {Из них {amount} — за счёт периода с {date}, где не хватает {missing}} other {Из них {amount} — за счёт периода с {date}, где не хватает {missing}}}",
+      "leftIn": "{unit, select, hours {{count, plural, one {час останется в {year} году} few {часа останется в {year} году} many {часов останется в {year} году} other {часа останется в {year} году}}} other {{count, plural, one {день останется в {year} году} few {дня останется в {year} году} many {дней останется в {year} году} other {дня останется в {year} году}}}}",
+      "leftUntil": "{unit, select, hours {{count, plural, one {час останется до {date}} few {часа останется до {date}} many {часов останется до {date}} other {часа останется до {date}}}} other {{count, plural, one {день останется до {date}} few {дня останется до {date}} many {дней останется до {date}} other {дня останется до {date}}}}}"
+    },
     "selectPolicy": "Выберите политику",
     "note": "Комментарий",
     "notePlaceholder": "Что стоит знать руководителю",
@@ -183,15 +189,13 @@
   "dayPart": {
     "label": "Часть дня",
     "fullDay": "Весь день",
-    "morning": "Утро",
-    "afternoon": "После обеда",
+    "firstHalf": "Первая половина",
+    "secondHalf": "Вторая половина",
     "firstDay": "Первый день",
-    "lastDay": "Последний день",
-    "fromAfternoon": "С обеда",
-    "morningOnly": "Только утро"
+    "lastDay": "Последний день"
   },
   "span": {
-    "day": "{date}, {part, select, FIRST_HALF {утро} SECOND_HALF {после обеда} other {весь день}}",
-    "range": "{start}{startPart, select, SECOND_HALF { после обеда} other {}} – {end}{endPart, select, FIRST_HALF {, утро} other {}}"
+    "day": "{date}, {part, select, FIRST_HALF {первая половина} SECOND_HALF {вторая половина} other {весь день}}",
+    "range": "{start}{startPart, select, SECOND_HALF { вторая половина} other {}} – {end}{endPart, select, FIRST_HALF { первая половина} other {}}"
   }
 }

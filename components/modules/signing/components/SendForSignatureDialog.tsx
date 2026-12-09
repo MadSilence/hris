@@ -383,7 +383,7 @@ function SignerSearch({
   return (
     <Popover open onOpenChange={(next) => !next && onCancelAction()}>
       <PopoverAnchor asChild>
-        <div className="flex h-9 items-center gap-2 rounded-control border border-field bg-card px-3 focus-within:border-accent focus-within:shadow-focus">
+        <div className="flex h-9 items-center gap-2 rounded-control border border-strong bg-card px-3 hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
           <Icon icon={SearchIcon} size="sm" className="shrink-0 text-tertiary" />
           <input
             autoFocus

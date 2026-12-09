@@ -57,6 +57,7 @@ import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { halfOf, hasHalf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { displayName, givenName } from "@/models/user/personName";
 
 /** The most dashes under the title; past it, the counter alone. */
 const MAX_DASHES = 9;
@@ -294,7 +295,7 @@ const DecisionCard: React.FC<{
     main = spanText(spanOf(card.request), { weekday: true, hideYear: true }).replace(" – ", " → ");
     const peer = context.data?.peersAway?.[0];
     if (peer) {
-      const peerName = [peer.firstName, peer.lastName].filter(Boolean).join(" ");
+      const peerName = displayName(peer);
       // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, morning").
       const day = peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate;
       const part = (day === peer.startDate ? halfOf(peer.startPart) : undefined) ?? (day === peer.endDate ? halfOf(peer.endPart) : undefined);
@@ -304,8 +305,8 @@ const DecisionCard: React.FC<{
           <PersonFace name={peerName} avatarUrl={peer.avatarUrl} size={20} />
           <span className="truncate">
             {peer.teamName
-              ? t("waitingOnYou.alsoOutTeam", { name: peer.firstName, team: peer.teamName, date })
-              : t("waitingOnYou.alsoOut", { name: peer.firstName, date })}
+              ? t("waitingOnYou.alsoOutTeam", { name: givenName(peer), team: peer.teamName, date })
+              : t("waitingOnYou.alsoOut", { name: givenName(peer), date })}
           </span>
         </p>
       );

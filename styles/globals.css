@@ -332,6 +332,7 @@
   --color-chart-positive: var(--chart-positive);
   --color-chart-neutral: var(--chart-neutral);
   --color-chart-negative: var(--chart-negative);
+  --color-chart-down: var(--chart-down);
 
   /* Everything else with a colour of its own */
   --color-tooltip: var(--tooltip-bg);
@@ -417,6 +418,14 @@
   --text-dialog-title--line-height: 30px;
   --text-dialog-title--letter-spacing: -0.015em;
   --text-dialog-title--font-weight: 600;
+  /* The number in a status tile — the days left on Settings › Subscription (set the family with `font-heading`). */
+  --text-status-tile: 36px;
+  --text-status-tile--line-height: 40px;
+  --text-status-tile--letter-spacing: -0.02em;
+  --text-status-tile--font-weight: 600;
+  /* The one line under a status block's title. */
+  --text-status-line: 15px;
+  --text-status-line--line-height: 22px;
   --text-section-title: 18px;
   --text-section-title--line-height: 26px;
   --text-section-title--letter-spacing: -0.01em;
@@ -858,13 +867,14 @@
 
 /* The People table (`PeopleTable`): full width between the page's edges, no frame. The checkbox sits on the page's
    left line (`--edge`), the hover and selected plates 12 further out. The checkbox and Name stay put when the table
-   scrolls sideways and paint the page, or the row's plate, behind themselves. */
-.people-grid { --edge: var(--page-padding-narrow); }
+   scrolls sideways and paint the page, or the row's plate, behind themselves. The grid is the only vertical scroller,
+   so the sticky titles always hold, and a wheel past either end does not move the page under it. No fade at the
+   bottom: rows run to the edge and are cut. */
+.people-grid { --edge: var(--page-padding-narrow); overscroll-behavior-y: contain; }
 /* `flex: none`: the body's `min-h-full` takes away the item's `min-height: auto`, so without it the body shrinks to the
    window's height and the sticky titles inside it scroll away. */
 .people-grid > * { flex: none; }
 @media (min-width: 1280px) { .people-grid { --edge: var(--page-padding); } }
-.people-grid[data-fade-bottom] { mask-image: linear-gradient(to bottom, black calc(100% - 72px), transparent 100%); }
 .people-grid [data-grid-row] {
   position: relative; display: grid; align-items: center; padding: 0 var(--edge) 0 calc(var(--edge) - 12px);
 }
@@ -1040,6 +1050,11 @@
 [data-accent-tone="red"] .btn-destructive-confirm:not(:disabled):hover,
 [data-accent-tone="red"] .btn-destructive-confirm:not(:disabled):active { background: var(--status-declined-bg); }
 
+/* A fall on a chart is never drawn in the company colour; in a red workspace the accent is the negative colour, so
+   "down" turns grey and its arrow and value carry the meaning. */
+:root, [data-accent] { --chart-down: var(--chart-negative); }
+[data-accent-tone="red"] { --chart-down: var(--text-secondary); }
+
 /* ── Settings → Appearance ─────────────────────────────────────────────
    The "selling" settings page: the display heading, the
    rings as colour swatches with the nod, the Mist stage with a quiet ring grid, the framed previews. */
@@ -1210,7 +1225,7 @@
 .auth-code input {
   height: 56px; width: 100%; min-width: 0; padding: 0; text-align: center; font: 600 24px/32px var(--font-heading);
   font-variant-numeric: tabular-nums; color: var(--text-primary);
-  border: 1px solid var(--border-field); border-radius: var(--radius-control); background: var(--surface-card);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-card);
 }
 .auth-code input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent); }
 .auth-code[data-invalid="true"] input { border-color: var(--status-declined-fill); }
@@ -1222,9 +1237,9 @@
 :is(.auth-split, .auth-first[data-flow="signup"]) .auth-step [data-slot="input"]:not([class*="pr-"]) { padding-right: 14px; }
 
 /* "Company address" with its ending inside the field: a Mist add-on the input's own height on the right. */
-.auth-address { display: flex; height: 44px; overflow: hidden; border: 1px solid var(--border-field); border-radius: var(--radius-control);
+.auth-address { display: flex; height: 44px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-control);
   background: var(--surface-card); transition: border-color var(--duration-hover), box-shadow var(--duration-hover); }
-.auth-address:hover { border-color: var(--border-field-hover); }
+.auth-address:hover { background: var(--surface-subtle); }
 .auth-address:focus-within { border-color: var(--accent); box-shadow: var(--shadow-focus); }
 .auth-address[data-invalid="true"] { border-color: var(--status-declined-fill); }
 .auth-address input { flex: 1; min-width: 0; height: 100%; border: 0; border-radius: 0; box-shadow: none !important; background: transparent; }

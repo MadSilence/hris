@@ -9,7 +9,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryChangeItemDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -35,7 +35,7 @@ export function AllChangesDialog({
   onChangeSalary: () => void;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const [year, setYear] = useState<number | null>(null);
   const { data, isLoading, error, refetch } = useSalaryChanges(userId, year, open);
@@ -101,7 +101,7 @@ function ChangeRow({
   item: SalaryChangeItemDTO;
   last: boolean;
   money: ReturnType<typeof useMoney>["money"];
-  formatDate: ReturnType<typeof useDateFormatter>;
+  formatDate: ReturnType<typeof useSalaryDate>;
 }) {
   const t = useTranslations("salary");
   const { percent } = useMoney();

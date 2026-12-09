@@ -17,6 +17,7 @@ import { DepartmentPeopleTab } from "@/components/modules/settings/modules/depar
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   department: DepartmentTreeNode;
@@ -51,7 +52,7 @@ function LeadSection({ department }: { department: DepartmentTreeNode }) {
       {lead ? (
         <UserChip
           id={lead.id}
-          name={`${lead.firstName ?? ""} ${lead.lastName ?? ""}`.trim() || tShared("lead")}
+          name={displayName(lead) || tShared("lead")}
           firstName={lead.firstName}
           lastName={lead.lastName}
           avatarUrl={lead.avatarUrl}

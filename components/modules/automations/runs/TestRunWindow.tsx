@@ -278,7 +278,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
       <div className="flex flex-col gap-2">
         <p className="text-label text-primary">{t("test.tryItOn")}</p>
         {state.cases.isLoading ? (
-          <div className="flex h-9 items-center rounded-control border border-field px-3">
+          <div className="flex h-9 items-center rounded-control border border-strong px-3">
             <NodRing size="sm" />
           </div>
         ) : state.cases.error ? (

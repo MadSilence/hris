@@ -115,7 +115,7 @@
   --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px; --icon-stroke: 1.75;
   --sidebar-width: 240px; --sidebar-collapsed: 64px; --side-panel: 480px; --side-panel-wide: 640px;
   --dialog-sm: 400px; --dialog-md: 560px; --dialog-lg: 800px; --form-max: 720px; --home-max: 1440px;
-  --page-padding: 32px; --page-padding-narrow: 24px; /* use narrow below 1280px viewport */
+  --page-padding: 48px; --page-padding-narrow: 32px; /* use narrow below 1280px viewport */
   --target-min: 24px; --target-min-touch: 44px;
 
   /* motion */

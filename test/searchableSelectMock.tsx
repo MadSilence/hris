@@ -16,7 +16,9 @@ export const SearchableSelect: React.FC<{
   id?: string;
   disabled?: boolean;
   "aria-label"?: string;
-}> = ({ options, value, onChange, placeholder, id, disabled, "aria-label": ariaLabel }) => (
+  footer?: { label: string; onSelect: () => void } | null;
+}> = ({ options, value, onChange, placeholder, id, disabled, "aria-label": ariaLabel, footer }) => (
+  <>
   <select
     id={id}
     aria-label={ariaLabel}
@@ -31,4 +33,6 @@ export const SearchableSelect: React.FC<{
       </option>
     ))}
   </select>
+  {footer && <button type="button" onClick={footer.onSelect}>{footer.label}</button>}
+  </>
 );

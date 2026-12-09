@@ -188,6 +188,15 @@ describe("the short style", () => {
     expect(formatShortDate("2026-11-18", { ...us, weekday: true })).toBe("Wed, Nov 18");
   });
 
+  it("names the weekday only for a date of this year; another year gets its year instead", () => {
+    expect(formatShortDate("2026-01-02", { ...en, weekday: true })).toBe("Fri, 2 Jan");
+    expect(formatShortDate("2025-12-14", { ...en, weekday: true })).toBe("14 Dec 2025");
+    expect(formatShortDate("2027-01-08", { ...en, weekday: true, hideYear: true })).toBe("Fri, 8 Jan");
+    expect(formatShortRange("2025-11-25", "2025-11-27", { ...en, weekday: true })).toBe("25–27 Nov 2025");
+    expect(formatShortRange("2026-12-28", "2027-01-03", { ...en, weekday: true })).toBe("28 Dec 2026 – 3 Jan 2027");
+    expect(formatShortRange("2026-11-30", "2026-12-04", { ...en, weekday: true })).toBe("Mon 30 Nov – Fri 4 Dec");
+  });
+
   it("drops any year with hideYear", () => {
     expect(formatShortDate("2027-01-08", { ...en, hideYear: true })).toBe("8 Jan");
     expect(formatShortDate("2027-01-08", { ...us, hideYear: true })).toBe("Jan 8");

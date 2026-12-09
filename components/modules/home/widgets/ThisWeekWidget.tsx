@@ -21,11 +21,12 @@ import {
   fullName,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { givenName } from "@/models/user/personName";
 
 type HomeT = ReturnType<typeof useTranslations<"home">>;
 
-const nameOf = (item: Celebration, t: HomeT) => fullName(item.firstName, item.lastName) || t("card.unnamed");
-const firstOf = (item: Celebration, t: HomeT) => item.firstName?.trim() || nameOf(item, t);
+const nameOf = (item: Celebration, t: HomeT) => fullName(item) || t("card.unnamed");
+const firstOf = (item: Celebration, t: HomeT) => givenName(item) || nameOf(item, t);
 
 /** The sentence about one person today: "Marta's birthday is today", "Ana joins today", "Tomas: 5 years at the company today". */
 const todaySentence = (item: Celebration, t: HomeT) =>

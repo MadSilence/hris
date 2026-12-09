@@ -29,6 +29,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { cn } from "@/lib/cn";
 import type { Messages } from "@/i18n/messages";
 import { Illustration } from "@/components/illustrations";
+import { displayName, givenName } from "@/models/user/personName";
 
 /** A column's title, from `access` → `audience.peoplePicker.columns`. */
 export type PeopleColumnHeaderKey = keyof Messages["access"]["audience"]["peoplePicker"]["columns"];
@@ -151,11 +152,11 @@ export type PeoplePickerProps = {
 };
 
 function fullName(u: UserRefDTO) {
-  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || "—";
+  return displayName(u) || u.email || "—";
 }
 
 function initials(u: UserRefDTO) {
-  const a = (u.firstName ?? "").trim();
+  const a = givenName(u);
   const b = (u.lastName ?? "").trim();
   const i = (a ? a[0] : "") + (b ? b[0] : "");
   return (i || (u.email?.[0] ?? "—")).toUpperCase();
@@ -348,7 +349,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
                     <div className="flex items-center gap-2.5">
                       <Avatar className="h-7 w-7 shrink-0">
                         {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt={fullName(u)} /> : null}
-                        <AvatarFallback name={[u.firstName, u.lastName].filter(Boolean).join(" ") || u.email}>{initials(u)}</AvatarFallback>
+                        <AvatarFallback name={displayName(u) || u.email}>{initials(u)}</AvatarFallback>
                       </Avatar>
                       <span className="min-w-0">
                         <span className="block truncate text-body font-medium">{fullName(u)}</span>

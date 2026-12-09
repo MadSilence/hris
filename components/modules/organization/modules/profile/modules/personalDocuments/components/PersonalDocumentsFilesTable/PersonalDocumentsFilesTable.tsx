@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
   Delete02Icon,
@@ -45,6 +46,7 @@ import type {
   DocumentSortField,
 } from "../../hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { formatBytes } from "../../utils/formatBytes";
+import { DOCUMENTS_DRAG_TYPE } from "../../utils/documentDrag";
 import { useShortDates } from "@/lib/date";
 import { Button } from "@/components/desact/button";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
@@ -92,6 +94,8 @@ type PersonalDocumentsFilesTableProps = {
    * folder by name. The map names each folder; absent, the list is not grouped.
    */
   groupByFolder?: { names: Map<string, string>; looseLabel: string };
+  /** Rows may be dragged onto a folder tile — the selection together when the row is part of it. */
+  draggableToFolders?: boolean;
 };
 
 /** The columns the picker may hide, in the table's order: Category · Expires · Who can see · Size · Uploaded. */
@@ -185,6 +189,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   showVisibility = true,
   folderNames,
   groupByFolder,
+  draggableToFolders = false,
 }) => {
   const shows = (key: (typeof DOCUMENT_COLUMNS)[number]) =>
     !hiddenColumns.includes(key) && (key !== "visibility" || showVisibility);
@@ -193,8 +198,20 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   const shortDates = useShortDates();
   const wideActions = requestNewOnRow && Boolean(onRequestNew);
   const tCommon = useTranslations("common");
+  const [dragging, setDragging] = React.useState<{ ids: Set<string>; first: DocumentDTO } | null>(null);
+  const ghostRef = React.useRef<HTMLDivElement>(null);
 
   if (!documents.length) return null;
+
+  const startDrag = (event: React.DragEvent, document: DocumentDTO) => {
+    if (!event.dataTransfer) return;
+    const ids = selectedIds?.has(document.id) ? documents.filter((d) => selectedIds.has(d.id)).map((d) => d.id) : [document.id];
+    event.dataTransfer.setData(DOCUMENTS_DRAG_TYPE, JSON.stringify(ids));
+    event.dataTransfer.effectAllowed = "move";
+    // The ghost must hold this drag's words before the browser takes its picture of it.
+    flushSync(() => setDragging({ ids: new Set(ids), first: document }));
+    if (ghostRef.current) event.dataTransfer.setDragImage(ghostRef.current, 12, 18);
+  };
 
   const hiddenLabel = personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden");
   const visibleLabel = personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible");
@@ -206,6 +223,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   ];
 
   return (
+    <>
     <DataTable checkbox={Boolean(selectedIds)} fixedWidths={fixedWidths}>
       <TableHeader>
         <TableRow>
@@ -254,7 +272,11 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             className={cn(
               "group/row h-12 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
               selectedIds?.has(document.id) && "bg-accent-subtle",
+              dragging?.ids.has(document.id) && "opacity-40",
             )}
+            draggable={draggableToFolders || undefined}
+            onDragStart={draggableToFolders ? (event) => startDrag(event, document) : undefined}
+            onDragEnd={draggableToFolders ? () => setDragging(null) : undefined}
             onClick={(event) => {
               if (onPreview && isRowClick(event)) onPreview(document);
             }}
@@ -449,5 +471,23 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
         })}
       </TableBody>
     </DataTable>
+    {draggableToFolders && (
+      // Off screen: the browser draws it under the pointer while a row is dragged.
+      <div
+        ref={ghostRef}
+        aria-hidden
+        className="pointer-events-none fixed -top-40 left-0 flex max-w-72 items-center gap-2.5 rounded-control bg-card py-2 pr-3.5 pl-2.5 text-body font-medium text-primary shadow-drag"
+      >
+        {dragging ? (
+          <>
+            <FileTypeTile mimeType={dragging.first.mimeType} name={dragging.first.name} size="sm" />
+            <span className="min-w-0 truncate">
+              {dragging.ids.size > 1 ? t("documents.folderCard.files", { count: dragging.ids.size }) : dragging.first.name}
+            </span>
+          </>
+        ) : null}
+      </div>
+    )}
+    </>
   );
 };

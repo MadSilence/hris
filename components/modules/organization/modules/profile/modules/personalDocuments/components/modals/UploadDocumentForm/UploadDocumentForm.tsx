@@ -8,6 +8,8 @@ import {
   Alert02Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  Folder01Icon,
+  PlusSignIcon,
   Upload01Icon,
   Upload04Icon,
   ViewIcon,
@@ -45,6 +47,8 @@ export type UploadDocumentFormValues = {
   visibility: DocumentVisibility;
   /** Valid until, ISO; "" for none. */
   expiresOn?: string;
+  /** A folder typed in the Folder field: created with the upload, the files go into it. */
+  newFolderName?: string;
 };
 
 /** Where one file stands in an upload: queued, going, in, or refused with why — a refused one stays listed. */
@@ -116,6 +120,9 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   const [expiresOn, setExpiresOn] = useState("");
   const [tried, setTried] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
+  // A name while the Folder field makes a new folder; null while it picks an existing one.
+  const [newFolder, setNewFolder] = useState<string | null>(null);
+  const [folderError, setFolderError] = useState<string | null>(null);
   const needsDate = categories.find((c) => c.id === categoryId)?.requiresExpiry === true;
   // Past a few files the drop area is one row and the list takes the room.
   const compactZone = files.length > 3;
@@ -148,7 +155,15 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
 
     if (isLoading) return;
     setTried(true);
-    if (files.length === 0) return;
+    const newFolderName = newFolder?.trim();
+    const folderProblem =
+      newFolder === null ? null
+        : !newFolderName ? t("documents.upload.nameFolder")
+        : folders.some((f) => f.name.trim().toLowerCase() === newFolderName.toLowerCase())
+          ? t("documents.upload.folderExists", { name: newFolderName })
+          : null;
+    setFolderError(folderProblem);
+    if (files.length === 0 || folderProblem) return;
     if (needsDate && !expiresOn) {
       const category = categories.find((c) => c.id === categoryId);
       setDateError(t("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
@@ -157,7 +172,8 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
 
     void onSubmitAction({
       files,
-      folderId: folderId === ROOT_FOLDER_ID ? undefined : folderId,
+      folderId: newFolderName || folderId === ROOT_FOLDER_ID ? undefined : folderId,
+      newFolderName: newFolderName || undefined,
       categoryId: categoryId === NO_CATEGORY_ID ? undefined : categoryId,
       visibility,
       expiresOn: expiresOn || undefined,
@@ -200,7 +216,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               "flex rounded-card border border-dashed transition-colors",
               compactZone
                 ? "items-center gap-3.5 px-4 py-4 text-left"
-                : "min-h-[180px] flex-1 flex-col items-center justify-center gap-2 px-4 py-7 text-center",
+                : "h-[220px] flex-col items-center justify-center gap-2 px-4 py-7 text-center",
               isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-field-hover",
               isDragging ? "border-accent-ring bg-accent-subtle" : "border-field bg-subtle",
             )}
@@ -285,20 +301,75 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
         {/* Folder · Category (optional) · Valid until · Who can see. */}
         <div className="flex flex-col gap-5">
         <div className="space-y-2">
-          <Label>{t("documents.upload.folder")}</Label>
+          <Label htmlFor={newFolder === null ? undefined : "upload-new-folder"}>{t("documents.upload.folder")}</Label>
 
-          <SearchableSelect
-            aria-label={t("documents.upload.folder")}
-            options={[
-              { value: ROOT_FOLDER_ID, label: t("documents.views.LOOSE") },
-              ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
-            ]}
-            value={folderId || null}
-            onChange={(v) => setFolderId(v ?? ROOT_FOLDER_ID)}
-            placeholder={t("documents.selectFolder")}
-            disabled={isLoading}
-            clearable={false}
-          />
+          {newFolder === null ? (
+            <SearchableSelect
+              aria-label={t("documents.upload.folder")}
+              options={[
+                { value: ROOT_FOLDER_ID, label: t("documents.views.LOOSE") },
+                ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
+              ]}
+              value={folderId || null}
+              onChange={(v) => setFolderId(v ?? ROOT_FOLDER_ID)}
+              placeholder={t("documents.selectFolder")}
+              disabled={isLoading}
+              clearable={false}
+              footer={{
+                label: t("documents.upload.newFolder"),
+                accent: true,
+                icon: (
+                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-control border border-dashed border-accent-ring">
+                    <Icon icon={PlusSignIcon} size="sm" />
+                  </span>
+                ),
+                onSelect: () => {
+                  setNewFolder("");
+                  setFolderError(null);
+                },
+              }}
+            />
+          ) : (
+            <>
+              <div
+                className={cn(
+                  "flex h-9 items-center gap-2 rounded-control border bg-card px-3 transition-[border-color,box-shadow]",
+                  "hover:bg-subtle focus-within:border-accent focus-within:bg-card focus-within:shadow-focus",
+                  folderError ? "border-danger" : "border-strong",
+                )}
+              >
+                <Icon icon={Folder01Icon} size="sm" className="shrink-0 text-tertiary" />
+                <input
+                  id="upload-new-folder"
+                  autoFocus
+                  value={newFolder}
+                  maxLength={120}
+                  disabled={isLoading}
+                  aria-invalid={Boolean(folderError) || undefined}
+                  onChange={(e) => {
+                    setNewFolder(e.target.value);
+                    setFolderError(null);
+                  }}
+                  className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none"
+                />
+              </div>
+              <FieldError>{folderError}</FieldError>
+              <p className="text-hint text-tertiary">
+                {t("documents.upload.newFolderHint")}{" "}
+                <button
+                  type="button"
+                  className="font-medium text-accent-text hover:underline"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setNewFolder(null);
+                    setFolderError(null);
+                  }}
+                >
+                  {t("documents.upload.pickExisting")}
+                </button>
+              </p>
+            </>
+          )}
         </div>
 
         {/* A company with no categories is not asked for one. */}

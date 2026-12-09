@@ -60,10 +60,8 @@ export const UndoCard: React.FC<{
 }> = ({ message, onUndo }) => {
   const t = useTranslations("common");
   return (
-    <div
-      role="status"
-      className="flex w-[356px] items-center gap-3 rounded-popover border border-divider bg-overlay px-4 py-3 text-body text-primary shadow-popover"
-    >
+    // Sonner draws the card around a custom toast too; a second border and shadow here would nest one card in another.
+    <div role="status" className="flex min-w-0 flex-1 items-center gap-3">
       <Icon icon={CheckmarkCircle02Icon} className="flex-none text-status-approved-icon" />
       <p className="min-w-0 flex-1 truncate">{message}</p>
       <button

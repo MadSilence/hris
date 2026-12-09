@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/ta
 import { useRoleAccessPreview } from "@/components/modules/settings/modules/roles/hooks/useRoleAccessPreview";
 import { ResolvedAccessPanel } from "./ResolvedAccessPanel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayName } from "@/models/user/personName";
 
 export type AssignRolesFormValues = {
   roleIds: string[];
@@ -170,7 +171,7 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
   };
 
   const fullName =
-    `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() ||
+    displayName(user ?? {}) ||
     user?.email ||
     t("roles.assign.fallbackUser");
 

@@ -4,6 +4,7 @@ import type {
   AssignmentSkippedUser,
 } from "@/api/modules/assignments/dto/AssignmentDTO";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
+import { displayName } from "@/models/user/personName";
 
 const REASON_KEY = {
   DUPLICATE: "duplicate",
@@ -21,7 +22,7 @@ export function skipReasonText(reason: AssignmentSkipReason, t: AccessTranslator
 }
 
 function personName(user: AssignmentSkippedUser): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  const name = displayName(user);
   return name || user.email;
 }
 

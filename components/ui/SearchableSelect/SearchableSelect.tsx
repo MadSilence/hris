@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
+import { Combobox, type ComboboxOption, type ComboboxProps } from "@/components/ui/Combobox";
 
 export type SearchableOption = ComboboxOption;
 
@@ -26,6 +26,8 @@ export const SearchableSelect: React.FC<{
   className?: string;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
+  /** A row pinned under the list ("New folder…"). */
+  footer?: ComboboxProps["footer"];
 }> = ({
   options,
   value,
@@ -38,6 +40,7 @@ export const SearchableSelect: React.FC<{
   className,
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
+  footer,
 }) => (
   <Combobox
     options={options}
@@ -51,5 +54,6 @@ export const SearchableSelect: React.FC<{
     className={className}
     aria-label={ariaLabel}
     invalid={ariaInvalid}
+    footer={footer}
   />
 );

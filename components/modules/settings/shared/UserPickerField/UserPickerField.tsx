@@ -16,11 +16,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { NodRing } from "@/components/desact/nod";
 import { Illustration } from "@/components/illustrations";
+import { displayName, givenName } from "@/models/user/personName";
 
 export type PickedUser = {
   id: string;
   firstName?: string | null;
   lastName?: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   email?: string | null;
   avatarUrl?: string | null;
 };
@@ -40,12 +43,12 @@ type Props = {
 };
 
 function fullName(u: { firstName?: string | null; lastName?: string | null; email?: string | null }): string {
-  const name = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
+  const name = displayName(u);
   return name || u.email || "Unknown";
 }
 
-function initials(u: { firstName?: string | null; lastName?: string | null; email?: string | null }): string {
-  const a = (u.firstName ?? "").trim();
+function initials(u: PickedUser): string {
+  const a = givenName(u);
   const b = (u.lastName ?? "").trim();
   const fromParts = (a ? a[0] : "") + (b ? b[0] : "");
   if (fromParts) return fromParts.toUpperCase();
@@ -96,6 +99,7 @@ export function UserPickerField({
       id: u.id,
       firstName: u.firstName,
       lastName: u.lastName,
+      preferredName: u.preferredName,
       email: u.email,
       avatarUrl: u.avatarUrl,
     });
@@ -111,14 +115,14 @@ export function UserPickerField({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-field bg-card px-3 text-body outline-none transition-colors hover:border-strong disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
           {value ? (
             <span className="flex min-w-0 items-center gap-2">
               <Avatar className="h-5 w-5 shrink-0">
                 {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
-                <AvatarFallback name={[value.firstName, value.lastName].filter(Boolean).join(" ") || value.email}>{initials(value)}</AvatarFallback>
+                <AvatarFallback name={displayName(value) || value.email}>{initials(value)}</AvatarFallback>
               </Avatar>
               <span className="truncate text-primary">{fullName(value)}</span>
             </span>
@@ -174,7 +178,7 @@ export function UserPickerField({
                 >
                   <Avatar className="h-6 w-6 shrink-0">
                     {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={[u.firstName, u.lastName].filter(Boolean).join(" ") || u.email}>{initials(u)}</AvatarFallback>
+                    <AvatarFallback name={displayName(u) || u.email}>{initials(u)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body font-medium text-primary">{fullName(u)}</span>

@@ -213,7 +213,7 @@
     },
     "approvalsDelegated": {
       "title": "Approvals delegated to you",
-      "message": "{delegator} delegated their leave approvals to you{hasDates, select, yes { · {dates}} other {}}{onLeave, select, yes {, while they are on leave} other {}}. You are asked beside them; whoever answers first decides."
+      "message": "{delegator} delegated {pronoun, select, she {her} he {his} other {their}} leave approvals to you{hasDates, select, yes { · {dates}} other {}}{onLeave, select, yes {, while {pronoun, select, she {she is} he {he is} other {they are}} on leave} other {}}. You are asked beside {pronoun, select, she {her} he {him} other {them}}; whoever answers first decides."
     },
     "balanceAdjusted": {
       "title": "Balance adjusted",
@@ -364,7 +364,7 @@
     },
     "invitationFailed": {
       "title": "Invitation not sent",
-      "message": "The invitation scheduled for {target} could not be sent. Open their profile to invite them again."
+      "message": "The invitation scheduled for {target} could not be sent. Open {pronoun, select, she {her} he {his} other {their}} profile to invite {pronoun, select, she {her} he {him} other {them}} again."
     },
     "roleAccessChanged": {
       "title": "Role access changed",
@@ -375,7 +375,7 @@
     },
     "accountLocked": {
       "title": "Account locked",
-      "message": "{name}'s account was locked after too many failed login attempts. Send them a password reset to unlock it."
+      "message": "{name}'s account was locked after too many failed login attempts. Send {pronoun, select, she {her} he {him} other {them}} a password reset to unlock it."
     },
     "securityChanged": {
       "title": "Login security changed",
@@ -515,8 +515,8 @@
       "message": "{hasActor, select, yes {{actor} shared} other {Somebody shared}} a report{hasName, select, yes { “{name}”} other {}} with you."
     },
     "span": {
-      "day": "{date}, {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {all day}}",
-      "range": "{start}{startPart, select, SECOND_HALF { afternoon} other {}} – {end}{endPart, select, FIRST_HALF { morning} other {}}"
+      "day": "{date}, {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {full day}}",
+      "range": "{start}{startPart, select, SECOND_HALF { second half} other {}} – {end}{endPart, select, FIRST_HALF { first half} other {}}"
     },
     "outsideClientConnected": {
       "title": "An app was connected to your account",
@@ -526,6 +526,10 @@
       "title": "An integration stopped working",
       "webhookDisabled": "Webhooks to {name} were switched off after failing for a day. Fix the receiving side, then switch them back on.",
       "connectionBroken": "The connection to {name} stopped working. Connect it again."
+    },
+    "trialExtended": {
+      "title": "Trial extended",
+      "message": "{what, select, both {{days, plural, one {# more day} other {# more days}} and {credits, plural, one {# credit} other {# credits}}} days {{days, plural, one {# more day} other {# more days}}} other {{credits, plural, one {# more credit} other {# more credits}}}} in your trial.{hasUntil, select, yes { It now ends on {until}.} other {}}"
     }
   },
   "unsubscribe": {

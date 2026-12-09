@@ -1,5 +1,3 @@
-import { backendTunnelHeaders } from "@/config/backendTunnel";
-
 /**
  * Uploaded files on the company's own address (`/uploads/<key>`, relative, image policy `'self'`). A route handler,
  * not a `next.config.ts` rewrite: a rewrite's destination is fixed at build time, `BACKEND_URL` is read at run time.
@@ -35,7 +33,7 @@ export const upstreamRequest = (
   backendUrl: string | undefined,
 ): { url: string; headers: Record<string, string> } | null => {
   if (!backendUrl || segments.length === 0) return null;
-  const headers: Record<string, string> = { ...backendTunnelHeaders(backendUrl) };
+  const headers: Record<string, string> = {};
   for (const name of PASSED_REQUEST_HEADERS) {
     const value = browserHeaders.get(name);
     if (value) headers[name] = value;

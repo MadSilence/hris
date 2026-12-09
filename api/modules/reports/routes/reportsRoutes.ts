@@ -10,7 +10,7 @@ import type {
   ReportShareRequest,
 } from "@/api/modules/reports/dto";
 
-const DATASETS: ReportDataset[] = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "REVIEWS"];
+const DATASETS: ReportDataset[] = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "REVIEWS", "SALARY"];
 
 /**
  * A body that is not JSON is read as empty and passed on: Java validates every request and answers what an

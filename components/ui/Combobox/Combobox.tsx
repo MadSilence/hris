@@ -111,8 +111,8 @@ type ComboboxBaseProps = {
   listState?: React.ReactNode;
   /** Called as the list scrolls — the next page of a long list. */
   onListScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
-  /** A row pinned under the list, past a hairline ("Pick a date"). */
-  footer?: { label: string; onSelect: () => void } | null;
+  /** A row pinned under the list, past a hairline ("Pick a date"); `accent` for one that makes something new. */
+  footer?: { label: string; onSelect: () => void; icon?: React.ReactNode; accent?: boolean } | null;
   /** The text the closed field shows, over the chosen label — a value the options do not list. */
   displayLabel?: string | null;
   defaultOpen?: boolean;
@@ -292,7 +292,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             chips && "h-auto min-h-9 flex-wrap gap-1.5 py-1 pl-1.5",
             "focus-within:border-accent focus-within:shadow-focus",
             invalid && "border-danger hover:border-danger",
-            disabled && "cursor-not-allowed bg-subtle text-disabled hover:border-field",
+            disabled && "cursor-not-allowed border-field bg-subtle text-disabled hover:bg-subtle",
             className,
           )}
         >
@@ -449,8 +449,13 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
                 footer.onSelect();
                 setOpen(false);
               }}
-              className="flex min-h-8 w-full items-center rounded-control px-2 py-1.5 text-left text-body hover:bg-accent-subtle focus-visible:bg-accent-subtle focus-visible:outline-none"
+              className={cn(
+                "flex min-h-8 w-full items-center rounded-control px-2 py-1.5 text-left text-body hover:bg-accent-subtle focus-visible:bg-accent-subtle focus-visible:outline-none",
+                footer.icon && "gap-3",
+                footer.accent && "font-medium text-accent-text",
+              )}
             >
+              {footer.icon}
               {footer.label}
             </button>
           </div>

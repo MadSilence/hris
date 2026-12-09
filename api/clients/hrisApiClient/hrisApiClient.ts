@@ -13,7 +13,6 @@ import {
 import { scopedBearer } from "./bearerScope";
 import { cookies, headers as nextHeaders } from "next/headers";
 import publicConfig from "@/config/publicConfig";
-import { backendTunnelHeaders } from "@/config/backendTunnel";
 import { isPublicBackendPath } from "@/config/security/publicBackendPaths";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/config/security/sessionCookieNames";
 import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
@@ -335,10 +334,6 @@ export class HrisApiClient {
     }
 
     for (const [name, value] of Object.entries(callerHeaders(await incomingHeaders()))) {
-      headers.set(name, value);
-    }
-    // TEMPORARY — the ngrok tunnel; remove with config/backendTunnel.ts.
-    for (const [name, value] of Object.entries(backendTunnelHeaders())) {
       headers.set(name, value);
     }
 

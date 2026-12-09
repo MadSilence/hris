@@ -684,6 +684,7 @@ const ResolvingApproverField: FC<{
         id: user.id,
         firstName: data.firstName,
         lastName: data.lastName,
+        preferredName: data.preferredName,
         email: data.email,
         avatarUrl: data.avatarUrl,
       }

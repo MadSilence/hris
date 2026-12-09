@@ -99,6 +99,36 @@ function renderForm(props: Partial<React.ComponentProps<typeof UploadDocumentFor
 }
 
 describe("UploadDocumentForm", () => {
+  it("makes a new folder from the Folder field, named and not taken, with the upload", () => {
+    const onSubmitAction = jest.fn();
+    renderForm({ onSubmitAction });
+    fireEvent.change(screen.getByLabelText(/^files$/i), { target: { files: [file] } });
+
+    fireEvent.click(screen.getByRole("button", { name: "New folder…" }));
+    expect(screen.getByText("New folder — it’s created with the upload.")).toBeInTheDocument();
+    const name = screen.getByLabelText("Folder");
+    expect(name).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
+    expect(screen.getByText("Name the folder")).toBeInTheDocument();
+
+    fireEvent.change(name, { target: { value: " contracts " } });
+    fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
+    expect(screen.getByText("There’s already a folder called contracts")).toBeInTheDocument();
+    expect(onSubmitAction).not.toHaveBeenCalled();
+
+    fireEvent.change(name, { target: { value: "Salaries" } });
+    fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
+    expect(onSubmitAction).toHaveBeenCalledWith(expect.objectContaining({ newFolderName: "Salaries", folderId: undefined }));
+  });
+
+  it("goes back to the existing folders from a new one", () => {
+    renderForm();
+    fireEvent.click(screen.getByRole("button", { name: "New folder…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pick an existing one" }));
+    expect(folderSelect()).toHaveValue("folder-1");
+  });
+
   it("renders form content", () => {
     renderForm();
 

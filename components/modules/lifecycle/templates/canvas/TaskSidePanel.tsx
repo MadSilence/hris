@@ -23,6 +23,7 @@ import {
 } from "@/models/lifecycle";
 import { dayLabel, wouldCreateCycle, type DraftItem } from "./draft";
 import { TaskKindConfigFields } from "./TaskKindConfigFields";
+import { displayName } from "@/models/user/personName";
 
 type DueMode = "BEFORE" | "ON" | "AFTER" | "BEFORE_START";
 
@@ -200,7 +201,7 @@ export function TaskSidePanel({ item, items, type, readOnly, onChange, onRemove,
               disabled={readOnly}
               onChange={(u) => onChange({
                 assigneeUserId: u?.id ?? null,
-                assigneeName: u ? `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || null : null,
+                assigneeName: u ? displayName(u) || u.email || null : null,
                 assigneeProblem: null,
               })}
             />

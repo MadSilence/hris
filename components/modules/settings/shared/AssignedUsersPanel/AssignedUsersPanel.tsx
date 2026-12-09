@@ -33,6 +33,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { assignableTypeOf } from "@/components/audience/assignment/assignableTypes";
+import { displayName } from "@/models/user/personName";
 
 export interface AssignedUsersPanelProps {
   title?: string;
@@ -278,7 +279,7 @@ export default function AssignedUsersPanel({
                 ))
               ) : (
                 rows.map((u) => {
-                  const fullName = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+                  const fullName = displayName(u) || u.email;
 
                   return (
                     <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
@@ -353,7 +354,7 @@ export default function AssignedUsersPanel({
         title={t("shared.assignedPanel.unassignTitle")}
         description={removeTarget
           ? t("shared.assignedPanel.unassignBody", {
-              name: `${removeTarget.firstName ?? ""} ${removeTarget.lastName ?? ""}`.trim() || removeTarget.email,
+              name: displayName(removeTarget) || removeTarget.email,
             })
           : t("shared.assignedPanel.unassignBodyUnnamed")}
         confirmLabel={t("shared.assignedPanel.unassign")}

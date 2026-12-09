@@ -65,7 +65,7 @@ export const PostEditor: React.FC<{ body: string; onChange: (body: string) => vo
 
   return (
     <div
-      className="flex flex-col rounded-popover border border-field bg-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus"
+      className="flex flex-col rounded-popover border border-strong bg-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus"
       aria-labelledby={labelledBy}
       role="group"
     >

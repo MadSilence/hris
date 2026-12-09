@@ -228,6 +228,14 @@ describe("presentNotification", () => {
       expect(view.href).toBe("/organization/people/u42/personal");
     });
 
+    it("follows the person's pronouns", () => {
+      const view = presentNotification(
+        notification({ type: "ACCOUNT_LOCKED", params: { userId: "u42", name: "Ada Lovelace", pronouns: "SHE" } }),
+      );
+
+      expect(view.message).toContain("Send her a password reset");
+    });
+
     it("does not link anywhere when the person is not named in the params", () => {
       const view = presentNotification(notification({ type: "ACCOUNT_LOCKED", params: {} }));
 
@@ -542,36 +550,36 @@ describe("a date inside a notification's sentence", () => {
     expect(view.message).toBe("Your Annual Leave request Wed 25 – Fri 27 Nov was approved.");
   });
 
-  it("names the year of a date in another year", () => {
+  it("names the year of a date in another year, without its weekday", () => {
     const view = presentNotification(
       notification({ type: "TIMEOFF_CARRYOVER_EXPIRING", params: { amount: "2", expiresOn: "2027-03-31" } }),
     );
-    expect(view.message).toContain("Wed, 31 Mar 2027");
+    expect(view.message).toContain("on 31 Mar 2027.");
     expect(view.message).not.toMatch(/\d{2}\.\d{2}\.\d{4}/);
   });
 });
 
 describe("a leave's dates with its halves", () => {
   it("names the half the event carries — and writes the range as before when it carries none", () => {
-    const morning = presentNotification(
+    const firstHalf = presentNotification(
       notification({
         type: "TIMEOFF_REQUEST_APPROVED",
         params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-11", startPart: "FIRST_HALF", endPart: "FIRST_HALF" },
       }),
     );
-    expect(morning.message).toMatch(/11 Dec(,? 2026)?, morning/);
+    expect(firstHalf.message).toMatch(/11 Dec(,? 2026)?, first half/);
 
-    const afternoon = presentNotification(
+    const secondHalf = presentNotification(
       notification({
         type: "TIMEOFF_REQUEST_APPROVED",
         params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-13", startPart: "SECOND_HALF" },
       }),
     );
-    expect(afternoon.message).toMatch(/11 Dec(,? 2026)? afternoon – .*13 Dec/);
+    expect(secondHalf.message).toMatch(/11 Dec(,? 2026)? second half – .*13 Dec/);
 
     const whole = presentNotification(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Vacation", startDate: "2026-12-11", endDate: "2026-12-13" } }),
     );
-    expect(whole.message).not.toMatch(/morning|afternoon/);
+    expect(whole.message).not.toMatch(/half/);
   });
 });

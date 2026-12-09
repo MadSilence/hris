@@ -32,11 +32,10 @@ import { unwrapNote, useInvalidateNotes, useNote, useNotes } from "./hooks/useNo
 import { NoteComposer, type ComposerSubmit } from "./editor/NoteComposer";
 import { NoteCard, type NoteActions } from "./view/NoteCard";
 import { MakeTaskDialog } from "./view/MakeTaskDialog";
+import { givenName } from "@/models/user/personName";
 
 /** "First 3, then Show 2 more pinned". */
 const PINNED_SHOWN = 3;
-/** A day label carries its weekday for the last three weeks ("Thu, 19 Nov"); older ones are the date ("28 Oct"). */
-const WEEKDAY_DAYS = 21;
 const SEARCH_DEBOUNCE_MS = 250;
 
 const localDay = (iso: string): string => {
@@ -82,7 +81,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const { user: me } = useCurrentUser();
   // Known before the notes answer, so the person never sees the field flash on their own tab.
   const isSelf = Boolean(me?.id) && me?.id === userId;
-  const personName = person?.firstName || "";
+  const personName = givenName(person ?? {});
   const companyName = company?.name ?? "";
 
   const [search, setSearch] = React.useState("");
@@ -219,8 +218,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const today = localDay(new Date().toISOString());
   const dayLabel = (iso: string): string => {
     if (localDay(iso) === today) return t("list.today");
-    const age = (Date.now() - new Date(iso).getTime()) / 86_400_000;
-    return dates.date(iso, { weekday: age < WEEKDAY_DAYS });
+    return dates.date(iso, { weekday: true });
   };
   const days = React.useMemo(() => {
     const out: { day: string; notes: Note[] }[] = [];

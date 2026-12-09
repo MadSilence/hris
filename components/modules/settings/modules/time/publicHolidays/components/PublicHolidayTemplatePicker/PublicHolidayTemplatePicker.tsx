@@ -114,10 +114,10 @@ export const PublicHolidayTemplatePicker: FC<Props> = ({
         <div
           ref={boxRef}
           className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-body transition-colors",
-            !disabled && "cursor-text hover:border-strong",
+            "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-body transition-colors",
+            !disabled && "cursor-text hover:bg-subtle",
             disabled && "cursor-not-allowed opacity-50",
-            open && "border-strong",
+            open && "border-accent shadow-focus",
           )}
           onClick={() => !disabled && setOpen(true)}
         >

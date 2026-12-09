@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -13,6 +13,18 @@ import { useDisplayLocale } from "@/lib/date";
 import { currencyName } from "./CurrencyMenu";
 
 export type CurrencyCount = { currency: string; people: number };
+
+/**
+ * The pills count the whole list, not what a search left: while a term is in the box they keep the counts of the
+ * last answer without one, so a search that finds nobody does not turn them into "All 0".
+ */
+export const useWholeListCounts = (counts: CurrencyCount[] | undefined, searching: boolean): CurrencyCount[] | undefined => {
+  const [whole, setWhole] = useState<CurrencyCount[] | undefined>(undefined);
+  useEffect(() => {
+    if (!searching && counts) setWhole(counts);
+  }, [searching, counts]);
+  return searching && whole ? whole : counts;
+};
 
 /** How many currencies stand as pills before "N more ▾" (All, the three with the most people). */
 export const PILLS_SHOWN = 3;

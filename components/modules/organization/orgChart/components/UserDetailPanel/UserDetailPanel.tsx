@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import { Button } from "@/components/desact/button";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   user: OrgChartUser;
@@ -31,7 +32,7 @@ type Props = {
 };
 
 function fullName(u: OrgChartUser): string {
-  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+  return displayName(u) || u.email;
 }
 
 function initials(u: OrgChartUser): string {
@@ -51,7 +52,7 @@ function PersonRow({ user, onSelect }: { user: OrgChartUser; onSelect: (id: stri
     >
       <Avatar className="h-6 w-6 flex-none">
         {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
-        <AvatarFallback name={[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}>{initials(user)}</AvatarFallback>
+        <AvatarFallback name={displayName(user) || user.email}>{initials(user)}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body font-medium text-primary">{fullName(user)}</span>
@@ -95,7 +96,7 @@ export function UserDetailPanel({
       <div className="flex flex-none items-start gap-3 border-b border-divider p-5">
         <Avatar className="h-12 w-12 flex-none">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={name} /> : null}
-          <AvatarFallback name={[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}>{initials(user)}</AvatarFallback>
+          <AvatarFallback name={displayName(user) || user.email}>{initials(user)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-body font-semibold text-primary">{name}</h2>

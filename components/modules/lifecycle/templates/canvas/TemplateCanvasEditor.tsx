@@ -53,6 +53,7 @@ import { AddTaskDialog } from "./AddTaskDialog";
 import { TemplatePreviewDialog } from "./TemplatePreviewDialog";
 import { TemplateTaskListView } from "./TemplateTaskListView";
 import { effectiveView, readViewPreference, writeViewPreference, type EditorView } from "./viewPreference";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   type: ProcessType;
@@ -314,7 +315,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
 
   const quickAddLane = quickAdd ? laneById(quickAdd.laneId) : null;
   const addPerson = (u: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null }) => {
-    const label = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || t("canvas.namedPerson");
+    const label = displayName(u) || u.email || t("canvas.namedPerson");
     setExtraLanes((l) => [...l, { id: `USER:${u.id}`, assigneeKind: "SPECIFIC_USER", userId: u.id, label, problem: null }]);
   };
   const quickAddColumn = quickAdd ? axis.columns.find((c) => c.id === quickAdd.columnId) ?? null : null;

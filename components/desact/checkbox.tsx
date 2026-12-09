@@ -27,7 +27,7 @@ function Checkbox({ className, checked, shape = "square", ...props }: CheckboxPr
         "peer relative inline-flex size-4 shrink-0 items-center justify-center border-[1.5px] border-strong bg-card text-on-accent",
         "transition-colors duration-(--duration-hover)",
         "before:absolute before:-inset-1 before:content-['']",
-        "hover:border-field-hover data-[state=checked]:border-accent data-[state=checked]:bg-accent",
+        "data-[state=unchecked]:hover:bg-subtle data-[state=checked]:border-accent data-[state=checked]:bg-accent",
         "data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent",
         "aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-field disabled:bg-subtle",
         shape === "round" ? "rounded-pill" : "rounded-glyph",

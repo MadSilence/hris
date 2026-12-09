@@ -63,6 +63,7 @@ import {
 import { LaunchDialog } from "./LaunchDialog";
 import { RepeatCycleDialog, useCycleCopies } from "../CycleCopyActions";
 import { FieldError } from "@/components/desact/field-error";
+import { displayName } from "@/models/user/personName";
 
 const MIN_POINTS = 3;
 const MAX_POINTS = 7;
@@ -319,7 +320,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
                 value={draft.approverUserId ? { id: draft.approverUserId, firstName: draft.approverName } : null}
                 onChange={(u) => patch({
                   approverUserId: u?.id ?? null,
-                  approverName: u ? [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || null : null,
+                  approverName: u ? displayName(u) || u.email || null : null,
                 })} />
             </div>
           )}
