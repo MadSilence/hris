@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { IdentitySettings } from "./IdentitySettings";
 import { identityConnection } from "@/test/fixtures/identityConnection";
@@ -13,13 +13,20 @@ jest.mock("@/components/modules/identity/hooks", () => ({
 }));
 jest.mock("@/components/modules/settings/modules/roles/hooks/useRoles", () => ({ useRoles: () => ({ data: [] }) }));
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: {} }) }));
+const recognise = jest.fn();
+const save = jest.fn();
 jest.mock("@/components/modules/identity/actions", () => ({
   issueScimTokenAction: jest.fn(),
   mapIdpGroupAction: jest.fn(),
+  recogniseIdentityAddressAction: (body: unknown) => recognise(body),
   removeIdentityConnectionAction: jest.fn(),
   revokeScimTokenAction: jest.fn(),
-  saveIdentityConnectionAction: jest.fn(),
+  saveIdentityConnectionAction: (body: unknown) => save(body),
   testIdentityConnectionAction: jest.fn(),
+}));
+jest.mock("@/components/modules/mfa/stepUp", () => ({
+  withStepUp: <T,>(run: () => Promise<T>) => run(),
+  withStepUpAction: <T,>(run: () => Promise<T>) => run(),
 }));
 const explain = jest.fn();
 jest.mock("@/lib/feedback/explainToast", () => ({ explain: (m: string) => explain(m) }));
@@ -77,5 +84,80 @@ describe("IdentitySettings — the provider's emails", () => {
     render(<IdentitySettings/>);
 
     expect(screen.queryByText(/differ.* from the provider's/)).not.toBeInTheDocument();
+  });
+});
+
+/*
+  One address decides the provider and the protocol: nothing is chosen. A new address is read before it is saved, so
+  what it is — and how many links saving it removes — is seen first.
+*/
+describe("IdentitySettings — one address, the provider read from it", () => {
+  const recognised = (over: object = {}) => ({
+    status: "SUCCESS",
+    data: { protocol: "SAML", provider: "OTHER", issuer: null, samlEntityId: "https://idp.acme.test",
+      samlSsoUrl: "https://idp.acme.test/sso", samlCertificateExpiresAt: null, linksRemoved: 0, ...over },
+  });
+
+  beforeEach(() => {
+    recognise.mockReset();
+    save.mockReset().mockResolvedValue({ status: "SUCCESS", data: connection });
+  });
+
+  it("shows what the stored address is, with no provider or protocol to pick", () => {
+    connection = identityConnection();
+    render(<IdentitySettings/>);
+
+    expect(screen.getByText("Recognised: Okta, OpenID Connect")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Identity provider")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Protocol")).not.toBeInTheDocument();
+  });
+
+  it("reads a new address on Save instead of saving it, then asks a provider without a name for its button's", async () => {
+    connection = identityConnection();
+    recognise.mockResolvedValue(recognised());
+    render(<IdentitySettings/>);
+
+    fireEvent.change(screen.getByLabelText("Identity provider address"), { target: { value: " https://idp.acme.test/metadata " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Recognised: another provider, SAML 2.0")).toBeInTheDocument();
+    expect(recognise).toHaveBeenCalledWith({ address: "https://idp.acme.test/metadata" });
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Client ID")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Login button name"), { target: { value: "Acme ID" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const body = save.mock.calls[0][0];
+    expect(body).toMatchObject({ address: "https://idp.acme.test/metadata", buttonName: "Acme ID" });
+    expect(body).not.toHaveProperty("provider");
+    expect(body).not.toHaveProperty("protocol");
+    expect(body).not.toHaveProperty("clientId");
+  });
+
+  it("warns, with the number, before an address that removes links is saved", async () => {
+    connection = identityConnection({ linkedCount: 4 });
+    recognise.mockResolvedValue(recognised({ protocol: "OIDC", provider: "ENTRA", linksRemoved: 4 }));
+    render(<IdentitySettings/>);
+
+    fireEvent.change(screen.getByLabelText("Identity provider address"), { target: { value: "https://login.microsoftonline.com/t/v2.0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+    expect(await screen.findByText("Recognised: Microsoft Entra ID, OpenID Connect")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Change the provider?")).toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("does not let somebody who is not an owner read another address", () => {
+    connection = identityConnection({ mayChangeProvider: false });
+    render(<IdentitySettings/>);
+
+    fireEvent.click(screen.getByLabelText("Identity provider address"));
+
+    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this.");
+    expect(screen.queryByRole("button", { name: "Read" })).not.toBeInTheDocument();
   });
 });

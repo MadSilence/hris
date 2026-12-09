@@ -10,6 +10,8 @@ import { isSharedProvider, type SharedProvider } from "@/api/modules/provider/pr
 export type PublicSso = {
   mode: "OFF" | "OPTIONAL" | "REQUIRED";
   provider: "OKTA" | "ENTRA" | "OTHER" | "GOOGLE_WORKSPACE" | "MICROSOFT_365" | null;
+  /** The admin's words for a provider not known by name. */
+  buttonName: string | null;
   protocol: "OIDC" | "SAML" | null;
   sharedProviders: SharedProvider[];
 };
@@ -40,7 +42,7 @@ class SsoService {
       return { ...read, sharedProviders };
     } catch {
       // A login page that cannot ask still shows the password form.
-      return { mode: "OFF", provider: null, protocol: null, sharedProviders: [] };
+      return { mode: "OFF", provider: null, buttonName: null, protocol: null, sharedProviders: [] };
     }
   }
 

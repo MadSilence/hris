@@ -9,6 +9,8 @@ import type {
   IdentityConnectionUpdate,
   IdpGroupDTO,
   IssuedScimToken,
+  RecognisedIdentityDTO,
+  RecogniseIdentityRequest,
   TestResultDTO,
 } from "@/api/modules/identity/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
@@ -18,6 +20,16 @@ export async function saveIdentityConnectionAction(body: IdentityConnectionUpdat
     return { status: ActionStatus.SUCCESS, data: await hrisIdentityService.saveConnection(body) };
   } catch (error) {
     return toActionError(error, "saveIdentityConnectionAction");
+  }
+}
+
+export async function recogniseIdentityAddressAction(
+  body: RecogniseIdentityRequest,
+): Promise<ActionResult<RecognisedIdentityDTO>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisIdentityService.recognise(body) };
+  } catch (error) {
+    return toActionError(error, "recogniseIdentityAddressAction");
   }
 }
 

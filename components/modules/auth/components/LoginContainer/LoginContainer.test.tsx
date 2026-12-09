@@ -66,7 +66,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
 
   it("with Entra, the company's own button does not read as Microsoft", () => {
     loginAction(jest.fn());
-    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", protocol: "OIDC", sharedProviders: [] }} providers={["MICROSOFT"]} />);
+    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["MICROSOFT"]} />);
 
     expect(screen.getByRole("link", { name: "Log in with your company account" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue with Microsoft" })).toBeInTheDocument();
@@ -74,13 +74,20 @@ describe("LoginContainer (sign-in-company-login)", () => {
 
   it("under required SSO only the company's button, and the System Owner's way in kept quiet", () => {
     loginAction(jest.fn());
-    render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", protocol: "OIDC", sharedProviders: [] }} providers={["GOOGLE"]} />);
+    render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["GOOGLE"]} />);
 
     expect(screen.getByText("Acme logs in through Okta.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in with Okta" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Continue with Google" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "System Owner login" })).toHaveAttribute("href", "/login/owner");
+  });
+
+  it("a provider not known by name is called what the admin typed", () => {
+    loginAction(jest.fn());
+    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "OTHER", buttonName: "Acme ID", protocol: "SAML", sharedProviders: [] }} providers={[]} />);
+
+    expect(screen.getByRole("link", { name: "Log in with Acme ID" })).toBeInTheDocument();
   });
 
   it("a refusal is shown in the form, never thrown", async () => {

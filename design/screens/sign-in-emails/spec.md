@@ -86,7 +86,7 @@ Email template (moment / notice), facts table, code box, steps flow (M18).
     (`lib/theme/emailRings.ts`, the presets' geometry and tints). **On Light the nodding ring is the company colour,
     never the logo's colours** when the logo has several.
   - **No postal address in the footer**: the product has no such field; the line names the company only (A21).
-  - **M14 (SSO logins failing) is not built** — it waits on what counts as a run of failures (A6).
+  - **M14 (SSO logins failing)** is built as drawn, with two differences. The text counts logins, not people, over the window that triggers it: “In the last 10 minutes, 5 logins to Acme through Okta were refused.” — a run is five refusals in ten minutes, and a refusal is not always somebody known. The provider's own words (*Okta says*) are not kept; the fact is *Last refusal*, one of three readings: the provider's answer was not accepted, nobody at the company matches the account, or the account cannot log in. A provider not known by name is called by the button name the admin gave it.
   - M5 for a locked person without a factor says to ask the administrator — no reset is sent to such an account (A15).
   - M7b goes at confirmation ("was changed", Before / Now), not when the change is asked (A16).
   - M12 is not sent when a company turns the Google / Microsoft buttons off — the emailed login code covers them (A18).

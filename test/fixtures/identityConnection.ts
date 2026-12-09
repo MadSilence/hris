@@ -4,6 +4,7 @@ import type { IdentityConnectionDTO } from "@/api/modules/identity/dto";
 export const identityConnection = (over: Partial<IdentityConnectionDTO> = {}): IdentityConnectionDTO => ({
   configured: true,
   provider: "OKTA",
+  buttonName: null,
   protocol: "OIDC",
   issuer: "https://acme.okta.test",
   clientId: "client-1",

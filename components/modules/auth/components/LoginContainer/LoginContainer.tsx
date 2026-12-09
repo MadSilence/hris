@@ -54,7 +54,7 @@ function useCompanySsoLabel(sso: PublicSso | null) {
   // The company's own Workspace or Microsoft 365 goes through the shared application: one button per provider.
   if (sso.provider === "GOOGLE_WORKSPACE") return { button: t("company.continueWith", { provider: "Google" }), name: "Google", shared: "GOOGLE" as const };
   if (sso.provider === "MICROSOFT_365") return { button: t("company.continueWith", { provider: "Microsoft" }), name: "Microsoft", shared: "MICROSOFT" as const };
-  const name = sso.provider === "OKTA" ? "Okta" : t("company.singleSignOn");
+  const name = sso.provider === "OKTA" ? "Okta" : sso.buttonName ?? t("company.singleSignOn");
   return { button: t("company.logInWith", { provider: name }), name };
 }
 

@@ -4,6 +4,8 @@ import type {
   IdentityConnectionUpdate,
   IdpGroupDTO,
   IssuedScimToken,
+  RecognisedIdentityDTO,
+  RecogniseIdentityRequest,
   ScimTokenDTO,
   TestResultDTO,
 } from "@/api/modules/identity/dto";
@@ -18,6 +20,11 @@ export class HrisIdentityService {
 
   public saveConnection(body: IdentityConnectionUpdate) {
     return hrisApiClient.put<IdentityConnectionDTO, IdentityConnectionUpdate>(`${BASE}/connection`, body);
+  }
+
+  /** Reads a pasted address or an uploaded metadata file; saves nothing. */
+  public recognise(body: RecogniseIdentityRequest) {
+    return hrisApiClient.post<RecognisedIdentityDTO>(`${BASE}/connection/recognise`, body);
   }
 
   /** *Remove*: the connection and every link it carried. */

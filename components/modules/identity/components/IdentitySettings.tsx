@@ -10,7 +10,6 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Textarea } from "@/components/desact/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import {
   Dialog,
@@ -27,10 +26,11 @@ import { useDateFormatter } from "@/lib/date";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
-import type { IdentityConnectionDTO, IdpGroupDTO } from "@/api/modules/identity/dto";
+import type { IdentityConnectionDTO, IdpGroupDTO, RecognisedIdentityDTO } from "@/api/modules/identity/dto";
 import {
   issueScimTokenAction,
   mapIdpGroupAction,
+  recogniseIdentityAddressAction,
   removeIdentityConnectionAction,
   revokeScimTokenAction,
   saveIdentityConnectionAction,
@@ -129,42 +129,69 @@ const DomainConnect: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   );
 };
 
+/** Brand and protocol names are not translated. */
+const PROVIDER_NAME: Partial<Record<NonNullable<IdentityConnectionDTO["provider"]>, string>> = {
+  OKTA: "Okta", // i18n-exempt: brand name
+  ENTRA: "Microsoft Entra ID", // i18n-exempt: brand name
+};
+const PROTOCOL_NAME = { OIDC: "OpenID Connect", SAML: "SAML 2.0" } as const; // i18n-exempt: protocol names
+
 const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
   const invalidate = useInvalidateIdentity();
   const shared = c.clientKind === "SHARED";
+  const storedAddress = shared ? "" : c.issuer ?? c.samlMetadataUrl ?? "";
   const [draft, setDraft] = React.useState({
-    provider: (c.provider === "GOOGLE_WORKSPACE" || c.provider === "MICROSOFT_365" ? "OKTA" : c.provider ?? "OKTA") as "OKTA" | "ENTRA" | "OTHER",
-    protocol: c.protocol,
-    issuer: c.issuer ?? "",
+    address: storedAddress,
+    buttonName: c.buttonName ?? "",
     clientId: c.clientId ?? "",
     clientSecret: "",
-    samlMetadataUrl: c.samlMetadataUrl ?? "",
-    samlIdpEntityId: c.samlIdpEntityId ?? "",
-    samlIdpSsoUrl: c.samlIdpSsoUrl ?? "",
-    samlIdpCertificates: "",
     ssoMode: c.ssoMode,
     ssoSessionHours: c.ssoSessionHours,
     trustIdpMfa: c.trustIdpMfa,
     trustEmail: c.trustEmail,
     secretExpiresAt: c.secretExpiresAt ?? "",
   });
-  // Another provider, protocol or issuer drops every link: said, with the number, before it is saved.
+  // What the pasted address or the uploaded file turned out to be; saved only with it, and read again by the server.
+  const [read, setRead] = React.useState<{ result: RecognisedIdentityDTO; address?: string; samlMetadataXml?: string } | null>(null);
+  const [reading, setReading] = React.useState(false);
+  const file = React.useRef<HTMLInputElement>(null);
   const [confirmChange, setConfirmChange] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
-  const providerChanges = c.configured && !shared && c.linkedCount > 0
-    && (draft.provider !== c.provider || draft.protocol !== c.protocol || (draft.protocol === "OIDC" && draft.issuer !== (c.issuer ?? "")));
   // The provider, its address and the two trusts are the System Owner's alone; an Admin changes the rest.
   // Nothing is greyed: a locked field reads as it is and, pressed, says whose it is.
   const locked = !c.mayChangeProvider;
   const ownerOnly = () => explain(t("identity.sso.ownerOnly"));
-  const lockedSelect = locked ? { open: false, onOpenChange: (o: boolean) => { if (o) ownerOnly(); } } : {};
   const lockedText = locked ? { readOnly: true, onClick: ownerOnly } : {};
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const set = <K extends keyof typeof draft>(k: K, v: (typeof draft)[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const protocol = read?.result.protocol ?? (c.configured && !shared ? c.protocol : null);
+  const provider = read?.result.provider ?? (c.configured && !shared ? c.provider : null);
+  const addressChanged = !read && draft.address.trim() !== storedAddress;
+
+  const recognise = async (body: { address?: string; samlMetadataXml?: string }) => {
+    setReading(true);
+    setError(null);
+    const res = await recogniseIdentityAddressAction(body);
+    setReading(false);
+    if (res.status === ActionStatus.SUCCESS && res.data) {
+      setRead({ result: res.data, ...body });
+      return true;
+    }
+    setRead(null);
+    setError(res.errorMessage ?? null);
+    return false;
+  };
+
+  const upload = async (picked: File | undefined) => {
+    if (!picked) return;
+    const samlMetadataXml = await picked.text();
+    if (await recognise({ samlMetadataXml })) set("address", picked.name);
+  };
 
   const remove = async () => {
     const res = await withStepUpAction(() => removeIdentityConnectionAction());
@@ -178,7 +205,12 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   };
 
   const save = async () => {
-    if (providerChanges && !confirmChange) {
+    // A new address is read first, so what it is — and what saving it undoes — is seen before it is saved.
+    if (addressChanged && draft.address.trim()) {
+      await recognise({ address: draft.address.trim() });
+      return;
+    }
+    if (read && read.result.linksRemoved > 0 && !confirmChange) {
       setConfirmChange(true);
       return;
     }
@@ -192,28 +224,24 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       version: c.version,
       ...(c.mayChangeProvider ? { trustIdpMfa: draft.trustIdpMfa } : {}),
     } : {
-      ...(c.mayChangeProvider ? { trustEmail: draft.trustEmail } : {}),
-      secretExpiresAt: draft.secretExpiresAt,
-      provider: draft.provider,
-      protocol: draft.protocol,
+      ...(c.mayChangeProvider ? { trustEmail: draft.trustEmail, trustIdpMfa: draft.trustIdpMfa } : {}),
+      ...(read?.address ? { address: read.address } : {}),
+      ...(read?.samlMetadataXml ? { samlMetadataXml: read.samlMetadataXml } : {}),
+      ...(provider === "OTHER" ? { buttonName: draft.buttonName } : {}),
+      ...(protocol === "OIDC" ? {
+        clientId: draft.clientId,
+        secretExpiresAt: draft.secretExpiresAt,
+        ...(draft.clientSecret ? { clientSecret: draft.clientSecret } : {}),
+      } : {}),
       ssoMode: draft.ssoMode,
       ssoSessionHours: draft.ssoSessionHours,
       version: c.version,
-      ...(c.mayChangeProvider ? { trustIdpMfa: draft.trustIdpMfa } : {}),
-      ...(draft.protocol === "OIDC"
-        ? { issuer: draft.issuer, clientId: draft.clientId, ...(draft.clientSecret ? { clientSecret: draft.clientSecret } : {}) }
-        : {
-            samlMetadataUrl: draft.samlMetadataUrl,
-            ...(draft.samlMetadataUrl
-              ? {}
-              : { samlIdpEntityId: draft.samlIdpEntityId, samlIdpSsoUrl: draft.samlIdpSsoUrl,
-                  ...(draft.samlIdpCertificates ? { samlIdpCertificates: draft.samlIdpCertificates } : {}) }),
-          }),
     };
     const res = await withStepUpAction(() => saveIdentityConnectionAction(body));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
-      setDraft((d) => ({ ...d, clientSecret: "", samlIdpCertificates: "" }));
+      setDraft((d) => ({ ...d, clientSecret: "" }));
+      setRead(null);
       void invalidate();
       showSuccess(t("identity.sso.saved"));
     } else {
@@ -226,8 +254,12 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
     if (res.status === ActionStatus.SUCCESS && res.data) {
       if (res.data.ok) showSuccess(res.data.message);
       else showActionError({ errorMessage: res.data.message });
+      // Test reads the provider again from the stored address.
+      void invalidate();
     } else showActionError(res);
   };
+
+  const certificateExpires = read ? read.result.samlCertificateExpiresAt : c.samlCertificateExpiresAt;
 
   return (
     <section className="space-y-4">
@@ -244,43 +276,63 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
             : t("identity.domain.connectedMicrosoft", { tenant: c.tenantId ?? "" })}
         </p>
       ) : (<>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="idp-provider">{t("identity.sso.provider")}</Label>
-          <Select {...lockedSelect} value={draft.provider} onValueChange={(v) => set("provider", v as typeof draft.provider)}>
-            <SelectTrigger id="idp-provider"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {/* i18n-exempt: brand name */}
-              <SelectItem value="OKTA">Okta</SelectItem>
-              {/* i18n-exempt: brand name */}
-              <SelectItem value="ENTRA">Microsoft Entra ID</SelectItem>
-              <SelectItem value="OTHER">{t("identity.sso.providerOther")}</SelectItem>
-            </SelectContent>
-          </Select>
+      <div className="space-y-2">
+        <Label htmlFor="idp-address">{t("identity.sso.address")}</Label>
+        <div className="flex items-center gap-2">
+          <Input
+            id="idp-address"
+            {...lockedText}
+            value={draft.address}
+            onChange={(e) => { set("address", e.currentTarget.value); setRead(null); }}
+          />
+          {!locked && (
+            <Button type="button" variant="secondary" disabled={reading || !draft.address.trim()} loading={reading}
+              onClick={() => void recognise({ address: draft.address.trim() })}>
+              {t("identity.sso.read")}
+            </Button>
+          )}
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="idp-protocol">{t("identity.sso.protocol")}</Label>
-          <Select {...lockedSelect} value={draft.protocol} onValueChange={(v) => set("protocol", v as typeof draft.protocol)}>
-            <SelectTrigger id="idp-protocol"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {/* i18n-exempt: protocol name */}
-              <SelectItem value="OIDC">OpenID connect</SelectItem>
-              <SelectItem value="SAML">SAML 2.0</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <p className="text-hint text-tertiary">{t("identity.sso.addressHint")}</p>
+        {!locked && (
+          <>
+            <Button type="button" variant="link" size="sm" onClick={() => file.current?.click()}>
+              {t("identity.sso.uploadMetadata")}
+            </Button>
+            <input
+              ref={file}
+              type="file"
+              accept=".xml,application/xml,text/xml"
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => { void upload(e.target.files?.[0]); e.currentTarget.value = ""; }}
+            />
+          </>
+        )}
+        {protocol && provider && (
+          <p className="text-body text-primary">
+            {t("identity.sso.recognised", {
+              provider: PROVIDER_NAME[provider] ?? t("identity.sso.providerOther"),
+              protocol: PROTOCOL_NAME[protocol],
+            })}
+          </p>
+        )}
+        {read && read.result.linksRemoved > 0 && (
+          <p className="text-hint text-tertiary">{t("identity.sso.changeBody", { count: read.result.linksRemoved })}</p>
+        )}
       </div>
 
-      {draft.protocol === "OIDC" ? (
+      {provider === "OTHER" && (
+        <div className="space-y-2 sm:max-w-xs">
+          <Label htmlFor="idp-button-name">{t("identity.sso.buttonName")}</Label>
+          <Input id="idp-button-name" maxLength={40} value={draft.buttonName} onChange={(e) => set("buttonName", e.currentTarget.value)} />
+          <p className="text-hint text-tertiary">{t("identity.sso.buttonNameHint")}</p>
+        </div>
+      )}
+
+      {protocol === "OIDC" && (
         <div className="space-y-4">
           <CopyField label={t("identity.sso.redirectUri")} value={c.redirectUri} />
-          <div className="space-y-2">
-            <Label htmlFor="idp-issuer">{t("identity.sso.issuer")}</Label>
-            <Input id="idp-issuer" {...lockedText} value={draft.issuer} onChange={(e) => set("issuer", e.currentTarget.value)} />
-            <p className="text-hint text-tertiary">
-              {draft.provider === "ENTRA" ? t("identity.sso.issuerHintEntra") : t("identity.sso.issuerHintOkta")}
-            </p>
-          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="idp-client-id">{t("identity.sso.clientId")}</Label>
@@ -304,43 +356,19 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
             <p className="text-hint text-tertiary">{t("identity.sso.expiresHint")}</p>
           </div>
         </div>
-      ) : (
+      )}
+      {protocol === "SAML" && (
         <div className="space-y-4">
           <CopyField label={t("identity.sso.entityId")} value={c.samlEntityId} />
           <CopyField label={t("identity.sso.acsUrl")} value={c.samlAcsUrl} />
-          <div className="space-y-2">
-            <Label htmlFor="idp-metadata">{t("identity.sso.metadataUrl")}</Label>
-            <Input id="idp-metadata" {...lockedText} value={draft.samlMetadataUrl} onChange={(e) => set("samlMetadataUrl", e.currentTarget.value)} />
-            <p className="text-hint text-tertiary">{t("identity.sso.metadataHint")}</p>
-          </div>
-          {!draft.samlMetadataUrl && (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="idp-entity">{t("identity.sso.idpEntityId")}</Label>
-                  <Input id="idp-entity" {...lockedText} value={draft.samlIdpEntityId} onChange={(e) => set("samlIdpEntityId", e.currentTarget.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="idp-sso">{t("identity.sso.idpSsoUrl")}</Label>
-                  <Input id="idp-sso" {...lockedText} value={draft.samlIdpSsoUrl} onChange={(e) => set("samlIdpSsoUrl", e.currentTarget.value)} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="idp-certs">{t("identity.sso.certificates")}</Label>
-                <Textarea id="idp-certs" {...lockedText} rows={4} value={draft.samlIdpCertificates} onChange={(e) => set("samlIdpCertificates", e.currentTarget.value)} />
-                <p className="text-hint text-tertiary">
-                  {c.samlCertificatesSet ? t("identity.sso.certificatesSet") : t("identity.sso.certificatesHint")}
-                </p>
-                {c.samlCertificateExpiresAt && (
-                  <p className="text-hint text-tertiary">{t("identity.sso.certificateExpires", { date: formatDate(c.samlCertificateExpiresAt) })}</p>
-                )}
-              </div>
-            </>
+          {certificateExpires && (
+            <p className="text-hint text-tertiary">{t("identity.sso.certificateExpires", { date: formatDate(certificateExpires) })}</p>
           )}
         </div>
       )}
       </>)}
 
+      {(shared || protocol) && (<>
       {!shared && (
         <div className="flex items-start gap-2">
           <Checkbox id="idp-trust-email" checked={draft.trustEmail} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustEmail", Boolean(v)))} />
@@ -392,10 +420,11 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
           </Select>
         </div>
       </div>
+      </>)}
 
       <FormError message={error} />
       <div className="flex gap-2">
-        <Button type="button" onClick={save} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
+        <Button type="button" onClick={save} disabled={busy || reading} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
         {c.configured && !shared && <Button type="button" variant="secondary" onClick={test}>{t("identity.sso.test")}</Button>}
         {c.configured && c.mayChangeProvider && (
           <Button type="button" variant="secondary" onClick={() => setRemoving(true)}>{t("identity.sso.remove")}</Button>
@@ -405,7 +434,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       <ConfirmActionModal
         isOpen={confirmChange}
         title={t("identity.sso.changeTitle")}
-        description={t("identity.sso.changeBody", { count: c.linkedCount })}
+        description={t("identity.sso.changeBody", { count: read?.result.linksRemoved ?? 0 })}
         confirmLabel={t("identity.sso.changeConfirm")}
         destructive
         onConfirmAction={save}

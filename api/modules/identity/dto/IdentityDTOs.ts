@@ -1,7 +1,10 @@
 /** Settings → Login & SSO. */
 export type IdentityConnectionDTO = {
   configured: boolean;
+  /** Read from the address, never chosen. */
   provider: "OKTA" | "ENTRA" | "OTHER" | "GOOGLE_WORKSPACE" | "MICROSOFT_365" | null;
+  /** The sign-in button's words for a provider not known by name. */
+  buttonName: string | null;
   protocol: "OIDC" | "SAML";
   issuer: string | null;
   clientId: string | null;
@@ -43,23 +46,40 @@ export type IdentityConnectionDTO = {
   version: number | null;
 };
 
+/** The provider and the protocol are never sent: the server reads them from `address` or `samlMetadataXml`. */
 export type IdentityConnectionUpdate = Partial<{
-  provider: string;
-  protocol: string;
-  issuer: string;
+  /** An OIDC issuer or its discovery address, or a SAML metadata address. Leave out to keep what is stored. */
+  address: string;
+  /** An uploaded SAML metadata file's text. */
+  samlMetadataXml: string;
+  /** An empty string clears it. */
+  buttonName: string;
   clientId: string;
   /** Leave out to keep the stored one; an empty string clears it. */
   clientSecret: string;
-  samlMetadataUrl: string;
-  samlIdpEntityId: string;
-  samlIdpSsoUrl: string;
-  samlIdpCertificates: string;
   ssoMode: string;
   ssoSessionHours: number;
   scimEnabled: boolean;
   trustIdpMfa: boolean;
+  trustEmail: boolean;
+  /** `yyyy-MM-dd`; an empty string clears it. */
+  secretExpiresAt: string;
   version: number | null;
 }>;
+
+export type RecogniseIdentityRequest = { address?: string; samlMetadataXml?: string };
+
+/** What an address or a file is, read before anything is saved. */
+export type RecognisedIdentityDTO = {
+  protocol: "OIDC" | "SAML";
+  provider: "OKTA" | "ENTRA" | "OTHER";
+  issuer: string | null;
+  samlEntityId: string | null;
+  samlSsoUrl: string | null;
+  samlCertificateExpiresAt: string | null;
+  /** How many people's links saving it would remove: another provider, protocol or issuer matches none of them. */
+  linksRemoved: number;
+};
 
 export type ScimTokenDTO = {
   id: string;
