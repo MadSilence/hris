@@ -18,7 +18,11 @@ jest.mock("jose", () => ({
     return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
   },
 }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { web: { rootDomain: "noddo.test" } } }));
+// The API client reads the issuer at import when BACKEND_URL is unset, as in CI.
+jest.mock("@/config/publicConfig", () => ({
+  __esModule: true,
+  default: { web: { rootDomain: "noddo.test" }, auth: { issuerUri: "https://api.noddo.test" } },
+}));
 
 import { answerMcp, bearerFor, unauthorized } from "./mcpDoor";
 
