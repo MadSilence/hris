@@ -1,6 +1,6 @@
 import { dateToISO } from "@/lib/date";
 
-export { pad, dateToISO as toISO } from "@/lib/date";
+export { DEFAULT_WORKING_DAYS, nonWorkingDayTest, pad, dateToISO as toISO } from "@/lib/date";
 
 export const addDays = (d: Date, n: number) => {
   const x = new Date(d);
@@ -36,23 +36,6 @@ export const eachDay = (from: Date, to: Date): Date[] => {
     cursor = addDays(cursor, 1);
   }
   return out;
-};
-
-/**
- * The company's working week, shared by both calendars and matching the backend's day counting — never a hardcoded
- * Saturday/Sunday.
- */
-const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-
-export const DEFAULT_WORKING_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
-
-/**
- * Builds the "is this a day off" test from a working-day list. An empty or missing list falls back to Monday–Friday:
- * the provider can be mid-flight, and a board shaded end to end would read as a bug.
- */
-export const nonWorkingDayTest = (workingDays?: string[]) => {
-  const working = new Set(workingDays?.length ? workingDays : DEFAULT_WORKING_DAYS);
-  return (d: Date) => !working.has(DAY_NAMES[d.getDay()]);
 };
 
 /** Weekday keys in `Date.getDay()` order; the labels are the `calendar` catalogue's `weekdays.*`. */
