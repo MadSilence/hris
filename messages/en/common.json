@@ -133,7 +133,8 @@
   "errorState": {
     "notFound": "We can't find this",
     "didNotLoad": "This didn't load",
-    "errorId": "Error ID {reference}"
+    "errorId": "Error ID {reference}",
+    "notInPlan": "Not in your company's plan"
   },
   "emptyState": {
     "nothingArchived": "Nothing archived",

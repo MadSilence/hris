@@ -6,7 +6,7 @@ import { Icon } from "@/components/desact/icon";
 import { Illustration } from "@/components/illustrations/Illustration";
 import type { Scene } from "@/components/illustrations/scenes";
 import { Button } from "@/components/desact/button";
-import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError, NotEntitledError, NotFoundError } from "@/components/clients/exceptions";
 import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 
 /**
@@ -25,14 +25,16 @@ export const ErrorState: React.FC<{
   message?: string;
 }> = ({ error, title, compact = false, onRetry, message: override }) => {
   const t = useTranslations("common");
-  const message = override ?? messageForError(error);
+  // A module the company's plan does not give is not a failed load: a caller's "try again" would be untrue.
+  const notInPlan = error instanceof NotEntitledError;
+  const message = notInPlan ? messageForError(error) : override ?? messageForError(error);
   const apiError = error instanceof ApiError ? error : undefined;
 
   // The code is shown only when the sentence says nothing specific — then it is what support can match on.
   // The request id is never shown; it stays in the log.
   const reference = isFallbackErrorMessage(message) ? apiError?.code : undefined;
 
-  const heading = title ?? t(defaultHeading(error));
+  const heading = notInPlan ? t("errorState.notInPlan") : title ?? t(defaultHeading(error));
 
   return (
     <div
@@ -62,8 +64,8 @@ export const ErrorState: React.FC<{
         </p>
       )}
 
-      {/* A refusal of rights answers the same however often it is asked, so no retry. */}
-      {!(error instanceof ForbiddenError) && (
+      {/* A refusal of rights or of the plan answers the same however often it is asked, so no retry. */}
+      {!(error instanceof ForbiddenError) && !notInPlan && (
         <Button type="button" variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
           <Icon icon={Refresh01Icon} size="sm" />
           {t("actions.retry")}
@@ -80,7 +82,7 @@ const defaultHeading = (error: unknown) => {
 };
 
 const sceneFor = (error: unknown): Scene => {
-  if (error instanceof ForbiddenError) return "policies";
+  if (error instanceof ForbiddenError || error instanceof NotEntitledError) return "policies";
   if (error instanceof NotFoundError) return "no-results-s";
   return "something-broke";
 };

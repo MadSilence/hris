@@ -133,7 +133,8 @@
   "errorState": {
     "notFound": "Ничего не нашлось",
     "didNotLoad": "Не удалось загрузить",
-    "errorId": "Код ошибки {reference}"
+    "errorId": "Код ошибки {reference}",
+    "notInPlan": "Нет в тарифе компании"
   },
   "emptyState": {
     "nothingArchived": "В архиве пусто",
