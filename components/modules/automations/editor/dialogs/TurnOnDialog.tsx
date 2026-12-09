@@ -14,10 +14,9 @@ import { useDisplayLocale } from "@/lib/date";
 import type { AutomationCheck, BackfillChoice } from "@/models/automations";
 import { messagesNow, needsVolumeTick } from "../state/editorLogic";
 
-/** What waits for an automation as it is turned on (V6) — its noun and its hint follow what starts it. */
+/** What waits for an automation as it is turned on — its noun and its hint follow what starts it. */
 export type WaitingKind = "requests" | "hires" | "dates" | "people" | "cases";
 
-// G14: rows with 20 px icons 12 apart, the icon in text-secondary (board F4, V6).
 const Line: React.FC<{ icon: IconSvgElement; children: React.ReactNode }> = ({ icon, children }) => (
   <li className="flex items-start gap-3 text-body text-primary">
     <Icon icon={icon} size="md" className="shrink-0 text-secondary" />
@@ -26,9 +25,8 @@ const Line: React.FC<{ icon: IconSvgElement; children: React.ReactNode }> = ({ i
 );
 
 /**
- * Turn on (F4), and with cases already waiting (V6): who it runs for, what it starts with, who hears from it; with
- * waiting cases the choice to take them in, and over the threshold "I understand, send them" — Turn on pressed without
- * it says so under the box (NEVER-DISABLED).
+ * Turn on: who it runs for, what it starts with, who hears from it; with waiting cases the choice to take them in,
+ * and over the threshold "I understand, send them" — Turn on pressed without it says so under the box.
  */
 export const TurnOnDialog: React.FC<{
   open: boolean;
@@ -38,9 +36,9 @@ export const TurnOnDialog: React.FC<{
   everyone: boolean;
   /** Time-off events wait as requests. */
   requests: boolean;
-  /** V6: what is already waiting, in the trigger's words. */
+  /** What is already waiting, in the trigger's words. */
   waitingKind?: WaitingKind;
-  /** K9: the steps a run skips because they are not connected yet, by name. */
+  /** The steps a run skips because they are not connected yet, by name. */
   notConnected: string[];
   turning: boolean;
   error: string | null;
@@ -70,7 +68,7 @@ export const TurnOnDialog: React.FC<{
   const now = messagesNow(check, backfill);
   const bold = (chunks: React.ReactNode) => <strong className="font-semibold">{chunks}</strong>;
 
-  // F4: the count in bold — "It runs for 57 people." with no filter, "It runs for 48 people in Poland and Lithuania."
+  // The count in bold: "It runs for 48 people in Poland and Lithuania."
   const runsFor =
     !everyone && check.places.length > 0
       ? t.rich("turnOnDialog.runsForIn", { count: check.matchingCount, places: list(check.places), b: bold })
@@ -99,7 +97,6 @@ export const TurnOnDialog: React.FC<{
       <RadioGroupItem value={value} className="mt-0.5" aria-label={label} />
       <span className="flex flex-col gap-0.5">
         <span className="text-body text-primary">{label}</span>
-        {/* G14: the radio list's hints are 13/18. */}
         {hint && <span className="text-label font-normal text-tertiary">{hint}</span>}
       </span>
     </label>
@@ -109,7 +106,6 @@ export const TurnOnDialog: React.FC<{
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <DialogContent size="md" aria-describedby={undefined}>
         <form
-          // G14: one column, 16 apart.
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -133,7 +129,7 @@ export const TurnOnDialog: React.FC<{
                 {option(
                   "ALL",
                   t(`turnOnDialog.waiting.${waitingKind}.also`, { count: check.waitingCases }),
-                  // DQ-02: only a hire keeps a hint; nothing says "They start right away" any more.
+                  // Only a hire keeps a hint.
                   waitingKind === "hires" ? t("turnOnDialog.waiting.hires.hint") : undefined,
                 )}
               </RadioGroup>

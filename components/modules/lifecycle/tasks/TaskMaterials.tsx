@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import type { Material } from "@/models/lifecycle";
 
 /**
- * HR's files and links on a task (DECISIONS.md § "Lifecycle tasks", B1). A link opens in a new tab; a file is
+ * HR's files and links on a task. A link opens in a new tab; a file is
  * fetched by `onOpenFile`, because the two surfaces reach it differently — the app through its session, the
  * preboarding page through its token.
  */
@@ -23,7 +23,7 @@ export function TaskMaterials({ materials, onOpenFile }: {
       {materials.map((m, i) => (
         <li key={`${m.fileId ?? m.url}-${i}`}>
           {m.type === "LINK" && m.url && isInAppPath(m.url) ? (
-            // A path inside the app — the hub's onboarding task links its must-read pages this way (CH6).
+            // A path inside the app — the hub's onboarding task links its must-read pages this way.
             <Link
               href={m.url}
               className="inline-flex items-center gap-1 rounded-tag border border-divider px-2 py-1 text-hint no-underline hover:bg-subtle"

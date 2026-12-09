@@ -18,7 +18,7 @@ export interface RolesPageHeaderProps {
   isExporting?: boolean;
   createRoleErrorMessage?: string;
   templates?: { id: string; name: string; description?: string }[];
-  /** The Add role dialog, when the page opens it from elsewhere too (the empty list, ES6). */
+  /** The Add role dialog, when the page opens it from elsewhere too (the empty list). */
   addOpen?: boolean;
   onAddOpenChange?: (open: boolean) => void;
 }

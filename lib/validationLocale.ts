@@ -6,16 +6,9 @@ import { catalogueFor } from "@/i18n/catalogue";
 import { formatDisplayDate } from "@/lib/date";
 
 /**
- * Yup's own messages — what a rule written without one (`.min(2)`, `.email()`) shows — in the reader's
- * language, from `common` → `validation.*`. A schema with its own message keeps it.
- *
- * The messages are functions, installed once when this module loads, that read the language when a field is
- * validated: yup copies a rule's default message when the schema is built, so a function is the only form that
- * follows a language chosen later. `LocaleBridge` sets the language on the client; on the server it is never set
- * (one request's language would leak into the next) and validation there reads English.
- *
- * The messages name no field: yup's English put the schema's key first ("email must be a valid email"), and a
- * key is not a word in any language. Every one of them is shown next to its field.
+ * Yup's default messages in the reader's language. They are functions because yup copies a default message when the
+ * schema is built — only a function follows a language chosen later. Never set on the server (it would leak across
+ * requests), so validation there reads English.
  */
 let clientLocale: AppLocale = DEFAULT_LOCALE;
 

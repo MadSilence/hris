@@ -74,9 +74,7 @@ const buildCreateSchema = (t: LegalEntitiesTranslator, tPlaces: PlacesTranslator
     .required(tPlaces("validation.cityRequired"))
     .max(120, tPlaces("validation.cityMax")),
   // Required because the backend requires them: `LegalEntityCreateRequest` marks the whole
-  // registered address `@NotBlank`. They used to be optional here and labelled "Optional", so a
-  // submit without a building number came back as "check the highlighted fields" with nothing
-  // highlighted — the form was promising something the API would refuse.
+  // registered address `@NotBlank`.
   street: yup
     .string()
     .trim()
@@ -154,8 +152,7 @@ export const CreateLegalEntityForm: FC<CreateLegalEntityFormProps> = ({
 
   /**
    * What each field shows: this form's own validation first, then whatever the backend said about
-   * that field. Without the second half a refusal could name a field ("check the highlighted
-   * fields") while nothing on screen was highlighted.
+   * that field — so a refusal that names a field highlights it.
    */
   const shownErrors: Partial<Record<keyof CreateLegalEntityFormValues, string>> = {
     ...(fieldErrors ?? {}),

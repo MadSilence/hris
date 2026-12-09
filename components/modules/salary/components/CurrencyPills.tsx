@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -14,15 +14,27 @@ import { currencyName } from "./CurrencyMenu";
 
 export type CurrencyCount = { currency: string; people: number };
 
-/** How many currencies stand as pills before "N more ▾" (PP14: All, the three with the most people). */
+/**
+ * The pills count the whole list, not what a search left: while a term is in the box they keep the counts of the
+ * last answer without one, so a search that finds nobody does not turn them into "All 0".
+ */
+export const useWholeListCounts = (counts: CurrencyCount[] | undefined, searching: boolean): CurrencyCount[] | undefined => {
+  const [whole, setWhole] = useState<CurrencyCount[] | undefined>(undefined);
+  useEffect(() => {
+    if (!searching && counts) setWhole(counts);
+  }, [searching, counts]);
+  return searching && whole ? whole : counts;
+};
+
+/** How many currencies stand as pills before "N more ▾" (All, the three with the most people). */
 export const PILLS_SHOWN = 3;
 
-/** Most people first, then by code (SALARY_DESIGN.md § 3.7) — the order of the pills, the totals and the window. */
+/** Most people first, then by code — the order of the pills, the totals and the window. */
 export const byPeople = <T extends CurrencyCount>(list: T[]): T[] =>
   [...list].sort((a, b) => b.people - a.people || a.currency.localeCompare(b.currency));
 
 /**
- * The currency switch of the Salary page (SL01, PP14): the People views pills used as a switch — counts only, no
+ * The currency switch of the Salary page: the People views pills used as a switch — counts only, no
  * saving, no moving. All first, then the three currencies with the most people, then "N more ▾", a searchable menu of
  * the rest. A currency picked from the menu stands in the row as a fourth pill while it is picked.
  */

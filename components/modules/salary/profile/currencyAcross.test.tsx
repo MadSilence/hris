@@ -14,7 +14,7 @@ const point = (effectiveFrom: string, amount: number, currency: string, extra: P
   ...extra,
 });
 
-describe("a salary across a currency change (WALK_QUESTIONS § 55.1, 2026-12-03)", () => {
+describe("a salary across a currency change", () => {
   it("names the earlier currency and its last day under the chart", () => {
     const history = [point("2018-03-01", 4000, "EUR"), point("2024-01-01", 4500, "EUR"), point("2026-08-01", 3800, "GBP")];
     expect(earlierCurrency(history)).toEqual({ currency: "EUR", until: "2026-07-31" });
@@ -31,7 +31,7 @@ describe("a salary across a currency change (WALK_QUESTIONS § 55.1, 2026-12-03)
   });
 });
 
-describe("an extra's amount field (SD9, 2026-12-03)", () => {
+describe("an extra's amount field", () => {
   it("shows the salary's currency and offers no other", () => {
     render(<MoneyInput amount="120" onAmountChange={jest.fn()} currency="EUR" currencyLabel="Currency" />);
     expect(screen.getByLabelText("Currency")).toHaveTextContent("EUR");

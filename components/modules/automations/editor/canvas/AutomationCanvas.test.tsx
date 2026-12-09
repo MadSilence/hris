@@ -66,7 +66,7 @@ const renderCanvas = (over: Partial<AutomationCanvasProps> = {}) => {
 describe("AutomationCanvas", () => {
   it("draws the trigger, the numbered steps, the branch pills and an empty path's way in", () => {
     renderCanvas({ needs: new Map([["s1", "Choose who approves"]]) });
-    // The When card's second line, its key setting (walk of 2026-11-07: the canvas never passed it).
+    // The When card's second line, its key setting.
     expect(screen.getByRole("button", { name: "When: Time off is requested" })).toHaveTextContent("Any time off");
     expect(screen.getByRole("button", { name: "Step 1: Ask for approval, Title s1" })).toHaveTextContent("Choose who approves");
     expect(screen.getByRole("button", { name: "Step 2B: Send an email, Title s2" })).toHaveTextContent("Skipped");
@@ -107,7 +107,7 @@ describe("AutomationCanvas", () => {
     expect(props.onCardCommand).not.toHaveBeenCalled();
   });
 
-  it("says on the cards what a failure does: Skipped if it fails, and a wait skipped with it (S8b, S8c)", () => {
+  it("says on the cards what a failure does: Skipped if it fails, and a wait skipped with it", () => {
     renderCanvas({
       definition: {
         ...definition,
@@ -121,7 +121,7 @@ describe("AutomationCanvas", () => {
     expect(screen.getByRole("button", { name: /Step 2/ })).toHaveTextContent("Skipped if step 1 is skipped");
   });
 
-  it("draws a new split: Add a question, its paths' labels and a card-sized slot with Add a step (S10b)", () => {
+  it("draws a new split: Add a question, its paths' labels and a card-sized slot with Add a step", () => {
     const props = renderCanvas({
       definition: { ...definition, steps: [{ ...newStep("s1", "SPLIT"), paths: [{ id: "p1", name: "Path 1", condition: null, steps: [] }] }] },
       pathErrors: new Set(["s1:p1"]),

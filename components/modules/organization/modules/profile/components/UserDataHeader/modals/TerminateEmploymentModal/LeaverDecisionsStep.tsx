@@ -83,8 +83,7 @@ export const LeaverDecisionsStep: FC<{
         t("profile.leaver.policyItem", { policy: p.policyName ?? t("profile.leaver.aPolicy"), step: String(p.approvalOrder) })),
       hint: fallbackDefault(t, decisions.policies.map((p) => p.fallbackRoleName)),
     },
-    // The processes they manage: the tasks held by the onboarding manager follow whoever takes them
-    // (WALK_QUESTIONS § 18, decided 2026-10-27).
+    // The processes they manage: the tasks held by the onboarding manager follow whoever takes them.
     (decisions.processes?.length ?? 0) > 0 && {
       key: "processesTo" as const,
       title: t("profile.leaver.processesTitle", { count: decisions.processes!.length }),

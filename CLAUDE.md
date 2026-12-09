@@ -29,23 +29,13 @@ Architecture:
 
 ---
 
-# Core Principles
-
-- Prefer existing patterns over creating new abstractions
-- Keep components small and focused
-- Do not introduce new UI libraries
-- Avoid unnecessary re-renders or overuse of state
-- Keep styling consistent with existing Tailwind conventions
-- Minimize changes — avoid touching unrelated files
-
----
-
 # Project Structure (important mental model)
 
 - app/ → routes (Next.js App Router)
 - components/
   - desact/ → the kit: buttons, fields, overlays, `Icon`, `NodRing`, `InlineAlert`/`Banner`, `FieldError`
-  - ui/ → the app's shared pieces on top of it (`StatusBadge`, `TagChip`, `FilterChip`, `Stepper`…)
+  - ui/ → the app's shared pieces on top of it (`StatusBadge`, `TagChip`, `FilterChip`, `Stepper`, `Canvas` —
+    the org-structure screens' `CanvasLoading` / `CanvasMessage`…)
   - brand/, illustrations/ → the noddo wordmark and the ring illustrations
   - modules/ → domain modules (settings, organization, etc.) ← **follow this for new features**
   - layout/ → layout components (Sidebar, SettingsPageHeader, etc.)
@@ -53,7 +43,6 @@ Architecture:
   - providers/ → global providers (auth, permissions, etc.)
   - hooks/ → global hooks (useCurrentUser, useUser)
   - clients/ → InternalApiClient (typed HTTP wrapper)
-  - ui/Canvas → shared canvas states for the org-structure screens (`CanvasLoading`, `CanvasMessage`)
 - lib/ → shared utilities (`cn`, `date`, `formatBytes`)
 - models/ → domain TypeScript types
 - api/ → server-side HRIS API client
@@ -131,23 +120,10 @@ multipart). New route handlers default to wrapped.
 
 ## The host is the company
 
-A company lives at `<subdomain>.<root>`; the root holds the landing site, "sign in to your company" and
-the trial (`(claude)/technical_documentation/COMPANY_ADDRESSES.md`).
-
-- **Read the host through `lib/companyAddress`** (`parseHost`, `requestHost`) — on the server via
-  `currentCompanySubdomain()` in `api/modules/companyAddress`. Never take the company from a request body.
-- **`proxy.ts` routes by host; it is not a security check** (Next 16's name for the middleware; it runs on Node, not the Edge). Its table is `hostRouting.ts`. It also
-  sends a request with **no session cookie at all** to `/login?next=…` before an app page renders —
-  presence only; whether a token is good stays the backend's answer. The login follows `next` only
-  through `safeReturnPath`.
-- **Every call to Java carries the caller's address and `User-Agent`** (`hrisApiClient.callerHeaders`); Java believes
-  them only from `APP_TRUSTED_PROXIES`. The address is the one **our own proxy** appended to `X-Forwarded-For` —
-  `APP_PROXY_HOPS` says how many stand in front of Next; what the browser wrote is never forwarded, and with no proxy
-  (unset, as locally) no address is sent at all (HARDENING_PLAN 1.2).
-- **Browser calls stay relative** (`/api/…`). An absolute origin is a different origin on every company.
-- **Two Next traps, both met live:** a proxy (middleware) redirect to the server's own origin (locally the root)
-  is turned into a relative one — leave for the root through `/leave-for-root/<path>`; and a route
-  handler's `request.url` is the URL *before* a proxy rewrite.
+A company lives at `<subdomain>.<root>`. Read the host through `lib/companyAddress` (on the server
+`currentCompanySubdomain()`), never take the company from a request body, and keep browser calls relative
+(`/api/…`). Anything touching `proxy.ts`, redirects, caller addresses or proxy hops: read
+`(claude)/technical_documentation/COMPANY_ADDRESSES.md` first — two Next traps there were met live.
 
 ## Security model (do not add a third check)
 
@@ -163,7 +139,7 @@ the trial (`(claude)/technical_documentation/COMPANY_ADDRESSES.md`).
   today) in Java answer "has this company paid, is its trial still running, does its plan include this" — no actor, no
   role, the same answer for everyone in the company — and
   refuse with 402 (`NotEntitledError`), never 403. The demo banner and the hidden invite button are UX on top of it
-  (`(claude)/development_plan/DEMO_PLAN.md`).
+  (`(claude)/technical_documentation/DEMO_AND_GO_LIVE.md`).
 
 ---
 
@@ -198,20 +174,16 @@ export async function archiveOfficeAction(input: ArchiveOfficeActionInput): Prom
 - **Never write a user-facing sentence in an action.** `errorMessage` is filled from the `errors`
   catalogue (`messages/<locale>/errors.json`, read by `lib/errors/errorMessages`) by the backend's error code,
   in the request's language — which is why `toActionError` is async; the backend's own `message` is technical
-  and is not shown. Adding an error: `(claude)/technical_documentation/ERRORS.md` → "Как заводится новая ошибка".
+  and is not shown. Adding an error: `(claude)/technical_documentation/ERRORS.md` → "How a new error is added".
 
 ---
 
-# Known Issues — Do Not Copy These Patterns
+# Two naming traps nothing warns about
 
-The following areas are incomplete or inconsistent. Do not use them as references:
-
-- **Two components named `DeleteUserAvatarModal`.** The shared one was deleted in the cleanup; the
-  live one is declared **inside** `UpdateUserAvatarModal.tsx`. Do not add a second component with the
-  name of an existing one — module resolution will not warn you.
-- **A file and a folder with the same name shadow each other.** `models/userTable.ts` won over
-  `models/userTable/` (both declared `ColumnItem`); the folder was unreachable and is gone. TypeScript
-  resolves the file first and says nothing.
+- **Do not give a component the name of an existing one** — module resolution will not warn you.
+  (`DeleteUserAvatarModal` lives inside `UpdateUserAvatarModal.tsx`; there is no second one.)
+- **Do not give a file and a folder the same name.** TypeScript resolves the file first and the
+  folder becomes unreachable, silently.
 
 ---
 
@@ -238,27 +210,27 @@ Russian beside it (`(claude)/technical_documentation/I18N.md`):
 
 # Conventions
 
-- **Imports go through the folder when it has an `index.ts`.** 460 imports already do; the barrels
-  that were missing or empty have been filled in. Do not import a file directly past an existing
-  barrel, and do not leave an `index.ts` empty — an empty barrel makes `import … from "@/…/Folder"`
+- **Imports go through the folder when it has an `index.ts`.** Do not import a file directly past an
+  existing barrel, and do not leave an `index.ts` empty — an empty barrel makes `import … from "@/…/Folder"`
   silently resolve to nothing.
-- **Binary upload/download is a server action + BFF service.** There is no route-handler layer for
-  avatars or the company logo; the ones that existed were never wired to a `route.ts` and were
-  removed. (Document up/download is the exception and keeps its route handler — it streams.)
-- **Holiday days are read as a list and written a whole year at a time.** Per-day
-  create/update/rename/delete was removed on both sides of the stack; use
-  `replacePublicHolidayYearAction`. See `(claude)/technical_documentation/PUBLIC_HOLIDAYS.md` — step 5.
+- **Binary upload/download is a server action + BFF service** — no route handler for avatars or the
+  company logo. Document up/download is the exception and keeps its route handler: it streams.
+- **Public holidays are written a whole year at a time** (`replacePublicHolidayYearAction`) —
+  `(claude)/technical_documentation/PUBLIC_HOLIDAYS.md`.
 - **Shared helpers live in `lib/`.** `lib/date.ts` (`dateToISO` / `isoToDate` / `partsToISO` — all
   local-time, never `toISOString()`), `lib/formatBytes.ts`, `models/timeOff/formatDayAmount.ts`.
   Check there before writing another one-line formatter.
 - **`@typescript-eslint/no-unused-vars` is an `error`.** A binding that is deliberately unused gets a
   leading underscore.
+- **Styling** is Tailwind with the system's roles only, no inline styles, no `.module.css`; the rules and the
+  owner's exceptions (page margin, rhythm) are `(claude)/technical_documentation/ui/DESIGN_SYSTEM.md` §§ "Tailwind
+  knows only the system" and "The owner's exceptions to SPEC"; labels per `ui/NAMING.md`.
 
 ---
 
 # Showing a failure
 
-The rule is in `DECISIONS.md` → "Ошибки — единая политика". In practice:
+The rule is in `DECISIONS.md` § "Error handling". In practice:
 
 | What happened | Where it goes |
 |---|---|
@@ -291,48 +263,26 @@ Two things that are easy to get wrong:
 ## Forms
 
 - Use **Formik + Yup** — these are the dominant patterns in this codebase
-- Keep validation simple and consistent
-- Show clear error messages
+- Where each error shows is **Showing a failure** above
 
 ## Tables / Lists
 
-- Use skeleton loaders during initial fetch
-- Keep layout stable during loading
-- Avoid layout shift
+- Use skeleton loaders during the initial fetch, sized so the layout does not shift when data arrives
 
 ## Settings Pages
 
-- Always use:
-  - `SettingsPageHeader`
-  - `PageDescription` (where present in nearby modules)
-- No side padding of the page's own: the shell's margin (48, 32 under 1280) is the left line every page starts on
-  (PM1, `DESIGN_SYSTEM.md` § 7); keep a proper vertical rhythm
+- A route in `app/`, its container in `components/modules/settings/modules/<domain>/`.
+- Always use `SettingsPageHeader` and `PageDescription` (where present in nearby modules); no side padding of
+  the page's own — the shell's margin is the line every page starts on.
 - **Placement of `SettingsPageHeader`** varies: some modules render it inside the presentational Component, others place it directly in the
   `app/` page file. When unsure, inspect the closest similar settings module and match its placement.
 
 ---
 
-# Styling Rules
-
-- Use Tailwind utility classes. Avoid inline styles.
-- Keep `className` readable (no excessive chaining).
-- Tailwind only — the last `.module.css` files went in the redesign. Colours, type, radii and shadows are the
-  system's roles (`text-secondary`, `bg-subtle`, `text-body`, `rounded-card`, `shadow-popover`…); a raw HEX lives
-  only in `components/brand/` and the accent code.
-- Sentence case for every label (`(claude)/technical_documentation/ui/NAMING.md`); an ellipsis is `…`.
-- Before building new UI, inspect nearby modules and match their spacing, borders, typography, hover states, rounded corners, and layout style.
-- Do not introduce new visual language or redesign patterns unless explicitly requested.
-
----
-
 # Testing
 
-- Use Jest + React Testing Library
-- Prefer testing behavior, not implementation
-- Mock:
-  - useMutation
-  - useQueryClient
-  - server actions
+Jest + React Testing Library.
+
 - **No `any`, in tests either.** `test/types.ts` covers the usual mock boundaries:
   `CapturedReactQueryOptions` (the options a hook hands react-query), `MockedFormProps` (a form
   double), and `partialMock<T>({...})` for a stand-in that fills in only the fields under test —
@@ -344,117 +294,29 @@ Two things that are easy to get wrong:
 
 ---
 
-# Before Making Changes
-
-When working on a task:
-
-1. Find a similar **working** implementation in `components/modules/`
-2. Reuse the same structure and patterns
-3. List files to be changed
-4. Keep changes minimal and localized
-
----
-
-# When Making Changes
-
-Keep the diff to the task: leave unrelated code and public API names as they are, and follow the
-existing naming conventions.
-
----
-
-# Performance / Cost Awareness
-
-- Do not scan the entire repository unless necessary
-- Prefer reading only relevant files
-- Use the existing docs first: the root `CLAUDE.md` routes to the one you need under `(claude)/`
-
----
-
-# Common Workflows
-
-## New Settings Page
-
-1. Create route in `app/`
-2. Add `SettingsPageHeader` + `PageDescription` (check a nearby module for placement)
-3. Create container component in `components/modules/settings/modules/<domain>/`
-4. Add hooks / actions if needed (TanStack Query)
-5. Add UI components
-6. Add tests
-
-## New Modal
-
-1. Use Dialog
-2. Add Formik form with Yup schema
-3. Handle dirty state with `ConfirmCancelModal`
-4. Connect mutation via `useMutation`
-
-## Data Feature
-
-1. Pick the transport per the **API Communication — Canonical Paths** section:
-   - read → route handler + `InternalApiClient`; mutation → server action (`action → service`)
-2. Add the BFF pieces below the seam if missing (`hrisApi<Domain>Service` → client → base)
-3. Create React Query hook (`useQuery` for reads / `useMutation` wrapping the action)
-4. Use in container, connect UI
-5. Handle loading + error + empty states
-
----
-
 # Important Constraints
 
-- Do not introduce new dependencies without the owner's approval. Approved: `@hugeicons/react` and
-  `@hugeicons/core-free-icons`, the design system's icons (2026-11-03); `qrcode` (plus
-  its types), for the QR code beside the avatar — it runs in the browser because the backend should
-  not produce an image it does not store; and `@xyflow/react` (React Flow), for the org chart, the
-  department and team canvases and the lifecycle template canvas
-  (`components/modules/lifecycle/templates/canvas`). Positions on the template canvas are derived from
-  the tasks, never stored. `next-intl` (2026-11-04) for the message catalogues, and
-  `@formatjs/icu-messageformat-parser` (dev) for the test that parses them. TipTap (2026-11-12, the owner's CH5), for
-  the company hub's editors (`components/modules/hub/document`): `@tiptap/core`, `@tiptap/react`, `@tiptap/pm`,
-  `@tiptap/starter-kit`, `@tiptap/extension-link`, `-table`, `-highlight`, `@tiptap/extensions` (placeholder) and
-  `@tiptap/suggestion` — **MIT only**: each package's licence was checked on install, and the paid or
-  collaboration-bound pieces (drag handle, slash commands) are written in the module instead, as is the image node (a
-  hub file id, never a `src`). A body is rendered from its JSON by `HubDocumentView`, never as HTML.
-  `@sentry/nextjs` (2026-12-05, the owner's P10 — `HARDENING_PLAN.md` 7.10; MIT): errors only, set up in
-  `lib/monitoring`, `instrumentation.ts` and `components/providers/SentryBrowser` — no tracing, no session replay, and
-  the browser's events go through `/api/monitoring`, never to sentry.io from the page.
+- **No new dependency or UI library without the owner's approval.** What is approved, and on what terms, is
+  `(claude)/DECISIONS.md` § "Frontend platform, performance and hardening".
 - Do not break existing UI patterns
 - Do not bypass `InternalApiClient` with raw `fetch` in feature modules
 - Always match existing architecture in `components/modules/`
 
 ---
 
-# If Uncertain
+# Reference modules
 
-Ask:
-
-- "Is there an existing pattern for this?"
-- "Should I follow an existing module?"
-
-Check a known-good reference module (e.g. `publicHolidays`, `legalEntity`, `roles/RoleDetailsContainer`) rather than an incomplete one.
-
-Never invent a completely new pattern without checking.
-
----
-
-# Good Reference Modules
-
-Prefer copying patterns from:
+Before inventing a pattern, check whether one of these already has it — copy from them, not from an
+incomplete module:
 
 - publicHolidays → best example of full feature (queries, mutations, UI)
 - legalEntity → good settings page structure
 - roles/RoleDetailsContainer → complex module with modals and tables
 
-Avoid using incomplete modules as reference.
-
 ---
 
 # Git / Branching Rules
 
-- Always work directly on the `main`/`master` branch.
-- Do not create new branches.
-- Do not switch to feature branches.
-- Do not create merge requests or pull requests.
+- Work directly on `main`/`master`: no new branches, no merge or pull requests. Before editing, check the
+  current branch and report it; if it is not `main`/`master`, ask before switching.
 - Do not commit automatically — only commit when explicitly asked.
-- Before editing, check the current branch and report it.
-- If not on `main`/`master`, ask before switching, or switch only if explicitly instructed.
-

@@ -1,10 +1,6 @@
 /**
- * Turns the path the backend gives an uploaded file into the one a page writes. Since the owner's R3 (2026-11-23)
- * every host of this app serves `/uploads/*` itself (`app/uploads`, `lib/uploads`), so an upload stays **relative** —
- * `/uploads/<key>` on whichever company's address the page is on — and the image policy can be `'self'`.
- *
- * Idempotent: an absolute URL is returned unchanged, and a site-relative path is the app's own (an upload, or a
- * sample person's portrait in `public/sample-avatars/`). The name is kept: a dozen mappers call it.
+ * Turns the backend's path for an uploaded file into the one a page writes. `/uploads/*` is served by every host, so
+ * it stays relative (image policy `'self'`). Idempotent: an absolute URL or a site-relative path is returned as is.
  */
 export function resolveBackendAssetUrl(path?: string | null): string | null {
   if (!path) return null;

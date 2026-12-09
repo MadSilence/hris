@@ -9,7 +9,7 @@ import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
 
 /**
- * `GET <company>/api/auth/handoff?token=…` — the end of a registration that happened on the root (§ 6.2). The token
+ * `GET <company>/api/auth/handoff?token=…` — the end of a registration that happened on the root. The token
  * opens the owner's session here, on the company's own address, or its second step; then `/setup` (the app's gate
  * sends a set-up company on to its home). A dead or foreign token lands on the login.
  */

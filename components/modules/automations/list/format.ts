@@ -12,12 +12,9 @@ export const daysBetween = (then: Date, now: Date): number =>
   Math.round((startOfDay(now).getTime() - startOfDay(then).getTime()) / DAY_MS);
 
 /**
- * "today, 09:00" · "yesterday, 16:20" · "4 Nov" · "4 Nov 2025": when something happened or will happen, for a card's
- * footer (lowercase, inside a sentence) and Activity's When column (capitalised, standing alone).
- *
- * The time is written in the company's format — 12-hour for a company in the US, 24-hour elsewhere, as its dates are
- * (owner, 2026-11-18) — written by the date seam's time formatter. `withZone` adds the zone, "today, 09:00 CET": the
- * card's footer (A14).
+ * "today, 09:00" · "yesterday, 16:20" · "4 Nov" · "4 Nov 2025": for a card's footer (lowercase, inside a sentence) and
+ * Activity's When column (capitalised, standing alone). The time is in the company's format — 12-hour in the US,
+ * 24-hour elsewhere. `withZone` adds the zone: "today, 09:00 CET".
  */
 export const useWhen = () => {
   const t = useTranslations("automationsList");
@@ -32,8 +29,7 @@ export const useWhen = () => {
   ): string => {
     if (!value) return "";
     const hasTime = !/^\d{4}-\d{2}-\d{2}$/.test(value.trim());
-    // A moment without a zone is the backend's UTC wall clock (`models/automations/moment.ts`); read as local time it
-    // put Activity's When an offset away from the run window's "started" (walk of 2026-11-12).
+    // A moment without a zone is the backend's UTC wall clock (`models/automations/moment.ts`), not local time.
     const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value.trim());
     const date = new Date(hasTime && !hasZone ? `${value.trim()}Z` : value);
     if (Number.isNaN(date.getTime())) return "";

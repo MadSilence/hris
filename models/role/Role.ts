@@ -10,8 +10,7 @@ export type Role = {
   // Soft-disabled: keeps its assignments but grants nothing until restored.
   archived: boolean;
   archivedAt?: string | null;
-  // Number of users assigned to this role. Populated by GET /roles when the backend
-  // includes it; undefined otherwise (rendered as "—").
+  // Users assigned; undefined when GET /roles omits it (rendered as "—").
   userCount?: number;
   createdAt: string;
   updatedAt: string;

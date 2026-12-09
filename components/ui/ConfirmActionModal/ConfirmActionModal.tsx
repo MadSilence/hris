@@ -15,19 +15,10 @@ import {
 } from "@/components/desact/alert-dialog";
 
 /**
- * The confirmation the five acts always get: Archive, Delete, Unassign, Remove, Duplicate.
+ * The confirmation for Archive, Delete, Unassign, Remove, Duplicate.
  *
- * Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7. The state before it: Archive
- * confirmed on five screens and fired immediately on two — one of them **with no error handling at
- * all**, so a refused archive was completely silent — and Unassign was a hover-only ✕ on the
- * department and team tabs, unreachable on touch.
- *
- * **The dialog stays open while the action runs and while it fails.** Closing on click throws the
- * refusal away before it can be read, which is the defect `DeleteDocumentsFolderModal` carries a
- * comment about.
- *
- * **One column, 16 apart** — the title, the text, the buttons (the designers' Automations fixes
- * G12, 2026-11-18): 400 wide, padding 24, radius 20, the level-3 shadow.
+ * **The dialog stays open while the action runs and while it fails.** Closing on click throws the refusal away before
+ * it can be read.
  */
 export const ConfirmActionModal: React.FC<{
   isOpen: boolean;
@@ -41,10 +32,7 @@ export const ConfirmActionModal: React.FC<{
   errorMessage?: string | null;
   onConfirmAction: () => void | Promise<unknown>;
   onCancelAction: () => void;
-  /**
-   * Anything the confirmation needs besides the question — an optional reason field, say. Rendered
-   * under the description, outside it: the description is a paragraph and cannot hold a field.
-   */
+  /** Anything besides the question (a reason field, say), rendered under the description: a paragraph cannot hold a field. */
   children?: React.ReactNode;
 }> = ({
   isOpen,
@@ -68,7 +56,7 @@ export const ConfirmActionModal: React.FC<{
   >
     <AlertDialogContent>
       <AlertDialogHeader>
-        {/* Neutral, destructive or not (SPEC § 4.6): red belongs to the confirming button alone. */}
+        {/* Neutral, destructive or not: red belongs to the confirming button alone. */}
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
       </AlertDialogHeader>

@@ -1,10 +1,8 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 
 /**
- * Types an admin may pick when creating a custom attribute. Deliberately an allow-list, not
- * `Object.values(AttributeType)`: the enum also carries types that only system fields use
- * (REFERENCE), and deriving the picker from the enum silently offered every new type the moment
- * it was added.
+ * Types an admin may pick for a custom attribute. An allow-list on purpose, not `Object.values(AttributeType)`: the
+ * enum carries system-only types (REFERENCE), and a new type must not appear in the picker by itself.
  */
 export const ATTRIBUTE_TYPES_CREATABLE: AttributeType[] = [
   AttributeType.TEXT,
@@ -30,10 +28,9 @@ export const ATTRIBUTE_TYPES_CREATABLE: AttributeType[] = [
 /** @deprecated Use ATTRIBUTE_TYPES_CREATABLE for pickers. Kept as the full enum listing. */
 export const ALL_ATTRIBUTE_TYPES = Object.values(AttributeType) as AttributeType[];
 
-// Uniqueness is enforced on `user_attribute_values.string_value` (app check + the partial unique
-// index `ux_uav_unique_string`), so only types stored as a string can be unique. NUMBER lands in
-// int_value/dec_value and was never actually enforced — offering it here was a lie.
-// Kept in step with AttributeUniqueness.SUPPORTED on the backend, which refuses the flag anywhere else.
+// Uniqueness is enforced on `user_attribute_values.string_value` (app check + the partial unique index
+// `ux_uav_unique_string`), so only types stored as a string can be unique. In step with the backend's
+// AttributeUniqueness.SUPPORTED, which refuses the flag anywhere else.
 export const ATTRIBUTE_TYPES_UNIQUE = new Set<AttributeType>([
   AttributeType.URL,
   AttributeType.EMAIL,

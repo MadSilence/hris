@@ -1,10 +1,6 @@
 /**
- * The pseudo-locale's transform (`I18N.md` § 7.4): `Save` → `[Šàvé ~~]`.
- *
- * Every letter outside an ICU argument is swapped for an accented twin and the message is padded by about a
- * third, so a string that was never extracted stands out as plain English and a layout that only fits English
- * breaks in the walk instead of in Russian. ICU syntax — `{name}`, `{count, plural, one {…} other {…}}`,
- * `<b>…</b>` tags — is kept intact: only literal text between them is changed.
+ * The pseudo-locale's transform: `Save` → `[Šàvé ~~]`. Literal text is accented and padded by about a third; ICU
+ * syntax (`{name}`, plurals, `<b>…</b>` tags) is kept intact.
  */
 const ACCENTED: Record<string, string> = {
   a: "à", b: "ƀ", c: "ç", d: "ð", e: "é", f: "ƒ", g: "ĝ", h: "ĥ", i: "î", j: "ĵ", k: "ķ", l: "ļ", m: "ɱ",
@@ -22,8 +18,7 @@ const accent = (text: string): string => text.replace(/[A-Za-z]/g, (ch) => ACCEN
 export const pseudoMessage = (message: string): string => {
   let out = "";
   let i = 0;
-  // The padding follows the text a reader sees, not the ICU syntax around it: a `select` over three greetings
-  // padded by its whole source drew a tail wider than the screen (the i18n walk of 2026-11-05).
+  // The padding follows the text a reader sees, not the ICU syntax around it.
   let longestLiteral = 0;
   let literalRun = 0;
 

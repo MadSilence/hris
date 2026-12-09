@@ -4,12 +4,8 @@ import { NONE_VALUE } from "@/models/select";
 import type { UpdateUserActionInput } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 
 /**
- * The built-in fields' half of the profile's one draft.
- *
- * It used to live inside each system block, which saved itself; with one Save for the whole page
- * (person-profile plan 9.3) the draft belongs to the container, and this file is the pure part of
- * it — what the draft starts as, what changed, and what goes on the wire — so it can be tested
- * without rendering a form.
+ * The built-in fields' half of the profile's one draft, which the container owns. This file is the pure part — what
+ * the draft starts as, what changed, what goes on the wire — so it can be tested without rendering a form.
  */
 
 /**
@@ -112,8 +108,8 @@ const FIELD_WRITERS: Record<
     write: (d) => ({ preferredName: d.preferredName.trim() }),
   },
   "sys:pronouns": {
-    changed: (d, i) => d.pronouns !== i.pronouns,
-    write: (d) => ({ pronouns: d.pronouns === NONE_VALUE ? "" : d.pronouns }),
+    changed: (d, i) => d.pronouns.trim() !== i.pronouns.trim(),
+    write: (d) => ({ pronouns: d.pronouns === NONE_VALUE ? "" : d.pronouns.trim() }),
   },
   "sys:manager": {
     changed: (d, i) => (d.manager?.id ?? null) !== (i.manager?.id ?? null),

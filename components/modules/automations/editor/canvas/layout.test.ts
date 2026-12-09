@@ -62,10 +62,10 @@ describe("layoutTree", () => {
     const layout = layoutTree(def([split]));
     const byId = Object.fromEntries(layout.nodes.map((n) => [n.id, n]));
 
-    // Warsaw holds an approval with two paths (680 wide); Anyone else is empty (320); a split's paths stand 80 apart (S10).
+    // Warsaw holds an approval with two paths (680 wide); Anyone else is empty (320); a split's paths stand 80 apart.
     expect(layout.bounds.width).toBe(1080);
     expect(byId[stepNodeId("s1")].x).toBe(1080 / 2 - 160);
-    // S10: 44 to the bar, 76 to the path's first card.
+    // 44 to the bar, 76 to the path's first card.
     expect(byId[stepNodeId("s3")].y).toBe(byId[stepNodeId("s1")].y + byId[stepNodeId("s1")].height + 44 + 76);
     expect(byId[stepNodeId("s3")].x).toBe(340 - 160);
     expect(byId["empty:s1:otherwise"]).toMatchObject({ kind: "emptyBranch", x: 760, height: 96, branch: { stepId: "s1", key: "otherwise" } });
@@ -125,7 +125,7 @@ describe("fitViewport", () => {
     expect(fitted.x).toBeCloseTo(400 + (640 - 680 * 0.9) / 2);
   });
 
-  // WALK_QUESTIONS § 31 (a): with both windows open, an approval and a three-path split once fitted at 40 % — unreadable.
+  // A wide tree must not fit below the readable floor (40 % is unreadable).
   it("stops at the editor's readable floor for a wide tree, and the rest scrolls", () => {
     const wide = { x: 0, y: 0, width: 1700, height: 900 };
     const free = { left: 400, right: 360, top: 100, bottom: 80 };

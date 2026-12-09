@@ -50,13 +50,9 @@ export default function RolePermissionsContainer({ roleId }: { roleId: string })
 
   const canEdit = useCanAccess("ROLES.ROLE", "EDIT");
   const isSystemRole = (roles ?? []).find((role) => role.id === roleId)?.systemOwner ?? false;
-  // The backend rejects edits of a system role with 422 SYSTEM_ROLE_NOT_EDITABLE, and its
-  // permissions are bypassed anyway — a system owner is allowed everything.
-  //
-  // `rolesLoading` counts as read-only, and this is the interesting part. Until the list arrives
-  // `isSystemRole` is `false` by default — not "unknown", *false* — so a system role rendered
-  // **editable** for as long as the fetch took, and anything toggled in that window came back 422
-  // on save. Offering an edit that cannot succeed is worse than making somebody wait a moment.
+  // Read-only on a system role (the backend refuses with 422 SYSTEM_ROLE_NOT_EDITABLE, and a system owner is
+  // allowed everything anyway) and while roles load: until then `isSystemRole` is false, not "unknown", and
+  // anything toggled in that window would be refused on save.
   const readOnly = !canEdit || isSystemRole || rolesLoading;
 
   const [draft, setDraft] = React.useState<RolePermissionsDraft>({});
@@ -229,7 +225,7 @@ export default function RolePermissionsContainer({ roleId }: { roleId: string })
   );
 }
 
-/** "People profiles · View", not the codes "PEOPLE.PROFILE · VIEW" (SWEEP_QUESTIONS S13). */
+/** "People profiles · View", not the codes "PEOPLE.PROFILE · VIEW". */
 function grantLabel(
   tAccess: ReturnType<typeof useTranslations<"access">>,
   t: ReturnType<typeof useTranslations<"settings">>,

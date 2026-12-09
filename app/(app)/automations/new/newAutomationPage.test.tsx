@@ -16,8 +16,7 @@ import NewAutomationRoute from "./page";
 
 describe("/automations/new", () => {
   it("keeps the template it opened with when the first save rewrites the address", () => {
-    // Found in the walk of 2026-11-07: saving a template's first draft replaced the address with /automations/<id>,
-    // the page read ?template= again, got nothing, and the editor came back empty.
+    // Saving a template's first draft rewrites the address and drops ?template=; the editor must not come back empty.
     const { rerender } = render(<NewAutomationRoute />);
     search = new URLSearchParams("");
     rerender(<NewAutomationRoute />);

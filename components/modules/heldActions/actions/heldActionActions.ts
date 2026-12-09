@@ -15,8 +15,8 @@ async function run<T>(context: string, body: () => Promise<T>): Promise<ActionRe
 }
 
 /**
- * A screen's answer, held on the server until its `executeAt` (DECISIONS.md § "Undo and the Admin role"). A refusal
- * comes back now, with the code the direct endpoint would have answered (U-5).
+ * A screen's answer, held on the server until its `executeAt`. A refusal
+ * comes back now, with the code the direct endpoint would have answered.
  */
 export async function holdActionAction(request: HoldActionRequestDTO): Promise<ActionResult<HeldAction>> {
   return run("holdActionAction", () => hrisHeldActionsService.hold(request));

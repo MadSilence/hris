@@ -10,7 +10,7 @@ const request = (id: string, startDate: string, endDate: string) =>
 // The week of Mon 9 – Sun 15 Nov 2026.
 const week = monthWeeks(2026, 10, 1)[2];
 
-describe("layoutWeek — the profile month's pills (Q05, Q05b, Q06)", () => {
+describe("layoutWeek — the profile month's pills", () => {
   it("puts two overlapping requests in two lanes", () => {
     const { segments, more } = layoutWeek(week, [request("a", "2026-11-10", "2026-11-11"), request("b", "2026-11-11", "2026-11-12")], false, false);
     expect(segments.map((s) => [s.request.id, s.lane])).toEqual([["a", 0], ["b", 1]]);
@@ -34,7 +34,7 @@ describe("layoutWeek — the profile month's pills (Q05, Q05b, Q06)", () => {
   });
 });
 
-describe("layoutWeek — half days (TIME_OFF.md § Half days 9)", () => {
+describe("layoutWeek — half days", () => {
   const half = (id: string, startDate: string, endDate: string, startPart: TimeOffDayPart, endPart: TimeOffDayPart) =>
     partialMock<TimeOffRequest>({ id, startDate, endDate, startPart, endPart, status: TimeOffRequestStatus.Approved, policyId: "p" });
 

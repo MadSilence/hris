@@ -1,7 +1,7 @@
 import { InternalApiClient } from "@/components/clients/apiClient";
 
 export type LoginRequest = { email: string; password: string };
-/** `next: "mfa"` — a second step comes before the session (MFA_DESIGN.md § 3.2). */
+/** `next: "mfa"` — a second step comes before the session. */
 export type LoginResponse = { ok: boolean; status: number; next?: "mfa"; mfa?: "CHALLENGE" | "ENROL" };
 
 export type MfaVerifyRequest = { code?: string; backupCode?: string; rememberDevice: boolean };
@@ -32,17 +32,17 @@ export class AuthService {
     return this.apiClient.post("/auth/mfa/enrol/confirm", { code });
   }
 
-  /** G1 "Join Acme": accepts an invitation with a password; answers where the browser goes next. */
+  /** "Join Acme": accepts an invitation with a password; answers where the browser goes next. */
   public async acceptInvite(token: string, password: string): Promise<{ ok: boolean; next: string }> {
     return this.apiClient.post("/auth/invite/accept", { token, password });
   }
 
-  /** "Email me a login code" (C10): the same answer whether or not the address can log in here. */
+  /** "Email me a login code": the same answer whether or not the address can log in here. */
   public async loginCodeSend(email: string): Promise<{ ok: boolean }> {
     return this.apiClient.post("/auth/login-code", { email });
   }
 
-  /** C10: the typed code; answers where the browser goes next (the app, or the second step). */
+  /** The typed code; answers where the browser goes next (the app, or the second step). */
   public async loginCodeVerify(email: string, code: string, next: string): Promise<{ ok: boolean; next: string }> {
     return this.apiClient.post("/auth/login-code/verify", { email, code, next });
   }

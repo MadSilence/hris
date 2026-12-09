@@ -126,7 +126,7 @@ beforeEach(() => {
   showSuccess.mockReset();
 });
 
-describe("ManageAccountDialog (MA1–MA6)", () => {
+describe("ManageAccountDialog", () => {
   it("shows a BLOCK holder the login and the sessions, and hides what needs another right", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", [session("s1", MAC), session("s2", IPHONE)]);
@@ -144,7 +144,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(get).not.toHaveBeenCalledWith(expect.stringContaining("/emails"));
   });
 
-  it("shows a blocked account with its date, no devices and Unblock (MA2)", async () => {
+  it("shows a blocked account with its date, no devices and Unblock", async () => {
     responses.set("/users/u1/account", overview({ accountStatus: "BLOCKED", blockedAt: "2026-11-03T09:00:00Z" }));
     responses.set("/users/u1/sessions", []);
     show(["BLOCK"]);
@@ -157,7 +157,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.queryByText("Send reset link")).not.toBeInTheDocument();
   });
 
-  it("lists every email in the same dialog, a page at a time (MA3)", async () => {
+  it("lists every email in the same dialog, a page at a time", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", []);
     responses.set("/users/u1/emails", emails(26));
@@ -176,7 +176,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(await screen.findByText("Manage account")).toBeInTheDocument();
   });
 
-  it("keeps the header and says the account did not load (MA6)", async () => {
+  it("keeps the header and says the account did not load", async () => {
     responses.set("/users/u1/account", new Error("boom"));
     responses.set("/users/u1/sessions", []);
     show(["BLOCK"]);
@@ -186,7 +186,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.getByText("Manage account")).toBeInTheDocument();
   });
 
-  it("shows a session's device and time, the address only in its tooltip (B2)", async () => {
+  it("shows a session's device and time, the address only in its tooltip", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", [{ ...session("s1", MAC), ip: "203.0.113.7" }]);
     show(["BLOCK"]);
@@ -195,7 +195,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.queryByText(/203\.0\.113\.7/)).not.toBeInTheDocument();
   });
 
-  it("puts a bounced address first in Login, and Try again sends it again (AQ-08)", async () => {
+  it("puts a bounced address first in Login, and Try again sends it again", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", []);
     responses.set("/users/u1/emails", {
@@ -211,7 +211,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Email sent again"));
   });
 
-  it("says Inactive, not Blocked, for a person set to inactive, and offers no Unblock (U8)", async () => {
+  it("says Inactive, not Blocked, for a person set to inactive, and offers no Unblock", async () => {
     responses.set("/users/u1/account", overview({ accountStatus: "BLOCKED", blockedBy: "INACTIVE", blockedAt: "2026-11-03T09:00:00Z" }));
     responses.set("/users/u1/sessions", []);
     show(["BLOCK"]);
@@ -221,7 +221,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.queryByRole("button", { name: "Unblock account" })).not.toBeInTheDocument();
   });
 
-  it("unblocks in a window with an optional reason (AQ-07, B3)", async () => {
+  it("unblocks in a window with an optional reason", async () => {
     responses.set("/users/u1/account", overview({ accountStatus: "BLOCKED", blockedBy: "PERSON" }));
     responses.set("/users/u1/sessions", []);
     show(["BLOCK"]);
@@ -231,7 +231,7 @@ describe("ManageAccountDialog (MA1–MA6)", () => {
     expect(screen.getByPlaceholderText("For example: laptop found")).toBeInTheDocument();
   });
 
-  it("resets two-step login with the tick alone — no password (O2, QA31)", async () => {
+  it("resets two-step login with the tick alone — no password", async () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", []);
     resetUserMfaAction.mockResolvedValueOnce({ status: "ERROR", code: "AUTH00032", errorMessage: "Tick it" });

@@ -41,10 +41,7 @@ export const insertPageLink = (editor: Editor, page: { pageId: string; title: st
     .run();
 };
 
-/**
- * CM05's text: a box 120 high that grows to 360 and then scrolls, with a toolbar of ghost icon buttons — Bold,
- * Heading, List, Link — and "Link a handbook page". The post subset of the schema: no images, no tables.
- */
+/** A post's text: a toolbar of Bold, Heading, List, Link and "Link a handbook page". The post subset: no images, no tables. */
 export const PostEditor: React.FC<{ body: string; onChange: (body: string) => void; labelledBy?: string }> = ({ body, onChange, labelledBy }) => {
   const t = useTranslations("hub");
   const editor = useHubEditor({
@@ -68,8 +65,7 @@ export const PostEditor: React.FC<{ body: string; onChange: (body: string) => vo
 
   return (
     <div
-      // Radius 10; the toolbar padding 4, its tools secondary; the text padding 14 16 (FIXES L6).
-      className="flex flex-col rounded-popover border border-field bg-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus"
+      className="flex flex-col rounded-popover border border-strong bg-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus"
       aria-labelledby={labelledBy}
       role="group"
     >

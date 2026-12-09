@@ -45,11 +45,8 @@ const tomorrowISO = () => {
 };
 
 /**
- * Invite a person — now, or on a chosen day.
- *
- * **A missing email is not a refusal.** The field is here, and required only when the profile has no
- * address; the backend's `INVITE_EMAIL_REQUIRED` lands on it if the record changed underneath
- * (LIFECYCLE_PROCESSES.md § 2.3).
+ * Invite a person — now, or on a chosen day. A missing email is not a refusal: the field is required only when the
+ * profile has no address, and the backend's `INVITE_EMAIL_REQUIRED` lands on it if the record changed underneath.
  */
 export function InviteUserModal({
   open, userId, fullName, email, isResend: isResendNow = false, onCloseAction, onInvitedAction,
@@ -60,7 +57,7 @@ export function InviteUserModal({
   const [askPreboarding, setAskPreboarding] = useState(false);
   const hasEmail = Boolean(email);
   // Fixed when the dialog opens: the caller learns of the invitation before the dialog closes, and the dialog must not
-  // turn into "Resend invitation · Sending…" for the moment it takes to go (walk of 2026-11-19).
+  // turn into "Resend invitation · Sending…" for the moment it takes to go.
   const [isResend, setIsResend] = useState(isResendNow);
 
   const formik = useFormik<Values>({
@@ -87,7 +84,7 @@ export function InviteUserModal({
       });
       if (res.status !== ActionStatus.SUCCESS) {
         if (res.code === PREBOARDING_DECISION_REQUIRED && !values.preboarding) {
-          // Inviting somebody mid-preboarding is a choice (design § 5.3): ask, then send again.
+          // Inviting somebody mid-preboarding is a choice: ask, then send again.
           setAskPreboarding(true);
           return;
         }

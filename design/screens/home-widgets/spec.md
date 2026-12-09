@@ -262,8 +262,7 @@ Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — in `ha
 
 ### The designers' fixes, round 1 (2026-11-18)
 
-Built from `design-fixes-round-1` (FIXES.md Part 4.1, H1–H24; the owner's calls `(claude)/DECISIONS.md` § "The designers'
-Home fixes, round 1"). Where this spec's text above disagrees, these win:
+Built from `design-fixes-round-1` (FIXES.md Part 4.1, H1–H24; the owner's calls `(claude)/DECISIONS.md` § "Home and search"). Where this spec's text above disagrees, these win:
 
 - **Grid:** always 4 fluid columns (`repeat(4, minmax(0, 1fr))`, gap 24, rows 160) in a container up to 1200; under 1000 px
   of content 3 columns. Each widget keeps its cell (`col`, `row`); empty cells are allowed.

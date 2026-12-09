@@ -12,8 +12,8 @@ import { buttonVariants } from "@/components/desact/button";
 type Props = { searchParams: Promise<{ token?: string }> };
 
 /**
- * `/login/reset?token=…` on a company's address — where the reset email lands (sign-in-password F3–F8). The link is
- * looked up here without being used, so a dead one says so (F8) instead of offering a form that cannot succeed.
+ * `/login/reset?token=…` on a company's address — where the reset email lands. The link is
+ * looked up here without being used, so a dead one says so instead of offering a form that cannot succeed.
  */
 export const dynamic = "force-dynamic";
 

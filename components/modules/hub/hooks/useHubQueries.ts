@@ -73,7 +73,7 @@ export const useHubHome = (scope: FeedScope) => {
   });
 };
 
-/** CH02: 20 a page, the next page when the reader nears the end. */
+/** 20 a page, the next page when the reader nears the end. */
 export const useHubPosts = (scope: FeedScope, q: string) => {
   const { internalApiClient } = useAppDataContext();
   return useInfiniteQuery<PostPage>({
@@ -96,7 +96,7 @@ export const useHandbook = () => {
   return useQuery<Handbook>({ queryKey: hubQueryKeys.handbook, queryFn: () => internalApiClient.get<Handbook>("/hub/handbook") });
 };
 
-/** CP02; with `preview`, the editor's draft as a reader would see it (CM06 Preview). */
+/** With `preview`, the editor's draft as a reader would see it. */
 export const useHubPage = (id: string, preview = false) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<HubPage>({
@@ -198,10 +198,9 @@ export const useHubSettings = () => {
   return useQuery<HubSettings>({ queryKey: hubQueryKeys.settings, queryFn: () => internalApiClient.get<HubSettings>("/hub/manage/settings") });
 };
 
-/** CM07's live count, avatars and "See who" list. */
 /**
- * The roles an audience may name (B2): the hub's own list, so an editor who may not open Roles can still write "to the
- * Team leads". Names only; archived roles are left out by the server.
+ * The roles an audience may name: the hub's own list, so an editor who may not open Roles can still name one. Names
+ * only; archived roles are left out by the server.
  */
 export const useHubAudienceRoles = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();

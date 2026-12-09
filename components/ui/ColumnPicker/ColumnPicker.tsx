@@ -17,9 +17,8 @@ import { cn } from "@/lib/cn";
 export type PickableColumn = { key: string; label: string };
 
 /**
- * The column picker (documents-tab T22–T23): an icon at the end of a table's header row and a menu of checkboxes. The
- * first column (the name) is not offered — it always stays. The icon is grey (#6B6B70) until the reader hides a column,
- * and in the accent while they have; a column hidden by default (Size, DT10) does not count (T22 / T23, QA10).
+ * The column picker: an icon at the end of a table's header row and a menu of checkboxes. The first column (the name)
+ * always stays. The icon turns accent while the reader has hidden a column; one hidden by default does not count.
  */
 export const ColumnPicker: React.FC<{
   columns: PickableColumn[];

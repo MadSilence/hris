@@ -14,7 +14,7 @@ const providerArg = (provider: string | null): string =>
     : provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : provider === "MICROSOFT_365" ? "MICROSOFT" : "OTHER";
 
 /**
- * Connect — the person links their own account to the company's identity provider (R1.3). The one way a
+ * Connect — the person links their own account to the company's identity provider. The one way a
  * System Owner is ever linked: never by email. Asks "confirm it is you" first, then goes to the IdP and back.
  */
 export const ConnectIdentityProvider: React.FC<{ provider: string | null; connected?: boolean }> = ({ provider, connected }) => {
@@ -28,7 +28,7 @@ export const ConnectIdentityProvider: React.FC<{ provider: string | null; connec
     setBusy(true);
     setError(null);
     try {
-      // The company's own Workspace or Microsoft 365 goes through our application (§ 11.4); any other provider, its own.
+      // The company's own Workspace or Microsoft 365 goes through our application; any other provider, its own.
       const shared = provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : provider === "MICROSOFT_365" ? "MICROSOFT" : null;
       const res = await withStepUp(() => shared
         ? internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", { purpose: "CONNECT", provider: shared, returnTo: "/preferences" })

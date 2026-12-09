@@ -80,7 +80,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
       {
         labelKey: "menu.items.importExport",
         href: "/settings/general/import",
-        // The rights of the three import kinds (I-B6): whoever may run one finds the page.
+        // The rights of the three import kinds: whoever may run one finds the page.
         grants: [
           { resource: "PEOPLE.PROFILE", action: "EDIT", scope: "COMPANY" },
           { resource: "ORG.DEPARTMENT", action: "EDIT" },
@@ -123,7 +123,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     id: "automation",
     titleKey: "menu.groups.automation",
     icon: <Icon icon={WorkflowSquare03Icon} />,
-    // Automations themselves left for the main navigation (`/automations`, AUTOMATIONS_REDESIGN_PLAN batch 8).
+    // Automations themselves left for the main navigation (`/automations`).
     items: [
       {
         labelKey: "menu.items.lifecycle",
@@ -148,7 +148,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     icon: <Icon icon={ShieldUserIcon} />,
     items: [
       { labelKey: "menu.items.logs", href: "/settings/admin/logs", resources: ["SETTINGS.AUDIT_LOG"] },
-      // Going live from the demo or the trial (DEMO_PLAN.md 6.6) (no payment provider in the MVP).
+      // Going live from the demo or the trial (no payment provider in the MVP).
       {
         labelKey: "menu.items.subscription",
         href: "/settings/admin/subscription",

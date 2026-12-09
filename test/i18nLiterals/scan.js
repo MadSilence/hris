@@ -1,20 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * Finds the words still written into components rather than read from a catalogue
- * (technical_documentation/I18N.md § 7.1). Shared by the ratchet test (`i18nLiterals.test.ts`) and the
- * script that rewrites its baseline (`npm run i18n:baseline`).
- *
- * Read through the TypeScript AST, so a class name, an import path or an enum value is not mistaken for a
- * sentence. What counts as user-facing text:
- *   - JSX text (`<p>Save changes</p>`);
- *   - a string given to a text attribute (`label`, `placeholder`, `title`, `aria-label`, `alt` …);
- *   - a string under a text key of an object (`{ label: "Mon" }`);
- *   - a string chosen inside a JSX expression (`{done ? "Done" : "Open"}`) or a template literal with words.
- * A string is text only when it has words: two letters in a row, a lowercase letter, and not the shape of a
- * code, a key, a path, a URL or a list of utility classes.
- *
- * An exemption is a comment `i18n-exempt: <reason>` on the line or the line above — for a brand name, a
- * sample value, a format token.
+ * Finds words written into components rather than read from a catalogue (JSX text, text attributes and keys, strings
+ * chosen in JSX); shared by the ratchet test and `npm run i18n:baseline`. Exempt with `i18n-exempt: <reason>` on the
+ * line or the line above.
  */
 const fs = require("fs");
 const path = require("path");

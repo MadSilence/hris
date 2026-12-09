@@ -2,7 +2,7 @@ import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AutomationsPage } from "./AutomationsPage";
 
-// The card reads who is looking (the paused owner is told, not offered a take-over — WALK_QUESTIONS § 28).
+// The card reads who is looking (the paused owner is told, not offered a take-over).
 jest.mock("@/components/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ user: { id: "viewer" } }),
 }));
@@ -52,7 +52,7 @@ describe("the Automations page", () => {
     expect(screen.getByText("new automation dialog")).toBeInTheDocument();
   });
 
-  it("tells a viewer they may only look, and offers no Add (E6)", () => {
+  it("tells a viewer they may only look, and offers no Add", () => {
     canManage = false;
     render(<AutomationsPage />);
 

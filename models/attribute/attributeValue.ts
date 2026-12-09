@@ -1,9 +1,6 @@
 /**
- * Helpers for reading raw attribute values as they come back from the API.
- *
- * Values are read through a COALESCE over the typed columns and always arrive as strings, so a
- * CHECKBOX stored as `false` comes back as the STRING "false" — which is truthy. Every consumer has
- * to go through this parser instead of testing the raw value.
+ * Reading raw attribute values from the API. They always arrive as strings, so a CHECKBOX `false` is the truthy
+ * string "false" — go through these parsers, never test the raw value.
  */
 
 /** True/false for a CHECKBOX value, accepting every shape it is stored in ("true"/"false", 1/0). */
@@ -20,12 +17,8 @@ export function parseCheckboxValue(raw: unknown): boolean {
 /**
  * A SELECT value: the option's id, and its text for reading. A MULTI_SELECT is a list of these.
  *
- * **The id is the identity** — it is what the API writes back and what a filter matches on. The
- * label is display only, and nothing resolves or falls back to it: an option's text is editable, and
- * matching on it is what let a rename quietly narrow a CUSTOM access scope. See `DECISIONS.md`
- * § "A SELECT value travels as {id, label}, and the id is the identity".
- *
- * `id` is null on a masked value — the shape survives redaction so no consumer needs a second branch.
+ * **The id is the identity** — what the API writes back and a filter matches on. The label is display only and
+ * editable, so nothing resolves or falls back to it. `id` is null on a masked value.
  */
 export type OptionValue = { id: string | null; label: string | null };
 
@@ -61,11 +54,8 @@ export function optionValueId(raw: unknown): string | null {
 const OPTION_ID_PREFIX = "opt:";
 
 /**
- * An option id without its wire prefix.
- *
- * The same option travels in two spellings: a value and the field catalogue say `opt:<uuid>`, the
- * attribute definitions (`/groups`) say `<uuid>`. The backend reads both. Comparing them as strings
- * matched nothing, and the profile printed `opt:…` where a label belonged (walk of 2026-09-21).
+ * An option id without its wire prefix. The same option travels as `opt:<uuid>` (a value, the field catalogue) and as
+ * `<uuid>` (the attribute definitions); the backend reads both, so compare them bare.
  */
 export function bareOptionId(id: string): string {
   return id.startsWith(OPTION_ID_PREFIX) ? id.slice(OPTION_ID_PREFIX.length) : id;

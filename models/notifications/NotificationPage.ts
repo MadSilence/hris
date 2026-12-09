@@ -1,6 +1,6 @@
 import type { Notification } from "./Notification";
 
-/** The inbox's status filters as the backend names them (B5). */
+/** The inbox's status filters as the backend names them. */
 export type InboxStatus = "all" | "unread" | "starred" | "needs-action";
 
 /** One page of the inbox, newest first; `nextCursor` is the last line's id, null on the last page. */

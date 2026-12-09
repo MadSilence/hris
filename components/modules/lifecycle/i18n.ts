@@ -19,7 +19,7 @@ const offsetText = (t: LifecycleT, n: number, leaving: boolean): string => {
 };
 
 /**
- * A task whose date somebody moved by hand (`PATCH /tasks/{id}/due`, LIFECYCLE_PROCESSES.md § 4.12): `OFFSET` with no
+ * A task whose date somebody moved by hand (`PATCH /tasks/{id}/due`): `OFFSET` with no
  * offset — that day, which a rebase leaves. It is said by its date alone, never "On the start day".
  */
 export const isFixedDue = (dueKind: DueKind, offsetDays: number | null | undefined): boolean =>

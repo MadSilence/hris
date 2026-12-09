@@ -32,7 +32,7 @@ const renderSchedule = (companyTimeZone: string | null) =>
     />,
   );
 
-describe("ScheduleFields — the company's time zone (automations-triggers C32)", () => {
+describe("ScheduleFields — the company's time zone", () => {
   it("names the company's zone on the Company time zone line", () => {
     renderSchedule("Europe/Vilnius");
     expect(screen.getByText("Company time zone: Europe/Vilnius · everyone at the same moment.")).toBeInTheDocument();

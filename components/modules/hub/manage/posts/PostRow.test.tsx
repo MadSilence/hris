@@ -24,8 +24,8 @@ const post: ManagePostRow = {
   pinned: false,
 };
 
-// Walk 2026-12-02: the confirmation is rendered inside the row, and React carries a click out of a portal to the row —
-// Delete post, Duplicate and even Cancel opened the post's editor, a deleted post included.
+// The confirmation renders inside the row, and React carries a click out of a portal to the row: answering it must
+// not open the post's editor.
 describe("a post row's confirmation", () => {
   it("does not open the editor when the confirmation is answered", async () => {
     const user = userEvent.setup();

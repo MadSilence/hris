@@ -1,9 +1,7 @@
-// Single source of truth for user statuses. The backend stores status as a free string
-// (no enum), so this is the canonical UI list — use it everywhere instead of hardcoding.
+// Single source of truth for user statuses: the backend stores status as a free string, so use this list everywhere.
 //
-// Two axes, never one: `status` is employment ("do they work here"), `accountStatus` is access
-// ("may they sign in"). A person who has not started yet is PROSPECTIVE; one who exists only as a
-// name is a DRAFT on the access axis.
+// Two axes, never one: `status` is employment ("do they work here"), `accountStatus` is access ("may they sign in").
+// A person who has not started yet is PROSPECTIVE; one who exists only as a name is a DRAFT on the access axis.
 import type { useTranslations } from "next-intl";
 
 type CommonT = ReturnType<typeof useTranslations<"common">>;

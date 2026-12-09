@@ -5,14 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 /*
- * A small label on the tag shape (SPEC § 13.4): radius 6, 24 px (20 in dense tables), 12/16 medium.
- *
- *   neutral   a plain marker or value: "System", a role's name, a filter's value
- *   outline   the same on white with a hairline, where the label sits on a tinted surface
- *   count     a number on the accent, for navigation and tabs
- *
- * Not for statuses — those are `StatusBadge`, a pill with an icon and a word — and not for user-coloured
- * tags, which are `TagChip`.
+ * A small label: `neutral` a plain marker, `outline` on a tinted surface, `count` a number on the accent.
+ * Not for statuses (`StatusBadge`) or user-coloured tags (`TagChip`).
  */
 const badgeVariants = cva(
   "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-tag text-hint font-medium [&>svg]:pointer-events-none",

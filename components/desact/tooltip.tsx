@@ -6,14 +6,10 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { cn } from "@/lib/cn";
 
 /*
- * A tooltip: an explanation only. **Light** — the one exception to SPEC § 13.7 (the owner, 2026-11-05; the designers'
- * values, `DECISIONS.md` § "The designers' answers on the fixes", 1.1): the overlay surface, a hairline, the level-2
- * shadow, 12/16 secondary text, radius 10, 8 × 12 inside, at most 240 wide and wrapping, 8 px off the element, no arrow.
- * A `title` gives it a first line 12/16 500 in the primary text — a leave bar's policy above its dates and status.
+ * A tooltip: an explanation only. Light — the one exception to the dark overlay surfaces. `title` adds a first line.
  *
- * Shown after 400 ms and hidden at once; **while one is open the next shows without a delay** — which needs every
- * tooltip under one provider, so the app's root has one (`AppProviders`). A tooltip rendered outside it (a test, a
- * portal of its own) brings its own provider rather than failing.
+ * Shown after 400 ms and hidden at once; while one is open the next shows without delay, which needs every tooltip
+ * under one provider (`AppProviders`). A tooltip outside it (a test, its own portal) brings its own provider.
  */
 const TOOLTIP_DELAY_MS = 400;
 

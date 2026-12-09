@@ -47,11 +47,8 @@ const searchTermOf = (query: string): string | null => {
 };
 
 /**
- * What the file is asked to contain: the view, exactly as the table has it.
- *
- * With "all columns" every column the table offers goes, in the table's order, and the backend adds
- * any it may read that the table does not list. Either way the backend is the one that decides — a
- * column the caller may not read is dropped there, not here.
+ * The export request: the view as the table has it. The backend decides — a column the caller may not read is
+ * dropped there, not here.
  */
 export const buildPeopleExportRequest = (
   props: PeopleExportProps,
@@ -73,10 +70,9 @@ export const buildPeopleExportRequest = (
 };
 
 /**
- * Export table (the ⋯ menu of the People page, H26): the format dialog every other export uses, with one addition —
- * the "all columns" switch. The menu item that opens it is offered only to a caller holding `PEOPLE.PROFILE EDIT`,
- * because that is what the backend demands (DECISIONS.md § "Carrying data out of the building is an EDIT") and a
- * control that can only be refused is not offered (EXPORT.md). The gate is UX; the refusal is the server's.
+ * Export table (the People page's ⋯ menu): the format dialog every other export uses, plus the "all columns" switch.
+ * The menu item is offered only to a caller holding `PEOPLE.PROFILE EDIT`, which the backend demands. The gate is UX;
+ * the refusal is the server's.
  */
 export const PeopleExport: FC<PeopleExportProps & { open: boolean; onOpenChange: (open: boolean) => void }> = ({
   open,

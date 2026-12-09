@@ -27,7 +27,7 @@ export type HomeWidgetDefinition = ArrangeableWidget & {
   descriptionKey: HomeWidgetTextKey;
   /** Its chip in Edit home's panel. */
   category: HomeCategory;
-  /** It cannot be removed in Edit home (Waiting on you, as drawn — `home-edit`, `WidgetEditChrome` "locked"). */
+  /** It cannot be removed in Edit home. */
   locked?: boolean;
   /**
    * Whether this reader may see it — the same grant the widget's own reads check. UX only: the endpoints refuse on
@@ -44,21 +44,12 @@ export type HomeWidgetDefinition = ArrangeableWidget & {
 
 const everyone = () => true;
 
-/**
- * Whether the reader sees somebody's documents beyond their own — the people the spec calls "those who manage
- * documents" (`documents-expiry`, X10). A System Owner does; otherwise any documents VIEW scope other than SELF
- * (direct reports, a department, the company). A person whose only grant is SELF is the employee of the spec.
- */
+/** Whether the reader sees documents beyond their own: a System Owner, or any documents VIEW scope other than SELF. */
 export const seesOthersDocuments = (access: EffectiveAccess | null): boolean =>
   isSystemOwner(access) || (access?.permissions?.["PEOPLE.DOCUMENTS"]?.VIEW ?? []).some((scope) => scope !== "SELF");
 const can = (resource: Parameters<typeof canAccess>[0]["resource"], action: Parameters<typeof canAccess>[0]["action"]) =>
   (access: EffectiveAccess | null) => canAccess({ access, resource, action });
 
-/**
- * Home's widgets (`home-widgets`), less My time, which the owner left out (DECISIONS.md § "The home redesign", kept on
- * 2026-11-18). To sign arrived with e-signing (the designers' Home fixes, Q-7). The ids of the widgets that were on
- * Home before keep their names, so a saved arrangement keeps them.
- */
 export const HOME_WIDGETS: HomeWidgetDefinition[] = [
   {
     id: "waiting-on-you",
@@ -160,9 +151,9 @@ export const HOME_WIDGETS: HomeWidgetDefinition[] = [
     category: "COMPANY",
     sizes: ["S", "M", "L"],
     defaultSize: "M",
-    // The list's own read refuses without it; within the reader's scope — their own documents for the person (X11).
+    // The list's own read refuses without it; within the reader's scope — their own documents for the person.
     isAvailable: can("PEOPLE.DOCUMENTS", "VIEW"),
-    // S · M · L for those who see others' documents, M for the person, who has only a few of their own (X10).
+    // S · M · L for those who see others' documents, M for the person, who has only a few of their own.
     sizesFor: (access) => (seesOthersDocuments(access) ? ["S", "M", "L"] : ["M"]),
     Component: ExpiringDocumentsWidget,
   },
@@ -175,9 +166,8 @@ export const availableWidgets = (access: EffectiveAccess | null): HomeWidgetDefi
   );
 
 /**
- * Which default home a reader starts with (`home` spec, "Default layout"): HR runs processes or automations; a manager
- * sees somebody's leave beyond their own — the seeded employee sees every profile but only their own leave, so the
- * profile right would make everyone a manager; everybody else is an employee.
+ * Which default home a reader starts with: HR runs processes or automations; a manager sees somebody's leave beyond
+ * their own (not profiles — the seeded employee sees every profile); everybody else is an employee.
  */
 export const homeRoleOf = (access: EffectiveAccess | null): HomeRole => {
   if (!access) return "EMPLOYEE";

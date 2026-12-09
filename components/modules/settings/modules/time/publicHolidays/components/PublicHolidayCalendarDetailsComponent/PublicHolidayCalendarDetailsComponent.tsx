@@ -139,9 +139,8 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
     useState<PublicHolidayCalendarWeekendSubstitution>(calendar.weekendSubstitution);
   const [editedHolidays, setEditedHolidays] = useState<DraftHoliday[]>([]);
   /**
-   * The calendar's version when Edit was pressed. Captured then, not read off `calendar` at save
-   * time: a refetch while the editor is open would otherwise hand the save a version the form was
-   * never filled from, and a colleague's save in between would be overwritten instead of refused.
+   * The calendar's version when Edit was pressed, not read off `calendar` at save time: a refetch while
+   * editing would otherwise overwrite a colleague's save instead of being refused.
    */
   const [editedVersion, setEditedVersion] = useState<number | undefined>(calendar.version);
   const [nameError, setNameError] = useState("");
@@ -153,10 +152,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
 
   const fillYear = useFillPublicHolidayYear();
 
-  /**
-   * The company's overrides of the provider's days. A calendar with no provider has nothing to
-   * override, so it does not ask.
-   */
+  /** The company's overrides of the provider's days; a calendar with no provider does not ask. */
   const overridesQuery = usePublicHolidayOverrides({
     calendarId: calendar.id,
     year,
@@ -193,10 +189,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
     }
   };
 
-  /**
-   * A sourced calendar can pull a year it does not have yet. The backend refuses to touch a year
-   * that already has days, so this is only offered for an empty one.
-   */
+  /** A sourced calendar can pull a year; the backend refuses a year that already has days, so only an empty one is offered. */
   const canFillYear =
     calendar.sourceType !== PublicHolidayCalendarSourceType.Manual &&
     !!calendar.sourceExternalId &&
@@ -254,8 +247,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
     }
 
     const rowErrors: DraftHolidayErrors = {};
-    // Covers duplicate start dates too, and unlike a date-by-date check it also catches a span
-    // swallowing a day that starts elsewhere.
+    // Unlike a date-by-date check, this also catches a span swallowing a day that starts elsewhere.
     const overlaps = findDraftOverlaps(editedHolidays, t);
 
     for (const h of editedHolidays) {
@@ -317,8 +309,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
           },
         });
 
-        // This result used to be ignored, so a refused rename went on to save the year and the
-        // editor closed as if everything had landed. A refusal — E00409 included — keeps it open.
+        // A refusal (E00409 included) keeps the editor open and stops before the year is saved.
         if (metaResult.status === ActionStatus.ERROR) {
           setSaveError(metaResult.errorMessage || t("publicHolidays.details.saveFailed"));
           return;
@@ -329,8 +320,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
         setEditedVersion(version);
       }
 
-      // The whole year in one request: the server diffs it, so a half-written calendar is no
-      // longer possible.
+      // The whole year in one request: the server diffs it.
       const result = await replacePublicHolidayYearAction({
         calendarId: calendar.id,
         year,
@@ -377,7 +367,6 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
 
   return (
     <div className="flex h-(--page-fill-height) flex-col gap-5 overflow-hidden">
-      {/* Header + status + description */}
       <div className="flex flex-none flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
           <SettingsPageHeader
@@ -502,7 +491,6 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
             </div>
           ) : (
             <div className="flex h-full min-h-0 flex-col gap-6">
-              {/* Info block */}
               <div className="flex-none space-y-1 pb-1 pt-2">
                 <h2 className="text-section-title text-primary">
                   {t.rich("publicHolidays.details.count", {
@@ -515,7 +503,6 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
                 </p>
               </div>
 
-              {/* Toolbar: search + year (left) + edit (right) */}
               <div className="flex flex-none items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <SearchBox value={holidaySearch} onChange={setHolidaySearch}/>

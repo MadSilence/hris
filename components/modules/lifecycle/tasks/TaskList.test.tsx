@@ -130,7 +130,7 @@ describe("TaskList — done where shown", () => {
     expect(screen.getByRole("button", { name: "Task actions" })).toBeInTheDocument();
   });
 
-  it("a Sign task in a process says how its signing ended — declined, by whom and why (A1)", () => {
+  it("a Sign task in a process says how its signing ended — declined, by whom and why", () => {
     const signing = {
       id: "env-1", title: "Contract", status: "DECLINED", subjectUserId: "u1", sourceDocumentId: null, signedDocumentId: null,
       templateId: "tpl", documentHash: "h", sentBy: "hr", sentAt: "2026-11-18T10:00:00Z", expiresAt: null, completedAt: null,

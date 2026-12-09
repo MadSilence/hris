@@ -14,7 +14,7 @@ import { GroupControl, filterChipsShown } from "@/components/ui/Grouping";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
 
 /**
- * The person of `?person=` as a condition (N21): "Person **Rūta Jonaitė**", the name read the way a "Manager" filter
+ * The person of `?person=` as a condition: "Person **Rūta Jonaitė**", the name read the way a "Manager" filter
  * reads it — through the people catalogue. Not a filter the server knows: the board shows that one person instead.
  */
 export const usePersonField = (): AudienceField => {
@@ -26,9 +26,8 @@ export const usePersonField = (): AudienceField => {
 };
 
 /**
- * How many filter chips the toolbar shows before "+N more" (W3). The toolbar keeps one line at 1440: beside the 260
- * search, Filter, Today and Week / Month there is room for one chip, and a picked Group pill or the person's chip
- * takes it — so the conditions fold into "+N more" earlier here than the three of the shared rule.
+ * How many filter chips the toolbar shows before "+N more": one, so the toolbar keeps to one line, and a picked Group
+ * pill or the person's chip takes it.
  */
 export const calendarChipsShown = ({ grouped, person }: { grouped: boolean; person: boolean }): number =>
   filterChipsShown(1, { grouped, person });
@@ -41,7 +40,7 @@ type Props = {
   filters: FilterDTO[];
   onFiltersChange: (next: FilterDTO[]) => void;
 
-  /** One person's board (N21, `?person=`): their chip, which clears it. */
+  /** One person's board (`?person=`): their chip, which clears it. */
   person: string | null;
   onClearPerson: () => void;
 
@@ -57,8 +56,8 @@ type Props = {
 };
 
 /**
- * The board's toolbar (N01, N09b–N09d, N21): `SearchBox` 260 × 36 · **Filter** with its applied chips · on the right
- * **Group** · **Today** · **Week / Month**. No period arrows: the board scrolls sideways without end (the owner's R5).
+ * The board's toolbar: search, Filter with its chips, then Group, Today and Week / Month. No period arrows: the board
+ * scrolls sideways without end.
  */
 export const CompanyCalendarToolbar: FC<Props> = ({
   query,
@@ -84,9 +83,8 @@ export const CompanyCalendarToolbar: FC<Props> = ({
     <div className="flex flex-none flex-wrap items-center gap-2">
       <SearchBox size="md" fullWidth className="w-[260px]" value={query} onChange={onQueryChange} />
 
-      {/* The product's one filter (`hris/design/screens/filter`): the same builder and DSL as the people table, so
-          the calendar inherits the whole operator set — custom attributes included. Field access is enforced under
-          the seam: filtering on a field you cannot read is a way of reading it. */}
+      {/* The people table's filter builder and DSL. Field access is enforced under the seam: filtering on a field you
+          cannot read is a way of reading it. */}
       <FilterPopover
         fields={fields ?? []}
         value={filters}

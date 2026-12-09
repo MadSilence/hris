@@ -11,13 +11,9 @@ import type { AiPromptFieldProps } from "@/components/modules/automations/contra
 import { cn } from "@/lib/cn";
 
 /**
- * The noddo AI prompt (`automations-start` → AiPromptField): a textarea with a hint and "Draft with AI" inside its
- * lower edge. The button is always the accent (G3, nothing is shown disabled): with the field empty it puts the focus in
- * the field; sending, the field is read only and the button says "Drafting…" with the nod
- * ring; an error sits under it. It grows to six lines, then scrolls. ⌘/Ctrl + Enter sends.
- *
- * The grey example is the one exception to "no example in a placeholder" (Q-6). On the empty list the label is hidden
- * (E2); in New automation it stands above the field (Main); in the AI window the field is the reply box and has no hint.
+ * The noddo AI prompt: a textarea with "Draft with AI" inside its lower edge. The button is never shown disabled: with
+ * the field empty it focuses the field. Grows to six lines, then scrolls; ⌘/Ctrl + Enter sends.
+ * The grey example is the one exception to "no example in a placeholder".
  */
 export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; autoFocus?: boolean }> = ({
   value,
@@ -50,7 +46,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
         className={cn(
           "flex flex-col gap-2 rounded-control border bg-card p-3",
           "transition-[border-color,box-shadow] duration-(--duration-hover)",
-          error ? "border-danger" : "border-field hover:border-field-hover focus-within:border-accent focus-within:shadow-focus",
+          error ? "border-danger" : "border-strong hover:bg-subtle focus-within:border-accent focus-within:shadow-focus",
         )}
       >
         <textarea
@@ -90,8 +86,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
 };
 
 /**
- * The seam noddo AI will fill (plan batch 13, K10): today it drafts nothing and answers with one fixed reply, which
- * every surface shows in its own place — the prompt is kept. `AI_HELPER_DESIGN.md`'s assistant replaces the body.
+ * The seam noddo AI will fill: today it drafts nothing and answers with one fixed reply; the prompt is kept.
  */
 export type NoddoAiDraft = { connected: false; definition: null };
 

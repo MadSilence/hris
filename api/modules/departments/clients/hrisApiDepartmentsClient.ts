@@ -91,7 +91,7 @@ export class HrisApiDepartmentsClient {
   }
 
   public async activate(id: string, body?: ActivateDepartmentRequest): Promise<UpdateResponse> {
-    // No body at all when nothing is chosen: the backend reads that as "the department alone", as before.
+    // No body at all when nothing is chosen: the backend reads that as "the department alone".
     return hrisApiClient.post<UpdateResponse>(
       `${this.BASE_PATH}/${id}/activate`,
       body?.restoreUnitIds?.length ? { restoreUnitIds: body.restoreUnitIds } : undefined,

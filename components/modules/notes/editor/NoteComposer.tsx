@@ -27,7 +27,7 @@ import { FileChip } from "../view/NoteFiles";
 import { noteExtensions, type MentionBridge, type MentionItem } from "./noteExtensions";
 import { isEmptyNote, parseNote, type NoteNode } from "./noteDoc";
 
-/** A file under the text while the note is written: uploading, uploaded, or refused in place (N06, NX08). */
+/** A file under the text while the note is written: uploading, uploaded, or refused in place. */
 type Pending = {
   key: string;
   name: string;
@@ -42,22 +42,21 @@ type Pending = {
 
 export type ComposerSubmit = { body: string; visibleToSubject: boolean; fileIds: string[] };
 
-/** The editor's height stops at ten lines and the text scrolls inside; the bar stays in view (NX05). */
+/** The editor's height stops at ten lines and the text scrolls inside; the bar stays in view. */
 const MAX_LINES_PX = 10 * 26;
-/** "@" lists six and scrolls (NX06). */
+/** "@" lists six and scrolls. */
 const MENTION_ROWS = 6;
 
 /**
- * The note field (N01–N06, N09; new component). A card — the 16 corner, a hairline, 16 20 12 inside — that is always
- * open: the text in 16/26, then the files, then the bar — Bold, List, Numbered list, Mention, Attach (ghost 32) on the
- * left; "Visible to {name}" and the primary button on the right. Enter adds, Shift+Enter breaks the line. Editing a
- * note (N09) is the same field in place, with Cancel and Save and no switch.
+ * The note field, always open: the text, then the files, then the bar — formatting, Mention and Attach on the left;
+ * "Visible to {name}" and the primary button on the right. Enter adds, Shift+Enter breaks the line. Editing a note is
+ * the same field in place, with Cancel and Save.
  */
 export const NoteComposer: React.FC<{
   userId: string;
   /** The person's first name: "Write a note about Rūta", "Visible to Rūta". */
   personName: string;
-  /** The note being edited (N09); absent for a new note. */
+  /** The note being edited; absent for a new note. */
   editing?: Note;
   onSubmit: (value: ComposerSubmit) => Promise<boolean>;
   onCancel?: () => void;
@@ -102,7 +101,7 @@ export const NoteComposer: React.FC<{
       if (event.key === "Enter" || event.key === "Tab") {
         const person = list[at];
         if (person) open.command({ id: person.id, label: person.name });
-        // With nobody matching, Enter keeps the text (NX07) and does not add the note under the reader's hands.
+        // With nobody matching, Enter keeps the text and does not add the note under the reader's hands.
         return true;
       }
       return false;

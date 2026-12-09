@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { CompanyCalendarAbsence, CompanyCalendarUser } from "@/models/calendar";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
+import { displayName as personDisplayName } from "@/models/user/personName";
 
 /** Where the board's days are: the first loaded day, how many, how wide, and which day is today. */
 export type BoardGeometry = {
@@ -13,7 +14,7 @@ export type BoardGeometry = {
   isNonWorkingDay: (d: Date) => boolean;
   /** Today's column, or -1 when it is not loaded. */
   todayIndex: number;
-  /** Days that are a holiday for every row shown (N25): drawn across the whole column, header included. */
+  /** Days that are a holiday for every row shown: drawn across the whole column, header included. */
   columnHolidays: ReadonlyMap<number, string>;
   /** The months row and the day row together — where the group bands stick. */
   headerHeight: number;
@@ -31,7 +32,7 @@ export type LeaveDecisions = {
 
 /**
  * Every row the board has loaded and its leave, flat or in groups — read by the leave card for "who else is away"
- * (N05). A plain store, not state: it is read when a card opens, and a card is opened by a click long after the rows
+ *. A plain store, not state: it is read when a card opens, and a card is opened by a click long after the rows
  * that filled it.
  */
 export class BoardRegistry {
@@ -58,8 +59,8 @@ export class BoardRegistry {
   }
 }
 
-export const displayName = (u: Pick<CompanyCalendarUser, "firstName" | "lastName" | "email">): string =>
-  `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+export const displayName = (u: Pick<CompanyCalendarUser, "firstName" | "lastName" | "preferredName" | "email">): string =>
+  personDisplayName(u) || u.email;
 
 export type BoardContextValue = {
   geometry: BoardGeometry;

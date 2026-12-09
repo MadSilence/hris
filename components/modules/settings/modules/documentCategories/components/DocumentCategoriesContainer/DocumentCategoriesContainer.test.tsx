@@ -52,7 +52,7 @@ beforeEach(() => {
   get.mockReset();
 });
 
-describe("DocumentCategoriesContainer (AQ-19)", () => {
+describe("DocumentCategoriesContainer", () => {
   it("lists the categories in use with their rules, a retired one gone", () => {
     show();
     expect(screen.getByText("Certificates")).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("DocumentCategoriesContainer (AQ-19)", () => {
     expect(screen.getByRole("button", { name: "Delete category" })).toBeInTheDocument();
   });
 
-  it("counts the trash too, since a move re-tags it (W10)", async () => {
+  it("counts the trash too, since a move re-tags it", async () => {
     get.mockResolvedValue({ name: "Certificates", documents: 1, trashed: 1 });
     const user = userEvent.setup();
     show();
@@ -110,7 +110,7 @@ describe("DocumentCategoriesContainer (AQ-19)", () => {
     expect(screen.getByRole("radio", { name: "Move them to another category" })).toBeInTheDocument();
   });
 
-  it("offers the choice when only the trash carries the category (W10)", async () => {
+  it("offers the choice when only the trash carries the category", async () => {
     get.mockResolvedValue({ name: "Payslips", documents: 0, trashed: 2 });
     const user = userEvent.setup();
     show();

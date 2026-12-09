@@ -24,12 +24,9 @@ const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus
 const ALL = "ALL";
 
 /**
- * **All requests** (profile-time-off Q29): Policy and Status on top; then the list — **Coming up** first, then each
- * year with the days taken in it; each row marker · dates · policy · length · status, Declined included; it scrolls
- * inside, max 520. A row opens the request in full in its place (Q29b, with ‹ back).
- *
- * A waiting request shows the red **×** on hover — always on a touch screen — "Cancel request", into the confirm (Q31).
- * Nothing else is done from the row: every other action is inside the request in full (AQ-16).
+ * **All requests**: Policy and Status filters, then Coming up and each year with the days taken in it, Declined
+ * included. A row opens the request in full in its place. A waiting request offers "Cancel request" on hover (always
+ * on a touch screen); nothing else is done from the row.
  */
 export const AllRequestsDialog: FC<{
   userId: string;
@@ -165,7 +162,6 @@ export const AllRequestsDialog: FC<{
             {[...byYear.entries()].map(([year, rows]) => (
               <section key={year}>
                 <p className="flex items-center gap-2.5 pt-4 pb-1">
-                  {/* A group label: 12/16 500 grey, no pill (RULES-2026-11-30 § 13). */}
                   <span className="text-hint font-medium text-tertiary">{year}</span>
                   <span className="text-label font-normal text-tertiary">{t("history.yearTaken", { length: yearTaken(rows) })}</span>
                 </p>

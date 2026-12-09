@@ -11,7 +11,7 @@ export interface TimeOffRequest {
   status: TimeOffRequestStatus;
   startDate: string;
   endDate: string;
-  /** The half of the first and the last day — `FULL_DAY` for a whole one; always sent (TIME_OFF.md § "Half days" 3). */
+  /** The half of the first and the last day — `FULL_DAY` for a whole one; always sent. */
   startPart: TimeOffDayPart;
   endPart: TimeOffDayPart;
   requestedAmount: number;
@@ -31,9 +31,9 @@ export interface TimeOffRequest {
   /** "Awaiting me" only: the approver this request reaches the reader for, as their delegate ("for Anna"). */
   awaitingOnBehalfOfUserId?: string | null;
   awaitingOnBehalfOfName?: string | null;
-  /** The policy's counting method — WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days" (B5). */
+  /** The policy's counting method — WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days". */
   countingMode?: TimeOffPolicyCountingMode | null;
-  /** A request across the period boundary (B6): the next period's balance and what it is charged; the rest is balanceId's. */
+  /** A request across the period boundary: the next period's balance and what it is charged; the rest is balanceId's. */
   nextBalanceId?: string | null;
   nextPeriodAmount?: number | null;
 }

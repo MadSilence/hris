@@ -73,7 +73,7 @@ const STATE_ICONS: Record<StepState, { icon: IconSvgElement; className: string }
 const str = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value : null;
 
-/** One run's window (V1, V1b, G2): the steps in run order, a failed step's fixes, the run's own actions. */
+/** One run's window: the steps in run order, a failed step's fixes, the run's own actions. */
 export const RunWindow: React.FC<RunWindowProps> = ({
   runId,
   definition,
@@ -194,7 +194,6 @@ export const RunWindow: React.FC<RunWindowProps> = ({
           }
         />
         {canManage && data.status === "FAILED" && (
-          // V1b: one row under a divider — the hint 13/18 tertiary on the left, Retry the run on the right.
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-divider pt-3.5">
             <p className="text-label font-normal text-tertiary">{t("run.retryHint")}</p>
             <Button
@@ -339,7 +338,6 @@ const StepLine: React.FC<{
   const t = useTranslations("automationsRuns");
   const icon = STATE_ICONS[state];
   return (
-    // V1b: the state icon 20, 12 from the step; the step's name 500; its reason 13/18 secondary.
     <li className="flex items-start gap-3" data-state={state}>
       <Icon
         icon={icon.icon}
@@ -374,7 +372,7 @@ const WaitingReason: React.FC<{
   step: AutomationRunStep;
   spec: StepSpec | null;
   words: RunWords;
-  /** The signing the wait is on, by its title (§ 47); null for a task. */
+  /** The signing the wait is on, by its title; null for a task. */
   signing?: string | null;
 }> = ({ step, spec, words, signing = null }) => {
   const t = useTranslations("automationsRuns");
@@ -408,7 +406,7 @@ const WaitingReason: React.FC<{
         : t("run.waitingField");
     if (deadline) second = t("run.givesUpOn", { date: dates.date(deadline) });
   } else if (until === "TIME" && step.runAt) {
-    // A step held for its time of day (K3). It read "Waiting for an answer." (walk of 2026-11-07).
+    // A step held for its time of day.
     first = t("run.waitingTime", { time: words.time(step.runAt), date: dates.date(step.runAt) });
   } else if (until === "PATH") {
     first = t("run.waitingPath");

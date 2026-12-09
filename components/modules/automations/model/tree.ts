@@ -6,12 +6,8 @@ import type {
 } from "@/models/automations";
 
 /**
- * The steps of an automation as a tree — the same reading as the backend's `AutomationTree`
- * (hris-api `features/automations/model/AutomationTree.java`). Pure: no React, no words.
- *
- * A branch point (an approval, a split) ends its line; its paths carry the steps after it. Paths do not join
- * again. Numbers are computed, never stored: the trunk is 1, 2, 3…; a path continues the number with its letter
- * (2A, 3A, 2B), a path inside a path adds one more (4AB).
+ * The steps as a tree — the same reading as the backend's `AutomationTree`. A branch point ends its line; paths do
+ * not join. Numbers are computed, never stored: trunk 1, 2, 3; a path adds its letter (2A), a nested one another (4AB).
  */
 
 export const APPROVED = "approved";
@@ -86,7 +82,7 @@ export const stepsAbove = (d: Pick<AutomationDefinition, "steps">, id: string): 
   return out;
 };
 
-// ── "If it fails" (S8–S8c) ────────────────────────────────────────────────────────────────────
+// ── "If it fails" ────────────────────────────────────────────────────────────────────
 
 /**
  * The steps "If it fails" is offered on: the ones that do something and can fail doing it. A branch point is not —
@@ -109,7 +105,7 @@ export const offersIfFails = (step: Pick<StepSpec, "type">): boolean => MAY_FAIL
 export const skipsOnFailure = (step: Pick<StepSpec, "type" | "ifFails">): boolean =>
   offersIfFails(step) && step.ifFails === "SKIP";
 
-/** The steps skipped with this one when it is skipped (S8c): a Wait until on its task or its signature. */
+/** The steps skipped with this one when it is skipped: a Wait until on its task or its signature. */
 export const dependants = (d: Pick<AutomationDefinition, "steps"> | null | undefined, id: string): StepSpec[] =>
   allSteps(d).filter((s) => s.type === "WAIT_UNTIL" && (s.until ?? "TASK_DONE") === "TASK_DONE" && s.taskStepId === id);
 
@@ -129,7 +125,7 @@ const PLACEHOLDER_TEXTS: Partial<Record<StepSpec["type"], (keyof StepSpec)[]>> =
 };
 
 /**
- * WALK_QUESTIONS § 39: the wait above a step that uses `{document}` and goes on when the document is not signed —
+ * The wait above a step that uses `{document}` and goes on when the document is not signed —
  * declined, cancelled or past its days — so the step would run with no signed document and fail the run. A warning,
  * not a problem: the author may mean it, and the step can still be saved and turned on. Null when there is none.
  */

@@ -1,6 +1,6 @@
 import { calendarChipsShown } from "./CompanyCalendarToolbar";
 
-describe("calendarChipsShown (W3 — the toolbar keeps one line at 1440)", () => {
+describe("calendarChipsShown (the toolbar keeps one line at 1440)", () => {
   it("shows one chip on a flat board with nobody picked", () => {
     expect(calendarChipsShown({ grouped: false, person: false })).toBe(1);
   });

@@ -7,7 +7,6 @@ import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
-import { useScrollFade } from "@/components/ui/ScrollFade/useScrollFade";
 import { cn } from "@/lib/cn";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
@@ -29,15 +28,9 @@ type Row = UsersSearchItemDTO;
 
 export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
 
-/** The row checkbox at rest (P21): 1 px border-field, not the kit's 1.5 px strong one; ticked and partial as the kit. */
-export const ROW_CHECKBOX = "border border-field";
-
 /**
- * The People table (the package of 2026-12-01, P14–P23; the margin rule PM3) — no frame, no line above the column
- * titles, full width between the page's edges. One CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in
- * `globals.css`: titles 40 with a 14 px icon, rows 48, lines inset to the page's edges, the hover and selected plates,
- * the vertical line after Name in the rows only. The titles stay on top while the list scrolls; the bottom fades; a
- * narrow window scrolls sideways with the checkbox and Name held (QA23).
+ * The People table: one CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in `globals.css`. The titles
+ * stay on top while the list scrolls; a narrow window scrolls sideways with the checkbox and Name held.
  */
 export const PeopleGrid: React.FC<{
   visibleColumns: PeopleColumn[];
@@ -49,7 +42,7 @@ export const PeopleGrid: React.FC<{
   onToggleAll?: (checked: boolean) => void;
   headerDisabled?: boolean;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
-  /** Instead of rows: a state centred in the free area under the column titles (P25). */
+  /** Instead of rows: a state centred in the free area under the column titles. */
   overlay?: React.ReactNode;
   children?: React.ReactNode;
 }> = ({
@@ -65,15 +58,13 @@ export const PeopleGrid: React.FC<{
   children,
 }) => {
   const t = useTranslations("organization");
-  const fadeRef = useScrollFade<HTMLDivElement>();
   const ownRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
       ownRef.current = el;
-      fadeRef(el);
       if (scrollRef) (scrollRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
     },
-    [fadeRef, scrollRef],
+    [scrollRef],
   );
 
   // The checkbox and Name paint the page behind themselves only while something is scrolled under them.
@@ -89,10 +80,10 @@ export const PeopleGrid: React.FC<{
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
   const template = gridTemplate(ids);
-  // QA23: Name and the checkbox are held only while Name is the first column, which is where it belongs.
+  // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
-  // As Documents (P22): a title toggles A–Z / Z–A; another column starts at A–Z.
+  // As Documents: a title toggles A–Z / Z–A; another column starts at A–Z.
   const toggleSort = (sortKey: string) =>
     onSortChange?.({ fieldId: sortKey, dir: sort?.fieldId === sortKey && sort.dir === "asc" ? "desc" : "asc" });
 
@@ -110,7 +101,6 @@ export const PeopleGrid: React.FC<{
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
           <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
             <Checkbox
-              className={ROW_CHECKBOX}
               checked={headerChecked}
               onCheckedChange={(checked) => onToggleAll?.(checked === true)}
               aria-label={t("table.selectAll")}
@@ -160,7 +150,7 @@ export const PeopleGrid: React.FC<{
   );
 };
 
-/** One person (P17–P20): 48 high; a click on the row opens the profile, the checkbox and links keep their own. */
+/** One person's row; a click on the row opens the profile, the checkbox and links keep their own. */
 export const PeopleRow = React.forwardRef<
   HTMLDivElement,
   {
@@ -190,7 +180,6 @@ export const PeopleRow = React.forwardRef<
     >
       <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
         <Checkbox
-          className={ROW_CHECKBOX}
           checked={checked}
           onCheckedChange={(v) => onToggle?.(row.id, v === true)}
           aria-label={t("table.selectRow")}
@@ -215,20 +204,24 @@ PeopleRow.displayName = "PeopleRow";
 const BAR = "h-2.5 shimmer rounded-pill bg-mist";
 const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 
-/** A row while the list loads (P26, H18): the checkbox, a circle and a bar in Name, a bar per cell. */
+/** A row while the list loads: the checkbox, a circle and a bar in Name and Manager, a pill in Status, a bar elsewhere. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
   return (
     <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids) }}>
       <span className="flex items-center justify-center">
-        <span className="block size-4 rounded-glyph border border-field bg-card" />
+        <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
       </span>
       {ids.map((id, col) => (
         <span key={id} className="flex items-center gap-2.5 px-3">
           {id === NAME_COLUMN || id === "sys:manager" ? (
             <span className={cn("shrink-0 shimmer rounded-pill bg-mist", id === NAME_COLUMN ? "size-7" : "size-5")} />
           ) : null}
-          <span className={cn(BAR, SKELETON_BARS[(index + col) % SKELETON_BARS.length])} />
+          {id === "sys:status" ? (
+            <span className="h-5 w-16 shimmer rounded-pill bg-mist" />
+          ) : (
+            <span className={cn(BAR, SKELETON_BARS[(index + col) % SKELETON_BARS.length])} />
+          )}
         </span>
       ))}
     </div>
@@ -248,7 +241,7 @@ type PeopleTableProps = {
   onToggleAllOnPage?: (ids: string[], checked: boolean) => void;
   fieldsMeta?: FieldMeta[];
   visibleColumns: PeopleColumn[];
-  /** Instead of rows: the empty, no-results, no-match or error state (P25). */
+  /** Instead of rows: the empty, no-results, no-match or error state. */
   overlay?: React.ReactNode;
 };
 
@@ -290,7 +283,7 @@ export default function PeopleTable({
     return () => obs.disconnect();
   }, [hasMore, onLoadMore, data.length]);
 
-  // Only the rows near the viewport are drawn once a long list has been scrolled far (HARDENING_PLAN 5.4).
+  // Only the rows near the viewport are drawn once a long list has been scrolled far.
   const rows = useRowWindow(data.length, scrollRef);
 
   return (
@@ -324,8 +317,6 @@ export default function PeopleTable({
           {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
           <div ref={sentinelRef} />
           {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
-          {/* Room for the 72 px fade, so the last row can be read once scrolled to (P23). */}
-          <div aria-hidden className="h-18 flex-none" />
         </>
       )}
     </PeopleGrid>

@@ -10,11 +10,8 @@ export type ResourceAccess = Partial<Record<AccessAction, AccessScope[]>>;
 // sent as "EDIT", so the single rule "not in the map → hide" holds without special cases.
 export type FieldAccessGrant = "VIEW" | "EDIT";
 
-// Effective access for the current user, as returned by GET /me/access.
-// IMPORTANT: a system owner comes back with EMPTY permissions/moduleSummary/fields and
-// `systemOwner: true` — the backend skips building the maps because every check passes
-// anyway. Reading those empty maps as "no access" would lock the most privileged user out
-// of the UI while the API lets them everywhere, so isSystemOwner must be checked first.
+// Effective access for the current user (GET /me/access). A system owner comes back with EMPTY maps and
+// `systemOwner: true`; read as "no access" that would lock them out of the UI, so check isSystemOwner first.
 export type EffectiveAccess = {
   systemOwner: boolean;
   // Holds the company's mandatory Admin role. Grants nothing by itself — a screen pairs it with a

@@ -83,9 +83,9 @@ beforeEach(() => {
   overview = { hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false };
 });
 
-/** first-run-welcome W0–W4, read through the real catalogue. */
+/** The welcome steps, read through the real catalogue. */
 describe("WelcomeContainer", () => {
-  it("W0 greets by first name, and Let's go opens W1 when the company offers Google and Microsoft", () => {
+  it("greets by first name, and Let's go opens Log in faster next time when the company offers Google and Microsoft", () => {
     show();
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hi, Jonas!Glad you’re here");
@@ -97,7 +97,7 @@ describe("WelcomeContainer", () => {
     expect(screen.queryByRole("button", { name: "Set a password instead" })).not.toBeInTheDocument();
   });
 
-  it("W1 offers a password to somebody who has none", () => {
+  it("Log in faster next time offers a password to somebody who has none", () => {
     overview = { hasPassword: false, accounts: [], offered: ["GOOGLE"], passwordRemovable: false };
     show();
     fireEvent.click(screen.getByRole("button", { name: "Let’s go" }));
@@ -117,7 +117,7 @@ describe("WelcomeContainer", () => {
     expect(screen.getByRole("button", { name: "Taking you to Google…" })).toBeInTheDocument();
   });
 
-  it("without providers, or with one already connected, W1 is skipped and the photo counts two steps", () => {
+  it("without providers, or with one already connected, Log in faster next time is skipped and the photo counts two steps", () => {
     overview = { hasPassword: true, accounts: [], offered: [], passwordRemovable: false };
     show();
     fireEvent.click(screen.getByRole("button", { name: "Let’s go" }));
@@ -129,7 +129,7 @@ describe("WelcomeContainer", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
   });
 
-  it("W1a: back from the provider, it says which account and continues", () => {
+  it("back from the provider, it says which account and continues", () => {
     overview = {
       hasPassword: true,
       accounts: [{ provider: "GOOGLE", email: "jonas@gmail.test", connectedAt: "2026-11-13T10:00:00Z", lastUsedAt: null }],
@@ -143,7 +143,7 @@ describe("WelcomeContainer", () => {
     expect(screen.getByRole("heading", { name: "Add your photo" })).toBeInTheDocument();
   });
 
-  it("W1b: an account somebody else here uses, and a provider that failed, each say so", () => {
+  it("an account somebody else here uses, and a provider that failed, each say so", () => {
     const { unmount } = show({ kind: "inUse", provider: "GOOGLE" });
     expect(screen.getByText("This Google account is already used by someone else at Acme. Try another one, or skip.")).toBeInTheDocument();
     unmount();
@@ -152,7 +152,7 @@ describe("WelcomeContainer", () => {
     expect(screen.getByText("We couldn’t connect your Microsoft account. Try again, or skip.")).toBeInTheDocument();
   });
 
-  it("W4 asks the time zone and the language — not the date format — and Finish saves only what changed", async () => {
+  it("the last step asks the time zone and the language — not the date format — and Finish saves only what changed", async () => {
     completeWelcomeAction.mockResolvedValue({ status: "SUCCESS" });
     updateUserSettingsAction.mockResolvedValue({ status: "SUCCESS" });
     overview = { hasPassword: true, accounts: [], offered: [], passwordRemovable: false };
@@ -164,10 +164,10 @@ describe("WelcomeContainer", () => {
     expect(screen.getByText("We’ve used Acme’s settings. Change them if they don’t fit you.")).toBeInTheDocument();
     expect(screen.queryByText("Date format")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Language")).toHaveValue("en");
-    // W4: the company's zone, as the line above promises — never an empty "Select".
+    // The time zone step: the company's zone, as the line above promises — never an empty "Select".
     expect(screen.getByLabelText("Time zone")).toHaveValue("Europe/Warsaw");
 
-    // O6: Russian is kept in the code, never offered.
+    // Russian is kept in the code, never offered.
     expect(screen.queryByRole("option", { name: "Русский" })).not.toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Russian" })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Time zone"), { target: { value: "Europe/London" } });

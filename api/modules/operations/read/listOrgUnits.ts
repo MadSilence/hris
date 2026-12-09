@@ -16,7 +16,7 @@ const load: Record<Kind, () => Promise<{ id: string; name: string }[]>> = {
   job: () => jobsService.listJobs(),
 };
 
-/** R8 — id ↔ name of the organisation's units, so nothing that proposes a change carries an invented id. */
+/** Id ↔ name of the organisation's units, so nothing that proposes a change carries an invented id. */
 export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
   name: "list_org_units",
   description: "Looks up departments, teams, offices, legal entities or jobs by name, with their ids.",

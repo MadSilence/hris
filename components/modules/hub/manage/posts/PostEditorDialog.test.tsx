@@ -43,12 +43,12 @@ const renderForm = () => {
   return onClose;
 };
 
-describe("New post (CM05)", () => {
+describe("New post", () => {
   afterEach(() => {
     resolveState.current = { data: { total: 12, people: [], label: "EVERYONE" }, isFetching: false };
   });
 
-  it("says how many people see it only once that is known — never '0 people' while it loads (walk of 2026-11-19)", () => {
+  it("says how many people see it only once that is known — never '0 people' while it loads", () => {
     resolveState.current = { data: undefined, isFetching: true };
     renderForm();
     expect(screen.queryByText(/0 people/)).not.toBeInTheDocument();

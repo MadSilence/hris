@@ -33,7 +33,7 @@ const CHIPS: { chip: Exclude<RunChip, "NEXT_7_DAYS">; count: keyof RunCounts }[]
 /** Near the bottom of the list, the next slice is asked for. */
 const LOAD_AHEAD_PX = 160;
 
-/** Run history (V1–V4b): search, chips with counts, the endless list, the closing line. */
+/** Run history: search, chips with counts, the endless list, the closing line. */
 export const RunHistoryWindow: React.FC<RunHistoryWindowProps> = ({ automationId, selectedRunId, onOpenRun, onClose }) => {
   const t = useTranslations("automationsRuns");
   const tCommon = useTranslations("common");
@@ -99,7 +99,7 @@ export const RunHistoryWindow: React.FC<RunHistoryWindowProps> = ({ automationId
         scene={q && chip === "ALL" ? "no-results-s" : "no-match-s"}
         title={t("history.noMatchTitle")}
         hint={q ? t("history.noMatch", { chip, query: q }) : t("history.noMatchChip", { chip })}
-        // No "Clear search" (C10): the search field's × empties it.
+        // No "Clear search": the search field's × empties it.
         action={
           chip === "ALL" ? undefined : (
             <Button type="button" variant="secondary" size="sm" onClick={() => setChip("ALL")}>

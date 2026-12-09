@@ -5,7 +5,7 @@ export interface CreateTimeOffRequestRequest {
   startDate: string;
   endDate: string;
   reason: string | null;
-  /** The half of the first and the last day; absent is a whole day (TIME_OFF.md § "Half days" 3). */
+  /** The half of the first and the last day; absent is a whole day. */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
 }

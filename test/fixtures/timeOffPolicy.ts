@@ -12,12 +12,8 @@ import {
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 
 /**
- * Complete, valid time-off policy shapes for tests.
- *
- * These types carry ~25 required fields and grow with the feature. Inline literals in each test drift
- * out of date the moment a field is added, which is exactly what happened before this file existed —
- * eight suites stopped typechecking at once. Build from these and override only what the test is
- * actually about, so the next field lands in one place.
+ * Complete, valid time-off policy shapes for tests. Build from these and override only what the test is about, so a
+ * new required field lands here instead of breaking every suite's inline literal.
  */
 
 export const timeOffPolicyCreateRequest = (

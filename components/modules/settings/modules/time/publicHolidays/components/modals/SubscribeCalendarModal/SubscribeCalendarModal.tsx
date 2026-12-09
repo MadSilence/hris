@@ -32,11 +32,8 @@ type Props = {
 };
 
 /**
- * Hands over a subscription URL for one holiday calendar.
- *
- * A subscription, not an export: the calendar client re-reads the address on its own schedule, so a
- * day added here shows up in someone's Outlook without them doing anything. The URL carries a secret
- * token because calendar clients cannot authenticate — hence the reset button, which is the only way
+ * Hands over a subscription URL for one holiday calendar: the client re-reads it on its own schedule.
+ * Calendar clients cannot authenticate, so the URL carries a secret token, and reset is the only way
  * to take a leaked link out of circulation.
  */
 export const SubscribeCalendarModal: FC<Props> = ({

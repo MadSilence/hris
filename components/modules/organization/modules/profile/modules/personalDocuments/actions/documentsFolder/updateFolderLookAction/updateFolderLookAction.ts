@@ -5,7 +5,7 @@ import type { DocumentFolderDTO } from "@/api/modules/documents/dto";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
-/** A folder's icon and colour (documents-tab T03, "Icon and color"). */
+/** A folder's icon and colour ("Icon and color"). */
 export async function updateFolderLookAction(input: {
   userId: string;
   folderId: string;

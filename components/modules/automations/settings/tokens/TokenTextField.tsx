@@ -58,7 +58,6 @@ export const usePlaceholderLabel = () => {
   );
 };
 
-/** A token chip (`automations-steps` § Values): accent-subtle with accent text, radius 6, 13/18. */
 export const TOKEN_CLASS = "mx-px inline-block rounded-tag bg-accent-subtle px-1.5 align-baseline text-label text-accent-text";
 
 const tokenElement = (name: string, label: string): HTMLSpanElement => {
@@ -97,18 +96,10 @@ const caretAtEnd = (root: HTMLElement): Range => {
   return range;
 };
 
-/**
- * A text field or a textarea with field tokens as chips (`automations-steps` § New components): "@" or "Insert a
- * field" opens the list of fields, the pick becomes a chip, Backspace removes a whole chip. The stored value stays
- * `{name}` text, so nothing about the storage changes.
- *
- * <p>Built on `contentEditable`: the DOM is the editor's own between renders, and it is painted from `value` only when
- * the value changes from outside — the echo of the field's own typing would otherwise move the caret.
- */
-/** What the field lets its caller do: open the list of fields, as "Insert a field" on the label's row does (C18). */
+/** What the field lets its caller do: open the list of fields, as "Insert a field" on the label's row does. */
 export type TokenTextFieldHandle = { openList: () => void };
 
-/** "Insert a field" (C18): a small link on the right of the label's row — 24 high, 13/18 500 in the accent, a 14 plus. */
+/** "Insert a field": a small link on the right of the label's row. */
 export const InsertFieldLink: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   const t = useTranslations("automationsSettings");
   return (
@@ -124,6 +115,10 @@ export const InsertFieldLink: React.FC<{ onClick: () => void }> = ({ onClick }) 
   );
 };
 
+/**
+ * A text field with field tokens as chips; the stored value stays `{name}` text. Built on `contentEditable`: the DOM
+ * is repainted from `value` only when it changes from outside — repainting the echo of its own typing moves the caret.
+ */
 export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFieldProps>(function TokenTextField({
   value,
   onChange,
@@ -185,7 +180,7 @@ export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFi
       const at = range.startOffset - 1;
       if ((text.nodeValue ?? "")[at] === "@") {
         // Placed by the "@"'s own offset: a live range already moves back when the text before it is deleted, and
-        // moving it back once more put the chip before the space — "Hi @" became "Hi" + chip + " " (walk of 2026-11-07).
+        // moving it back again put the chip before the space.
         text.deleteData(at, 1);
         range.setStart(text, at);
         range.collapse(true);
@@ -288,17 +283,16 @@ export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFi
             onInput={onInput}
             onPaste={onPaste}
             className={cn(
-              "w-full rounded-control border border-field bg-card px-3 text-body text-primary outline-none",
-              "transition-[border-color,box-shadow] hover:border-field-hover focus:border-accent focus:shadow-focus",
+              "w-full rounded-control border border-strong bg-card px-3 text-body text-primary outline-none",
+              "transition-[border-color,box-shadow] hover:bg-subtle focus:border-accent focus:shadow-focus",
               "aria-invalid:border-danger",
-              // C7: 14/22, 10 12 inside, at least 88 high.
               multiline ? "min-h-[88px] whitespace-pre-wrap break-words py-2.5 leading-[22px]" : "flex h-9 items-center overflow-hidden whitespace-nowrap text-ellipsis",
               disabled && "cursor-not-allowed bg-subtle text-disabled",
             )}
           />
         </PopoverAnchor>
-        {/* The list takes the focus — its search filters as the reader keeps typing, Enter picks, arrows move. Kept in
-            the field, Enter after "@" broke the line instead (walk of 2026-11-07). Closing gives the caret back. */}
+        {/* The list takes the focus — its search filters as the reader keeps typing, Enter picks, arrows move; kept in
+            the field, Enter after "@" broke the line instead. Closing gives the caret back. */}
         <PopoverContent
           align="start"
           className="w-64 p-0"
@@ -345,7 +339,7 @@ export const TokenTextField = React.forwardRef<TokenTextFieldHandle, TokenTextFi
   );
 });
 
-/** A stored text drawn with its tokens as chips, for read mode (R3). */
+/** A stored text drawn with its tokens as chips, for read mode. */
 export const TokenText: React.FC<{ value: string | null | undefined; className?: string }> = ({ value, className }) => {
   const label = usePlaceholderLabel();
   return (

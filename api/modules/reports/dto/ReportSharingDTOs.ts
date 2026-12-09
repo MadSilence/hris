@@ -3,7 +3,7 @@ import type { ReportResult } from "./ReportResult";
 
 /**
  * Mirrors `ReportShareService` and `ReportPublicationService` on the backend: sharing a report inside the
- * company, and publishing a frozen snapshot outside it (REPORTS_DESIGN.md § 8.3).
+ * company, and publishing a frozen snapshot outside it.
  */
 
 export type ReportGranteeType = "PERSON" | "TEAM" | "DEPARTMENT" | "ROLE";

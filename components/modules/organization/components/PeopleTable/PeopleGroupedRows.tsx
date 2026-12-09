@@ -38,13 +38,8 @@ type SearchParams = Omit<UsersSearchRequest, "cursor">;
 type GroupOption = { id: string; name: string };
 
 /**
- * The groups of a grouped list with a count each (P2, H05): the dimension's values, every value counted under the
- * table's own search, filters and segment — the same count "Select all N" confirms — and a group that holds nobody
- * left out. A–Z, the "no value" group last.
- *
- * The values come from `GET /users/group-options`, gated by the field the grouping prints — not from the settings
- * catalogues (`/departments`…), which a Default User may not read: the walk of 2026-12-02 found that refusal swallowed
- * and everybody banded under "No department". No band is drawn until the values are in, and a failed read is the
+ * The groups of a grouped list, each counted under the table's search and filters; empty groups left out. Values come
+ * from `GET /users/group-options`, not the settings catalogues a Default User may not read. A failed read is the
  * list's error, never an empty catalogue.
  */
 export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchParams) => {
@@ -105,7 +100,7 @@ type Props = {
   onRows: (key: string, ids: string[]) => void;
 };
 
-/** A grouped list's body (H05, H06): one band per group, each paging its own people. */
+/** A grouped list's body: one band per group, each paging its own people. */
 export const PeopleGroupedRows: React.FC<Props> = ({ groups, ...rest }) => (
   <>
     {groups.map((group) => (

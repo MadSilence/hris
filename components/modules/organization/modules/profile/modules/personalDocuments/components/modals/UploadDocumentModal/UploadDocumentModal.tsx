@@ -20,9 +20,9 @@ export interface UploadDocumentModalProps {
   categories?: CategoryOption[];
   defaultFolderId?: string;
   defaultVisibility?: DocumentVisibility;
-  /** Files dropped before it opened (T07). */
+  /** Files dropped before it opened. */
   initialFiles?: File[];
-  /** Each file's progress while it uploads (M3). */
+  /** Each file's progress while it uploads. */
   statuses?: Record<string, UploadFileStatus>;
   /** Kept in the dialog rather than the console — a failed upload is otherwise silent. */
   errorMessage?: string | null;
@@ -51,7 +51,7 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
 }) => {
   const t = useTranslations("organization");
 
-  // DT15: Cancel stays live while files go up — what is in stays in, the rest is not sent.
+  // Cancel stays live while files go up — what is in stays in, the rest is not sent.
   const requestClose = () => onCancelAction();
 
   return (

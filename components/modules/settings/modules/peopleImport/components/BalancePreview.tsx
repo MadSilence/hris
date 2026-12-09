@@ -9,7 +9,7 @@ import { usePeopleImportRows } from "@/components/modules/settings/modules/peopl
 
 
 /**
- * Per row *current → target (difference)* before anything is booked (IMPORT_NEXT_DESIGN.md § 3.3): an
+ * Per row *current → target (difference)* before anything is booked: an
  * up-front grant or an accrual already booked makes a surprising difference visible here, not after.
  */
 export const BalancePreview: React.FC<{ importId: string }> = ({ importId }) => {

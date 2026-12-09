@@ -25,7 +25,7 @@ const isWebAddress = (url: string) => {
 };
 
 /**
- * HR's files and links on a task (DECISIONS.md § "Lifecycle tasks", B1) — what whoever does it is given to
+ * HR's files and links on a task — what whoever does it is given to
  * read. A file is uploaded when it is picked and named by id from then on; a link must be a web address. An
  * acknowledgement needs at least one.
  */

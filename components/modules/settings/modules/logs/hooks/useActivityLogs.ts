@@ -7,11 +7,8 @@ import { logsQueryKeys } from "@/components/modules/settings/modules/logs/utils/
 const PAGE_SIZE = 50;
 
 /**
- * The journal, a page at a time.
- *
- * <p>Cursor-based rather than offset: the table has no retention and rows arrive while somebody is
- * scrolling, so an offset would repeat or skip them. The cursor is opaque here on purpose — it is the
- * backend's `(created_at, id)` keyset, and the page's job is only to hand it back.
+ * The journal, a page at a time. Cursor-based: rows arrive while somebody scrolls, so an offset would repeat or
+ * skip them. The cursor is the backend's opaque `(created_at, id)` keyset, handed back as is.
  */
 export const useActivityLogs = (filters: ActivityLogFilters) => {
   const { internalApiClient } = useAppDataContext();

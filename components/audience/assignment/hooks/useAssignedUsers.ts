@@ -26,8 +26,7 @@ export const useAssignedUsers = (
 ) => {
   const query = useInfiniteQuery<AssignedUsersPage>({
     queryKey: [...assignedUsersQueryKey(basePath, id), q, includeSubNodes],
-    // `q` is a debounced search box: without this, every pause in typing emptied the roster and
-    // redrew it. The rows that are already right stay while the narrower answer arrives.
+    // `q` is a debounced search box: keep the rows while the narrower answer arrives instead of emptying the roster.
     placeholderData: keepPreviousData,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) =>

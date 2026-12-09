@@ -7,10 +7,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { ConditionGroup, ConditionJoiner } from "@/components/audience/ConditionChrome";
 import { useFilterValueText } from "./ConditionValue";
 
-/**
- * Conditions in read mode (R4): no inputs — a Mist card per condition with the field in grey over "is **Poland or
- * Lithuania**", "and" between them, inside the outlined group.
- */
+/** Conditions in read mode: no inputs — a card per condition, "and" between them, inside the outlined group. */
 export const ConditionSummaryList: React.FC<{ filters: FilterDTO[]; catalog: AudienceField[]; dtos: FieldDTO[] }> = ({
   filters,
   catalog,

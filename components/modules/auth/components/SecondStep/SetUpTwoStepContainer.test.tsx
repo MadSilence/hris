@@ -16,9 +16,8 @@ beforeEach(() => {
   jest.mocked(useAuthService).mockReturnValue(service);
 });
 
-// D4: every start makes a new secret on the server. Two starts left the page showing a key the server no longer held, and
-// every right code was refused (walk of 2026-11-19).
-describe("SetUpTwoStepContainer (D4)", () => {
+// Every start makes a new secret on the server: two starts left the page showing a key the server no longer held.
+describe("SetUpTwoStepContainer", () => {
   it("starts the set-up once, though React runs the effect twice", async () => {
     render(
       <React.StrictMode>

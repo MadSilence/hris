@@ -1,5 +1,5 @@
 /**
- * What goes inside the editor's windows (plan batch 10): the trigger list and settings, every step's fields with the
+ * What goes inside the editor's windows: the trigger list and settings, every step's fields with the
  * common When and Only if, the condition builder, the people picker with roles, the token text field, read rows, and
  * the words that describe a trigger or a step. The props are `contracts.ts`'s.
  */

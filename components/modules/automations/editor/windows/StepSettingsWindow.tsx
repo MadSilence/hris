@@ -18,7 +18,7 @@ export type StepMenuProps = {
   onRemove: () => void;
 };
 
-/** The step menu ⋯ (G4): Duplicate step · Skip for now / Don't skip · a separator · Remove step in red. */
+/** The step menu ⋯: Duplicate step · Skip for now / Don't skip · a separator · Remove step in red. */
 export const StepMenu: React.FC<StepMenuProps> = ({ skipped, open, onOpenChange, onDuplicate, onToggleSkip, onRemove }) => {
   const t = useTranslations("automationsEditor");
   return (
@@ -63,9 +63,8 @@ export const TriggerMenu: React.FC<{ onChange: () => void }> = ({ onChange }) =>
 };
 
 /**
- * The step settings window (Layout 7, the designers' fixes C1–C4): on the right, 340, radius 16, 1.5 px of the accent
- * ring, level 3. The header is "Step N" with the type's icon over the step's type ("What starts it" over the trigger's
- * name); ⋯ and × on the right; the body is the settings part's fields.
+ * The step settings window on the right: "Step N" over the step's type ("What starts it" over the trigger's name),
+ * ⋯ and ×; the body is the settings part's fields.
  */
 export const StepSettingsWindow: React.FC<{
   /** "Step 2A", or "What starts it". */

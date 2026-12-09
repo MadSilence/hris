@@ -17,15 +17,9 @@ import { InlineAlert } from "@/components/desact/alert";
 import { cn } from "@/lib/cn";
 
 /**
- * The list's confirmations (ACTIONS_AND_MENUS § 7): Duplicate, Archive, Delete, Make me the owner. Like
- * `ConfirmActionModal` it stays open while the action runs and while it fails; the refusal is a declined
- * `InlineAlert` inside it (`automations-list` → Words, "Errors in dialogs").
- *
- * The confirm button has three looks: the accent, the red fill of a delete, and **the grey fill of an archive** —
- * `--text-tertiary` fill, white text, `--text-secondary` on hover (`automations-list` → Changes to SPEC, 2); beside it
- * Cancel is a ghost (G13).
- *
- * One column 16 apart everywhere — title, each paragraph, the extra, the buttons (G12, as `ConfirmActionModal`).
+ * The list's confirmations: Duplicate, Archive, Delete, Make me the owner. Like `ConfirmActionModal` it stays open
+ * while the action runs and while it fails; the refusal is a declined `InlineAlert` inside it. The confirm button is
+ * the accent, the red fill of a delete, or the grey fill of an archive.
  */
 export const ListConfirmDialog: React.FC<{
   open: boolean;

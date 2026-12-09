@@ -1,15 +1,9 @@
 import type { EventCondition } from "@/models/automations";
 
 /**
- * The "Only when" of a time-off or process trigger, in the shape the builder edits, and its mapping to the backend's
- * `EventCondition` tree (hris-api `EventConditions`: `ALL | ANY | NOT | MATCH`, ops `eq neq gt gte lt lte in`, `in`
- * a comma-separated list).
- *
- * <p>**A flat list joined by AND**, like every other condition list in automations (owner, 2026-11-18): the builder
- * writes `ALL` over `MATCH` leaves and nothing else. The backend's tree is unchanged and still reads anything; a tree
- * stored before — with `ANY`, a group or a `NOT` — is read as its comparisons in one list (a `NOT` over one comparison
- * as the opposite comparison), and {@link isFlatAnd} says whether that reading is the same condition. It is written back
- * only when the list is edited. Pure: no React.
+ * The "Only when" of a time-off or process trigger and its mapping to the backend's `EventCondition` tree. The builder
+ * writes only `ALL` over `MATCH` leaves; any other tree is read as its comparisons in one list, {@link isFlatAnd}
+ * says whether that reading is the same condition, and it is written back only when the list is edited. Pure.
  */
 export type EventOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in";
 

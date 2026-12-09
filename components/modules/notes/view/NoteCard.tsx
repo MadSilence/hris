@@ -22,7 +22,7 @@ import { NoteBodyView } from "./NoteBodyView";
 import { NoteFiles } from "./NoteFiles";
 import { TaskLinkChip } from "./TaskLinkChip";
 
-/** A long note folds after six lines (N14): 6 × 22. */
+/** A long note folds after six lines. */
 const FOLD_PX = 6 * 22;
 
 export type NoteActions = {
@@ -35,11 +35,9 @@ export type NoteActions = {
 };
 
 /**
- * One note (N01; new component). A row 12 in on every side with the 12 corner — the pinned one on the faint accent
- * tint — so its avatar lines up with the text column: avatar 28, the author 14/20 500 (a grey pin after a pinned one;
- * "Edited", "Edited by {name}" or "No longer at {company}" beside it), the text 14/22, files, the task link. On the
- * right "Visible to {name}" when the person can read it, and ⋯ — whose items depend on who reads (N08–N08d). The
- * person's own view has no ⋯ (N15).
+ * One note: the author ("Edited", "Edited by {name}" or "No longer at {company}" beside it), the text, files and the
+ * task link. On the right "Visible to {name}" when the person can read it, and ⋯, whose items depend on who reads.
+ * The person's own view has no ⋯.
  */
 export const NoteCard: React.FC<{
   note: Note;
@@ -53,7 +51,7 @@ export const NoteCard: React.FC<{
   query?: string;
   actions: NoteActions;
   highlight?: "added" | "link" | null;
-  /** Drawn in place of the text while the note is edited (N09). */
+  /** Drawn in place of the text while the note is edited. */
   editor?: React.ReactNode;
 }> = ({ note, userId, personName, companyName, canWrite, subjectView, query, actions, highlight, editor }) => {
   const t = useTranslations("notes");
@@ -69,7 +67,7 @@ export const NoteCard: React.FC<{
     if (el) setOverflows(el.scrollHeight > FOLD_PX + 1);
   }, [note.body, editor]);
 
-  // Copy link is everybody's who reads the tab, so a reader always has the menu; the person's own view has none (N15).
+  // Copy link is everybody's who reads the tab, so a reader always has the menu; the person's own view has none.
   const menu = !subjectView && !editor;
   const status = note.editedBy
     ? t("list.editedBy", { name: note.editedBy.name })

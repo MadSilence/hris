@@ -43,11 +43,8 @@ type Props = {
 type Edit = { title?: string; assignee?: PickedUser | null; removed?: boolean };
 
 /**
- * Start a preboarding or an onboarding. Two steps, and nothing is written until the second.
- *
- * 1. Choose a template and the onboarding manager; give a hire date or an email if the person lacks one.
- * 2. **The editable summary** (design § 4.5): every task with its date and who does it. A named person
- *    who has left or has not started is flagged, and can be replaced or the task removed here.
+ * Start a preboarding or onboarding in two steps; nothing is written until the second (the editable summary, where a
+ * named person who has left or not started is flagged).
  */
 export function StartProcessModal({ open, type, userId, fullName, lineManager, onCloseAction }: Props) {
   const formatDisplayDate = useDateFormatter();
@@ -182,9 +179,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
                   placeholder={t("shared.selectPlaceholder")}
                   clearable={false}
                 />
-                {/* Only once the list has actually come back: an empty `data` while the query is in
-                    flight told somebody who has templates that they have none, for as long as the
-                    request took. */}
+                {/* Only once the list has come back: an empty `data` in flight would say there are no templates. */}
                 {!isLoadingTemplates && usable.length === 0 && (
                   <p className="text-hint text-tertiary">{t("start.noTemplates", { type })}</p>
                 )}
@@ -239,8 +234,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
                     <li key={task.templateItemId} className={`space-y-2 px-3 py-3 ${e.removed ? "opacity-60" : ""}`} data-testid="planned-task">
                       <div className="flex items-start gap-2">
                         <div className="flex-1 space-y-1">
-                          {/* The title is read as text, not only as the value of a box: the walk saw this
-                              list as kinds alone (SWEEP S11). Renaming opens the box on request. */}
+                          {/* The title is read as text, not only as a box's value; renaming opens the box on request. */}
                           {renaming === task.templateItemId && !e.removed ? (
                             <Input
                               aria-label={t("shared.taskTitle")}
@@ -293,7 +287,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
                           {e.removed ? <Icon icon={Undo02Icon} size="sm" /> : <Icon icon={Cancel01Icon} size="sm" />}
                         </Button>
                       </div>
-                      {/* C4: said, not refused — access can be granted after the start. A new assignee is
+                      {/* Said, not refused — access can be granted after the start. A new assignee is
                           checked again by the start itself. */}
                       {!e.removed && !problem && !e.assignee && task.accessProblem && (
                         <p role="status" className="flex items-center gap-1.5 text-hint text-status-pending-text">
@@ -342,7 +336,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
             </Button>
           ) : (
             <Button type="button"
-              // A task nobody can do yet is marked in the list; Start pressed then says so (NEVER-DISABLED).
+              // A task nobody can do yet is marked in the list; Start pressed then says so.
               onClick={() => (blocking ? setError(t("start.resolveAssignees")) : void start())}
               disabled={busy}
             >{busy ? t("start.starting") : t("start.start")}</Button>

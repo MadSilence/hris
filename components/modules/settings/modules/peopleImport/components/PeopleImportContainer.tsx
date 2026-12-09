@@ -13,7 +13,7 @@ import { ProgressStep } from "./ProgressStep";
 import { ReportStep } from "./ReportStep";
 
 /**
- * People import (PEOPLE_IMPORT.md § 3). One page whose step is the import's own status, read
+ * People import. One page whose step is the import's own status, read
  * from the server — so a reload, or coming back after the job finished, lands where things are.
  */
 export const PeopleImportContainer: React.FC = () => {
@@ -32,7 +32,7 @@ export const PeopleImportContainer: React.FC = () => {
     );
   }
   // Somebody holding none of the import rights: the page is not theirs, and "Try again" would not change
-  // that (walk of 2026-10-30). The menu hides the entry from them; a typed address still lands here.
+  // that. The menu hides the entry from them; a typed address still lands here.
   if (current.error instanceof ForbiddenError) {
     return <AccessDenied />;
   }

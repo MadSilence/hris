@@ -3,7 +3,7 @@ import { cut, type Operation } from "../operation";
 import { policyNames } from "./names";
 import { requestView } from "./listTimeOffRequests";
 
-/** R6 — the reader's own approval queue. */
+/** The reader's own approval queue. */
 export const listRequestsAwaitingMe: Operation = {
   name: "list_requests_awaiting_me",
   description: "Lists the time-off requests waiting for your decision.",

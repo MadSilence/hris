@@ -13,9 +13,8 @@ export const useSetManager = () => {
     mutationFn: async ({ userId, managerId }: { userId: string; managerId: string | null }) => {
       const result = await setManagerAction(userId, managerId);
       if (result.status === ActionStatus.ERROR) {
-        // A refused move used to snap the node back in silence — a circular line from a stale chart,
-        // or a right revoked since the page loaded, looked exactly like a drop that missed. The
-        // context (the drag) is over by the time the answer arrives, so it is the refusal card.
+        // The drag is over by the time the answer arrives, so a refusal (a cycle from a stale chart, a revoked right)
+        // is the refusal card rather than a silent snap-back.
         showActionError(result);
         throw new Error(result.errorMessage ?? "Failed to update the reporting line");
       }

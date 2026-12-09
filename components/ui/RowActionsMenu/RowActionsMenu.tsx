@@ -13,47 +13,29 @@ import {
 } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
 
-/**
- * The kebab menu. One icon, one size, one set of rules.
- *
- * The product had **19 of these**, with three trigger icons (`Ellipsis`, `MoreHorizontal`,
- * `MoreVertical` — two of which draw the same glyph and one draws it rotated), three trigger sizes,
- * four menu widths, two item paddings, icons on 8 of them and none on 11, and **four different ways
- * of marking the destructive item** including three menus where Delete looked exactly like Rename.
- *
- * Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` §§ 1–3.
- */
+/** The kebab menu. One icon, one size, one set of rules. */
 export const RowActionsMenu: React.FC<{
   children: React.ReactNode;
-  /** Named for what the row is, e.g. "Role actions". Never omitted — see below. */
+  /** Named for what the row is, e.g. "Role actions". Required: the trigger is icon-only. */
   label: string;
   align?: "start" | "end";
   className?: string;
-  /**
-   * Busy while one of its actions sends. Not for a row whose actions are all unavailable — that row has no menu,
-   * because nothing is shown disabled (NEVER-DISABLED, `ui/README.md` rule 2).
-   */
+  /** Busy while one of its actions sends. A row whose actions are all unavailable has no menu instead — nothing is shown disabled. */
   disabled?: boolean;
   title?: string;
   /** For a kebab inside a clickable row, where the click must not also open the row. */
   stopPropagation?: boolean;
   /**
    * Called as the menu closes, before focus goes back to the kebab — `event.preventDefault()` keeps it where an item
-   * just put it (an inline rename's field; without it the field shows but typing goes nowhere, walk of 2026-11-19).
+   * just put it (an inline rename's field, which otherwise shows but takes no typing).
    */
   onCloseAutoFocus?: (event: Event) => void;
-  /**
-   * `secondary` is the outlined 36 px trigger of a page header (the profile header, QR3); a row keeps the ghost 32.
-   */
+  /** `secondary`: the outlined trigger of a page header; a row keeps the ghost. */
   trigger?: "ghost" | "secondary";
 }> = ({ children, label, align = "end", className, disabled, title, stopPropagation, onCloseAutoFocus, trigger = "ghost" }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild disabled={disabled}>
-      {/*
-        `aria-label` is a required prop rather than an optional one on purpose: an icon-only button
-        without it is an unlabelled button to a screen reader, and two of the nineteen shipped that
-        way. A required prop is the only version of this rule that cannot be forgotten.
-      */}
+      {/* `label` is required on purpose: an icon-only button without `aria-label` is unlabelled to a screen reader. */}
       <Button type="button"
         variant={trigger}
         size={trigger === "secondary" ? "icon" : "icon-sm"}
@@ -68,9 +50,8 @@ export const RowActionsMenu: React.FC<{
     </DropdownMenuTrigger>
 
     {/*
-      The content is portalled, but React still bubbles its clicks up the component tree — through the
-      row. Stopping them only on the trigger let "Archive" open the confirm dialog and then the office
-      behind it (walk of 2026-11-01).
+      The content is portalled, but React still bubbles its clicks up the component tree — through the row. Stopping
+      them only on the trigger let "Archive" open the confirm dialog and then the row behind it.
     */}
     <DropdownMenuContent
       align={align}
@@ -83,13 +64,10 @@ export const RowActionsMenu: React.FC<{
   </DropdownMenu>
 );
 
-// The item's shape is the menu's own (`desact/dropdown-menu`, A11): no padding of its own here.
+// The item's shape is the menu's own: no padding here.
 const ITEM_CLASS = "cursor-pointer";
 
-/**
- * An ordinary item. The icon is required, because a menu whose icons stop halfway reads as a
- * rendering fault rather than as a style.
- */
+/** An ordinary item. The icon is required: a menu whose icons stop halfway reads as a rendering fault. */
 export const RowAction: React.FC<{
   icon: React.ReactNode;
   children: React.ReactNode;
@@ -104,14 +82,10 @@ export const RowAction: React.FC<{
 );
 
 /**
- * The destructive item: a separator above it, and `variant="destructive"` rather than one of the
- * three hand-written `text-danger-text` spellings the product had.
+ * The destructive item: a separator above it and `variant="destructive"`.
  *
- * **The separator carries as much meaning as the colour.** It is the pause between "things you do to
- * this row" and "the thing you cannot undo" — which is why one menu putting a separator before
- * *Archive* was a bug: it meant "near the bottom" instead of "past this line it is permanent".
- * Archive is reversible by decision (`DECISIONS.md` § "Every archive is reversible") and is an
- * ordinary {@link RowAction}.
+ * **The separator carries as much meaning as the colour**: "past this line it is permanent". Archive is reversible, so
+ * it is an ordinary {@link RowAction} with no separator.
  */
 export const RowActionDestructive: React.FC<{
   icon: React.ReactNode;
@@ -135,8 +109,5 @@ export const RowActionDestructive: React.FC<{
   </>
 );
 
-/**
- * The hairline between two groups of ordinary items (the profile's ⋯, AQ-08) — when the second group is not the
- * destructive one, which brings its own.
- */
+/** The hairline between two groups of ordinary items — the destructive group brings its own. */
 export const RowActionSeparator: React.FC = () => <DropdownMenuSeparator />;

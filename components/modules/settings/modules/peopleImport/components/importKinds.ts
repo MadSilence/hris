@@ -1,7 +1,7 @@
 import type { PeopleImportKind } from "@/api/modules/peopleImport/dto";
 
 /**
- * What each kind of import says about itself on the page (IMPORT_NEXT_DESIGN.md § 3.5). The steps are
+ * What each kind of import says about itself on the page. The steps are
  * shared; the words are not. Each entry holds catalogue keys of the `peopleImport` namespace.
  */
 export const IMPORT_KINDS = {

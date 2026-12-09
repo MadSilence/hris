@@ -2,10 +2,10 @@ import type { FilterDTO } from "@/models/user/fields";
 
 /**
  * Mirrors `ReportDefinition` on the backend: what a report is — stored whole, sent whole to
- * `/reports/run` (REPORTS_DESIGN.md § 4). Java validates it before saving or running; nothing here is
+ * `/reports/run`. Java validates it before saving or running; nothing here is
  * trusted until then. Every part is optional on the wire: Java fills the defaults (PEOPLE, live, no filters).
  */
-export type ReportDataset = "PEOPLE" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "REVIEWS";
+export type ReportDataset = "PEOPLE" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "REVIEWS" | "SALARY";
 
 export type ReportShape = "TABLE" | "AGGREGATE" | "SERIES" | "FLOW";
 

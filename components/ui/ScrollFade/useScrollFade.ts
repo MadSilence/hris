@@ -14,10 +14,8 @@ export const updateScrollFade = (el: HTMLElement) => {
 };
 
 /**
- * The scroll fade of RULES-2026-11-30 § 5 for any element that scrolls vertically: give it the `scroll-fade` class
- * and this ref. The fade is shown only on the side where there is more to scroll — measured on scroll, when the
- * element or its content changes size, and when its children change. It writes attributes rather than state, so a
- * scroll never re-renders the list.
+ * The scroll fade for any vertically scrolling element: give it the `scroll-fade` class and this ref. Measured on
+ * scroll, on resize and when children change. It writes attributes rather than state, so a scroll never re-renders.
  */
 export function useScrollFade<T extends HTMLElement = HTMLDivElement>() {
   const cleanup = useRef<(() => void) | null>(null);

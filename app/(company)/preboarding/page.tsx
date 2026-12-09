@@ -12,11 +12,8 @@ type Props = {
 };
 
 /**
- * Where a preboarding link lands. No account and no session: the token is the credential, and the
- * page is resolved on the server so a link that no longer works says so instead of rendering a form.
- *
- * The company's page, not noddo's (SPEC § 2): its logo at the top, its colour on every action, noddo only as
- * "powered by noddo" at the foot. Built for a phone first — a joiner opens it from an email.
+ * Where a preboarding link lands. No session: the token is the credential, resolved on the server so a dead link says
+ * so instead of rendering a form. The company's page, not noddo's, and built for a phone first.
  */
 export const dynamic = "force-dynamic";
 export default async function PreboardingRoutePage({ searchParams }: Props) {

@@ -19,11 +19,7 @@ export interface DuplicateTimeOffPolicyModalProps {
   onConfirmAction: (name: string) => void;
 }
 
-/**
- * Names the copy of a leave policy. It was a native `window.prompt` — unstyled, and a refusal (a name
- * already taken) had nowhere to be shown but a card after the prompt was gone. The sweep's S3, fixed
- * with the rest of the small items on 2026-10-27.
- */
+/** Names the copy of a leave policy; a refusal (name already taken) is shown beside the field. */
 export const DuplicateTimeOffPolicyModal: FC<DuplicateTimeOffPolicyModalProps> = ({
   isOpen,
   isLoading = false,

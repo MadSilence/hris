@@ -1,7 +1,7 @@
 import { scrubEvent } from "./scrubEvent";
 
 /**
- * Errors to Sentry, EU region (P10, HARDENING_PLAN 7.10). Read on the server at run time — one image for staging and
+ * Errors to Sentry, EU region. Read on the server at run time — one image for staging and
  * production (`Dockerfile`) — and handed to the browser through `getPublicEnv`, never a `NEXT_PUBLIC_` variable.
  * No DSN, no Sentry: locally, in tests, and on any environment not given one.
  */

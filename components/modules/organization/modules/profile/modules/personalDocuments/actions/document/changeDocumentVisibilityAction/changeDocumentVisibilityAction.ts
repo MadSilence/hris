@@ -5,7 +5,7 @@ import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocum
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/** Who may read a document after it was filed — HR only, or the person too (D3). */
+/** Who may read a document after it was filed — HR only, or the person too. */
 export async function changeDocumentVisibilityAction(
   submission: ChangeDocumentVisibilityActionInput
 ): Promise<ChangeDocumentVisibilityActionOutput> {

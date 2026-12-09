@@ -5,7 +5,7 @@ import { NotesTab } from "@/components/modules/notes";
 import { ProfileCapabilityGate } from "@/components/modules/organization/modules/profile/components/ProfileCapabilityGate";
 
 /**
- * The profile's Notes tab (hris/design/screens/profile-notes). Shown to whoever may read the notes about this person,
+ * The profile's Notes tab. Shown to whoever may read the notes about this person,
  * and to the person once a note is shown to them — both are the server's answer in the profile's capabilities.
  */
 export default function NotesTabPage() {

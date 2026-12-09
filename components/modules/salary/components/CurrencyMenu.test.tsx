@@ -36,7 +36,7 @@ const Harness = ({ onChange }: { onChange: (code: string) => void }) => {
 };
 
 describe("CurrencyMenu", () => {
-  // Walk 2026-12-02: with the search narrowed to one currency, Enter did nothing — no way to pick without the mouse.
+  // With the search narrowed to one currency, Enter picks it — no mouse needed.
   it("picks the only match on Enter", () => {
     const onChange = jest.fn();
     render(<Harness onChange={onChange} />);

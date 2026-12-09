@@ -6,8 +6,8 @@ import * as LabelPrimitive from "@radix-ui/react-label";
 import { cn } from "@/lib/cn";
 
 /*
- * A field's label sits above it, always (SPEC § 13.3): 13/18 medium. The placeholder never replaces it;
- * an optional field says "Optional" after the label (`OptionalMark`, 12/16 tertiary), and nothing marks a required one.
+ * A field's label sits above it, always; the placeholder never replaces it. An optional field says "Optional" after
+ * the label (`OptionalMark`), and nothing marks a required one.
  */
 function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   return (

@@ -1,11 +1,8 @@
 import type { DraftHoliday, DraftHolidayErrors } from "./PublicHolidayDaysEditor";
 
 /**
- * Turns the backend's `holidays[<index>]` map into row errors.
- *
- * The payload is built from the drafts in order, so the index the server reports is the position of
- * the row that was refused — the only link between a request the server validated and the rows the
- * person is looking at.
+ * Turns the backend's `holidays[<index>]` map into row errors. The payload is built from the drafts in
+ * order, so the reported index is the refused row's position.
  */
 export function mapServerFieldErrors(
   fieldErrors: Record<string, string> | undefined,

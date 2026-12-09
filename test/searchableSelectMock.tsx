@@ -1,12 +1,7 @@
 /**
- * A stand-in for `components/ui/SearchableSelect`, as a native `<select>` — the same idea as
- * `selectMock.tsx` for the plain one: a test picks with
- * `fireEvent.change(getByLabelText("Department"), { target: { value: "dep-1" } })` instead of opening a
- * popover and typing into cmdk, which jsdom can barely drive.
+ * A native-`<select>` stand-in for `SearchableSelect` (jsdom can barely drive cmdk's popover):
  *
  *   jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
- *
- * The label is the `aria-label` prop, else the `id` (so a `<label htmlFor>` still finds it).
  */
 import * as React from "react";
 import type { SearchableOption } from "@/components/ui/SearchableSelect/SearchableSelect";
@@ -21,7 +16,9 @@ export const SearchableSelect: React.FC<{
   id?: string;
   disabled?: boolean;
   "aria-label"?: string;
-}> = ({ options, value, onChange, placeholder, id, disabled, "aria-label": ariaLabel }) => (
+  footer?: { label: string; onSelect: () => void } | null;
+}> = ({ options, value, onChange, placeholder, id, disabled, "aria-label": ariaLabel, footer }) => (
+  <>
   <select
     id={id}
     aria-label={ariaLabel}
@@ -36,4 +33,6 @@ export const SearchableSelect: React.FC<{
       </option>
     ))}
   </select>
+  {footer && <button type="button" onClick={footer.onSelect}>{footer.label}</button>}
+  </>
 );

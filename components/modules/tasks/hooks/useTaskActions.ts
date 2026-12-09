@@ -12,10 +12,9 @@ import { useTaskDates } from "../lib/taskDates";
 import { useInvalidateTasks } from "./useTasksQueries";
 
 /**
- * What a card, a row and the task window do: **done** is held on the server with Undo (`TASK_COMPLETE`,
- * HELD_ACTIONS.md) — the card leaves its column at once, because the server already reads it as done for its author,
- * and the toast says "Task done" + Undo; an admin ticking somebody else's task goes the same way, the server taking
- * the on-behalf path (O8). **Moving a date** is direct: logged, the assignee told, "Moved to Wed 25".
+ * What a card, a row and the task window do: done is held on the server with Undo (`TASK_COMPLETE`), so the card
+ * leaves its column at once; an admin's tick on somebody else's task takes the on-behalf path on the server. Moving a
+ * date is direct.
  */
 export const useTaskActions = (today: string | undefined) => {
   const t = useTranslations("tasks");
@@ -38,7 +37,6 @@ export const useTaskActions = (today: string | undefined) => {
       return await holdWithUndo({
         kind: "TASK_COMPLETE",
         targetId: task.id,
-        // `POST /tasks/{id}/complete`'s own body.
         payload: { documentId: options?.documentId ?? null },
         message: t("toast.done"),
         invalidate,

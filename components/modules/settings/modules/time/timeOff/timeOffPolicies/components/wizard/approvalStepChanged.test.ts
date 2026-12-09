@@ -1,6 +1,6 @@
 import { approvalStepChanged, defaultPolicyWizardValues } from "./policyWizardTypes";
 
-/** An edit that never touched the approval step must not write it (walk of 2026-11-05). */
+/** An edit that never touched the approval step must not write it. */
 describe("approvalStepChanged", () => {
   const opened = { ...defaultPolicyWizardValues, name: "Annual Leave" };
 

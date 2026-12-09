@@ -165,14 +165,9 @@ const resultSummary = (result: PublicHolidayDriftApplyResult, t: NotificationsTr
 };
 
 /**
- * The drift question in the inbox: what the provider changed, whose leave it touches, and the answer.
- *
- * An ordinary drift — days nobody overrode — is Apply or Dismiss; dismissing keeps the day as it is, as
- * an override. A conflict — the provider changed days the company overrode — is Keep Ours, Take Theirs
- * or Edit, and blocks nothing: the company's version stays in force until somebody takes the source's.
- *
- * Every calendar manager holds a copy of the same question, so whoever answers first closes all of
- * them — the next read of anybody's inbox shows the outcome instead of the buttons.
+ * The drift question in the inbox. An ordinary drift is Apply or Dismiss (dismissing keeps the day as an override); a
+ * conflict with the company's overrides is Keep Ours, Take Theirs or Edit. Every calendar manager holds a copy, so the
+ * first answer closes all of them.
  */
 export const PublicHolidayDriftActions: FC<{ notification: Notification }> = ({ notification }) => {
   const t = useTranslations("notifications");

@@ -16,7 +16,7 @@ export type OAuthAnswer = { consent: OAuthConsent | null; redirect: string | nul
 const enc = encodeURIComponent;
 
 /**
- * An outside client's OAuth on the company's own address (INTEGRATION_FOUNDATION_PLAN.md batch 1). The metadata and the
+ * An outside client's OAuth on the company's own address. The metadata and the
  * token are public calls whose answers — refusals included — are the client's protocol, so they pass through as they
  * came. The consent is asked with the person's own session.
  */

@@ -47,10 +47,8 @@ type Props = {
 };
 
 /**
- * The identity of a holiday calendar — the place it describes.
- *
- * No year here on purpose: a calendar spans years now, and the year selector belongs next to the day
- * list it scopes. Shared so that creating a calendar and editing one are the same form.
+ * The identity of a holiday calendar, shared by create and edit. No year on purpose: a calendar spans
+ * years, and the year selector belongs next to the day list it scopes.
  */
 export const PublicHolidayCalendarFields: FC<Props> = ({
   idPrefix,

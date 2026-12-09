@@ -12,7 +12,7 @@ export const INBOX_FILTER_LABEL_KEYS = {
   "needs-action": "inbox.filters.needsAction",
 } as const satisfies Record<InboxFilter, string>;
 
-/** Where home's *Waiting on You* "See All" leads (sitting 2, H5). */
+/** Where home's *Waiting on You* "See All" leads. */
 export const NEEDS_ACTION_INBOX_HREF = "/inbox?filter=needs-action";
 
 /** A `?filter=` value the inbox knows, or `all` for anything else — a stale link must not blank the inbox. */
@@ -20,11 +20,8 @@ export const parseInboxFilter = (value: string | null | undefined): InboxFilter 
   (INBOX_FILTERS as readonly string[]).includes(value ?? "") ? (value as InboxFilter) : "all";
 
 /**
- * A question still waiting for this reader: an actionable notification whose source is still open.
- *
- * The answer is the backend's, read live per recipient (`ActionableProjectionResolver`): a request somebody
- * else already decided, or one this approver has signed while the rest of the chain has not, comes back
- * closed. Read or unread does not matter — opening a question is not answering it.
+ * A question still waiting for this reader: the backend says per recipient whether its source is open. Read or unread
+ * does not matter — opening a question is not answering it.
  */
 export const needsAction = (notification: Notification): boolean => notification.source?.open === true;
 

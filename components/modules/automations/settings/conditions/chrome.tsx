@@ -8,9 +8,9 @@ import { CustomTag, ListError, ListLoading } from "../parts/parts";
 
 /*
  * The automations' own picks inside a condition card or a window. The look they sit in — the condition card, "and",
- * "Add a condition", the 28-high trigger — is the product's filter and lives in `components/audience/ConditionChrome`
- * (moved there 2026-11-20); these two stay here because their lists carry the automations' own states (a Custom tag,
- * "We couldn't load the list").
+ * "Add a condition", the 28-high trigger — is the product's filter and lives in `components/audience/ConditionChrome`;
+ * these two stay here because their lists carry the automations' own states (a Custom tag, "We couldn't load the
+ * list").
  */
 
 export type PickOption = {
@@ -20,7 +20,7 @@ export type PickOption = {
   custom?: boolean;
   icon?: React.ReactNode;
   hint?: string;
-  /** A hairline before it, in a list that is not searched (C32). */
+  /** A hairline before it, in a list that is not searched. */
   separatorBefore?: boolean;
 };
 
@@ -47,11 +47,11 @@ export const CompactPick: React.FC<{
   failed?: { onRetry: () => void } | null;
   invalid?: boolean;
   /**
-   * A short list opens without its search row (C32): each option on two lines — its name and its hint — and an option
+   * A short list opens without its search row: each option on two lines — its name and its hint — and an option
    * with `separatorBefore` under a hairline.
    */
   searchable?: boolean;
-  /** Opened from outside — a condition's operator or value pressed before its field opens the field list (D5). */
+  /** Opened from outside — a condition's operator or value pressed before its field opens the field list. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }> = ({
@@ -81,7 +81,7 @@ export const CompactPick: React.FC<{
     onOpenChange?.(next);
   };
   if (searchable) {
-    // Hub A18: the field is the search — the shared combobox, with this card's compact field.
+    // The field is the search: the shared combobox, with this card's compact field.
     return (
       <Combobox
         options={options.map((o) => ({
@@ -144,7 +144,7 @@ export const CompactMultiPick: React.FC<{
   disabled?: boolean;
   loading?: boolean;
 }> = ({ options, values, onChange, placeholder, emptyLabel, ariaLabel, disabled, loading }) => {
-  // Hub A18: the field is the search.
+  // The field is the search.
   return (
     <Combobox
       multiple

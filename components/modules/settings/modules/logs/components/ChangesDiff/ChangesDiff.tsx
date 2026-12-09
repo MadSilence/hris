@@ -3,15 +3,8 @@
 import * as React from "react";
 
 /**
- * One renderer for every entity's diff.
- *
- * <p>This is what the uniform `{ field: { old, new } }` shape was for. The journal had four ways of
- * saying "what changed" — a structural diff, a pair of loose keys, a single key, and a list of field
- * names as one string — and three of them could not be drawn at all: `changedFields: "name,code"`
- * says what was touched and never what it became. They are one shape now, and this draws it.
- *
- * <p>A value that is missing on one side is a real answer, not a gap: added on the left, cleared on
- * the right. It renders as an em dash rather than an empty cell so that the two cannot be confused.
+ * One renderer for every entity's `{ field: { old, new } }` diff. A value missing on one side is a real answer
+ * (added, or cleared) and renders as an em dash, so it cannot be confused with an empty cell.
  */
 export const ChangesDiff: React.FC<{ changes: Record<string, unknown> }> = ({ changes }) => {
   const entries = Object.entries(changes);
@@ -56,7 +49,7 @@ const Value: React.FC<{ value: unknown; muted?: boolean }> = ({ value, muted }) 
   );
 };
 
-/** `leadId` → `Lead id`. The keys are field names written by developers; this is the cheap half of making them readable. */
+/** `leadId` → `Lead id`: the cheap half of making developer-written keys readable. */
 const humanise = (field: string): string => {
   const spaced = field
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")

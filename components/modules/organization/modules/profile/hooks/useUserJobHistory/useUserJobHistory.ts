@@ -13,9 +13,8 @@ type Options = {
    */
   enabled: boolean;
   /**
-   * The position the profile currently shows. Part of the key so the timeline refetches when the
-   * position changes: the edit is saved by the profile's own action, which knows nothing about this
-   * query, and the profile re-reads the person afterwards — a new `jobId` is the signal.
+   * The position the profile currently shows. In the key so the timeline refetches when it changes: the profile's save
+   * knows nothing about this query, and a new `jobId` is the signal.
    */
   currentJobId?: string | null;
 };

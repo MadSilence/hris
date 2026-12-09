@@ -18,7 +18,7 @@ jest.mock("@/components/modules/organization/components/OrganizationFrame/Organi
 }));
 
 describe("Organization › People page", () => {
-  // Walk 2026-12-02: with the backend stopped the page said "Not available to you" — a failure read as a refusal.
+  // With the backend stopped, a failure must not read as a refusal.
   it("says the page failed to load, not that it is refused, when access could not be read", () => {
     accessState = { loading: false, unavailable: true };
     canView = false;

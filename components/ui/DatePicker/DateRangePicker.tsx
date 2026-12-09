@@ -42,12 +42,9 @@ export const useRangeLabel = () => {
 };
 
 /**
- * The date field in range mode (AQ-02, `7-product-wide/DATE-RANGE.md`): the same field and the same {@link Calendar},
- * one month, the range drawn by the one rule — accent circles at the ends, the band between them centre to centre.
- * The first click starts a range and the band follows the pointer; the second ends it, earlier or later than the
- * first. **Typing stays**: "11 Jan 2027 – 22 Jan 2027" (either end in any form the date field takes). The range is
- * committed only when both ends are there; a half-picked one is kept inside the popover and dropped when it closes, so
- * the caller never sees a range with one end.
+ * The date field in range mode. The first click starts a range and the band follows the pointer; the second ends it,
+ * earlier or later. Typing works too ("11 Jan 2027 – 22 Jan 2027"). The range is committed only when both ends are
+ * there; a half-picked one is dropped when the popover closes, so the caller never sees a range with one end.
  */
 export const DateRangePicker: FC<Props> = ({
   value,

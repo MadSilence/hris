@@ -7,8 +7,7 @@ import {
 import { timeOffPolicyDto } from "@/test/fixtures/timeOffPolicy";
 
 describe("TimeOffPolicyMapper", () => {
-  // Carryover is spelled out because the mapper copies it through the same as everything else, and a
-  // fixture full of nulls would not notice a field being dropped.
+  // Carryover spelled out: a fixture full of nulls would not notice a dropped field.
   const dto = timeOffPolicyDto({
     description: "Vacation policy",
     carryoverType: TimeOffPolicyCarryoverType.Limited,

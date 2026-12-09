@@ -9,7 +9,7 @@ import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost } from "@/lib/companyAddress";
 
 /**
- * Signs in with a password. Two answers (MFA_DESIGN.md § 3.2): a session — its cookies set here — or a
+ * Signs in with a password. Two answers: a session — its cookies set here — or a
  * second step, `{ next: "mfa" }`, with the challenge kept in an httpOnly cookie the page never reads.
  */
 export const POST = withErrorMiddleware(async (req) => {
@@ -32,8 +32,7 @@ export const POST = withErrorMiddleware(async (req) => {
         return res;
     }
 
-    // Both tokens, not just the access one: the refresh token arrives as a `Set-Cookie` addressed to
-    // this server, and dropping it here is what left the browser unable to renew anything.
+    // Both tokens: the refresh token arrives as a `Set-Cookie` addressed to this server; without it nothing renews.
     const res = NextResponse.json({ ok: true }, { status: 200 });
     setSessionCookies(res, result.tokens);
     rememberCompany(res, subdomain);

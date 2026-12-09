@@ -53,6 +53,7 @@
     "month": "{month} {year}"
   },
   "board": {
+    "person": "Сотрудник",
     "away": "Отсутствует"
   },
   "toolbar": {

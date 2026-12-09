@@ -6,10 +6,8 @@ import type { PublicHolidayYearFillResult } from "@/api/modules/publicHolidays/c
 import { toActionError } from "@/lib/errors/withActionError";
 
 /**
- * Pulls one year from the calendar's provider.
- *
- * Only an empty year is written. If the year already has days the backend reports what the source
- * would change and writes nothing — leave approved against those dates was costed with them.
+ * Pulls one year from the calendar's provider. Only an empty year is written; otherwise the backend reports
+ * what would change and writes nothing, since leave approved against those dates was costed with them.
  */
 export const fillPublicHolidayYearAction = async (
   submission: FillPublicHolidayYearActionInput

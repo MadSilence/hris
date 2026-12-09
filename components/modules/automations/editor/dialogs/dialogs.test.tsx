@@ -39,7 +39,7 @@ const turnOn = (over: Partial<React.ComponentProps<typeof TurnOnDialog>> = {}) =
 };
 
 describe("TurnOnDialog", () => {
-  it("says who it runs for, what it starts with and who hears from it (F4)", () => {
+  it("says who it runs for, what it starts with and who hears from it", () => {
     const props = turnOn();
     const dialog = screen.getByRole("dialog", { name: "Turn on Long time off approval?" });
     expect(within(dialog).getByText((_, el) => el?.tagName === "SPAN" && /^It runs for 48.people in Poland and Lithuania\.$/.test(el.textContent ?? ""))).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("TurnOnDialog", () => {
     expect(props.onTestFirst).toHaveBeenCalled();
   });
 
-  it("asks about the cases already waiting (V6), and Turn on says so under the box until a big send is acknowledged", () => {
+  it("asks about the cases already waiting, and Turn on says so under the box until a big send is acknowledged", () => {
     const props = turnOn({ check: check({ waitingCases: 6, messagesPerFiring: 40 }) });
     expect(screen.getByText("Who should it run for?")).toBeInTheDocument();
     expect(screen.queryByText(/This sends/)).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("TurnOnDialog", () => {
   });
 });
 
-describe("UnsavedChangesDialog (H2)", () => {
+describe("UnsavedChangesDialog", () => {
   const h2 = () => {
     const props = { open: true, name: "Long time off approval", saving: false, onKeepEditing: jest.fn(), onSaveAndLeave: jest.fn() };
     render(<UnsavedChangesDialog {...props} />);
@@ -105,7 +105,7 @@ describe("UnsavedChangesDialog (H2)", () => {
   });
 });
 
-describe("RunsGoingDialog (V7)", () => {
+describe("RunsGoingDialog", () => {
   it("keeps the runs going as they are by default, and moves them when asked", () => {
     const onSave = jest.fn();
     render(<RunsGoingDialog open name="Probation review" runsGoing={3} saving={false} error={null} onCancel={jest.fn()} onSave={onSave} />);

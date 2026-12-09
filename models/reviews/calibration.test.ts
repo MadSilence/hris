@@ -56,7 +56,7 @@ describe("buildNineBox", () => {
 });
 
 describe("canDropInto", () => {
-  it("lets a card move along its own performance row only (A9)", () => {
+  it("lets a card move along its own performance row only", () => {
     const r = row({ finalRating: 4 });
     expect(canDropInto(r, "HIGH", scale(5))).toBe(true);
     expect(canDropInto(r, "MID", scale(5))).toBe(false);

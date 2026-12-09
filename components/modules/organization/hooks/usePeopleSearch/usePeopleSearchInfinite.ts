@@ -23,21 +23,15 @@ export const usePeopleSearchInfinite = (params: Omit<UsersSearchRequest, "cursor
       }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     /**
-     * Keep the rows on screen while the next answer is fetched.
-     *
-     * Every parameter of this query is a control the reader is holding: the search box, the sort,
-     * the filters, the chosen columns. Without this each keystroke and each toggle changed the key,
-     * `isLoading` went true, and the table — all of it, header included — collapsed into a skeleton
-     * and came back. **`placeholderData` was already set, on `usePeopleSearch`**, the non-paginated
-     * twin this container does not use; the People table has always run on the infinite one.
+     * Keep the rows on screen while the next answer is fetched: every parameter is a control the reader is holding
+     * (search box, sort, filters, columns), and without it each change collapsed the whole table into a skeleton.
      */
     placeholderData: keepPreviousData,
     enabled,
   });
 
   // One array per answer, not per render: a grouped list hands each group's ids up from an effect, and a fresh array
-  // every render re-ran it, reset the group's rows and rendered again — "Maximum update depth exceeded" the moment a row
-  // was ticked (the walk of 2026-12-01).
+  // every render loops it ("Maximum update depth exceeded").
   const items: UsersSearchItemDTO[] = useMemo(
     () => query.data?.pages.flatMap((page) => page.items) ?? NO_ITEMS,
     [query.data],

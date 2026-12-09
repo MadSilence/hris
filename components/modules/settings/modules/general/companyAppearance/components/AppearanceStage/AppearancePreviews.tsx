@@ -14,9 +14,8 @@ import { HomeBand } from "@/components/modules/home/components";
 import type { CompanyBackground } from "@/models/company/CompanyAppearance";
 
 /*
- * The three previews of Appearance's stage (sign-in-appearance § Layout, "the stage"; the designers' AP19): drawn at
- * their true size and zoomed into a window, in the draft colour the stage carries on its subtree. Decorative — the
- * page's own controls are on the left; nothing here can be focused or pressed.
+ * The three previews of Appearance's stage: drawn at their true size and zoomed into a window, in the draft colour.
+ * Decorative — nothing here can be focused or pressed.
  */
 
 export type PreviewProps = {
@@ -40,7 +39,7 @@ function LogoTile({ companyName, logoUrl, className }: { companyName: string; lo
   );
 }
 
-/** A browser window (L1): radius 14, a 24 bar with three dots and the company's address in a white pill. */
+/** A browser window with the company's address in its bar. */
 function BrowserFrame({ address, width, height, zoom, children }: {
   address: string;
   width: number;
@@ -69,11 +68,7 @@ const PROVIDER_MARKS = { GOOGLE: "/brand/providers/google.png", MICROSOFT: "/bra
 const PROVIDER_NAMES = { GOOGLE: "sessions.method.google", MICROSOFT: "sessions.method.microsoft" } as const;
 const fakeField = "flex h-11 w-full items-center rounded-control border border-field bg-card px-3";
 
-/**
- * The company login (sign-in-company-login, L1-Login): Continue with Google / Microsoft, "or", the email with its
- * "Email me a login code", the password with "Forgot password?", Log in and "Not your company?" — a still copy of
- * `LoginContainer`'s form, with nothing that can be pressed.
- */
+/** The company login: a still copy of `LoginContainer`'s form, with nothing that can be pressed. */
 function LoginForm({ companyName }: { companyName: string }) {
   const t = useTranslations("auth");
   const link = (chunks: React.ReactNode) => <span className="text-accent-text">{chunks}</span>;
@@ -86,7 +81,7 @@ function LoginForm({ companyName }: { companyName: string }) {
             key={provider}
             className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-control border border-field bg-card px-4.5 text-card-title font-medium text-primary"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- a 20 px brand file, not a photo */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
             <img src={PROVIDER_MARKS[provider]} alt="" width={20} height={20} className="block flex-none" />
             {t("company.continueWith", { provider: t(PROVIDER_NAMES[provider]) })}
           </span>
@@ -113,7 +108,7 @@ function LoginForm({ companyName }: { companyName: string }) {
   );
 }
 
-/** The phone's scale and size: 375 wide, drawn 164 on the stage (L1-Login). */
+/** The phone's scale and size: 375 wide, drawn 164 on the stage. */
 const PHONE_ZOOM = 0.4375;
 
 export function LoginPreview({ companyName, logoUrl, background, logoColors, address }: PreviewProps & { address: string }) {
@@ -155,7 +150,7 @@ export function LoginPreview({ companyName, logoUrl, background, logoColors, add
   );
 }
 
-/** The scale Home is shown at: 1280 × 800 into a 604 × 402 window (L1-App). */
+/** The scale Home is shown at: 1280 × 800 into a 604 × 402 window. */
 const APP_ZOOM = 0.472;
 
 const card = "flex flex-col gap-3 overflow-hidden rounded-widget bg-card p-6 shadow-widget";
@@ -180,11 +175,7 @@ function Initials({ children, className }: { children: string; className?: strin
 const initialsOf = (name: string) =>
   name.split(/[\s·]+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
 
-/**
- * Inside noddo (L1-App / L2-Teal-App / L7-Light-App): the app's frame and Home's top as drawn — the greeting row with
- * the AI box, then Waiting on you, Time off, Next time off and To sign, Who's out and This week, with sample people.
- * The sidebar is drawn as quiet bars, its active item in the accent. *My time* is not on Home and not here (AQ-10).
- */
+/** Inside noddo: the app's frame and the top of Home, with sample people. *My time* is not on Home and not here. */
 export function AppPreview({ companyName, logoUrl, background, address, viewerName }: PreviewProps & { address: string; viewerName?: string }) {
   const t = useTranslations("settings.appearance.stage.app");
   const tHome = useTranslations("home");
@@ -334,18 +325,15 @@ export function AppPreview({ companyName, logoUrl, background, address, viewerNa
   );
 }
 
-/** The moment band's row (design/email-images.mjs `band`): six rings, the second and fifth light, the fifth dropped. */
+/** The moment band's row of rings (design/email-images.mjs `band`). */
 const MAIL_RINGS = [23, 133.8, 244.6, 355.4, 466.2, 577].map((cx, i) => ({ cx, cy: i === 4 ? 32 : 23, hot: i === 1 || i === 4 }));
 
-/** The scale the 600 px email is shown at on the stage: 416 wide (L1-Mail). */
+/** The scale the 600 px email is shown at on the stage: 416 wide. */
 const MAIL_ZOOM = 416 / 600;
 
 /**
- * The invitation (sign-in-emails M2, the owner's R19 / A16) as hris-api writes it, at its true 600 px and zoomed into a
- * mail window: the moment band — the company's mark, "You’re invited / to join Acme" and the row of rings cut by the
- * band's edge — the body, "Join Acme" with its arrow, the small print, and the footer signed by noddo. The address is
- * text, never a link. No postal address in the footer: the product has none (AQ-10). Light: a Gray 50 band, a white
- * canvas, a bordered card.
+ * The invitation as hris-api writes it, at its true 600 px, zoomed into a mail window. The address is text, never a
+ * link; no postal address in the footer — the product has none.
  */
 export function EmailPreview({ companyName, logoUrl, background }: PreviewProps) {
   const t = useTranslations("settings.appearance.stage.email");

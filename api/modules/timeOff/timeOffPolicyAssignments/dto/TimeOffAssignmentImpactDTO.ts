@@ -1,9 +1,4 @@
-/**
- * What assigning a policy to a set of people would produce, before it is produced.
- *
- * Both lists are reasons the assignment would be accepted and useless, and neither is visible on the
- * policy screen — both are properties of the policy/person pair rather than of the policy.
- */
+/** What assigning a policy to a set of people would produce: pairs it would accept but could not serve. */
 export interface TimeOffAssignmentImpactDTO {
   selected: number;
   /** People whose approval chain resolves to nobody — a MANAGER step and no manager. */

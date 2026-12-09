@@ -9,32 +9,15 @@ import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import type { Scene } from "@/components/illustrations";
 
 /**
- * Picks which of the three empty screens a list is actually in.
- *
- * `technical_documentation/ui/TABLES_AND_LISTS.md` § 3 says these are three different screens that
- * must not share a rendering, and every list therefore has to answer the same question in the same
- * order: *did the search miss, am I looking at an empty archive, or does nothing exist yet?*
- *
- * **Writing that ladder at each of the twenty list surfaces is how it drifts** — the audit found six
- * empty-state treatments and several screens that showed "no results" when the truth was "nothing
- * here yet", which reads as an invitation to search harder for a record that was never created.
- * Getting the order wrong is silent: every branch renders something plausible.
- *
- * The order is not arbitrary. **Search is checked first**, because a query that matches nothing is
- * true whether or not the underlying list is empty, and it is the more useful thing to say. A filter
- * that left nothing comes next, for the same reason — and gets the funnel rather than the magnifier.
- *
- * **The words of the two misses are the same in every list** (the designers' ES5, from Documents' T15 and D10):
- * "Nothing called “{query}”" / "Try a different word.", and "No {things} match" / "Try fewer filters." with
- * Clear all.
+ * Picks which of the empty screens a list is in, in one order so the lists cannot drift:
+ * search first (a missed query is the more useful thing to say even over an empty list), then a filter that left
+ * nothing (the funnel), then the archive, then nothing-yet. Getting the order wrong is silent: every branch renders
+ * something plausible.
  */
 export const ListEmptyState: React.FC<{
   /** The current search text. Anything non-blank selects the no-results screen. */
   query?: string;
-  /**
-   * True when a filter (not the search box) is narrowing the list. A filter that leaves nothing is its own
-   * screen — the funnel, `no-match-s` — "No {things} match" / "Try fewer filters.", and no create action.
-   */
+  /** True when a filter (not the search box) is narrowing the list: the funnel screen, with no create action. */
   filtered?: boolean;
   /** The filtered screen's title, naming the list's things: "No people match". */
   noMatchTitle?: string;
@@ -53,14 +36,8 @@ export const ListEmptyState: React.FC<{
   onCreate?: () => void;
   createLabel?: string;
   /**
-   * The permission the create action needs. Without it the same block renders, minus the create
-   * affordance — the second rule of `technical_documentation/ui/README.md`: a control that cannot
-   * work is not offered.
-   *
-   * The gate lives here rather than inside {@link EmptyState} so that component stays a leaf. It
-   * reads permissions through react-query, and a shared presentational piece that cannot render
-   * outside a `QueryClientProvider` is a piece every test then has to work around — which is exactly
-   * what three suites reported when the hook was tried there.
+   * The permission the create action needs; without it the block renders without the create affordance.
+   * Gated here rather than in {@link EmptyState} so that one stays a leaf that renders without a `QueryClientProvider`.
    */
   createAccess?: { resource: ResourceCode; action?: AccessAction };
   /** A control to render in place of the create button — see {@link EmptyState}. */

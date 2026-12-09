@@ -1,11 +1,6 @@
 /*
- * The tag palette (SPEC § 4.7) and the four colours the designers added (2.1, 2026-11-05 — Lilac, Orange, Mustard,
- * Olive; their tokens are in `styles/globals.css`): twelve user-chosen colours for time off policies, attribute options
- * and anything else a person colours by hand. Each is a triplet — chip background, text, and the bar — read through the
- * `tag-<name>-bg | -text | -bar` utilities. A tag is stored by its name, never by a HEX; the backend's `TagColor` enum
- * holds the same twelve names.
- *
- * Never a status colour, never the accent, and the name is always shown beside the colour.
+ * The tag palette: twelve user-chosen colours, each a bg/text/bar triplet. Stored by name, never by HEX (the backend's
+ * `TagColor` holds the same names). Never a status colour or the accent; the name is always shown beside it.
  */
 export const TAG_COLORS = [
   "gray", "berry", "plum", "indigo", "ocean", "teal", "cocoa", "bronze", "lilac", "orange", "mustard", "olive",
@@ -14,14 +9,14 @@ export const TAG_COLORS = [
 export type TagColor = (typeof TAG_COLORS)[number];
 
 /**
- * The six tints initials sit on (the designers' widgets fixes A1, 2026-11-19): berry, ocean, indigo, teal, sand —
+ * The six tints initials sit on: berry, ocean, indigo, teal, sand —
  * the `bronze` tag — and plum. Never gray: a gray face read as "nobody" beside the coloured ones.
  */
 export const AVATAR_COLORS: readonly TagColor[] = ["berry", "ocean", "indigo", "teal", "bronze", "plum"];
 
 /**
- * A time off policy's colours, in K01's order (the leave palette, 2026-11-19): every name but gray, because gray is
- * "Away" (the designers' answer 2.2). The order is the picker's and the one a new policy takes the first free colour
+ * A time off policy's colours, in the leave palette's order: every name but gray, because gray is
+ * "Away". The order is the picker's and the one a new policy takes the first free colour
  * in — the backend's `TagColor` follows the same. Leave is drawn from `lib/theme/leave.ts`, never from the tag classes.
  */
 export const POLICY_COLORS: readonly TagColor[] = [
@@ -72,7 +67,7 @@ export const TAG_CLASSES: Record<TagColor, { chip: string; bar: string; dot: str
 };
 
 /**
- * The colour of a person's initials when there is no photo (SPEC § 4.7): the soft tag colour chosen by a
+ * The colour of a person's initials when there is no photo: the soft tag colour chosen by a
  * stable hash of the name — the package's `avatarColor()` hash over the six {@link AVATAR_COLORS}, so a person keeps
  * their colour on every screen.
  */

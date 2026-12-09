@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import publicConfig from "@/config/publicConfig";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
-import { backendTunnelHeaders } from "@/config/backendTunnel";
 
 const BASE_URL =
   process.env.BACKEND_URL ||
@@ -12,9 +11,9 @@ const BASE_URL =
   })();
 
 /**
- * A file for a note being written (N06), passed through as it comes: the browser sends it with progress
+ * A file for a note being written, passed through as it comes: the browser sends it with progress
  * (`internalApiClient.upload`), which a server action cannot report. Deliberately bare, like the documents upload — a
- * streamed multipart body (hris/CLAUDE.md § "Guard"); Java checks the right and the 25 MB limit.
+ * streamed multipart body; Java checks the right and the 25 MB limit.
  */
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -24,8 +23,6 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     method: "POST",
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      // TEMPORARY — the ngrok tunnel; remove with config/backendTunnel.ts.
-      ...backendTunnelHeaders(),
     },
     body: formData,
     cache: "no-store",

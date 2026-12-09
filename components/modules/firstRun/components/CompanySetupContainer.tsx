@@ -32,11 +32,9 @@ import { ChoiceCard, ProgressList, StepBars, StopsSlider } from "./FirstRunPiece
 import { setupStepKey, type SetupStepKey } from "./setupStep";
 
 /**
- * The list the owner picks from. Free text on the wire, so this can grow without a migration — which
- * it will, because it is the seed of the industry templates this answer is really being stored for.
- *
- * `value` is what is stored, and stays English whatever the reader's language: it is a code the industry
- * templates will be matched on, not a word on the screen. `key` is the label in the `firstRun` catalogue.
+ * The industries the owner picks from. Free text on the wire, so the list can grow without a migration. `value` is
+ * stored and stays English whatever the reader's language — a code industry templates will match on; `key` is the
+ * label in the `firstRun` catalogue.
  */
 const INDUSTRIES = [
   { value: "Software & IT", key: "software" },
@@ -62,23 +60,22 @@ const SIZE_BANDS = [
   { value: "OVER_200", key: "over200", people: 150 },
 ] as const satisfies readonly { value: CompanySizeBand; key: string; people: number }[];
 
-/** S2's slider: 8 · 25 · 60 · 150 example people. */
+/** The slider: 8 · 25 · 60 · 150 example people. */
 export const PEOPLE_STOPS: readonly number[] = SIZE_BANDS.map((band) => band.people);
 
 const peopleForBand = (band: CompanySizeBand | null): number =>
   SIZE_BANDS.find((b) => b.value === band)?.people ?? PEOPLE_STOPS[0];
 
-/** S3's list, in the order the runner works; the example company only when there is one. */
+/** The progress list, in the order the runner works; the example company only when there is one. */
 const PROGRESS: SetupStepKey[] = ["starting", "localization", "holidays", "exampleData", "finishing"];
 
 type Errors = Partial<Record<"industry" | "size" | "country" | "dataset", string>>;
 
 /**
- * The owner's first screen (first-run-setup S1–S5): their company in four answers, what to start with, and the wait.
+ * The owner's first screen: their company in four answers, what to start with, and the wait.
  *
- * @param companyName read on the server by the page, not from the company provider: the heading says
- *                    it, and a provider that answers a moment later turns "your company" into "Acme" in
- *                    front of the reader.
+ * @param companyName read on the server, so the heading does not turn from "your company" into the name a moment
+ *                    later.
  */
 export const CompanySetupContainer: React.FC<{ companyName: string | null }> = ({ companyName }) => {
   const queryClient = useQueryClient();
@@ -89,12 +86,12 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   const [industry, setIndustry] = React.useState<string | null>(null);
   const [sizeBand, setSizeBand] = React.useState<CompanySizeBand | null>(null);
   const [countryCode, setCountryCode] = React.useState<string | null>(null);
-  // Nothing chosen until the owner chooses (S2-1): which of the two is theirs is the question this step asks.
+  // Nothing chosen until the owner chooses: which of the two is theirs is the question this step asks.
   const [dataset, setDataset] = React.useState<CompanySetupDataset | null>(null);
   const [people, setPeople] = React.useState<number>(PEOPLE_STOPS[0]);
   // The language this screen is already in — the browser's, on a company with no answer yet.
   const locale = useLocale();
-  // A new company starts in a language we offer (O6), even when the browser's own is one we only keep in the code.
+  // A new company starts in a language we offer, even when the browser's own is one we only keep in the code.
   const [language, setLanguage] = React.useState<Language>(
     OFFERED_LANGUAGES.includes(languageOf(locale)) ? languageOf(locale) : DEFAULT_LOCALE);
   const [errors, setErrors] = React.useState<Errors>({});
@@ -109,10 +106,10 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 
   const status = setup.data?.status;
 
-  // Reopened mid-run — a reload, a closed tab, a second device (S5). The row remembers; the screen follows.
+  // Reopened mid-run — a reload, a closed tab, a second device. The row remembers; the screen follows.
   React.useEffect(() => {
     if (status === "RUNNING") setRunning(true);
-    // A failure stops the clock and brings back S2 with the alert (S4).
+    // A failure stops the clock and brings back the size step with the alert.
     if (status === "FAILED") {
       setRunning(false);
       setStep(1);
@@ -154,7 +151,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   }
 
   const next = () => {
-    // Pressed with something unanswered, it says what (never disabled — first-run-setup § States, Error).
+    // Pressed with something unanswered, it says what (never disabled).
     const missing: Errors = {
       industry: industry ? undefined : t("setup.industry.required"),
       size: sizeBand ? undefined : t("setup.size.required"),
@@ -162,7 +159,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
     };
     setErrors(missing);
     if (missing.industry || missing.size || missing.country) return;
-    // The slider starts at the size given in S1; going back and changing the size moves it again.
+    // The slider starts at the size given in the first step; going back and changing the size moves it again.
     setPeople(peopleForBand(sizeBand));
     setStep(1);
   };
@@ -350,8 +347,8 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 };
 
 /**
- * S3 — the wait, as a list: what is done, what is happening (the one nodding ring), what is ahead. A hundred and
- * fifty people plus a holiday calendar fetched from a third party take long enough that a bare spinner reads as a hang.
+ * The wait, as a list: what is done, what is happening, what is ahead — the setup takes long enough that a bare
+ * spinner reads as a hang.
  */
 const BuildingView: React.FC<{ step: string | null; stepCode: string | null; dataset: CompanySetupDataset }> = (
   { step, stepCode, dataset },

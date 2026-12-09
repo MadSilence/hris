@@ -14,7 +14,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Wraps a block so a dragged person can be dropped onto it. */
 export function DroppableBlockZone({ id, depth = 0, disabled, className, children }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id, disabled, data: { depth } });
 

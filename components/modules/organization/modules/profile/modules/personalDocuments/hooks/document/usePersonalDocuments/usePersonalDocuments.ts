@@ -36,7 +36,7 @@ type UsePersonalDocumentsParams = {
 
 export type DocumentSortField = "name" | "category" | "visibility" | "expiresOn" | "size" | "createdAt";
 export type DocumentSort = { field: DocumentSortField; dir: "asc" | "desc" };
-/** The root's views (documents-tab § 3): files in no folder (the default), every file, the starred ones. */
+/** The root's views: files in no folder (the default), every file, the starred ones. */
 export type DocumentsView = "LOOSE" | "ALL" | "STARRED" | "EXPIRING";
 
 const expiring = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expiryState === "EXPIRED";
@@ -70,8 +70,7 @@ const compareDocuments = (a: DocumentDTO, b: DocumentDTO, sort: DocumentSort) =>
 
 /**
  * The name of every folder a file of the listing sits in: the root's folders, and — for All documents, which lists
- * files at any depth — the deeper ones the backend names in `folderNames` (a nested folder used to head its group with
- * nothing but its id).
+ * files at any depth — the deeper ones the backend names in `folderNames`.
  */
 export const folderNamesOf = (
   content: Pick<DocumentFolderContentDTO, "folders" | "folderNames"> | undefined,
@@ -91,8 +90,8 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   const [sort, setSort] = React.useState<DocumentSort>({ field: "createdAt", dir: "desc" });
   const [view, setViewState] = React.useState<DocumentsView>("LOOSE");
   /**
-   * The Expiring view reads soonest first (documents-expiry X02) and says so in its header — Expires in Ink with its
-   * chevron (QA36); leaving it gives the table its own order back. The reader may re-sort inside it.
+   * The Expiring view sorts soonest first and shows it in its header; leaving it gives the table its own order back.
+   * The reader may re-sort inside it.
    */
   const setView = React.useCallback((next: DocumentsView) => {
     if (next === "EXPIRING" && view !== "EXPIRING") setSort({ field: "expiresOn", dir: "asc" });
@@ -199,9 +198,8 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   );
 
   /**
-   * Uploads run one after another rather than in parallel: the backend writes each file to storage
-   * and the row in one transaction, and a burst of ten concurrent multipart requests is a good way
-   * to find that out the hard way. The first failure stops the batch and surfaces.
+   * One upload at a time: the backend writes each file to storage and its row in one transaction, and does not take a
+   * burst of concurrent multipart requests well. The first failure stops the batch and surfaces.
    */
   const uploadFiles = React.useCallback(
     async (

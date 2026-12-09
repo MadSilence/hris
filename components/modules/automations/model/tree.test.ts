@@ -77,7 +77,7 @@ describe("the step tree", () => {
   });
 });
 
-describe("If it fails (S8–S8c)", () => {
+describe("If it fails", () => {
   const task: StepSpec = { id: "t", type: "CREATE_TASK", title: "Book", ifFails: "SKIP" };
   const wait: StepSpec = { id: "w", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "t", maxDays: 10 };
   const d: AutomationDefinition = { ...emptyDefinition(), steps: [task, wait, notify("n")] };
@@ -97,7 +97,7 @@ describe("If it fails (S8–S8c)", () => {
   });
 });
 
-describe("{document} after a wait that goes on (WALK_QUESTIONS § 39)", () => {
+describe("{document} after a wait that goes on", () => {
   const sign: StepSpec = { id: "sg", type: "SIGN_DOCUMENT", title: "Offer letter" };
   const wait = (onTimeout: StepSpec["onTimeout"]): StepSpec => ({ id: "w", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "sg", maxDays: 10, onTimeout });
   const told: StepSpec = { id: "n", type: "NOTIFY", recipients: [{ kind: "MANAGER" }], text: "Signed: {document}" };

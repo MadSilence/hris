@@ -13,9 +13,8 @@ import { useHubSearch } from "../hooks";
 type Row = { key: string; group: "pages" | "news" | "ask"; label: string; detail?: string | null; run: () => void };
 
 /**
- * The hub's ask box — Home's `AiBox` in its hub variant (Q-10): **Pages** and **News** come from the hub's search over
- * what the reader may see; **Ask noddo** says the assistant is on its way and sends nothing, as on Home. CP01's box
- * (`pagesOnly`) searches handbook pages alone.
+ * The hub's ask box: **Pages** and **News** come from the hub's search over what the reader may see; **Ask noddo**
+ * says the assistant is on its way and sends nothing, as on Home. `pagesOnly` searches handbook pages alone.
  */
 export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; className?: string }> = ({ placeholder, pagesOnly = false, className }) => {
   const t = useTranslations("hub");

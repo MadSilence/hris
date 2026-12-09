@@ -30,9 +30,8 @@ export const WhoLine: React.FC<{ definition: TriggerPartProps["definition"] }> =
 };
 
 /**
- * Someone joins a group (T5, the designers' fixes C27): the group is Who it runs for — said in a Mist note, then shown
- * as a button that opens the Who it runs for window, where it is changed; then the section "When someone stops
- * matching".
+ * Someone joins a group: the group is Who it runs for — said in a Mist note, then shown as a button that opens the Who
+ * it runs for window, where it is changed; then the section "When someone stops matching".
  */
 export const JoinsGroupFields: React.FC<TriggerPartProps> = ({ definition, trigger, onTrigger, onOpenWho }) => {
   const t = useTranslations("automationsSettings");

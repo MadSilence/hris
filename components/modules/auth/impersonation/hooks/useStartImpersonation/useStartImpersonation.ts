@@ -19,8 +19,8 @@ export function useStartImpersonation() {
 
   return useMutation({
     mutationFn: async ({ targetUserId }: { targetUserId: string }) => {
-      // No password to log in as somebody (O3, QA24): the server asks "confirm it is you" only when the person is a
-      // protected account, and `withStepUp` answers that one case and replays the start.
+      // No password to log in as somebody: the server asks "confirm it is you" only for a protected account, and
+      // `withStepUp` answers that one case and replays the start.
       return withStepUp(() => internalApiClient.post<StartResponse>("/auth/impersonate/start", { targetUserId }));
     },
 

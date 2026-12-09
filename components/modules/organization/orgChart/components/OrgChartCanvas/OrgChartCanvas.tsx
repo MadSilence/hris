@@ -130,7 +130,7 @@ function OrgChartCanvasInner({
         elementsSelectable
         fitView
         fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
-        // A company of a thousand is a thousand nodes: only those on screen are drawn (HARDENING_PLAN 5.3).
+        // A company of a thousand is a thousand nodes: only those on screen are drawn.
         onlyRenderVisibleElements
         minZoom={0.2}
         maxZoom={1.75}

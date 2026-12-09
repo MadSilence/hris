@@ -16,9 +16,8 @@ export type RowWindow = {
 };
 
 /**
- * Which rows of a list of equal-height rows the viewport needs: the visible ones and {@link OVERSCAN} either side.
- * Pure, so it is tested without a browser. `bodyTop` is where the first row starts in the scrolling box (the header
- * above it).
+ * Which rows of equal-height rows the viewport needs: the visible ones and {@link OVERSCAN} either side. Pure, so it is
+ * tested without a browser. `bodyTop` is where the first row starts in the scrolling box.
  */
 export function windowOf(
   count: number,
@@ -36,10 +35,10 @@ export function windowOf(
 }
 
 /**
- * Windowing for a long table (HARDENING_PLAN 5.4) — People, Attendance: only the rows near the viewport are in the
- * DOM, and two empty rows keep the scroll height, so the sticky header and columns, the endless-scroll sentinel after
- * the table and "Select all" over the loaded rows all work as before. Rows must be of one height; it is measured from
- * the first row drawn (`measure` goes on that row). Without a measurement — a short list, jsdom — every row is drawn.
+ * Windowing for a long table: only rows near the viewport are in the DOM, and two empty rows keep the scroll height,
+ * so the sticky header and columns, the endless-scroll sentinel and "Select all" keep working. Rows must be of one
+ * height, measured from the first row drawn (`measure` goes on it). Without a measurement (short list, jsdom) every
+ * row is drawn.
  */
 export function useRowWindow(count: number, scrollRef: React.RefObject<HTMLElement | null>) {
   const [view, setView] = React.useState({ scrollTop: 0, viewport: 0 });

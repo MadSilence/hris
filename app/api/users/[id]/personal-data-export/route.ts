@@ -4,7 +4,7 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Everything the company holds about one person, as a ZIP (P17). Streams; Java names the file. */
+/** Everything the company holds about one person, as a ZIP. Streams; Java names the file. */
 export const POST = apiRequestWrapper(async (_req: Request, ctx: Ctx) => {
   const { id: userId } = await ctx.params;
   return streamBinary(await hrisApiClient.postForBinary(`/users/${encodeURIComponent(userId)}/personal-data-export`, {}, "application/zip"));

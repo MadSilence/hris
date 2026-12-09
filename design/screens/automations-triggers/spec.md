@@ -97,7 +97,7 @@ None beyond `automations-editor`. The board's 11 px weekday letters, `#C9C9CE` o
 None. This uses `SearchableSelect`, the segmented control and the date picker that exist, plus the ConditionBuilder from `automations-editor`.
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-4** — the person's own date and time format, and the company's first day of the week; there is no company-level date or time format. Design-only items (Pick a date, Year, At + time zone, several weekdays, the stops-matching choice) are in DESIGN-ONLY.md § 3 and § 1.6.
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-4** — the person's own date and time format, and the company's first day of the week; there is no company-level date or time format. Design-only items (Pick a date, Year, At + time zone, several weekdays, the stops-matching choice) are in DESIGN-ONLY.md § 3 and § 1.6.
 
 ---
 

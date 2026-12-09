@@ -59,7 +59,7 @@ describe("createNonce", () => {
     expect(first).not.toEqual(second);
   });
 
-  // R3 (2026-11-23): uploads are served on the company's own address, so no other host's image is allowed.
+  // Uploads are served on the company's own address, so no other host's image is allowed.
   it("allows images only from this host, and the page's own data and blob images", () => {
     expect(directive(contentSecurityPolicy("n", "production"), "img-src")).toEqual(["'self'", "data:", "blob:"]);
     expect(directive(contentSecurityPolicy("n", "development"), "img-src")).toEqual(["'self'", "data:", "blob:"]);

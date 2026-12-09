@@ -9,9 +9,8 @@ import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
 /*
- * A side panel (SPEC § 13.7): to view or edit without losing the list. 480 px, or 640 with `wide`; radius 20
- * on the outer corners only, the level-3 shadow. On a phone it is a bottom sheet (`side="bottom"`): radius 20
- * on the top corners and a grab handle. It slides in from where it was opened and does not animate out.
+ * A side panel: to view or edit without losing the list. On a phone it is a bottom sheet (`side="bottom"`).
+ * It does not animate out.
  */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;

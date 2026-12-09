@@ -2,18 +2,14 @@ import * as React from "react";
 
 import { cn } from "@/lib/cn";
 
-/*
- * Field chrome shared by every text-like control (SPEC § 13.3): 36 px, radius 8, the field border, the strong
- * border on hover, and on focus the accent border with a 3 px muted-accent halo and no offset (§ 13.1). An
- * invalid field gets the red border; the message under it is the caller's.
- */
+/* Field chrome shared by every text-like control. An invalid field gets the red border; the message is the caller's. */
 export const fieldClasses = cn(
-  "w-full min-w-0 rounded-control border border-field bg-card text-body text-primary",
+  "w-full min-w-0 rounded-control border border-strong bg-card text-body text-primary",
   "transition-[border-color,box-shadow] duration-(--duration-hover) outline-none",
-  "placeholder:text-tertiary hover:border-field-hover",
-  "focus-visible:border-accent focus-visible:shadow-focus focus-visible:outline-none",
+  "placeholder:text-tertiary hover:bg-subtle",
+  "focus-visible:border-accent focus-visible:bg-card focus-visible:shadow-focus focus-visible:outline-none",
   "aria-invalid:border-danger aria-invalid:hover:border-danger",
-  "disabled:cursor-not-allowed disabled:bg-subtle disabled:text-disabled disabled:hover:border-field",
+  "disabled:cursor-not-allowed disabled:bg-subtle disabled:border-field disabled:text-disabled",
   "read-only:bg-subtle",
 );
 

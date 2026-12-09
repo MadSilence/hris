@@ -6,7 +6,7 @@ import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/module
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * Requests for documents (documents-requests R02–R10): ask, withdraw (the toast's Undo), and upload into one. Java
+ * Requests for documents: ask, withdraw (the toast's Undo), and upload into one. Java
  * checks who may ask and who may upload — the request is the asked person's permission for that one file.
  */
 
@@ -34,7 +34,7 @@ export async function withdrawRequestsAction(taskIds: string[]): Promise<ActionR
   }
 }
 
-/** Edit expiry date (documents-expiry X04): a new date, or none. */
+/** Edit expiry date: a new date, or none. */
 export async function updateDocumentExpiryAction(documentId: string, expiresOn: string | null): Promise<ActionResult<void>> {
   try {
     await hrisApiSigningService.updateDetails(documentId, expiresOn ? { expiresOn } : { clearExpiresOn: true });
@@ -44,7 +44,7 @@ export async function updateDocumentExpiryAction(documentId: string, expiresOn: 
   }
 }
 
-/** R08: the file, and its date when it has one — the request's folder and category are its own. */
+/** The file, and its date when it has one — the request's folder and category are its own. */
 export async function uploadForRequestAction(form: FormData): Promise<ActionResult<void>> {
   try {
     const taskId = String(form.get("taskId") ?? "");

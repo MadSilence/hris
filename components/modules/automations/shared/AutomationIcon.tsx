@@ -93,7 +93,7 @@ export const defaultIconFor = (trigger: TriggerSpec | null | undefined): Automat
   }
 };
 
-/** The 16 px icon before a "Starts when" line: a date, a schedule, or an event. */
+/** The icon before a "Starts when" line: a date, a schedule, or an event. */
 export const triggerLineIcon = (trigger: TriggerSpec | null | undefined): IconSvgElement => {
   if (trigger?.type === "DATE_OFFSET") return Calendar03Icon;
   if (trigger?.type === "SCHEDULE") return Clock01Icon;

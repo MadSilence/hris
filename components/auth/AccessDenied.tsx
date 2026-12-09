@@ -6,11 +6,8 @@ import { GoBackButton } from "@/components/feedback/GoBackButton";
 import { Illustration } from "@/components/illustrations/Illustration";
 
 /**
- * A refusal shown where the data was going to be.
- *
- * `compact` is the same sentence sized for a tab, a panel or a modal body: a small illustration and no actions —
- * the reader has not left anywhere, only one region of the page is missing, and offering to send them home from
- * inside a tab is a non sequitur. The full version is SPEC § 12's 403 inside the shell.
+ * A refusal shown where the data was going to be. `compact` sizes it for a tab, panel or modal body: a small
+ * illustration and no actions, since only one region of the page is missing.
  */
 export function AccessDenied({ compact = false }: { compact?: boolean } = {}) {
   const t = useTranslations("common");

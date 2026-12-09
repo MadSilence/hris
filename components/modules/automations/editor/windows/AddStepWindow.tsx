@@ -11,9 +11,8 @@ import type { AutomationStepType } from "@/models/automations";
 import { filterGroups, STEP_DRAG_TYPE } from "../canvas/stepCatalogue";
 
 /**
- * Add a step (D2, the designers' fixes E4–E5): Search, then the four groups from the catalogue's steps. Drag a step
- * onto the canvas, or click it to add after the selected step (or at the end of the trunk). The hint is the window's
- * footer, {@link AddStepHint}.
+ * Add a step: Search, then the four groups. Drag a step onto the canvas, or click it to add after the selected step
+ * (or at the end of the trunk). The hint is the window's footer, {@link AddStepHint}.
  */
 export const AddStepWindow: React.FC<{
   actions: AutomationStepType[];
@@ -68,7 +67,7 @@ export const AddStepWindow: React.FC<{
   );
 };
 
-/** E6: the hint, pinned to the bottom of the window under a hairline. */
+/** The hint, pinned to the bottom of the window. */
 export const AddStepHint: React.FC = () => {
   const t = useTranslations("automationsEditor");
   return <p className="shrink-0 border-t border-divider px-5 py-4 text-hint text-tertiary">{t("addStep.hint")}</p>;

@@ -20,7 +20,7 @@ export const activateJobFamilyAction = async (
   }
 };
 
-/** Absent or empty `restoreJobIds` restores the family alone, as before the choice existed. */
+/** Absent or empty `restoreJobIds` restores the family alone. */
 export type ActivateJobFamilyActionInput = { id: string; restoreJobIds?: string[] };
 
 export type ActivateJobFamilyActionOutput = {

@@ -8,24 +8,8 @@ import { Input } from "@/components/desact/input";
 import { cn } from "@/lib/cn";
 
 /**
- * The search box that sits at the left of a list toolbar.
- *
- * **The placeholder is the word `Search`, and it is not configurable.** The product had
- * `Search calendars`, `Search people…`, `Search members…`, `Search templates...` and a dozen more —
- * differing in the noun and in whether the ellipsis was a character or three dots. The field sits
- * inside a screen that already says what it lists, so repeating the noun buys nothing and guarantees
- * drift. Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 4.
- *
- * **Escape clears, and so does the × inside it** (the designers' DT24, taken product-wide by the owner on 2026-11-23,
- * B10): a 16 tertiary × 12 in from the right edge, shown while there is something to clear. Twenty-five hand-rolled
- * copies existed and not one of them did either.
- *
- * **Two sizes** (the designers' Automations fixes, A5 and E4, 2026-11-18): `sm`, the toolbar's — 240 × 32, the icon
- * 10 in, 13/20 text — is every list's; `md` — 36 high, 14/20 — is the search at the top of a picker window
- * (Add a step).
- *
- * Not to be confused with {@link SearchField}, which is the canvas search — it carries a mode switch,
- * a match counter and prev/next arrows, and is a genuinely different control.
+ * The list toolbar's search box. The placeholder is always `Search`, not configurable — a per-screen noun drifts.
+ * Escape and the × clear it. Not {@link SearchField}, the canvas search.
  */
 export const SearchBox: React.FC<{
   value: string;

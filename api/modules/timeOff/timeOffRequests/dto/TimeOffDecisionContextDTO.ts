@@ -4,8 +4,8 @@ import type { TimeOffRequestDTO } from "./TimeOffRequestDTO";
 import type { TimeOffApprovalStepDTO, TimeOffApprovalVia, TimeOffChainDTO } from "./TimeOffApprovalStepDTO";
 
 /**
- * What an approver needs to answer one request (`GET /time-off/requests/{id}/decision-context`,
- * WALK_QUESTIONS § 7). Readable by the person the request waits on, for as long as it waits.
+ * What an approver needs to answer one request (`GET /time-off/requests/{id}/decision-context`).
+ * Readable by the person the request waits on, for as long as it waits.
  */
 export interface TimeOffDecisionContextDTO {
   request: TimeOffRequestDTO;
@@ -26,7 +26,7 @@ export interface TimeOffDecisionContextDTO {
   leaveTypeName?: string | null;
   /** The policy counts working days. */
   workingDays?: boolean;
-  /** Where the approval stands (AQ-04). */
+  /** Where the approval stands. */
   chain?: TimeOffChainDTO | null;
   /**
    * Cancelling it goes to the approver rather than taking effect at once: the reader's own approved leave, on a policy
@@ -35,6 +35,6 @@ export interface TimeOffDecisionContextDTO {
   cancelNeedsApproval?: boolean;
   /** Across the period boundary: the next period's balance, which holds the request's second part. */
   nextBalance?: EmployeeTimeOffBalanceDTO | null;
-  /** Approving it, as it stands, takes a balance it draws on below zero (WALK_QUESTIONS § 66). */
+  /** Approving it, as it stands, takes a balance it draws on below zero. */
   shortBalance?: boolean;
 }

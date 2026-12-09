@@ -14,7 +14,6 @@ import { useDateFormatter } from "@/lib/date";
 import type { TemplateKind, TemplateSummaryDTO } from "@/api/modules/templates/dto";
 import { useTemplates } from "@/components/modules/settings/modules/templates/hooks";
 
-/** The order the owner asked for (T1): field sets first, then roles, then checklists. */
 export const TEMPLATE_KIND_ORDER: TemplateKind[] = ["FIELD_SET", "ROLE", "PROCESS", "REVIEW_FORM"];
 
 /** Catalogue keys (`settings` namespace) of each kind's heading. */
@@ -38,7 +37,7 @@ export interface TemplatesCatalogueProps {
 }
 
 /**
- * Settings → General → Templates: the catalogue of ready-made configuration (TEMPLATES_DESIGN.md § 4.3).
+ * Settings → General → Templates: the catalogue of ready-made configuration.
  * A quiet list grouped by kind; each row opens the template's preview, which is where it is applied.
  */
 export const TemplatesCatalogue: React.FC<TemplatesCatalogueProps> = ({ kind }) => {

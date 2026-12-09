@@ -46,7 +46,6 @@ export function CompanyNode({ data }: NodeProps<CompanyFlowNode>) {
         dropTargetId === COMPANY_NODE_ID && "border-dashed border-accent-ring bg-accent-subtle",
       )}
     >
-      {/* Top row: company icon / logo */}
       <div className="flex flex-none items-center">
         <div
           className={cn(
@@ -63,14 +62,12 @@ export function CompanyNode({ data }: NodeProps<CompanyFlowNode>) {
         </div>
       </div>
 
-      {/* Name */}
       <div className="mt-2.5 flex-1 overflow-hidden">
         <p className="line-clamp-2 text-body font-semibold leading-snug text-primary" title={name}>
           {name}
         </p>
       </div>
 
-      {/* Footer: People + Subs */}
       <div
         className={cn(
           "flex flex-none items-center gap-4 border-t pt-2 text-hint leading-none text-tertiary",

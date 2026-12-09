@@ -14,9 +14,9 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { resetPasswordAction } from "@/components/modules/passwordReset/actions/passwordResetActions";
 
 /**
- * "Set a password" from the emailed link (sign-in-password F3, F4, F6, F7). One title for everybody — somebody who
- * never had a password included — one field with the eye. F4 says the reset disconnects the person's own Google or
- * Microsoft account (S4); F6 asks for the code of a locked account with a factor (M5). The link is used only on
+ * "Set a password" from the emailed link. One title for everybody — somebody who never had a password included — one
+ * field with the eye. It says the reset disconnects the person's own Google or Microsoft account, and asks for the
+ * code of a locked account with a factor. The link is used only on
  * submit, so a mail scanner opening it burns nothing.
  */
 const MIN_LENGTH = 12;

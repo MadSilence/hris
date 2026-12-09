@@ -10,15 +10,8 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /*
- * The two message surfaces of SPEC § 13.7 that are not a dialog or a toast.
- *
- *   InlineAlert   inside a form or a dialog: the status's soft background, its icon, a sentence. Four tones —
- *                 approved (done), pending (worth knowing before you go on), declined (refused), info.
- *   Banner        the state of a whole page: neutral Mist, a gray icon, Ink text. Never yellow or red (§ 4.6,
- *                 § 12) — a page is not an error, and red belongs to the field that failed.
- *
- * `role` follows the tone: a refusal is an alert, everything else a status, so a screen reader announces each
- * the way it deserves. `action` is a trailing button or link, right-aligned.
+ * InlineAlert: inside a form or dialog, four tones. Banner: a whole page's state, always neutral.
+ * `role` follows the tone: a refusal is an alert, everything else a status.
  */
 export type AlertTone = "approved" | "pending" | "declined" | "info";
 

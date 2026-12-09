@@ -3,7 +3,7 @@ import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
 import { rootOrigin } from "@/lib/companyAddress";
 
-/** The page shown when a round trip cannot be sent back anywhere (sign-in-provider E3). */
+/** The page shown when a round trip cannot be sent back anywhere. */
 export const PROVIDER_PROBLEM_PATH = "/login/problem";
 
 const ROUND_TRIP_COOKIE = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" };
@@ -23,8 +23,8 @@ export const dropCookie = (res: NextResponse, name: RoundTripCookie): void => {
 };
 
 /**
- * E3 — on the root's own address, which the auth host is an alias of: nobody knows which company the person came
- * from, so the only way on is the root's login (A1).
+ * On the root's own address, which the auth host is an alias of: nobody knows which company the person came
+ * from, so the only way on is the root's login.
  */
 export const providerProblem = (): NextResponse => {
   const res = NextResponse.redirect(`${rootOrigin(publicConfig.web)}${PROVIDER_PROBLEM_PATH}`, 303);

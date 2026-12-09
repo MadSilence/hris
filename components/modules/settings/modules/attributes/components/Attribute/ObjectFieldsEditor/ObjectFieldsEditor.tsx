@@ -68,8 +68,7 @@ export const ObjectFieldsEditor: FC<Props> = ({ fields, onChange, disabled }) =>
 
       {fields.length > 0 && (
         <div className="space-y-2">
-          {/* Column headers once, not above every row — repeating them made each row a different
-              height than its neighbours and forced a margin hack on the delete button. */}
+          {/* Column headers once, not above every row. */}
           <div className="flex items-center gap-2 px-1 text-hint text-tertiary">
             <span className="flex-1">{t("label")}</span>
             <span className="w-36">{tCommon("fields.type")}</span>

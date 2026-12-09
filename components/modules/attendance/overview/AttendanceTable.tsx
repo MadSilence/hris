@@ -10,6 +10,7 @@ import { formatAmounts } from "@/components/modules/attendance/lib";
 import type { Messages } from "@/i18n/messages";
 import { useDisplayLocale } from "@/lib/date";
 import { useRowWindow } from "@/components/ui/DataTable";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   rows: AttendanceReportRow[];
@@ -23,7 +24,7 @@ type Props = {
 };
 
 export const personName = (p: AttendanceReportRow["person"]) =>
-  `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.email || "";
+  displayName(p) || p.email || "";
 
 type AttendanceColumn = {
   key: string;
@@ -51,9 +52,8 @@ const AMOUNT_COLUMN: AttendanceColumn = {
 };
 
 /**
- * The columns for these rows: the five numbers, and "Amount" only when the server sent money — it
- * sends none to a reader who may not see the rate field, or when the company prices no time. The
- * server decides; this only leaves out a column that would be blank in every row.
+ * The five numbers, and "Amount" only when the server sent money (it sends none to a reader who may not see the rate,
+ * or when no time is priced). This only leaves out a column that would be blank in every row.
  */
 export const attendanceColumns = (rows: AttendanceReportRow[]): readonly AttendanceColumn[] =>
   rows.some((row) => row.totals.amounts != null) ? [...ATTENDANCE_COLUMNS, AMOUNT_COLUMN] : ATTENDANCE_COLUMNS;
@@ -75,7 +75,7 @@ export const AttendanceTable: React.FC<Props> = ({
   const sentinel = useRef<HTMLDivElement | null>(null);
   const columns = attendanceColumns(rows);
   const locale = useDisplayLocale();
-  // Only the rows near the viewport are drawn once a long overview has been scrolled far (HARDENING_PLAN 5.4).
+  // Only the rows near the viewport are drawn once a long overview has been scrolled far.
   const frame = useRef<HTMLDivElement | null>(null);
   const shown = useRowWindow(isLoading ? 0 : rows.length, frame);
 

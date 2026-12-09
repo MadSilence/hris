@@ -31,10 +31,8 @@ const fromClock = (clock: string): number | null => {
 };
 
 /**
- * When a company working day starts and how long it is — the norm Attendance expects of anybody without a
- * personal schedule, and the start Log hours' Full day and Half day presets begin at (the owner, 2026-11-05, C3).
- * The company's working days say *which* days; this says *when* and *how long*. Kept in the company settings,
- * edited here, beside the personal schedules that override the length.
+ * When a company working day starts and how long it is — the norm for anybody without a personal schedule, and where
+ * Log hours' Full day and Half day presets begin. The company's working days say which days; this says when and how long.
  */
 export const CompanyWorkdayNorm: React.FC = () => {
   const t = useTranslations("attendance");

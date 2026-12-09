@@ -35,10 +35,7 @@ import {
 import { unwrapHub, useInvalidateHub } from "../../hooks";
 import { PostTile, TruncatedTitle, useHubDates, useRowAudience } from "../../shared";
 
-/**
- * A post's status as a pill: Published, Scheduled — with its date and time on CM02, the word alone on CM01 (FIXES H4) —
- * or Draft: no fill, a dashed #9C9CA3 border, secondary text (A12).
- */
+/** A post's status as a pill: Published, Scheduled (with its date and time on the manage page, the word alone on the news row) or Draft. */
 export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "publishAt">; withTime?: boolean }> = ({ post, withTime = true }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
@@ -57,7 +54,7 @@ export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "pu
   return <StatusBadge status="draft" label={t("manage.status.draft")} className="border-disabled bg-transparent text-secondary" />;
 };
 
-/** The row menu's acts (CM02): immediate ones with an Undo toast; Duplicate and Delete confirm first. */
+/** The row menu's acts: immediate ones with an Undo toast; Duplicate and Delete confirm first. */
 export const usePostActions = () => {
   const t = useTranslations("hub");
   const router = useRouter();
@@ -100,11 +97,10 @@ export const usePostActions = () => {
   };
 };
 
-/** The row menu of a post (CM02, CM01). */
 export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> = ({ post, onEdit }) => {
   const t = useTranslations("hub");
   const actions = usePostActions();
-  // Pin and delete are MANAGE (design § 5.1); an editor writes, publishes and schedules.
+  // Pin and delete are MANAGE; an editor writes, publishes and schedules.
   const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
   const [confirm, setConfirm] = React.useState<"duplicate" | "delete" | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -119,7 +115,6 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
 
   return (
     <>
-      {/* The trigger's icon 20 secondary in its 32 button (FIXES I4). */}
       <span className="flex shrink-0 [&_button>svg]:size-5">
       <RowActionsMenu label={t("manage.postMenu", { title: post.title })} stopPropagation>
         <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={onEdit}>
@@ -159,8 +154,8 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
         )}
       </RowActionsMenu>
       </span>
-      {/* React carries a click out of a portal to the component's parents: the confirmation sits inside the row, and its
-          Delete, Duplicate and Cancel also opened the post's editor — a deleted one included (walk 2026-12-02). */}
+      {/* React carries a click out of a portal to the component's parents: without this, answering the confirmation
+          inside the row also opened the post's editor. */}
       <span className="contents" onClick={(e) => e.stopPropagation()}>
       <ConfirmActionModal
         isOpen={confirm !== null}
@@ -177,11 +172,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
   );
 };
 
-/**
- * A post on Manage hub (CM02; CM01 as `NewsRow`): the cover or the megaphone, the title, 4, "{author} · {audience}"
- * with "· pinned", the status pill in a 110 column, the date in a 56 one and the row menu; padding 16 0 and a hairline
- * under every row (FIXES A10, H2, I2, I3). The row opens the post in CM05.
- */
+/** A post on Manage hub (also as `NewsRow`). The row opens the post in the editor. */
 export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: string) => void; compact?: boolean }> = ({ post, onEdit, compact = false }) => {
   const t = useTranslations("hub");
   const audience = useRowAudience();

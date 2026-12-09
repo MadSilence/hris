@@ -1,20 +1,14 @@
 /**
- * The languages the application speaks — `technical_documentation/I18N.md`.
- *
- * One list for the whole frontend: the catalogues under `messages/<locale>/`, the resolution in
- * `resolveLocale`, the company's Language field. The backend's `AppLanguage` enum lists the same codes and
- * the database refuses any other (`chk_company_settings_language`).
- *
- * English is the source: every key exists there first, and any key a translation lacks is read from it.
+ * The languages the application speaks. The backend's `AppLanguage` enum lists the same codes and the database
+ * refuses any other. English is the source: a key a translation lacks is read from it.
  */
 export const LOCALES = ["en", "ru"] as const;
 
 export type Language = (typeof LOCALES)[number];
 
 /**
- * The languages a person may pick — the company's and their own (DECISIONS.md O6, the designers' U1: nothing Russian
- * anywhere a person can see). The Russian catalogue stays in the code and new keys still get Russian; it is only not
- * offered. A company or a person already set to a language no longer offered still sees it as the current choice.
+ * The languages a person may pick. Russian stays in the code (new keys still get Russian) but is not offered; a
+ * company or person already set to a language no longer offered still sees it as the current choice.
  */
 export const OFFERED_LANGUAGES: readonly Language[] = ["en"];
 
@@ -25,9 +19,8 @@ export const languagesOffered = (current?: string | null): readonly Language[] =
 };
 
 /**
- * The pseudo-locale (§ 7.4): English with every letter accented and every message lengthened, generated
- * from the English catalogue. Development only — it shows, in one walk, every string that never reached a
- * catalogue and every layout that breaks on a longer language. Never stored, never offered to a company.
+ * The pseudo-locale: English with accented letters and lengthened messages, to expose unextracted strings and
+ * layouts that break on a longer language. Development only; never stored, never offered.
  */
 export const PSEUDO_LOCALE = "en-XA" as const;
 
@@ -48,9 +41,8 @@ export const toLanguage = (raw: string | null | undefined): Language | null => {
 };
 
 /**
- * The first language of an `Accept-Language` header we have catalogues for. Used only before anybody signs
- * in on the root, where there is no company to ask. Quality values are respected; regions are ignored
- * (`ru-RU` is Russian).
+ * The first `Accept-Language` language we have catalogues for — only before sign-in on the root, where there is no
+ * company to ask. Quality values are respected; regions are ignored (`ru-RU` is Russian).
  */
 export const negotiateLanguage = (header: string | null | undefined): Language | null => {
   if (!header) return null;

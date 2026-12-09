@@ -5,9 +5,9 @@ import { cn } from "@/lib/cn";
 import { CurrencyCode, CurrencyMenu } from "./CurrencyMenu";
 
 /**
- * An amount and its currency in one field (SK04, SK09, SK25): the code with its chevron on the left — the currency
+ * An amount and its currency in one field: the code with its chevron on the left — the currency
  * menu, opening under the whole field — then the amount. The amount is typed as text and read by {@link parseAmount}.
- * Without `onCurrencyChange` the code is only shown: an extra is paid in the salary's currency (SD9, 2026-12-03).
+ * Without `onCurrencyChange` the code is only shown: an extra is paid in the salary's currency.
  */
 export function MoneyInput({
   id,
@@ -31,8 +31,8 @@ export function MoneyInput({
   const field = (trigger: ReactNode) => (
     <div
       className={cn(
-        "flex h-9 w-full items-center gap-2.5 rounded-control border border-field bg-card px-3 text-body",
-        "transition-[border-color,box-shadow] duration-(--duration-hover) hover:border-field-hover",
+        "flex h-9 w-full items-center gap-2.5 rounded-control border border-strong bg-card px-3 text-body",
+        "transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle",
         "focus-within:border-accent focus-within:shadow-focus",
         invalid && "border-danger hover:border-danger",
       )}

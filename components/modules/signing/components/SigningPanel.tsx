@@ -31,7 +31,7 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
 const DAY = 86_400_000;
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
-/** "Signing · 1 of 3", or how it ended — the pill on the document's row (S06, S08). */
+/** "Signing · 1 of 3", or how it ended — the pill on the document's row. */
 export function SigningPill({ envelope }: { envelope: EnvelopeDTO }) {
   const t = useTranslations("signing");
   if (envelope.status === "SENT") {
@@ -45,7 +45,7 @@ export function SigningPill({ envelope }: { envelope: EnvelopeDTO }) {
   return null;
 }
 
-/** The pill on the right of "Signing" in the panel (S07, S08a–d). */
+/** The pill on the right of "Signing" in the panel. */
 function PanelPill({ envelope }: { envelope: EnvelopeDTO }) {
   const t = useTranslations("signing");
   if (envelope.status === "SENT") {
@@ -65,11 +65,8 @@ function PanelPill({ envelope }: { envelope: EnvelopeDTO }) {
 }
 
 /**
- * The Signing panel (documents-send-for-signature S07, S08a–d, S13): who sent it and when, the steps with each
- * signer's state and time; at the foot the due date with the days left, a time bar, the reminders' rule and "Send a
- * reminder now" — or how it ended, with the signed copy or Send again. "Signing history" replaces the panel's content
- * in place (S13b). Cancel signing confirms (S09); it sits in the preview's footer when the preview carries it
- * (`cancelInFooter` + {@link CancelSigningButton}), otherwise at the panel's foot.
+ * The Signing panel: sender, steps, due date and reminders, or how it ended. Cancel signing sits in the preview's
+ * footer when the preview carries it (`cancelInFooter` + {@link CancelSigningButton}), otherwise at the panel's foot.
  */
 export function SigningPanel({
   envelope,
@@ -86,11 +83,11 @@ export function SigningPanel({
   onChangedAction: () => void;
   onSendAgainAction: () => void;
   onOpenSignedAction?: (documentId: string) => void;
-  /** The person's manager today: their step reads "· Their manager" (S07). */
+  /** The person's manager today: their step reads "· Their manager". */
   managerId?: string | null;
-  /** The signed copy's name and folder, for the card at the foot of a completed signing (S08a). */
+  /** The signed copy's name and folder, for the card at the foot of a completed signing. */
   signedCopy?: { name: string; folderName?: string | null } | null;
-  /** The preview draws Cancel signing in its own footer (S07); the panel then leaves it out. */
+  /** The preview draws Cancel signing in its own footer; the panel then leaves it out. */
   cancelInFooter?: boolean;
 }) {
   const t = useTranslations("signing");
@@ -132,7 +129,7 @@ export function SigningPanel({
     );
   }
 
-  // Who cancelled it, from the history: the envelope keeps only the reason (S08d).
+  // Who cancelled it, from the history: the envelope keeps only the reason.
   const cancelEvent = envelope.status === "CANCELLED"
     ? [...(history.data ?? [])].reverse().find((e) => e.kind === "CANCELLED" && e.envelopeId === envelope.id) ?? null
     : null;
@@ -271,7 +268,7 @@ function TimeBar({ share, over }: { share: number; over: boolean }) {
 }
 
 /**
- * "Who signs" as the sender reads it (S07, S08), by the product-wide step rule (7-product-wide/STEPS.md): done a tick,
+ * "Who signs" as the sender reads it, by the product-wide step rule: done a tick,
  * the step being signed an accent ring with its number, a later one a grey ring; under each name its role and state.
  */
 function SignerSteps({ envelope, managerId }: { envelope: EnvelopeDTO; managerId: string | null }) {
@@ -300,7 +297,7 @@ function SignerSteps({ envelope, managerId }: { envelope: EnvelopeDTO; managerId
     if (envelope.status === "EXPIRED" && s.status === "PENDING") return { text: t("panel.didntSign"), tone: "declined" };
     if (envelope.status !== "SENT") return { text: t("panel.notAsked"), tone: "neutral" };
     if (s.status === "PENDING") return { text: t("panel.toSign"), tone: "pending" };
-    // B11 (2026-11-23): a signer whose turn has not come reads "To sign" too, in grey, as drawn.
+    // A signer whose turn has not come reads "To sign" too, in grey, as drawn.
     return { text: t("panel.toSign"), tone: "neutral" };
   };
 
@@ -340,7 +337,7 @@ function SignerSteps({ envelope, managerId }: { envelope: EnvelopeDTO; managerId
   );
 }
 
-/** S13b: every send, signature, decline and cancel, oldest first; a decline's comment as a grey quote. */
+/** Every send, signature, decline and cancel, oldest first; a decline's comment as a grey quote. */
 function SigningTimeline({ events }: { events: SigningHistoryEvent[] | null }) {
   const t = useTranslations("signing");
   const dates = useShortDates();
@@ -348,7 +345,7 @@ function SigningTimeline({ events }: { events: SigningHistoryEvent[] | null }) {
   if (!events) return null;
   if (events.length === 0) return <p className="text-body text-secondary">{t("history.empty")}</p>;
 
-  // "Signed by everyone" rides on the last signature at the same moment (S13b), not a line of its own.
+  // "Signed by everyone" rides on the last signature at the same moment, not a line of its own.
   const rows: { event: SigningHistoryEvent; last: boolean }[] = [];
   for (const e of events) {
     const previous = rows[rows.length - 1];
@@ -384,7 +381,7 @@ function SigningTimeline({ events }: { events: SigningHistoryEvent[] | null }) {
   );
 }
 
-/** "Cancel signing" as red text, with its confirm (S07, S09) — in the preview's footer or at the panel's foot. */
+/** "Cancel signing" as red text, with its confirm — in the preview's footer or at the panel's foot. */
 export function CancelSigningButton({ envelope, onDoneAction }: { envelope: EnvelopeDTO; onDoneAction: () => void }) {
   const t = useTranslations("signing");
   const [open, setOpen] = React.useState(false);
@@ -406,7 +403,7 @@ export function CancelSigningButton({ envelope, onDoneAction }: { envelope: Enve
   );
 }
 
-/** S09: "Cancel this signing?" — the file, what happens to signatures already given, an optional comment. */
+/** "Cancel this signing?" — the file, what happens to signatures already given, an optional comment. */
 export function CancelSigningDialog({
   open,
   envelope,
@@ -468,7 +465,7 @@ export function CancelSigningDialog({
   );
 }
 
-/** S13: the document's signing history, oldest first, in a dialog — for the ⋯ on a signed file (S10). */
+/** The document's signing history, oldest first, in a dialog — for the ⋯ on a signed file. */
 export function SigningHistoryDialog({
   open,
   documentId,

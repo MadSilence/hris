@@ -50,6 +50,7 @@ import {
 } from "@/models/user/fields";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { InlineAlert } from "@/components/desact/alert";
+import { displayName } from "@/models/user/personName";
 
 export type BulkEditTarget =
   | { kind: "ids"; userIds: string[] }
@@ -189,7 +190,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
   };
 
   const fullName = (b: { firstName?: string | null; lastName?: string | null; email: string }) =>
-    `${b.firstName ?? ""} ${b.lastName ?? ""}`.trim() || b.email;
+    displayName(b) || b.email;
 
   const targetLabel = count == null ? t("bulkEdit.targetAll") : tCommon("people.count", { count });
   const busy = bulkEdit.isPending || !!jobId;
@@ -238,7 +239,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
           </div>
         ) : (
           <div className="flex flex-col gap-3 py-1">
-            {/* Field */}
             <div className="flex flex-col gap-1.5">
               <span className="text-hint font-medium text-tertiary">{t("bulkEdit.field")}</span>
               <SearchableSelect
@@ -253,7 +253,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               <FieldError>{tried && !field ? tCommon("validation.required") : null}</FieldError>
             </div>
 
-            {/* Operation (when more than one) */}
             {field && field.operations.length > 1 ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-hint font-medium text-tertiary">{t("bulkEdit.action")}</span>
@@ -272,7 +271,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               </div>
             ) : null}
 
-            {/* Value */}
             {field && !isClear ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-hint font-medium text-tertiary">{t("bulkEdit.value")}</span>

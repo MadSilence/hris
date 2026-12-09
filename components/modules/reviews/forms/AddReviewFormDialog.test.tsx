@@ -170,8 +170,8 @@ describe("AddReviewFormDialog with a library form added before", () => {
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 
-  // The preview keeps its last answer after a switch back to Blank (react-query's previous data); the dialog then
-  // opened the old Self Review instead of creating the named blank form (walk of 2026-11-12).
+  // The preview keeps its last answer after a switch back to Blank (react-query's previous data); the dialog must
+  // still create the named blank form, not open the old Self Review.
   it("creates the blank form after a look at the library's, not the old copy", async () => {
     previewMock.mockReturnValue(partialMock<ReturnType<typeof useTemplatePreview>>({
       data: previewOf("Self review", { outcome: "EXISTING", existingName: "Self review" }), isLoading: false,

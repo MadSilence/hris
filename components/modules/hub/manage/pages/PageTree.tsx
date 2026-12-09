@@ -43,12 +43,6 @@ import { cn } from "@/lib/cn";
 import { firstNameOf, hubIcon, IconTile, PersonAvatar, ProgressBar, TruncatedTitle, useHubDates } from "../../shared";
 import { dropDragId, movePage, moveSection, pageDragId, parseDragId, sectionDragId, type PageMove, type SectionMove } from "./treeOps";
 
-/*
- * CM03's rows (FIXES J1–J10): padding 0 8, 8 between the parts — the page column takes what is left, then Owner 160,
- * Must read 200 (its bar 176, 24 to the right), Updated 80 (right-aligned) and the actions 72. A section row is the
- * chevron, its 24 tile and its name; a page row starts its icon at 62 and its title at 86. Hairlines only under a
- * section's group. A hovered row is #F7F7F8 at radius 10, with the drag handle 4 from its left.
- */
 const ROW = "group relative flex h-11 items-center gap-2 rounded-popover px-2 hover:bg-subtle";
 const OWNER = "flex w-40 shrink-0 items-center gap-2";
 const MUST_READ = "flex w-[200px] shrink-0 flex-col gap-1 pr-6";
@@ -63,12 +57,12 @@ export type PageTreeHandlers = {
   onSectionAppearance: (section: TreeSection) => void;
   onSectionAudience: (section: TreeSection) => void;
   onDeleteSection: (section: TreeSection) => void;
-  /** Absent with a single section: there is nowhere to move a page, so "Move to…" is not offered (NEVER-DISABLED). */
+  /** Absent with a single section: there is nowhere to move a page, so "Move to…" is not offered. */
   onMovePageTo?: (page: TreePage) => void;
   onDuplicatePage: (page: TreePage) => void;
   onUnpublishPage: (page: TreePage) => void;
   onDeletePage: (page: TreePage) => void;
-  /** Sections — their menu, their order, deleting a page — are MANAGE (design § 5.1). */
+  /** Sections — their menu, their order, deleting a page — are MANAGE. */
   canManage: boolean;
 };
 
@@ -77,11 +71,11 @@ type Landing = "before" | "after" | null;
 
 type SortableBits = Pick<ReturnType<typeof useSortable>, "setNodeRef" | "attributes" | "listeners" | "isDragging">;
 
-/** The landing place: a 2 px solid accent line, at the row's top or its bottom (FIXES J13). */
+/** The landing place: a line at the row's top or its bottom. */
 const LandingLine: React.FC<{ at: Landing }> = ({ at }) =>
   at ? <span aria-hidden className={cn("pointer-events-none absolute right-0 left-0 z-10 h-0.5 rounded-pill bg-accent", at === "before" ? "-top-px" : "-bottom-px")} /> : null;
 
-/** The drag handle: 14 × 16 #9C9CA3, 4 from the row's left, on hover only (J3, J9). */
+/** The drag handle, on hover only. */
 const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sortable, label }) =>
   sortable ? (
     <button
@@ -118,7 +112,6 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
     >
       <LandingLine at={landing} />
       <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
-      {/* 16 + 22 of room, so the icon sits at 62 and the title at 86 (J6). */}
       <span aria-hidden className="w-4 shrink-0" />
       <span aria-hidden className="w-[22px] shrink-0" />
       <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -188,8 +181,7 @@ const SectionName: React.FC<{ section: TreeSection; renaming: boolean; onRename:
   const [value, setValue] = React.useState(section.name);
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => setValue(section.name), [section.name, renaming]);
-  // Focused after the render that closed the section menu: `autoFocus` fires while the menu still holds focus, and the
-  // field then showed with nowhere for typing to go (walk of 2026-11-19).
+  // Focused after the render that closed the section menu: `autoFocus` fires while the menu still holds focus.
   React.useEffect(() => {
     if (!renaming) return;
     const id = window.setTimeout(() => field.current?.focus(), 0);
@@ -252,7 +244,7 @@ const SectionBlock: React.FC<{
   const renameRequested = React.useRef(false);
 
   return (
-    // The hairline under the group: under a closed section's row, or under the last row of an open one (J2).
+    // The hairline under the group: under a closed section's row, or under the last row of an open one.
     <div ref={sortable.setNodeRef} className={cn("relative border-b border-divider", sortable.isDragging && "opacity-40")}>
       <LandingLine at={dragging === "section" ? landing : null} />
       <div ref={drop.setNodeRef} className={cn(ROW, joining && dragging === "page" && "bg-accent-subtle hover:bg-accent-subtle")}>
@@ -275,13 +267,12 @@ const SectionBlock: React.FC<{
             if (name && name !== section.name) handlers.onRenameSection(section, name);
           }}
         />
-        {/* "{n} pages" in the Owner column; "{n} must-read" tertiary (J3, J5). */}
         <span className={cn(OWNER, "text-hint text-tertiary")}>{t("handbook.pages", { count: section.pages.length })}</span>
         <span className={cn(MUST_READ, "text-hint text-tertiary")}>
           {section.mustReadCount > 0 ? t("manage.pages.mustReadCount", { count: section.mustReadCount }) : ""}
         </span>
         <span className={UPDATED} />
-        {/* + and ⋯ both secondary, nothing between them, 32 each (J4). The section menu is MANAGE: not shown otherwise. */}
+        {/* The section menu is MANAGE: not shown otherwise. */}
         <span className={ACTIONS}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -339,7 +330,7 @@ const SectionBlock: React.FC<{
               landing={pageLanding && pageLanding.pageId === page.id ? pageLanding.at : null}
             />
           ))}
-          {/* "{n} more pages" 13/20 500 accent from 110; opened, "Show less" in the same place folds it back (J10). */}
+          {/* Opened, "Show less" in the same place folds it back. */}
           {section.pages.length > 3 && (
             <div className="flex h-11 items-center px-2">
               <button
@@ -358,7 +349,7 @@ const SectionBlock: React.FC<{
 };
 
 /**
- * The target is read from the pointer, never from the dragged row's rectangle (J13): a dragged page lands next to the
+ * The target is read from the pointer, never from the dragged row's rectangle: a dragged page lands next to the
  * page under the cursor, or at the end of the section whose row is under it; a dragged section takes the place of the
  * section under the cursor.
  */
@@ -377,10 +368,9 @@ export const treeCollision: CollisionDetection = (args) => {
 };
 
 /**
- * The handbook as a tree (`PageTree`, CM03): sections with their pages, drag and drop within a section, into another
- * one (a drop on a section's row adds the page at its end) and among sections. Moves are saved at once; the caller
- * owns the requests and the Undo. The floating copy is portalled to the body, so no scrolled or transformed parent
- * moves it off the cursor; it keeps the point where it was grabbed (J13).
+ * The handbook as a tree: drag and drop within a section, into another (a drop on a section's row adds the page at its
+ * end) and among sections. Moves save at once; the caller owns the requests and the Undo. The floating copy is
+ * portalled to the body, so no scrolled or transformed parent moves it off the cursor.
  */
 export const PageTree: React.FC<{
   sections: TreeSection[];
@@ -474,7 +464,6 @@ export const PageTree: React.FC<{
 
   return (
     <div role="tree" aria-label={t("manage.tabs.pages")} className="flex max-w-[1000px] flex-col">
-      {/* 32 + the hairline, padding 0 8, 8 between, the labels 12/16 500 tertiary (J1). */}
       <div className="flex h-[33px] items-center gap-2 border-b border-divider px-2 text-hint font-medium text-tertiary">
         <span className="min-w-0 flex-1">{t("manage.pages.columns.page")}</span>
         <span className="w-40 shrink-0">{t("manage.pages.columns.owner")}</span>

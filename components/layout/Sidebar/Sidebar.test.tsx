@@ -44,7 +44,7 @@ const rows = () =>
     .filter(Boolean);
 
 describe("Sidebar (the 30 Nov structure)", () => {
-  it("puts Home and Chat on top, then Personal and Company under their labels (D1)", () => {
+  it("puts Home and Chat on top, then Personal and Company under their labels", () => {
     renderSidebar(items);
     expect(rows()).toEqual(["Home", "Chat", "[Personal]", "Inbox", "Tasks", "[Company]", "Organization", "Calendar", "Company hub"]);
   });
@@ -55,7 +55,7 @@ describe("Sidebar (the 30 Nov structure)", () => {
     expect(screen.queryByText("Company")).not.toBeInTheDocument();
   });
 
-  it("draws Chat in the accent always, and leads to /chat (D3)", () => {
+  it("draws Chat in the accent always, and leads to /chat", () => {
     renderSidebar(items);
     const chat = screen.getByRole("link", { name: "Chat" });
     expect(chat).toHaveAttribute("href", "/chat");
@@ -64,7 +64,7 @@ describe("Sidebar (the 30 Nov structure)", () => {
     expect(home?.className).not.toContain("text-accent-text");
   });
 
-  it("opens the command search from the search field, the shortcut as plain text (D2)", () => {
+  it("opens the command search from the search field, the shortcut as plain text", () => {
     const onSearch = jest.fn();
     renderSidebar(items, onSearch);
     const search = screen.getByRole("button", { name: /Search/ });

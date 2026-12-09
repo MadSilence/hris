@@ -24,7 +24,7 @@ export const valueLabelOf = (tCommon: CommonTranslator, change: ScheduledChange)
   return change.value.name ?? "";
 };
 
-/** One line naming the change — a label, so sentence case (`NAMING.md`). */
+/** One line naming the change — a label, so sentence case. */
 export const labelOfChange = (t: OrgTranslator, tCommon: CommonTranslator, change: ScheduledChange): string => {
   switch (change.kind) {
     case "TERMINATION":
@@ -70,11 +70,8 @@ export type FieldValue = { id: string; name: string };
 export type PendingStep = { date: string; label: string };
 
 /**
- * What a field will read, date by date, given its value now and the changes waiting on it.
- *
- * Applied in date order, so an office that starts on the 1st and ends on the 31st reads
- * `London → Paris from 1 Dec → None from 1 Jan`. A date that would leave the field as it was draws
- * nothing: a removal of a value the field does not hold is not a change anybody would see.
+ * What a field will read, date by date, applying the waiting changes in date order. A date that would leave the field
+ * as it was draws nothing.
  */
 export const pendingSteps = (
   tCommon: CommonTranslator,

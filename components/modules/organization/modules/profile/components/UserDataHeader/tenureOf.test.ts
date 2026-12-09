@@ -3,7 +3,7 @@ import { tenureOf } from "./UserDataHeader";
 
 type Translator = Parameters<typeof tenureOf>[0];
 
-/** "With us" in the person header never rounds up (the designers' hub fixes Z2, 2026-11-19). */
+/** "With us" in the person header never rounds up. */
 describe("tenureOf", () => {
   const t = translatorFor("organization") as unknown as Translator;
   const today = new Date(2026, 10, 19);

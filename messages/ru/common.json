@@ -324,7 +324,10 @@
   "pronouns": {
     "she": "она",
     "he": "он",
-    "they": "они"
+    "they": "они",
+    "writeOwn": "Написать свои",
+    "ownLabel": "Ваши местоимения",
+    "ownPlaceholder": "например, ze/zir"
   },
   "savedViews": {
     "everyone": "Все",
@@ -355,5 +358,10 @@
     "noTeam": "Без команды",
     "noOffice": "Без офиса",
     "untitled": "Без названия"
+  },
+  "smallGroup": {
+    "fewerThanFive": "Меньше 5 человек",
+    "why": "Мы скрываем цифры по маленьким группам, чтобы никого нельзя было узнать.",
+    "fewerThanFiveAnswered": "Ответили меньше 5 человек"
   }
 }

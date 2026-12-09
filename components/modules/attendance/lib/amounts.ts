@@ -2,10 +2,9 @@ import type { AttendanceAmount } from "@/models/attendance";
 import { displayLocale } from "@/lib/date";
 
 /**
- * The amount owed, as the screens print it: each currency in its own format, several joined with
- * " + " — never converted into one. Null when there is nothing to show: the reader may not see the
- * rate (`null` from the server), or nothing in the period carries a rate (an empty list). A screen then
- * prints nothing at all, not "0", which would claim a price that was never set.
+ * The amount owed, as the screens print it: each currency in its own format, joined with " + " — never converted.
+ * Null when there is nothing to show (the reader may not see the rate, or nothing carries a rate); a screen then
+ * prints nothing, not "0", which would claim a price that was never set.
  */
 export const formatAmounts = (
   amounts: AttendanceAmount[] | null | undefined,

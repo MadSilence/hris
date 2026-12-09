@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import { Combobox } from "./Combobox";
 
-/** A dropdown is its own search (the designers' hub fixes A18, 2026-11-19). */
 describe("Combobox", () => {
   const options = [
     { value: "de", label: "Germany" },
@@ -70,7 +69,7 @@ describe("Combobox", () => {
     expect(onChange).toHaveBeenLastCalledWith("fi");
     expect(field()).toHaveValue("Finland");
   });
-  // Walk 2026-12-05: a filter's "Add a condition" opened the new row's field list with the focus left on the page.
+  // Regression: "Add a condition" opened the new row's field list with the focus left on the page.
   it("takes the focus when it is opened from outside, so typing searches", () => {
     const Outside: React.FC = () => {
       const [open, setOpen] = React.useState(false);

@@ -13,7 +13,7 @@ import { rootMessages } from "@/i18n/AreaMessages";
 import { SentryBrowser } from "@/components/providers/SentryBrowser";
 import { monitoringConfigFromEnv } from "@/lib/monitoring";
 
-/** A page names itself; the product's name follows (SPEC § 2: "Acme · noddo" inside a workspace). */
+/** A page names itself; the product's name follows: "Acme · noddo" inside a workspace. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("navigation");
   return {
@@ -29,11 +29,11 @@ type AppRootLayoutProps = {
 };
 
 /*
- * `data-theme` and the accent sit on <html> together (SPEC § 17). The accent is the workspace's, decided on
+ * `data-theme` and the accent sit on <html> together. The accent is the workspace's, decided on
  * the server so the first frame already wears it; the dark theme's tokens exist but no switch is offered yet.
  */
 const AppRootLayout: React.FC<AppRootLayoutProps> = async ({ children }) => {
-  // `locale`: the reader's language (I18N.md § 5) — `lang` tells the browser and assistive tech what it is reading.
+  // `locale`: the reader's language — `lang` tells the browser and assistive tech what it is reading.
   const [env, workspace, locale, messages] = await Promise.all([getPublicEnv(), workspaceAccent(), getLocale(), rootMessages()]);
   const accent = accentAttributes(workspace);
 
@@ -48,10 +48,10 @@ const AppRootLayout: React.FC<AppRootLayoutProps> = async ({ children }) => {
       suppressHydrationWarning
     >
     <body>
-    {/* Errors to Sentry from the browser, with the server's config read now (HARDENING_PLAN 7.10); nothing without a DSN. */}
+    {/* Errors to Sentry from the browser, with the server's config read now; nothing without a DSN. */}
     <SentryBrowser config={monitoringConfigFromEnv()}/>
     {/* The locale from `i18n/request.ts`; of the catalogue only what the shells read — each area adds its own
-        (`i18n/AreaMessages`, HARDENING_PLAN 5.6). */}
+        (`i18n/AreaMessages`). */}
     <NextIntlClientProvider messages={messages}>
       <LocaleBridge/>
       <AppProviders env={env}>{children}</AppProviders>

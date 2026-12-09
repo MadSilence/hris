@@ -56,7 +56,6 @@ export class HrisApiTimeOffPoliciesClient {
     );
   }
 
-  /** The catalogue as a file. Raw, because the body is a spreadsheet rather than JSON. */
   /** Copy a policy and everything hanging off it, as a draft. */
   public async duplicate(id: string, name: string): Promise<CreateResponse> {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/${id}/duplicate`, {

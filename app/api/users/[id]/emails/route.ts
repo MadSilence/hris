@@ -10,7 +10,7 @@ const intParam = (value: string | null): number | undefined => {
   return Number.isInteger(n) ? n : undefined;
 };
 
-/** A page of a person's emails and their address's block (EM10). Java decides who may read it. */
+/** A page of a person's emails and their address's block. Java decides who may read it. */
 export const GET = apiRequestWrapper(async (req: Request, context: RouteContext) => {
   const { id } = await context.params;
   const params = new URL(req.url).searchParams;

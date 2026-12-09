@@ -14,7 +14,7 @@ const reader = (permissions: Grants): EffectiveAccess => ({
 
 const importItem = settingsGroups.flatMap((group) => group.items).find((item) => item.href === "/settings/general/import")!;
 
-/** I-B6: whoever may run one of the three import kinds finds the page, and nobody else is offered it. */
+/** Whoever may run one of the three import kinds finds the page, and nobody else is offered it. */
 describe("the Import & export entry", () => {
   it.each<[string, Grants]>([
     ["a company-wide profile editor", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],

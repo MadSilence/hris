@@ -11,7 +11,7 @@ updated: 2026-11-13
 Someone who has a noddo company but is not on its address lands on the root (noddo.so) and needs to get to their company's login. They type the company address (A1), or continue to the one this browser remembers (A2). Someone who forgot the address asks for it by email (A3) and is told to check their inbox (A4).
 
 ## Where it lives
-`<root>/login` (A1, A2), `<root>/login/find` (A3, A4). Public, no session. Root screens are always noddo's own brand (Wine) — there is no company yet (DESIGN_SYSTEM § 4). Behaviour: Notion `SOCIAL_SIGN_IN_DESIGN` § 14.1; addresses: `COMPANY_ADDRESSES.md`.
+`<root>/login` (A1, A2), `<root>/login/find` (A3, A4). Public, no session. Root screens are always noddo's own brand (Wine) — there is no company yet (DESIGN_SYSTEM § 4). Behaviour: `(claude)/technical_documentation/LOGIN.md`; addresses: `COMPANY_ADDRESSES.md`.
 
 ## Common to every login screen (all `sign-in-*` and `first-run-*` folders refer here)
 Approved by the owner (Ulia) on 2026-11-11 … 13; the full reasoning per decision is in `decisions-for-petya.md` (shipped with this handoff).
@@ -118,12 +118,12 @@ See "Common". A2's company tile is new (`RememberedCompany`): 56 logo tile, name
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** `/login` and `/login/find` on the root — `components/modules/auth/layout` (`AuthSplit`, `RingGrid`,
-  `AuthHeading`, `AuthBack`), `components/modules/companyAddress`. Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+  `AuthHeading`, `AuthBack`), `components/modules/companyAddress`. Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
   - A2's remembered company shows its public logo and name (Q-14, as recommended: `readRememberedCompany`,
     `CompanyAddressStep` `CompanyTile`); without them, the address only.
   - The pane's slogan "Every yes, handled." has only a placeholder Russian line of the code side's («Каждое «да» — в
-    деле.») until the designers give one (`SIGN_IN_PLAN.md` A3).
+    деле.») until the designers give one.
 
 ## Built from design-fixes-login-1
 - **An address with no company** (R3, the owner's call of 19 Nov): A1 now asks before it follows the address, and stays with the field error "We can’t find that company. Check the address, or find your company by email." ("find your company by email" → A3). This replaces "goes to that address's own 'no such company' page" under States → Error. A company address visited directly (`unknown.<root>/login` and every step under it) is sent to the root at `/login/unknown?address=unknown`: A1 with the address typed in and the same error. If the check itself cannot be made (the backend is down), A1 follows the address as before.
@@ -134,6 +134,12 @@ See "Common". A2's company tile is new (`RememberedCompany`): 56 logo tile, name
 ### Built from the designers' answers of 2026-11-20 (2026-11-23)
 - AQ-20: the colour pane grows with the window — 520 at 1280 × window ÷ 1280, never smaller, stopping at 1920 — and
   everything in it (rings, wordmark, slogan or company name) scales with it (`--auth-grow` as the pane's `zoom`,
-  `styles/globals.css`; `technical_documentation/ui/DESIGN_SYSTEM.md` § 9).
+  `styles/globals.css`; `technical_documentation/ui/DESIGN_SYSTEM.md` § 9). `--auth-grow` is
+  `tan(atan2(100vw, 1280px))` — the window ÷ 1280 as a plain number; the pane's width is
+  `calc(520px * var(--auth-grow))`, only `.auth-rings` and `.auth-orbit` take the factor, and the Appearance preview
+  pins it to 1. Every `sign-in-*` and `first-run-*` screen with a colour pane or ring art uses the same factor.
+  Superseded in part by the rules round (RULES-2026-11-30 § 14): **only the decorative art grows** — the ring grid and
+  the orbit; the logo tile, the company name, "powered by noddo", the slogan and its line, the padding and the form on
+  the white side (max 400, controls 44) stay at their drawn size.
 - DQ-15: the ten slogans are in § Words as strings for later; no code, no new locale.
 - Not seen in a browser.

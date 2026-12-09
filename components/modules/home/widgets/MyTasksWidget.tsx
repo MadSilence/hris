@@ -37,10 +37,7 @@ const addDays = (iso: string, days: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-/**
- * Overdue: the due date has passed with the task still open (LW08 notes; K5). `dueReached` is also true on the due day
- * itself — a task due today read "Overdue / Today" and counted as overdue (walk of 2026-11-19).
- */
+/** Overdue: past the due date and still open. `dueReached` alone is also true on the due day itself. */
 export const isOverdueTask = (task: Pick<Task, "dueReached" | "dueDate">, today: string): boolean =>
   task.dueReached && (task.dueDate === null || task.dueDate < today);
 
@@ -53,10 +50,7 @@ const byDue = (a: Task, b: Task) => {
   return a.title.localeCompare(b.title);
 };
 
-/**
- * Ticks a task done on Home, held on the server with Undo (DECISIONS.md § "Undo and the Admin role"). While held, the
- * server already reads the task as done for its author (U-4), so re-reading the lists is all the page does.
- */
+/** Ticks a task done, held on the server with Undo; the server already reads it as done, so re-reading the lists is enough. */
 export const useTickTask = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
@@ -64,22 +58,18 @@ export const useTickTask = () => {
     holdWithUndo({
       kind: "TASK_COMPLETE",
       targetId: task.id,
-      // `POST /tasks/{id}/complete`'s own body; a task ticked on Home has nothing attached.
+      // A task ticked on Home has nothing attached.
       payload: { documentId: null },
       message: t("myTasks.done"),
       invalidate: () =>
         Promise.all([
           queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
-          // The one list (A1) and the inbox.
           queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] }),
         ]),
     });
 };
 
-/**
- * The round checkbox of a task (SPEC § 13.11): 18, white, a 1 px border at full opacity — nothing looks disabled (K2).
- * Ticked, it fills with the accent. A task that cannot be closed in one tick opens its page instead.
- */
+/** The round checkbox of a task. A task that cannot be closed in one tick opens its page instead. */
 const TaskCheck: React.FC<{ done: boolean; label: string; onTick: () => void; tabIndex?: number }> = ({ done, label, onTick, tabIndex }) => (
   <button
     type="button"
@@ -99,9 +89,8 @@ const TaskCheck: React.FC<{ done: boolean; label: string; onTick: () => void; ta
 );
 
 /**
- * Tasks assigned to the reader, by processes and by people (`home-widgets` § 8): overdue first, then by due date.
- * **Ticking one closes it on Home** — held on the server with Undo — and it stays crossed out until the day ends, then
- * leaves (PRODUCT-RULES 15). Only a task with nothing to fill can be ticked here; the rest open on /tasks.
+ * Tasks assigned to the reader, overdue first, then by due date. Ticking one closes it here (held with Undo); it stays
+ * crossed out until the day ends. Only a task with nothing to fill can be ticked; the rest open on /tasks.
  */
 export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -110,7 +99,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const settings = useUserSettings();
   const query = useMyTasks(true);
   const tickTask = useTickTask();
-  // Ticked and on its way to the server — not held here: it is done once the hold answers and the list is read again.
+  // Ticked and on its way to the server; done once the hold answers and the list is read again.
   const [ticking, setTicking] = useState<ReadonlySet<string>>(new Set());
   const tick = (task: Task) => {
     setTicking((now) => new Set(now).add(task.id));
@@ -148,7 +137,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const doneToday = (task: Task) => isDone(task) && (ticking.has(task.id) || (task.completedAt ?? today).slice(0, 10) === today);
   const open = all.filter((task) => (task.status === "OPEN" || task.status === "WAITING") && !ticking.has(task.id)).sort(byDue);
   const shown = [...open, ...all.filter(doneToday)];
-  // K1: today's tasks only — an overdue one is not "due today".
+  // Today's tasks only — an overdue one is not "due today".
   const dueToday = open.filter((task) => task.dueDate === today).length;
   const overdue = open.filter((task) => isOverdueTask(task, today)).length;
   const doneThisWeek = all.filter((task) => isDone(task) && ((task.completedAt ?? today).slice(0, 10) >= weekAgo)).length;
@@ -179,11 +168,11 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     const done = isDone(task);
     const overdueRow = !done && isOverdueTask(task, today);
     const process = task.processType ? t(`processes.types.${task.processType}`) : "";
-    // Never the reader's own name (W11's rule): their own self-review read "Sun · Petr Kastahlod" (walk of 2026-11-19).
+    // Never the reader's own name.
     const person = task.subject?.id && task.subject.id === userId ? "" : task.subject?.name ?? "";
-    // Large: "Onboarding · Ana Silva" (K7); Medium: the process, or the person when there is none.
+    // Large: "Onboarding · Ana Silva"; Medium: the process, or the person when there is none.
     const from = large && process && person ? t("myTasks.processOf", { process, person }) : process || person;
-    // A6: the day by its weekday while it is this week — "Thu", "Today".
+    // The day by its weekday while it is this week — "Thu", "Today".
     const when = task.dueDate ? dates.day(task.dueDate, { hideYear: true }) : "";
     const line = done
       ? t("myTasks.doneFrom", { hasFrom: from ? "yes" : "no", from })
@@ -207,7 +196,6 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             {line && <span className={TWO_LINE_ROW.line}>{line}</span>}
           </span>
           {overdueRow ? (
-            // K5: "Overdue" in the error text, the day under it.
             <span className="flex shrink-0 flex-col items-end">
               <span className="text-hint font-medium text-status-declined-text">{t("myTasks.overdue")}</span>
               {task.dueDate && <span className="text-hint text-tertiary">{dates.day(task.dueDate, { hideYear: true })}</span>}

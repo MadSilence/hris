@@ -5,9 +5,8 @@ import type { AgreementRow } from "@/models/hub";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 
 /**
- * One card of *Waiting on you* (`home-widgets` § 1). Only the kinds that have a module today (DECISIONS.md § "The home
- * redesign"): leave and its cancellations and an automation's approval to **decide**; tasks and review steps to
- * **do**; for HR, a failed automation run to **read**. A kind is one more source here when its module arrives.
+ * One card of *Waiting on you*: leave, its cancellations and an automation's approval to **decide**; tasks and review
+ * steps to **do**; for HR, a failed automation run to **read**.
  */
 export type DeckCard =
   | { key: string; group: "DECIDE"; kind: "TIME_OFF"; request: TimeOffRequest }
@@ -15,15 +14,15 @@ export type DeckCard =
   | { key: string; group: "DECIDE"; kind: "AUTOMATION"; task: Task }
   | { key: string; group: "DO"; kind: "TASK"; task: Task }
   | { key: string; group: "DO"; kind: "REVIEW"; task: Task }
-  /** A must-read page waiting for the reader's yes (COMPANY_HUB_DESIGN.md U3): read on its page, never agreed here. */
+  /** A must-read page waiting for the reader's yes: read on its page, never agreed here. */
   | { key: string; group: "DO"; kind: "AGREE"; agreement: AgreementRow }
-  /** A document to sign that no task stands for — sent from a profile (A1); signing opens its screen. */
+  /** A document to sign that no task stands for — sent from a profile; signing opens its screen. */
   | { key: string; group: "DO"; kind: "SIGN"; envelope: EnvelopeDTO }
   | { key: string; group: "READ"; kind: "FAILED_RUN"; run: AutomationsWeekRun };
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
 
-/** The key a card is skipped under (`homeSkipped`, Q-5) — a kind and an id. */
+/** The key a card is skipped under (`homeSkipped`) — a kind and an id. */
 export const cardKey = {
   timeOff: (id: string) => `time-off:${id}`,
   task: (id: string) => `task:${id}`,
@@ -33,15 +32,14 @@ export const cardKey = {
 };
 
 /**
- * The key a card is **read** under — a failed run's *Mark as read* (the owner, 2026-11-19, widgets W13): the run
- * leaves that person's deck for good. It is kept in the same `homeSkipped` list as the skip order, as
- * `read-run:<id>`, so it needs no storage of its own; the list's own cap lets the oldest fall off.
+ * The key a card is **read** under (a failed run's *Mark as read*, for good). Kept in the same `homeSkipped` list as
+ * `read-run:<id>`, so it needs no storage of its own; the list's cap lets the oldest fall off.
  */
 export const readKey = (key: string) => `read-${key}`;
 const isReadKey = (key: string) => key.startsWith("read-");
 
 /**
- * The line under a must-read page's name (W15, WALK_QUESTIONS § 42): "was updated" only for a page the person agreed
+ * The line under a must-read page's name: "was updated" only for a page the person agreed
  * to an earlier version of (`what` CHANGED, or OVERDUE — which the API sends only for such a page); a page they never
  * agreed to (`what` NEW) is one "to read and agree".
  */
@@ -81,7 +79,7 @@ const mergeByDue = (tasks: DeckCard[], agreements: DeckCard[]): DeckCard[] => {
 /**
  * The deck in its order: Decide (oldest first), then Do (by due date), then Read (newest first) — and behind them, in
  * the order they were skipped, the cards this person skipped. A card whose answer is held for Undo is not in it: the
- * server leaves it out of the reader's lists while it is held (DECISIONS.md § "Undo and the Admin role", U-4).
+ * server leaves it out of the reader's lists while it is held.
  */
 export const buildDeck = (input: {
   requests: TimeOffRequest[];

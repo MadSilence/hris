@@ -13,7 +13,7 @@ const standing = (over: Partial<PolicyStanding>): PolicyStanding => ({
   ...over,
 });
 
-describe("panelOrder — the owner's order of a person's balances (C5)", () => {
+describe("panelOrder — the owner's order of a person's balances", () => {
   it("puts a vacation policy first, however little it was used", () => {
     const order = panelOrder([
       standing({ name: "Sick", used: 9, left: 1 }),
@@ -30,7 +30,7 @@ describe("panelOrder — the owner's order of a person's balances (C5)", () => {
     expect(order.map((s) => s.name)).toEqual(["Vacation B", "Vacation A"]);
   });
 
-  it("orders the rest by use, and keeps every policy — an unused unlimited one last (Q24)", () => {
+  it("orders the rest by use, and keeps every policy — an unused unlimited one last", () => {
     const order = panelOrder([
       standing({ name: "Training", used: 1, left: 4 }),
       standing({ name: "Sick", used: 5, left: 5 }),

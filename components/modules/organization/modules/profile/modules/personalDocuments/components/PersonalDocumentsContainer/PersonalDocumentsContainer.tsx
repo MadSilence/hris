@@ -75,7 +75,7 @@ import { useHiddenColumns } from "@/components/hooks/useHiddenColumns";
 import { DOCUMENT_COLUMNS, DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT } from "../PersonalDocumentsFilesTable/PersonalDocumentsFilesTable";
 import type { DocumentsView } from "../../hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { FolderLookDialog } from "../modals/FolderLookDialog";
-import { uploadFileKey, type UploadFileStatus } from "../modals/UploadDocumentForm";
+import { uploadFileKey, type UploadDocumentFormValues, type UploadFileStatus } from "../modals/UploadDocumentForm";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useIsDemo } from "@/components/modules/demo";
@@ -157,7 +157,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const ownerFirstName = owner?.firstName?.trim() || null;
   const router = useRouter();
   const searchParams = useSearchParams();
-  // The Home card's Upload lands here with `?request=` (R7): its upload opens at once.
+  // The Home card's Upload lands here with `?request=`: its upload opens at once.
   const requestToOpen = searchParams?.get("request") ?? null;
   const clearRequestParam = React.useCallback(() => {
     const next = new URLSearchParams(searchParams?.toString() ?? "");
@@ -176,29 +176,30 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         ? t("documents.container.dropToPerson", { name: owner.firstName })
         : t("documents.container.dropToThese");
 
-  /*
-   * Nothing at all in this person's space — not a folder that happens to be empty, not a search that missed.
-   * Then the toolbar has nothing to act on and goes (design fixes of 2026-11-04, fix 7); the empty state
-   * carries the two actions instead.
-   */
   const isFiltered = search.trim() !== "";
   const atRoot = breadcrumbs.length <= 1;
-  // Blank is the person having nothing at all — every view empty, not just the one open.
+  // Blank is the person having nothing at all — every view empty, not just the one open. Then the toolbar goes and the
+  // empty state carries the two actions.
   const isBlank = atRoot && !isFiltered && !isLoading && !error && folders.length === 0 && viewCounts.ALL === 0;
   const viewIsEmpty = atRoot && !isFiltered && documents.length === 0;
   const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns("documents", DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT);
-  // The folder open now, for its tile in the trail (DT29).
+  // The folder open now, for its tile in the trail.
   const [openedFolder, setOpenedFolder] = useState<DocumentFolderDTO | null>(null);
   const categoryOf = (id: string | null | undefined) => (id ? categories?.find((c) => c.id === id) ?? null : null);
   const showVisibility = hasManagePermission || !isOwnSpace;
   const [lookState, setLookState] = useState<DocumentFolderDTO | null>(null);
   const [uploadFolderId, setUploadFolderId] = useState<string | null | undefined>(undefined);
-  // M3: what was dropped before the window opened, each file's progress, and a key that gives each opening a fresh form.
+  // What was dropped before the window opened, each file's progress, and a key that gives each opening a fresh form.
   const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
   const [uploadStatuses, setUploadStatuses] = useState<Record<string, UploadFileStatus>>({});
   const [uploadRound, setUploadRound] = useState(0);
   const [uploading, setUploading] = useState(false);
+  // A folder typed in the upload's Folder field, once made: a retry of the files that failed goes into it again.
+  const [uploadNewFolder, setUploadNewFolder] = useState<{ name: string; id: string } | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const openUpload = (folderId: string | null | undefined, files: File[] = []) => {
+    setUploadNewFolder(null);
+    setUploadError(null);
     setUploadFolderId(folderId);
     setDroppedFiles(files);
     setUploadStatuses({});
@@ -206,16 +207,35 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     setAddDocumentOpen(true);
   };
   /** One file after another, each with its own outcome: a refused one stays in the list with why; the rest go in. */
-  const uploadEach = async (values: { files: File[]; folderId?: string; categoryId?: string; visibility: DocumentVisibility; expiresOn?: string }) => {
+  const uploadEach = async (values: UploadDocumentFormValues) => {
     const todo = values.files.filter((f) => uploadStatuses[uploadFileKey(f)]?.state !== "done");
     setUploading(true);
+    setUploadError(null);
+    let folderId = values.folderId;
+    if (values.newFolderName) {
+      if (uploadNewFolder?.name === values.newFolderName) {
+        folderId = uploadNewFolder.id;
+      } else {
+        try {
+          const made = (await createFolder(values.newFolderName)) as { data?: { id?: string } } | undefined;
+          folderId = made?.data?.id;
+          if (folderId) setUploadNewFolder({ name: values.newFolderName, id: folderId });
+          resetCreateFolder();
+        } catch (e) {
+          setUploading(false);
+          setUploadError(messageOf(e) ?? messageForError(e) ?? "");
+          resetCreateFolder();
+          return;
+        }
+      }
+    }
     setUploadStatuses((prev) => ({ ...prev, ...Object.fromEntries(todo.map((f) => [uploadFileKey(f), { state: "waiting" as const }])) }));
     let failed = 0;
     for (const file of todo) {
       const key = uploadFileKey(file);
       setUploadStatuses((prev) => ({ ...prev, [key]: { state: "uploading" } }));
       try {
-        await uploadFiles([file], values.folderId ?? null, values.categoryId ?? null, values.visibility, values.expiresOn ?? null);
+        await uploadFiles([file], folderId ?? null, values.categoryId ?? null, values.visibility, values.expiresOn ?? null);
         setUploadStatuses((prev) => ({ ...prev, [key]: { state: "done" } }));
       } catch (e) {
         failed++;
@@ -240,10 +260,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   // The list and the trash both change when a document goes or comes back.
   const refreshAll = () => void queryClient.invalidateQueries();
 
-  /**
-   * Delete moves to the trash, which can be undone — so no dialog asking first, but a toast with Undo (the owner,
-   * 2026-11-05, D1; `lib/feedback/undoToast` says why the two are not the same thing).
-   */
+  /** Delete moves to the trash and can be undone: no dialog asking first, but a toast with Undo. */
   const deleteWithUndo = async (document: DocumentDTO) => {
     try {
       await deleteDocument(document.id);
@@ -252,7 +269,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       return;
     }
     showUndoToast({
-      // One line: the name is cut, "moved to trash" stays whole (T09, QA37).
+      // One line: the name is cut, "moved to trash" stays whole.
       message: (
         <span className="flex min-w-0 whitespace-pre">
           {t.rich("documents.table.movedToTrash", {
@@ -269,7 +286,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     });
   };
 
-  // Bulk selection (D2): the rows picked in the open folder; cleared when the folder or the filter changes.
+  // Bulk selection: the rows picked in the open folder; cleared when the folder or the filter changes.
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchMoveOpen, setBatchMoveOpen] = useState(false);
   const visibleIds = useMemo(() => documents.map((d) => d.id), [documents]);
@@ -310,6 +327,32 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     });
   };
 
+  /** Rows dropped on a folder tile: Move to… without the dialog, and Undo puts each file back where it was. */
+  const moveByDrag = async (folder: DocumentFolderDTO, ids: string[]) => {
+    const from = new Map(documents.map((d) => [d.id, d.folderId ?? null] as const));
+    const moving = ids.filter((id) => from.has(id) && from.get(id) !== folder.id);
+    if (moving.length === 0) return;
+    const result = await batchDocumentsAction({ operation: "move", ids: moving, targetUserId: userId, folderId: folder.id });
+    if (result.status === ActionStatus.ERROR) {
+      showError(new Error(result.errorMessage ?? t("documents.table.batchFailed")));
+      return;
+    }
+    clearSelection();
+    refreshAll();
+    showUndoToast({
+      message: t("documents.table.movedTo", { folder: folder.name }),
+      onUndo: async () => {
+        const back = new Map<string | null, string[]>();
+        moving.forEach((id) => back.set(from.get(id) ?? null, [...(back.get(from.get(id) ?? null) ?? []), id]));
+        for (const [folderId, group] of back) {
+          const undone = await batchDocumentsAction({ operation: "move", ids: group, targetUserId: userId, folderId });
+          if (undone.status === ActionStatus.ERROR) throw new Error(undone.errorMessage);
+        }
+        refreshAll();
+      },
+    });
+  };
+
   const zipUrl = `/api/documents/batch/zip?${new URLSearchParams(selectedIds.map((id) => ["ids", id])).toString()}`;
 
   const changeVisibility = async (document: DocumentDTO, visibility: DocumentVisibility) => {
@@ -319,7 +362,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       showError(new Error(result.errorMessage ?? t("documents.table.visibilityFailed")));
       return;
     }
-    // DT12: the change says itself — "Visible to Reza" / "Hidden from Reza".
+    // The change says itself — "Visible to Reza" / "Hidden from Reza".
     showSuccess(
       ownerFirstName
         ? visibility === "HR_ONLY" ? t("documents.table.hiddenFrom", { name: ownerFirstName }) : t("documents.table.visibleTo", { name: ownerFirstName })
@@ -330,14 +373,14 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const [moveDocumentState, setMoveDocumentState] = useState<DocumentDTO | null>(null);
   const [renameDocumentState, setRenameDocumentState] = useState<DocumentDTO | null>(null);
   const [previewState, setPreviewState] = useState<DocumentDTO | null>(null);
-  // Sending for signature and following it (documents-send-for-signature S01–S13).
+  // Sending for signature and following it.
   const envelopes = useEnvelopesForPerson(userId);
   const signingByDocument = useMemo(() => latestByDocument(envelopes.data), [envelopes.data]);
   const invalidateSigning = useInvalidateSigning();
   const [sendState, setSendState] = useState<{ document: DocumentDTO; again: EnvelopeDTO | null } | null>(null);
   const [signingState, setSigningState] = useState<DocumentDTO | null>(null);
   const ownerName = owner ? `${owner.firstName ?? ""} ${owner.lastName ?? ""}`.trim() : "";
-  // S08a: the signed copy's card at the foot of a completed signing, and opening it.
+  // The signed copy's card at the foot of a completed signing, and opening it.
   const signedCopyOf = (envelope: EnvelopeDTO) => {
     const copy = envelope.signedDocumentId ? documents.find((d) => d.id === envelope.signedDocumentId) : undefined;
     return copy ? { name: copy.name, folderName: copy.folderId ? folderNames.get(copy.folderId) ?? null : null } : null;
@@ -348,11 +391,11 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     before?.();
     setPreviewState(copy);
   };
-  // Requests (documents-requests): asking from here (R05, R01), and on one's own tab, what one is asked for (R07).
+  // Requests (documents-requests): asking from here, and on one's own tab, what one is asked for.
   const [requestState, setRequestState] = useState<{ replacing: DocumentDTO | null } | null>(null);
   const [expiryState, setExpiryState] = useState<DocumentDTO | null>(null);
   const myTasks = useMyTasks(false);
-  // R7: the requests I am asked to upload about this person — mine on my own tab, or someone else's I upload for.
+  // The requests I am asked to upload about this person — mine on my own tab, or someone else's I upload for.
   const myRequests = (myTasks.data ?? []).filter((task) => isDocumentRequest(task) && task.subject.id === userId);
 
   // Dropping anywhere on the tab uploads into the folder currently open, which is what people
@@ -384,7 +427,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
 
   return (
     <>
-      {/* DT5: no card around the tab — the toolbar sits under the tab row, flush with the tabs' left edge. */}
+      {/* No card around the tab — the toolbar sits under the tab row, flush with the tabs' left edge. */}
       <div
         className="relative flex h-full flex-col"
         onDragEnter={(e) => {
@@ -407,11 +450,11 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           setIsDraggingOver(false);
 
           const dropped = Array.from(e.dataTransfer.files ?? []);
-          // T07: letting go opens Upload with the files in it, into the folder open now.
+          // Letting go opens Upload with the files in it, into the folder open now.
           if (dropped.length > 0) openUpload(undefined, dropped);
         }}
       >
-        {/* The drop target (SPEC § 2: the accent's subtle tint and its outline). Nothing marks the zone at rest (DT32). */}
+        {/* The drop target. Nothing marks the zone at rest. */}
         {isDraggingOver && (
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-accent bg-accent-subtle text-accent-text">
             <Icon icon={Upload04Icon} />
@@ -432,7 +475,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
               }}
             />
           )}
-          {/* T17: a tab that did not load shows no toolbar; T12: nor does a tab with nothing in it. */}
+          {/* A tab that did not load shows no toolbar; nor does a tab with nothing in it. */}
           {!isBlank && !(error && !showTrash) && (
             <div className="flex flex-none items-center gap-4">
               <PersonalDocumentsToolbar
@@ -447,7 +490,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
             </div>
           )}
 
-          {/* Inside a folder the trail says which (T01, DT29): Documents › its tile and name, and its count. */}
+          {/* Inside a folder the trail says which: Documents › its tile and name, and its count. */}
           {!showTrash && breadcrumbs.length > 1 && (
             <div className="flex-none">
               <PersonalDocumentsBreadcrumbs
@@ -507,9 +550,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 hint={t("documents.container.noResultsHint")}
               />
             ) : isEmpty && !atRoot ? (
-              // Only inside a folder. At the root an empty list is a view with nothing in it (Starred, Expiring) and
-              // keeps its switch with its own words (V2b) — this branch took it when the person had no folders, and
-              // empty Starred read "This folder is empty" with the switch gone (walk of 2026-11-23).
+              // Only inside a folder. At the root an empty view (Starred, Expiring) keeps its switch and its own words.
               <EmptyState
                 scene="documents"
                 title={t("documents.container.emptyFolderTitle")}
@@ -523,7 +564,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
               />
             ) : (
               <div className="flex min-h-full flex-col gap-6">
-                {/* Folders hide while searching: the search looks in every folder (T14). */}
+                {/* Folders hide while searching: the search looks in every folder. */}
                 {!isFiltered && (
                   <PersonalDocumentsFoldersSection
                     folders={folders}
@@ -533,12 +574,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     onDelete={canManage ? (folder) => setDeleteFolderState(folder) : undefined}
                     onUploadHere={canEdit ? (folder) => openUpload(folder.id) : undefined}
                     onDropFiles={canEdit ? (folder, files) => openUpload(folder.id, files) : undefined}
+                    onDropDocuments={canEdit ? (folder, ids) => void moveByDrag(folder, ids) : undefined}
                     onChangeLook={canEdit ? (folder) => setLookState(folder) : undefined}
                   />
                 )}
 
-                {/* WALK_QUESTIONS § 50: the bar takes the view tabs' row while rows are selected, so the list does not move
-                    under the pointer at the first tick (a second click landed on the header's box and took all 16). */}
+                {/* The bar takes the view tabs' row while rows are selected, so the list does not move under the pointer. */}
                 {selectedIds.length > 0 ? (
                   <SelectionBar
                     count={selectedIds.length}
@@ -556,7 +597,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     ]}
                   />
                 ) : atRoot && !isFiltered ? (
-                  // DT8, X2, DT31: each count in its pill, Starred and Expiring with their icons; Expiring is always there
+                  // Each count in its pill, Starred and Expiring with their icons; Expiring is always there
                   // ("Expiring 0"), and the switch stays in every view while the person has any file at all.
                   <div className="flex h-12 items-center">
                     <SegmentedControl
@@ -581,7 +622,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 ) : null}
 
                 {viewIsEmpty ? (
-                  // V2b (DT33): an empty view keeps the switch above it and says what the view is for.
+                  // An empty view keeps the switch above it and says what the view is for.
                   view === "STARRED" ? (
                     <EmptyState scene="documents" title={t("documents.container.starredEmptyTitle")} description={t("documents.container.starredEmptyBody")} />
                   ) : view === "EXPIRING" ? (
@@ -613,6 +654,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   onEditExpiry={canEdit ? (document) => setExpiryState(document) : undefined}
                   getDownloadUrl={documentService.getPersonalDocumentDownloadUrl}
                   selectedIds={new Set(selectedIds)}
+                  draggableToFolders={canEdit && !isFiltered && folders.length > 0}
                   onToggleSelected={toggleSelected}
                   onToggleAllSelected={toggleAllSelected}
                   hiddenColumns={hiddenColumns}
@@ -640,7 +682,6 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         </div>
       </div>
 
-      {/* T03 (DT6): New folder — "In Reza's documents", a live tile, Name, Color, Icon · Cancel · Add folder. */}
       {createFolderOpen && (
         <FolderLookDialog
           mode="create"
@@ -717,13 +758,13 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         isLoading={uploading || isUploadingFile}
         initialFiles={droppedFiles}
         statuses={uploadStatuses}
-        folders={folderOptions}
+        folders={folderOptions.filter((f) => f.id !== uploadNewFolder?.id)}
         categories={categories?.filter((c) => c.isActive)}
         personFirstName={isOwnSpace ? null : ownerFirstName}
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}
         defaultVisibility={isOwnSpace ? "VISIBLE_TO_EMPLOYEE" : "HR_ONLY"}
-        errorMessage={null}
+        errorMessage={uploadError}
         onCancelAction={() => {
           setAddDocumentOpen(false);
           resetUploadFile();
@@ -852,7 +893,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         </DialogContent>
       </Dialog>
 
-      {/* The preview (V2-Preview): rename in place, star, Move to trash, and the signing panel in its right column. */}
+      {/* The preview: rename in place, star, Move to trash, and the signing panel in its right column. */}
       <PreviewDocumentModal
         isOpen={!!previewState}
         document={previewState}

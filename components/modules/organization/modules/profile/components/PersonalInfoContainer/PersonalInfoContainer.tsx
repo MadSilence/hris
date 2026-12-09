@@ -53,20 +53,7 @@ type PersonalInfoContainerProps = { user?: User };
 /** Built-in groups' section ids start with this; custom groups are keyed by their own id. */
 const SYSTEM_GROUP_PREFIX = "sys-group:";
 
-/**
- * Has this value changed?
- *
- * Multi-value fields are **sets, not sequences** — the order the options were ticked in is not part
- * of the value. Comparing element by element reported a change where there was none, so reordering
- * a multi-select armed Save and re-submitted an identical selection.
- */
-/**
- * The form works in option **ids**, which is what the API reads and writes.
- *
- * This used to be a bridge — try the id, then the option's text, then give up — because a value was
- * read as its text and written as its id. It is an unwrap now, and there is nothing left to guess:
- * `{ id, label }` in, the id out.
- */
+/** The form works in option **ids**, which is what the API reads and writes: `{ id, label }` in, the id out. */
 const toOptionId = (raw: unknown): unknown => {
   if (raw == null) return raw;
   const id = optionValueId(raw) ?? raw;
@@ -74,6 +61,10 @@ const toOptionId = (raw: unknown): unknown => {
   return typeof id === "string" ? bareOptionId(id) : id;
 };
 
+/**
+ * Has this value changed? Multi-value fields are **sets, not sequences**: the order the options were ticked in is
+ * not part of the value, so reordering a multi-select must not arm Save.
+ */
 const sameValue = (a: unknown, b: unknown): boolean => {
   if (Array.isArray(a) || Array.isArray(b)) {
     const norm = (v: unknown) =>
@@ -96,19 +87,15 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const { data: scheduledChanges } = useUserScheduledChanges(user?.id ?? "");
   // Whose decision each assigned value is: "From rule: …", or a hand value holding a rule off.
   const { data: provenance } = useAssignmentProvenance(user?.id ?? "");
-  // The run log is behind SETTINGS.AUTOMATIONS (AUTOMATIONS.md § 9), so the profile's copy is too.
+  // The run log is behind SETTINGS.AUTOMATIONS, so the profile's copy is too.
   const canSeeAutomationRuns = useCanAccess("SETTINGS.AUTOMATIONS", "VIEW");
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   /**
-   * The blocks open for editing — system and custom alike, by section id.
-   *
-   * Opening is still per block, by the block's own pencil: one page-wide Edit armed every field at
-   * once, which the owner rejected on the walk. What is no longer per block is the draft and Save
-   * (person-profile plan 9.3): every open block edits one draft, and the sticky bar saves all of it
-   * in one `PATCH`. So opening a second block cannot lose the first one's changes, and the other
-   * pencils no longer withdraw.
+   * The blocks open for editing — system and custom alike, by section id. Opening is per block, by its own pencil;
+   * the draft and Save are shared: every open block edits one draft and the sticky bar saves all of it in one
+   * `PATCH`, so opening a second block cannot lose the first one's changes.
    */
   const [openGroupIds, setOpenGroupIds] = useState<ReadonlySet<string>>(() => new Set());
   const [isSaving, setIsSaving] = useState(false);
@@ -140,10 +127,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       if (k.startsWith("attr:")) out[k.slice(5)] = src[k];
     }
 
-    // An option arrives as `{ id, label }` and the form works in ids, so the pair is unwrapped here,
-    // once, at the boundary: the select editor can match its items, the dirty check compares like
-    // with like, and Save sends what the API takes. Doing it per consumer is what left a
-    // single-select showing an empty control for a field that had a value.
+    // An option arrives as `{ id, label }` and the form works in ids, so the pair is unwrapped here, once, at the
+    // boundary: the select editor can match its items, the dirty check compares like with like, and Save sends what
+    // the API takes.
     for (const group of groups) {
       for (const attribute of group.attributes) {
         if (!(attribute.id in out)) continue;
@@ -159,8 +145,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     return out;
   }, [user?.custom, groups]);
 
-  // New values from the server replace the custom draft — as they always did — and close the custom
-  // blocks, whose editors would otherwise show a draft of values that are gone.
+  // New values from the server replace the custom draft and close the custom blocks, whose editors would otherwise
+  // show a draft of values that are gone.
   useEffect(() => {
     setInitialValues(valueMap);
     setDraftValues(valueMap);
@@ -219,9 +205,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   }, []);
   const hasErrors = Object.keys(fieldErrors).length > 0;
 
-  // Prefill empty, editable, default-capable fields with their configured default on edit.
-  // The capable set comes from the same helper the attribute editor uses, so a type that offers a
-  // default in settings always applies it here (PHONE used to be offered but never applied).
+  // Prefill empty, editable, default-capable fields with their configured default on edit. The capable set comes
+  // from the same helper the attribute editor uses, so a type that offers a default in settings always applies it here.
   const applyDefaults = (
     base: Record<string, unknown>,
     group: AttributeGroup
@@ -374,7 +359,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   };
 
   const onSave = async () => {
-    // Save is never greyed out (C2): a field that is wrong already says so beside itself, and the save waits.
+    // Save is never greyed out: a field that is wrong already says so beside itself, and the save waits.
     if (!user?.id || hasErrors) return;
 
     const attributes: Record<string, unknown> = {};
@@ -394,7 +379,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       // One request for every open block: the server checks each field it carries before writing
       // any, and refuses the whole save if one of them may not be written. A change of one's own email asks
       // "confirm it is you" and then confirms by a link to the new address; an admin's change of somebody else's
-      // applies at once (O4, QA32) — but over a protected account, where the server asks too.
+      // applies at once — but over a protected account, where the server asks too.
       const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
         version: openedAtVersion,
@@ -438,9 +423,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     );
   };
 
-  // Both queries, not just the groups: the field catalogue produces the system-field sections and
-  // half the sidebar, so painting before it lands showed a profile that looked like it had neither.
-  // The same defect was fixed in the People table — the flag was fetched and never read.
+  // Both queries, not just the groups: the field catalogue produces the system-field sections and half the
+  // sidebar, so painting before it lands shows a profile that looks like it has neither.
   if (isLoading || isCatalogueLoading) {
     return (
       <div className="flex items-center justify-center w-full h-full">
@@ -465,8 +449,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     );
   }
 
-  // Three different silences that used to look identical: nothing configured yet, configured but
-  // not visible to this reader, and everything fine.
+  // Three different silences: nothing configured yet, configured but not visible to this reader, and everything fine.
   const attributesNotice = !groups.length
     ? t("profile.fields.noneConfigured")
     : !visibleGroups.length
@@ -474,8 +457,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       : null;
 
   return (
-    // Below lg the section list gives its column back: beside a 260 px list the fields were squeezed into a box that
-    // cut their values and scrolled sideways (walk of 2026-11-12, a 900 px window).
+    // Below lg the section list gives its column back: beside the list the fields are squeezed into a box that
+    // cuts their values and scrolls sideways.
     <div className="grid h-full min-h-0 w-full grid-cols-1 gap-7 bg-page lg:grid-cols-[260px_1fr]">
         <div className="hidden h-full min-h-0 lg:block">
           <PersonalInfoSidebar

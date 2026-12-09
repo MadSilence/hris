@@ -28,7 +28,7 @@ const LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsof
 export type ProviderReturn = "connected" | "confirmed" | "failed" | "inUse" | null;
 
 /**
- * *My Preferences → Ways to log in* (SOCIAL_SIGN_IN_DESIGN.md § 5.5, § 6.1): the password — set it when there is none,
+ * *My Preferences → Ways to log in*: the password — set it when there is none,
  * remove it while another way in remains — and Google and Microsoft, connected or not. Every change asks "confirm it is
  * you" first; the last way in cannot go, and Java says so in one sentence.
  */
@@ -37,7 +37,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const formatDate = useDateFormatter();
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
-  // L5: somebody acting as this person sees none of their ways in (live walk of 2026-11-13: the list showed).
+  // Somebody acting as this person sees none of their ways in.
   const { isImpersonating } = useImpersonationContext();
   const overview = useQuery<SignInOverviewDTO>({
     queryKey: SIGN_IN_OVERVIEW_QK,
@@ -144,7 +144,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   );
 }
 
-/** *Set a password* — no current one to ask for; step-up stands in for it (§ 5.5). Also the welcome's W1. */
+/** *Set a password* — no current one to ask for; step-up stands in for it. */
 export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => Promise<unknown> }) {
   const t = useTranslations("settings");
   const tAuth = useTranslations("auth");

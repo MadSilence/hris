@@ -12,12 +12,8 @@ type Props = {
 };
 
 /**
- * The profile's block navigation.
- *
- * It used to be a stack of full-width buttons, which read as a toolbar rather than a place you are
- * in: every entry looked equally loud and the active one was told apart by a fill alone. Now it is
- * a quiet list with one accent — the marker on the section you are reading — so the eye finds
- * "where am I" before it reads any label.
+ * The profile's block navigation: a quiet list with one accent — the marker on the section being read — so the eye
+ * finds "where am I" before it reads any label.
  */
 export const PersonalInfoSidebar: React.FC<Props> = ({ sections, activeId, onSelect }) => {
   return (

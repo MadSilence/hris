@@ -93,7 +93,7 @@ export class HrisTimeOffRequestsService {
     return hrisApiTimeOffRequestsClient.reject(id, body);
   }
 
-  /** An administrator's decision over the chain — Approve Anyway, or Reject Anyway with an optional comment (AQ-13). */
+  /** An administrator's decision over the chain — Approve Anyway, or Reject Anyway with an optional comment. */
   public async decideAnyway(
     id: string,
     decision: "APPROVE" | "REJECT",

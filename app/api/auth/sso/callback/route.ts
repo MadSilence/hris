@@ -11,7 +11,7 @@ import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
  */
 export const GET = async (req: NextRequest) => {
   const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
-  // `request.url` is the URL before a middleware rewrite (hris/CLAUDE.md): build redirects from the host.
+  // `request.url` is the URL before a middleware rewrite: build redirects from the host.
   const origin = requestOrigin(req.headers, publicConfig.web);
   if (host.kind !== "company") return ssoFailed(origin);
   const store = await cookies();

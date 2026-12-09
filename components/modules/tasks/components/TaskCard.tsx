@@ -9,13 +9,7 @@ import { isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { Face, TickSlot, firstNameOf } from "./TaskPieces";
 
-/**
- * Who a card's and a row's meta names (profile-tasks § Layout 4, tasks-page § Layout 5):
- * - `assignee` — the profile tab: who does it, face 18 + first name;
- * - `subject` — My tasks on the page: whom it is about, face 18 + full name;
- * - `subjectName` — All tasks: whom it is about, the full name without a face (the tick slot already shows the doer);
- * - `none` — the employee's own page: every task is about her.
- */
+/** Who a card's meta names; `subjectName` has no face because the tick slot already shows the doer. */
 export type TaskWho = "assignee" | "subject" | "subjectName" | "none";
 
 /** The words after the person: the date when late (amber), "after Welcome meeting" while waiting. */
@@ -44,12 +38,7 @@ export const WhoLabel: React.FC<{ task: Task; who: TaskWho; className?: string }
   );
 };
 
-/**
- * A task in a column (`TaskCard`, profile-tasks § Layout 4): white, radius 10, level 1, 10 × 12 inside. The left slot is
- * the tick, a face or the hourglass; the title takes two lines then …; the meta is the person · the date when late
- * (amber) · "after …" while waiting. A card just added wears a soft accent ring for a moment (TM2). Hovered, a card
- * whose date the reader may move shows the small calendar button (TM3) — passed in as `move`.
- */
+/** A task in a column. `move` is the hover button shown when the reader may move the date. */
 export const TaskCard: React.FC<{
   task: Task;
   today: string;
@@ -93,8 +82,7 @@ export const TaskCard: React.FC<{
             {parts.map((part, i) => (
               <React.Fragment key={part}>
                 {(who !== "none" || i > 0) && <span aria-hidden>·</span>}
-                {/* The date never cuts; "after …" gives up its room before the name does, or the name shrank to one
-                    letter (walk 2026-11-30). */}
+                {/* The date never cuts; "after …" gives up its room before the name does. */}
                 <span
                   title={part === meta.late ? undefined : part}
                   className={cn(

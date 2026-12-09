@@ -17,6 +17,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createUserAction } from "@/components/modules/organization/components/AddPerson/actions/createUserAction";
 import { FieldError } from "@/components/desact/field-error";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 
 type Props = {
   open: boolean;
@@ -36,14 +37,8 @@ const buildSchema = (t: OrganizationT) =>
   });
 
 /**
- * Adds a person from two fields.
- *
- * The result is a **draft**: a record with a name, not an employee, not in the directory, and with no
- * invitation sent. So the dialog does not leave the reader on a list the person is missing from — it
- * opens the new profile, which is where *Invite* lives.
- *
- * A hire date today or earlier enters somebody already working here; a later one, or none, somebody
- * who has not started (LIFECYCLE_PROCESSES.md § 2).
+ * Adds a person as a **draft** — not in the directory, no invitation sent — so it opens the new profile (where *Invite*
+ * lives) rather than a list the person is missing from.
  */
 export function AddPersonModal({ open, onCloseAction }: Props) {
   const router = useRouter();
@@ -82,6 +77,14 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   }, [open]);
 
   const busy = formik.isSubmitting;
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  // What was typed is not thrown away on Escape or a click outside: a dirty form asks first.
+  const requestClose = () => {
+    if (busy) return;
+    if (formik.dirty) setConfirmClose(true);
+    else onCloseAction();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -91,7 +94,8 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v && !busy) onCloseAction(); }}>
+    <>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
       <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("addPerson.title")}</DialogTitle>
@@ -166,7 +170,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>
+          <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
             {tCommon("actions.cancel")}
           </Button>
           <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
@@ -175,5 +179,14 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal
+      isOpen={confirmClose}
+      onCancelAction={() => setConfirmClose(false)}
+      onConfirmAction={() => {
+        setConfirmClose(false);
+        onCloseAction();
+      }}
+    />
+    </>
   );
 }

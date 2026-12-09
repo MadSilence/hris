@@ -17,7 +17,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>
 );
 
-describe("useAccess (HARDENING_PLAN 5.1)", () => {
+describe("useAccess", () => {
   afterEach(() => localStorage.clear());
 
   it("draws from the last answer this browser had while /me/access is asked again", () => {

@@ -42,9 +42,8 @@ const fileStatus = (status: string | null, t: AttendanceTranslator) => {
 };
 
 /**
- * The summary sheet's columns, in the file's order — `AttendanceExportService.summaryColumns`. The
- * table's columns are not these: the file adds Email and Status, and splits the amount from its
- * currency so a spreadsheet can sum it. The preview promises the file, so it prints the file.
+ * The summary sheet's columns, in the file's order — `AttendanceExportService.summaryColumns`. Not the table's:
+ * the file adds Email and Status and splits amount from currency so a spreadsheet can sum it. The preview prints the file.
  */
 const fileColumns = (money: boolean, t: AttendanceTranslator): FileColumn[] => [
   { key: "email", labelKey: "columns.email", value: (r) => r.person.email ?? "" },
@@ -82,10 +81,8 @@ const periodLabel = (from: string, to: string, formatDisplayDate: DateFormatter)
   `${formatDisplayDate(from, { style: "medium" })} – ${formatDisplayDate(to, { style: "medium" })}`;
 
 /**
- * Export what the overview shows. Before the file is made, the dialog says what it will be made from
- * (the owner, 2026-09-28): the period, the search and every filter as read-only chips, how many
- * people, and the first rows of the summary exactly as the file will have them. A filtered list and
- * an unfiltered one look identical from inside an ordinary export dialog; this one does not.
+ * Export what the overview shows. Before the file is made, the dialog says what it will be made from: the period, the
+ * search and every filter as read-only chips, how many people, and the first summary rows exactly as in the file.
  */
 export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, view, fields, total, rows }) => {
   const t = useTranslations("attendance");

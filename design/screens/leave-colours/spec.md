@@ -58,8 +58,15 @@ Built 2026-11-20 (the code side).
 - **Dark values are ours** (no dark sheet came): a deep fill, a light text at 9 : 1, an edge within 4° of your hue,
   3 : 1 on a dark card and on its fill, every two edges 6 apart for normal vision and 2.5 under the three
   colour-vision deficiencies — `test/leavePalette.test.ts`, which also checks the light values against the table above.
-  Nine pairs of the light edges fall under that floor (listed in the test and in `DESIGN_SYSTEM.md` § 7) — for you to
-  look at, not changed.
+  Distances are OKLab × 100; the deficiencies are protanopia, deuteranopia and tritanopia. Nine pairs of the light
+  edges fall under that floor — plum–indigo, mustard–bronze and bronze–orange for normal vision; olive with bronze and
+  orange for protanopia; berry–teal and the three of mustard, bronze, orange for deuteranopia. The test lists them as
+  known; the name beside the colour carries the difference. For you to look at, not changed. The pale fills are held
+  to no distance — the dot and the name tell them apart.
+- **A policy picks from eleven** in K01's order, a new one opening on the first nobody uses (the backend picks the
+  same); Gray is never offered — it is "Away", leave whose type the reader may not see. The marker sits 8 px before
+  the name. Lilac, Orange, Mustard and Olive also joined the tag palette, with their own test
+  (`test/tagPalette.test.ts`).
 - **Marker**: `components/ui/PolicyMarker` is the dot on a tint (16 / 8); `size="sm"` 14 / 7 for a 28-high select,
   `pending` the 16 dashed ring. Every place it was the 16 × 6 pill now shows the dot.
 - **Approved / pending**: the company calendar's bars, the profile Time off calendar and its legend, Who's out's lanes —

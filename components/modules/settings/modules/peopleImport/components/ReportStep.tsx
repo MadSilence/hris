@@ -17,9 +17,9 @@ type Props = {
 };
 
 /**
- * Step 6 (design § 3): what was created, what failed and why, the invitations. A row fails here only
+ * Step 6: what was created, what failed and why, the invitations. A row fails here only
  * when something changed after the check — and when one did, the invitations were held back, so the
- * report offers them instead (design § 9).
+ * report offers them instead.
  */
 export const ReportStep: React.FC<Props> = ({ anImport, onStartAnother }) => {
   const t = useTranslations("peopleImport");

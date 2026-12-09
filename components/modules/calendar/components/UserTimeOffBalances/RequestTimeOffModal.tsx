@@ -30,7 +30,7 @@ import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
-import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
@@ -43,7 +43,7 @@ import {
   WHOLE_DAYS,
   type DayParts,
 } from "@/components/modules/timeOff/lib/dayParts";
-import { spanOf } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 type Props = {
   isOpen: boolean;
@@ -54,31 +54,15 @@ type Props = {
   initialEndDate?: string;
   /** Whose leave this is, when it is not the reader's own — the title names them. */
   forName?: string;
-  /** "Edit dates" on one's own waiting request (AQ16a): the window filled in with it, saved as an edit. */
+  /** "Edit dates" on one's own waiting request: the window filled in with it, saved as an edit. */
   editing?: TimeOffRequest;
   onCloseAction: () => void;
 };
 
 /**
- * **The request window** (profile-time-off Q13–Q17, approved by the owner 2026-11-20; it replaced the 800 dialog of
- * 2026-11-04): 520 wide, radius 24. The policy; a month to pick the days on — the first click the start, the second
- * the end; the balance row ("−3 working days" · "15 / days left after", red when short and still sendable, "No
- * limit", or "Pick the days on the calendar" before anything is picked); the note; who it goes to; Cancel and
- * **Request 3 days**, never disabled — pressing it with nothing picked says so under the month.
- *
- * The count is the server's alone (W9): until it answers, the row's figures shimmer and the button says "Request time
- * off" — no calendar-day guess that then changes under the reader. Opened on one's own waiting request (`editing`,
- * W13) it is titled "Edit dates" and its button reads "Save".
- *
- * **Half days** (TIME_OFF.md § "Half days" 9, built by us and sent to the designers as built — H1 b): only on a policy that offers
- * them, under the month — "Full day · Morning · Afternoon" for one day, "First day: Full day · From afternoon" and
- * "Last day: Full day · Morning only" for a range. The count is asked with the halves, so the row and the button follow
- * the server ("Request 2.5 days"). Picking other days keeps the halves only while the shape — one day or a range — stays
- * the same and the pair stays valid; an edit always sends the halves it shows, as leaving them out makes them whole.
- *
- * Not in it, as drawn: no "now" figure, no repeated dates, no "also off". A request reaching into the next balance
- * period is split by date (B6) and the balance row becomes one row per period; counting in weeks waits on AQ-14; the
- * coverage warning after sending stays as it was.
+ * The request window. The submit button is never disabled — pressing it with nothing picked says so. The count is the
+ * server's alone: figures shimmer until it answers, no calendar-day guess. Half days only on a policy that offers
+ * them; an edit always sends the halves it shows, as leaving them out makes them whole.
  */
 export const RequestTimeOffModal: FC<Props> = ({
   isOpen,
@@ -99,6 +83,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const editMutation = useEditTimeOffRequest();
   const sending = createMutation.isPending || editMutation.isPending;
   const shortDates = useShortDates();
+  const spanText = useLeaveSpanText();
   const { company } = useCompanyData();
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const { data: holidayRows } = useUserPublicHolidays({ userId });
@@ -108,7 +93,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   );
 
   // Only the periods a request could fall into — one row per assignment, the earliest period not yet over; a
-  // VACATION policy first, and so picked by default (the owner, 2026-11-05).
+  // VACATION policy first, and so picked by default.
   const selectable = useMemo(() => {
     const today = dateToISO(new Date());
     const open = balances.filter((b) => !b.periodEnd || b.periodEnd >= today);
@@ -124,7 +109,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const [assignmentId, setAssignmentId] = useState(editing?.assignmentId ?? selectable[0]?.assignmentId ?? "");
   const [startDate, setStartDate] = useState(editing?.startDate ?? initialStartDate ?? "");
   const [endDate, setEndDate] = useState(editing?.endDate ?? initialEndDate ?? initialStartDate ?? "");
-  /** The first day is picked and the second is awaited — the band follows the pointer (DATE-RANGE). */
+  /** The first day is picked and the second is awaited — the band follows the pointer. */
   const [awaitingEnd, setAwaitingEnd] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [cursor, setCursor] = useState(() => {
@@ -156,7 +141,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const picked = Boolean(startDate && pickedEnd);
   const oneDay = startDate === pickedEnd;
   // Halves where the policy offers them — and on an edit of a request that already has one, so it can be kept or made
-  // whole; the server judges it by today's rules (TIME_OFF.md § "Half days" 6).
+  // whole; the server judges it by today's rules.
   const offerHalves = allowsHalfDays(policy?.minRequestUnit) || Boolean(editing && hasHalf(spanOf(editing)));
   const sent = sentDayParts(offerHalves, oneDay, parts);
   const { data: durationPreview, isError: countFailed } = useTimeOffRequestDuration(
@@ -165,21 +150,21 @@ export const RequestTimeOffModal: FC<Props> = ({
     pickedEnd,
     sent,
   );
-  // The server's count, or nothing yet (W9): no client estimate stands in for it.
+  // The server's count, or nothing yet: no client estimate stands in for it.
   const counting = picked && Boolean(selected) && !durationPreview && !countFailed;
   const days = picked ? (durationPreview?.amount ?? 0) : 0;
   const unit = unitOf(policy, durationPreview ? durationPreview.countingMode === TimeOffPolicyCountingMode.WorkingDays : undefined);
-  // What a request is checked against: the balance minus what waits for approval (U7). Edited, the request's own
+  // What a request is checked against: the balance minus what waits for approval. Edited, the request's own
   // reserve comes back first — it is replaced, not added to.
   const available = selected
     ? (selected.availableBalance ?? selected.currentBalance) + (editing?.status === "PENDING" ? editing.requestedAmount : 0)
     : 0;
   const after = available - days;
-  // A half-day holiday among the picked days costs half a day (U5, Q13h) — the server says which they are. Not
-  // said of a request that counts nothing: an afternoon on such a day is the holiday's whole (TIME_OFF.md § "Half
-  // days" 4), and "counts as half a day" would be false.
+  // A half-day holiday among the picked days costs half a day — the server says which they are. Not
+  // said of a request that counts nothing: a second half on such a day is the holiday's whole, and
+  // "counts as half a day" would be false.
   const halfDays = picked && days > 0 ? (durationPreview?.halfDayHolidays ?? []) : [];
-  // A range reaching into the next balance period is split by date between the two (B6): each period is charged its
+  // A range reaching into the next balance period is split by date between the two: each period is charged its
   // own days and judged on its own balance. The server says what each gives and has; a waiting request being edited
   // gets its own share back on each side, as it does on one.
   const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p, i) => {
@@ -201,8 +186,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   const pickDay = (iso: string) => {
     setFieldErrors((f) => ({ ...f, dates: undefined }));
-    // A refusal was about the days it was sent with; left up, "No balance covers these dates" stood under days it
-    // had never been asked about (the walk of 2026-11-23).
+    // A refusal was about the days it was sent with, not the new ones.
     setError(null);
     if (!awaitingEnd || !startDate || iso < startDate) {
       setParts((p) => keepDayParts(oneDay, true, p));
@@ -229,7 +213,7 @@ export const RequestTimeOffModal: FC<Props> = ({
       return { year: d.getFullYear(), month: d.getMonth() };
     });
 
-  // Never disabled (C2): pressing it with something missing says so under that field.
+  // Never disabled: pressing it with something missing says so under that field.
   const handleSubmit = async () => {
     const missing = {
       policy: assignmentId ? undefined : t("request.pickPolicy"),
@@ -319,31 +303,21 @@ export const RequestTimeOffModal: FC<Props> = ({
       );
     }
     if (periodRows.length === 2) {
-      // Across the period boundary the request is split by date (B6): each period shows what it gives and what is
-      // left of it after, under its own line.
       return (
-        <div className="flex flex-col gap-2">
-          {periodRows.map((p, i) => (
-            <LeaveBalanceRow
-              key={p.periodStart}
-              change={lengthOf(t, p.amount, unit, "−")}
-              note={i === 0
-                ? t("request.periodUntil", { date: formatDisplayDate(p.periodEnd ?? p.periodStart, { style: "medium" }) })
-                : t("request.periodFrom", { date: formatDisplayDate(p.periodStart, { style: "medium" }) })}
-              noLimit={unlimited ? t("noLimit") : undefined}
-              short={p.short}
-              value={formatDayAmount(p.after)}
-              unit={p.short
-                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
-                : t("leftAfter", { unit: bUnit, count: p.after })}
-            />
-          ))}
-        </div>
+        <SplitBalanceRow
+          change={lengthOf(t, days, unit, "−")}
+          current={periodRows[0]}
+          next={periodRows[1]}
+          unit={unit}
+          noLimit={unlimited ? t("noLimit") : undefined}
+        />
       );
     }
+    const sentSpan = { start: startDate, end: pickedEnd, ...sent };
     return (
       <LeaveBalanceRow
         change={lengthOf(t, days, unit, "−")}
+        note={hasHalf(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
         noLimit={unlimited ? t("noLimit") : undefined}
         short={short}
         value={formatDayAmount(after)}
@@ -354,7 +328,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onCloseAction(); }}>
-      {/* The policy select opens closed (QA26): the window takes the focus itself, not its first field. */}
+      {/* The policy select opens closed: the window takes the focus itself, not its first field. */}
       <DialogContent aria-describedby={undefined} frame="simple" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>
@@ -458,7 +432,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         )}
 
         <div className="mt-6 flex items-center justify-end gap-2">
-          {/* Who decides (C7): the first, and "+N"; no line when nobody resolves. */}
+          {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
           {firstApprover && !coverageWarning && (
             <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
               <Avatar className="size-5">

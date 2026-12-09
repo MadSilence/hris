@@ -18,10 +18,9 @@ import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveW
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /**
- * The compact card a leave pill opens (profile-time-off Q02, Q03): the policy and its status, ↗ to the request in
- * full; the dates; the length and the day the person is back; their note; and **Decline** · **Approve** for the person
- * it waits on. Decline opens the Decline window, its comment optional (AQ-13); the length says "working days" by the
- * request's counting method (B5).
+ * The compact card a leave pill opens: the policy and its status, ↗ to the request in full, the dates, the length and
+ * the day back, the note, and **Decline** · **Approve** for the person it waits on. The length says "working days" by
+ * the request's counting method.
  */
 export const LeaveCard: FC<{
   request: TimeOffRequest;

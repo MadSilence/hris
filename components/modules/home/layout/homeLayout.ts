@@ -1,6 +1,6 @@
 import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 
-/** The Widgets panel's categories in Edit home (`home-edit` spec), in the order its chips stand. */
+/** The Widgets panel's categories in Edit home, in the order its chips stand. */
 export const HOME_CATEGORIES = ["FOR_ME", "MY_TEAM", "COMPANY"] as const;
 export type HomeCategory = (typeof HOME_CATEGORIES)[number];
 
@@ -22,31 +22,29 @@ export type ArrangeableWidget = {
 
 /**
  * A widget on the page at the size it is drawn in, in the cell it stands in: `col` 1–4 and `row` from 1 of the
- * four-column grid. Empty cells are allowed (the designers' Home fixes, E15): each widget keeps the cell it was dropped
+ * four-column grid. Empty cells are allowed: each widget keeps the cell it was dropped
  * on and the grid is never re-packed — only a widget dropped onto another pushes that one down.
  */
 export type PlacedWidget<W extends ArrangeableWidget> = { widget: W; size: HomeWidgetSize; col: number; row: number };
 
-/** Home's grid is always four columns wide (Part 3); under 1000 px of content it draws three and packs in order. */
+/** Home's grid is always four columns wide; under 1000 px of content it draws three and packs in order. */
 export const COLUMNS = 4;
 
 /** One entry of a role's default home: a widget and the size it starts in. */
 export type DefaultEntry = { id: string; size: HomeWidgetSize };
 
 /**
- * The role a default home is chosen for (`home` spec, "Default layout"). Not a role of the access model: a reading of
+ * The role a default home is chosen for. Not a role of the access model: a reading of
  * what the person may do — HR runs processes or automations, a manager sees people beyond themselves.
  */
 export type HomeRole = "EMPLOYEE" | "MANAGER" | "HR";
 
 /**
- * The defaults, less My time, which the owner left out (DECISIONS.md § "The home redesign"). The drawn order relied on
- * it to fill the grid; without it it left a hole in the middle (walk of 2026-11-11), so the order is the drawn set
- * re-packed: each pair of rows full at four columns, the Small ones last — Next time off, then To sign beside it. A
- * default is packed with no holes ({@link pack}); only the person's own arrangement may have them.
+ * The defaults, without My time: each pair of rows full at four columns, the Small ones last — Next time off, then To
+ * sign beside it. A default is packed with no holes ({@link pack}); only the person's own arrangement may have them.
  */
 export const ROLE_DEFAULTS: Record<HomeRole, DefaultEntry[]> = {
-  // Waiting on you is everybody's (WALK_QUESTIONS § 35 (a)): an approver is whoever a chain names, a manager without
+  // Waiting on you is everybody's: an approver is whoever a chain names, a manager without
   // the Manager role included, and "All caught up" is an answer too.
   EMPLOYEE: [
     { id: "waiting-on-you", size: "L" },
@@ -145,14 +143,9 @@ export const defaultHome = <W extends ArrangeableWidget>(available: W[], role: H
 type Unplaced<W extends ArrangeableWidget> = { widget: W; size: HomeWidgetSize };
 
 /**
- * The reader's home: the widgets they may see, in the cells they put them in, at their sizes.
- *
- * `available` is the catalogue trimmed to what this reader may see. `stored` is their own arrangement — every widget
- * with a size and, since the fixes of 2026-11-18, a cell; a removed widget kept as `hidden` so it stays removed.
- * **Never arranged** (nothing stored) is the role's default. An arrangement saved before cells existed is packed in its
- * order, as it was drawn then. A widget the arrangement does not place — new since they arranged, one they have just
- * been given, or the locked one they had hidden — takes the first free cell. Two stored widgets that overlap (a size
- * that no longer exists) push the later one down.
+ * The reader's home. Nothing stored is the role's default; a removed widget is stored `hidden` so it stays removed.
+ * An arrangement without cells is packed in order; an unplaced widget takes the first free cell; overlapping stored
+ * widgets push the later one down.
  */
 export const arrangeHome = <W extends ArrangeableWidget>(
   available: W[],
@@ -228,7 +221,7 @@ export const addAt = <W extends ArrangeableWidget>(
   return settle([{ widget, size: sized, col: clampCol(sized, at.col), row: Math.max(1, Math.round(at.row)) }], without);
 };
 
-/** Takes a widget off the page; its cells stay empty and nothing else moves (E17). */
+/** Takes a widget off the page; its cells stay empty and nothing else moves. */
 export const removeWidget = <W extends ArrangeableWidget>(placed: PlacedWidget<W>[], id: string): PlacedWidget<W>[] =>
   placed.filter((entry) => entry.widget.id !== id);
 

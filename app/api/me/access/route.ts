@@ -2,7 +2,6 @@ import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { BACKEND_UNAVAILABLE_CODE } from "@/components/clients/exceptions";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
-import { backendTunnelHeaders } from "@/config/backendTunnel";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +30,6 @@ export async function GET(req: NextRequest) {
     headers.set("cache-control", "no-store");
     headers.set("Authorization", headerAuth || `Bearer ${cookieToken}`);
     if (ifNoneMatch) headers.set("If-None-Match", ifNoneMatch);
-    // TEMPORARY — the ngrok tunnel; remove with config/backendTunnel.ts.
-    for (const [name, value] of Object.entries(backendTunnelHeaders())) headers.set(name, value);
 
     const res = await fetch(`${backendBase}/me/access`, {
       method: "GET",
@@ -55,10 +52,8 @@ export async function GET(req: NextRequest) {
     if (etag) out.headers.set("ETag", etag);
     return out;
   } catch (err) {
-    // Being a raw proxy costs this route the shared error shape, so it has to say the same thing by
-    // hand. Without `code` the client builds an error the dictionary cannot read, and the region
-    // shows "An error occurred. Please try again." for what is plainly an unreachable backend —
-    // 502 with a bare `error` field was doing exactly that.
+    // A raw proxy loses the shared error shape, so it is said by hand: without `code` the client cannot read the
+    // error and shows a generic message for an unreachable backend.
     const isDev = process.env.NODE_ENV !== "production";
     return Response.json(
       {

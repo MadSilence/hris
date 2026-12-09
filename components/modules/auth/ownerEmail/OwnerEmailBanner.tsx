@@ -19,9 +19,8 @@ type OwnerEmailStatus = { unverified: boolean; email: string | null };
 export const OWNER_EMAIL_QK = ["OWNER_EMAIL"] as const;
 
 /**
- * An owner who registered with an address Microsoft did not vouch for (SIGN_IN_IMPLEMENTATION_DESIGN.md § 6.3): until
- * they confirm it, the company sends no email and invites nobody. A page banner — neutral, it states the state of the
- * whole app (SPEC § 13.7) — and a dialog with the six boxes. Nobody else ever sees it.
+ * An owner who registered with an address Microsoft did not vouch for: until they confirm it, the company sends no
+ * email and invites nobody. Nobody else ever sees it.
  */
 export function OwnerEmailBanner() {
   const t = useTranslations("auth");

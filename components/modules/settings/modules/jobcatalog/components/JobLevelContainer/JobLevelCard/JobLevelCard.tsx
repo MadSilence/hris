@@ -83,7 +83,6 @@ export const JobLevelCard: FC<Props> = ({
         </PermissionGate>
       </header>
 
-      {/* Statistics */}
       <div className="mt-4 flex items-stretch">
         <Stat
           icon={<Icon icon={UserGroupIcon} size="lg" />}
@@ -100,7 +99,6 @@ export const JobLevelCard: FC<Props> = ({
 
       <Separator className="my-5"/>
 
-      {/* Levels — vertical career progression */}
       <div className="flex-1">
         {sortedLevels.length === 0 && !managing ? (
           <div className="flex w-full items-center justify-center rounded-control border border-dashed border-field bg-subtle/60 px-3 py-2 text-body text-secondary">
@@ -183,7 +181,6 @@ export const JobLevelCard: FC<Props> = ({
         )}
       </div>
 
-      {/* Footer action */}
       <Separator className="mt-5"/>
       <PermissionGate
         anyOf={[

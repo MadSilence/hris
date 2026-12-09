@@ -40,10 +40,7 @@ export const sectionKeys = {
   facets: (personIds: string[], categoryIds: string[]) => ["SIGNING", "SECTION", "FACETS", personIds, categoryIds] as const,
 };
 
-/**
- * D01: every document the reader may see, fifty at a time — the list scrolls on, with no pages. `pdfOnly` is the
- * signing picker's list (D14, DS19): only the files that can be sent for signature.
- */
+/** Every document the reader may see, fifty at a time. `pdfOnly`: only files that can be sent for signature. */
 export const useSectionDocuments = (f: SectionFilters, sort: SectionSort, asc: boolean, opts: { pdfOnly?: boolean; enabled?: boolean } = {}) =>
   useInfiniteQuery<SectionDocumentsPage>({
     queryKey: sectionKeys.documents(f, sort, asc, opts.pdfOnly ?? false),
@@ -87,7 +84,7 @@ export const useSectionExpiring = (f: SectionFilters, enabled: boolean) =>
     enabled,
   });
 
-/** The view switch's counts follow the filters (DS5); the previous ones stay while the next load, so nothing jumps. */
+/** Counts follow the filters; the previous ones stay while the next load, so nothing jumps. */
 export const useSectionCounts = (f: SectionFilters) =>
   useQuery<SectionCounts>({
     queryKey: sectionKeys.counts(f),
@@ -95,7 +92,7 @@ export const useSectionCounts = (f: SectionFilters) =>
     placeholderData: keepPreviousData,
   });
 
-/** The Person and Category menus' choices and counts (D05, DS7, DS8). */
+/** The Person and Category menus' choices and counts. */
 export const useSectionFacets = (personIds: string[], categoryIds: string[]) =>
   useQuery<SectionFacets>({
     queryKey: sectionKeys.facets(personIds, categoryIds),
@@ -107,7 +104,7 @@ export const useSectionFacets = (personIds: string[], categoryIds: string[]) =>
     staleTime: 30_000,
   });
 
-/** The company's document templates, for a signing step or a Sign task to pick one (9.7). */
+/** The company's document templates, for a signing step or a Sign task to pick one. */
 export const useDocumentTemplates = (enabled = true) =>
   useQuery<DocumentTemplateDTO[]>({
     queryKey: ["SIGNING", "TEMPLATES"],

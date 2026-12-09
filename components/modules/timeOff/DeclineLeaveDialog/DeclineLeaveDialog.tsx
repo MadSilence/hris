@@ -20,7 +20,7 @@ export type DeclineTarget = {
   requestId: string;
   startDate: string;
   endDate: string;
-  /** The halves of the first and last day, so the window writes "11 Dec, morning" (TIME_OFF.md § "Half days" 7). */
+  /** The halves of the first and last day, so the window writes "11 Dec, morning". */
   startPart?: TimeOffDayPart | null;
   endPart?: TimeOffDayPart | null;
   /** The policy as the reader sees it; absent, "Time off". */
@@ -31,22 +31,15 @@ export type DeclineTarget = {
 };
 
 /**
- * **Decline** (profile-time-off-answers AQ13): one small window, 400. "Decline Rūta’s time off?", the policy and the
- * dates under it, an optional **Comment** the person is shown, Cancel · the red **Decline**. The window is the
- * confirm; it stays open while it runs and while it fails. Toast "Time off declined".
- *
- * One window for every place a request is declined: the leave cards (the profile's and the board's), the request in
- * full (Q30) and Home's deck.
+ * The one Decline window for every place a request is declined. The window is the confirm; it stays open while it
+ * runs and while it fails.
  */
 export const DeclineLeaveDialog: React.FC<{
   target: DeclineTarget | null;
   onClose: () => void;
   /** After the decline went through, for the caller to refresh or close what it shows. */
   onDeclined?: () => void | Promise<unknown>;
-  /**
-   * How the decline is sent, when it is not the approver's own — an administrator deciding instead of the approver
-   * waited on (QA29) goes over the chain. The window, its words and its toast are the same.
-   */
+  /** How the decline is sent when it is not the approver's own (an administrator goes over the chain). */
   submit?: (comment: string | undefined) => Promise<unknown>;
 }> = ({ target, onClose, onDeclined, submit }) => {
   const t = useTranslations("leave");

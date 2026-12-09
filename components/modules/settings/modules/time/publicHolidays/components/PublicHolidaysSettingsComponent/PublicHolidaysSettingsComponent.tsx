@@ -5,9 +5,7 @@ import { usePublicHolidayCalendarDeleteImpact } from "../../hooks/usePublicHolid
 import { FC, type ReactNode, useMemo, useRef, useState } from "react";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
-// Five of these dialogs printed a sentence they wrote themselves — "Failed to archive the calendar."
-// — over a refusal that already said why (in use, already archived, last of its kind). The rule is
-// the dictionary by `code`; the module does not get its own vocabulary.
+// A refusal is worded by the dictionary by `code`, not by a sentence written here.
 import { messageForError } from "@/lib/errors/errorMessages";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -127,14 +125,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const deleteImpact = usePublicHolidayCalendarDeleteImpact(deleteTarget?.id ?? null);
 
   /**
-   * The name a confirmation dialog shows, kept alive while the dialog closes.
-   *
-   * Every one of these dialogs reads `target?.name` and every handler clears the target on success —
-   * so the heading became `Deactivate ""` for the length of the close animation, which is exactly
-   * when the reader is still looking at it. Observed on the calendar run of 2026-08-29.
-   *
-   * The last non-empty name is retained instead: while the dialog is open it is the current one, and
-   * while it closes it is the one the dialog was about.
+   * The name a confirmation dialog shows, kept while it closes: handlers clear the target on success,
+   * which would otherwise blank the heading during the close animation.
    */
   const retainedNames = useRef<Record<string, string>>({});
   const dialogName = (key: string, target: PublicHolidayCalendar | null) => {
@@ -149,10 +141,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const activate = useActivatePublicHolidayCalendar();
   const deactivate = useDeactivatePublicHolidayCalendar();
 
-  /**
-   * Two views, not one that widens: on shows **only** archived, off shows everything else.
-   * Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
-   */
+  /** Two views, not one that widens: on shows only archived, off shows everything else. */
   const visible = useMemo(
     () =>
       calendars.filter((c) =>
@@ -218,9 +207,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   };
 
   /**
-   * Switching a calendar on only ever gives people days, and the row shows the new status straight
-   * away — asking "are you sure" for that is noise. Switching one off is the opposite: everyone
-   * assigned silently starts working those days again, so that one gets a dialog saying so.
+   * Activating only gives people days, so it does not confirm. Deactivating makes everyone assigned work
+   * those days again, so that one gets a dialog saying so.
    */
   const handleActivate = async (calendar: PublicHolidayCalendar) => {
     try {
@@ -460,7 +448,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         onConfirmAction={handleExport}
       />
 
-      {/* Duplicate */}
       <Dialog open={!!duplicateTarget} onOpenChange={(v) => !v && setDuplicateTarget(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -493,7 +480,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         </DialogContent>
       </Dialog>
 
-      {/* Archive */}
       <Dialog open={!!archiveTarget} onOpenChange={(v) => !v && setArchiveTarget(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -514,7 +500,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         </DialogContent>
       </Dialog>
 
-      {/* Unarchive */}
       <Dialog open={!!restoreTarget} onOpenChange={(v) => !v && setRestoreTarget(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -535,7 +520,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         </DialogContent>
       </Dialog>
 
-      {/* Deactivate */}
       <Dialog open={!!deactivateTarget} onOpenChange={(v) => !v && setDeactivateTarget(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -562,7 +546,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         </DialogContent>
       </Dialog>
 
-      {/* Delete */}
       <Dialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>

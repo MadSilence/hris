@@ -1,10 +1,6 @@
 import { redirect } from "next/navigation";
 
-/**
- * The profile always lives on a tab. This entry point used to be a route handler exported from a
- * page file, which made `/organization/people/{id}` a broken route — now it just lands on the
- * default tab.
- */
+/** The profile always lives on a tab: this lands on the default one. */
 export default async function PersonPage({
   params,
 }: {

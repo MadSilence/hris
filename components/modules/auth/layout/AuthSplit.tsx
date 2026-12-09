@@ -6,13 +6,8 @@ import type { CompanyBackground } from "@/models/company/CompanyAppearance";
 import { RingGrid } from "./RingGrid";
 
 /*
- * The everyday base of every login screen (sign-in-root/spec.md § Common): on a computer a pane 520 wide on the left
- * — the ring grid on top, noddo's wordmark and slogan or the company's mark and name at the foot — and the white side
- * holding only the step; on a phone the pane becomes a slim strip on top.
- *
- * **Server-safe**, no hooks beyond the catalogue: the company's accent and background arrive on `<html>` with the
- * HTML (COMPANY_ADDRESSES.md § 4), so nothing repaints after the first frame. noddo's own screens (the root,
- * registration) are always Wine, whatever the host.
+ * The base of every login screen: a brand pane and the step. Server-safe: the accent arrives on `<html>` with the
+ * HTML, so nothing repaints after the first frame.
  */
 
 export type AuthBrand =
@@ -33,15 +28,12 @@ type Props = {
   back?: ReactNode;
   /** A form as tall as a phone's screen: it starts at the top there instead of in the middle. */
   long?: boolean;
-  /**
-   * The invitation's pane (sign-in-invitation G1–G4): the company small on top, a 6 × 3 grid, and a two-tone "Welcome
-   * to Acme, Anna." at the foot — the invitation must not look like the free trial, nor like the everyday login.
-   */
+  /** The invitation's pane: it must not look like the free trial, nor like the everyday login. */
   welcome?: { name: string | null };
   children: ReactNode;
 };
 
-/** Over this many characters a company's name drops to the smaller size on the pane (the designers' ~16). */
+/** Over this many characters a company's name drops to the smaller size on the pane. */
 const LONG_NAME = 16;
 
 function CompanyMark({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
@@ -83,10 +75,7 @@ function Welcome({ company, name }: { company: string; name: string | null }) {
   );
 }
 
-/**
- * The nodding rings' colours on a Light pane (sign-in-appearance § "Light"): the logo's, when it has several; else
- * none, and the rings take the company colour from the stylesheet.
- */
+/** The nodding rings' colours on a Light pane: the logo's, when it has several; else the stylesheet's company colour. */
 const hotColorsOf = (brand: AuthBrand): string[] | undefined =>
   brand.kind === "company" && brand.background === "LIGHT" && (brand.logoColors?.length ?? 0) >= 2
     ? brand.logoColors

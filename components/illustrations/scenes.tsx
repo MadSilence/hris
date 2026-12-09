@@ -1,5 +1,5 @@
 /*
- * The 62 ring illustrations of the noddo design system (SPEC § 10), generated from the package's
+ * The 62 ring illustrations of the noddo design system, generated from the package's
  * `assets/illustrations/*.svg` by `generate.mjs` beside this file — regenerate rather than edit by hand. The
  * provenance manifests the files carry are left out of the bundle; the package keeps them.
  *

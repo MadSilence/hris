@@ -13,13 +13,8 @@ import {
 } from "@/components/modules/settings/modules/attributes/components/SystemFieldsSection";
 
 /**
- * The two halves of the field catalogue, as tabs rather than as one long page.
- *
- * <p><b>Custom is the default</b> because it is the half an administrator comes here to change; the
- * system half is a reference they look at occasionally, and it used to sit above the work.
- *
- * <p>The tabs are their own row above the content — `ui/ACTIONS_AND_MENUS.md`: tabs choose *which*
- * list, so they never live inside a toolbar.
+ * The field catalogue's two halves as tabs, in their own row above the content. Custom is the default: it is
+ * the half an administrator comes here to change.
  */
 export const PersonFieldsTabs: FC = () => {
   const t = useTranslations("settings.pages.attributes");

@@ -1,9 +1,7 @@
 /**
- * One colour per lane, so whose a task is reads at a glance: the lane's stripe and tint, its avatar, and
- * the accent on each of its blocks. By the lane's place on the canvas — the person the process is about
- * first, the manager second, then each named person — so a colour stays with a lane while the template is
- * edited. Colour here means "whose", nothing else: the tag palette of the design system (SPEC § 4.7), which no
- * status and no accent uses, so it never reads as one. Gray is left out: a gray lane would read as inactive.
+ * One colour per lane, so whose a task is reads at a glance. Assigned by the lane's place on the canvas — the
+ * person first, the manager second, then each named person — so a colour stays with a lane while the template is
+ * edited. The design system's tag palette, which no status or accent uses; gray is left out, as it reads as inactive.
  */
 export type LaneColor = {
   /** The lane's band behind its tasks. */

@@ -30,7 +30,6 @@ export const applySettingsWrite = (settings: HubSettings, write: HubSettingsWrit
   },
 });
 
-/** A setting row: 34 high, the label 13/18 500 over its 12/16 hint (FIXES K3). */
 const Row: React.FC<{ label: string; hint: string; children: React.ReactNode; htmlFor?: string }> = ({ label, hint, children, htmlFor }) => (
   <div className="flex min-h-[34px] items-center justify-between gap-6">
     <label htmlFor={htmlFor} className="flex min-w-0 flex-col">
@@ -42,9 +41,8 @@ const Row: React.FC<{ label: string; hint: string; children: React.ReactNode; ht
 );
 
 /**
- * CM04, Settings: who can post and edit pages (the `HUB.CONTENT` grant, through roles and people — CH4), the
- * must-read reminders, celebrations. Every change saves at once; a failure says so with Retry and the control
- * returns to what it was. The News block waits for the Company news widget (Q-12).
+ * Hub settings: who can post and edit pages, must-read reminders, celebrations. Every change saves at once; a failure
+ * says so with Retry and the control returns to what it was.
  */
 export const SettingsContainer: React.FC = () => {
   const t = useTranslations("hub");
@@ -80,12 +78,10 @@ export const SettingsContainer: React.FC = () => {
           <HubLoadError error={settings.error} title={t("settings.error")} onRetry={() => void settings.refetch()} />
         ) : (
           <>
-            {/* Headings 16 above their first row (FIXES K1). */}
             <section className="flex flex-col gap-4 pb-8">
               <HubHeading>{t("settings.editors")}</HubHeading>
-              {/* One field, 42 high, padding 6 8, 6 between: the roles that always stay are chips without ×, then the
-                  people and roles added here (FIXES K2). */}
-              <div className="flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-control border border-field bg-card px-2 py-1.5 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-focus">
+              {/* The roles that always stay are chips without ×, then the people and roles added here. */}
+              <div className="flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-control border border-strong bg-card px-2 py-1.5 transition-[border-color,box-shadow] hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
                 {fixedRoles.map((role) => (
                   <span key={role.id} className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-mist pr-1.5 pl-1 text-hub-small text-primary">
                     <PersonAvatar person={{ name: role.name, avatarUrl: null }} size={20} />
@@ -111,7 +107,6 @@ export const SettingsContainer: React.FC = () => {
                   value={s.reminderDaysBefore === null ? "never" : String(s.reminderDaysBefore)}
                   onValueChange={(v) => void save(v === "never" ? { clearReminder: true } : { reminderDaysBefore: Number(v) })}
                 >
-                  {/* 160, white, the chevron Ink (FIXES K4). */}
                   <SelectTrigger className="w-40 bg-card [&_svg]:text-primary" aria-label={t("settings.remind")}>
                     <SelectValue />
                   </SelectTrigger>
@@ -146,7 +141,7 @@ export const SettingsContainer: React.FC = () => {
                   onCheckedChange={(v) => void save({ celebrationsEnabled: v })}
                 />
               </div>
-              {/* In one row, 24 apart, 8 from the box to its word (FIXES K5). Off, the kinds are not offered at all. */}
+              {/* Off, the kinds are not offered at all. */}
               {s.celebrations.enabled && (
                 <div className="flex flex-wrap items-center gap-6">
                   {(
@@ -166,7 +161,6 @@ export const SettingsContainer: React.FC = () => {
               <p className="text-hint text-tertiary">{t("settings.celebrationsHint")}</p>
             </section>
 
-            {/* No hairline; 24 under the last block (FIXES K6). */}
             <p className="mt-6 text-hint text-tertiary">{t("settings.autosave")}</p>
           </>
         )}

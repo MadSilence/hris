@@ -66,13 +66,11 @@ export interface TimeOffPolicyDTO {
   color: string;
   /** The category of the policy's leave type — a VACATION policy leads a person's balances. Only the list carries it. */
   leaveTypeCategory?: LeaveTypeCategory | null;
-  /** The policy's leave type by name ("Vacation") — what Home writes, never the policy's own name (widgets A9). */
+  /** The policy's leave type by name ("Vacation") — what Home writes, never the policy's own name. */
   leaveTypeName?: string | null;
   /**
-   * The smallest piece a request may take (TIME_OFF.md § "Half days" 6): `HALF_DAY` — and `HOURS`, which behaves as half days
-   * until hours exist (H4) — lets the request window offer Morning and Afternoon. Sent with the policy list, read off its
-   * request rules (which only policy administrators may read on their own), `FULL_DAY` where it has none (H6); absent
-   * from a single policy's read (TIME_OFF.md § "Half days" 9).
+   * The smallest piece a request may take: `HALF_DAY` (and `HOURS`, treated as half days for now) offers Morning and
+   * Afternoon. Only on the policy list, `FULL_DAY` when it has no request rules; absent from a single policy's read.
    */
   minRequestUnit?: TimeOffRequestUnit | null;
 }

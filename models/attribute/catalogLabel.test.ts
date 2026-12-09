@@ -1,7 +1,7 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel } from "@/models/attribute/managedCatalogs";
 
-// WALK_QUESTIONS § 27 (b): a country is stored as its English name and read in the reader's language.
+// A country is stored as its English name and read in the reader's language.
 describe("catalogLabel", () => {
   it("names a stored country in the reader's language", () => {
     expect(catalogLabel(AttributeType.COUNTRY, "Germany", "ru")).toBe("Германия");

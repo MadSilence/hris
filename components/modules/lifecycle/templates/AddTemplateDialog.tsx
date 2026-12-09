@@ -41,7 +41,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
     setConfirmingCancel(false);
   }, [open]);
 
-  // Escape and Cancel closed it with a typed name and no question (walk, SWEEP S11).
+  // Escape and Cancel ask first once a name is typed.
   const dirty = name.trim() !== "";
   const requestClose = () => {
     if (busy) return;

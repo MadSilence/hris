@@ -1,5 +1,5 @@
 /*
- * A news post opens in a dialog over the page one was on (company-hub-post-dialog, C1): `/hub/news/{id}` is caught by
+ * A news post opens in a dialog over the page one was on: `/hub/news/{id}` is caught by
  * the app's `@modal` slot on a move inside the app, and a direct load draws it over the News list. The page under it
  * stays where it was scrolled, so a link to a post never scrolls the page (`scroll: false`).
  */

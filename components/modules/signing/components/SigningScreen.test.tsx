@@ -60,7 +60,7 @@ const screenFor = (e: EnvelopeDTO, you: string | null = "meryem") =>
   );
 
 describe("the signing screen (documents-signing)", () => {
-  it("G02: who asks, the step chain with You, Sign and Decline", async () => {
+  it("who asks, the step chain with You, Sign and Decline", async () => {
     screenFor(envelope());
     expect(screen.getByText("Lena Novak asks you to sign")).toBeInTheDocument();
     expect(screen.getByText("You")).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("the signing screen (documents-signing)", () => {
     await waitFor(() => expect(screen.getByRole("document", { name: "Employment contract 2026" })).toBeInTheDocument());
   });
 
-  it("Sign sends the code to the signer's email and asks for it (G03a)", async () => {
+  it("Sign sends the code to the signer's email and asks for it", async () => {
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
     await waitFor(() => expect(screen.getByText("Check your email")).toBeInTheDocument());
@@ -78,20 +78,20 @@ describe("the signing screen (documents-signing)", () => {
     expect(screen.getByText(/meryem@acme.test/)).toBeInTheDocument();
   });
 
-  it("G07: a later signer reads it, with no Sign", () => {
+  it("a later signer reads it, with no Sign", () => {
     screenFor(envelope(), "tomas");
     expect(screen.getByText("It’s not your turn yet")).toBeInTheDocument();
     expect(screen.getByText("Meryem Alaoui signs first. We’ll email you when it’s your turn.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Sign$/ })).not.toBeInTheDocument();
   });
 
-  it("G08: a closed signing says so and does not show the document", () => {
+  it("a closed signing says so and does not show the document", () => {
     screenFor(envelope({ status: "CANCELLED" }));
     expect(screen.getByText("This signing request is closed")).toBeInTheDocument();
     expect(screen.queryByRole("document")).not.toBeInTheDocument();
   });
 
-  it("G06: declining needs a comment", async () => {
+  it("declining needs a comment", async () => {
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     fireEvent.click(screen.getAllByRole("button", { name: "Decline" }).at(-1)!);
@@ -102,12 +102,12 @@ describe("the signing screen (documents-signing)", () => {
     await waitFor(() =>
       expect(actions.declineSigningAction).toHaveBeenCalledWith({ kind: "member", envelopeId: "env-1" }, "Wrong start date"),
     );
-    // G04b: the red circle, the comment kept in quotes, and who sees it.
+    // The red circle, the comment kept in quotes, and who sees it.
     expect(await screen.findByText("You declined to sign")).toBeInTheDocument();
     expect(screen.getByText("“Wrong start date”")).toBeInTheDocument();
   });
 
-  it("the code, then the typed name, sign it (G03 → G04)", async () => {
+  it("the code, then the typed name, sign it", async () => {
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
     await screen.findByText("Check your email");
@@ -123,7 +123,7 @@ describe("the signing screen (documents-signing)", () => {
     expect(screen.getByText("You’ll get the signed copy when everyone has signed.")).toBeInTheDocument();
   });
 
-  it("the last signature says the copy is already on its way (walk of 2026-11-18)", async () => {
+  it("the last signature says the copy is already on its way", async () => {
     (actions.signAction as jest.Mock).mockImplementation(async () => ({ status: "SUCCESS", data: { completed: true } }));
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
@@ -136,8 +136,8 @@ describe("the signing screen (documents-signing)", () => {
   });
 });
 
-describe("the code step (G0, G12)", () => {
-  it("shows the code step at once, before the email has gone (G12)", async () => {
+describe("the code step", () => {
+  it("shows the code step at once, before the email has gone", async () => {
     let release: () => void = () => undefined;
     (actions.sendSigningCodeAction as jest.Mock).mockImplementation(
       () => new Promise((resolve) => (release = () => resolve({ status: "SUCCESS" }))),
@@ -148,7 +148,7 @@ describe("the code step (G0, G12)", () => {
     release();
   });
 
-  it("a wrong code stays on the code step, its digits kept, in the approved words (G0, G05)", async () => {
+  it("a wrong code stays on the code step, its digits kept, in the approved words", async () => {
     (actions.checkSigningCodeAction as jest.Mock).mockImplementation(async () => ({ status: "ERROR", code: "D00044" }));
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: /Sign/ }));

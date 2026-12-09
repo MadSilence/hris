@@ -6,7 +6,7 @@ import { isSafeNoteHref, parseNote, type NoteMark, type NoteNode } from "../edit
 /*
  * A note drawn from its JSON, node by node, through the schema the backend validated (`NoteBody`). **Nothing is set as
  * HTML** — an unknown node is skipped, a link that is not https or mailto is drawn as text. A search's matches are
- * marked in place (N11).
+ * marked in place.
  */
 
 const num = (value: unknown, fallback: number): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
@@ -34,7 +34,7 @@ const highlight = (text: string, query: string, key: string): React.ReactNode =>
   return parts;
 };
 
-/** Italics are not part of the system (SPEC § 5): the mark is kept and drawn upright. */
+/** Italics are not part of the system: the mark is kept and drawn upright. */
 const renderMarks = (text: React.ReactNode, marks: NoteMark[] | undefined, key: string): React.ReactNode =>
   (marks ?? []).reduce<React.ReactNode>((inner, mark, i) => {
     const k = `${key}-m${i}`;
@@ -103,7 +103,6 @@ const renderNode = (node: NoteNode, key: string, query: string): React.ReactNode
   }
 };
 
-/** 14/22 Ink; long words and links break (NX01). */
 export const NoteBodyView: React.FC<{ body: string; query?: string; className?: string }> = ({ body, query = "", className }) => {
   const doc = React.useMemo(() => parseNote(body), [body]);
   return (

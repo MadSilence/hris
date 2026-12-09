@@ -12,6 +12,7 @@ import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { UserStatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { Illustration } from "@/components/illustrations";
+import { displayName } from "@/models/user/personName";
 
 export interface AssignedUsersTableContentProps {
   rows: UsersSearchItemDTO[];
@@ -69,7 +70,7 @@ export default function AssignedUsersTableContent({
             hasData &&
             rows.map((u) => {
               const fullName =
-                `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || t("roles.assigned.unnamed");
+                displayName(u) || u.email || t("roles.assigned.unnamed");
 
               return (
                 <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
@@ -93,7 +94,6 @@ export default function AssignedUsersTableContent({
                   <TableCell className="text-tertiary">{formatDate(u.assignedAt, formatDisplayDate)}</TableCell>
 
                   <TableCell className="text-tertiary">
-                    {/* i18n-exempt: the backend's marker for an assignment nobody made by hand */}
                     {/* i18n-exempt: the backend's marker for an assignment nobody made by hand */}
                     {u.assignedByName && u.assignedByName !== "System" ? (
                       <UserChip name={u.assignedByName}/>

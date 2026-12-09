@@ -27,7 +27,7 @@ export default function RemoveAssignedUserDialog({
   userLabel: string;
   /**
    * Taking the System Owner role off yourself: allowed while another owner exists (the last one is
-   * refused, R00005), and then the dialog says it is you and that you will be signed out (SWEEP Q2).
+   * refused, R00005), and then the dialog says it is you and that you will be signed out.
    */
   removingOwnOwnerRole?: boolean;
   onConfirm: () => Promise<unknown> | void;

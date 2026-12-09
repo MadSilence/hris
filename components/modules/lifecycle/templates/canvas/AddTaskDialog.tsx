@@ -27,10 +27,8 @@ type Props = {
 const KINDS: TaskKind[] = EDITABLE_TASK_KINDS;
 
 /**
- * Adding a task from the timeline — a cell clicked, or a lane's own add button: a title and a kind, and the
- * task is there; the rest is the side panel, which opens on it. A dialog in the middle of the screen like the
- * others; the kinds are laid out to be read, each with its icon and what it asks for. A click outside, Escape
- * or Cancel closes it; nothing has been written yet, so nothing is asked.
+ * Adding a task from the timeline — a cell clicked, or a lane's own add button: a title and a kind, and the task is
+ * there; the rest is the side panel, which opens on it. Nothing has been written yet, so closing asks nothing.
  */
 export function AddTaskDialog({ open, where, onAddAction, onCancelAction }: Props) {
   const t = useTranslations("lifecycle");
@@ -54,7 +52,7 @@ export function AddTaskDialog({ open, where, onAddAction, onCancelAction }: Prop
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (kind === "SIGN") {
-      // A Sign task is named after its document — "Sign: Employment contract" — unless a title was typed (P01a).
+      // A Sign task is named after its document — "Sign: Employment contract" — unless a title was typed.
       const template = (templates ?? []).find((x) => x.id === templateId);
       if (!template) {
         setTemplateError(t("addTask.pickDocument"));

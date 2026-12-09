@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { PayPeriodDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -22,18 +22,16 @@ import { BreakdownLink, RowBreakdown, toneClass, toneOf } from "../components/Ro
 import { usePayPeriods } from "../hooks/useSalaryQueries";
 
 /**
- * Pay period · To be paid · Salary · Taken off · Added · ⌄, as measured (PP05): 150 · 140 · 130 · 120 · 120. A person
- * paid by the hour has the wider Salary, 190, so hours × rate never runs into To be paid (PP06): 130 · 120 · 190 · 110 ·
- * 110. A single grid squeezed Pay period to 120 and cut "Total 2026 · EUR" to "Total 2026 ·…" (the walk of 2026-12-02).
+ * Pay period · To be paid · Salary · Taken off · Added · ⌄. A person paid by the hour gets a wider Salary, so hours ×
+ * rate never runs into To be paid; one shared grid would cut "Total 2026 · EUR".
  */
 export const PAY_PERIODS_GRID = "150px 140px 130px 120px 120px minmax(44px,1fr)";
 export const PAY_PERIODS_GRID_HOURLY = "130px 120px 190px 110px 110px minmax(44px,1fr)";
 
 /**
- * Where the salary's currency changed between two periods, newest first: the line goes before the older period, and
- * says that period's currency (PP05). A period's currency is its salary's — the row with the largest salary — so an
- * extra paid in another currency, a row of its own, marks nothing (the walk of 2026-12-02: a GBP lunch card beside a
- * EUR salary put "Paid in … until" between every two rows).
+ * Where the salary's currency changed between two periods, newest first: the line goes before the older period and
+ * says that period's currency. A period's currency is its salary's (the row with the largest salary), so an extra paid
+ * in another currency marks nothing.
  */
 export const currencyBreaks = (items: Pick<PayPeriodDTO, "currency" | "periodStart" | "salary">[]): (string | null)[] => {
   const main = new Map<string, Pick<PayPeriodDTO, "currency" | "salary">>();
@@ -51,11 +49,9 @@ export const currencyBreaks = (items: Pick<PayPeriodDTO, "currency" | "periodSta
 };
 
 /**
- * Pay periods (PP01–PP11, PP13): what a person was paid in each past pay period. A centred window, 780; year pills
- * (only years with periods); Pay period · To be paid (600) · Salary · Taken off (red) · Added (green), newest first,
- * ⌄ on the hovered row opens what it is made of; **Total {year}** pinned grey under the rows — one line per currency,
- * never converted, with a quiet "Paid in EUR until 30 Sep" where the currency changed. From the tab, the person's own
- * profile, and the Salary page with the person's name in the title.
+ * Pay periods: what a person was paid in each past pay period, by year, newest first; ⌄ opens what a row is made of;
+ * **Total {year}** pinned under the rows, one line per currency, never converted. Opened from the tab, the person's own
+ * profile, and the Salary page.
  */
 export function PayPeriodsDialog({
   open,
@@ -68,11 +64,11 @@ export function PayPeriodsDialog({
   onOpenChange: (open: boolean) => void;
   userId: string;
   firstName: string;
-  /** Given on the Salary page: the title becomes "{Full name} · Pay periods" (PP13). */
+  /** Given on the Salary page: the title becomes "{Full name} · Pay periods". */
   fullName?: string;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const { lineWords, periodLabel } = usePayLines();
   const [year, setYear] = useState<number | null>(null);
@@ -189,7 +185,7 @@ export function PayPeriodsDialog({
                       className="ml-3 pb-3"
                       lines={p.lines.map((line) => lineWords(line, p, "table"))}
                       totalLabel={t("period.toBePaid")}
-                      total={m(p.toBePaid)}
+                      total={money({ amount: p.toBePaid, currency: p.currency }, { cents: true })}
                       links={
                         p.tracksAttendance ? (
                           <BreakdownLink href={`/organization/people/${userId}/attendance?month=${p.periodStart.slice(0, 7)}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
@@ -237,7 +233,7 @@ export function PayPeriodsDialog({
   );
 }
 
-/** A signed amount in its colour, or "—" when there is none (SL02: an empty Taken off is a dash, not "€0"). */
+/** A signed amount in its colour, or "—" when there is none (an empty Taken off is a dash, not "€0"). */
 export function AmountText({ amount, text, className }: { amount: number; text: string | null; className?: string }) {
   const t = useTranslations("salary");
   return text === null ? (

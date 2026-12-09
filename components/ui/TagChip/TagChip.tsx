@@ -4,9 +4,8 @@ import { cn } from "@/lib/cn";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 
 /*
- * A tag (SPEC § 13.4): a soft square — radius 6, 24 px (20 in dense tables) — with a 6 px dot in the tag's
- * colour and a 12/16 medium label. Teams, locations, skills, leave types, an option of a list field. The name
- * is always shown: the colour is never the only signal. Show at most three in a row, then "+n".
+ * A tag: teams, locations, skills, leave types, an option of a list field. The name is always shown: the colour is
+ * never the only signal. Show at most three in a row, then "+n".
  */
 export function TagChip({
   color,

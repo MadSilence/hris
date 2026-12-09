@@ -62,10 +62,10 @@ None.
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** F1–F8 at `/login/forgot` and `/login/reset` (the reset email links there). Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+- **Where to see it:** F1–F8 at `/login/forgot` and `/login/reset` (the reset email links there). Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
   - The common-password check is a starter list written by the code side (~80 entries) plus rules for runs, repeats
-    and the person's own words — not a breach list yet (`SIGN_IN_PLAN.md` A1).
+    and the person's own words — not a breach list yet (`(claude)/technical_documentation/LOGIN.md`).
   - An emailed reset disconnects the person's Google / Microsoft accounts, and says so.
 
 ### Built from the designers' answers of 2026-11-20 (2026-11-23)

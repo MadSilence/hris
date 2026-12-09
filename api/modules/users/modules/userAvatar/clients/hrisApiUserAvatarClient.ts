@@ -17,12 +17,7 @@ export class HrisApiUserAvatarClient {
     );
   }
 
-  /**
-   * A one-time link for uploading your own photo from a phone.
-   *
-   * Only ever for the signed-in person — the backend takes no id — so there is no parameter here
-   * either. `expiresInSeconds` lets the screen retire the code instead of showing a dead one.
-   */
+  /** A one-time link for uploading your own photo from a phone — only ever the signed-in person's, so no id. */
   public async issueAvatarUploadToken(): Promise<{ token: string; expiresInSeconds: number }> {
     return hrisApiClient.post<{ token: string; expiresInSeconds: number }>(
       `${this.BASE_PATH}/me/avatar-upload-token`

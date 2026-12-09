@@ -1,10 +1,8 @@
 /**
  * A person as the API returns them.
  *
- * **A missing field means "withheld", not "empty".** Field access is resolved per caller and per
- * target, and the server leaves out what this caller may not read — so almost everything here is
- * optional, and `fieldAccess` is what says which keys to expect. Only identity is guaranteed: strip
- * the name and every list, picker and chart turns into rows of dashes.
+ * **A missing field means "withheld", not "empty".** The server leaves out what this caller may not read on this
+ * target, so almost everything is optional and `fieldAccess` says which keys to expect. Only identity is guaranteed.
  */
 export type User = {
   id: string;
@@ -12,7 +10,6 @@ export type User = {
   email?: string;
   firstName: string;
   lastName: string;
-  /** Assigned roles. Was typed as a single object while the API has always sent a list. */
   roles?: { id: string; name: string }[];
   status?: string;
   /**
@@ -33,7 +30,7 @@ export type User = {
   /** The day a scheduled invitation will go out. Profile only. */
   inviteScheduledFor?: string | null;
   isEmailVerified?: boolean;
-  /** Made by the example data, or added in a demo: deleted when the company goes live (DEMO_PLAN.md 4.3). */
+  /** Made by the example data, or added in a demo: deleted when the company goes live. */
   isSample?: boolean;
   /** A new address waiting for its confirmation link; the person still signs in with `email`. */
   pendingEmail?: string | null;
@@ -53,7 +50,7 @@ export type User = {
   policies?: { id: string; name: string }[];
   /** `sys:two_step` (`models/user/twoStep`). */
   twoStep?: string | null;
-  /** The manager as a chip shows them: the photo, resolved by the server, beside the name (QA6). */
+  /** The manager as a chip shows them: the photo, resolved by the server, beside the name. */
   manager?: { id: string; name: string; avatarUrl?: string | null } | null;
   hireDate?: string | null;
   employmentType?: string | null;
@@ -61,7 +58,7 @@ export type User = {
   terminationDate?: string | null;
   /** `sys:date_of_birth` — the whole date, to whoever may see the field. */
   dateOfBirth?: string | null;
-  /** `sys:preferred_name` — what the person goes by (P6). Stored and edited; nothing shows it in place of the name yet (Q-79). */
+  /** `sys:preferred_name` — what the person goes by. Stored and edited; nothing shows it in place of the name yet. */
   preferredName?: string | null;
   /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent = not said, or not for this reader. */
   pronouns?: string | null;
@@ -76,10 +73,8 @@ export type User = {
    */
   fieldAccess?: Record<string, "VIEW" | "EDIT" | "MASKED">;
   /**
-   * What the caller may do *to this person*, per resource — `{"PEOPLE.TIME_OFF": ["VIEW"], …}`.
-   * Holding a permission and holding it over someone are different questions, and only the server
-   * can answer the second: deriving it here from scope names would be a second copy of the
-   * permission model, which the security model forbids. Profile only; lists do not carry it.
+   * What the caller may do *to this person*, per resource — `{"PEOPLE.TIME_OFF": ["VIEW"], …}`. Only the server can
+   * answer this; never derive it here from scope names. Profile only; lists do not carry it.
    */
   capabilities?: Record<string, ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]>;
 }

@@ -40,8 +40,7 @@ describe("session cookies", () => {
 
   /*
     The `__Host-` prefix is a promise the browser checks: Secure, Path=/, no Domain — or the cookie is
-    dropped without a word, and the person is simply never signed in (R1.1). Secure used to follow
-    NODE_ENV.
+    silently dropped and the person is never signed in.
   */
   it("keep the promise the __Host- prefix makes: Secure and Path=/ on every one, the refresh token Strict", () => {
     const { res, written } = responseCapturingCookies();

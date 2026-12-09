@@ -4,20 +4,7 @@ import * as React from "react";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 
-/**
- * The bar above every list, in one order.
- *
- * ```
- * [ Search ] [ Filter ]                    [ Archived (n) ] [ secondary ] [ + Add Thing ]
- * └──── left group ────┘                   └───────────── right group ─────────────┘
- * ```
- *
- * Every list page built its own toolbar row, so the order, the widths and the button variants drifted
- * per module — `Create legal entity` next to `Add Office` on two tabs of one page, the archived
- * toggle drawn three ways, Export as an icon-only button here and a modal there.
- *
- * Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 4.
- */
+/** The bar above every list: search and filter on the left; archived, secondary actions and Add on the right. */
 export const ListToolbar: React.FC<{
   search: { value: string; onChange: (value: string) => void };
   /** The filter control, if this list has one. Only the People table does. */
@@ -31,7 +18,6 @@ export const ListToolbar: React.FC<{
   className?: string;
 }> = ({ search, filter, archived, secondary, primary, className }) => (
   <div className={`flex items-center justify-between gap-4 ${className ?? ""}`}>
-    {/* 8 between the search box and the first chip (the designers' Automations fixes A5, 2026-11-18). */}
     <div className="flex items-center gap-2">
       <SearchBox value={search.value} onChange={search.onChange} />
       {filter}

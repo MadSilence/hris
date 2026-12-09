@@ -2,18 +2,11 @@ import type { TimeOffPolicyApproverDTO } from "./TimeOffPolicyApproverDTO";
 
 export interface TimeOffPolicyApprovalSettingsDTO {
   policyId: string;
-  /**
-   * Whether a settings row exists at all. `false` means nobody has configured approval for this
-   * policy — which is a different thing from "configured, and the approver list is empty", and the
-   * two used to arrive as the same empty array.
-   */
+  /** Whether a settings row exists: `false` (never configured) is not "configured with no approvers". */
   configured: boolean;
   /** Does this policy ask for approval at all? */
   approvalRequired: boolean;
-  /**
-   * How a set of approvers decides. Replaced allApprovalsRequired + approvalOrderStrict, which
-   * described one mechanism twice and could not express "any two of these three".
-   */
+  /** How a set of approvers decides. */
   approvalMode: "SEQUENTIAL" | "ALL" | "N_OF_M";
   /** Only for N_OF_M. */
   requiredApprovalsCount: number | null;

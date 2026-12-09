@@ -16,8 +16,8 @@ beforeEach(() => {
 
 const draft = { provider: "MICROSOFT" as const, email: "ada@acme.test", firstName: "Ada", lastName: "Lovelace" };
 
-describe("RegistrationContainer — back from a provider (sign-in-registration B3, B3a)", () => {
-  it("B3: who the provider says this is, names filled in, and no password", () => {
+describe("RegistrationContainer — back from a provider", () => {
+  it("who the provider says this is, names filled in, and no password", () => {
     render(<RegistrationContainer providerDraft={draft} />);
 
     expect(screen.getByText("You’re continuing with Microsoft.")).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("RegistrationContainer — back from a provider (sign-in-registration B
     expect(screen.queryByLabelText(/Password/)).not.toBeInTheDocument();
   });
 
-  it("B3: sends the names and the company, not a password", async () => {
+  it("sends the names and the company, not a password", async () => {
     // Never settles: the browser would leave for the new address here, which jsdom cannot do.
     completeWithProvider.mockReturnValue(new Promise(() => undefined));
     render(<RegistrationContainer providerDraft={draft} />);
@@ -39,7 +39,7 @@ describe("RegistrationContainer — back from a provider (sign-in-registration B
     expect(completeWithProvider).toHaveBeenCalledWith({ firstName: "Ada", lastName: "Lovelace", companyName: "Acme" });
   });
 
-  it("B3a: a draft that ran out says nothing was created, and starts again by forgetting it", () => {
+  it("a draft that ran out says nothing was created, and starts again by forgetting it", () => {
     render(<RegistrationContainer providerDraft="expired" />);
 
     expect(screen.getByRole("heading", { name: "This step has expired" })).toBeInTheDocument();

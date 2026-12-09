@@ -46,7 +46,7 @@ type Props = {
   settingsError: string | null;
 };
 
-/** Where the logo is changed now (sign-in-appearance: the logo moved there from this page). */
+/** Where the logo is changed. */
 const APPEARANCE_HREF = "/settings/general/customisation";
 
 /** The week, with the catalogue keys of each day's short (the toggles) and full (the week-start menu) name. */
@@ -98,11 +98,7 @@ const Field: FC<{ id: string; label: string; className?: string; children: React
   </div>
 );
 
-/**
- * Where the company's people sign in. Shown as text rather than as a disabled input that looks editable
- * and is not: an administrator's job with it is to read it out and
- * hand it on, so it can be copied.
- */
+/** Where the company's people sign in — copyable text, not a disabled input that looks editable. */
 const SignInAddress: FC<{ subdomain: string }> = ({ subdomain }) => {
   const web = useAppDataContext().envConfig?.web;
   const address = web ? companyHost(subdomain, web) : subdomain;
@@ -134,9 +130,7 @@ const SignInAddress: FC<{ subdomain: string }> = ({ subdomain }) => {
   );
 };
 
-/**
- * The logo, read-only: it is changed in Appearance, beside the colour it goes with (sign-in-appearance, Q-23).
- */
+/** The logo, read-only: it is changed in Appearance, beside the colour it goes with. */
 const LogoPointer: FC<{ hasLogo: boolean }> = ({ hasLogo }) => {
   const t = useTranslations("settings.company");
 
@@ -169,11 +163,8 @@ export const CompanyProfileSettingsComponent: FC<Props> = ({
 
   const [timezone, setTimezone] = useState(settings.timezone);
 
-  // A company already on a zone outside the shortlist keeps it — narrowing the menu must not
-  // silently rewrite saved data the next time someone touches this form.
-  // The same offered zones as a person's own preference (`lib/timeZones`): stored as IANA so daylight
-  // saving keeps working, labelled by offset and city, and the company's zone kept even when it is not
-  // one of them.
+  // The same zones as a person's own preference (`lib/timeZones`), stored as IANA so daylight saving works.
+  // A company already on a zone outside the list keeps it — narrowing the menu must not rewrite saved data.
   const timezoneOptions = useMemo(
     () =>
       timeZoneChoices(settings.timezone).map((choice) => ({
@@ -205,13 +196,8 @@ export const CompanyProfileSettingsComponent: FC<Props> = ({
   const dirty = profileDirty || settingsDirty;
 
   /**
-   * The versions each half was opened with, sent back on save so a colleague's save in between is
-   * refused (E00409) instead of overwritten.
-   *
-   * A half follows the latest version only while it is clean — clean means every field shows exactly
-   * what the latest read holds, so the form *is* open on that version. Once somebody types, the
-   * version is held. A refetch that brings a colleague's change then makes the half dirty (its fields
-   * no longer match the read) and the held version refuses the save, which is the point.
+   * The versions each half was opened with, sent back so a colleague's save in between is refused (E00409).
+   * A half follows the latest read only while it is clean; once somebody types, the version is held.
    */
   const [profileVersion, setProfileVersion] = useState(company.version);
   const [settingsVersion, setSettingsVersion] = useState(settings.version);
@@ -295,9 +281,8 @@ export const CompanyProfileSettingsComponent: FC<Props> = ({
         </PageDescription>
       </div>
 
-      {/* `overflow-y-auto` also clips horizontally, which ate the focus ring off the fields
-         sitting at the left edge. The padding gives the ring its 3px, the negative margin
-         takes it back off the layout. */}
+      {/* `overflow-y-auto` also clips horizontally: the padding keeps the fields' focus ring, the negative
+         margin takes it back off the layout. */}
       <div className="-mx-1 grid min-h-0 flex-1 grid-cols-2 gap-16 overflow-y-auto px-1">
         <Section
           icon={<Icon icon={Building03Icon} size="sm" />}

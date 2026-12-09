@@ -3,11 +3,7 @@
 import React from "react";
 import { Switch } from "@/components/desact/switch";
 
-/**
- * One on/off setting inside the attribute modals: label + optional hint on the left, switch on the
- * right. Extracted because the same row was written three times (config fields, edit modal, create
- * form) and drifted — one of them was a bare checkbox.
- */
+/** One on/off setting row in the attribute modals: label and optional hint on the left, switch on the right. */
 export function SettingToggle({
   label,
   hint,

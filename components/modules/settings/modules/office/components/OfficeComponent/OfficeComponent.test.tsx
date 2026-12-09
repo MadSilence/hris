@@ -47,16 +47,12 @@ const renderScreen = () =>
   render(<OfficeComponent initialOffices={[]} isLoading={false}/>);
 
 const openCreate = () =>
-  // The toolbar button, anchored: with an empty list the empty state is a second, deliberate
-  // "Add office" affordance, and an unanchored name now matches both.
   // The toolbar's button; the empty list offers the same action again under its illustration.
   fireEvent.click(screen.getAllByRole("button", { name: /^add office$/i })[0]);
 
 /**
- * A server action answers 200 whether it worked or not — the envelope is the only thing that says
- * no. This screen used to close the dialog on SUCCESS **and** on ERROR and read `errorMessage`
- * nowhere, so a refused create was indistinguishable from a create that worked: the dialog shut,
- * the list did not change, and the network tab said 200.
+ * A server action answers 200 whether it worked or not — only the envelope says no, so a refused create must keep
+ * the dialog open and show the reason.
  */
 describe("OfficeComponent — a refused create", () => {
   beforeEach(() => jest.clearAllMocks());

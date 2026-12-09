@@ -24,7 +24,7 @@ export type RequestManyTarget =
   | { kind: "segment"; filters: unknown[]; q?: string | null; drafts?: string | null; samples?: string | null };
 
 /**
- * Request documents from many people (documents-requests R10), from the People table's selection: what to upload — a
+ * Request documents from many people, from the People table's selection: what to upload — a
  * category, or words — a due date and a note; then the result window — "Asked 35 people.", and who was not asked, with
  * why. Each person gets their own task, as with one.
  */

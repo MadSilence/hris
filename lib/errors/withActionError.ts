@@ -1,18 +1,15 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ApiError, BackendUnavailableError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/components/clients/exceptions";
 import { getLocale } from "next-intl/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { type AppLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import { fallbackErrorMessage, hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 
 /**
- * What every server action answers with.
- *
- * `status`, `data` and `errorMessage` are the shape callers have always read, kept byte-compatible
- * on purpose — the ~111 places that check `res.status === ActionStatus.SUCCESS` did not have to
- * change when this was introduced. The rest is new and optional: `code` for anything that wants to
- * branch on the reason, `fieldErrors` to put the message next to the field it belongs to, and
- * `requestId` so an unexpected failure is quotable to support.
+ * What every server action answers with. `code` lets a caller branch on the reason, `fieldErrors` puts a message
+ * next to its field, and `requestId` makes an unexpected failure quotable to support.
  */
 export type ActionResult<T = unknown> = {
   status: ActionStatus;
@@ -24,18 +21,10 @@ export type ActionResult<T = unknown> = {
 };
 
 /**
- * The field-bound half of the same answer, in the dictionary's words.
- *
- * When a domain error names a field, the backend answers `fieldErrors: {name: <its own message>}` —
- * it fills the map from `ex.getMessage()` because that is the only sentence it has. Left alone, the
- * top of the form reads the dictionary and the line under the input reads the backend's English:
- * *"A position with this name and level already exists in this family."* above,
- * *"Provided job family name already exists"* below. Same refusal, two voices.
- *
- * Only that case is rewritten, and the equality is what identifies it: a map the backend built
- * deliberately — the overlapping public-holiday dates, one entry per date — carries its own values
- * and is passed through untouched, as is anything bean validation produced, which has no code to
- * look up.
+ * The field-bound half of the answer, in the dictionary's words. For a domain error naming a field, the backend fills
+ * `fieldErrors` with its own `ex.getMessage()`; that case — identified by the equality — is rewritten so the field and
+ * the top of the form say the same. A map the backend built deliberately (one entry per date) and bean-validation
+ * errors pass through untouched.
  */
 const translateBoundField = (error: ApiError, locale: AppLocale): Record<string, string> | undefined => {
   const fieldErrors = error.fieldErrors;
@@ -52,12 +41,7 @@ const translateBoundField = (error: ApiError, locale: AppLocale): Record<string,
     : fieldErrors;
 };
 
-/** Turns a caught error into the answer a caller reads. Exported for actions that cannot be wrapped. */
-/**
- * The language of the request this action answers (I18N.md § 6.4). A server action has no reader's
- * browser to ask, so the words are chosen here, from the same resolution the page was rendered with; outside
- * a request — a script, a test — English.
- */
+/** The request's language — the resolution the page was rendered with; English outside a request. */
 const requestLocale = async (): Promise<AppLocale> => {
   try {
     return await getLocale();
@@ -66,7 +50,34 @@ const requestLocale = async (): Promise<AppLocale> => {
   }
 };
 
+/**
+ * The backend's words for "this session is over" — a wrong password or code is a 401 too, and stays an error. The
+ * expired token was already renewed once by the client, so `TOKEN_INVALID` here means it could not be.
+ */
+const SESSION_GONE = new Set(["SESSION_ENDED", "TOKEN_INVALID", "USER_NOT_FOUND"]);
+
+/**
+ * A server action whose session ended goes to the login, as a browser read does: a toast would leave the person
+ * pressing buttons on a page that can no longer save anything. The page comes from the referer so signing in again
+ * returns to it; only its path, never another host.
+ */
+const sessionEndedRedirect = async (): Promise<never> => {
+  let next = "/";
+  try {
+    const referer = (await headers()).get("referer");
+    if (referer) {
+      const url = new URL(referer);
+      next = `${url.pathname}${url.search}`;
+    }
+  } catch {
+    // no request to read: the login's own default
+  }
+  redirect(`/login?${new URLSearchParams({ next, reason: "ended" }).toString()}`);
+};
+
+/** Turns a caught error into the answer a caller reads. Exported for actions that cannot be wrapped. */
 export const toActionError = async (error: unknown, context?: string): Promise<ActionResult<never>> => {
+  if (error instanceof UnauthorizedError && error.code && SESSION_GONE.has(error.code)) await sessionEndedRedirect();
   const locale = await requestLocale();
   if (error instanceof ApiError) {
     // The log line is the technical half — the backend's own wording plus the request id, which is
@@ -96,15 +107,8 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
 };
 
 /**
- * The middle for mutations — the mirror of `withErrorMiddleware`, which only ever covered reads.
- *
- * Server actions run on the server and cannot reach a toast or a boundary, so before this existed
- * each of them caught its own error and wrote its own sentence. That is why 91 of 113 replaced the
- * backend's reason with "An error occurred": not negligence, but the absence of anywhere else to
- * put the decision.
- *
- * Wrap the body; do not catch inside it. Anything that throws — the service, a revalidate, a mapper
- * — lands here and comes back in one shape.
+ * The middle for mutations — the mirror of `withErrorMiddleware`. A server action cannot reach a toast or a boundary,
+ * so its error is decided here. Wrap the body; do not catch inside it — anything that throws comes back in one shape.
  */
 export const withActionError =
   <A extends unknown[], R>(run: (...args: A) => Promise<R>, context?: string) =>

@@ -1,28 +1,24 @@
 import { addDays, startOfWeek, toISO } from "@/components/modules/calendar/lib/dateRange";
 
 /**
- * The company calendar's geometry (`hris/design/screens/company-calendar`, N01–N25, measured at 1710 × 1112) — the
- * pure half, so it can be tested without a board.
- *
- * The board scrolls sideways without end (the owner's R5, 2026-11-20): it holds a run of loaded days and adds more as
- * the reader nears either end. A month is **fixed-width days** — 33 of them at 1710, fewer at 1440, never squeezed;
- * a week fills the board with seven.
+ * The company calendar's geometry — the pure half, so it can be tested without a board. A month is fixed-width days,
+ * never squeezed; a week fills the board with seven.
  */
 
 export type BoardScale = "month" | "week";
 
-/** The people column (`pc`, 232 wide). */
+/** The people column. */
 export const NAME_COL = 232;
-/** A day at month scale (`k-dn`, 38 wide) — never narrower. */
+/** A day at month scale — never narrower. */
 export const MONTH_DAY_W = 38;
 /** A week day never goes under this, whatever the window. */
 export const MIN_WEEK_DAY_W = 100;
-/** A person row (52), a group band (32), the months row (30), the day row at each scale. */
+/** A person row, a group band, the months row, the day row at each scale. */
 export const ROW_H = 52;
 export const BAND_H = 32;
 export const MONTHS_ROW_H = 30;
 export const DAY_ROW_H: Record<BoardScale, number> = { month: 46, week: 64 };
-/** A leave pill (28 high, radius full) and the gap between two pills that overlap on one row. */
+/** A leave pill's height, and the gap between two pills that overlap on one row. */
 export const PILL_H = 28;
 export const LANE_GAP = 4;
 
@@ -48,12 +44,12 @@ export const indexOfISO = (start: Date, iso: string): number => daysBetween(star
 /** The run of days the board holds: from `start`, `length` days. */
 export type BoardRange = { start: Date; length: number };
 
-/** How many days a month board shows before today when it lands (N01, QA11: today is the 4th day shown). */
+/** How many days a month board shows before today when it lands (today is the 4th day shown). */
 export const DAYS_BEFORE_TODAY = 3;
 
 /**
  * Where the board lands — its first day on screen. A month: three days before `anchor`, so today is the 4th day shown
- * with the days just gone beside it (N01, QA11). A week: the first day of the company's week that holds `anchor`, as
+ * with the days just gone beside it. A week: the first day of the company's week that holds `anchor`, as
  * seven days fill the board.
  */
 export const landingDay = (anchor: Date, weekStartsOn: number, scale: BoardScale = "month"): Date =>

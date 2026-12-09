@@ -19,7 +19,7 @@ type OptionsEditorProps = {
   disabled?: boolean;
 };
 
-/** A new option takes the next tag colour nobody uses yet (SPEC § 4.7). */
+/** A new option takes the next tag colour nobody uses yet. */
 const pickNextColor = (current: AttributeOptionUpsert[]): string => nextTagColor(current.map((o) => o.color));
 
 export const OptionsEditor: React.FC<OptionsEditorProps> = ({

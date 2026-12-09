@@ -27,7 +27,7 @@ import { MAX_REPEAT_MONTHS, REPEAT_MONTH_PRESETS, shiftedCycleDates, validRepeat
 const draftHref = (id: string) => `/reviews/cycles/${id}`;
 
 /**
- * A cycle copied into a new draft (REVIEWS_PLAN.md 11.1–11.2): duplicated, saved as a template, or started from a
+ * A cycle copied into a new draft: duplicated, saved as a template, or started from a
  * template. Each opens the new draft; a refusal slides in as a card, since nothing here has a form to hold it.
  */
 export function useCycleCopies() {

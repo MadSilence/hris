@@ -12,9 +12,8 @@ import type { TemplateKind } from "@/api/modules/templates/dto";
 const KINDS: TemplateKind[] = ["FIELD_SET", "ROLE", "PROCESS", "REVIEW_FORM"];
 
 /**
- * Settings → General → Templates — the "quick setup" corner beside Import and Export
- * (TEMPLATES_DESIGN.md § 4.3). Readable to whoever may see roles, attributes or lifecycle templates; the
- * list itself holds only the kinds the reader may apply.
+ * Settings → General → Templates. Readable to whoever may see roles, attributes or lifecycle templates; the list holds
+ * only the kinds the reader may apply.
  */
 // `useSearchParams` (the kind the attributes page links with) needs a Suspense boundary under the App Router.
 export default function TemplatesSettingsPage() {

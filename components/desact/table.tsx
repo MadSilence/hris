@@ -5,18 +5,9 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /*
- * Tables (SPEC § 13.5). Rows are flat and separated by hairlines, never striped; the header is 36 px with
- * 12/16 medium tertiary column names in sentence case; rows are 44 px, `compact` makes them 36. Hover is the
- * row-hover surface, a selected row (`data-state="selected"`) the accent's subtle tint. Numbers are tabular
- * (the base layer sets it on every table) and right-aligned by the caller.
- *
- * The container card (border, micro-shadow, radius 16) belongs to the list that owns the table, so the same
- * table can sit inside a card, a dialog or a side panel.
- *
- * `stickyHeader`: the list scrolls inside its own container and its header should stay put. The wrapper's
- * `overflow-x-auto` would make the wrapper itself the scrollport a `sticky top-0` header attaches to — a box
- * that never scrolls vertically. With the flag the wrapper does not clip, and the list's own scroller
- * carries both axes.
+ * Tables: flat rows with hairlines; the container card belongs to the owning list. `stickyHeader` stops the wrapper
+ * clipping — its `overflow-x-auto` would otherwise become the scrollport the header sticks to, which never scrolls
+ * vertically.
  */
 function Table({
   className,

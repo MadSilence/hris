@@ -40,13 +40,10 @@ const whatOf = (d: DocumentDTO) => (d.categoryName ?? d.name.replace(/\.[^.]+$/,
 const isFlagged = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expiryState === "EXPIRED";
 
 /**
- * Asking for a document (documents-requests R02, R03, R06, R06b): **Request the new one** for one expiring file, or
- * **Request documents** — tick the files to replace (the expiring and expired ones ticked already), or "Something else"
- * typed in its own row — then who uploads it, a due date and a note written from what is ticked until the reader edits
- * it. 560 wide, everything inside its 512 (R3). One request per document; the toast's Undo withdraws them all (R04).
- *
- * <p>Who uploads it is the chip people field (R03, R5): typing in the field is the search, "The person" first, then
- * People; the pick is one chip and its × clears the field. One uploader per request — the model's (the owner, 2026-11-30).
+ * Asking for a document: Request the new one for one expiring file, or Request documents: tick the files to
+ * replace (expiring and expired pre-ticked) or type "Something else", then who uploads, a due date and a note
+ * written from what is ticked until the reader edits it. One request per document; the toast's Undo withdraws
+ * them all. One uploader per request, picked as a single chip ("The person" first, then People).
  */
 export function RequestDocumentsDialog({
   open,
@@ -58,9 +55,9 @@ export function RequestDocumentsDialog({
 }: {
   open: boolean;
   person: { id: string; name: string };
-  /** The person's documents to choose from (R06); ignored when `replacing` is given. */
+  /** The person's documents to choose from; ignored when `replacing` is given. */
   documents: DocumentDTO[];
-  /** R02: the one file whose new copy is asked for. */
+  /** The one file whose new copy is asked for. */
   replacing?: DocumentDTO | null;
   onCloseAction: () => void;
   onSentAction: () => void;
@@ -89,7 +86,7 @@ export function RequestDocumentsDialog({
   const [busy, setBusy] = React.useState(false);
   const firstName = firstNameOf(person.name);
 
-  // The note follows what is ticked (R1, R3, R4) until the reader writes their own.
+  // The note follows what is ticked until the reader writes their own.
   const picked = choices.filter((d) => ticked.has(d.id));
   const suggested = (() => {
     if (picked.length === 1 && !other) {
@@ -138,8 +135,7 @@ export function RequestDocumentsDialog({
       return;
     }
     const taskIds = r.data.taskIds;
-    // R04 (R2): who it went to, and Undo in the accent — the card every success toast is, with the green check (T09,
-    // QA39). A refused withdrawal is the ordinary error card.
+    // Who it went to, with Undo. A refused withdrawal is the ordinary error card.
     showUndoToast({
       message: t("requests.sentTo", { name: uploaderFirst }),
       onUndo: async () => {
@@ -175,7 +171,7 @@ export function RequestDocumentsDialog({
           {!replacing && (
             <fieldset className="flex min-w-0 flex-col gap-2">
               <legend className="mb-2 text-label font-medium text-primary">{t("requests.whatShould", { name: firstName })}</legend>
-              {/* R06: the list looks like the tab — a header row, each file with its tile and its expiry. */}
+              {/* The list looks like the tab — a header row, each file with its tile and its expiry. */}
               <div className="max-h-64 min-w-0 overflow-auto rounded-card border border-divider">
                 <div className="flex h-9 items-center gap-3 border-b border-divider px-3 text-hint font-medium text-tertiary">
                   <span className="w-4" />
@@ -201,7 +197,7 @@ export function RequestDocumentsDialog({
                     <span className="w-32 flex-none"><ExpiryCell document={d} /></span>
                   </label>
                 ))}
-                {/* R06b (R4): Something else is typed in its own row. */}
+                {/* Something else is typed in its own row. */}
                 <div className="flex h-12 min-w-0 items-center gap-3 px-3">
                   <Checkbox
                     aria-label={t("requests.somethingElse")}
@@ -246,7 +242,7 @@ export function RequestDocumentsDialog({
               onChange={(next) => {
                 const pick = next[0];
                 setWhoError(null);
-                // "The person" is stored as the person themselves, so the chip reads their name (R03).
+                // "The person" is stored as the person themselves, so the chip reads their name.
                 setUploaderId(!pick ? null : pick.kind === "PERSON" ? person.id : (pick.userId ?? null));
               }}
             />

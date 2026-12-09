@@ -24,7 +24,7 @@ export const useSigningHistory = (documentId: string | null) =>
     enabled: Boolean(documentId),
   });
 
-/** After a send, a remind or a cancel: every signing list and history read again. */
+/** After a send, a remind or a cancel: every signing list and history refetched. */
 export const useInvalidateSigning = () => {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ["SIGNING"] });

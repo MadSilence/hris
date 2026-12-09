@@ -6,17 +6,14 @@ import { Button } from "@/components/desact/button";
 
 type Props = {
   title: string;
-  /** The pencil, or Cancel/Save while this group is being edited. Lives in the header bar. */
+  /** The pencil, or Cancel while this group is being edited. Lives in the header bar. */
   actions?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /**
- * One block of the profile, shaped like a group on the attribute settings page.
- *
- * The two screens list the same thing — fields, grouped — and used to look nothing alike: settings
- * had a tinted header bar per group, the profile a bare `<h2>` over a hairline. Same component
- * language here, so a group reads as a group in both places.
+ * One block of the profile, shaped like a group on the attribute settings page: both list fields, grouped, so a
+ * group reads as a group in both places.
  */
 export const ProfileSectionCard: React.FC<Props> = ({ title, actions, children }) => (
   <div>

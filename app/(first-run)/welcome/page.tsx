@@ -14,14 +14,9 @@ export async function generateMetadata() {
 type Props = { searchParams: Promise<{ provider?: string; inUse?: string }> };
 
 /**
- * An invited person's first screen.
- *
- * <p>Guarded on the server like everything else here: somebody who has already been welcomed — or
- * skipped, which is the same answer — goes straight to the product. It runs once, at the first login,
- * and nothing links back to it (the designers' fix P1); *Finish your profile* is `/profile/finish`.
- *
- * <p>`?provider=connected`, `?provider=GOOGLE` and `&inUse=1` are W1's answers, back from Connect's round trip
- * (`/api/auth/provider/finish`). The company's name and logo are read here, so the first frame already shows them.
+ * An invited person's first screen, shown once: somebody already welcomed (or who skipped) goes to the product.
+ * `?provider=connected`, `?provider=GOOGLE` and `&inUse=1` come back from Connect's round trip
+ * (`/api/auth/provider/finish`). The company's name and logo are read here so the first frame shows them.
  */
 export default async function WelcomePage({ searchParams }: Props) {
   const { provider, inUse } = await searchParams;

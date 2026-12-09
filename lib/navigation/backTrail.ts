@@ -1,11 +1,7 @@
 /*
- * The in-app trail behind every back link (QA43, RULES-2026-11-30 § 1): which screens this browser tab came through,
- * each with its name and where it was scrolled. A back link returns to the last one — same tab, filter and scroll —
- * and names it; a page opened directly (a new tab, a link from an email or a notification) has no trail and its back
- * link goes to its parent.
- *
- * Kept in `sessionStorage`, which is per tab and empty in a new one — exactly "opened directly". Every read and write
- * is guarded: without storage the trail is simply empty and every back link goes to its parent.
+ * The tab's trail behind every back link: a back link returns to the last screen (tab, filter, scroll); a page opened
+ * directly goes to its parent. In `sessionStorage` — per tab, empty in a new one, which is exactly "opened directly".
+ * Every access is guarded; without storage the trail is empty.
  */
 
 export type TrailEntry = {
@@ -66,9 +62,8 @@ const scrolls = (el: Element) => {
 };
 
 /**
- * The box a screen scrolls in: `main` when the page itself scrolls, otherwise the tallest box inside it that does — a
- * page that holds its list in a frame of its own, Attendance's table, scrolls there and leaves `main` at 0 (walk
- * 2026-12-02: Back to Attendance came back at the top).
+ * The box a screen scrolls in: `main` when the page itself scrolls, otherwise the tallest box inside it that does
+ * (Attendance scrolls its table in a frame of its own and leaves `main` at 0).
  */
 export const pageScroller = (): HTMLElement | null => {
   const main = document.querySelector("main");
@@ -85,8 +80,7 @@ const pageScroll = () => pageScroller()?.scrollTop ?? 0;
 
 /**
  * Puts the screen's scroller back where the person left it, and says whether it got there: a list still drawing its
- * rows is too short to reach the place yet, and the caller tries again on a later frame (walk 2026-12-02: Attendance
- * came back at 359 of 600 while its rows were still loading).
+ * rows is too short yet, and the caller tries again on a later frame.
  */
 export const restorePageScroll = (top: number): boolean => {
   const scroller = pageScroller();
@@ -118,9 +112,8 @@ const loadType = (): string | null => {
 };
 
 /**
- * Addresses that are a dialog over a screen, not a screen: a news post opens over the page one was on
- * (`company-hub-post-dialog`). Opening and closing one is not a move between screens — walk 2026-11-30 found the post's
- * address on the trail, so the News page's back link read "News" and reopened the post.
+ * Addresses that are a dialog over a screen, not a screen (a news post opens over the page one was on). Opening and
+ * closing one is not a move between screens.
  */
 const OVERLAYS = [/^\/hub\/news\/[^/]+$/];
 export const isOverlay = (url: string) => OVERLAYS.some((pattern) => pattern.test(pathOf(url)));
@@ -140,8 +133,7 @@ export const recordNavigation = (url: string): { restoreScroll: number | null } 
   leaving = null;
   if (was === null) {
     // The document's first screen. A reload keeps the trail; an address typed or a link followed into this tab is
-    // "opened directly", and the trail of an earlier visit would name a screen the person left long ago (walk
-    // 2026-12-02: a settings page's back link read "Manage hub").
+    // "opened directly", and an earlier visit's trail would name a screen left long ago.
     if (loadType() === "navigate") write([]);
     return { restoreScroll: null };
   }

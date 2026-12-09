@@ -13,11 +13,8 @@ describe("HrisApiImpersonationClient", () => {
   });
 
   /**
-   * `postWithResponse`, not `post`, and that is the whole point of these two tests.
-   *
-   * Both calls answer with a `Set-Cookie` carrying a refresh token. The plain `post` discards the
-   * response, so the header never reached the route and the browser kept the **actor's** refresh
-   * token — one renewal and an impersonated session was the actor's again, banner still up.
+   * `postWithResponse`, not `post`: both calls answer with a `Set-Cookie` carrying the refresh token, and dropping it
+   * left the browser with the actor's — one renewal ended the impersonation.
    */
   it("starts impersonation, keeping the response the cookie is on", async () => {
     const answer = {

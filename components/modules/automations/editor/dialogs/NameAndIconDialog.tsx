@@ -26,10 +26,8 @@ export const NAME_MAX = 60;
 export type NameAndIcon = { name: string; description: string; icon: string | null };
 
 /**
- * Name and icon (I1, the designers' fixes G6–G10): on the first save, and from the name in the header. 560 wide, its
- * parts 16 apart. The icon is picked from what starts it — 40 tiles, 8 to a row — the name suggested from the steps;
- * 60 characters at most; a description; and how it looks in the list, as the list's own card. On a draft the button
- * reads "Save draft".
+ * Name and icon: on the first save, and from the name in the header. The icon is picked from what starts it, the name
+ * suggested from the steps; 60 characters at most; a description; and how it looks in the list.
  */
 export const NameAndIconDialog: React.FC<{
   open: boolean;
@@ -130,7 +128,7 @@ export const NameAndIconDialog: React.FC<{
                 {t("nameDialog.counter", { count: name.length, max: NAME_MAX })}
               </span>
             </div>
-            {/* G8: the hint stands under Name whether or not the name was changed. */}
+            {/* The hint stands under Name whether or not the name was changed. */}
             {nameError ? <FieldError>{nameError}</FieldError> : <p className="text-hint text-tertiary">{t("nameDialog.suggested")}</p>}
           </div>
 
@@ -141,7 +139,6 @@ export const NameAndIconDialog: React.FC<{
 
           <div className="flex flex-col gap-2">
             <p className="text-label text-primary">{t("nameDialog.preview")}</p>
-            {/* G9: the list's own card (A7–A10) on a #F7F7F8 box. */}
             <div className="rounded-popover bg-subtle p-3">
               <div className="flex w-[300px] flex-col gap-2 rounded-card border border-divider bg-card p-4 shadow-card">
                 <div className="flex h-8 items-center">

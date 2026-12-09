@@ -58,7 +58,6 @@ describe("the words of an automation", () => {
     );
   });
 
-  // WALK_QUESTIONS § 32 (a): a chosen time is on the card; the default 09:00 is not.
   it("adds a step's time of day when it is not the default", () => {
     const later = (at?: string): StepSpec => ({
       id: "s1",
@@ -77,7 +76,7 @@ describe("the words of an automation", () => {
     );
     const wait: StepSpec = { id: "s2", type: "WAIT_UNTIL", until: "TASK_DONE", maxDays: 10, onTimeout: "STOP_AND_TELL", tell: [{ kind: "ROLE", roleId: "r-hr" }] };
     expect(words.stepTitle(wait)).toBe("The task is done");
-    // A wait on a signing says so (design leftovers, batch 3), by the document's title or as "the document".
+    // A wait on a signing says so, by the document's title or as "the document".
     const signing = (title: string | null): StepSpec[] => [
       { id: "d1", type: "SIGN_DOCUMENT", title },
       { ...wait, taskStepId: "d1" },
@@ -134,7 +133,6 @@ describe("the words of an automation", () => {
     expect(parts.find((p) => p.stepId === "s3")?.chip).toBe(true);
   });
 
-  // WALK_QUESTIONS § 47: a wait on a signing says so in the sentence too, as its card does.
   it("says in the sentence that a wait on a signing waits until the document is signed", () => {
     const definition = definitionFixture({
       trigger: { type: "DATE_OFFSET", field: "PROBATION_END", days: 14, direction: "BEFORE" },
@@ -153,7 +151,7 @@ describe("the words of an automation", () => {
     expect(parts.filter((p) => p.placeholder).map((p) => p.text)).toEqual(["something happens", "does the steps"]);
   });
 
-  it("names a picked person in a card's title, counts several, and says 'a person' while the name is unknown (§ 33 A4)", () => {
+  it("names a picked person in a card's title, counts several, and says 'a person' while the name is unknown", () => {
     const tell = (userIds: string[]): StepSpec => ({
       id: "n",
       type: "NOTIFY",

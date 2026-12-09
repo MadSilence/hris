@@ -5,7 +5,7 @@ import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocum
 import type { DocumentBatchOperation } from "@/api/modules/documents/clients/hrisApiDocumentsClient";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/** Several documents at once (D2) — delete, restore, erase, star or move. All or none, on the server. */
+/** Several documents at once — delete, restore, erase, star or move. All or none, on the server. */
 export async function batchDocumentsAction(
   submission: BatchDocumentsActionInput
 ): Promise<BatchDocumentsActionOutput> {

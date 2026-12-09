@@ -1,11 +1,7 @@
 /**
- * Next 16 matches routes strictly: a page that cannot fill every parallel slot of the layouts above it is pruned and
- * answers 404 — and tsc, jest and lint all stayed green when every page outside `(app)` did (WALK_QUESTIONS § 54,
- * HARDENING_PLAN 3.5). This runs Next's own check (`normalizeCatchAllRoutes`, as `next dev` and `next build` call it)
- * over the files of `app/`, so a slot that leaks onto pages it does not own fails here, not on a walk.
- *
- * It reads Next's internals by path: when an upgrade moves them, this test fails to load — read the new
- * `setup-dev-bundler` and repoint it, do not delete it.
+ * Next 16 prunes a page that cannot fill every parallel slot above it (404, with everything green); this runs Next's
+ * own `normalizeCatchAllRoutes` over `app/`. It reads Next internals by path: after an upgrade repoint it, do not
+ * delete it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -78,9 +74,8 @@ describe("strict route matching (Next 16, no looseRouteMatching)", () => {
   );
 
   it("draws nothing in the modal slot on a soft move inside the app", () => {
-    // The reason the slot has catch-alls (walk 2026-11-30: "initialTree is not iterable"): every address of the app
-    // carries a `@modal` page, so moving between them closes a post instead of leaving the slot in Next's default.
-    // A new section without its pair in `@modal` (EmptySlot.tsx says how) is named here.
+    // Every app address needs a `@modal` page, so navigating closes a post instead of leaving the slot in its default.
+    // A new section without its `@modal` pair (EmptySlot.tsx says how) is named here.
     const appRoutes = Object.entries(result.routes).filter(([, paths]) =>
       paths.some((p) => p.startsWith("/(app)/") && !p.startsWith("/(app)/@modal/")),
     );
@@ -92,7 +87,7 @@ describe("strict route matching (Next 16, no looseRouteMatching)", () => {
   });
 
   it("keeps the slot inside the app", () => {
-    // The 2026-12-01 failure: a slot page reaching addresses outside `(app)` (the root catch-all).
+    // The failure: a slot page reaching addresses outside `(app)` (the root catch-all).
     const leaked = Object.entries(result.routes)
       .filter(([, paths]) => paths.some((p) => p.startsWith("/(app)/@modal/")))
       .filter(([, paths]) => !paths.some((p) => p.startsWith("/(app)/") && !p.startsWith("/(app)/@modal/")))

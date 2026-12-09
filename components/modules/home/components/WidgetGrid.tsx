@@ -5,11 +5,10 @@ import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 
 /**
- * Home's grid (the designers' Home fixes, Part 3): **always four fluid columns** with a 24 gap, so a person's
- * arrangement is the same on every screen — `repeat(4, minmax(0, 1fr))` across the container, whose width is at most
- * 1200 — and rows of 160 whatever the width. Each widget stands in its own cell (`col`, `row`); empty cells are
- * allowed. **Narrow** — the container under 1000 px (a 1280 screen, or zoomed in) — is three columns, the stored cells
- * are ignored and the widgets are packed in reading order with no holes. The parent must be a `@container`.
+ * Home's grid: always four fluid columns, so a person's arrangement is the same on every screen, and rows of 160.
+ * Each widget stands in its own cell (`col`, `row`); empty cells are allowed. **Narrow** — the container under
+ * 1000 px — is three columns: the stored cells are ignored and the widgets packed in reading order with no holes. The
+ * parent must be a `@container`.
  */
 export const WidgetGrid = React.forwardRef<HTMLDivElement, { children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>>(
   ({ children, className, ...rest }, ref) => (

@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
@@ -19,7 +19,7 @@ import { OnTopCard } from "./OnTopCard";
 
 export type SalaryUnit = "MONTH" | "YEAR" | "HOUR";
 
-/** Which units the switch offers, in its order (SK01, SK14, SK22): Hour only with hourly data, first for an hourly person. */
+/** Which units the switch offers, in its order: Hour only with hourly data, first for an hourly person. */
 export const unitsFor = (overview: Pick<SalaryOverviewDTO, "current" | "hourly">, own: boolean): SalaryUnit[] => {
   const hourly = overview.current?.basis === "HOUR";
   if (own && !hourly) return ["MONTH", "YEAR"];
@@ -39,11 +39,9 @@ type Props = {
 };
 
 /**
- * The salary panel (SK01, SK07, SK08, SK14, SK18, SK22; `.sj-hero`): accent-subtle, radius 20. Hide amounts on top;
- * Month / Year / Hour; the amount in Inter Tight with "a month"; one line "↑ 10.5% on 1 Apr 2026 · last change", and
- * under it the room always kept for a scheduled change — a pill that opens Edit / Cancel; **Change salary** at the
- * bottom. On its right the On top of salary card, or — with nothing on top — a quiet "Add a bonus or allowance" at the
- * bottom right. On one's own profile only the switch and the amount (SK18).
+ * The salary panel: Hide amounts, Month / Year / Hour, the amount, the last change, room always kept for a scheduled
+ * change, and **Change salary**; on its right the On top of salary card, or a quiet "Add a bonus or allowance". On
+ * one's own profile only the switch and the amount.
  */
 export function SalaryPanel({
   overview,
@@ -56,7 +54,7 @@ export function SalaryPanel({
   onRemoveExtra,
 }: Props) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent } = useMoney();
   const units = unitsFor(overview, own);
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);
@@ -102,7 +100,7 @@ export function SalaryPanel({
                 <span className="text-tertiary">{t("panel.lastChange")}</span>
               </p>
             ) : null}
-            {/* The room for a scheduled change is always kept (SK01 → SK07), so the panel does not jump. */}
+            {/* The room for a scheduled change is always kept, so the panel does not jump. */}
             <div className="flex min-h-7 flex-wrap items-center gap-2 text-body">
               {scheduled ? (
                 <>
@@ -156,7 +154,6 @@ const Chip = ({ children }: { children: ReactNode }) => (
   <span className="inline-flex h-5.5 items-center gap-1 rounded-pill bg-card px-1.75 text-hint font-semibold text-accent-text">{children}</span>
 );
 
-/** Month / Year / Hour (SK01): a white-glass pill track, the picked one white with a soft shadow. */
 function UnitSwitch({ units, value, onChange }: { units: SalaryUnit[]; value: SalaryUnit; onChange: (u: SalaryUnit) => void }) {
   const t = useTranslations("salary");
   return (
@@ -183,7 +180,7 @@ function UnitSwitch({ units, value, onChange }: { units: SalaryUnit[]; value: Sa
   );
 }
 
-/** The scheduled change (SK07, SK08): a white pill with the date icon; with the right, it opens Edit · Cancel. */
+/** The scheduled change as a pill; with the right, it opens Edit · Cancel. */
 function ScheduledPill({ label, canEdit, onEdit, onCancel }: { label: string; canEdit: boolean; onEdit: () => void; onCancel: () => void }) {
   const t = useTranslations("salary");
   const pill = "inline-flex h-7 items-center gap-1.5 rounded-pill bg-card px-2.5 text-body font-medium text-primary";

@@ -33,6 +33,7 @@ import { PhotoStep } from "./PhotoStep";
 import { SkipButton, StepBars, WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
 import { ATTR_PREFIX, ownEditableAttributes, ownSelfDescribedFields, selfDescribedPatch } from "./ownFields";
 import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
+import { displayName, givenName } from "@/models/user/personName";
 
 type Provider = "GOOGLE" | "MICROSOFT";
 const PROVIDER_LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
@@ -51,22 +52,9 @@ export type WelcomeReturn =
 type Step = "hello" | "connect" | "photo" | "about" | "prefs";
 
 /**
- * Everybody's first screen after the login (first-run-welcome W0–W4): a greeting, then a few optional steps —
- * connect Google or Microsoft, a photo, their own blank fields, the time zone and their language.
- *
- * <h2>Every step skippable, and skipping is an answer</h2>
- *
- * Nothing here is a gate. *Skip* moves on without saving; on the last step it leaves, and the welcome does not come
- * back tomorrow to ask again — finished or skipped write the same timestamp. It runs once, at the first login, and is
- * never linked again (the designers' fix P1): a field left blank is offered afterwards by *Finish your profile*
- * (`/profile/finish`, `FinishProfileContainer`).
- *
- * <h2>Which steps</h2>
- *
- * W1 only when the company offers Google or Microsoft (not under required SSO — the backend's `offered` is empty then)
- * and the person has connected neither; it also offers a password to somebody who has none. W3 only when the person
- * may fill some of their own blank fields — decided on the server (`WelcomeService`), usually nobody with the roles as
- * they ship.
+ * The first screen after login: a greeting and optional steps. Skipping is an answer — finished or skipped write the
+ * same timestamp, so the welcome never comes back. The connect step only when Google or Microsoft is offered (not
+ * under required SSO) and neither is connected; the fields step only when the server lists blank fields.
  */
 export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: WelcomeReturn }> = ({
   company,
@@ -84,7 +72,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     queryFn: () => internalApiClient.get<SignInOverviewDTO>("/me/sign-in"),
   });
 
-  // Back from the provider, the person lands on W1's answer (W1a / W1b), not on the greeting again.
+  // Back from the provider, the person lands on the connect step's answer, not on the greeting again.
   const [step, setStep] = React.useState<Step>(returned ? "connect" : "hello");
   const [values, setValues] = React.useState<Record<string, unknown>>({});
   const [seeded, setSeeded] = React.useState(false);
@@ -105,7 +93,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     () => ownEditableAttributes(welcome.data, groups.data),
     [welcome.data, groups.data],
   );
-  // What they go by and their pronouns (P6), asked first on W3 when the server lists them.
+  // What they go by and their pronouns, asked first on the profile step when the server lists them.
   const selfDescribed = React.useMemo(() => ownSelfDescribedFields(welcome.data), [welcome.data]);
 
   const refreshWelcome = React.useCallback(() => {
@@ -137,7 +125,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
 
   const data = overview.data;
   const connectable = (data?.offered ?? []).filter((p) => !data?.accounts.some((a) => a.provider === p));
-  // W1 when the company offers a provider and none is connected yet — or when this page is the answer to one.
+  // The connect step when the company offers a provider and none is connected yet — or when this page is the answer to one.
   const hasConnect = returned !== null || (connectable.length > 0 && (data?.accounts.length ?? 0) === 0);
   const hasAbout = editable.length > 0 || selfDescribed.length > 0;
   const order: Step[] = ["hello", ...(hasConnect ? ["connect" as const] : []), "photo", ...(hasAbout ? ["about" as const] : []), "prefs"];
@@ -149,13 +137,13 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     if (next) setStep(next);
   };
 
-  const firstName = welcome.data.firstName ?? "";
-  const fullName = `${welcome.data.firstName ?? ""} ${welcome.data.lastName ?? ""}`.trim();
+  const firstName = givenName(welcome.data);
+  const fullName = displayName(welcome.data);
 
   const saveAbout = async () => {
     setBusy(true);
     if (userId) {
-      // The two system fields go through the profile's own save; the attributes through theirs, as before.
+      // The two system fields go through the profile's own save; the attributes through theirs.
       const own = selfDescribedPatch(selfDescribed, values, welcome.data?.values ?? {});
       if (Object.keys(own).length > 0) {
         const res = await updateUserAction({ userId, ...own });
@@ -213,7 +201,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
           returned={returned}
           onNextAction={() => go(1)}
           onRefreshAction={() => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK })}
-          // No "confirm it is you" on the Welcome (O3, QA31): the server asks it only once the Welcome is done.
+          // No "confirm it is you" on the Welcome: the server asks it only once the Welcome is done.
           post={(provider) =>
             internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
               purpose: "CONNECT",
@@ -298,7 +286,7 @@ function ContinueButton({ onClick, busy }: { onClick: () => void; busy?: boolean
 }
 
 /**
- * W1 — "Log in faster next time": the providers the company offers, as their own white buttons (never the accent).
+ * "Log in faster next time": the providers the company offers, as their own white buttons (never the accent).
  * The round trip asks "confirm it is you" first when the login is not fresh, and comes back to `/welcome`.
  */
 function ConnectStep({
@@ -383,7 +371,7 @@ function ConnectStep({
                   "aria-[busy=true]:pointer-events-none",
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- a 20 px brand file, not a photo */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
                 <img src={PROVIDER_MARK[provider]} alt="" width={20} height={20} className="block flex-none" />
                 {busy === provider
                   ? t("welcome.connect.busy", { provider: PROVIDER_LABEL[provider] })
@@ -414,7 +402,7 @@ function ConnectStep({
 }
 
 /**
- * W4 — the time zone and the person's own language, preset to what is in effect. *Finish* saves what changed (an
+ * The time zone and the person's own language, preset to what is in effect. *Finish* saves what changed (an
  * unchanged field keeps following the company) and leaves; *Skip* leaves. The date format is not asked here — it
  * stays in My Preferences.
  */
@@ -438,9 +426,8 @@ function PreferencesStep({
   const [seeded, setSeeded] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
-  // W4 (the owner, 2026-11-23): the line above says the company's settings were used, so the field shows the
-  // company's zone itself, not an empty "Select". Finishing without touching it writes nothing: the person keeps
-  // following the company's zone, wherever it moves.
+  // The line above says the company's settings were used, so the field shows the company's zone, not an empty
+  // "Select". Finishing untouched writes nothing: the person keeps following the company's zone.
   const shownZone = settings?.timeZone || settings?.companyTimeZone || null;
 
   React.useEffect(() => {

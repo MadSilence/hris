@@ -61,7 +61,7 @@ describe("systemDraft", () => {
     expect(systemPatchOf(hr, draft)).toEqual({ dateOfBirth: "1990-04-13" });
   });
 
-  it("sends the preferred name and pronouns, and an empty string to clear either (P6)", () => {
+  it("sends the preferred name and pronouns, and an empty string to clear either", () => {
     const own = { ...EDIT_ALL, "sys:preferred_name": "EDIT", "sys:pronouns": "EDIT" } as const;
     const user = person({ preferredName: "Addie", pronouns: "SHE", fieldAccess: own });
     expect(systemDraftOf(user)).toMatchObject({ preferredName: "Addie", pronouns: "SHE" });

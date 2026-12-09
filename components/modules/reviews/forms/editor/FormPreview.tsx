@@ -15,12 +15,12 @@ import {
   type ReviewsT,
 } from "@/models/reviews";
 
-/** How the editor shows the mentions a reviewer will see filled in with real names (Q2); the names are sample data. */
+/** How the editor shows the mentions a reviewer will see filled in with real names; the names are sample data. */
 const SAMPLE_PEOPLE = { subject: "Anna", subjectFullName: "Anna weber", manager: "Sam" } as const;
 
 /**
  * The form as a reviewer will see it, with nothing that can be answered. A rating is drawn on a
- * five-point scale; a cycle will bring its own (REVIEWS_DESIGN.md § 4.2).
+ * five-point scale; a cycle will bring its own.
  */
 export function FormPreview({ name, description, questions }: {
   name: string;

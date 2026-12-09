@@ -55,10 +55,8 @@ function fieldDetails(field: FieldDTO, t: SystemFieldsTranslator): string {
 }
 
 /**
- * The system half of the field catalogue: columns on `users` and references to other entities.
- * Read-only on purpose — these are not created or deleted by an admin, and their values live in
- * their own modules (Offices, Departments, Job catalog…). What *is* configurable about them is
- * visibility, and that lives in Roles → Field access.
+ * The system half of the field catalogue: columns on `users` and references to other entities. Read-only —
+ * their values live in their own modules; what is configurable is visibility, in Roles → Field access.
  */
 export const SystemFieldsSection: FC = () => {
   const t = useTranslations("settings.attributes.systemFields");
@@ -87,8 +85,6 @@ export const SystemFieldsSection: FC = () => {
   if (isLoading || groups.length === 0) return null;
 
   return (
-    /* The heading and its explanation live on the page now: the tab says which half this is, and a
-       second title under it said it twice. */
     <section className="space-y-3">
       <Accordion type="multiple" defaultValue={groups.map(([name]) => name)} className="space-y-2">
         {groups.map(([name, groupFields]) => (

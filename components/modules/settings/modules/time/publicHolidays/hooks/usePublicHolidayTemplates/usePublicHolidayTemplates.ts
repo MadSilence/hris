@@ -9,13 +9,9 @@ type UsePublicHolidayTemplatesArgs = {
 };
 
 /**
- * The template catalogue, which only the "create from a template" flow needs.
- *
- * `enabled` is not an optimisation. The catalogue is its own resource
- * (`ORG.PUBLIC_HOLIDAY_TEMPLATE`), so somebody holding only `ORG.PUBLIC_HOLIDAY_CALENDAR VIEW`
- * is refused it — and while the modal that owns this query was mounted-but-closed on every visit
- * to the settings page, that refusal arrived as a permission card on a page where the person had
- * asked for nothing. Same shape as `usePublicHolidayTemplateRegions` next door.
+ * The template catalogue, for the "create from a template" flow. `enabled` matters: the catalogue is its
+ * own resource (`ORG.PUBLIC_HOLIDAY_TEMPLATE`), and asking it from a closed modal shows a VIEW-only
+ * reader a permission card they never asked for.
  */
 export const usePublicHolidayTemplates = ({
   enabled = true,

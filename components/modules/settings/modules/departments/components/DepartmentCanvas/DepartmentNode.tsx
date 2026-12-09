@@ -53,7 +53,6 @@ export function DepartmentNode({ data }: NodeProps<DepartmentFlowNode>) {
     >
       <Handle type="target" position={Position.Top} className={hiddenHandle} isConnectable={false} />
 
-      {/* Top row: folder icon (left) + code (right) */}
       <div className="flex flex-none items-center justify-between">
         <div
           className={cn(
@@ -71,7 +70,6 @@ export function DepartmentNode({ data }: NodeProps<DepartmentFlowNode>) {
         )}
       </div>
 
-      {/* Name */}
       <div className="mt-2.5 flex-1 overflow-hidden">
         <p className="line-clamp-2 text-body font-semibold leading-snug text-primary" title={department.name}>
           {department.name}
@@ -81,7 +79,6 @@ export function DepartmentNode({ data }: NodeProps<DepartmentFlowNode>) {
         )}
       </div>
 
-      {/* Footer: Members + Subs */}
       <div
         className={cn(
           "flex flex-none items-center gap-4 border-t pt-2 text-hint leading-none text-tertiary",

@@ -4,11 +4,7 @@ import { EmailPreview } from "./AppearancePreviews";
 
 jest.mock("@/components/modules/home/components", () => ({ HomeBand: () => null }));
 
-/*
- * Appearance's email preview is the invitation as the backend writes it (sign-in-emails M2; the owner's R19, A16): the
- * heading in the band, the address as text, "Join Acme", the small print and the footer signed by noddo — with no
- * postal address (AQ-10).
- */
+// The email preview is the invitation as the backend writes it — with no postal address.
 describe("EmailPreview", () => {
   const renderPreview = (background: "COLOR" | "LIGHT" = "COLOR") =>
     render(<EmailPreview companyName="Acme" logoUrl={null} background={background} logoColors={[]} />);

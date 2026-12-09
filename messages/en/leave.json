@@ -35,8 +35,14 @@
     "titleFor": "Request time off for {name}",
     "editTitle": "Edit dates",
     "countFailed": "We couldn’t count the days",
-    "periodUntil": "This period, until {date}",
-    "periodFrom": "Next period, from {date}",
+    "split": {
+      "fromYear": "{count, plural, one {{amount} of them comes from {year}} other {{amount} of them come from {year}}}",
+      "fromYearShort": "{count, plural, one {{amount} of them comes from {year}, which is {missing} short} other {{amount} of them come from {year}, which is {missing} short}}",
+      "fromDate": "{count, plural, one {{amount} of them comes from the period starting {date}} other {{amount} of them come from the period starting {date}}}",
+      "fromDateShort": "{count, plural, one {{amount} of them comes from the period starting {date}, which is {missing} short} other {{amount} of them come from the period starting {date}, which is {missing} short}}",
+      "leftIn": "{unit, select, hours {{count, plural, one {hour left in {year}} other {hours left in {year}}}} other {{count, plural, one {day left in {year}} other {days left in {year}}}}}",
+      "leftUntil": "{unit, select, hours {{count, plural, one {hour left until {date}} other {hours left until {date}}}} other {{count, plural, one {day left until {date}} other {days left until {date}}}}}"
+    },
     "selectPolicy": "Select a policy",
     "note": "Note",
     "notePlaceholder": "Anything your manager should know",
@@ -183,15 +189,13 @@
   "dayPart": {
     "label": "Part of the day",
     "fullDay": "Full day",
-    "morning": "Morning",
-    "afternoon": "Afternoon",
+    "firstHalf": "First half",
+    "secondHalf": "Second half",
     "firstDay": "First day",
-    "lastDay": "Last day",
-    "fromAfternoon": "From afternoon",
-    "morningOnly": "Morning only"
+    "lastDay": "Last day"
   },
   "span": {
-    "day": "{date}, {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {all day}}",
-    "range": "{start}{startPart, select, SECOND_HALF { afternoon} other {}} – {end}{endPart, select, FIRST_HALF { morning} other {}}"
+    "day": "{date}, {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {full day}}",
+    "range": "{start}{startPart, select, SECOND_HALF { second half} other {}} – {end}{endPart, select, FIRST_HALF { first half} other {}}"
   }
 }

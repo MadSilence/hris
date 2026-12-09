@@ -16,7 +16,7 @@ type State =
   | { kind: "invalid" };
 
 /**
- * Switches the emails off once the page is open, says which, and offers the undo (§ 9.2). The inbox is never
+ * Switches the emails off once the page is open, says which, and offers the undo. The inbox is never
  * touched. A link that no longer works says so instead of failing.
  */
 export function UnsubscribeContainer({ token }: { token: string | null }) {

@@ -12,9 +12,8 @@ import { HUB_IMAGE_ACCEPT, uploadHubImage } from "../../document";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
- * A post's cover (CM05): a 96 high drop area with a dashed border — "Add a cover image (optional)" — and, with an
- * image, the image at 200 high with Replace and Remove on hover. Images go up as hub files (≤ 10 MB, png, jpeg, gif,
- * webp; the backend refuses the rest and the refusal is shown as a card).
+ * A post's optional cover, with Replace and Remove on hover. Images go up as hub files (≤ 10 MB, png, jpeg, gif, webp;
+ * the backend refuses the rest and the refusal is shown as a card).
  */
 export const CoverField: React.FC<{ value: string | null; onChange: (fileId: string | null) => void }> = ({ value, onChange }) => {
   const t = useTranslations("hub");
@@ -84,7 +83,6 @@ export const CoverField: React.FC<{ value: string | null; onChange: (fileId: str
         )}
       >
         {busy ? <NodRing size="sm" /> : <Icon icon={Image01Icon} size="md" className="text-tertiary" />}
-        {/* "Add a cover image" 14/20 tertiary, then "Optional" 12/16 (FIXES L4; RULES-2026-11-30 § 9). */}
         <span>
           {t("post.addCover")}
           <OptionalMark />

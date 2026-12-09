@@ -89,8 +89,7 @@ export const UpsertRoleNameForm: FC<UpsertRoleNameFormProps> = ({
     onSubmit: handleSubmitAction,
   });
 
-  // "Nothing to update" is not worth a round trip: the backend answers R00002 and the user learns
-  // only that their no-op failed. An unchanged submit closes the form instead of sending it.
+  // An unchanged submit closes the form instead of sending it: the backend would only answer R00002.
   const isUnchanged =
     blockUnchanged
     && formik.values.name.trim() === initialName.trim()

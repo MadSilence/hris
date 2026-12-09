@@ -95,7 +95,7 @@ describe("LeaverDecisionsStep", () => {
     expect(hasLeaverDecisions(null)).toBe(false);
   });
 
-  it("lists the processes the leaver manages, defaulting to their own manager (WALK_QUESTIONS § 18)", () => {
+  it("lists the processes the leaver manages, defaulting to their own manager", () => {
     const withProcesses: LeaverDecisionsDTO = {
       requests: [],
       tasks: [],

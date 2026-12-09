@@ -15,7 +15,7 @@ export type UserDTO = {
   inviteSentAt?: string | null;
   inviteScheduledFor?: string | null;
   isEmailVerified: boolean;
-  /** Made by the example data, or added in a demo: deleted when the company goes live (DEMO_PLAN.md 4.3). */
+  /** Made by the example data, or added in a demo: deleted when the company goes live. */
   isSample?: boolean;
   /** A new address waiting for its confirmation link; the login is still `email`. Profile only. */
   pendingEmail?: string | null;
@@ -35,7 +35,7 @@ export type UserDTO = {
   terminationDate?: string | null;
   /** `sys:date_of_birth` — HR-only; absent when the reader may not see it. */
   dateOfBirth?: string | null;
-  /** `sys:preferred_name` — what the person goes by (P6); where it replaces the first name is Q-79. */
+  /** `sys:preferred_name` — what the person goes by; where it replaces the first name is up to the screen. */
   preferredName?: string | null;
   /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent when not said or not for this reader. */
   pronouns?: string | null;
@@ -46,9 +46,8 @@ export type UserDTO = {
   custom: Record<string, unknown>;
   fieldAccess?: Record<string, "VIEW" | "EDIT" | "MASKED">;
   /**
-   * What the caller may do to *this* person, per resource. Profile-only — the directory does not
-   * carry it. Must be mapped through: the tabs and their gate read nothing else, so dropping it
-   * here hides Documents and Time Off from everyone, own profile included.
+   * What the caller may do to *this* person, per resource. Profile only. Must be mapped through: the tabs and their
+   * gate read nothing else.
    */
   capabilities?: Record<string, ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]>;
 }

@@ -33,6 +33,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { assignableTypeOf } from "@/components/audience/assignment/assignableTypes";
+import { displayName } from "@/models/user/personName";
 
 export interface AssignedUsersPanelProps {
   title?: string;
@@ -42,11 +43,7 @@ export interface AssignedUsersPanelProps {
   manageAction?: AccessAction;
   rows?: AssignedUser[];
   isLoading?: boolean;
-  /**
-   * The fetch that failed, if it did. Every caller had one and none of them passed it, so a
-   * refusal or an outage rendered as "No people assigned yet" — the panel could not tell an empty
-   * list from a list it was not allowed to read, and invited the reader to assign people into it.
-   */
+  /** The fetch that failed, if any, so a refusal or an outage does not read as an empty list. */
   error?: unknown;
   total?: number;
   /** The reader sees only the people their access covers — `total` may count more than the rows. */
@@ -61,13 +58,7 @@ export interface AssignedUsersPanelProps {
   onLoadMore?: () => void;
   onExport?: () => void;
   fillParent?: boolean;
-  /**
-   * Whether the thing people are assigned to is archived.
-   *
-   * The engine refuses these now (`INVALID_TARGET`), which is the enforcement; this is the half that
-   * stops the refusal being a surprise. Offering an action that is guaranteed to be skipped is the
-   * same defect as the dead Download button, one screen along.
-   */
+  /** Whether the target is archived: the engine refuses assignments to it (`INVALID_TARGET`), so none are offered. */
   isArchived?: boolean;
 
   assign?: {
@@ -114,9 +105,9 @@ export default function AssignedUsersPanel({
   const [internalQuery, setInternalQuery] = useState("");
   const [assignOpen, setAssignOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  /** Unassign confirms — `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7. */
+  /** Unassign confirms. */
   const [removeTarget, setRemoveTarget] = useState<AssignedUser | null>(null);
-  /** Who had it when, by which rule or by hand — the same panel, a second view (DECISIONS.md, 2026-10-16, decision 7). */
+  /** Who had it when, by which rule or by hand — the same panel, a second view. */
   const [showHistory, setShowHistory] = useState(false);
   const historyType = assign ? assignableTypeOf(assign.basePath) : undefined;
 
@@ -143,10 +134,7 @@ export default function AssignedUsersPanel({
           ),
         );
       } else {
-      // A row action whose context is the row itself: by the time the answer arrives there is no
-      // dialog left to put it in, so it goes to the card. This branch did not exist — a refused
-      // removal invalidated nothing, said nothing, and left the person on screen looking as though
-      // the click had missed.
+      // A row action: there is no dialog left to put the refusal in, so it goes to the card.
         showActionError(result);
       }
     } finally {
@@ -209,7 +197,6 @@ export default function AssignedUsersPanel({
     <div className={rootClass}>
       {infoBlock}
 
-      {/* Toolbar */}
       <div className="flex flex-none items-center justify-between gap-4">
         {/* The search reads the roster; the history is its own list, newest first. */}
         {showHistory ? <span/> : <SearchBox value={q} onChange={setQuery}/>}
@@ -225,12 +212,7 @@ export default function AssignedUsersPanel({
             assignButton
           )}
 
-          {/*
-            * No handler, no button. This rendered unconditionally, so the holiday-calendar tab —
-            * the one caller that passes no `onExport` — showed a Download button that did nothing
-            * when pressed. A control that is offered and does not work is worse than an absent one:
-            * the reader concludes the export is broken rather than that it is not offered here.
-            */}
+          {/* No handler, no button: an offered control that does nothing reads as a broken export. */}
           {onExport ? (
             <Button type="button"
               size="icon"
@@ -297,7 +279,7 @@ export default function AssignedUsersPanel({
                 ))
               ) : (
                 rows.map((u) => {
-                  const fullName = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+                  const fullName = displayName(u) || u.email;
 
                   return (
                     <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
@@ -372,7 +354,7 @@ export default function AssignedUsersPanel({
         title={t("shared.assignedPanel.unassignTitle")}
         description={removeTarget
           ? t("shared.assignedPanel.unassignBody", {
-              name: `${removeTarget.firstName ?? ""} ${removeTarget.lastName ?? ""}`.trim() || removeTarget.email,
+              name: displayName(removeTarget) || removeTarget.email,
             })
           : t("shared.assignedPanel.unassignBodyUnnamed")}
         confirmLabel={t("shared.assignedPanel.unassign")}

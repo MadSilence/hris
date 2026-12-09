@@ -1,8 +1,6 @@
 import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers";
 import type { EmployeeTimeOffBalanceDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 
-// Adjustments became one kind of balance *transaction* and stopped having a mapper of their own —
-// transactions travel as raw DTOs. The two suites that covered the old adjustment mapper went with it.
 describe("EmployeeTimeOffBalanceMapper", () => {
   const balanceDto: EmployeeTimeOffBalanceDTO = {
     id: "balance-id",

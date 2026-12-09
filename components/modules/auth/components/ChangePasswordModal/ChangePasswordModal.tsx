@@ -45,12 +45,8 @@ type Props = {
 };
 
 /**
- * The signed-in person changes their own password.
- *
- * **Success signs them out.** The backend ends every session of the person when the password
- * changes, this one included — so rather than leave them on a page whose next request will 401, the
- * browser's cookies are cleared and they land on the sign-in screen with a line saying why. A full
- * navigation, not a router push, for the same reason signing in uses one: identity changed.
+ * The signed-in person changes their own password. Success signs them out: the backend ends every session, this one
+ * included, so the cookies are cleared and a full navigation lands them on the sign-in screen with a line saying why.
  */
 export function ChangePasswordModal({ open, onCloseAction }: Props) {
   const t = useTranslations("auth");
@@ -80,8 +76,7 @@ export function ChangePasswordModal({ open, onCloseAction }: Props) {
         return;
       }
 
-      // The session is already dead on the backend; what is left is this browser's cookies. Leave
-      // for the sign-in screen even if clearing them fails — staying here would only 401.
+      // The session is already dead on the backend; leave for the sign-in screen even if clearing cookies fails.
       try {
         await logout.mutateAsync();
       } catch {

@@ -6,12 +6,10 @@ import type { Scene } from "@/components/illustrations/scenes";
 import { cn } from "@/lib/cn";
 
 /*
- * A whole page that could not be shown — 404, 403, 500 (SPEC § 12): an M illustration, a short title, one
- * line of at most six words, one primary and one secondary action. Never a dead end, so `actions` is required.
+ * A whole page that could not be shown — 404, 403, 500. Never a dead end, so `actions` is required.
  *
- * `reference` is the error ID a 500 shows in small mono text, for support to match against the server log.
- * `fullScreen` is for a page outside the shell (the root 404 and 403); inside the shell the sidebar stays and
- * only the content area is replaced. `drawing` replaces the scene for a page with a picture of its own — the 404.
+ * `reference` is the error ID a 500 shows, for support to match against the server log. `fullScreen` is for a page
+ * outside the shell (the root 404 and 403). `drawing` replaces the scene for a page with its own picture — the 404.
  */
 export function ErrorPage({
   scene,

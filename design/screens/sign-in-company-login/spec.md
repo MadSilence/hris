@@ -73,9 +73,9 @@ None blocking. Backend points for C10 (lifetime, single use, link bound to the b
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** `/login` and `/login/owner` on a company's address. Built 2026-11-13 (`(claude)/development_plan/SIGN_IN_PLAN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Identity…" → "Logging in with Google, Microsoft and emailed codes").
+- **Where to see it:** `/login` and `/login/owner` on a company's address. Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
-  - **C10 is a step of the login, not a route** — no email sits in an address (`SIGN_IN_IMPLEMENTATION_DESIGN.md` § 14).
+  - **C10 is a step of the login, not a route** — no email sits in an address (`(claude)/technical_documentation/LOGIN.md` § 2).
   - "Email me a login code" is not offered on C6 nor under required SSO; the one-click link works only in the browser
     that asked, and says so in another.
   - The code boxes keep the 3 px muted-accent focus ring every field has (Q-55).
@@ -95,7 +95,7 @@ None blocking. Backend points for C10 (lifetime, single use, link bound to the b
 
 ## Built from sign-in-company-login-no-lock (U2 — 2026-11-23)
 *`hris/design/handoffs/2026-11-20-answers-from-design/specs/sign-in-company-login-no-lock`, the build
-`(claude)/HISTORY.md` § "The designers' rounds of 19–20 Nov 2026". Code: `components/modules/auth/components/LoginContainer` (test C9-3r). Not
+`(claude)/HISTORY.md` § "Signing in". Code: `components/modules/auth/components/LoginContainer` (test C9-3r). Not
 walked yet.*
 - **C9-3r:** when the login's 401 carries `offerPasswordReset` (the 3rd wrong password in a row for the address), the
   alert reads "That email and password don’t match. Forgot your password? **Email me a link to reset it**" — the link

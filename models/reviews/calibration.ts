@@ -1,6 +1,6 @@
 import type { CalibrationRow, ReviewPotential, ScalePoint } from "./index";
 
-/** The 9-box's performance axis: the final rating in thirds of the cycle's scale (REVIEWS_PLAN.md 12.2). */
+/** The 9-box's performance axis: the final rating in thirds of the cycle's scale. */
 export type PerformanceBand = "LOW" | "MID" | "HIGH";
 
 export const PERFORMANCE_BANDS: PerformanceBand[] = ["HIGH", "MID", "LOW"];
@@ -55,7 +55,7 @@ export const buildNineBox = (rows: CalibrationRow[], scale: ScalePoint[]): NineB
 };
 
 /**
- * Where a card may be dropped (A9): only a box of its own performance row — dragging changes potential, never the
+ * Where a card may be dropped: only a box of its own performance row — dragging changes potential, never the
  * rating, which changes in the table where the reason is asked. A person with no rating has no row to go to.
  */
 export const canDropInto = (row: CalibrationRow, band: PerformanceBand, scale: ScalePoint[]): boolean =>

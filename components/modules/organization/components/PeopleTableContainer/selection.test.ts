@@ -36,7 +36,7 @@ describe("what a bulk edit is sent", () => {
     });
   });
 
-  // DEMO_PLAN D1: with samples hidden, an edit over the whole filter must not reach them.
+  // With samples hidden, an edit over the whole filter must not reach them.
   it("carries Hide samples into the whole-set target", () => {
     expect(bulkTargetFor(true, new Set(["a"]), { filters: archived, samples: "EXCLUDE" })).toEqual({
       kind: "segment",
@@ -58,7 +58,7 @@ describe("what a bulk edit is sent", () => {
 });
 
 describe("the rows shown ticked", () => {
-  // The walk of 2026-12-02: "All 60 selected" sat over one ticked row and a half-ticked header.
+  // "All N selected" must not sit over one ticked row and a half-ticked header.
   it("ticks every loaded row once the whole set is chosen", () => {
     expect([...shownSelection(true, ["a", "b", "c"], new Set(["a"]))]).toEqual(["a", "b", "c"]);
   });

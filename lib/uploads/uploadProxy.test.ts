@@ -10,7 +10,7 @@ describe("uploadPath", () => {
   });
 });
 
-// R3 (2026-11-23): every company host serves /uploads, passed to the backend.
+// Every company host serves /uploads, passed to the backend.
 describe("upstreamRequest", () => {
   it("asks the backend for the same path, and carries the browser's revalidation", () => {
     const upstream = upstreamRequest(headers({ "if-none-match": "\"v1\"", cookie: "s=1" }), ["c", "logo.png"],

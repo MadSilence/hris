@@ -5,10 +5,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 
 import { cn } from "@/lib/cn";
 
-/*
- * A toggle (SPEC § 13.12): a 32 × 20 pill, the accent when on. Whole-pixel geometry on purpose — a 16 px thumb
- * inside 2 px of padding travels exactly 12 px — so it never lands a hair off. The hit area reaches 24 px.
- */
+/* A toggle. Whole-pixel geometry on purpose, so the thumb never lands a hair off. The hit area reaches 24 px. */
 function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root

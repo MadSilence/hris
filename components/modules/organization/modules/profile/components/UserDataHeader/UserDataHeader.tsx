@@ -65,6 +65,9 @@ import {
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
+import { displayName, givenName } from "@/models/user/personName";
+import { formatPronouns } from "@/models/user/pronouns";
+import { TruncatedText } from "@/components/ui/DataTable";
 
 export type UserDataHeaderProps = {
   userId: string;
@@ -75,20 +78,18 @@ type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
 export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) {
   const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const tDemo = useTranslations("demo.sample");
   const isDemo = useIsDemo();
   const { data: userFetched } = useUser(userId);
   const user = userFetched ?? userProp;
-  // The profile's SWR cache is its own (`UserProvider` sets `provider: () => new Map()`), so the
-  // global `mutate` from "swr" never reached it: an invite, a block or a termination succeeded and the
-  // header kept the old status until a reload. The provider's own `mutate` is the one that revalidates.
+  // The profile's SWR cache is its own (`UserProvider` sets `provider: () => new Map()`), so use this provider's
+  // `mutate`, not the global one from "swr".
   const { mutate } = useSWRConfig();
 
   const { userId: currentUserId, impersonating } = useCurrentUser();
   const router = useRouter();
-
-  // Booking someone else's leave is a time-off action, not a profile one.
 
   const [isTerminateOpen, setIsTerminateOpen] = useState(false);
   const [statusChange, setStatusChange] = useState<"inactive" | "active" | null>(null);
@@ -105,14 +106,13 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Above the early return: hooks are counted per render.
   const canManageProfiles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
   const canImpersonate = useCanAccess("SETTINGS.IMPERSONATION", "MANAGE");
-  // "Back" and the next leave (R12) are read under the board's gate; without it nothing is asked.
+  // "Back" and the next leave are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
-  // Starts, Last day and "Onboarding · 4 of 12" are for whoever may see the person's processes (the Tasks package's
-  // header slot): the server's answer on this person, and the process lines it reads.
+  // Starts, Last day and "Onboarding · 4 of 12" are for whoever may see the person's processes: the server's answer on this person, and the process lines it reads.
   const seesProcesses = ((userProp ?? userFetched)?.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("VIEW");
   const { data: processSummaries } = useProcessSummary(userId, seesProcesses);
-  // "Back {first working day}" counts as the leave card does (W14): the company's week and the person's holidays,
+  // "Back {first working day}" counts as the leave card does: the company's week and the person's holidays,
   // asked only while they are off.
   const { company } = useCompanyData();
   const { data: holidayRows } = useUserPublicHolidays({ userId: absences?.current ? userId : "" });
@@ -153,9 +153,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   };
 
   /**
-   * Two refreshes on purpose. The SWR key backs client consumers, but the header itself renders the
-   * user object handed down from the server layout — so without re-running the server render a
-   * successful termination just closed the modal and left the old data on screen.
+   * Two refreshes on purpose: the SWR key backs client consumers, but the header renders the user object handed down
+   * from the server layout, which only a server re-render replaces.
    */
   const refreshUser = async (targetUserId: string) => {
     const result = await mutate<User>(`/api/users/${targetUserId}`);
@@ -166,8 +165,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const handleAvatarConfirm = async (submission: UpdateUserAvatarSubmission) => {
     if (!user?.id) return;
 
-    // The dialog stays open on failure and says why. Before this, a refused avatar change closed the
-    // dialog and reached the console only — the same defect fixed twice already elsewhere.
+    // The dialog stays open on failure and says why.
     setAvatarError(null);
 
     try {
@@ -229,28 +227,24 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Identity always arrives; the email may be withheld by field access, so it cannot be the last
   // resort. An unnamed person is a data problem, not a permission one.
   const fullName =
-    `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email || t("profile.header.unnamed");
+    displayName(user) || user.email || t("profile.header.unnamed");
+  const pronouns = user.pronouns ? formatPronouns(tCommon, user.pronouns) : null;
   const isOwnProfile = currentUserId === user.id;
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   /*
-   * A termination date is written when the termination is *scheduled*, and the effects land the day
-   * after it. Reading the date alone labelled a person still coming to work "Already Terminated" — the
-   * opposite of the truth. Applied means archived; a date without that is pending.
+   * A termination date is written when the termination is *scheduled*, and the effects land the day after it, so the
+   * date alone does not mean terminated. Applied means archived; a date without that is pending.
    */
   const isTerminationPending = !!user.terminationDate && !isArchived;
-  /**
-   * A draft is a name in a table: no account, no employment, no history. The header used to offer it
-   * everything an employee gets — sign in as them, terminate their employment — and every one of
-   * those either refuses or means nothing. What a draft can do is Invite, Edit and Delete.
-   */
+  /** A draft is a name in a table: no account, no employment, no history. What it can do is Invite, Edit and Delete. */
   const isDraft = user.accountStatus === "DRAFT";
   // Offered while nobody has set a password yet. The profile is the one place a draft is reachable.
-  // A demo invites nobody (R5.5): its people are samples, and Java refuses it (BIL00010).
+  // A demo invites nobody: its people are samples, and Java refuses it (BIL00010).
   const mayInvite = !isOwnProfile && !isArchived && canBeInvited(user.accountStatus) && !isDemo;
   const isInvited = user.accountStatus === "INVITED";
-  const firstName = user.firstName?.trim() || fullName;
+  const firstName = givenName(user) || fullName;
   /*
-   * The ⋯ per status (AQ-08, U8): a person is Draft (not invited yet), Joining (invited), Active (also with a last
+   * The ⋯ per status: a person is Draft (not invited yet), Joining (invited), Active (also with a last
    * day ahead) or Inactive (archived — by hand, or after the last day). Every item is shown only where it can act.
    */
   const menuStatus: MenuStatus =
@@ -261,25 +255,25 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
     menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
   });
   // BLOCK is scoped on the person, so the server's per-target answer decides — not "do I hold it anywhere". Never on
-  // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account (R13); a draft
+  // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account; a draft
   // has no account to manage.
   const mayManageAccount = !isOwnProfile && menuStatus !== "draft" && rights.includes("BLOCK");
   // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open.
   const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE" && canImpersonate;
   // Employment is ended once: while a termination waits, Last day beside the name says so.
   const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending;
-  // Set to inactive archives without a termination (U8): a person who never worked, or was added by mistake.
+  // Set to inactive archives without a termination: a person who never worked, or was added by mistake.
   const maySetInactive = canManageProfiles && !isOwnProfile && menuStatus === "active";
   const maySetActive = canManageProfiles && !isOwnProfile && menuStatus === "inactive";
-  // Delete is offered for a draft and for an inactive person (U8; DELETION.md applies).
+  // Delete is offered for a draft and for an inactive person.
   const mayDelete = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "inactive");
   // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
-  // draft again (C4).
+  // draft again.
   const mayCancelInvitation = canManageProfiles && !isOwnProfile && !isArchived &&
     (Boolean(user.inviteScheduledFor) || isInvited);
   // Your own password, on your own profile — and not while impersonating. The screen says "own profile" because the
   // session is that person, but the human at the keyboard is somebody else, and the dialog would ask for a password
-  // they do not have and must not set. Your own data is exported from your preferences (B4), not from here.
+  // they do not have and must not set. Your own data is exported from your preferences, not from here.
   const mayChangeOwnPassword = isOwnProfile && !impersonating;
   const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayTerminate || maySetInactive ||
     maySetActive || mayCancelInvitation;
@@ -287,12 +281,12 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayPreboard || mayOnboard ||
     secondGroup || mayDelete;
 
-  // The second fact is the person's team (QA7, QR3) — never the department.
+  // The second fact is the person's team — never the department.
   const teamFact = user.teams && user.teams.length > 0
     ? { label: t("profile.header.teams", { count: user.teams.length }), value: user.teams.map((team) => team.name).join(", ") }
     : null;
   const tenure = tenureOf(t, user.hireDate);
-  // Before the first day the fact reads "—", with no tooltip (QR3); with no start date at all it is not shown.
+  // Before the first day the fact reads "—", with no tooltip; with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
   const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
   const accountPill = accountPillOf(user);
@@ -305,7 +299,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   return (
     <div>
       <header className="pb-6">
-        {/* One row (the product-wide header, QR3): the photo, the name with one status beside it over the job title,
+        {/* One row (the product-wide header): the photo, the name with one status beside it over the job title,
             the facts with their round marks, the account pill and the actions on the right. */}
         <div className="flex items-center gap-6">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
@@ -340,13 +334,13 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3">
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-3.5">
-                <h1
-                  title={fullName}
-                  className={cn("truncate font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}
-                >
-                  {fullName}
-                </h1>
-                {/* Sample is said only in a demo (R14: a person added by hand is real). */}
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <h1 className={cn("min-w-0 font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}>
+                    <TruncatedText text={fullName} className="block" />
+                  </h1>
+                  {pronouns && <span className="flex-none text-profile-job text-tertiary">{pronouns}</span>}
+                </div>
+                {/* Sample is said only in a demo (a person added by hand is real). */}
                 {isDemo && user.isSample && <SampleBadge />}
                 {nameStatus && <NameStatusMark status={nameStatus} userId={user.id} />}
               </div>
@@ -360,7 +354,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   mark={
                     <Avatar className="size-9">
                       {user.manager.avatarUrl ? <AvatarImage src={user.manager.avatarUrl} alt={user.manager.name} /> : null}
-                      {/* Initials 600 (the avatar rule, QA6). */}
                       <AvatarFallback name={user.manager.name} className="text-hint font-semibold">
                         {initialsOf(user.manager.name)}
                       </AvatarFallback>
@@ -399,14 +392,14 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           </div>
 
           {/*
-            The account pill, then the actions. Only actions with something behind them: Share and "Set a reminder"
-            were removed with the other stubs and deliberately not brought back. No Edit here — editing stays per tab.
+            The account pill, then the actions — only those with something behind them (Share and "Set a reminder" were
+            stubs, removed on purpose). No Edit: editing stays per tab.
           */}
           <div className="flex shrink-0 items-center gap-6 lg:ml-8">
             {accountPill && <AccountPillMark pill={accountPill} />}
 
             <div className="flex items-center gap-2">
-              {/* The main button while the person has no account (QR3s). */}
+              {/* The main button while the person has no account. */}
               {mayInvite && (
                 <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
                   <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
@@ -429,7 +422,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   >
                     {t("profile.header.viewInOrgChart")}
                   </RowAction>
-                  {/* Out of the header and into the menu (P6). */}
                   {mayImpersonate && (
                     <RowAction
                       icon={<Icon icon={Login03Icon} size="sm" />}
@@ -438,7 +430,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.loginAsName", { name: firstName })}
                     </RowAction>
                   )}
-                  {/* Sign-in, sessions, emails, the data export and blocking live in one dialog (MA, R13). */}
+                  {/* Sign-in, sessions, emails, the data export and blocking live in one dialog. */}
                   {mayManageAccount && (
                     <RowAction icon={<Icon icon={UserAccountIcon} size="sm" />} onClick={() => setIsManageAccountOpen(true)}>
                       {t("profile.header.manageAccount")}
@@ -472,7 +464,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.startOffboarding")}
                     </RowAction>
                   )}
-                  {/* Ink text with a red icon (AQ-08 "cau"): it ends something, and it can be undone. */}
+                  {/* Ink text with a red icon: it ends something, and it can be undone. */}
                   {mayTerminate && (
                     <RowAction
                       icon={<Icon icon={UnavailableIcon} size="sm" className="text-danger-text" />}
@@ -527,15 +519,15 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           />
         </div>
 
-        {/* A sample person is deleted when the company goes live (R5.4): said before anybody spends time on them. */}
+        {/* A sample person is deleted when the company goes live: said before anybody spends time on them. */}
         {user.isSample && (
           <InlineAlert className="mt-5">{tDemo("warning")}</InlineAlert>
         )}
 
-        {/* What the reader has to do about this person (B5). Never on your own profile: nothing waits on you there. */}
+        {/* What the reader has to do about this person. Never on your own profile: nothing waits on you there. */}
         {!isOwnProfile && (
           <div className="mt-5">
-            <WaitingOnYou userId={user.id} firstName={user.firstName ?? fullName} />
+            <WaitingOnYou userId={user.id} firstName={givenName(user) || fullName} />
           </div>
         )}
       </header>
@@ -585,9 +577,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         isResend={isInvited}
         onCloseAction={() => setIsInviteOpen(false)}
         onInvitedAction={async (state) => {
-          // A scheduled invite left the header on "Not invited" until a reload (walk, SWEEP S11). The
-          // answer already says where the invitation stands: write it into the cache at once, then
-          // refetch the person and the scheduled changes the invite is one of — as termination does.
+          // The answer already says where the invitation stands: write it into the cache at once, then refetch the
+          // person and the scheduled changes the invite is one of — as termination does.
           if (state) {
             await mutate<User>(
               `/api/users/${user.id}`,
@@ -621,8 +612,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             const res = await terminateUserAction({ userId: user.id, ...values });
             if (res.status === ActionStatus.SUCCESS) {
               setIsTerminateOpen(false);
-              // The termination is a scheduled change: without this the header kept reading "Active"
-              // with no "→ Archived from …" until a reload (walk of 2026-10-26).
+              // The termination is a scheduled change: refresh those too, or the header keeps reading "Active" with
+              // no "→ Archived from …".
               await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
             } else {
               setLifecycleError(res.errorMessage ?? t("profile.header.terminateFailed"));
@@ -633,7 +624,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
-      {/* Set to inactive / Set to active (U8). Inactive is an archive: a confirm, as every archive gets. */}
+      {/* Set to inactive / Set to active. Inactive is an archive: a confirm, as every archive gets. */}
       <ConfirmActionModal
         isOpen={statusChange !== null}
         title={statusChange === "active"
@@ -711,7 +702,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         fullName={fullName}
         isBusy={isLifecycleBusy}
         error={lifecycleError}
-        // Delete is offered for a draft and an inactive person only (U8): neither has an employment to end.
+        // Delete is offered for a draft and an inactive person only: neither has an employment to end.
         onTerminateInstead={null}
         onClose={() => {
           setIsDeleteOpen(false);
@@ -767,8 +758,8 @@ function LifecycleNote({ user, startsShown }: { user: User; startsShown: boolean
   }
 
   if (parts.length === 0) return null;
-  // The dates are written in the reader's locale, which the server does not know: it renders "Dec 21,
-  // 2026", the browser "21 Dec 2026", and React threw a hydration error over it (walk of 2026-10-26).
+  // The dates are written in the reader's locale, which the server does not know, so the server's and the browser's
+  // text differ.
   return (
     <p className="mt-2 text-body text-tertiary" suppressHydrationWarning>
       {parts.join(" · ")}
@@ -776,14 +767,14 @@ function LifecycleNote({ user, startsShown }: { user: User; startsShown: boolean
   );
 }
 
-/** A fact (QR3): a round 36 mark, 12 apart, then the label over the value. */
+/** A fact: a round mark, then the label over the value. */
 function HeaderFact({ label, mark, children }: { label: string; mark: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       {mark}
       <div className="min-w-0">
         <p className="text-hint text-tertiary">{label}</p>
-        {/* Label → value 2 for every fact (QA6): a link or a tooltip's span inside is a block of the line's height,
+        {/* Label → value 2 for every fact: a link or a tooltip's span inside is a block of the line's height,
             so an inline box no longer sits lower than plain text. */}
         <div className="mt-0.5 truncate text-body font-medium text-primary">{children}</div>
       </div>
@@ -791,7 +782,7 @@ function HeaderFact({ label, mark, children }: { label: string; mark: React.Reac
   );
 }
 
-/** A fact's mark when it is not a face: a Mist circle 36 with a 16 icon. */
+/** A fact's mark when it is not a face: a circle with an icon. */
 function FactIcon({ icon }: { icon: React.ComponentProps<typeof Icon>["icon"] }) {
   return (
     <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-pill bg-mist text-secondary">
@@ -801,20 +792,20 @@ function FactIcon({ icon }: { icon: React.ComponentProps<typeof Icon>["icon"] })
 }
 
 /**
- * The one status beside the name (QR3s): Starts and Last day are status pills; Back is a pill in the policy's
+ * The one status beside the name: Starts and Last day are status pills; Back is a pill in the policy's
  * leave colour; the next leave is quiet text with the policy's dot and opens the Time off tab. A policy the reader
  * may not see is gray, "Away".
  */
 function NameStatusMark({ status, userId }: { status: NameStatus; userId: string }) {
   const t = useTranslations("organization");
   const dates = useShortDates();
-  // The next leave's link leaves the tab below like a tab click does, so it asks first about an unsaved draft (B10).
+  // The next leave's link leaves the tab below like a tab click does, so it asks first about an unsaved draft.
   const { guardLink } = useProfileEditGuard();
   switch (status.kind) {
     case "starts":
       return <StatusBadge status="scheduled" label={t("profile.header.starts", { date: dates.date(status.date, { weekday: true }) })} />;
     case "lastDay":
-      // The offboarding's Bronze (the Tasks package, header slot) — the process colour, product-wide.
+      // The offboarding's Bronze — the process colour, product-wide.
       return (
         <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.OFFBOARDING.line)}>
           <Icon icon={Logout03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.OFFBOARDING.iconClass)} />
@@ -855,7 +846,7 @@ function NameStatusMark({ status, userId }: { status: NameStatus; userId: string
   }
 }
 
-/** "Onboarding · 4 of 12" in the onboarding's green with Login03 (the Tasks package, header slot). */
+/** "Onboarding · 4 of 12" in the onboarding's green with Login03. */
 function OnboardingStatusMark({ done, total }: { done: number; total: number }) {
   const tTasks = useTranslations("tasks");
   const tLifecycle = useTranslations("lifecycle");
@@ -867,7 +858,7 @@ function OnboardingStatusMark({ done, total }: { done: number; total: number }) 
   );
 }
 
-/** The account, always on the right (QR3s): the shared status chip, Locked and Login paused included. */
+/** The account, always on the right: the shared status chip, Locked and Login paused included. */
 function AccountPillMark({ pill }: { pill: AccountPill }) {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
@@ -887,16 +878,16 @@ function ProfileAvatar({ url, fullName }: { url: string | null; fullName: string
   return (
     <Avatar key={url ?? "avatar-fallback"} className="size-24">
       {url ? <AvatarImage src={url} alt={fullName}/> : null}
-      {/* The name picks the tag colour (SPEC § 4.7) — without it every face was gray. */}
+      {/* The name picks the tag colour. */}
       <AvatarFallback name={fullName} className="text-greeting">{initialsOf(fullName)}</AvatarFallback>
     </Avatar>
   );
 }
 
 /**
- * Time with the company, the way the header says it: "Joined today", "4 days", "3 weeks", "7 months", "2 y 7 m",
- * "2 years". Nothing before the first day — somebody who has not started has no tenure. **Never rounded up** (the
- * designers' hub fixes Z2, 2026-11-19): somebody hired today has been here no days, not "1 week".
+ * Time with the company, as the header says it: "Joined today", "4 days", "3 weeks", "7 months", "2 y 7 m",
+ * "2 years". Nothing before the first day. **Never rounded up**: somebody hired today has been here no days, not
+ * "1 week".
  */
 export function tenureOf(t: OrgTranslator, hireDate: string | null | undefined, today: Date = new Date()): string | null {
   if (!hireDate) return null;

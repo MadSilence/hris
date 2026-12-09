@@ -8,11 +8,7 @@ import { useTaskDates } from "../lib/taskDates";
 import { WhoLabel, type TaskWho } from "./TaskCard";
 import { SOURCE_ICON, TickSlot, useSourceLabel } from "./TaskPieces";
 
-/**
- * A Coming up row (`TaskRow`, profile-tasks § Layout 5): white, radius 12, a hairline, 12 × 14 inside — the tick or a
- * face · the source tile 32 (Mist, radius 10) · the title 14/20 500 over its source 12/16 tertiary ("Onboarding",
- * "Signing", "From a note"; nothing for a hand-made one) · who · the date "Mon, 30 Nov" on the right, at least 96.
- */
+/** A Coming up row: tick or face · source tile · title over its source · who · the date. */
 export const TaskRow: React.FC<{
   task: Task;
   who: TaskWho;

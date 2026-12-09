@@ -28,6 +28,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
+import { displayName } from "@/models/user/personName";
 
 const BASE_PATH = "/departments";
 
@@ -62,12 +63,7 @@ export function DepartmentPeopleTab({
   const debouncedQuery = useDebouncedValue(query, 300);
   const [assignOpen, setAssignOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  /**
-   * Unassign confirms, per `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7.
-   *
-   * It used to be a bare ✕ that removed on click — and the button was `opacity-0` until the row was
-   * hovered, so on touch it could not be reached at all.
-   */
+  /** Unassign confirms. */
   const [removeTarget, setRemoveTarget] = useState<AssignedUser | null>(null);
 
   const [includeSubNodes, setIncludeSubNodes] = useState(false);
@@ -87,10 +83,7 @@ export function DepartmentPeopleTab({
           queryClient.invalidateQueries({ queryKey: [DEPARTMENTS_QUERY_KEY] }),
         ]);
       } else {
-      // A row action whose context is the row itself: by the time the answer arrives there is no
-      // dialog left to put it in, so it goes to the card. This branch did not exist — a refused
-      // removal invalidated nothing, said nothing, and left the person on screen looking as though
-      // the click had missed.
+      // A row action: by the time the answer arrives there is no dialog to put it in, so it goes to the card.
         showActionError(result);
       }
     } finally {
@@ -147,7 +140,7 @@ export function DepartmentPeopleTab({
         <div>
           {limited && total > 0 ? (
             // A roster is people data: the reader sees the department and its size, not people outside
-            // their access (decided 2026-10-27).
+            // their access.
             <>
               <p className="text-body font-medium text-primary">{tShared("noneVisible", { count: total })}</p>
               <p className="mt-1 text-body text-tertiary">{tShared("limited")}</p>
@@ -174,7 +167,6 @@ export function DepartmentPeopleTab({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      {/* Toolbar */}
       <div className="flex flex-none items-center gap-2">
         <SearchBox value={query} onChange={setQuery} fullWidth/>
         <HistoryToggle showing={showHistory} onChange={setShowHistory} />
@@ -234,7 +226,7 @@ export function DepartmentPeopleTab({
               >
                 <UserChip
                   id={member.id}
-                  name={`${member.firstName ?? ""} ${member.lastName ?? ""}`.trim() || member.email}
+                  name={displayName(member) || member.email}
                   firstName={member.firstName}
                   lastName={member.lastName}
                   email={member.email}
@@ -270,7 +262,7 @@ export function DepartmentPeopleTab({
         description={
           removeTarget
             ? t("people.removeBody", {
-                name: `${removeTarget.firstName ?? ""} ${removeTarget.lastName ?? ""}`.trim() || removeTarget.email,
+                name: displayName(removeTarget) || removeTarget.email,
               })
             : t("people.removeBodyAnonymous")
         }

@@ -22,9 +22,7 @@ export class JwtService {
 
       return jsonwebtoken.verify(encodedToken, publicKey) as TokenPayload;
     } catch (e) {
-      // Not everything that goes wrong here is a token problem. An unreachable JWKS endpoint has
-      // to keep its own class all the way out, or `withAuthMiddleware` cannot tell an outage from
-      // a dead session — see SigningKeyUnavailableError.
+      // An unreachable JWKS keeps its own class, so `withAuthMiddleware` can tell an outage from a dead session.
       if (e instanceof SigningKeyUnavailableError) throw e;
 
       throw e instanceof UnauthorizedError ? e : new UnauthorizedError(this.getErrorMessage(e), e);
@@ -41,7 +39,7 @@ export class JwtService {
     const cookieToken = (await cookies()).get(ACCESS_COOKIE)?.value;
     if (cookieToken) return cookieToken;
 
-    const authHeader = (await headers()).get("Authorization"); // ✅ sync
+    const authHeader = (await headers()).get("Authorization");
     const tokenPart = authHeader?.split(" ")?.[1];
     if (!tokenPart) {
       throw new UnauthorizedError(AuthErrorMessage.MALFORMED);
@@ -63,11 +61,8 @@ export class JwtService {
   }
 
   /**
-   * Two very different failures come out of one call here, and they must not be merged.
-   *
-   * `SigningKeyNotFoundError` means the JWKS answered and does not know this `kid` — a fact about
-   * the token, so it stays a 401. Anything else (connection refused, timeout, a non-JSON answer)
-   * means the key source could not be read at all, which says nothing about the token.
+   * Two failures that must not be merged: `SigningKeyNotFoundError` (the JWKS answered and does not know this `kid`)
+   * is about the token and stays a 401; anything else means the key source could not be read at all.
    */
   private async getPublicKeyFromToken(jwt: Jwt) {
     try {

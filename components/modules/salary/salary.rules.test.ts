@@ -1,4 +1,4 @@
-import { salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
+import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
 import { formatAxisMoney, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
 import { orderCurrencies } from "./components/CurrencyMenu";
 import { byPeople } from "./components/CurrencyPills";
@@ -12,7 +12,7 @@ import { groupSalaryRows, availableSalaryGroupings } from "./page/salaryGrouping
 import { salaryViewFromParams } from "./page/useSalaryPageView";
 import type { SalaryHistoryPointDTO, SalaryOverviewDTO, SalaryPersonDTO } from "@/models/salary";
 
-/** The Salary history's axis (SK01, SK16; SPEC § 15): own min/max with room, 3–5 round steps, never from zero. */
+/** The Salary history's axis: own min/max with room, 3–5 round steps, never from zero. */
 describe("salaryAxis", () => {
   const ROUND = [1, 2, 2.5, 5];
   const isRound = (step: number) => ROUND.some((n) => Math.abs(step / 10 ** Math.floor(Math.log10(step / n)) - n) < 1e-9);
@@ -41,6 +41,19 @@ describe("salaryAxis", () => {
     if (Math.min(...values) > axis.step * 2) expect(axis.min).toBeGreaterThan(0);
   });
 
+  it("puts a percentage beside its riser under the higher step, never on a line", () => {
+    const xs = [50, 200, 230, 400];
+    const ys = [120, 115, 110, 130];
+    // A short rise: right of the riser, below the new step's line — not halfway up the riser.
+    expect(percentLabelPlacement(xs, ys, 1, true)).toBeNull();
+    expect(percentLabelPlacement([50, 200, 400], [120, 115, 110], 1, true)).toEqual({ x: 206, y: 128 });
+    // A fall: left of the riser, under the step before it, its room starting 44 + 6 before the riser.
+    expect(percentLabelPlacement(xs, ys, 3, false)).toEqual({ x: 350, y: 123 });
+    // The current one shows even when crowded.
+    expect(percentLabelPlacement([50, 60], [120, 110], 1, true)).toEqual({ x: 66, y: 123 });
+    expect(percentLabelPlacement(xs, ys, 0, true)).toBeNull();
+  });
+
   it("skips colliding labels and always keeps the current one", () => {
     expect(visibleLabels([0, 100, 120, 300, 310], 60, 4)).toEqual([true, true, false, false, true]);
     expect(visibleLabels([0, 10, 20], 60, 2)).toEqual([false, false, true]);
@@ -48,14 +61,20 @@ describe("salaryAxis", () => {
 });
 
 describe("money as Salary writes it", () => {
-  it("writes whole amounts without cents, cents where there are some, and a real minus", () => {
+  it("writes whole amounts to the nearest unit; cents only when asked and there are some; a real minus", () => {
     expect(formatMoney({ amount: 4200, currency: "EUR" }, { locale: "en-GB" })).toBe("€4,200");
-    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB" })).toBe("€24.25");
+    expect(formatMoney({ amount: 6690.92, currency: "EUR" }, { locale: "en-GB" })).toBe("€6,691");
+    expect(formatMoney({ amount: 150.92, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("+€151");
+    expect(formatMoney({ amount: -516.5, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("−€517");
+    expect(formatMoney({ amount: -0.4, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("€0");
+    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB" })).toBe("€24");
+    expect(formatMoney({ amount: 24.25, currency: "EUR" }, { locale: "en-GB", cents: true })).toBe("€24.25");
+    expect(formatMoney({ amount: 4200, currency: "EUR" }, { locale: "en-GB", cents: true })).toBe("€4,200");
     expect(formatMoney({ amount: -420, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("−€420");
     expect(formatMoney({ amount: 97, currency: "EUR" }, { locale: "en-GB", signed: true })).toBe("+€97");
   });
 
-  it("hides the figures and keeps the currency (SK03)", () => {
+  it("hides the figures and keeps the currency", () => {
     expect(hiddenMoney("EUR", { locale: "en-GB" })).toBe("€ ••••");
     expect(hiddenMoney("MDL", { locale: "en-GB" })).toBe("MDL ••••");
   });
@@ -92,7 +111,7 @@ describe("money as Salary writes it", () => {
   });
 });
 
-/** SK09b, SA8: Euro and US dollar first, the rest A–Z by code; the Russian rouble never offered. */
+/** Euro and US dollar first, the rest A–Z by code; the Russian rouble never offered. */
 describe("the currency menu's order", () => {
   it("puts EUR and USD first and the rest A–Z by code", () => {
     const { first, rest } = orderCurrencies(["GBP", "USD", "AED", "EUR", "CHF"], "en");
@@ -106,12 +125,12 @@ describe("the currency menu's order", () => {
     expect([...first, ...rest].map((o) => o.code)).not.toContain("RUB");
   });
 
-  it("finds a currency by its code or its name (SK25: “le” finds lev and leu)", () => {
+  it("finds a currency by its code or its name (“le” finds lev and leu)", () => {
     const { rest } = orderCurrencies(["BGN", "MDL", "RON", "GBP"], "en", "le");
     expect(rest.map((o) => o.code)).toEqual(["BGN", "MDL", "RON"]);
   });
 
-  it("orders currencies by people, then by code (pills, totals, PP15)", () => {
+  it("orders currencies by people, then by code (pills, totals)", () => {
     expect(byPeople([{ currency: "USD", people: 3 }, { currency: "MDL", people: 3 }, { currency: "EUR", people: 12 }]).map((c) => c.currency)).toEqual([
       "EUR",
       "MDL",
@@ -127,7 +146,7 @@ describe("the tab's rules", () => {
     expect(changePercent(3500, 3300)).toBe(-5.7);
   });
 
-  it("sums an extra a year and works out a percentage at today's salary (SK09, SK10)", () => {
+  it("sums an extra a year and works out a percentage at today's salary", () => {
     expect(120 * PAYMENTS_A_YEAR.MONTH).toBe(1440);
     expect(percentPayment(10, "YEARLY", 4200) * PAYMENTS_A_YEAR.YEAR).toBe(5040);
     expect(percentPayment(10, "MONTHLY", 4200)).toBe(420);
@@ -139,7 +158,7 @@ describe("the tab's rules", () => {
     ...over,
   });
 
-  it("offers Hour only with hourly data, first for an hourly person, never on one's own salaried view (SK14, SK18, SK22)", () => {
+  it("offers Hour only with hourly data, first for an hourly person, never on one's own salaried view", () => {
     expect(unitsFor(overview({}), false)).toEqual(["MONTH", "YEAR"]);
     expect(unitsFor(overview({ hourly: { amount: 24.25, currency: "EUR" } }), false)).toEqual(["MONTH", "YEAR", "HOUR"]);
     expect(unitsFor(overview({ hourly: { amount: 24.25, currency: "EUR" } }), true)).toEqual(["MONTH", "YEAR"]);
@@ -165,14 +184,14 @@ describe("the tab's rules", () => {
 });
 
 describe("pay periods and the page", () => {
-  it("marks where the currency changed between two periods, newest first (PP05)", () => {
+  it("marks where the currency changed between two periods, newest first", () => {
     const row = (periodStart: string, currency: string, salary: number) => ({ periodStart, currency, salary });
     expect(
       currencyBreaks([row("2026-10-01", "MDL", 9000), row("2026-09-01", "MDL", 9000), row("2026-08-01", "EUR", 4000), row("2026-07-01", "EUR", 4000)]),
     ).toEqual([null, null, "EUR", null]);
   });
 
-  it("marks nothing for an extra paid in another currency beside the salary (PP05, the walk of 2026-12-02)", () => {
+  it("marks nothing for an extra paid in another currency beside the salary", () => {
     const row = (periodStart: string, currency: string, salary: number) => ({ periodStart, currency, salary });
     expect(
       currencyBreaks([
@@ -198,7 +217,7 @@ describe("pay periods and the page", () => {
     ...over,
   });
 
-  it("groups by currency most people first, and by team with a person in each of their teams (SL06, SL08)", () => {
+  it("groups by currency most people first, and by team with a person in each of their teams", () => {
     const rows = [
       { person: person("anna", { teams: [{ id: "d", name: "Design" }, { id: "s", name: "Sales" }] }), currency: "EUR" },
       { person: person("ion", { teams: [] }), currency: "MDL" },
@@ -228,8 +247,8 @@ describe("pay periods and the page", () => {
   });
 });
 
-describe("the scheduled change's label (SK07)", () => {
-  // The walk of 2026-12-02: "£4,170 scheduled · +1.7%" was written over the current "£4,100".
+describe("the scheduled change's label", () => {
+  // Regression: "£4,170 scheduled · +1.7%" was written over the current "£4,100".
   const current = { left: 1006, right: 1070, y: 51 };
   it("ends at its dot when that clears the current amount", () => {
     expect(scheduledLabelAnchor({ x: 1300, y: 40 }, 150, current, 1500)).toBe("end");

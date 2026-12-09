@@ -2,7 +2,7 @@ import { DEFAULT_ACCENT, isAccentPreset, isHexColor, resolveAccent } from "@/lib
 import type { CompanyAppearance, CompanyBackground } from "@/models/company/CompanyAppearance";
 
 /*
- * The pure half of the Appearance page (sign-in-appearance): what a typed colour code means, when two accents are the
+ * The pure half of the Appearance page: what a typed colour code means, when two accents are the
  * same choice, and when auto-Light offers itself. No React here, so each rule is tested on its own.
  */
 
@@ -32,7 +32,7 @@ export const customOf = (accent: string | null | undefined): string | null =>
   accent && !isAccentPreset(accent.trim().toLowerCase()) && isHexColor(accent) ? accentKey(accent) : null;
 
 /**
- * Auto-Light (sign-in-appearance § "Light"): a logo with two or three colours, in a company that has never chosen its
+ * Auto-Light: a logo with two or three colours, in a company that has never chosen its
  * background, puts Light into the draft — saved only with Save. A background the company chose is never touched.
  */
 export const autoLight = (appearance: Pick<CompanyAppearance, "backgroundChosen" | "logoColors" | "background">): boolean =>

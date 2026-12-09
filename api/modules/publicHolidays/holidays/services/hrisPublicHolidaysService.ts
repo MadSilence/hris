@@ -6,12 +6,9 @@ import type {
 import { PublicHoliday, PublicHolidayOverride } from "@/models/publicHolidays/holiday";
 
 /**
- * Holiday days are read as a list and written a whole year at a time. There is deliberately no per-day
- * create/update/rename/delete: the year editor saves everything in one request, and the old path of
- * N sequential requests was removed.
- *
- * Overrides — the company's edits of the provider's days — are read beside the days and taken back one
- * at a time ("Revert to Provider"); they are made by saving the year, never here.
+ * Holiday days are read as a list and written a whole year at a time — deliberately no per-day writes. Overrides (the
+ * company's edits of the provider's days) are read beside the days and reverted one at a time; they are made by
+ * saving the year, never here.
  */
 export class HrisPublicHolidaysService {
   public async list(calendarId: string, year?: number): Promise<PublicHoliday[]> {

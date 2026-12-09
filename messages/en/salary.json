@@ -64,6 +64,7 @@
     "hoursHTimesRate": "{hours} h × {rate}",
     "notEmployed": "Not employed",
     "missingDays": "{count, plural, one {# day missing} other {# days missing}}",
+    "missingDaysTitle": "Missing days",
     "unpaidLeave": "Unpaid leave",
     "overtimeHours": "{hours} h overtime",
     "overtime": "Overtime",
@@ -159,7 +160,12 @@
     "editTitle": "Edit scheduled change",
     "enterAmount": "Enter an amount",
     "pickCurrency": "Pick a currency",
-    "pickDate": "Pick a date"
+    "pickDate": "Pick a date",
+    "oldCurrencyExtras": {
+      "endOn": "End on {date}",
+      "remove": "Remove",
+      "ended": "{name} ended"
+    }
   },
   "extra": {
     "addTitle": "Add a bonus or allowance",

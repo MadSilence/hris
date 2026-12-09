@@ -13,11 +13,11 @@ import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import { ScrollFade } from "@/components/ui/ScrollFade";
+import { displayName, type NameParts } from "@/models/user/personName";
 
 /**
- * One widget on Home (`home-widgets` § System): white, radius 28, no border, the soft shadow; a title in Inter Tight
- * 20 with a link or a quiet line on its right. **It never grows with its content** — it fills its grid cell, and a
- * long list scrolls inside ({@link WidgetScroll}). Padding 24, 20 in a Small one.
+ * One widget on Home. **It never grows with its content**: it fills its grid cell, and a long list scrolls inside
+ * ({@link WidgetScroll}).
  */
 export const WidgetCard: React.FC<{
   title: string;
@@ -64,7 +64,7 @@ export const WidgetCard: React.FC<{
   );
 };
 
-/** The link at the right of a title: "Inbox", "My time off", "See all" — 13/20 500, the row 20 high (H15). */
+/** The link at the right of a title: "Inbox", "My time off", "See all". */
 export const WidgetLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
   <Link href={href} className="shrink-0 text-label leading-5 text-accent-text underline-offset-4 hover:underline">
     {children}
@@ -76,14 +76,14 @@ export const WidgetInfo: React.FC<{ children: React.ReactNode }> = ({ children }
   <span className="shrink-0 text-hint text-tertiary">{children}</span>
 );
 
-/** The counter next to a title (PRODUCT-RULES 13): 22 high, padding 0 7, Inter 12/16 600 on the soft accent (H19). */
+/** The counter next to a title. */
 export const CounterPill: React.FC<{ count: number }> = ({ count }) => (
   <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-pill bg-accent-subtle px-[7px] font-sans text-hint font-semibold text-accent-text">
     {count}
   </span>
 );
 
-/** A fact on a card: a Mist pill 24 high, 12 px, an optional icon before it. */
+/** A fact on a card: a Mist pill, an optional icon before it. */
 export const FactChip: React.FC<{ icon?: React.ReactNode; children: React.ReactNode }> = ({ icon, children }) => (
   <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-mist px-2.5 text-hint text-secondary">
     {icon}
@@ -97,7 +97,7 @@ export const BigNumber: React.FC<{
   word?: React.ReactNode;
   size: "s" | "m" | "l" | "xl" | "xxl";
   className?: string;
-  /** The word's type where a widget draws it smaller than 14/20 (Next time off Small, H7). */
+  /** The word's type where a widget draws it smaller than 14/20 (Next time off Small). */
   wordClassName?: string;
 }> = ({ value, word, size, className, wordClassName }) => (
   <p className={cn("flex min-w-0 items-baseline gap-2 whitespace-nowrap", className)}>
@@ -117,10 +117,7 @@ export const BigNumber: React.FC<{
   </p>
 );
 
-/**
- * The Small card's one bottom row (the designers' widgets fixes A2): the number (44/44) and its word on the left, the
- * faces or a status chip on the right of the same row, at the card's bottom.
- */
+/** The Small card's bottom row: the number and its word on the left, the faces or a status chip on the right. */
 export const SmallFooter: React.FC<{ value: React.ReactNode; word?: React.ReactNode; aside?: React.ReactNode }> = ({
   value,
   word,
@@ -132,10 +129,7 @@ export const SmallFooter: React.FC<{ value: React.ReactNode; word?: React.ReactN
   </div>
 );
 
-/**
- * A row with two lines (widgets A4): name 14/18 500, the line under it 12/18, padding 9 0, gap 10, a hairline between
- * rows from the list's `divide-y`. The hover fill reaches 8 past each side without moving the content.
- */
+/** A row with two lines. The hover fill reaches 8 past each side without moving the content. */
 export const TWO_LINE_ROW = {
   row: "-mx-2 flex min-w-0 items-center gap-2.5 rounded-control px-2 py-[9px] hover:bg-subtle",
   name: "block truncate text-body leading-[18px] font-medium text-primary",
@@ -144,13 +138,13 @@ export const TWO_LINE_ROW = {
 
 /**
  * A list that scrolls inside the card, with a thin thumb and the scroll fade on the side where there is more
- * (PRODUCT-RULES 12; RULES-2026-11-30 § 5 — gone at the end).
+ * (gone at the end).
  */
 export const WidgetScroll: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <ScrollFade className={cn("min-h-0 flex-1 pb-4", className)}>{children}</ScrollFade>
 );
 
-/** Nothing for the first two seconds, then the skeleton (SPEC § 12): a quick read never flashes a shape. */
+/** Nothing for the first two seconds, then the skeleton: a quick read never flashes a shape. */
 const useAfter = (ms: number) => {
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -160,7 +154,7 @@ const useAfter = (ms: number) => {
   return shown;
 };
 
-/** The skeleton in the card's own shape: a number or a few rows; every shape radius 8. */
+/** The skeleton in the card's own shape: a number or a few rows. */
 export const WidgetSkeleton: React.FC<{ rows?: number; number?: boolean }> = ({ rows = 3, number = false }) => {
   const shown = useAfter(2000);
   return (
@@ -183,10 +177,7 @@ export const WidgetSkeleton: React.FC<{ rows?: number; number?: boolean }> = ({ 
   );
 };
 
-/**
- * Empty: the S illustration, a title (15/22 600), one line (13/18 400), at most one action — a secondary button 36
- * high (H20; `md`).
- */
+/** Empty: an illustration, a title, one line, at most one action. */
 export const WidgetEmpty: React.FC<{
   scene: Scene;
   title: string;
@@ -225,9 +216,8 @@ const initialsOf = (name: string) =>
     .map((part) => part.charAt(0).toUpperCase())
     .join("") || "?";
 
-/** The person's name, or "" when they have none. */
-export const fullName = (first?: string | null, last?: string | null) =>
-  [first, last].filter((part) => part && part.trim()).join(" ");
+/** The name the person goes by, or "" when they have none. */
+export const fullName = (person: NameParts) => displayName(person);
 
 /** A face; hovering it shows the full name and, when known, what the person does (a light tooltip). */
 export const PersonFace: React.FC<{
@@ -256,7 +246,7 @@ export const PersonFace: React.FC<{
         )}
       >
         {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-        {/* One rule for initials (widgets A1): the tint by the name, 600 at a third of the size — `AvatarFallback`'s own. */}
+        {/* One rule for initials: the tint by the name, 600 at a third of the size — `AvatarFallback`'s own. */}
         <AvatarFallback name={name}>
           {initialsOf(name)}
         </AvatarFallback>

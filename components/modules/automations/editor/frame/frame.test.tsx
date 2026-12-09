@@ -85,7 +85,7 @@ describe("ToolBlock", () => {
   });
 });
 
-describe("StepMenu (G4)", () => {
+describe("StepMenu", () => {
   const menu = (skipped = false) => {
     const props = {
       skipped,

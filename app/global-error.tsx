@@ -34,11 +34,8 @@ const readLanguage = (): Language => {
 };
 
 /**
- * The last net: an error thrown in the root layout itself, where `app/(app)/error.tsx` cannot reach. Next.js
- * renders this instead of the whole document, so it brings its own `<html>` and stylesheet — and no workspace
- * accent, which the root layout would have read: the default noddo accent is what the person sees.
- *
- * It renders outside the root layout's `NextIntlClientProvider`, so it brings its own, too.
+ * The last net: an error in the root layout itself, which `app/(app)/error.tsx` cannot reach. It replaces the whole
+ * document, so it brings its own `<html>`, stylesheet and `NextIntlClientProvider`, and wears the default noddo accent.
  */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   React.useEffect(() => {

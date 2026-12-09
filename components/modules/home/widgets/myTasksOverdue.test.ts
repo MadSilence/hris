@@ -1,6 +1,6 @@
 import { isOverdueTask } from "./MyTasksWidget";
 
-describe("isOverdueTask (My tasks K5)", () => {
+describe("isOverdueTask (My tasks)", () => {
   it("is not overdue on its due day, though the due date has been reached", () => {
     expect(isOverdueTask({ dueReached: true, dueDate: "2026-11-19" }, "2026-11-19")).toBe(false);
   });

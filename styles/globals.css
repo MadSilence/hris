@@ -1,12 +1,7 @@
 /*
- * The app's one stylesheet. Everything visual comes from the noddo design system: `noddo/tokens.css` is the
- * package's file, copied unchanged — edit `noddo/tokens.json` upstream and copy both again, never this one
- * by hand. The rules live in the package's SPEC.md; `(claude)/development_plan/REDESIGN_PLAN.md` says how
- * the app was moved onto it.
- *
- * Tailwind knows nothing but the system. Its default palette, radii, shadows, type scale and weights are
- * switched off below, so an old class (`bg-brown-50`, `text-sm`, `rounded-lg`, `font-bold`) produces no CSS
- * at all — and `test/designSystemGuard.test.ts` fails the build on one rather than letting it vanish quietly.
+ * The app's one stylesheet. `noddo/tokens.css` is the package's file — never edit it by hand. Tailwind's default
+ * palette, radii, shadows and type scale are switched off, so an old class produces no CSS
+ * (`test/designSystemGuard.test.ts` fails on one).
  */
 @import "tailwindcss";
 
@@ -14,13 +9,10 @@
 @import "./noddo/tokens.css";
 
 /*
- * A touch screen — no hover, or a coarse pointer (the designers' AQ-15 / TOUCH, the owner's U11): an action that
- * appears on hover on a desktop is always visible here, `opacity-0 group-hover:opacity-100 touch:opacity-100`, and is
- * never copied into a ⋯ instead (`technical_documentation/ui/ACTIONS_AND_MENUS.md` § 11).
+ * A touch screen — no hover, or a coarse pointer: an action that appears on hover on a desktop is always visible here
+ * (`opacity-0 group-hover:opacity-100 touch:opacity-100`), never moved into a ⋯ instead.
+ * The block form on purpose: the one-line form splits at the comma and "(pointer: coarse)" matches nothing.
  */
-/* The block form: the one-line form splits at the comma, so "(pointer: coarse)" became a selector that matched nothing
-   and a coarse pointer on a device that can also hover never got the always-visible actions (found by Turbopack's CSS
-   check, 2026-12-01). */
 @custom-variant touch {
   @media (hover: none), (pointer: coarse) {
     @slot;
@@ -38,14 +30,8 @@
 }
 
 /*
- * The page margins (PM1, the designers' product-wide rule of 2026-12-01; `technical_documentation/ui/DESIGN_SYSTEM.md`
- * § 7). The sides are the package's `--page-padding` (48) and `--page-padding-narrow` (32, below 1280). The top is not:
- * a sidebar page's title starts 32 from the top at every width, so the shell's vertical inset is its own value, and the
- * bottom keeps it. An owner exception, so here and not in `noddo/tokens.css`.
- *
- * `--page-fill-height` is the height of a page that fills the area under the banners: the shell's size container
- * (`main`, so `cqh`) less both vertical insets — `h-(--page-fill-height)`, never a typed `6rem`. A custom property is
- * not resolved where it is declared, so `100cqh` is measured on the element that uses it.
+ * The page margins (an owner exception, so here and not in `noddo/tokens.css`). `--page-fill-height` uses `100cqh`
+ * of the shell's `main`; a custom property resolves where it is used, so it is measured on that element.
  */
 :root {
   --page-padding-y: 32px;
@@ -53,13 +39,10 @@
 }
 
 /*
- * Four tag colours beyond the package's eight — Lilac, Orange, Mustard, Olive — for time off policies, which pick from
- * eleven (the designers' answer 2.1, 2026-11-05; `DECISIONS.md` § "The designers' answers on the fixes"). An owner
- * exception, so here and not in `noddo/tokens.css`. The light triplets are the designers'; **the dark ones are ours**
- * (D3): each keeps the package's dark pattern — a deep background, text at 4.5 : 1 on it, a bar at 3 : 1 on a card — and
- * was nudged (hue by at most 4°) until every pair with a new colour stays 6 apart for normal vision (the package's own
- * closest pair) and 2.5 under a colour-vision deficiency — re-tuned on the walk of 2026-11-05, when Lilac sat too close
- * to Indigo. `test/tagPalette.test.ts` holds both to it.
+ * Four tag colours beyond the package's eight — Lilac, Orange, Mustard, Olive — for time off policies. An owner
+ * exception, so here and not in `noddo/tokens.css`. The light triplets are the designers'; the dark ones are ours:
+ * text 4.5 : 1 on the background, a bar 3 : 1 on a card, every pair 6 apart for normal vision and 2.5 under a
+ * colour-vision deficiency. `test/tagPalette.test.ts` holds both to it.
  */
 :root {
   --tag-lilac-bg: #EEEAF6; --tag-lilac-text: #463A78; --tag-lilac-bar: #7B68B5;
@@ -76,17 +59,8 @@
 }
 
 /*
- * The leave palette (K01, "Leave colours", approved by Ulia 2026-11-19; the owner took it in the second sitting of
- * 2026-11-19): what a time off policy's colour looks like wherever leave shows — the calendars, Who's out, the policy
- * marker. **Apart from the tag palette**: a policy is still stored by a tag name (`TagColor`), but leave is drawn
- * from these triplets, never from `--tag-*`; tags keep their own values for everything else a person colours.
- * Each colour is a fill (an approved pill, the marker's tint), an edge (the marker's dot, a pending pill's dashed
- * edge) and a text colour (on the fill, and on white for pending). Gray is never a policy's: it is "Away".
- *
- * The light values are the designers'. **The dark ones are ours**: a deep fill and a light text at 9 : 1 on it, and an
- * edge kept within 4° of the designers' hue, set for 3 : 1 on a dark card and on its own fill, and tuned until every
- * two edges stay 6 apart (OKLab × 100) for normal vision and 2.5 under protanopia, deuteranopia and tritanopia —
- * `test/leavePalette.test.ts` holds them to it.
+ * The leave palette: drawn from these triplets, never from `--tag-*`; gray is "Away". The light values are the
+ * designers', the dark ones ours; `test/leavePalette.test.ts` holds their contrast and separation.
  */
 :root {
   --leave-berry-fill: #FAD9EA; --leave-berry-edge: #D2559A; --leave-berry-text: #6B1745;
@@ -119,11 +93,9 @@
 }
 
 /*
- * Process colours, product-wide (the Tasks package of 2026-11-30, "Changes to SPEC" 2; home-processes HW09): a bar
- * (`--process-*`, Home › Processes) and a line (`-bg` / `-text` / `-icon`, the Tasks tab's process lines and the
- * header slot). Preboarding is the in-progress blue, onboarding the approved green, offboarding the leave Bronze. The
- * bars are one balanced trio: #4BAE76 is new, #E3AA48 is Bronze lifted to the same weight, #5B8FE0 the Ocean edge.
- * The dark bars are ours, lifted for a dark card.
+ * Process colours, product-wide: a bar (`--process-*`, Home › Processes) and a line (`-bg` / `-text` / `-icon`, the
+ * Tasks tab's process lines and the header slot). Preboarding is the in-progress blue, onboarding the approved green,
+ * offboarding the leave Bronze.
  */
 :root {
   --process-preboarding: #5B8FE0;
@@ -164,13 +136,13 @@
   --animate-*: initial;
   --ease-*: initial;
 
-  /* Text (SPEC § 4.2) */
+  /* Text */
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-tertiary: var(--text-tertiary);
   --color-disabled: var(--text-disabled);
   --color-on-inverse: var(--text-inverse);
-  /* A tick on a policy colour's circle — white in both themes (the designers' answer 2.4). */
+  /* A tick on a policy colour's circle — white in both themes. */
   --color-on-tag: var(--white);
 
   /* Surfaces */
@@ -189,7 +161,7 @@
   --color-field-hover: var(--border-field-hover);
   --color-strong: var(--border-strong);
 
-  /* The workspace accent (SPEC § 4.4) */
+  /* The workspace accent */
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-hover: var(--accent-hover);
@@ -202,11 +174,11 @@
   --color-focus-ring: var(--focus-ring);
   --color-selection: var(--selection);
 
-  /* Destructive (SPEC § 4.6) */
+  /* Destructive */
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
 
-  /* Statuses (SPEC § 4.5) — never themed */
+  /* Statuses — never themed */
   --color-status-approved-fill: var(--status-approved-fill);
   --color-status-approved-bg: var(--status-approved-bg);
   --color-status-approved-text: var(--status-approved-text);
@@ -253,7 +225,7 @@
   --color-status-archived-border: var(--status-archived-border);
   --color-status-archived-icon: var(--status-archived-icon);
 
-  /* Tags — user-chosen colours (SPEC § 4.7) */
+  /* Tags — user-chosen colours */
   --color-tag-gray-bg: var(--tag-gray-bg);
   --color-tag-gray-text: var(--tag-gray-text);
   --color-tag-gray-bar: var(--tag-gray-bar);
@@ -290,7 +262,7 @@
   --color-tag-olive-bg: var(--tag-olive-bg);
   --color-tag-olive-text: var(--tag-olive-text);
   --color-tag-olive-bar: var(--tag-olive-bar);
-  /* The leave palette (K01) — apart from the tags above. */
+  /* The leave palette — apart from the tags above. */
   --color-leave-berry-fill: var(--leave-berry-fill);
   --color-leave-berry-edge: var(--leave-berry-edge);
   --color-leave-berry-text: var(--leave-berry-text);
@@ -342,7 +314,7 @@
   --color-process-offboarding-text: var(--process-offboarding-text);
   --color-process-offboarding-icon: var(--process-offboarding-icon);
 
-  /* Charts (SPEC § 15) */
+  /* Charts */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -360,6 +332,7 @@
   --color-chart-positive: var(--chart-positive);
   --color-chart-neutral: var(--chart-neutral);
   --color-chart-negative: var(--chart-negative);
+  --color-chart-down: var(--chart-down);
 
   /* Everything else with a colour of its own */
   --color-tooltip: var(--tooltip-bg);
@@ -379,7 +352,7 @@
   --color-sidebar-wordmark: var(--sidebar-wordmark);
   --color-sidebar-focus: var(--sidebar-focus);
 
-  /* Radii (SPEC § 8). `glyph` is § 8's one exception: the 4 px corner of the 16 px row checkbox. */
+  /* Radii. `glyph` is the one exception: the row checkbox's small corner. */
   --radius-tag: var(--radius-tag);
   --radius-control: var(--radius-control);
   --radius-popover: var(--radius-popover);
@@ -387,39 +360,38 @@
   --radius-panel: var(--radius-panel);
   --radius-pill: var(--radius-pill);
   --radius-glyph: 4px;
-  /* Home only — the home redesign departs from SPEC § 8 as drawn (DECISIONS.md § "The home redesign"). */
+  /* Home only — the home redesign draws its own radii. */
   --radius-widget: 28px;
   --radius-ai-box: 18px;
   --radius-tint: 12px;
-  /* The simple window (RULES-2026-11-30 § 10; first drawn as the time off request dialogs, profile-time-off Q13, Q30:
-     520 wide, radius 24 — approved by Ulia). `DialogContent frame="simple"`. */
+  /* The simple window: `DialogContent frame="simple"`. */
   --radius-simple-dialog: 24px;
-  /* A Tasks column (the Tasks package of 2026-11-30, profile-tasks § Layout 3): 310 high, Mist-subtle, radius 14. */
+  /* A Tasks column. */
   --radius-task-column: 14px;
 
-  /* Depth (SPEC § 7): level 0 … level 4 */
+  /* Depth: level 0 … level 4 */
   --shadow-card: var(--shadow-0);
   --shadow-raised: var(--shadow-1);
   --shadow-popover: var(--shadow-2);
   --shadow-dialog: var(--shadow-3);
   --shadow-drag: var(--shadow-4);
-  /* The field focus halo of SPEC § 13.1: 3 px of the muted accent around the accent border. */
+  /* The field focus halo: a ring of the muted accent around the accent border. */
   --shadow-focus: 0 0 0 3px var(--accent-muted);
-  /* Home's widget card: no border, a neutral soft shadow (the home redesign; SPEC § 7 has level 0 with a border). */
+  /* Home's widget card: no border, a neutral soft shadow (the system's level 0 has a border). */
   --shadow-widget: 0 1px 2px rgba(11, 11, 12, 0.06), 0 8px 24px rgba(11, 11, 12, 0.08);
   /* The front card of Home's deck. */
   --shadow-deck: 0 8px 24px rgba(11, 11, 12, 0.08);
-  /* Home's AI box (the designers' Home fixes H16, H1): closed, a soft drop only; open, the focus halo and a deeper drop. */
+  /* Home's AI box: closed, a soft drop only; open, the focus halo and a deeper drop. */
   --shadow-ai-box: 0 10px 32px rgba(11, 11, 12, 0.1);
   --shadow-ai-box-open: 0 0 0 3px var(--accent-muted), 0 10px 32px rgba(11, 11, 12, 0.14);
-  /* The selection bar (documents-tab, owner 2026-11-17): its shadow tinted with the company colour, a product-wide rule. */
+  /* The selection bar: its shadow tinted with the company colour, a product-wide rule. */
   --shadow-selection: 0 4px 16px color-mix(in srgb, var(--accent) 16%, transparent);
-  /* The automations editor (designers' fixes, round 1): a picked segment of a window's switch (C9), and the small
-     floating bar and date popover (F1, C31). */
+  /* The automations editor: a picked segment of a window's switch, and the small
+     floating bar and date popover. */
   --shadow-segment: 0 1px 2px rgba(11, 11, 12, 0.08);
   --shadow-bar: 0 1px 2px rgba(11, 11, 12, 0.06), 0 4px 12px rgba(11, 11, 12, 0.06);
 
-  /* Type (SPEC § 5). The sizes repeat tokens.json's `typography`; the families are set in the base layer. */
+  /* Type. The sizes repeat tokens.json's `typography`; the families are set in the base layer. */
   --font-sans: var(--font-text);
   --font-heading: var(--font-heading);
   --font-mono: var(--font-mono);
@@ -435,17 +407,25 @@
   --text-page-title--line-height: 32px;
   --text-page-title--letter-spacing: -0.02em;
   --text-page-title--font-weight: 600;
-  /* A sidebar (top-level) page's title (RULES-2026-11-30, tasks-page "Changes to SPEC" 1): 32/40. `page-title` stays
-     24/32 for settings headers, sub-pages and dialogs. Drawn through `PageTitle` (components/layout/PageTitle). */
+  /* A sidebar (top-level) page's title; `page-title` stays for settings headers, sub-pages and dialogs.
+     Drawn through `PageTitle` (components/layout/PageTitle). */
   --text-page-title-lg: 32px;
   --text-page-title-lg--line-height: 40px;
   --text-page-title-lg--letter-spacing: -0.02em;
   --text-page-title-lg--font-weight: 600;
-  /* A simple window's title (RULES-2026-11-30 § 10, as "Request time off"): Inter Tight 22/30 600, −0.015em. */
+  /* A simple window's title. */
   --text-dialog-title: 22px;
   --text-dialog-title--line-height: 30px;
   --text-dialog-title--letter-spacing: -0.015em;
   --text-dialog-title--font-weight: 600;
+  /* The number in a status tile — the days left on Settings › Subscription (set the family with `font-heading`). */
+  --text-status-tile: 36px;
+  --text-status-tile--line-height: 40px;
+  --text-status-tile--letter-spacing: -0.02em;
+  --text-status-tile--font-weight: 600;
+  /* The one line under a status block's title. */
+  --text-status-line: 15px;
+  --text-status-line--line-height: 22px;
   --text-section-title: 18px;
   --text-section-title--line-height: 26px;
   --text-section-title--letter-spacing: -0.01em;
@@ -467,7 +447,7 @@
   --text-code: 13px;
   --text-code--line-height: 18px;
 
-  /* Home only (the home redesign, "Changes to SPEC"): the greeting, a widget's title and its big numbers. */
+  /* Home only: the greeting, a widget's title and its big numbers. */
   --text-home-greeting: 52px;
   --text-home-greeting--line-height: 56px;
   --text-home-greeting--letter-spacing: -0.02em;
@@ -500,7 +480,7 @@
   --text-hero-xxl--line-height: 96px;
   --text-hero-xxl--letter-spacing: -0.03em;
   --text-hero-xxl--font-weight: 400;
-  /* The login screens only (sign-in-root § Common, approved as auth-only exceptions, not product-wide). */
+  /* The login screens only (auth-only exceptions, not product-wide). */
   --text-auth-title: 32px;
   --text-auth-title--line-height: 40px;
   --text-auth-title--letter-spacing: -0.03em;
@@ -517,7 +497,7 @@
   --text-home-sentence-m--line-height: 24px;
   --text-home-sentence-l: 24px;
   --text-home-sentence-l--line-height: 28px;
-  /* Home only (the designers' Home fixes, 2026-11-18). */
+  /* Home only. */
   --text-home-input: 18px;
   --text-home-input--line-height: 26px;
   --text-home-input--font-weight: 400;
@@ -533,27 +513,24 @@
   --text-home-pill--line-height: normal;
   --text-home-pill--font-weight: 500;
 
-  /* Initials in a small avatar (the designers' Automations fixes A10, G11, H5, 2026-11-18): 10/10 600 in a 24 px
-     avatar on a card, 11/16 600 in a 28 px one in a row or a dialog. */
+  /* Initials in a small avatar: on a card, in a row or a dialog. */
   --text-avatar-xs: 10px;
   --text-avatar-xs--line-height: 10px;
   --text-avatar-xs--font-weight: 600;
   --text-avatar-s: 11px;
   --text-avatar-s--line-height: 16px;
   --text-avatar-s--font-weight: 600;
-  /* Initials in any avatar (the designers' widgets fixes A1 and hub A9, 2026-11-19): 600, about a third of the
-     avatar — 22 → 8, 24 → 9, 28 → 10, 32 → 11, 36 → 12, 44 → 14, 48 → 15, 64 → 20. `Avatar` is a size container, so
-     `cqw` is the avatar's own width and one role serves every size. Rounded to a whole pixel, so each size lands on
-     its step in that list: unrounded, 28 rendered 9.84 (the hub walk of 2026-11-19). */
+  /* Initials in any avatar: about a third of its width. `Avatar` is a size container, so `cqw` is the avatar's own
+     width and one role serves every size. Rounded to a whole pixel: unrounded, 28 rendered 9.84. */
   --text-initials: round(nearest, calc(28cqw + 2px), 1px);
   --text-initials--line-height: 1;
   --text-initials--font-weight: 600;
-  /* A step's number in its 16 mark (7-product-wide/STEPS.md, 2026-11-20): 600 10/12. `StepList` only. */
+  /* A step's number in its mark. `StepList` only. */
   --text-step-mark: 10px;
   --text-step-mark--line-height: 12px;
   --text-step-mark--font-weight: 600;
 
-  /* The company hub only (company-hub specs, Changes to SPEC; CH7): its page titles, a document's title, the two
+  /* The company hub only: its page titles, a document's title, the two
      column headings, reading text, and its big numbers. */
   --text-hub-title: 32px;
   --text-hub-title--line-height: 40px;
@@ -563,7 +540,7 @@
   --text-hub-doc-title--line-height: 44px;
   --text-hub-doc-title--letter-spacing: -0.02em;
   --text-hub-doc-title--font-weight: 600;
-  /* A post on a phone (company-hub-post-dialog N8): Inter Tight 28/34 600. */
+  /* A post on a phone. */
   --text-hub-sheet-title: 28px;
   --text-hub-sheet-title--line-height: 34px;
   --text-hub-sheet-title--letter-spacing: -0.02em;
@@ -574,7 +551,7 @@
   --text-hub-heading--font-weight: 600;
   --text-hub-reading: 15px;
   --text-hub-reading--line-height: 26px;
-  /* The task window (profile-tasks § "Task window"): the task 24/30 600 Inter Tight, its due line and body 15/22. */
+  /* The task window: the task's title, its due line and body. */
   --text-task-title: 24px;
   --text-task-title--line-height: 30px;
   --text-task-title--letter-spacing: -0.015em;
@@ -597,8 +574,8 @@
   --text-hub-hero--line-height: 52px;
   --text-hub-hero--letter-spacing: -0.02em;
   --text-hub-hero--font-weight: 500;
-  /* The designers' hub fixes, round 1 (FIXES-company-hub.md): CH02's pinned title, CP01's card name, a celebration
-     tile's title, the ask box's text, the 13/20 of search boxes and small links, CM08's "of {n} agreed". */
+  /* The hub's pinned title, a card name, a celebration tile's title, the ask box's text, search boxes and small
+     links, the "of {n} agreed" line. */
   --text-hub-pinned: 24px;
   --text-hub-pinned--line-height: 30px;
   --text-hub-pinned--letter-spacing: -0.02em;
@@ -615,8 +592,8 @@
   --text-hub-small--line-height: 20px;
   --text-hub-lead: 16px;
   --text-hub-lead--line-height: 20px;
-  /* The profile's Time off tab (profile-time-off, 2026-11-19): a balance's number (24/28 Inter Tight — set the
-     family with `font-heading`) and the headline dates of a request opened in full (30/38). */
+  /* The profile's Time off tab: a balance's number (set the family with `font-heading`) and the headline dates of a
+     request opened in full. */
   --text-leave-balance: 24px;
   --text-leave-balance--line-height: 28px;
   --text-leave-balance--letter-spacing: -0.01em;
@@ -625,8 +602,7 @@
   --text-leave-dates--line-height: 38px;
   --text-leave-dates--letter-spacing: -0.02em;
   --text-leave-dates--font-weight: 600;
-  /* The profile header (profile-header, QR3): the person's name, 30/38 Inter Tight; and Manage account's section
-     headings, 16/24 Inter Tight (manage-account, MA1). Set the family with `font-heading`. */
+  /* The profile header's name, and Manage account's section headings. Set the family with `font-heading`. */
   --text-profile-name: 30px;
   --text-profile-name--line-height: 38px;
   --text-profile-name--letter-spacing: -0.02em;
@@ -637,7 +613,7 @@
   --text-account-section--line-height: 24px;
   --text-account-section--font-weight: 600;
 
-  /* Motion (SPEC § 11) */
+  /* Motion */
   --ease-standard: var(--ease-standard);
   --ease-exit: var(--ease-exit);
   --ease-nod: var(--nod-ease);
@@ -658,7 +634,7 @@
     line-height: 20px;
   }
 
-  /* Inter Tight from 18 px up, Inter below (SPEC § 5). */
+  /* Inter Tight from 18 px up, Inter below. */
   .text-greeting,
   .text-page-title,
   .text-page-title-lg,
@@ -720,7 +696,7 @@
     caret-color: var(--accent);
   }
 
-  /* SPEC § 13.1: buttons, links, chips and toggles; fields and rows override it in their own primitive. */
+  /* Buttons, links, chips and toggles; fields and rows override it in their own primitive. */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -745,7 +721,7 @@
   animation: var(--animate-shimmer);
 }
 
-/* The nod (SPEC § 11): the ring drops 7/40, overshoots 2/40, settles, holds, returns. */
+/* The nod: the ring drops 7/40, overshoots 2/40, settles, holds, returns. */
 @keyframes nod {
   0% { transform: translateY(-17.5%); }
   22% { transform: translateY(5%); }
@@ -754,7 +730,7 @@
   94%, 100% { transform: translateY(-17.5%); }
 }
 
-/* Skeletons shimmer softly; they never pulse (SPEC § 12). */
+/* Skeletons shimmer softly; they never pulse. */
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -776,11 +752,9 @@
 }
 
 /*
- * Overlays fade in by `data-state`, which every Radix primitive sets; the timings are SPEC § 11's. Nothing
- * animates on its way out, deliberately and against the package's "closing takes 70 %": Radix unmounts a
- * closing overlay only when the exit animation's `animationend` arrives, and when it is missed (a hidden
- * pane, a background tab) the closed overlay stays mounted at full opacity and takes every click on the
- * page. It happened twice, on a dialog's Cancel and on deleting a folder.
+ * Overlays fade in by `data-state`. Nothing animates on its way out, deliberately: Radix unmounts a closing overlay
+ * only when the exit animation's `animationend` arrives, and when it is missed (a hidden pane, a background tab) the
+ * closed overlay stays mounted at full opacity and takes every click on the page.
  */
 [data-motion="menu"][data-state="open"] { animation: fade-in var(--duration-menu) var(--ease-standard); }
 [data-motion="dialog"][data-state="open"] { animation: fade-in var(--duration-dialog) var(--ease-standard); }
@@ -788,9 +762,8 @@
 [data-motion="reveal"][data-state="open"] { animation: accordion-open var(--duration-reorder) var(--ease-standard); }
 
 /*
- * Home's header band (the home redesign): the company accent as a gradient behind the top of the page, and one
- * quiet ring — the noddo mark — in its corner, in a light tint of the same accent. Light top draws no band and
- * the ring in the muted accent.
+ * Home's header band: the company accent as a gradient behind the top of the page, and one quiet ring in its corner
+ * in a light tint of the same accent. Light top draws no band and the ring in the muted accent.
  */
 @utility home-band {
   background-image: linear-gradient(115deg, var(--accent-strong) 0%, var(--accent) 100%);
@@ -806,7 +779,7 @@
   color: var(--on-accent);
 }
 /*
- * The quiet text on the band — the date, Edit home's line (the designers' Home fixes H2, E4): Rose on Wine, and for
+ * The quiet text on the band — the date, Edit home's line: Rose on Wine, and for
  * any other colour the accent mixed into what sits on it, so it reads on a dark band and a light one alike.
  */
 @utility on-band-tint {
@@ -818,7 +791,7 @@
 [data-accent="wine"] {
   --band-tint: var(--rose);
 }
-/* This week's confetti (the designers' fix T2): the accent, a second accent and a light tint of it — never grey. Wine
+/* This week's confetti: the accent, a second accent and a light tint of it — never grey. Wine
    draws them as #8E1F5C and Rose; another preset takes the same roles from its own accent. */
 :root {
   --confetti-2: color-mix(in oklch, var(--accent) 82%, var(--white));
@@ -831,15 +804,15 @@
 @utility on-band-quiet {
   color: color-mix(in srgb, var(--on-accent) 72%, transparent);
 }
-/* The small switch's track on the band (the designers' Home fixes E7): white 16 % over the accent. */
+/* The small switch's track on the band: white 16 % over the accent. */
 @utility band-track {
   background-color: color-mix(in srgb, var(--on-accent) 16%, transparent);
 }
-/* Edit home's Cancel on the band (E5): a hairline of white 40 %. */
+/* Edit home's Cancel on the band: a hairline of white 40 %. */
 @utility band-outline {
   border-color: color-mix(in srgb, var(--on-accent) 40%, transparent);
 }
-/* Edit home's divider under the title on the band (E21): white 18 %. */
+/* Edit home's divider under the title on the band: white 18 %. */
 @utility band-divider {
   border-color: color-mix(in srgb, var(--on-accent) 18%, transparent);
 }
@@ -848,10 +821,9 @@
   border-color: color-mix(in srgb, var(--on-accent) 26%, transparent);
 }
 /*
- * A list's scrollbar as a thumb only (FORMS_AND_FIELDS § 7): 4 wide, a pill in the field border's grey, no arrows, no
- * track — shown while the list moves, which its script marks with `data-scrolling`. Chromium and Safari draw it from
- * the `::-webkit-scrollbar` parts (setting `scrollbar-width` would make Chromium ignore them); Firefox, which has none,
- * keeps a thin bar of the same colour.
+ * A list's scrollbar as a thumb only, shown while the list moves (its script marks it with `data-scrolling`).
+ * Chromium and Safari draw it from the `::-webkit-scrollbar` parts (setting `scrollbar-width` would make Chromium
+ * ignore them); Firefox, which has none, keeps a thin bar of the same colour.
  */
 @utility scroll-thumb {
   &::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -864,8 +836,7 @@
     scrollbar-color: var(--border-field) transparent;
   }
 }
-/* Scrolling content never ends with a hard cut (RULES-2026-11-30 § 5; it grew out of Home's `widget-fade`, PRODUCT-RULES
-   12, which it replaced): the cut edge fades over 24 px, on the side
+/* Scrolling content never ends with a hard cut: the cut edge fades, on the side
    where there is more — top, bottom, or both — and not at all once the end is reached. `useScrollFade` (or
    `<ScrollFade>`, components/ui/ScrollFade) sets `data-fade-top` / `data-fade-bottom` on the scrolling element. */
 @utility scroll-fade {
@@ -882,10 +853,9 @@
   &[data-fade-bottom] { --scroll-fade-bottom: 24px; }
 }
 
-/* A list of records in a table (`DataTable`, components/ui/DataTable; QA23): when it scrolls sideways the row checkbox
-   and the Name column stay put. A sticky cell paints the surface behind itself, and the row's own hover or selection
-   colour when it has one (every row colour is opaque), so nothing scrolls through it; Name draws a hairline on its
-   right edge while something is under it — in the rows only, never in the column titles (PM2). */
+/* A list of records in a table (`DataTable`): when it scrolls sideways the row checkbox and the Name column stay put.
+   A sticky cell paints the surface behind itself, or the row's own hover or selection colour (every row colour is
+   opaque), so nothing scrolls through it; Name draws a hairline on its right edge, in the rows only. */
 .data-table { --data-table-surface: var(--surface-page); }
 .data-table[data-surface="card"] { --data-table-surface: var(--surface-card); }
 .data-table [data-sticky] { position: sticky; z-index: 1; background-color: var(--data-table-surface); }
@@ -895,19 +865,16 @@
 .data-table tr[data-state="selected"] > [data-sticky] { background-color: var(--accent-subtle); }
 .data-table[data-scrolled-x] td[data-sticky="name"] { box-shadow: inset -1px 0 0 var(--border-divider); }
 
-/* The People table (`PeopleTable`, the package of 2026-12-01 P15–P24 with the margin rule PM3): full width between the
-   page's edges, no frame. A row is one grid — the checkbox sits on the page's left line (`--edge`, 48, 32 under 1280),
-   the content ends on the right one; its line is inset to those edges, the hover and selected plates 12 further out (36
-   in). Name draws its vertical line in the rows only, never in the column titles (PM2). The checkbox and Name stay put
-   when the table scrolls sideways (QA23) and paint the page, or the row's plate, behind themselves while something is
-   under them. The bottom fades over 72 px while there is more below (P23). */
-.people-grid { --edge: var(--page-padding-narrow); }
-/* The body under the column titles is a flex item of the scrolling column, and its `min-h-full` takes away the item's
-   `min-height: auto` — so it shrank to the window's height while the rows overflowed it, and the sticky titles, held
-   inside it, scrolled away after one screen (the walk of 2026-12-02). It keeps its content's height. */
+/* The People table (`PeopleTable`): full width between the page's edges, no frame. The checkbox sits on the page's
+   left line (`--edge`), the hover and selected plates 12 further out. The checkbox and Name stay put when the table
+   scrolls sideways and paint the page, or the row's plate, behind themselves. The grid is the only vertical scroller,
+   so the sticky titles always hold, and a wheel past either end does not move the page under it. No fade at the
+   bottom: rows run to the edge and are cut. */
+.people-grid { --edge: var(--page-padding-narrow); overscroll-behavior-y: contain; }
+/* `flex: none`: the body's `min-h-full` takes away the item's `min-height: auto`, so without it the body shrinks to the
+   window's height and the sticky titles inside it scroll away. */
 .people-grid > * { flex: none; }
 @media (min-width: 1280px) { .people-grid { --edge: var(--page-padding); } }
-.people-grid[data-fade-bottom] { mask-image: linear-gradient(to bottom, black calc(100% - 72px), transparent 100%); }
 .people-grid [data-grid-row] {
   position: relative; display: grid; align-items: center; padding: 0 var(--edge) 0 calc(var(--edge) - 12px);
 }
@@ -916,8 +883,7 @@
   content: ""; position: absolute; left: var(--edge); right: var(--edge); bottom: 0; height: 1px;
   background: var(--border-divider); pointer-events: none;
 }
-/* `flex: none`: the rows sit in a flex column that overflows — without it the titles' 40 shrank to their text, 18 (the walk
-   of 2026-12-02). */
+/* `flex: none`: the rows sit in a flex column that overflows — without it the titles shrink to their text. */
 .people-grid [data-grid-row="head"] { position: sticky; top: 0; z-index: 3; height: 40px; flex: none; background: var(--surface-page); }
 .people-grid [data-grid-row="body"] { height: 48px; flex: none; }
 .people-grid [data-grid-row="body"]::before {
@@ -942,7 +908,7 @@
 .people-grid [data-grid-band] { width: calc(100% - 2 * var(--edge)); }
 .people-grid [data-grid-section][data-collapsed] + [data-grid-section] > [data-grid-band] { border-top: 0; margin-top: 0; }
 
-/* Home's deck: a card leaves to the right on Approve, to the left on Skip (SPEC § 11 timings). */
+/* Home's deck: a card leaves to the right on Approve, to the left on Skip (system timings). */
 @keyframes deck-approve {
   to { transform: translateX(60%) rotate(6deg); opacity: 0; }
 }
@@ -959,9 +925,8 @@
 }
 [data-just-added="true"] { animation: widget-added 1500ms var(--ease-standard) forwards; }
 
-/* The company hub's editors (TipTap, CH5): the rich text of a post (CM05) and a page's block editor (CM06). The
-   editor writes plain HTML, so its blocks are styled here rather than by classes; the reader's view is drawn from
-   the JSON with classes of its own (`HubDocumentView`). */
+/* The company hub's editors (TipTap): the editor writes plain HTML, so its blocks are styled here; the reader's view
+   is drawn from the JSON with classes of its own (`HubDocumentView`). */
 .hub-prose > * + * { margin-top: 12px; }
 .hub-prose-page > * + * { margin-top: 16px; }
 .hub-prose h1, .hub-prose h2 {
@@ -974,7 +939,7 @@
 .hub-prose ol { list-style: decimal; padding-left: 24px; }
 .hub-prose li + li { margin-top: 4px; }
 .hub-prose strong { font-weight: 600; color: var(--text-primary); }
-/* No italics in the system (SPEC § 5): the schema keeps the mark, and it is drawn upright here and in the view. */
+/* No italics in the system: the schema keeps the mark, and it is drawn upright here and in the view. */
 .hub-prose em { font-style: normal; }
 .hub-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .hub-prose mark { background: var(--accent-muted); border-radius: var(--radius-tag); padding: 0 2px; color: inherit; }
@@ -993,25 +958,23 @@
   pointer-events: none;
 }
 
-/* ── The profile's Notes tab (hris/design/screens/profile-notes) ────────────────────────────────────────────────
-   The composer is TipTap (CH5), so its blocks are styled here, as the hub's are; a note's view is drawn from the JSON
-   with classes of its own (`NoteBodyView`). The pinned tint is the designers' proposed `--accent-faint` — accent 3%
-   over the page (spec "Changes to SPEC" 1) — written here until the package carries the token. */
+/* ── The profile's Notes tab ────────────────────────────────────────────────
+   The composer is TipTap, so its blocks are styled here, as the hub's are; a note's view is drawn from the JSON with
+   classes of its own (`NoteBodyView`). The pinned tint is written here until the package carries the token. */
 .note-prose { font-size: 16px; line-height: 26px; color: var(--text-primary); }
 .note-prose ul { list-style: disc; padding-left: 20px; }
 .note-prose ol { list-style: decimal; padding-left: 20px; }
 .note-prose strong { font-weight: 600; }
-/* No italics in the system (SPEC § 5): Cmd+I keeps the mark, and it is drawn upright here and in the view. */
+/* No italics in the system: Cmd+I keeps the mark, and it is drawn upright here and in the view. */
 .note-prose em { font-style: normal; }
 .note-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
-/* A mention (N05): the accent on its subtle tint, 4 px corners — in the composer and in a note alike. */
+/* A mention: the accent on its subtle tint, small corners — in the composer and in a note alike. */
 .note-mention {
   color: var(--accent); background: var(--accent-subtle); border-radius: 4px; padding: 0 3px; font-weight: 500;
 }
-/* A search match (N11): the system's highlight, 3 px corners. */
+/* A search match: the system's highlight, small corners. */
 .note-hit { background: var(--search-highlight); color: var(--text-primary); border-radius: 3px; padding: 0 1px; }
-/* The board's 12 px corner — a note's row and pinned tint, a file chip, a picture, the task dialog's quote — sits
-   between the control's 8 and the card's 16; the package has no role for it, so it is named here. */
+/* The larger corner of a note's row, a file chip, a picture, the task dialog's quote: the package has no role for it. */
 .note-r12 { border-radius: 12px; }
 .note-prose .is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -1021,20 +984,19 @@
   pointer-events: none;
 }
 .note-faint { background: color-mix(in srgb, var(--accent) 3%, var(--surface-page)); }
-/* Just added (N04): the faint tint fades out over 1.2 s (spec "Changes to SPEC" 3, SPEC § 11 ease-out). */
-/* No end frame and no `forwards`: the row fades back to its own background — a pinned row keeps its tint. */
+/* Just added: the faint tint fades out. No end frame and no `forwards`, so a pinned row keeps its tint. */
 @keyframes note-just-added {
   from { background: color-mix(in srgb, var(--accent) 3%, var(--surface-page)); }
 }
 .note-just-added { animation: note-just-added 1200ms ease-out; }
-/* Opened from a link (N19): a 2 px accent outline and a 6% tint, both fading after 3 s. */
+/* Opened from a link: an accent outline and a light tint, both fading after a moment. */
 @keyframes note-from-link {
   0%, 75% { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-subtle); }
 }
 .note-from-link { animation: note-from-link 4000ms ease-out; }
 
-/* ── The login screens (hris/design/screens/sign-in-*, first-run-*; sign-in-root/spec.md § Common) ──────────────
-   Approved by the owner as exceptions for the login screens only: the split layout and the phone strip, display
+/* ── The login screens ──────────────
+   Exceptions for the login screens only: the split layout and the phone strip, display
    sizes, the ring grid as a brand pattern and its nod outside loaders. Product controls inside stay Desact's.
    Desktop from 768 up: a pane 520 wide on the left, the white side with the step. Below 768: a strip on top. */
 .auth-split { display: flex; min-height: 100dvh; background: var(--surface-card); color: var(--text-primary); }
@@ -1053,12 +1015,10 @@
   .auth-split .auth-pane .auth-rings { zoom: var(--auth-grow); }
   .auth-split .auth-strip { display: none; }
 }
-/* Growing on wide windows (first-run-grow, AQ-20; corrected by RULES-2026-11-30 § 14, W4): a colour pane — this 520
-   one, the first-experience card's 600 — is its 1280 size × window ÷ 1280, never smaller, and stops at 1920; **only
-   the decorative art in it grows** (the ring grid, the orbit) by the same factor. The logo tile, the company name,
-   "powered by noddo", the slogan and its line stay at their drawn size, and so does the padding. `tan(atan2(100vw,
-   1280px))` is the window ÷ 1280 as a plain number, which `zoom` needs (a length cannot be divided by a length in calc
-   yet). Inside Appearance's preview the pane is drawn at its 1280 size: the window there is not the preview's. */
+/* Growing on wide windows: a colour pane is its 1280 size × window ÷ 1280, never smaller, stopping at 1920; only the
+   decorative art in it grows (the ring grid, the orbit) — the logo, the name, the slogan and the padding do not.
+   `tan(atan2(100vw, 1280px))` is the window ÷ 1280 as a plain number, which `zoom` needs. Inside Appearance's preview
+   the pane is drawn at its 1280 size: the window there is not the preview's. */
 .auth-split, .auth-first { --auth-grow: clamp(1, tan(atan2(100vw, 1280px)), 1.5); }
 .appearance-frame .auth-split { --auth-grow: 1; }
 
@@ -1066,7 +1026,7 @@
 .auth-split[data-brand="noddo"] .auth-pane,
 .auth-split[data-brand="noddo"] .auth-strip { background: var(--wine-700); color: #FFFFFF; }
 
-/* The rings: resting and "hot" (the ones that nod). On Wine the on-Wine recipe (SPEC § 10); on any other colour
+/* The rings: resting and "hot" (the ones that nod). On Wine the on-Wine recipe; on any other colour
    tints of it (78 % / 30 % with white); on the Light background Gray 200 with the hot rings in the accent. */
 .auth-rings circle { fill: none; stroke: color-mix(in srgb, var(--accent) 78%, #FFFFFF); }
 .auth-rings circle.hot { stroke: color-mix(in srgb, var(--accent) 30%, #FFFFFF); transform-box: fill-box; animation-duration: 24s;
@@ -1083,22 +1043,26 @@
 
 /* A red workspace (Cherry, Tangerine, a custom red: `isRedAccent` in lib/theme/accent.ts puts data-accent-tone="red"
    beside the accent): the confirm dialog's destructive button is a red outline instead of a red fill, so the two reds
-   do not blur (sign-in-appearance § "A colour close to a status colour", rule 3). Everywhere else it keeps its fill. */
+   do not blur. Everywhere else it keeps its fill. */
 [data-accent-tone="red"] .btn-destructive-confirm:not(:disabled) {
   background: var(--surface-card); color: var(--status-declined-fill); box-shadow: inset 0 0 0 1px var(--status-declined-fill);
 }
 [data-accent-tone="red"] .btn-destructive-confirm:not(:disabled):hover,
 [data-accent-tone="red"] .btn-destructive-confirm:not(:disabled):active { background: var(--status-declined-bg); }
 
-/* ── Settings → Appearance (hris/design/screens/sign-in-appearance) ─────────────────────────────────────────────
-   Approved by the owner as the "selling" settings page (its spec § "Changes to SPEC"): the display heading, the
+/* A fall on a chart is never drawn in the company colour; in a red workspace the accent is the negative colour, so
+   "down" turns grey and its arrow and value carry the meaning. */
+:root, [data-accent] { --chart-down: var(--chart-negative); }
+[data-accent-tone="red"] { --chart-down: var(--text-secondary); }
+
+/* ── Settings → Appearance ─────────────────────────────────────────────
+   The "selling" settings page: the display heading, the
    rings as colour swatches with the nod, the Mist stage with a quiet ring grid, the framed previews. */
 .appearance-heading { margin: 0; font: 600 44px/46px var(--font-heading); letter-spacing: -0.035em; overflow-wrap: anywhere; }
 .appearance-step-number { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 9999px; background: var(--accent-subtle); color: var(--accent-text); font-size: 12px; line-height: 22px; font-weight: 600; }
-/* The page (L1): the column on the page margin (PM1: 48, 32 under 1280 — L1 drew 40), 420 wide, the stage 56 after it
-   and to the window's edges. The column fits 1440 x 932 under a banner: on a short window its gaps close up before
-   anything is pushed under Save (AP1). */
+/* The page: the column on the page margin, the stage after it and to the window's edges. On a short
+   window the column's gaps close up before anything is pushed under Save. */
 .appearance-page { display: flex; height: 100%; min-height: 0; gap: 56px; padding-left: var(--page-padding-narrow); }
 @media (min-width: 1280px) { .appearance-page { padding-left: var(--page-padding); } }
 .appearance-column { width: 420px; flex: none; display: flex; flex-direction: column; min-height: 0; }
@@ -1141,7 +1105,7 @@
 .appearance-hue .appearance-knob { top: 50%; }
 .appearance-stage { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; background: var(--surface-mist);
   border-radius: 32px 0 0 32px; }
-/* One quiet row of rings at the stage's bottom right, behind its foot (L1): the second in the accent. */
+/* One quiet row of rings at the stage's bottom right, behind its foot: the second in the accent. */
 .appearance-stage-rings { position: absolute; right: -40px; bottom: -56px; width: 420px; height: 128px; }
 .appearance-stage-rings circle { fill: none; stroke: var(--canvas-dot); }
 .appearance-stage-rings circle.hot { stroke: var(--accent); }
@@ -1176,8 +1140,8 @@
 .appearance-stage[data-accent="wine"] .appearance-phone:not([data-background="light"]) .auth-rings circle { stroke: var(--wine-500); }
 .appearance-stage[data-accent="wine"] .appearance-phone:not([data-background="light"]) .auth-rings circle.hot { stroke: var(--rose); }
 /*
- * The email preview: the invitation (sign-in-emails M2) as hris-api writes it, at its true 600 px — the sizes below are
- * the email's own, and the colours the same mixes its pictures and tints are made of — in a mail window (L1-Mail).
+ * The email preview: the invitation as hris-api writes it, at its true 600 px, in a mail window. The sizes and
+ * colours below are the email's own.
  */
 .appearance-mail { font-family: var(--font-text); color: var(--text-primary); padding: 22px 22px 28px; border-radius: 14px;
   background: var(--surface-subtle); box-shadow: 0 24px 60px -24px rgba(11, 11, 12, .28), 0 0 0 1px rgba(11, 11, 12, .06); }
@@ -1242,8 +1206,7 @@
 .auth-main-foot { display: flex; justify-content: center; padding-top: 24px; }
 .auth-split[data-long="true"] .auth-main-mid { align-items: flex-start; }
 @media (min-width: 768px) {
-  /* "powered by noddo" once on a computer, at the foot of the pane (the designers' fix C2): this unlayered rule had
-     outranked the foot's `md:hidden`, so the white side said it too. */
+  /* "powered by noddo" only at the pane's foot on a computer: this unlayered rule outranks the foot's `md:hidden`. */
   .auth-main-foot { display: none; }
   .auth-main { padding: 40px 48px; }
   .auth-split[data-long="true"] .auth-main-mid { align-items: center; }
@@ -1252,38 +1215,35 @@
 .auth-step-head { display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 767px) { .text-auth-title { font-size: 28px; line-height: 36px; } }
 
-/* The 48 px circle above a heading: grey for an error or expiry, the accent's subtle tint for "check your email". */
+/* The circle above a heading: grey for an error or expiry, the accent's subtle tint for "check your email". */
 .auth-icon-circle { width: 48px; height: 48px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
   background: var(--mist); color: var(--text-secondary); }
 .auth-icon-circle[data-tone="accent"] { background: var(--accent-subtle); color: var(--accent-text); }
 
-/* The 6-box code input (B2, C10, D1, D4, F6): six boxes 60 × 56, 8 apart, filling the form's 400 (the designers' login
-   fix C12); the field border, radius 8, the accent border on the one in focus; Inter Tight 24, tabular. */
+/* The 6-box code input, filling the form's width. */
 .auth-code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .auth-code input {
   height: 56px; width: 100%; min-width: 0; padding: 0; text-align: center; font: 600 24px/32px var(--font-heading);
   font-variant-numeric: tabular-nums; color: var(--text-primary);
-  border: 1px solid var(--border-field); border-radius: var(--radius-control); background: var(--surface-card);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-card);
 }
 .auth-code input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent); }
 .auth-code[data-invalid="true"] input { border-color: var(--status-declined-fill); }
 
-/* A field on the login screens (the designers' login fixes A1, A2), every field sitting in a column 8 apart: the label
-   18, 8, the field 44 with 0 14 inside; its error 8 under it, 12/16 in Error text with the icon 16, gap 6 (the field's
-   border stays the red fill). Unlayered, so it outranks the shared primitives' utilities on these screens only. */
+/* A field on the login screens. Unlayered, so it outranks the shared primitives' utilities on these screens only. */
 :is(.auth-split, .auth-first[data-flow="signup"]) .auth-step [data-slot="label"] { margin-bottom: 0; }
 :is(.auth-split, .auth-first[data-flow="signup"]) .auth-step [data-slot="field-error"] { margin-top: 0; color: var(--status-declined-text); }
 :is(.auth-split, .auth-first[data-flow="signup"]) .auth-step [data-slot="input"] { padding-left: 14px; }
 :is(.auth-split, .auth-first[data-flow="signup"]) .auth-step [data-slot="input"]:not([class*="pr-"]) { padding-right: 14px; }
 
-/* "Company address" with its ending inside the field (R1): a Mist add-on the input's own height on the right. */
-.auth-address { display: flex; height: 44px; overflow: hidden; border: 1px solid var(--border-field); border-radius: var(--radius-control);
+/* "Company address" with its ending inside the field: a Mist add-on the input's own height on the right. */
+.auth-address { display: flex; height: 44px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-control);
   background: var(--surface-card); transition: border-color var(--duration-hover), box-shadow var(--duration-hover); }
-.auth-address:hover { border-color: var(--border-field-hover); }
+.auth-address:hover { background: var(--surface-subtle); }
 .auth-address:focus-within { border-color: var(--accent); box-shadow: var(--shadow-focus); }
 .auth-address[data-invalid="true"] { border-color: var(--status-declined-fill); }
 .auth-address input { flex: 1; min-width: 0; height: 100%; border: 0; border-radius: 0; box-shadow: none !important; background: transparent; }
-/* The package's "Mist #F7F7F8" is the board's --surface-subtle (SPEC's Mist is #F3F3F5), with the board's divider. */
+/* The package's "Mist #F7F7F8" is the board's --surface-subtle, with the board's divider. */
 .auth-address-suffix { flex: none; display: flex; align-items: center; padding: 0 14px; background: var(--surface-subtle);
   border-left: 1px solid var(--border-field);
   font-size: 15px; line-height: 22px; color: var(--text-tertiary); white-space: nowrap; }
@@ -1319,15 +1279,14 @@
   .auth-first-card {
     display: flex; flex: none; margin: 12px; border-radius: var(--radius-panel); padding: 56px 48px 40px;
     flex-direction: column; align-items: center; text-align: center; background: var(--wine-700); color: #FFFFFF;
-    /* AQ-20: the card grows with the window (RB1g: 802 at 1710); its 12 margin, its text and its padding do not — only
-       the orbit inside (RULES-2026-11-30 § 14). */
+    /* The card grows with the window; its margin, text and padding do not — only the orbit inside. */
     width: calc(600px * var(--auth-grow));
   }
 }
 .auth-first-slogan { margin: 0; font: 600 44px/46px var(--font-heading); letter-spacing: -0.035em; }
 .auth-first-slogan span { color: var(--rose); }
 .auth-first-sub { margin: 14px 0 0; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, .78); }
-/* 500 × 440 under the slogan (B5): a fixed ratio and no shrinking, so a short window or a flex pass cannot fold it away. */
+/* Under the slogan: a fixed ratio and no shrinking, so a short window or a flex pass cannot fold it away. */
 .auth-orbit { flex: none; display: block; width: 100%; max-width: calc(500px * var(--auth-grow, 1)); aspect-ratio: 500 / 440; height: auto; margin: auto 0; overflow: visible; }
 .auth-orbit-outer, .auth-orbit-inner { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-dasharray: 3 6; }
 .auth-orbit-outer { stroke-opacity: .3; animation: auth-orbit-cw 20s linear infinite; }
@@ -1340,7 +1299,7 @@
 @media (prefers-reduced-motion: reduce) { .auth-orbit-outer, .auth-orbit-inner { animation: none; } }
 .auth-display em, .text-auth-display em { font-style: normal; color: var(--accent-text); }
 
-/* The invitation's pane (sign-in-invitation): the company small on top, a 6 × 3 grid, a two-tone welcome at the foot. */
+/* The invitation's pane: the company small on top, a grid a row shorter, a two-tone welcome at the foot. */
 .auth-pane[data-variant="invitation"] { justify-content: flex-start; gap: 44px; }
 .auth-pane[data-variant="invitation"] .auth-company { gap: 12px; }
 .auth-pane[data-variant="invitation"] .auth-company-mark { width: 40px; height: 40px; font-size: 20px; }
@@ -1351,8 +1310,8 @@
 .auth-welcome span { color: color-mix(in srgb, var(--accent) 45%, #FFFFFF); }
 [data-accent="wine"] .auth-welcome span { color: var(--rose); }
 
-/* First run (first-run-setup, first-run-welcome, first-run-photo). The two-bar stepper (deliberately not the ring
-   Stepper of SPEC § 13.10), the choice card, the stops slider, the progress list, the photo's drop zone, and the
+/* First run. The two-bar stepper (deliberately not the ring
+   Stepper), the choice card, the stops slider, the progress list, the photo's drop zone, and the
    welcome's white frame with the company's logo on top and two rows of rings along the bottom. */
 .fr-bars { display: flex; flex-direction: column; gap: 10px; }
 .fr-bars-track { display: flex; gap: 6px; }
@@ -1404,7 +1363,7 @@
 @keyframes fr-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fr-arrived { animation: none; } }
 
-/* The first-run frame (first-run-welcome, the designers fixes W1–W3). No overflow:hidden on the frame or the rings:
+/* The first-run frame. No overflow:hidden on the frame or the rings:
    the lower ring row hangs below the page and is cut by the window alone, so the page pulled up shows it whole. */
 body:has(.fr-welcome) { overflow-x: hidden; }
 .fr-welcome { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 100dvh;
@@ -1422,7 +1381,7 @@ body:has(.fr-welcome) { overflow-x: hidden; }
 .fr-welcome-col[data-wide="true"] { max-width: 560px; }
 .fr-welcome-col[data-intro="true"] { max-width: none; align-items: center; text-align: center; gap: 0; }
 .fr-welcome-rings { flex: none; margin-bottom: -24px; pointer-events: none; }
-.fr-welcome-rings svg { display: block; overflow: visible; } /* the nod lifts a ring 2 px above its row: never cut it (W1) */
+.fr-welcome-rings svg { display: block; overflow: visible; } /* the nod lifts a ring 2 px above its row: never cut it */
 .fr-welcome-rings circle { fill: none; stroke: var(--accent-muted); }
 .fr-welcome-rings circle.hot { stroke: var(--accent); transform-box: fill-box; animation-duration: 24s; animation-iteration-count: infinite; }
 @media (prefers-reduced-motion: reduce) { .fr-welcome-rings circle.hot { animation: none !important; } }
@@ -1443,7 +1402,7 @@ body:has(.fr-welcome) { overflow-x: hidden; }
   .fr-logo img { max-width: 32px; max-height: 32px; }
   .fr-brand-name { font-size: 22px; line-height: 28px; }
   .fr-welcome-mid { align-items: center; padding: 40px 0; }
-  /* AQ-20 (W0g): the ring strip is 62.5 % of the window — 900 at 1440, never smaller, stopping at 1200 at 1920 — and its
+  /* the ring strip is 62.5 % of the window — 900 at 1440, never smaller, stopping at 1200 at 1920 — and its
      rings, lines, gaps and the hang below the page scale with it; the nod is never cut (overflow stays visible). */
   .fr-welcome-rings { margin-bottom: clamp(-48px, -2.5vw, -36px); }
   .fr-welcome-rings svg { width: clamp(900px, 62.5vw, 1200px); height: auto; }

@@ -51,8 +51,7 @@ export const useMovePersonToTeam = () => {
         throw new Error(added.errorMessage ?? t("errors.addPerson"));
       }
 
-      // A 200 that assigned nobody is still a failure from where the person is standing; the engine
-      // says why in `skipped`, and saying nothing left them staring at an unchanged board.
+      // A 200 that assigned nobody is still a failure; the engine says why in `skipped`.
       const skipped = assignmentSkippedEverything(added.data, tAccess);
       if (skipped) throw new Error(skipped);
 

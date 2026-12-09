@@ -15,13 +15,7 @@ export async function generateMetadata() {
   return { title: t("preferences.title") };
 }
 
-/**
- * Everything a person sets about themselves, in one place.
- *
- * <p>The notification categories were already a screen of their own under the inbox, and the display
- * settings would have been a second one — two pages of "your own settings", found by two different
- * routes. `/inbox/preferences` now sends people here.
- */
+/** Everything a person sets about themselves, in one place; `/inbox/preferences` redirects here. */
 type Props = { searchParams: Promise<{ sso?: string; provider?: string; inUse?: string }> };
 
 export default async function PreferencesPage({ searchParams }: Props) {

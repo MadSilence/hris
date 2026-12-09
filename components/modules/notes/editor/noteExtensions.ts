@@ -7,12 +7,12 @@ import Suggestion, { type SuggestionKeyDownProps, type SuggestionProps } from "@
 import { isSafeNoteHref } from "./noteDoc";
 
 /*
- * The note composer's schema (CH5: TipTap, every package MIT). It is the backend's whitelist (`NoteBody`), node for node:
+ * The note composer's schema (TipTap, every package MIT). It is the backend's whitelist (`NoteBody`), node for node:
  * paragraphs, bulleted and numbered lists, bold, italic, links (https and mailto) and mentions. A TipTap default the
  * backend does not know is left out here, because the backend refuses a body rather than cleaning it.
  */
 
-/** A mention (N05): a person's id and their name as it was when picked. Inline and atomic — one chip, deleted whole. */
+/** A mention: a person's id and their name as it was when picked. Inline and atomic — one chip, deleted whole. */
 export const MentionNode = Node.create({
   name: "mention",
   group: "inline",
@@ -120,8 +120,8 @@ export const insertMention = (editor: Editor, range: Range, item: MentionItem) =
     .run();
 
 /**
- * Enter adds the note, Shift+Enter starts a new line — a new paragraph, or the next item inside a list (spec "States",
- * N02). Escape is the edit's Cancel (N09).
+ * Enter adds the note, Shift+Enter starts a new line — a new paragraph, or the next item inside a list.
+ * Escape is the edit's Cancel.
  */
 const submitKeys = (handlers: { current: { submit: () => void; cancel?: () => void } | null }) =>
   Extension.create({

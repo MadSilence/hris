@@ -13,11 +13,7 @@ import {
 import { Icon } from "./icon";
 import { NodRing } from "./nod";
 
-/*
- * Toasts (SPEC § 13.7): a white card with a hairline, the level-2 shadow, radius 10; a round status icon
- * (Pine for success, red for an error); at most one text action (Undo, Retry); bottom left, five seconds.
- * Past tense and at most six words: "Time off approved". Never black.
- */
+/* Toasts: at most one text action (Undo, Retry); bottom left, five seconds. Past tense, at most six words. */
 // The region and close labels are sonner's English defaults otherwise ("Notifications alt+T", "Close toast").
 const Toaster = ({ ...props }: ToasterProps) => {
   const t = useTranslations("common");
@@ -42,6 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast:
             "group flex w-[356px] items-start gap-3 rounded-popover border border-divider bg-overlay px-4 py-3 text-body text-primary shadow-popover",
+          content: "min-w-0 flex-1",
           title: "font-medium",
           description: "mt-1 text-hint text-tertiary select-all",
           icon: "mt-px",

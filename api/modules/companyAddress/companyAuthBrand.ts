@@ -4,11 +4,9 @@ import type { AuthBrand } from "@/components/modules/auth/layout";
 import { currentCompanySubdomain, publicAppearanceFor } from "./currentCompanyAddress";
 
 /**
- * What a company's login screens paint on their pane (sign-in-company-login): the company's name and logo, its
- * background and the logo's colours (sign-in-appearance § "Light"), read on
- * the server through the same cached read as the page's accent, so the pane and the colour are one answer and nothing
- * repaints. An address no company holds falls back to the address itself as the name — the same page a company that
- * configured nothing would get.
+ * What a company's login screens paint on their pane: name, logo, background and the logo's colours, through the same
+ * cached read as the page's accent, so nothing repaints. An address no company holds falls back to the address itself
+ * as the name.
  */
 export async function companyAuthBrand(): Promise<{ brand: AuthBrand; subdomain: string | null }> {
   const subdomain = await currentCompanySubdomain();

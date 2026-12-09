@@ -79,8 +79,7 @@ export type FilterDTO = {
   op:
     | "eq" | "neq" | "contains" | "starts_with"
     | "in" | "has_any"
-    // Negations. `not_in` / `not_has_any` were resolved by the backend long before the UI offered
-    // them; see DECISIONS.md "The filter UI must offer what the engine supports".
+    // Negations.
     | "not_in" | "not_has_any"
     | "before" | "after" | "between"
     // Numeric comparison/range — backend attr:* NUMBER columns (int_value/dec_value).
@@ -104,26 +103,22 @@ export type UsersSearchRequest = {
   sortDir?: "asc" | "desc" | null;
   selectedFields?: string[] | null;
   filters?: FilterDTO[] | null;
-  /** See {@link DraftVisibility}. Omitted means EXCLUDE — the employees, as before. */
+  /** See {@link DraftVisibility}. Omitted means EXCLUDE. */
   drafts?: DraftVisibility | null;
-  /** The *Sample* filter of a demo (DEMO_PLAN.md 4.3): omitted or ALL shows everyone. */
+  /** The *Sample* filter of a demo: omitted or ALL shows everyone. */
   samples?: SampleVisibility | null;
 };
 
 /**
- * A demo's *Hide samples* (DEMO_PLAN.md 4.3): `EXCLUDE` hides the sample people, `ONLY` shows them alone. The table's
- * rows, its count and an operation over "Select all N matching" all take it, so the three are one set (D1).
+ * A demo's *Hide samples*: `EXCLUDE` hides the sample people, `ONLY` shows them alone. The table's
+ * rows, its count and an operation over "Select all N matching" all take it, so the three are one set.
  */
 export type SampleVisibility = "ALL" | "ONLY" | "EXCLUDE";
 
 /**
- * Where people nobody has started yet stand in a people query.
- *
- * A draft has no account and no employment, so it is out of every list by default. `ONLY` is the
- * directory's own Drafts segment — a view, not a filter — and `INCLUDE` is the "assign to" picker,
- * where a draft can be set up before their first day. The backend honours anything but `EXCLUDE`
- * only for a caller who may edit people company-wide, because a narrower scope cannot reach
- * somebody who is in no department, team or office.
+ * Where people nobody has started yet stand in a people query: out of every list by default. `ONLY` is the
+ * directory's Drafts segment, `INCLUDE` the "assign to" picker. The backend honours anything but `EXCLUDE` only for a
+ * caller who may edit people company-wide — a narrower scope cannot reach somebody in no department, team or office.
  */
 export type DraftVisibility = "EXCLUDE" | "INCLUDE" | "ONLY";
 
@@ -132,8 +127,7 @@ export type UserRoleDTO = {
   name: string;
 }
 
-// Lightweight reference to an org entity — id + name only, not the full object.
-// Follow the id to the entity's own endpoint for details.
+// Lightweight reference to an org entity — id + name only.
 export type RefDTO = {
   id: string;
   name: string;
@@ -151,11 +145,8 @@ export type PersonRefDTO = RefDTO & {
 };
 
 /**
- * A row as the API returns it.
- *
- * **A missing field means "withheld", not "empty".** Directory columns answer to field access at
- * company scope — all-or-nothing per column, because hiding a value per row would make a keyset
- * page a different length for different callers. Only identity is guaranteed.
+ * A row as the API returns it. **A missing field means "withheld", not "empty"** — column access is all-or-nothing at
+ * company scope, so keyset pages stay the same length. Only identity is guaranteed.
  */
 export type UsersSearchItemDTO = {
   id: string;
@@ -166,10 +157,9 @@ export type UsersSearchItemDTO = {
   roles?: UserRoleDTO[];
   status?: string;
   isEmailVerified?: boolean;
-  /** Made by the example data, or added in a demo: deleted when the company goes live (DEMO_PLAN.md 4.3). */
+  /** Made by the example data, or added in a demo: deleted when the company goes live. */
   isSample?: boolean;
-  // Current job held by the user (users.job_id → jobs). jobName is the resolved
-  // Position label; null means no job is assigned.
+  // The current job; null when none is assigned.
   jobId?: string | null;
   jobName?: string | null;
   // Grade of that job. Derived, not stored on the person — a column and a filter, never a write.
@@ -179,8 +169,7 @@ export type UsersSearchItemDTO = {
   // Role-assignment metadata — only populated by GET /roles/{id}/users.
   assignedAt?: string | null;
   assignedByName?: string | null;
-  // Org associations — references only. Cardinality matters: department/office/legalEntity
-  // are single-or-null, teams/calendars are arrays (possibly empty). null → not assigned.
+  // Org references: department/office/legalEntity are single-or-null, teams/calendars arrays. null → not assigned.
   department?: RefDTO | null;
   teams?: RefDTO[];
   office?: RefDTO | null;

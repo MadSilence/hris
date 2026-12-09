@@ -7,14 +7,7 @@ import type { UpdateTimeOffPolicyRestrictionsRequest } from "@/api/modules/timeO
 import type { UpdateTimeOffPolicyTenureRulesRequest } from "@/api/modules/timeOff/timeOffPolicyTenureRules/dto";
 import type { UpdateTimeOffPolicyApprovalSettingsRequest } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 
-/**
- * A whole policy, saved in one call and one transaction.
- *
- * Saving through ten calls in a row meant a refusal partway left the policy half-written — the quota
- * changed, the approval chain not — with nothing on screen to say which half had landed.
- *
- * Every section is optional: omitting one leaves it as it is.
- */
+/** A whole policy in one transaction, so a refusal never leaves it half-written. An omitted section stays as it is. */
 export interface SaveTimeOffPolicyRequest {
   policy: UpdateTimeOffPolicyRequest;
   requestRules?: UpdateTimeOffPolicyRequestRulesRequest;

@@ -14,13 +14,8 @@ type Props = {
 };
 
 /**
- * What a settings entry that is not built yet opens.
- *
- * These entries used to lead nowhere — a 404, or another entry's page, since several shared one wrong
- * route — and two of them rendered a mock with invented numbers. A menu that lies is worse than a
- * shorter menu; the owner chose to keep the entries and have each say plainly that it is coming. One
- * shared page, not a copy per entry, so the wording cannot drift and the day a page is built there is
- * one line to remove.
+ * What a settings entry that is not built yet opens: one shared page saying plainly that it is coming, so the wording
+ * cannot drift and the day a page is built there is one line to remove.
  */
 export const ComingSoonSettingsPage: React.FC<Props> = ({ title, withHeader = true }) => {
   const t = useTranslations("settings");

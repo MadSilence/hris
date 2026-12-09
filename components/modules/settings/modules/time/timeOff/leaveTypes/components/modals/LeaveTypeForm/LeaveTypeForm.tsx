@@ -119,7 +119,6 @@ export const LeaveTypeForm: FC<Props> = ({
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="grid max-h-[70vh] gap-6 overflow-y-auto px-6 py-6 sm:grid-cols-[1fr_15rem]">
-        {/* Form fields */}
         <div className="space-y-5">
           <div className="space-y-2">
             <RequiredLabel htmlFor="leave-type-name" required>{t("leaveTypes.form.name")}</RequiredLabel>
@@ -148,7 +147,6 @@ export const LeaveTypeForm: FC<Props> = ({
             )}
           </div>
 
-          {/* Category chips */}
           <div className="space-y-2">
             <Label>{t("leaveTypes.form.category")}</Label>
             <p className="text-hint text-tertiary">
@@ -179,7 +177,6 @@ export const LeaveTypeForm: FC<Props> = ({
           </div>
         </div>
 
-        {/* Live preview */}
         <aside className="space-y-3">
           <p className="text-hint font-semibold text-tertiary">{t("leaveTypes.form.preview")}</p>
           <div className="rounded-card border border-divider bg-card p-4 shadow-card">

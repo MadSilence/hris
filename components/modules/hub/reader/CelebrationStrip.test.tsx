@@ -10,7 +10,7 @@ jest.mock("@/components/modules/home/hooks", () => ({
 
 const flags = { enabled: true, birthdays: true, anniversaries: true, joiners: true };
 
-// B4 (the owner, 2026-11-14): a tile reads "Today · {team}", as drawn; "Today" alone when there is no team to name.
+// A tile reads "Today · {team}"; "Today" alone when there is no team to name.
 describe("CelebrationStrip", () => {
   it("names the person's team under a birthday", () => {
     items = [{ kind: "BIRTHDAY", userId: "u1", firstName: "Ana", lastName: "Ruiz", avatarUrl: null, date: today, teamName: "Design" }];

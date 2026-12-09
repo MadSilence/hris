@@ -2,10 +2,7 @@
 
 import { cn } from "@/lib/cn";
 
-/**
- * The year pills of All changes and Pay periods (SK13, PP02): a Mist track, the picked year on the accent's muted tint
- * in the accent — as the profile's tab row. `null` is "All" where the window offers it.
- */
+/** The year pills of All changes and Pay periods. `null` is "All" where the window offers it. */
 export function YearPills({
   years,
   value,

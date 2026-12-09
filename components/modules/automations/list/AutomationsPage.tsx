@@ -15,9 +15,8 @@ import PageTitle from "@/components/layout/PageTitle";
 type Tab = "automations" | "activity";
 
 /**
- * Sidebar → Automations (`automations-list`, `automations-activity`): the header, the tabs Automations | Activity, and
- * the tab. The page title stays "Automations" on both tabs (NAMING § 3). The address carries the tab and Activity's
- * deep link — `?tab=activity&automation=<id>&run=<id>` (`&chip=FAILED&why=1` from a card's "See why").
+ * Sidebar → Automations: the header, the tabs Automations | Activity, and the tab. The address carries the tab and
+ * Activity's deep link — `?tab=activity&automation=<id>&run=<id>` (`&chip=FAILED&why=1` from a card's "See why").
  *
  * Gated by the page (`SETTINGS.AUTOMATIONS` VIEW); MANAGE decides the Add button, the menus and the card buttons.
  */
@@ -53,7 +52,6 @@ export const AutomationsPage: React.FC = () => {
   };
 
   return (
-    // Header → 28 → tabs → 20 → toolbar → 20 → grid (A4; 28 under a sidebar page's title, F1).
     <div className="flex w-full flex-col gap-5">
       <header className="mb-2 flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
@@ -93,7 +91,7 @@ export const AutomationsPage: React.FC = () => {
       ) : (
         <ActivityTab
           // A new chip from the address (a card's "See why") starts the tab afresh. The automation pill does not: keyed
-          // by it too, picking an automation threw away the search and the filters (walk of 2026-11-07).
+          // by it too, picking an automation would throw away the search and the filters.
           key={chip ?? ""}
           automationId={automationId}
           runId={runId}

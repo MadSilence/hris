@@ -12,10 +12,7 @@ type ActionResult = {
   requestId?: string;
 };
 
-/**
- * `context` used to double as the message shown to the user; it is now only a label for the log.
- * What a person reads comes from the error code via the dictionary.
- */
+/** `context` is only a label for the log; what a person reads comes from the error code via the dictionary. */
 const run = async (fn: () => Promise<unknown>, context: string): Promise<ActionResult> => {
   try {
     await fn();

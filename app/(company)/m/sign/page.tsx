@@ -11,9 +11,9 @@ export async function generateMetadata() {
 type Props = { searchParams: Promise<{ token?: string }> };
 
 /**
- * Where the QR code lands (documents-signing G03f–G03i): a phone with no session, holding a one-time token. Resolved
+ * Where the QR code lands: a phone with no session, holding a one-time token. Resolved
  * on the server, so a used or expired code says so before the pad opens. The band wears the company's logo and name
- * (G8) — the host is the company's, so its look is read the way the login reads it.
+ * — the host is the company's, so its look is read the way the login reads it.
  */
 export default async function PhoneSignPage({ searchParams }: Props) {
   const { token } = await searchParams;

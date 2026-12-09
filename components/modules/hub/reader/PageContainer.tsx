@@ -38,13 +38,12 @@ export const showsWhatChanged = (page: Pick<HubPageModel, "agreement" | "version
 export const showsAgreeBar = (page: Pick<HubPageModel, "mustRead" | "request" | "preview" | "revisionId">): boolean =>
   page.mustRead && page.request !== null && !page.preview && Boolean(page.revisionId);
 
-/** What changed (`WhatChanged`, CP02): the title and up to five points, then "Show {n} more". */
+/** What changed: the title and up to five points, then "Show {n} more". */
 export const WhatChanged: React.FC<{ points: string[]; agreedVersion: number }> = ({ points, agreedVersion }) => {
   const t = useTranslations("hub");
   const [all, setAll] = React.useState(false);
   const shown = all ? points : points.slice(0, 5);
   return (
-    // 48 under the version line, padding 22 24, radius 16; the dot 8 accent, 7 down, 10 to the text (FIXES F7).
     <section className="mt-12 flex flex-col gap-3 rounded-card bg-accent-subtle px-6 py-5.5">
       <h2 className="text-card-title text-primary">{t("page.whatChanged", { count: points.length, version: agreedVersion })}</h2>
       <ul className="flex flex-col gap-2">
@@ -65,9 +64,9 @@ export const WhatChanged: React.FC<{ points: string[]; agreedVersion: number }> 
 };
 
 /**
- * CP02, one page: the breadcrumb, the icon and title with the read time, the audience and save; the owner and
- * "Version {n} · updated {date}"; What changed for a reader who agreed to an older version; the body; and the agree
- * bar while the current version waits for them. `preview` is the editor's draft (CM06 Preview), under a banner.
+ * One page: the breadcrumb, the title, the owner and version, What changed for a reader who agreed to an older
+ * version, the body, and the agree bar while the current version waits for them. `preview` is the editor's draft,
+ * under a banner.
  */
 export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id, preview = false }) => {
   const t = useTranslations("hub");
@@ -122,11 +121,8 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
             <div className="mt-10 flex items-start gap-4">
               <IconTile icon={hubIcon(page.icon)} color={page.color} size={52} />
               {/*
-                The title takes every free pixel; the read time sits after it on its first line, outside the h1 (F1). It
-                never shrinks below its own width — the right group gives way instead, its audience chip cutting with "…"
-                ("Code of conduct" broke onto two lines beside an owner's Edit page, walk of 2026-11-19; any shrink at all,
-                even a fraction of a pixel, wraps the h1). A title too long for the row wraps inside what the right group
-                needs at least: the chip's start, Edit page and Save.
+                The title takes every free pixel and never shrinks below its own width (any shrink, even a fraction of a
+                pixel, wraps the h1); the right group gives way instead, its audience chip cutting with "…".
               */}
               <div className="flex max-w-[calc(100%-260px)] min-w-0 flex-[1_0_auto] items-baseline gap-4">
                 <h1 className="min-w-0 text-hub-doc-title text-primary">{page.title}</h1>

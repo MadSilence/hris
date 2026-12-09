@@ -139,7 +139,7 @@ export class HrisApiReviewsClient {
     return hrisApiClient.get<Packet>(`/reviews/packets/${participantId}`);
   }
   share(participantId: string) {
-    // Empty for somebody who shared on the manager's behalf and may not read what was written (A5).
+    // Empty for somebody who shared on the manager's behalf and may not read what was written.
     return hrisApiClient.post<Packet | null>(`/reviews/packets/${participantId}/share`);
   }
   acknowledge(participantId: string, comment: string | null) {
@@ -173,7 +173,7 @@ export class HrisApiReviewsClient {
     return hrisApiClient.get<{ kind: ReviewStepKind; participantId: string }>(`/reviews/steps/by-task/${taskId}`);
   }
 
-  // calibration and results (REVIEWS_PLAN.md 12.1–12.4)
+  // calibration and results
   calibrations(cycleId: string) {
     return hrisApiClient.get<CalibrationSummary[]>(`/reviews/cycles/${cycleId}/calibrations`);
   }

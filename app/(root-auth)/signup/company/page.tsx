@@ -1,8 +1,8 @@
 import { SignupScreen } from "../SignupScreen";
 
 /**
- * `<root>/signup/company` — B2a / B3, "Create your company". Back from Google or Microsoft the draft's cookie opens B3
- * here; without one (a reload after the email path) it starts again at B1.
+ * `<root>/signup/company` — "Create your company". Back from Google or Microsoft the draft's cookie opens the provider
+ * draft's step here; without one (a reload after the email path) it starts again from the beginning.
  */
 export const dynamic = "force-dynamic";
 

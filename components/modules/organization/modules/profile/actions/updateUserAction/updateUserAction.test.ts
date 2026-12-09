@@ -18,8 +18,7 @@ describe("updateUserAction", () => {
   });
 
   it("sends everything in one PATCH — no second call for the manager, job, office or entity", async () => {
-    // It used to be up to five calls, one after another, with no transaction: a refusal on the
-    // fourth left the first three written.
+    // One call, so a refusal cannot leave part of the save written.
     const result = await updateUserAction({
       userId: "user-1",
       version: 7,

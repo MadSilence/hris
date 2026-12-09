@@ -25,7 +25,7 @@ beforeEach(() => {
   jest.mocked(showSuccess).mockReset();
 });
 
-describe("DeclineLeaveDialog (AQ-13)", () => {
+describe("DeclineLeaveDialog", () => {
   it("declines without a comment, and says so", async () => {
     const onClose = jest.fn();
     render(<DeclineLeaveDialog target={target} onClose={onClose} />);

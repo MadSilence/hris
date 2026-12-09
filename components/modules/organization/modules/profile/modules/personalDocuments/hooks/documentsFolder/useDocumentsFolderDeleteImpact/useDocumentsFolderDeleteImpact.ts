@@ -12,10 +12,8 @@ export const documentsFolderDeleteImpactKey = (userId: string, folderId: string)
 ];
 
 /**
- * What deleting this folder would touch, asked at the moment of asking.
- *
- * Enabled only while a folder is actually up for deletion — the counts belong to the dialog, and a
- * number that travelled with the listing is a number that has had time to go stale.
+ * What deleting this folder would touch, asked only while a folder is up for deletion: a count that travelled with the
+ * listing may be stale.
  */
 export const useDocumentsFolderDeleteImpact = (userId: string, folderId: string | null) => {
   const { internalApiClient } = useAppDataContext();

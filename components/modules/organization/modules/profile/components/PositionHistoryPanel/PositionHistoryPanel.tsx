@@ -53,15 +53,8 @@ type Props = {
 };
 
 /**
- * From which day this person held which position.
- *
- * **Not the journal.** The Logs page answers "who pressed what, and when"; this answers "since when",
- * so it shows no actor and no time of day. The names are what each position was called at the time —
- * the job may be renamed or gone since, and the timeline must outlive the catalogue.
- *
- * **Drawn only for a reader who may see the position on this person.** The server leaves `sys:job`
- * out of `fieldAccess` for anybody else and refuses the timeline outright; a panel saying "no
- * history" to them would be the interface claiming more than it knows.
+ * Since when this person held which position — not the journal: no actor, no time of day. Names are as they were at
+ * the time. Drawn only for a reader who may see `sys:job` here; "no history" to anybody else would claim too much.
  */
 export const PositionHistoryPanel: React.FC<Props> = ({ userId, user, className }) => {
   const t = useTranslations("organization");

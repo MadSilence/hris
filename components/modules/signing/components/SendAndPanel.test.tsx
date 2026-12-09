@@ -46,13 +46,13 @@ const open = (extra: Partial<React.ComponentProps<typeof SendForSignatureDialog>
   render(<SendForSignatureDialog open documentId="doc-1" fileName="Contract.pdf" person={{ id: "meryem", name: "Meryem Alaoui" }}
                                  onCloseAction={() => undefined} onSentAction={() => undefined} {...extra} />);
 
-describe("Send for signature (S02–S05)", () => {
+describe("Send for signature", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (actions.sendForSignatureAction as jest.Mock).mockResolvedValue({ status: "SUCCESS", data: envelope() });
   });
 
-  it("starts with the person in step one, sends the steps as orders, and says who signs first (S4)", async () => {
+  it("starts with the person in step one, sends the steps as orders, and says who signs first", async () => {
     const sent = jest.fn();
     open({ onSentAction: sent });
     expect(screen.getByDisplayValue("Contract")).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("Send for signature (S02–S05)", () => {
     expect(showSuccess).toHaveBeenCalledWith("Sent for signature. Meryem signs first");
   });
 
-  it("their manager is first in the menu, the next step after the person (A7); a demo says who gets mail (S3)", async () => {
+  it("their manager is first in the menu, the next step after the person; a demo says who gets mail", async () => {
     open({ manager: { id: "lena", name: "Lena Novak" }, demo: true });
     expect(screen.getByText(/In a demo only the owners get email/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add next signer" }));
@@ -77,12 +77,12 @@ describe("Send for signature (S02–S05)", () => {
     }));
   });
 
-  it("no demo note outside a demo (S3)", () => {
+  it("no demo note outside a demo", () => {
     open();
     expect(screen.queryByText(/In a demo only the owners get email/)).not.toBeInTheDocument();
   });
 
-  it("a guest needs a name and an email before anything is sent (S05)", async () => {
+  it("a guest needs a name and an email before anything is sent", async () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Add next signer" }));
     fireEvent.click(screen.getByRole("button", { name: /Someone outside the company/ }));
@@ -92,7 +92,7 @@ describe("Send for signature (S02–S05)", () => {
     expect(actions.sendForSignatureAction).not.toHaveBeenCalled();
   });
 
-  it("the field is the search: people with their job and office (S03)", () => {
+  it("the field is the search: people with their job and office", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Add co-signer" }));
     expect(screen.getByRole("textbox", { name: "Find a person" })).toBeInTheDocument();
@@ -102,14 +102,14 @@ describe("Send for signature (S02–S05)", () => {
     expect(screen.getByText("Payroll · Vilnius")).toBeInTheDocument();
   });
 
-  it("Send again keeps the same people in the same boxes (S08e)", () => {
+  it("Send again keeps the same people in the same boxes", () => {
     const steps = stepsFrom(envelope());
     expect(steps).toHaveLength(2);
     expect(steps[1][0]).toMatchObject({ kind: "guest", guestName: "Daniel Kim", guestEmail: "daniel@example.org" });
   });
 });
 
-describe("the Signing panel (S07, S08)", () => {
+describe("the Signing panel", () => {
   it("open: sent by, days left, the reminders' rule, remind and cancel", () => {
     render(<SigningPanel envelope={envelope()} canSend onChangedAction={() => undefined} onSendAgainAction={() => undefined} />);
     expect(screen.getByText(/Sent by Lena Novak/)).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("the Signing panel (S07, S08)", () => {
   it("open: the count pill, each signer's state, and Cancel signing left to the preview's footer", () => {
     render(<SigningPanel envelope={envelope()} canSend cancelInFooter onChangedAction={() => undefined} onSendAgainAction={() => undefined} />);
     expect(screen.getByText("1 of 2 signed")).toBeInTheDocument();
-    // The step rule (STEPS.md): the role and the state share the line under the name.
+    // The step rule: the role and the state share the line under the name.
     expect(screen.getByText(/^The person · /)).toBeInTheDocument();
     expect(screen.getByText("Who signs")).toBeInTheDocument();
     expect(screen.getByText(/(^| · )To sign$/)).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe("the Signing panel (S07, S08)", () => {
     expect(screen.getByRole("button", { name: "Signing history" })).toBeInTheDocument();
   });
 
-  it("Signing history replaces the panel in place, with the decline's comment (S13b)", () => {
+  it("Signing history replaces the panel in place, with the decline's comment", () => {
     render(<SigningPanel envelope={envelope()} canSend onChangedAction={() => undefined} onSendAgainAction={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "Signing history" }));
     expect(screen.getByText("Lena Novak")).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("the Signing panel (S07, S08)", () => {
     expect(screen.getByText("Signing")).toBeInTheDocument();
   });
 
-  it("cancel confirm names whose signature is dropped (S09)", () => {
+  it("cancel confirm names whose signature is dropped", () => {
     render(<SigningPanel envelope={envelope()} canSend onChangedAction={() => undefined} onSendAgainAction={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "Cancel signing" }));
     expect(screen.getByText("Nobody can sign it any more. Meryem’s signature is dropped; the document stays as it was.")).toBeInTheDocument();

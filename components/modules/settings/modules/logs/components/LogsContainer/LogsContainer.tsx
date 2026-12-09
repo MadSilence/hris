@@ -14,14 +14,8 @@ import { useActivityLogs } from "@/components/modules/settings/modules/logs/hook
 import type { ActivityLogFilters } from "@/models/activityLog";
 
 /**
- * The Logs page.
- *
- * <p><b>Read-only, and it stays that way.</b> Nothing here writes: no row actions, no kebab, no edit.
- * A journal somebody can change from the screen that displays it is not a journal, which is also why
- * the whole page sits behind its own right rather than under general settings.
- *
- * <p>The one thing it can do besides read is export what is on screen — and that export writes its
- * own row, so the page that answers "what left the building" has no hole where it stands.
+ * The Logs page. Read-only on purpose: a journal that can be changed from the screen that displays it is not a
+ * journal. Its one other action, export, writes its own row.
  */
 export const LogsContainer: React.FC = () => {
   const tCommon = useTranslations("common");

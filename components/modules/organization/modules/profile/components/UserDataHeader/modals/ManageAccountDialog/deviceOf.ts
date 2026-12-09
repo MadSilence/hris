@@ -1,7 +1,6 @@
 /**
- * "MacBook · Chrome" from a User-Agent string (manage-account spec, Sessions: "{Device} · {Browser}"). Not a parser:
- * the order of the checks is what matters — Edge and Opera say "Chrome" too, Chrome says "Safari", an iPad may say
- * "Macintosh". Device and browser names are brands; null where the string does not say, for the caller's words.
+ * "MacBook · Chrome" from a User-Agent string. Not a parser: the order of the checks is what matters — Edge and Opera
+ * say "Chrome" too, Chrome says "Safari", an iPad may say "Macintosh". Null where the string does not say.
  */
 export const deviceOf = (ua: string | null | undefined): { device: string | null; browser: string | null } => {
   if (!ua) return { device: null, browser: null };

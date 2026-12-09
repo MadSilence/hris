@@ -33,7 +33,7 @@ const RecordFieldsEditor: FC<{
 }> = ({ fields, record, onChange }) => {
   const t = useTranslations("organization");
   const language = useDisplayLanguage();
-  // A MONEY field's currency options are the backend's list (SALARY_DESIGN.md § 3.6): read once, handed to the catalogue.
+  // A MONEY field's currency options are the backend's list: read once, handed to the catalogue.
   useAllowedCurrencies();
   return (
   <div className="grid gap-2 sm:grid-cols-2">

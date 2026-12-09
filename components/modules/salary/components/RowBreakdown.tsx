@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 
 export type Tone = "neutral" | "minus" | "plus";
 
-/** The colour of an amount by its sign (SL02): taken off in the declined red, added in the approved green. */
+/** The colour of an amount by its sign: taken off in the declined red, added in the approved green. */
 export const toneClass = (tone: Tone): string =>
   tone === "minus" ? "text-status-declined-text" : tone === "plus" ? "text-status-approved-text" : "text-primary";
 
@@ -18,9 +18,8 @@ export const toneOf = (amount: number): Tone => (amount < 0 ? "minus" : amount >
 export type BreakdownLine = { key: string; what: string; detail?: string | null; amount: string; tone: Tone };
 
 /**
- * A row opened in place (SL03–SL05, PP03): a compact block, 600 wide, three columns — what · details · amount — 40
- * high each, then **To be paid** 15/22 600 under a strong line, then the links on one line. The lines are the
- * caller's words; this only lays them out.
+ * A row opened in place: what · details · amount, then **To be paid** under a strong line, then the links. The lines
+ * are the caller's words; this only lays them out.
  */
 export function RowBreakdown({
   lines,
@@ -35,7 +34,7 @@ export function RowBreakdown({
   total: string;
   /** Open salary ›, Open attendance › — on the left of the links' line. */
   links?: ReactNode;
-  /** All pay periods › — on the same line, its right edge under the To be paid amount (PP12). */
+  /** All pay periods › — on the same line, its right edge under the To be paid amount. */
   aside?: ReactNode;
   className?: string;
 }) {
@@ -63,7 +62,7 @@ export function RowBreakdown({
   );
 }
 
-/** "Open salary ›" — a small quiet link in the accent (SL03, `page-row-links`). */
+/** "Open salary ›" — a small quiet link in the accent. */
 export function BreakdownLink({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) {
   const className =
     "inline-flex h-8 items-center gap-2 rounded-control px-3 text-label font-medium text-accent-text outline-none hover:bg-accent-subtle focus-visible:shadow-focus";

@@ -4,8 +4,15 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-08** — **Your rounds of 4 and 8 Dec built** (each screen's "Built" says what differs; not walked yet,
+  pictures owed; open points `(claude)/NEED_TO_DISCUSS.md` § 68, several are for you: A3, A5, A6, A7, A10). Shared
+  pieces new in the code: `components/ui/StatusHero` (the Subscription top block), `components/ui/PronounsField`,
+  `components/ui/SuppressedValue` (the hidden small-group figure), `SplitBalanceRow` (one balance row across a period
+  boundary). The date-picking rule is in the shared calendar, so every DatePicker follows it. Field borders #B4B4BA
+  with a fill on hover, `--chart-down` for falls, toasts 24/24 — all in `rules/DESIGN_SYSTEM.md`'s list of
+  differences from SPEC, for the next package.
 - **2026-12-05** — **A quick Approve on a short balance: "Approve anyway" and an amber mark** (the owner's answer to
-  WALK_QUESTIONS § 66; walked). Where approving takes the requester's balance below zero, Home's *Waiting on you*, the
+  a walk's question, `DECISIONS.md` § "Time Off", WQ66; walked). Where approving takes the requester's balance below zero, Home's *Waiting on you*, the
   inbox row and the calendar's leave card keep their quick button, renamed "Approve anyway" as in the request's window,
   with a line above or beside it: a warning icon and "Approving it takes the balance below zero", in the pending
   (amber) tone, label size, medium (`components/modules/timeOff/ShortBalanceWarning`). Drawn by the code side; worth a look on

@@ -6,10 +6,12 @@ export interface TimeOffOverlapDTO {
   userId: string;
   firstName: string;
   lastName: string;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   avatarUrl: string | null;
   startDate: string;
   endDate: string;
-  /** The half of the leave's first and last day, so "Also off" can say "morning" (TIME_OFF.md § "Half days" 9). */
+  /** The half of the leave's first and last day, so "Also off" can say "morning". */
   startPart: TimeOffDayPart;
   endPart: TimeOffDayPart;
   status: TimeOffRequestStatus;

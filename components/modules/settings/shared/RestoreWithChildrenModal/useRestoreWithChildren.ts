@@ -27,13 +27,8 @@ type Params = {
 };
 
 /**
- * The decision in front of the dialog: ask what the archive took along, and only if it took anything
- * open the choice. With nothing archived underneath, Unarchive restores at once, exactly as it did
- * before the dialog existed.
- *
- * Where a failure goes follows `hris/CLAUDE.md` § "Showing a failure": while the dialog is open, a
- * refusal is written inside it; when there never was a dialog — the immediate restore, or a failed
- * question — it is the sliding card.
+ * Asks what the archive took along and opens the choice only if it took anything; otherwise restores at
+ * once. While the dialog is open a refusal is written inside it; otherwise it is the sliding card.
  */
 export const useRestoreWithChildren = ({ targetId, impact, restore, onFinished }: Params) => {
   const [isPending, setIsPending] = useState(false);

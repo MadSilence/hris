@@ -32,12 +32,8 @@ type EditAttributeModalProps = {
 };
 
 /**
- * Edit an attribute in a modal (replaces the old inline expand). Reuses the shared
- * AttributeOptions editor (group / options / validation) which owns its own Save/Cancel.
- *
- * It used to close the moment Save was clicked, before the request had answered — so a refused save
- * (somebody else edited the field meanwhile, E00409) closed the form, dropped what was typed, and
- * showed nothing. It now waits for the answer and closes only on success.
+ * Edit an attribute in a modal around the shared AttributeOptions editor, which owns its own Save/Cancel.
+ * Waits for the save's answer and closes only on success, so a refusal keeps what was typed.
  */
 export const EditAttributeModal: FC<EditAttributeModalProps> = ({
   attribute,

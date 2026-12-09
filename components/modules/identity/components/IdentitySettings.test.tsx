@@ -25,8 +25,8 @@ const explain = jest.fn();
 jest.mock("@/lib/feedback/explainToast", () => ({ explain: (m: string) => explain(m) }));
 
 /*
-  The provider and its trusts are the System Owner's alone (A-4). An Admin manages the rest of single sign-on, so
-  sees the owner's fields as they are — never greyed (NEVER-DISABLED) — and, pressed, is told whose they are.
+  The provider and its trusts are the System Owner's alone. An Admin manages the rest of single sign-on, so sees the
+  owner's fields as they are — never greyed — and, pressed, is told whose they are.
 */
 describe("IdentitySettings — the owner's fields", () => {
   beforeEach(() => explain.mockClear());
@@ -56,7 +56,7 @@ describe("IdentitySettings — the owner's fields", () => {
   });
 });
 
-/* B4: how many people's email here differs from the provider's — said on the SCIM panel, and nothing at 0. */
+/* How many people's email here differs from the provider's — said on the SCIM panel, and nothing at 0. */
 describe("IdentitySettings — the provider's emails", () => {
   it("says how many people's email differs from the provider's", () => {
     connection = identityConnection({ scimEnabled: true, emailDriftCount: 3 });

@@ -25,7 +25,7 @@ const fields = [
 // A Default User: sees the columns company-wide, reads none of the settings catalogues.
 const noCatalogues = () => false;
 
-describe("the filter of a list of people (WALK_QUESTIONS § 57, 2026-12-03)", () => {
+describe("the filter of a list of people", () => {
   it("offers Department, Team and Office without their settings catalogues, and still gates the rest", () => {
     const keys = buildAudienceFields(fields, catalogGate(true, noCatalogues)).map((f) => f.key);
     expect(keys).toEqual(["sys:department", "sys:team", "sys:office"]);

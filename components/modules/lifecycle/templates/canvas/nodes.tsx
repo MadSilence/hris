@@ -41,9 +41,8 @@ export type TaskFlowNode = Node<TaskNodeData, "task">;
 const COMPACT_BELOW = 0.6;
 
 /**
- * A task card: the kind as its own icon in the lane's colour, the title in full — wrapped onto as many lines
- * as it needs, up to four — and under it the day, with an hourglass when it waits. White on the lane's tint,
- * the lane's colour as its left edge, a soft shadow that lifts on hover and while dragged.
+ * A task card: the kind's icon in the lane's colour, the title wrapped onto up to four lines, and under it the day,
+ * with an hourglass when it waits.
  */
 export function TaskBlockNode({ data, dragging }: NodeProps<TaskFlowNode>) {
   const t = useTranslations("lifecycle");
@@ -112,8 +111,7 @@ export type GridNodeData = {
 export type GridFlowNode = Node<GridNodeData, "grid">;
 
 /**
- * Day columns as hairlines, each lane in its person's tint, and Day 1 as the one accent line (research
- * § B.4). Each lane × column cell is a place to click to add a task there.
+ * Day columns as hairlines, each lane in its person's tint, and Day 1 as the one accent line. Each lane × column cell is a place to click to add a task there.
  */
 export function GridNode({ data }: NodeProps<GridFlowNode>) {
   const { layout } = data;

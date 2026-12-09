@@ -20,7 +20,7 @@ const answerText = (a: QuestionnaireResponse["answers"][number], t: LifecycleT, 
 };
 
 /**
- * The profile's Forms tab (DECISIONS.md § "Lifecycle tasks", E1): the questionnaires answered about this person,
+ * The profile's Forms tab: the questionnaires answered about this person,
  * newest first, each with its questions as they were asked. Whoever may see the person's processes reads them
  * all; the person themself reads what they answered — the backend decides which.
  */

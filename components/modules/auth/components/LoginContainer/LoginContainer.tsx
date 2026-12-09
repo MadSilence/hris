@@ -23,16 +23,8 @@ import { APP_HOME } from "@/lib/companyAddress";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
 
 /*
- * The company's login (sign-in-company-login C1–C9). Which ways in it shows follows the company's settings in Login &
- * SSO — the server enforces the same, a hidden button is not the control:
- *
- *   C1  the password form alone (Google and Microsoft switched off, no SSO)
- *   C2  Google and Microsoft first, "or", the form — every company's default
- *   C3  the company's own SSO (secondary), Google and Microsoft, "or", the form — SSO optional
- *   C4  the company's own SSO, "or", the form — SSO optional, the buttons off
- *   C5  SSO required: one sentence and the company's button as the accent; the System Owner's way in quiet at the foot
- *
- * A second step does not open here: the browser goes to its own route (D), the challenge already in its cookie.
+ * The company's login: which ways in it shows follows Login & SSO settings (the server enforces the same; a hidden
+ * button is not the control). A second step does not open here: the browser goes to its own route.
  */
 
 export type SharedProvider = "GOOGLE" | "MICROSOFT";
@@ -48,7 +40,7 @@ type Props = {
   failure?: { kind: "sso" } | { kind: "provider"; provider: SharedProvider } | null;
   /** Null while the root is closed: "Not your company?" has nowhere to go, and is not drawn. */
   changeCompanyHref: string | null;
-  /** Prefilled after a password change (C8). */
+  /** Prefilled after a password change. */
   email?: string;
 };
 
@@ -59,8 +51,7 @@ function useCompanySsoLabel(sso: PublicSso | null) {
   const t = useTranslations("auth");
   if (!sso || sso.mode === "OFF") return null;
   if (sso.provider === "ENTRA") return { button: t("company.logInWithCompanyAccount"), name: "Microsoft" };
-  // The company's own Workspace or Microsoft 365 through our application (§ 11.4): one button per provider, and it is
-  // this one — a round trip through the shared application, not the company's own.
+  // The company's own Workspace or Microsoft 365 goes through the shared application: one button per provider.
   if (sso.provider === "GOOGLE_WORKSPACE") return { button: t("company.continueWith", { provider: "Google" }), name: "Google", shared: "GOOGLE" as const };
   if (sso.provider === "MICROSOFT_365") return { button: t("company.continueWith", { provider: "Microsoft" }), name: "Microsoft", shared: "MICROSOFT" as const };
   const name = sso.provider === "OKTA" ? "Okta" : t("company.singleSignOn");
@@ -72,13 +63,13 @@ export function secondStepHref(mfa: "CHALLENGE" | "ENROL", returnTo: string) {
   return `${mfa === "ENROL" ? "/login/set-up-two-step" : "/login/second-step"}${next}`;
 }
 
-/** C10: the code from the email, typed in the browser that asked; the second step still follows. */
+/** The code from the email, typed in the browser that asked; the second step still follows. */
 export function LoginCodeStep({ email, returnTo }: { email: string; returnTo: string }) {
   const t = useTranslations("auth");
   const auth = useAuthService();
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState<CodeError>(null);
-  // The code was spent by wrong tries: until a new one is sent, it is never called "expired" (DQ-17).
+  // The code was spent by wrong tries: until a new one is sent, it is never called "expired".
   const usedUp = React.useRef(false);
   const [busy, setBusy] = React.useState(false);
 
@@ -131,7 +122,7 @@ export function LoginCodeStep({ email, returnTo }: { email: string; returnTo: st
           {t("company.submit")}
         </Button>
       </form>
-      {/* Resending clears the refusal and empties the boxes (C15). */}
+      {/* Resending clears the refusal and empties the boxes. */}
       <ResendLine kind="code" onResend={sendAgain} onSent={() => { setCode(""); setError(null); }} />
     </>
   );
@@ -148,16 +139,16 @@ export function LoginForm({
   returnTo?: string;
   initialEmail?: string;
   showForgot?: boolean;
-  /** "Email me a login code" under the Email field (C10); absent where a code is not allowed (C6). */
+  /** "Email me a login code" under the Email field; absent where a code is not allowed. */
   onCodeSent?: (email: string) => void;
   /**
-   * Where a refusal goes when the screen shows it above the provider buttons (C10). Without it the form shows it
+   * Where a refusal goes when the screen shows it above the provider buttons. Without it the form shows it
    * itself, as its first line — the same place when nothing stands above the form.
    */
   onRefusal?: (message: React.ReactNode) => void;
   /**
-   * From the third wrong password in a row the alert offers "Email me a link to reset it" (U2): the link is sent at
-   * once and the screen opens F2 with this address. Absent where the screen cannot show F2.
+   * From the third wrong password in a row the alert offers "Email me a link to reset it": the link is sent at
+   * once and the screen opens the reset form with this address. Absent where the screen cannot show it.
    */
   onResetSent?: (email: string) => void;
 }) {
@@ -190,8 +181,7 @@ export function LoginForm({
         window.location.assign(secondStepHref(res.mfa, returnTo));
         return;
       }
-      // A full navigation, not router.push: signing in changes identity, and the layout that reads the session
-      // cookie and paints the company's brand must render again from the server.
+      // A full navigation: identity changed, and the layout that paints the company's brand must render from the server.
       window.location.assign(returnTo);
     } catch (error) {
       const address = email.trim();
@@ -225,7 +215,7 @@ export function LoginForm({
           autoFocus={!initialEmail}
         />
         <FieldError>{errors.email}</FieldError>
-        {/* While the field shows an error the error takes the link's place (C9); it comes back once the field is fixed. */}
+        {/* While the field shows an error the error takes the link's place; it comes back once the field is fixed. */}
         {onCodeSent && !errors.email && (
           <button
             type="button"
@@ -272,10 +262,7 @@ export function LoginForm({
   );
 }
 
-/**
- * C9-3r (sign-in-company-login-no-lock): the wrong-password alert from the third in a row, with the reset link inside
- * it — 600, underlined, in the alert's own colour. Pressing it sends the link at once.
- */
+/** The wrong-password alert from the third in a row, with the reset link inside it; pressing it sends the link at once. */
 function ResetOffer({ onSend }: { onSend: () => Promise<void> }) {
   const t = useTranslations("auth");
   const [sending, setSending] = React.useState(false);
@@ -323,10 +310,10 @@ export default function LoginContainer({
   const required = sso?.mode === "REQUIRED";
   const [ssoBusy, setSsoBusy] = React.useState(false);
   const [codeFor, setCodeFor] = React.useState<string | null>(null);
-  // The back arrow (C11) returns to the form with the address the code went to, not an empty field (walk of 2026-11-19).
+  // The back arrow returns to the form with the address the code went to, not an empty field.
   const [typedEmail, setTypedEmail] = React.useState(email);
   const [refusal, setRefusal] = React.useState<React.ReactNode>(null);
-  // F2 opened from the alert's reset link (U2); the back arrow returns to the form with the address.
+  // The reset form opened from the alert's reset link; the back arrow returns to the form with the address.
   const [resetSentTo, setResetSentTo] = React.useState<string | null>(null);
   const companyName = brand.name;
 
@@ -414,7 +401,7 @@ export default function LoginContainer({
     <AuthSplit brand={brand} long={hasWays && providers.length > 0 && Boolean(ssoLabel)}>
       <AuthHeading title={t("company.title", { company: companyName })} />
       {noticeText && <InlineAlert tone="info">{noticeText}</InlineAlert>}
-      {/* Every refusal in one place, first in the form, above the ways in (C10): the password's, or a provider's. */}
+      {/* Every refusal in one place, first in the form, above the ways in: the password's, or a provider's. */}
       {(refusal ?? failureText) && <AuthAlert>{refusal ?? failureText}</AuthAlert>}
       {hasWays && (
         <div className="flex flex-col gap-3">

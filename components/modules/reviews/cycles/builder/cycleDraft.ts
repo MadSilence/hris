@@ -19,12 +19,12 @@ export type KindDraft = {
   opensOn: string;
   dueOn: string;
   anonymous: boolean;
-  /** Fewer anonymous peer (or upward) reviews in than this and they are held back (Q1). */
+  /** Fewer anonymous peer (or upward) reviews in than this and they are held back. */
   anonymityThreshold: number;
   peerMin: number;
   peerMax: number;
   reviewerCap: number;
-  /** PEER only: who chooses the peers, and the two dates when the person nominates (REVIEWS_PLAN.md 10.2). */
+  /** PEER only: who chooses the peers, and the two dates when the person nominates. */
   peerMode: ReviewPeerMode;
   nominationDueOn: string;
   approvalDueOn: string;
@@ -42,7 +42,7 @@ export type CycleDraft = {
   sharingMode: ReviewSharingMode;
   releaseDate: string;
   kinds: Record<ReviewKind, KindDraft>;
-  /** Who approves a manager review before it is shared (10.3). */
+  /** Who approves a manager review before it is shared. */
   approvalMode: ReviewApprovalMode;
   approverUserId: string | null;
   approverName: string | null;
@@ -144,7 +144,7 @@ export function toCycleWrite(d: CycleDraft, version: number | null): CycleWrite 
               : {}),
           }
           : {}),
-        // An upward review is always anonymous; only its threshold is chosen (10.1).
+        // An upward review is always anonymous; only its threshold is chosen.
         ...(k === "UPWARD" ? { anonymous: true, anonymityThreshold: kd.anonymityThreshold } : {}),
       };
     }),

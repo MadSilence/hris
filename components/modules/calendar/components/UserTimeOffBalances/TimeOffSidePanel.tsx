@@ -28,7 +28,7 @@ export type PolicyStanding = {
   unit: TimeOffPolicyUnit;
   left: number;
   used: number;
-  /** A VACATION-category policy leads (the owner, 2026-11-05, C5). */
+  /** A VACATION-category policy leads. */
   vacation: boolean;
 };
 
@@ -70,9 +70,8 @@ export const standingsOf = (
 };
 
 /**
- * The order of a person's balances (profile-time-off Q24, Q27): **every** policy — a vacation policy first (there is
- * no company-wide primary policy, the owner 2026-11-05, C5), of several the one with more days left; then the most
- * used. The list scrolls inside the card; nothing is left out behind an "N more".
+ * The order of a person's balances: every policy, a vacation policy first (of several, the one with more days left),
+ * then the most used. Nothing is left out behind an "N more".
  */
 export const panelOrder = (standings: PolicyStanding[]): PolicyStanding[] =>
   [...standings].sort((a, b) => {
@@ -128,9 +127,8 @@ const UPCOMING_STATUSES = new Set<string>([
 ]);
 
 /**
- * The time off card's body (profile-time-off Q01, Q24, Q27): **Balances** — every policy, each row opening its
- * balance history (Q20), no chevron, the list scrolling inside the card with a fade; **Upcoming** — what is booked
- * ahead, each row opening the request in full, and nothing at all when nothing is (Q23); **All requests ›**.
+ * The time off card's body: **Balances**, each row opening its history; **Upcoming**, each row opening the request in
+ * full, and nothing at all when nothing is booked; **All requests ›**.
  */
 export const TimeOffSidePanel: FC<{
   balances: EmployeeTimeOffBalance[] | undefined;
@@ -169,7 +167,7 @@ export const TimeOffSidePanel: FC<{
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
         ) : (
-          // The fade on the side where there is more (RULES-2026-11-30 § 5).
+          // The fade on the side where there is more.
           <ScrollFade className="-mr-2 max-h-[345px] pr-2">
             {ordered.map((s) => <BalanceRow key={s.policyId} standing={s} onOpen={() => onOpenBalance(s.policyId)} />)}
           </ScrollFade>

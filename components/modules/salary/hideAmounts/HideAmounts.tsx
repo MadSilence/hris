@@ -7,13 +7,10 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /**
- * Hide amounts — one switch for the Salary tab, every Salary window and the Salary page (SA7; the package's word
- * rules: "Hide / Show amounts is one switch shared by the tab, its windows and the page"). **Amounts open hidden**, and
- * the choice lasts for the visit: it lives in memory, so a reload — a new visit — opens hidden again, and nothing is
- * written to the browser's storage. Pressing it in a window hides the amounts behind the window at once (SK13).
+ * Hide amounts — one switch shared by the Salary tab, its windows and the Salary page. **Amounts open hidden**; the
+ * choice lives in memory for the visit, so a reload opens hidden again and nothing is written to the browser's storage.
  *
- * Hidden amounts are not access (SALARY_DESIGN.md § 6.6): the figures are on the screen's data either way; this keeps
- * them off a screen somebody else is looking at.
+ * Not access: the figures are in the screen's data either way; this keeps them off a screen somebody else can see.
  */
 let hidden = true;
 const listeners = new Set<() => void>();
@@ -37,8 +34,8 @@ export const useAmountsHidden = (): boolean =>
   useSyncExternalStore(subscribe, () => hidden, () => true);
 
 /**
- * The pill (SK01, SK03; `hide-amounts`): white, 30 high, 13/18 500 secondary, the level-1 shadow; eye-off and
- * "Hide amounts" while shown, eye and "Show amounts" while hidden. `tone="mist"` sits on a white window (SK04's header).
+ * The pill: eye-off and "Hide amounts" while shown, eye and "Show amounts" while hidden. `tone="mist"` sits on a white
+ * window.
  */
 export function HideAmountsToggle({ tone = "white", className }: { tone?: "white" | "mist"; className?: string }) {
   const t = useTranslations("salary");

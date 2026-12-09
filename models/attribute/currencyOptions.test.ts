@@ -1,7 +1,7 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { getCatalogOptions, setAllowedCurrencies } from "@/models/attribute/managedCatalogs";
 
-// SALARY_DESIGN.md § 3.6, SA8: the currency options are the backend's one list, and RUB is never one of them.
+// The currency options are the backend's one list, and RUB is never one of them.
 describe("currency options", () => {
   const codes = () => getCatalogOptions(AttributeType.CURRENCY, "en").map((o) => o.value);
 

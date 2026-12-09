@@ -18,9 +18,8 @@ import { useTeamBlocks } from "./TeamBlocksContext";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
 /**
- * Every measurement the layout needs. The card is a fixed box on purpose: the block's height is
- * computed, not measured, so any drift between these numbers and the rendered card shows up as
- * people clipped at the bottom of a block.
+ * Layout measurements. The card is a fixed box: block height is computed, not measured, so drift
+ * between these numbers and the rendered card clips people at a block's bottom.
  */
 export const CARD_W = 100;
 import { CARD_H } from "../canvasConstants";

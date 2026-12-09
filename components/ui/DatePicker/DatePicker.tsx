@@ -30,7 +30,7 @@ type Props = {
   clearable?: boolean;
   invalid?: boolean;
   ariaLabel?: string;
-  /** Shows the date with its weekday, the short style: "Mon, 30 Nov" (Adjust balance, QA14 / Q21b). */
+  /** Shows the date with its weekday: "Mon, 30 Nov". */
   withWeekday?: boolean;
   className?: string;
 };
@@ -44,18 +44,16 @@ export const outsideBounds = (min?: string, max?: string) => (day: Date) => {
 /** The field's own look — the input and its icons — shared with the range field. */
 export const dateFieldClasses = (invalid: boolean, className?: string) =>
   cn(
-    "flex h-9 w-full cursor-text items-center gap-2 rounded-control border border-field bg-card px-2.5 text-body outline-none transition-[border-color,box-shadow] duration-(--duration-hover)",
-    "hover:border-field-hover focus-within:border-accent focus-within:shadow-focus",
+    "flex h-9 w-full cursor-text items-center gap-2 rounded-control border border-strong bg-card px-2.5 text-body outline-none transition-[border-color,box-shadow,background-color] duration-(--duration-hover)",
+    "hover:bg-subtle focus-within:border-accent focus-within:bg-card focus-within:shadow-focus",
     invalid && "border-danger hover:border-danger",
     className,
   );
 
 /**
- * The app's one date field (rule 4; the designers' X5 and AQ-02, `FORMS_AND_FIELDS.md` § "Date fields"). **The field
- * takes a typed date** — "14 Mar 2031", "14.03.2031", "Mar 14, 2031" in the company's order (U9) — and the picker opens
- * from it, 4 under it: {@link Calendar}, 300 wide, month and year menus, Today and Clear. A typed date moves the month to
- * it at once and is kept on Enter, on Tab or when the field is left; one that is not a date goes back to the last value.
- * The value stays an ISO string, so callers, forms and the API keep the shape they already had.
+ * The app's one date field. **It takes a typed date** in the company's order, and the picker opens from it. A typed
+ * date is kept on Enter, on Tab or on leaving the field; one that is not a date goes back to the last value. The value
+ * stays an ISO string.
  */
 export const DatePicker: FC<Props> = ({
   value,

@@ -34,7 +34,7 @@ export const useVersionWords = () => {
   };
 };
 
-/** Versions (V5): newest first, what changed, who and when, the runs still on each. */
+/** Versions: newest first, what changed, who and when, the runs still on each. */
 export const VersionsWindow: React.FC<VersionsWindowProps> = ({ automationId, onView, onClose }) => {
   const t = useTranslations("automationsRuns");
   const tCommon = useTranslations("common");
@@ -115,7 +115,7 @@ const VersionRow: React.FC<{ version: AutomationVersion; onView: () => void }> =
         <p className="text-hint text-tertiary">
           {t("versions.byWhen", {
             who: version.createdBy?.name ?? t("versions.someone"),
-            // "today, 14:20" — lower case after the "·" (E3c); a date ("28 Oct") is unchanged by it.
+            // "today, 14:20" — lower case after the "·"; a date ("28 Oct") is unchanged by it.
             when: lowerFirst(words.recent(version.createdAt)),
           })}
         </p>

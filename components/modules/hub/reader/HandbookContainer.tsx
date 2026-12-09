@@ -13,13 +13,13 @@ import { useHandbook } from "../hooks";
 import { HubAskBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
 import BackLink from "@/components/layout/BackLink";
 
-/** A section's first pages: those waiting for the reader first, then the editor's order (CP01). */
+/** A section's first pages: those waiting for the reader first, then the editor's order. */
 export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T[] => [
   ...pages.filter((p) => p.waiting),
   ...pages.filter((p) => !p.waiting),
 ];
 
-/** One section on CP01 (`HandbookSection`): its header, a hairline, three pages and "{n} more" that opens in place. */
+/** One section: its header, three pages and "{n} more" that opens in place. */
 const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
@@ -27,7 +27,6 @@ const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) =>
   const shown = open ? pages : pages.slice(0, 3);
   const waits = section.toAgree > 0;
   return (
-    // Mist #F7F7F8, padding 20 22 22, 14 from the tile to the name, the name 16/22 (FIXES E3).
     <section id={`section-${section.id}`} className="flex scroll-mt-6 flex-col rounded-panel bg-subtle px-5.5 pt-5 pb-5.5">
       <div className="flex items-start gap-3.5">
         <IconTile icon={hubIcon(section.icon)} color={section.color} size={40} dot={waits} />
@@ -39,7 +38,6 @@ const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) =>
           </span>
         </div>
       </div>
-      {/* A hairline, 16, then rows 20 high and 12 apart, 10 from the icon to the title (FIXES E4). */}
       <ul className="mt-4 flex flex-col gap-3 border-t border-divider pt-4">
         {shown.map((page) => (
           <li key={page.id}>
@@ -60,7 +58,7 @@ const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) =>
   );
 };
 
-/** CP01, the handbook: every section the reader can see, in the editor's order, three columns. */
+/** The handbook: every section the reader can see, in the editor's order. */
 export const HandbookContainer: React.FC = () => {
   const t = useTranslations("hub");
   const company = useCompanyName();
@@ -99,7 +97,7 @@ export const HandbookContainer: React.FC = () => {
         ) : handbook.isError || !data ? (
           <HubLoadError error={handbook.error} title={t("handbook.error")} onRetry={() => void handbook.refetch()} />
         ) : data.sections.length === 0 ? (
-          // Centred in the free area under the ask box; employees get no button (FIXES U5).
+          // Employees get no button.
           <HubState
             scene="policies"
             size="m"

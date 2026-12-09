@@ -19,11 +19,9 @@ import {
 } from "@/lib/companyAddress";
 
 /**
- * `<root>/login` — "Log in to your company" (sign-in-root A1, A2). The address is typed, checked and followed: an address
- * no company holds stays here with "We can’t find that company…" and a way to find it by email (the designers' login fix
- * R3, the owner's call of 2026-11-19 — until then it was followed blindly and the address's own page drew "Log in to
- * <whatever was typed>"). A2 offers the company this browser logged in to last, by its logo and name, read on the
- * server for the remembered address only.
+ * `<root>/login` — "Log in to your company". The address is typed, checked and followed: an address no company holds
+ * stays here with an error and a way to find the company by email. The company this browser logged in to last is
+ * offered by its logo and name, read on the server for the remembered address only.
  */
 export type RememberedCompany = { subdomain: string; name: string | null; logoUrl: string | null };
 
@@ -98,7 +96,7 @@ export default function CompanyAddressStep({ web, remembered, unknown = null, na
       return;
     }
     setBusy(true);
-    // Not found stays here; found, or not known because the check itself failed, goes on as it always did.
+    // Not found stays here; found, or unknown because the check itself failed, goes on.
     if ((await exists(address)) === false) {
       setBusy(false);
       setError("unknown");
@@ -135,7 +133,7 @@ export default function CompanyAddressStep({ web, remembered, unknown = null, na
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="company-address">{t("root.address")}</Label>
-            {/* The ending is an add-on inside the field, Mist, its full height; the text stops where it starts (R1). */}
+            {/* The ending is an add-on inside the field, Mist, its full height; the text stops where it starts. */}
             <div className="auth-address" data-invalid={Boolean(error)}>
               <Input
                 id="company-address"

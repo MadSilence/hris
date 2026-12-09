@@ -1,0 +1,83 @@
+/* noddo · questions board (8 Dec) — sheet + new pieces, values from SPEC / tokens only */
+.qx-sheet{box-sizing:border-box;padding:56px 64px;background:var(--surface-page);font:400 14px/20px var(--font-text);color:var(--text-primary);overflow:hidden}
+.qx-h1{margin:0;font:600 32px/40px var(--font-heading);letter-spacing:-.02em}
+.qx-sub{margin:8px 0 0;max-width:900px;font:400 16px/24px var(--font-text);color:var(--text-secondary)}
+.qx-grid{display:grid;gap:24px;margin-top:40px}
+.qx-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.qx-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.qx-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qx-card{border:1px solid var(--border-divider);border-radius:var(--radius-card);padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-0);background:var(--surface-card)}
+.qx-card.qx-pk{border-color:var(--accent-ring)}
+.qx-lab{display:flex;align-items:center;gap:8px;font:600 15px/22px var(--font-text)}
+.qx-key{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:var(--radius-tag);background:var(--surface-mist);font:600 12px/16px var(--font-text);color:var(--text-secondary)}
+.qx-key.on{background:var(--accent);color:var(--on-accent)}
+.qx-rec{margin-left:auto;font:500 12px/16px var(--font-text);color:var(--accent-text)}
+.qx-txt{font:400 13px/18px var(--font-text);color:var(--text-secondary)}
+.qx-mono{font:400 13px/18px var(--font-mono);color:var(--text-tertiary)}
+.qx-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qx-col{display:flex;flex-direction:column;gap:8px}
+.qx-sec{margin:48px 0 0;font:600 18px/26px var(--font-heading);letter-spacing:-.01em}
+.qx-hr{height:1px;background:var(--border-divider);margin:8px 0}
+.qx-sw{width:40px;height:40px;border-radius:var(--radius-control);flex:none}
+.qx-pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 8px;border-radius:999px;font:500 12px/16px var(--font-text);white-space:nowrap}
+.qx-tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:var(--radius-tag);font:500 12px/16px var(--font-text)}
+.qx-tag i{width:6px;height:6px;border-radius:999px}
+.qx-bar{height:24px;border-radius:999px;display:flex;align-items:center;padding:0 10px;font:500 12px/16px var(--font-text);white-space:nowrap}
+.qx-mini{border:1px solid var(--border-divider);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface-card)}
+.qx-cap{font:400 12px/16px var(--font-text);color:var(--text-tertiary)}
+.qx-bad{color:var(--status-declined-text)}.qx-ok{color:var(--status-approved-text)}
+/* fields for the a11y sheet */
+.qx-fld{display:flex;flex-direction:column;gap:6px}
+.qx-fld label{font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.qx-in{height:36px;border:1px solid var(--border-field);border-bottom-color:var(--qx-fb,var(--border-field));box-shadow:var(--qx-fs,none);border-radius:var(--radius-control);padding:0 12px;display:flex;align-items:center;font:400 14px/20px var(--font-text);color:var(--text-tertiary);box-sizing:border-box;background:#fff}
+.qx-cb{display:flex;align-items:center;gap:8px;font:400 14px/20px var(--font-text)}
+.qx-cb i{width:16px;height:16px;border-radius:4px;border:1px solid var(--qx-fb,var(--border-field));box-sizing:border-box;display:grid;place-items:center;background:#fff}
+.qx-cb i.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* segmented control (DayPartToggle) */
+.qx-seg{display:flex;height:36px;padding:2px;border-radius:var(--radius-control);background:var(--surface-mist);gap:2px;box-sizing:border-box}
+.qx-seg span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font:500 13px/18px var(--font-text);color:var(--text-secondary);white-space:nowrap}
+.qx-seg span.on{background:var(--surface-card);color:var(--text-primary);box-shadow:var(--shadow-1)}
+.qx-dp{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;align-items:center;margin-top:12px}
+.qx-dp b{font:500 13px/18px var(--font-text);color:var(--text-secondary)}
+.qx-sel{height:32px;border:1px solid var(--border-field);border-radius:var(--radius-control);padding:0 10px;display:inline-flex;align-items:center;gap:6px;font:400 13px/18px var(--font-text);color:var(--text-primary);box-sizing:border-box;background:#fff}
+/* half-day end circle: ring + half fill (Ulia 8 Dec) */
+.rm-d.hm i{background:linear-gradient(90deg,var(--accent-ring) 50%,#fff 50%)!important;color:var(--text-primary)!important;box-shadow:inset 0 0 0 1.5px var(--accent)!important;font-weight:600}
+.rm-d.ha i{background:linear-gradient(90deg,#fff 50%,var(--accent-ring) 50%)!important;color:var(--text-primary)!important;box-shadow:inset 0 0 0 1.5px var(--accent)!important;font-weight:600}
+/* today in a picking month: a soft shade, no ring (Ulia 8 Dec) */
+.rm-d.td i{box-shadow:none!important;background:var(--accent-muted);color:var(--accent-text);font-weight:600}
+/* page title + settings */
+.qx-pt{margin:0;font:600 32px/40px var(--font-heading);letter-spacing:-.02em}
+.qx-pts{margin:0;font:600 24px/32px var(--font-heading);letter-spacing:-.02em}
+.qx-banner{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 16px 12px 20px;background:var(--surface-mist);font:400 14px/20px var(--font-text);color:var(--text-primary);box-sizing:border-box}
+.qx-banner .grow{flex:1}
+.qx-tt{position:absolute;z-index:20;background:var(--surface-overlay);border:1px solid var(--border-divider);box-shadow:var(--shadow-2);border-radius:var(--radius-popover);padding:8px 12px;font:400 12px/16px var(--font-text);color:var(--text-secondary);width:240px;box-sizing:border-box;white-space:normal}
+.qx-tt b{display:block;font-weight:500;color:var(--text-primary)}
+.qx-dash{color:var(--text-tertiary)}
+.qx-tbl{width:100%;border-collapse:collapse;font:400 14px/20px var(--font-text);font-variant-numeric:tabular-nums}
+.qx-tbl th{font:500 12px/16px var(--font-text);color:var(--text-tertiary);text-align:left;height:40px;border-bottom:1px solid var(--border-divider);padding:0 12px}
+.qx-tbl td{height:44px;border-bottom:1px solid var(--border-divider);padding:0 12px}
+.qx-tbl .qx-r{text-align:right}
+.qx-scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:30}
+.qx-dlg{width:520px;box-sizing:border-box;background:var(--surface-card);border-radius:24px;padding:32px;box-shadow:var(--shadow-3);display:flex;flex-direction:column;gap:20px}
+.qx-dlg h2{margin:0;font:600 22px/30px var(--font-heading);letter-spacing:-.015em}
+.qx-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}
+.qx-alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;font:400 13px/18px var(--font-text)}
+.qx-pro{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--surface-mist);font:500 12px/16px var(--font-text);color:var(--text-secondary);white-space:nowrap}
+/* picking month v2 (Ulia 8 Dec, after Personio): the range is one neutral capsule that holds the end circles */
+.cl-cal .rm-g{row-gap:4px}
+.cl-cal .rm-d{height:42px;position:relative;background:none!important}
+.cl-cal .rm-d i{position:relative;z-index:1}
+.cl-cal .rm-d.we:not(.sel){background:var(--surface-subtle)!important}.cl-cal .rm-d.we i{color:var(--text-tertiary)}
+.cl-cal .rm-d.sel::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background:var(--accent-subtle)}
+.cl-cal .rm-d.sel.s0::before{left:calc(50% - 21px);border-radius:999px 0 0 999px}
+.cl-cal .rm-d.sel.s1::before{right:calc(50% - 21px);border-radius:0 999px 999px 0}
+.cl-cal .rm-d.sel.s0.s1::before{display:none}
+/* ends: filled accent circles */
+.cl-cal .rm-d.s0 i,.cl-cal .rm-d.s1 i{background:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:none}
+/* a half end: the circle keeps the accent ring, its half filled */
+.cl-cal .rm-d.hm i{background:linear-gradient(90deg,var(--accent-ring) 50%,var(--surface-card) 50%)!important;color:var(--text-primary)!important;box-shadow:inset 0 0 0 1.5px var(--accent)!important}
+.cl-cal .rm-d.ha i{background:linear-gradient(90deg,var(--surface-card) 50%,var(--accent-ring) 50%)!important;color:var(--text-primary)!important;box-shadow:inset 0 0 0 1.5px var(--accent)!important}
+/* today: a muted accent circle, no ring (Ulia 8 Dec) */
+.cl-cal .rm-d.td i{background:var(--accent-muted)!important;box-shadow:none!important;color:var(--accent-text);font-weight:600}
+.qx-filled .qx-in{background:var(--surface-mist)!important;border-color:var(--surface-mist)}
+.qx-filled .qx-cb i:not(.on){background:var(--surface-mist);border-color:var(--border-field-hover,#B4B4BA)}
+.qx-in.qx-hov{background:var(--surface-subtle)}
+.qx-in.qx-foc{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-muted)}

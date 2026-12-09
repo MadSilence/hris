@@ -40,10 +40,8 @@ const tabs: Tab[] = [
   },
 ];
 
-/** The column count the tab strip needs; a class per count, because Tailwind cannot build one at runtime. */
-
 /**
- * Reviews (technical_design/REVIEWS_DESIGN.md § 12): one heading over a tab per page, each tab its own route and
+ * Reviews: one heading over a tab per page, each tab its own route and
  * its own right — My Reviews is everybody's. A page below a tab (a cycle, a form, a review being written) has the
  * screen to itself, and each page gates itself.
  */
@@ -62,7 +60,6 @@ export function ReviewsTabsLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
-      {/* 24 of the column's gap + 4: the tabs sit 28 under the title block (F1). */}
       <div className="mb-1">
         <PageTitle>{t("layout.title")}</PageTitle>
         <p className="mt-1 text-body text-tertiary">{t(`layout.tabs.${activeTab.id}.description`)}</p>

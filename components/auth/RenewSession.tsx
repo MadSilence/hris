@@ -27,17 +27,9 @@ const markRenewed = () => {
 };
 
 /**
- * What a server component renders when the backend answered its read with 401.
- *
- * A server component cannot renew the session — writing the new cookies throws there, and spending the refresh
- * token without writing it back would leave the browser holding one the backend has already rotated away
- * (`hrisApiClient.renewSession`). So a 401 during a server render used to be `redirect("/login")`, which threw
- * people out of a perfectly good session: the walk of 2026-11-23 met it on a profile when the 30-minute access
- * token ran out mid-page — the backend's own session was alive, and opening Home a second later worked.
- *
- * Here, in the browser, the renewal can be done: trade the refresh cookie once, then render the server part again.
- * Only when the renewal is refused — or the render 401s again straight after one — is the session really over,
- * and the person goes to the login with the page to come back to, as the browser's own client does.
+ * Rendered by a server component whose read got a 401. Server components cannot write cookies, and spending the
+ * refresh token without writing it back would strand the browser with a rotated-away one — so renew here, once, then
+ * re-render. Only a refused renewal, or a 401 right after one, goes to the login.
  */
 export function RenewSession() {
   const router = useRouter();

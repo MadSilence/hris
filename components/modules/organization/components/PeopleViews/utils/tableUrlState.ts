@@ -3,27 +3,9 @@ import type { ViewPayload, ViewSort } from "@/models/peopleView";
 import { parseGrouping, type PeopleGrouping } from "@/components/ui/Grouping";
 
 /**
- * The People table's state in the page's own URL, so "send me what you are looking at" is a plain link — Share this
- * view copies it (`PEOPLE_TABLE.md` § "Saved views and sharing"; a view is its author's alone, SV1–SV3).
- *
- * The link carries a definition, never data, and never anybody's access: whoever opens it gets the
- * table under their own, because the reader applies it through `applyPayload` like any saved view —
- * a column they may not see is dropped, and the rows come from `/users/search` under their own scope.
- *
- * Only what differs from the table's default is written, so an untouched table has a clean address:
- *
- * | param    | holds                                   |
- * |----------|-----------------------------------------|
- * | `cols`   | column ids in order, comma-separated    |
- * | `f`      | the filters, as JSON                    |
- * | `sort`   | `<sort key>:<asc or desc>`              |
- * | `q`      | the search box                          |
- * | `drafts` | `1` while the Drafts segment is open    |
- * | `view`   | the picked saved view's id              |
- * | `group`  | DEPARTMENT, TEAM or OFFICE               |
- *
- * The view is named for the reader's own pill only: whoever opens a link to somebody else's view gets its state
- * from the other parameters and no pill (the id is not theirs).
+ * The People table's state in the URL, so Share is a plain link. It carries a definition, never data or access: the
+ * opener applies it through `applyPayload` under their own scope. Only what differs from the default is written. A
+ * link to somebody else's view shows its state but no pill.
  */
 export type TableUrlState = {
   columns: string[] | null;

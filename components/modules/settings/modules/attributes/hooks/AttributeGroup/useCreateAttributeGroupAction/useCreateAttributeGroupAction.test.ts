@@ -11,8 +11,6 @@ import { useCreateAttributeGroupAction } from "./useCreateAttributeGroupAction";
 jest.mock('@tanstack/react-query', () => ({
   useMutation: jest.fn(),
 }));
-// Both paths were wrong: no `@/` prefix, and the modules live under AttributeGroup/ — jest resolved
-// neither, so the suite died before running.
 jest.mock('@/components/modules/settings/modules/attributes/actions/AttributeGroup/createAttributeGroupAction', () => ({
   createAttributeGroupAction: jest.fn(),
 }));

@@ -6,7 +6,7 @@ import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSess
 import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
- * B1 and B2's *resend*: a six-digit code to the address (sign-in-registration). The browser gets a `__Host-code`
+ * Registration's code and its *resend*: a six-digit code to the address. The browser gets a `__Host-code`
  * value the first time; the code is bound to it, so it works only here. The answer is the same whatever the address.
  */
 export const POST = withErrorMiddleware(async (req) => {

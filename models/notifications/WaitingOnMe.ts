@@ -12,8 +12,7 @@ export type WaitingDrift = {
 };
 
 /**
- * What waits on the signed-in person — one list, `GET /me/actions` (DECISIONS.md § "Notifications and the inbox — the
- * audit's answers", A1). Home's *Waiting on you*, a profile's bar and the inbox's *Needs action* read it, so their
+ * What waits on the signed-in person — one list, `GET /me/actions`. Home's *Waiting on you*, a profile's bar and the inbox's *Needs action* read it, so their
  * counts agree. `count` is everything in the lists.
  */
 export type WaitingOnMe = {

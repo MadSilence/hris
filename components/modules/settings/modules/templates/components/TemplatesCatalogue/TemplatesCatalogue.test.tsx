@@ -35,7 +35,6 @@ describe("TemplatesCatalogue", () => {
     (useTemplates as jest.Mock).mockReturnValue({ data: catalogue, isLoading: false, error: null, refetch: jest.fn() });
   });
 
-  /** T1: field sets first, then roles, then checklists. */
   it("groups the catalogue by kind, field sets first", () => {
     render(<TemplatesCatalogue/>);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);

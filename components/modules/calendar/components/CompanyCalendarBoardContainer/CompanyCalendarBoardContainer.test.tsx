@@ -259,7 +259,7 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("active")).toHaveTextContent("none");
     });
 
-    it("shows one person from ?person=, and no one else (F0.2)", () => {
+    it("shows one person from ?person=, and no one else", () => {
       search = new URLSearchParams({ person: "p-ruta" });
       (useUser as jest.Mock).mockReturnValue({
         data: { firstName: "Rūta", lastName: "Jonaitė", email: "ruta@example.com", avatarUrl: null },
@@ -314,13 +314,13 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(holdWithUndo).toHaveBeenCalledTimes(1);
     });
 
-    it("declines in its own small window, with the person's name (AQ-13)", () => {
+    it("declines in its own small window, with the person's name", () => {
       render(<CompanyCalendarBoardContainer />);
       act(() => board!.decisions.decline(pending(), "Rūta Jankauskienė"));
       expect(screen.getByTestId("decline-dialog")).toHaveTextContent("r1 Rūta");
     });
 
-    it("opens the request in full over the board through the address (AQ-12 b)", () => {
+    it("opens the request in full over the board through the address", () => {
       render(<CompanyCalendarBoardContainer />);
       render(<>{board!.decisions.openFull(pending())}</>);
       fireEvent.click(screen.getByRole("button", { name: "Open the request in full" }));

@@ -1,6 +1,6 @@
 import { exportHref } from "./WhoAgreedContainer";
 
-// B5 (the owner, 2026-11-14): the CSV is the table the reader is looking at — its chips and search travel with it.
+// The CSV is the table the reader is looking at — its chips and search travel with it.
 describe("exportHref", () => {
   it("carries the tab alone when nothing is filtered", () => {
     expect(exportHref("p1", "NOT_YET", { department: null, office: null, q: " " }))

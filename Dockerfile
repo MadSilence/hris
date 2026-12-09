@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# The web app's image (HARDENING_PLAN 7.9): Next's standalone output on Node 24, the same version CI checks with.
-# One image for staging and production — everything that differs is read from the environment at run time
-# (BACKEND_URL, APP_ROOT_DOMAIN, APP_SCHEME, APP_PROXY_HOPS, APP_ROOT_SITE_OPEN); nothing is baked in at build time,
+# The web app's image: Next's standalone output on Node 24, the same version CI checks with.
+# One image for staging and production — everything that differs is read from the environment at run time;
+# nothing is baked in at build time,
 # which is why the app has no NEXT_PUBLIC_ variable and must not gain one.
 
 # ── build ────────────────────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
-# Not root (PRODUCTION_READINESS_DESIGN.md S12), as the backend's image. The image's own `node` user is uid 1000;
+# Not root, as the backend's image. The image's own `node` user is uid 1000;
 # a fixed uid of our own, as in hris-api, so the two read alike. Nothing here is written at run time.
 RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
 

@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import React from "react";
 import { useLastHeight } from "./useLastHeight";
 
-// WALK_QUESTIONS § 52: the bar's slot keeps the toolbar's height after the toolbar gives way to the bar.
+// The bar's slot keeps the toolbar's height after the toolbar gives way to the bar.
 const Harness: React.FC<{ showToolbar: boolean }> = ({ showToolbar }) => {
   const [ref, height] = useLastHeight();
   return (

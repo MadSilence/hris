@@ -13,7 +13,7 @@ type Props = {
 
 export function ProfileShell({ userId, user, children }: Props) {
   return (
-    // A link to a note the reader may not see is the private page in place of the whole profile (Notes, N21).
+    // A link to a note the reader may not see is the private page in place of the whole profile.
     <ProfileNoteLinkGate userId={userId} capabilities={user.capabilities}>
     {/* The guard wraps tabs *and* content so a tab click can ask about an unsaved draft below it. */}
     <ProfileEditGuardProvider>
@@ -23,7 +23,7 @@ export function ProfileShell({ userId, user, children }: Props) {
             <UserDataHeader userId={userId} user={user}/>
           </header>
 
-          {/* DT5 (the owner, 2026-11-30): one 40 gap under the tab row for every tab; no tab adds its own on top. */}
+          {/* One gap under the tab row for every tab; no tab adds its own on top. */}
           <nav className="pb-10">
             <ProfileTabsNav userId={userId} capabilities={user.capabilities} managerId={user.manager?.id ?? null}/>
           </nav>

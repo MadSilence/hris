@@ -14,10 +14,7 @@ import { DoneTick, Face, SOURCE_ICON, useSourceLabel } from "./TaskPieces";
 
 export type CompletedColumn = "doneBy" | "person";
 
-/**
- * The trail of a sub-view (rule 10 of the round; Documents › Trash): "All tasks" 18/26 grey goes back, › , "Completed"
- * in Ink, then "11 tasks".
- */
+/** The trail of a sub-view: the parent goes back, then the sub-view's name and count. */
 export const CompletedTrail: React.FC<{ parent: string; count: number | null; onBack: () => void }> = ({ parent, count, onBack }) => {
   const t = useTranslations("tasks");
   return (
@@ -42,11 +39,7 @@ const PersonCell: React.FC<{ person: Ref | null | undefined }> = ({ person }) =>
     <span />
   );
 
-/**
- * Completed (TG10, TI04; tasks-page TP7): a frameless table — the green done tick · Task · From (source icon + name) ·
- * Done by and/or Person · Completed (the date) — grouped by month ("This month", "October", "December 2025"), the
- * latest first, read a page at a time as the reader scrolls.
- */
+/** Completed tasks, grouped by month (latest first), read a page at a time as the reader scrolls. */
 export const CompletedView: React.FC<{
   today: string | undefined;
   columns: CompletedColumn[];

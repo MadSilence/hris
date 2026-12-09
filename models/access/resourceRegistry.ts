@@ -61,7 +61,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: COMPANY_ONLY,
       },
       {
-        // ENTERPRISE_ACCESS_DESIGN.md § 4.5 (A9): who decides who can sign in as whom.
+        // Who decides who can sign in as whom.
         code: "SETTINGS.IDENTITY",
         messageKey: "settingsIdentity",
         supportedActions: ["MANAGE"],
@@ -74,7 +74,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: COMPANY_ONLY,
       },
       {
-        // DEMO_PLAN.md (P4): going live from the demo or the trial; Stripe's Billing page later.
+        // Going live from the demo or the trial; Stripe's Billing page later.
         code: "SETTINGS.BILLING",
         messageKey: "settingsBilling",
         supportedActions: ["MANAGE"],
@@ -87,7 +87,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: COMPANY_ONLY,
       },
       {
-        // INTEGRATION_FOUNDATION_PLAN.md 8.1: the company's switches, its webhooks and its connections.
+        // The company's switches, its webhooks and its connections.
         code: "SETTINGS.INTEGRATIONS",
         messageKey: "settingsIntegrations",
         supportedActions: ["MANAGE"],
@@ -190,21 +190,21 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: PERSONAL_SCOPES,
       },
       {
-        // Mirrors ResourceRegistry: logging somebody else's time (U4), EDIT only.
+        // Mirrors ResourceRegistry: logging somebody else's time, EDIT only.
         code: "PEOPLE.ATTENDANCE_FOR_OTHERS",
         messageKey: "peopleAttendanceForOthers",
         supportedActions: ["EDIT"],
         supportedScopes: PERSONAL_SCOPES,
       },
       {
-        // Mirrors ResourceRegistry: notes about a person (PN3) — View reads, Edit writes.
+        // Mirrors ResourceRegistry: notes about a person — View reads, Edit writes.
         code: "PEOPLE.NOTES",
         messageKey: "peopleNotes",
         supportedActions: ["VIEW", "EDIT"],
         supportedScopes: PERSONAL_SCOPES,
       },
       {
-        // Mirrors ResourceRegistry: a person's salary (SA5) — View reads the whole record, Edit changes it. The person
+        // Mirrors ResourceRegistry: a person's salary — View reads the whole record, Edit changes it. The person
         // always reads their own short view without it, and nobody but a System Owner changes their own.
         code: "PEOPLE.SALARY",
         messageKey: "peopleSalary",

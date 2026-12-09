@@ -18,14 +18,15 @@ import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
 import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
+import { displayName } from "@/models/user/personName";
 
 /** The Name column — both names in one (there is no Last name column). */
 export const NAME_COLUMN = "sys:first_name";
 
 export const profileHref = (id: string) => `/organization/people/${id}/personal`;
 
-export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "email">): string =>
-  [row.firstName, row.lastName].filter(Boolean).join(" ").trim() || row.email || "";
+export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "preferredName" | "email">): string =>
+  displayName(row) || row.email || "";
 
 const initialsOf = (name: string): string => {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -33,7 +34,7 @@ const initialsOf = (name: string): string => {
   return (raw || "—").toUpperCase();
 };
 
-/** A face: the photo, or the initials on the name's tag colour (SPEC § 8). 28 in Name, 20 in Manager (P18, P19). */
+/** A face: the photo, or the initials on the name's tag colour. 28 in Name, 20 in Manager. */
 export const PersonAvatar: React.FC<{ name: string; avatarUrl?: string | null; size: "row" | "ref" }> = ({
   name,
   avatarUrl,
@@ -45,13 +46,13 @@ export const PersonAvatar: React.FC<{ name: string; avatarUrl?: string | null; s
   </Avatar>
 );
 
-/** "—" in tertiary: a cell with nothing in it, said rather than left blank (Manager, P19). */
+/** "—" in tertiary: a cell with nothing in it, said rather than left blank (Manager). */
 const Nobody: React.FC = () => <span className="text-tertiary">—</span>;
 
 const Text: React.FC<{ value?: string | null; dim?: boolean }> = ({ value, dim }) =>
   value ? <TruncatedText text={value} className={cn("block", dim && "text-tertiary")} /> : null;
 
-/** A person in a cell — the Manager column and a PERSON attribute: avatar 20 and the full name (P19). */
+/** A person in a cell — the Manager column and a PERSON attribute: avatar and full name. */
 const PersonValue: React.FC<{ value?: PersonRefDTO | null; raw?: unknown }> = ({ value, raw }) => {
   if (value) {
     return (
@@ -88,7 +89,7 @@ function valueToString(v: unknown): string | null {
   return String(v);
 }
 
-/** The Name cell (P18): avatar 28 and the name 14/20 500, cut with … and whole in a tooltip; the demo's Sample chip. */
+/** The Name cell: avatar and name, cut with … and whole in a tooltip; the demo's Sample chip. */
 export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
   const name = fullName(row);
   return (
@@ -122,7 +123,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
       case "email":
         return <Text value={row.email} />;
       case "status":
-        // Two axes, side by side: employment for everyone (Active too, P20), then the account only when it has
+        // Two axes, side by side: employment for everyone (Active too), then the account only when it has
         // something to say — Invited, Blocked, Draft.
         return (
           <span className="flex items-center gap-1.5">
@@ -199,7 +200,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
     case "EMAIL":
     case "URL":
       return <Text value={valueToString(val)} />;
-    // Stored as the English name; read in the reader's language when it is one (WALK_QUESTIONS § 27 (b)).
+    // Stored as the English name; read in the reader's language when it is one.
     case "COUNTRY":
     case "LANGUAGE":
       return <Text value={catalogLabel(meta.type as AttributeType, valueToString(val) ?? "", displayLanguage)} />;
@@ -217,7 +218,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
       const arr = Array.isArray(val) ? val.map((v) => optionValueLabel(v)).filter((s): s is string => s != null) : [];
       return arr.length ? <Text value={arr.join(", ")} /> : null;
     }
-    // Stored as a list of records; the cell used to print it as JSON.
+    // Stored as a list of records.
     case "MONEY":
     case "ADDRESS":
     case "OBJECT":

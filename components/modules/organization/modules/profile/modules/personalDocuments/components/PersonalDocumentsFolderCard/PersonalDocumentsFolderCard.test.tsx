@@ -13,6 +13,23 @@ describe("PersonalDocumentsFolderCard", () => {
     expect(onOpen).toHaveBeenCalledWith(folder);
   });
 
+  it("takes uploaded files dragged from the list and moves them in", () => {
+    const onDropDocuments = jest.fn();
+    const { container } = render(<PersonalDocumentsFolderCard folder={folder} onOpen={jest.fn()} onDropDocuments={onDropDocuments} />);
+    const tile = container.firstElementChild!;
+    const dataTransfer = {
+      types: ["application/x-noddo-documents"],
+      getData: () => JSON.stringify(["d1", "d2"]),
+      dropEffect: "none",
+      files: [],
+    };
+    fireEvent.dragOver(tile, { dataTransfer });
+    expect(container.querySelector("[data-slot=drop-outline]")).toBeInTheDocument();
+    fireEvent.drop(tile, { dataTransfer });
+    expect(onDropDocuments).toHaveBeenCalledWith(folder, ["d1", "d2"]);
+    expect(container.querySelector("[data-slot=drop-outline]")).not.toBeInTheDocument();
+  });
+
   it("offers no menu to a reader who can do nothing to it", () => {
     render(<PersonalDocumentsFolderCard folder={folder} onOpen={jest.fn()} />);
     expect(screen.queryByRole("button", { name: "Folder actions" })).not.toBeInTheDocument();

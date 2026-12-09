@@ -39,12 +39,13 @@ import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDia
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { balanceUnit, lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
-import { LeaveBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
+import { displayName } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
 
@@ -60,10 +61,9 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 export type SplitRow = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
 
 /**
- * The two rows of a filed request across the period boundary (WALK_QUESTIONS § 59): each part with what is left of its
- * own period after it — while it waits, the period's available balance (the request's part is reserved there, U7); while
- * its cancel is answered, the balance with the part given back; otherwise the balance, which already counts it. Null for
- * a request inside one period, or while either balance is unknown.
+ * The two shares of a filed request across the period boundary, each with what is left of its own period after it:
+ * while waiting, the available balance (the part is reserved); while its cancel is answered, the balance with the
+ * part given back; otherwise the balance, which already counts it. Null inside one period or while a balance is unknown.
  */
 export const splitRows = (input: {
   request: Pick<TimeOffRequest, "requestedAmount" | "nextPeriodAmount" | "nextBalanceId">;
@@ -116,28 +116,13 @@ type Props = {
   /** The request to show; null keeps the dialog closed. */
   requestId: string | null;
   onClose: () => void;
-  /** Opened from All requests: a ‹ back to the list, top left (Q29b). */
+  /** Opened from All requests: a ‹ back to the list, top left. */
   onBack?: () => void;
 };
 
 /**
- * **A time off request opened in full** (profile-time-off Q29b, Q30, Q30b–f; the answers of 2026-11-20 AQ16a–d,
- * AQ04a–c): one column, 680 wide, radius 24. The label row (policy, status, when it was asked), the dates as the
- * headline and the day the person is back, then where the approval stands — a status block, or for an approver of a
- * chain of several the steps (STEPS) — the days on a month, the balance row, the person's note, and the footer for who
- * is reading it:
- *
- * - **their own waiting request** — "Cancel request" (red text, left, into the Q31 confirm) · "Edit dates";
- * - **their own approved leave still ahead** — "Ask to cancel" (red text): the backend asks the approver when the
- *   policy wants it, or cancels at once;
- * - **the approver it waits on** — Decline (the AQ-13 window) · Approve, "Approve anyway" when the balance is short
- *   (the row turns red: "Rūta has 3 days left" · "−2 days");
- * - **the approver answering a cancel ask** — the badge stays Approved; "Rūta asks to cancel this time off", the days
- *   back on the balance row, her comment; "Keep it" · the red "Cancel time off", at once.
- *
- * The requester never sees who has not decided: "Waiting for approval", with several approvers "1 of 3 approved";
- * once approved, every approver's name. There is no request page — this opens over the page it was asked from
- * (AQ-12 b: `LeaveRequestHost`, `?leaveRequest={id}`), and in the profile's own tab.
+ * A time off request opened in full; the footer depends on the reader. The requester never sees who has not decided —
+ * only a count. No request page: it opens over any page via `LeaveRequestHost` (`?leaveRequest={id}`).
  */
 export const LeaveRequestDialog: React.FC<Props> = ({ requestId, onClose, onBack }) => (
   <Dialog open={requestId !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -185,15 +170,14 @@ const LeaveRequestBody: React.FC<{
   const [declineOpen, setDeclineOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
 
-  // "Declined by {full name}" (QA30): the step that declined names its approver to whoever reads the steps; the reader
-  // who declined is themselves; anyone else — the requester, who is shown no steps — reads the person by id.
+  // The step that declined names its approver to whoever reads the steps; anyone else (the requester, shown no
+  // steps) reads the person by id.
   const declined = context.data?.request.status === TimeOffRequestStatus.Rejected ? context.data : null;
   const declinedStepName = declined
     ? [...declined.steps].reverse().find((s) => s.state === "DECLINED")?.decidedByName ?? null
     : null;
   const rejecterId = declined && !declinedStepName && declined.request.rejectedBy !== me ? declined.request.rejectedBy ?? "" : "";
   const { data: rejecter } = useUser(rejecterId);
-  // The requester's photo, not initials, wherever their face is drawn (QA28); initials only when there is none.
   const { data: requester } = useUser(requesterId);
 
   if (context.isLoading) {
@@ -233,15 +217,14 @@ const LeaveRequestBody: React.FC<{
   // A leave ending on a morning is back the same afternoon.
   const back = backAfter(spanOf(request), (endISO) => backOn(endISO, isNonWorking, holidays));
   const unlimited = policy?.unlimitedQuota ?? false;
-  // A chain of several, as an approver sees it, takes the status block's place (AQ04a, AQ04b).
+  // A chain of several, as an approver sees it, takes the status block's place.
   const showsSteps = !own && pending && steps.length > 1;
 
-  // The badge stays Approved while its approver answers a cancel ask (AQ16c); the person who asked sees their ask.
+  // The badge stays Approved while its approver answers a cancel ask; the person who asked sees their ask.
   const status = answeringCancel ? statusOf(TimeOffRequestStatus.Approved) : statusOf(request.status);
 
-  // U7: a waiting request is not counted in the balance — what is left after it is the balance minus every request
-  // still waiting, this one included (`availableBalance`). An approved one is already counted; a cancel ask gives
-  // its days back if agreed.
+  // A waiting request is not in the balance: left after = balance minus every waiting request, this one included
+  // (`availableBalance`). An approved one is already counted.
   const leftAfter = balance
     ? pending
       ? balance.availableBalance ?? balance.currentBalance - request.requestedAmount
@@ -249,8 +232,8 @@ const LeaveRequestBody: React.FC<{
         ? balance.currentBalance + request.requestedAmount
         : balance.currentBalance
     : undefined;
-  // Across the period boundary the request is two parts, each on its own period's balance (B6): the view draws the two
-  // rows the window drew when it was filed (WALK_QUESTIONS § 59, 2026-12-03). Either short makes it "Approve anyway".
+  // Across the period boundary the request is two parts, each on its own period's balance; either short makes it
+  // "Approve anyway".
   const periodParts = splitRows({ request, balance, nextBalance, pending, answeringCancel, unlimited });
   const short = periodParts
     ? periodParts.some((p) => p.short)
@@ -273,8 +256,7 @@ const LeaveRequestBody: React.FC<{
     }
   };
 
-  // "Ask to cancel" or "Cancel time off": the decision context says which the policy's edit rules make it
-  // (`cancelNeedsApproval`); the backend decides, and the toast says which it was.
+  // "Ask to cancel" or "Cancel time off" per `cancelNeedsApproval`; the backend decides, and the toast says which.
   const askToCancel = async () => {
     setError(null);
     try {
@@ -308,11 +290,11 @@ const LeaveRequestBody: React.FC<{
       };
     }
     if (pending && awaitingYou) {
-      return { tone: "pending", face: <Face name={meUser ? `${meUser.firstName} ${meUser.lastName}` : null} url={meUser?.avatarUrl} className="size-9" />,
+      return { tone: "pending", face: <Face name={meUser ? displayName(meUser) : null} url={meUser?.avatarUrl} className="size-9" />,
         title: t("full.waitingForYou"), sub: t("full.youApprove", { name: firstName ?? "" }) };
     }
     if (pending) {
-      // Nobody named to the requester — a count when several decide (AQ04c).
+      // Nobody named to the requester — a count when several decide.
       return { tone: "pending", face: <ClockFace />, title: t("full.waitingForApproval"), sub: approvedCount };
     }
     if (approved || (cancellationPending && !own)) {
@@ -324,8 +306,8 @@ const LeaveRequestBody: React.FC<{
     }
     if (request.status === TimeOffRequestStatus.Rejected) {
       const byName = declinedStepName
-        ?? (request.rejectedBy && request.rejectedBy === me && meUser ? `${meUser.firstName} ${meUser.lastName}`.trim() : null)
-        ?? (rejecter ? `${rejecter.firstName ?? ""} ${rejecter.lastName ?? ""}`.trim() || null : null);
+        ?? (request.rejectedBy && request.rejectedBy === me && meUser ? displayName(meUser) : null)
+        ?? (rejecter ? displayName(rejecter) || null : null);
       return {
         tone: "declined",
         face: null,
@@ -393,7 +375,7 @@ const LeaveRequestBody: React.FC<{
       );
     }
     if (canDecideAnyway) {
-      // QA29: the approver's footer for an administrator who is not the approver, naming the one waited on.
+      // The approver's footer for an administrator who is not the approver, naming the one waited on.
       const waitingStep = steps.find((s) => s.state === "NOW");
       const waitingName = waitingStep ? waitingStep.reassignedToName ?? waitingStep.askedUserName : null;
       return (
@@ -414,7 +396,6 @@ const LeaveRequestBody: React.FC<{
 
   return (
     <>
-      {/* The label row: (‹ back) · the policy · its status · when it was asked; the dialog's × is on the right. */}
       <div className="flex min-h-8 items-center gap-2.5 pr-8">
         {onBack ? (
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("full.back")} onClick={onBack} className="-ml-2">
@@ -441,7 +422,7 @@ const LeaveRequestBody: React.FC<{
       </p>
 
       {showsSteps ? (
-        <ApprovalSteps data={data} me={me} meName={meUser ? `${meUser.firstName} ${meUser.lastName}` : null} meAvatar={meUser?.avatarUrl} />
+        <ApprovalSteps data={data} me={me} meName={meUser ? displayName(meUser) : null} meAvatar={meUser?.avatarUrl} />
       ) : statusBlock ? (
         <div
           className={cn(
@@ -464,25 +445,16 @@ const LeaveRequestBody: React.FC<{
       </div>
 
       {counted && periodParts ? (
-        <div className="mt-3 flex flex-col gap-2">
-          {periodParts.map((p, i) => (
-            <LeaveBalanceRow
-              key={p.periodStart}
-              short={p.short}
-              change={answeringCancel
-                ? t("full.changeBack", { length: lengthOf(t, p.amount, unit, "+") })
-                : lengthOf(t, p.amount, unit, "−")}
-              note={i === 0
-                ? t("request.periodUntil", { date: shortDates.date(p.periodEnd ?? p.periodStart) })
-                : t("request.periodFrom", { date: shortDates.date(p.periodStart) })}
-              noLimit={unlimited ? t("noLimit") : undefined}
-              value={p.after < 0 ? `−${formatDayAmount(-p.after)}` : formatDayAmount(p.after)}
-              unit={p.short
-                ? t("unitWord", { unit: bUnit, count: Math.abs(p.after) })
-                : t("leftAfter", { unit: bUnit, count: p.after })}
-            />
-          ))}
-        </div>
+        <SplitBalanceRow
+          className="mt-3"
+          change={answeringCancel
+            ? t("full.changeBack", { length: lengthOf(t, request.requestedAmount, unit, "+") })
+            : lengthOf(t, request.requestedAmount, unit, "−")}
+          current={periodParts[0]}
+          next={periodParts[1]}
+          unit={unit}
+          noLimit={unlimited ? t("noLimit") : undefined}
+        />
       ) : counted ? (
         <LeaveBalanceRow
           className="mt-3"
@@ -553,7 +525,7 @@ const LeaveRequestBody: React.FC<{
   );
 };
 
-/** "Edit dates" (AQ16a): the request window, filled in with the request, over it. */
+/** "Edit dates": the request window, filled in with the request, over it. */
 const EditDates: React.FC<{
   request: TimeOffDecisionContext["request"];
   policies: TimeOffPolicy[];
@@ -574,7 +546,6 @@ const EditDates: React.FC<{
   );
 };
 
-/** The step's state in the shared step list's words. */
 const MARK: Record<NonNullable<TimeOffApprovalStepDTO["state"]>, StepListState> = {
   DONE: "done",
   NOW: "now",
@@ -584,8 +555,8 @@ const MARK: Record<NonNullable<TimeOffApprovalStepDTO["state"]>, StepListState> 
 };
 
 /**
- * Who approves (AQ04a in order, AQ04b any N of M; STEPS): done is a tick; the step waiting now — "You" when it is the
- * reader's — in the accent; the rest grey. A step never needed (the chain finished without it) is a grey dot.
+ * Who approves: done is a tick; the step waiting now in the accent; the rest grey. A step never needed (the chain
+ * finished without it) is a grey dot.
  */
 const ApprovalSteps: React.FC<{
   data: TimeOffDecisionContext;
@@ -608,7 +579,7 @@ const ApprovalSteps: React.FC<{
     const name = state === "done" || state === "declined"
       ? step.decidedByName ?? step.askedUserName
       : step.reassignedToName ?? step.askedUserName;
-    // The approver's job title when the server sends one (C5); otherwise the fallback role, or "Manager".
+    // The approver's job title when the server sends one; otherwise the fallback role, or "Manager".
     const role = step.approverJobTitle
       ? step.approverJobTitle
       : step.askedReason === "FALLBACK" && step.askedRoleName
@@ -640,7 +611,7 @@ const ApprovalSteps: React.FC<{
     <StepList
       className="mt-8"
       label={ordered ? t("full.steps.whoApproves") : t("full.steps.anyOf", { required, total })}
-      // Any N of M has no "of": the designers' STEPS.md says the count alone, "1 approved" (2026-11-20).
+      // Any N of M has no "of": the count alone is shown, "1 approved".
       summary={ordered ? t("full.approvedCount", { approved: done, total }) : t("full.approvedSoFar", { approved: done })}
       ordered={ordered}
       steps={items}

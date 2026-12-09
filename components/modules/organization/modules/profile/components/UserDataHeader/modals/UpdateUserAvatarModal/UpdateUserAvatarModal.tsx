@@ -377,8 +377,7 @@ const DeleteUserAvatarModal: FC<DeleteUserAvatarModalProps> = ({
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={isLoading}
-            // AlertDialogAction closes its dialog on click by default, which threw the failure away
-            // before it could render — the third place this pattern has cost a visible error.
+            // AlertDialogAction closes its dialog on click by default, which would throw the failure away before it renders.
             onClick={(event) => {
               event.preventDefault();
               void onConfirmAction();

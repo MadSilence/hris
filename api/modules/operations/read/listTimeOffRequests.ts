@@ -16,7 +16,7 @@ export const requestView = (r: TimeOffRequest, name: (id: string) => string) => 
   amount: r.requestedAmount,
 });
 
-/** R5 — a person's requests, by year and status. */
+/** A person's requests, by year and status. */
 export const listTimeOffRequests: Operation<{ personId: string; year?: number; status?: string }> = {
   name: "list_time_off_requests",
   description: "Lists a person's time-off requests, optionally for one year and one status.",

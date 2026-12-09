@@ -1,15 +1,11 @@
 import { APP_HOME } from "@/lib/companyAddress";
 
-/**
- * A time off request is opened **over the page you were on** (AQ-12 b): there is no request page — any page with
- * `?leaveRequest={id}` shows the request in full (`LeaveRequestHost`, mounted once in the app shell).
- */
+/** A request opens over the page you were on: any page with `?leaveRequest={id}` shows it (`LeaveRequestHost`). */
 export const REQUEST_PARAM = "leaveRequest";
 
 /**
- * Where a link to a request goes when there is no page it was on — a notification read out of the inbox, an email's
- * button through `/inbox/open/{id}`: Home with the request open over it (the owner's default, 2026-11-23). Home's own
- * path, not `/`: the company host's `/` redirects to Home and drops the query on the way.
+ * Where a link to a request goes when there is no page it was on (a notification, an email's button): Home with the
+ * request open over it. Home's own path, not `/`: the company host's `/` redirects to Home and drops the query.
  */
 export const requestOnHome = (requestId: string): string =>
   `${APP_HOME}?${REQUEST_PARAM}=${encodeURIComponent(requestId)}`;

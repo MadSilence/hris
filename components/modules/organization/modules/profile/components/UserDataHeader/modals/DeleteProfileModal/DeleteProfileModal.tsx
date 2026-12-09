@@ -31,12 +31,9 @@ type Props = {
 };
 
 /**
- * Delete is not Terminate, and the dialog is where that is said.
- *
- * Decided 2026-09-14: a person has two actions. Terminate ends the employment and keeps the history;
- * Delete removes the profile with it. So the dialog states what goes, what stays and what moves, with
- * the counts from the server, offers Terminate beside Delete, and — when the delete will be refused
- * (yourself, the last System Owner, a named approver) — says why before anybody presses anything.
+ * Delete is not Terminate: Terminate ends the employment and keeps the history, Delete removes the profile with it. The
+ * dialog states what goes, stays and moves (counts from the server), offers Terminate beside Delete, and says up front
+ * when the delete will be refused (yourself, the last System Owner, a named approver).
  */
 export const DeleteProfileModal: FC<Props> = ({
   isOpen, userId, fullName, isBusy, error, onTerminateInstead, onConfirm, onClose,
@@ -63,8 +60,6 @@ export const DeleteProfileModal: FC<Props> = ({
           <AlertDialogTitle>{t("profile.header.deleteProfile")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })}
-            {/* Only while Terminate is on offer: for a person already terminated the advice points at
-                a button that is not there (WALK_QUESTIONS § 17). */}
             {onTerminateInstead
               ? <>{" "}{t("profile.delete.terminateHint")}</>
               : null}
@@ -88,7 +83,6 @@ export const DeleteProfileModal: FC<Props> = ({
                 })}
               </li>
               <li>{t("profile.delete.processes", { count: impact.processesDeleted })}</li>
-              {/* DELETION.md's second exception: the salary record goes with the person (SALARY_DESIGN.md § 8.3). */}
               {(impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0 ? (
                 <li>{t("profile.delete.salary", { changes: impact.salaryChanges ?? 0, periods: impact.payPeriods ?? 0 })}</li>
               ) : null}
@@ -118,7 +112,7 @@ export const DeleteProfileModal: FC<Props> = ({
               {t("profile.delete.terminateInstead")}
             </Button>
           ) : null}
-          {/* Refused, the reason is on screen above and there is no Delete — hidden, not greyed (NEVER-DISABLED). */}
+          {/* Refused: the reason is on screen above, and Delete is hidden, not greyed. */}
           {!refusal && (
             <Button type="button"
               variant="destructive-confirm"

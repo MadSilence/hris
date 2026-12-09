@@ -32,7 +32,7 @@ type Props = {
   /** The reader: a task somebody else does says so in the footer — "Anna does this". */
   viewerId: string | null | undefined;
   onClose: () => void;
-  /** Done: held with Undo; resolves false when refused, which the window then says in its own red line (TN4). */
+  /** Done: held with Undo; resolves false when refused, which the window then says in its own red line. */
   onComplete: (task: Task, documentId?: string | null) => Promise<boolean>;
   /** Something was done in place that closes the task by itself — fields saved, a file uploaded, answers sent. */
   onChanged: () => Promise<unknown>;
@@ -41,18 +41,8 @@ type Props = {
 };
 
 /**
- * The simple task window (`TaskDialog`, profile-tasks § "Task window"; Ulia: simple to-dos, not a tracker): 520,
- * radius 24 — where it is from + ×, the task 24/30, "Due Tue, 24 Nov · 1 day late" (amber when late), what to do, and
- * **one primary with a tick** on the right. **No comments** (O5), no Close beside the ×.
- *
- * - fill in (TL1): the fields, "✓ Save and mark done" — saving them is what closes the task (the server's listener);
- * - to-do (TL2): "✓ Mark done";
- * - somebody else's (TL3): "{face} **Anna** does this" on the left, no button; an admin gets "✓ Mark done" too (TN1);
- * - waiting (TM4): the title greyed, "Opens after **Welcome meeting** is done.", no button;
- * - refused (TN4): the window stays with what was filled and a red line.
- *
- * Kinds the boards do not draw — a document to upload, a questionnaire, a signature, an acknowledgement, material —
- * are built in the same frame from the task row's behaviour (`TaskList`); the question is with the designers (G3).
+ * The simple task window: no comments, one primary action. For a fill-in task saving the fields is what closes it
+ * (the server's listener). Kinds the boards do not draw reuse the task row's behaviour (`TaskList`).
  */
 export const TaskDialog: React.FC<Props> = ({ task, today, viewerId, onClose, onComplete, onChanged, onOpenTask }) => (
   <Dialog open={task !== null} onOpenChange={(open) => !open && onClose()}>
@@ -95,7 +85,6 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
     }
   };
 
-  /** Done, held with Undo: the window closes and the toast says so; refused, it stays with a red line. */
   const markDone = (documentId?: string | null) =>
     run(async () => {
       const ok = await onComplete(task, documentId);
@@ -112,7 +101,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
       : t("window.due", { date: dates.due(task.dueDate) })
     : null;
 
-  // What the footer's one primary does, by kind. Null: nothing to press here.
+  // Null: nothing to press here.
   let primary: React.ReactNode = null;
   let body: React.ReactNode = null;
 

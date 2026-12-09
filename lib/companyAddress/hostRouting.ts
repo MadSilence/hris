@@ -1,23 +1,9 @@
 import { type HostKind, rootOrigin, type WebAddressConfig } from "./companyAddress";
 
 /**
- * Which page a host shows for a path. Pure, so the whole table is testable without a Next runtime;
- * `proxy.ts` only carries it out.
- *
- * **Routing, not a security check.** It decides what a host shows, never who may see it
- * (`hris/CLAUDE.md` § "Security model").
- *
- * - **The root** holds the landing pages, "sign in to your company" at `/login`, and the trial. A company
- *   page asked for on the root has no company to belong to, so it goes to `/login`.
- * - **A company's address** holds its login, its token pages and the app. The landing pages belong to the
- *   root and go there; `/` is the app.
- *
- * **The root site is closed by default** (2026-12-02, `DECISIONS.md` § "The closed public site and the ledger of deleted companies"): until the owner opens it, the root
- * answers a bare 404 to every page — the landing, the trial, "Log in to your company" and its steps, all but
- * `/login/problem` — and a company's
- * address answers 404 to the root's pages instead of sending the browser there. Only the BFF and the static files stay
- * on the root (emails take their images from it, and the providers' return address is the `auth` host's `/api`).
- * `APP_ROOT_SITE_OPEN=true` brings the whole table below back unchanged (`config/rootSite.ts`).
+ * Which page a host shows for a path — pure; `proxy.ts` carries it out. Routing, not a security check. The root site
+ * is closed by default: 404 to every page but `/login/problem`; only the BFF and static files stay on the root.
+ * `APP_ROOT_SITE_OPEN=true` opens it.
  */
 export type HostRoute =
   | { type: "next" }
@@ -26,17 +12,16 @@ export type HostRoute =
   | { type: "notFound" };
 
 /**
- * Pages that exist only on the root. Matched as a path or a path prefix. `/signup` is the trial (sign-in-registration);
- * `/trial` is its old address, kept so a link already shared still lands — the root redirects it (the designers' login
- * fix B1). `/login/unknown` is "Log in to your company" saying that an address has no company (R3).
+ * Pages that exist only on the root. Matched as a path or a path prefix. `/signup` is the trial;
+ * `/trial` is its old address, kept so a link already shared still lands — the root redirects it. `/login/unknown` is "Log in to your company" saying that an address has no company.
  */
 export const ROOT_ONLY_PATHS = [
   "/about", "/pricing", "/products", "/solutions", "/signup", "/trial", "/login/find", "/login/problem", "/login/unknown",
 ];
 
 /**
- * Kept open on the closed root (the owner, 2026-12-02, C4): a provider's round trip that cannot be traced back to a
- * company ends here (sign-in-provider E3), and a real person can land on it.
+ * Kept open on the closed root: a provider's round trip that cannot be traced back to a
+ * company ends here, and a real person can land on it.
  */
 export const PROVIDER_PROBLEM = "/login/problem";
 
@@ -54,26 +39,16 @@ const EITHER_PATHS = ["/api", "/403", "/apple-icon"];
 export const COMPANY_LOGIN_ROUTE = "/company-login";
 
 /**
- * Sends a company host's request for a root page to the root, from a route handler.
- *
- * **Not a middleware redirect, and that is the whole reason it exists.** Next's router rewrites a
- * middleware `Location` into a relative one whenever its origin matches the server's own — and locally
- * the root *is* the server's own origin, `localhost:3000`. `acme.localhost:3000/pricing` was answered
- * `Location: /pricing`, on the same company host, forever (seen live 2026-09-15). A route handler's
- * response is sent as written.
+ * Sends a company host's request for a root page to the root, from a route handler. Not a middleware redirect: Next
+ * turns a middleware `Location` on its own origin into a relative one, and locally the root is that origin
+ * (`localhost:3000`), so `acme.localhost:3000/pricing` would redirect to itself forever.
  */
 export const LEAVE_FOR_ROOT_ROUTE = "/leave-for-root";
 
 /**
- * A company's pages for somebody who has no session yet: the login, and the pages a link from an email
- * opens — the token in them is the credential.
+ * A company's pages for somebody with no session: the login, and pages opened from an email or a QR code, where the
+ * token is the credential (`/m` is short because every character is a pixel of the code).
  */
-// `/m` is the mobile hand-off: a page reached by scanning a QR code on a screen somebody is already
-// signed in on, carrying a one-time token. Short because it is typed into nothing and scanned from a
-// phone camera, where every character is a pixel of the code.
-// `/unsubscribe` is an email's "Stop these emails" link: the signed token is the credential (EMAIL_NOTIFICATIONS_DESIGN.md § 9.2).
-// `/sign` is a guest's signing page and their signed copy (documents-signing G09–G12): the link in the email is the
-// credential, and a guest has no account to sign in with.
 const COMPANY_PUBLIC_PATHS = ["/invite", "/preboarding", "/confirm-email", "/m", "/unsubscribe", "/link-expired", "/sign"];
 
 /** Where the app opens, and where signing in goes when nothing asked for somewhere else. */
@@ -83,12 +58,8 @@ const matches = (pathname: string, paths: string[]): boolean =>
   paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
 /**
- * `to` of a redirect is always a path on the same host; leaving for the root goes through a rewrite.
- *
- * `hasSession` is whether the browser holds a session cookie at all — **presence, not validity**. It
- * stops an app page rendering its shell for somebody who is plainly signed out, and nothing more: whether
- * a token is still good, and what it may do, stays the backend's answer, and a refused one still ends on
- * the login through the API client's 401 path.
+ * `to` of a redirect is always a path on the same host. `hasSession` is cookie presence, not validity — it only stops
+ * the shell rendering for somebody plainly signed out; validity stays the backend's answer.
  */
 export const routeForHost = (
   host: HostKind,
@@ -132,12 +103,8 @@ export const routeForHost = (
 };
 
 /**
- * Where signing in goes: the page that sent the person to log in, when it is a page of this app on this
- * host, and the app's home otherwise.
- *
- * Only a plain path is followed. `//evil.example`, `/\evil.example`, a full URL, or anything that would
- * lead back to the login or out of the app is not — a `next` that could name another host would turn the
- * login into a way to send somebody anywhere with the company's own address in front of it.
+ * Where signing in goes: the page that sent the person, if a plain path in this app; otherwise home. Anything that
+ * could name another host is refused, or the login becomes an open redirect under the company's address.
  */
 export const safeReturnPath = (next: string | null | undefined): string => {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return APP_HOME;

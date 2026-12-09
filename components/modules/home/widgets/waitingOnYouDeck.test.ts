@@ -50,7 +50,7 @@ describe("Waiting on you, the deck", () => {
     expect(deck.find((c) => c.kind === "AGREE")).toMatchObject({ key: cardKey.agreement("p1"), agreement });
   });
 
-  it("says 'was updated' only for a page the person agreed to before, nothing for a new one (DQ-22, W15)", () => {
+  it("says 'was updated' only for a page the person agreed to before, nothing for a new one", () => {
     expect(agreementLineKey({ what: "NEW", agreedVersion: null })).toBeNull();
     expect(agreementLineKey({ what: "CHANGED", agreedVersion: 1 })).toBe("wasUpdated");
     expect(agreementLineKey({ what: "OVERDUE", agreedVersion: 1 })).toBe("wasUpdated");

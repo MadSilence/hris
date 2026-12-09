@@ -19,14 +19,9 @@ const cache: <F extends (...args: never[]) => unknown>(fn: F) => F =
   (React as { cache?: <F>(fn: F) => F }).cache ?? ((fn) => fn);
 
 /**
- * Which language this response is written in — `technical_documentation/I18N.md` § 5.
- *
- * In order: the person's own choice, the company's language, and — only where nobody is signed in — the
- * company the address belongs to, then the browser's `Accept-Language`; English last. One read per request,
- * shared by the layout, the page and `next-intl`'s request config, so a page cannot be half in one language.
- *
- * **Fails to English, silently.** A language is never worth an error screen: a backend that does not answer
- * gives the default, exactly as `workspaceAccent` gives the default colour.
+ * Which language this response is written in: the person's choice, the company's language, and — only when nobody
+ * is signed in — the address's company, then `Accept-Language`; English last. One read per request, so a page cannot
+ * be half in one language. Fails to English, silently: a language is never worth an error screen.
  */
 export const resolveLocale = cache(async (): Promise<AppLocale> => {
   const cookieStore = await cookies();

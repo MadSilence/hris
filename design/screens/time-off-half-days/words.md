@@ -1,0 +1,310 @@
+# Words — time-off-half-days
+
+Every visible string per frame, top to bottom, as drawn (the sidebar is left out; in dialog frames the page behind the scrim is listed too, marked as such where it matters). English, sentence case. The spec’s Words rules apply.
+
+## H1-OneDay
+_H1 · One day: Full day · First half · Second half. First half picked — the day is half-filled_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- Part of the day
+- Full day
+- First half
+- Second half
+- −0.5 working days
+- Thu, 10 Dec, first half
+- 17.5
+- days left after
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 0.5 days
+
+## H2-RangeHalves
+_H2 · A range: First day (Full day · Second half) and Last day (Full day · First half)_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- First day
+- Full day
+- Second half
+- Last day
+- First half
+- −2 working days
+- 9 Dec second half – 11 Dec first half
+- days left after
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 2 days
+
+## H4-AcrossNewYear
+_H4 · Across New Year — what we settled on 19 Nov (Q15): ONE row. What comes from 2027 is the small line; the big number is this year_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −3 working days
+- 1 of them comes from 2027
+- days left in 2026
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 3 days

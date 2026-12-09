@@ -20,7 +20,7 @@ const base = {
   onGroupingChangeAction: jest.fn(),
 };
 
-describe("PeopleTopbar (H01, H05, H16)", () => {
+describe("PeopleTopbar", () => {
   it("draws Search, Filter, Group, Drafts and Columns, Group off by default", () => {
     render(<PeopleTopbar {...base} grouping={null} drafts={{ count: 3, showing: false, onChange: jest.fn() }} />);
 

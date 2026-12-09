@@ -52,6 +52,7 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
           id: team.lead.id,
           firstName: team.lead.firstName,
           lastName: team.lead.lastName,
+          preferredName: team.lead.preferredName,
           avatarUrl: team.lead.avatarUrl,
         }
       : null,

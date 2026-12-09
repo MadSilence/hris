@@ -16,12 +16,12 @@ const person = (over: Partial<WhosOutPerson>): WhosOutPerson => ({
   ...over,
 });
 
-describe("Who's out: a day off that is only today (O4)", () => {
+describe("Who's out: a day off that is only today", () => {
   it("reads today only when the leave itself starts and ends today", () => {
     expect(isOnlyToday(person({ firstDay: TODAY, lastDay: TODAY }), TODAY)).toBe(true);
   });
 
-  it("is not today when the card cut a longer leave to today (walk of 2026-11-19: out Thu–Fri read 'today')", () => {
+  it("is not today when the card cut a longer leave to today (out Thu–Fri must not read 'today')", () => {
     expect(isOnlyToday(person({ firstDay: TODAY, lastDay: "2026-11-20", backOn: "2026-11-23" }), TODAY)).toBe(false);
   });
 
@@ -31,7 +31,7 @@ describe("Who's out: a day off that is only today (O4)", () => {
   });
 });
 
-describe("Who's out: a leave that runs past the week (O6)", () => {
+describe("Who's out: a leave that runs past the week", () => {
   it("runs past Friday by its own last day, though the server cut its end to the window", () => {
     expect(runsPastWeek(person({ endDate: "2026-11-20", lastDay: "2026-12-04" }), "2026-11-20")).toBe(true);
   });
@@ -41,7 +41,7 @@ describe("Who's out: a leave that runs past the week (O6)", () => {
   });
 });
 
-describe("Who's out: a half day names its half (TIME_OFF.md § Half days 9)", () => {
+describe("Who's out: a half day names its half", () => {
   it("is the row's half when the row is one day with a part — the server cuts the parts to the row", () => {
     expect(rowHalf(person({ startPart: TimeOffDayPart.FirstHalf, endPart: TimeOffDayPart.FirstHalf }))).toBe(TimeOffDayPart.FirstHalf);
     expect(rowHalf(person({ endPart: TimeOffDayPart.FirstHalf }))).toBe(TimeOffDayPart.FirstHalf);

@@ -27,13 +27,14 @@ import type { HomeWidgetProps } from "./catalogue";
 import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
+import { givenName } from "@/models/user/personName";
 
 const PENDING = new Set(["PENDING", "CANCELLATION_PENDING"]);
 const AUDIENCE_KEY = "home.whosOut.audience";
 
 /**
- * My team / Everyone, remembered for this person in this browser (a per-viewer convenience); Small follows the last
- * choice made in Medium or Large. Storage can be missing or refuse — then it is just not remembered.
+ * My team / Everyone, remembered per person in this browser; Small follows the last choice made in Medium or Large.
+ * Storage can be missing or refuse — then it is just not remembered.
  */
 const useAudience = (): [WhosOutAudience, (next: WhosOutAudience) => void] => {
   const [audience, setAudience] = useState<WhosOutAudience>("TEAM");
@@ -62,8 +63,8 @@ const addDays = (iso: string, days: number) => {
   return d.toISOString().slice(0, 10);
 };
 /**
- * The five days the lanes draw (A3): the first five of the company's week that holds `iso`, from its first day
- * (0 = Sunday … 6 = Saturday; Monday unless the company says otherwise — the designers' Home fixes, 4.0).
+ * The five days the lanes draw: the first five of the company's week that holds `iso`, from its first day
+ * (0 = Sunday … 6 = Saturday; Monday unless the company says otherwise).
  */
 const workWeek = (iso: string, weekStartsOn: number) => {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -71,21 +72,19 @@ const workWeek = (iso: string, weekStartsOn: number) => {
   return [0, 1, 2, 3, 4].map((i) => addDays(first, i));
 };
 
-/** The leave type, never the policy (A9): "Vacation", "Sick day"; "Away" for a type the reader may not know. */
 /**
- * A day off that is only today reads "today" (O4) — the leave's own first and last working days, never the ones the card
- * cut to its window: out Thursday and Friday still reads "back Mon" on Thursday (walk of 2026-11-19).
+ * A day off that is only today reads "today" — judged on the leave's own first and last working days, not the ones
+ * cut to the card's window: out Thursday and Friday still reads "back Mon" on Thursday.
  */
 export const isOnlyToday = (person: WhosOutPerson, today: string): boolean =>
   person.firstDay === today && (person.lastDay === undefined ? person.endDate : person.lastDay) === today;
 
-// The policy's own name (QA33); the leave type where the policy is not disclosed.
+// The policy's own name; the leave type where the policy is not disclosed.
 const typeOf = (person: WhosOutPerson, away: string) => person.policyName ?? person.leaveTypeName ?? away;
 
 /**
- * The half a one-day row is away for — "Anna · morning" (TIME_OFF.md § "Half days" 9). The server sends the parts already cut
- * to the row, so a row of one day with a part is exactly a half day off. Somebody off for a morning stays on today's
- * list for the whole day.
+ * The half a one-day row is away for ("Anna · morning"). The server cuts the parts to the row, so one day with a part
+ * is exactly a half day off.
  */
 export const rowHalf = (person: Pick<WhosOutPerson, "startDate" | "endDate" | "startPart" | "endPart">) =>
   person.startDate === person.endDate ? halfOf(person.startPart) ?? halfOf(person.endPart) : undefined;
@@ -98,15 +97,12 @@ const rowSpan = (person: WhosOutPerson) => ({
   endPart: person.endPart,
 });
 
-/**
- * The leave goes on after the week (O6): read from its own last working day — the server cuts `endDate` to the window it
- * was asked for, so a leave to 4 Dec read as ending on Friday, round-ended, with no "back" (walk of 2026-11-19).
- */
+/** Whether the leave goes on after the week, from its own last working day: the server cuts `endDate` to the window. */
 export const runsPastWeek = (person: Pick<WhosOutPerson, "endDate" | "lastDay">, friday: string): boolean =>
   (person.lastDay ?? person.endDate) > friday;
 
 /**
- * Lanes for the week (O8): people whose days do not overlap share a row — each person goes into the first row whose
+ * Lanes for the week: people whose days do not overlap share a row — each person goes into the first row whose
  * last bar ends before theirs starts, in the order they start.
  */
 export const packLanes = <T extends { first: number; last: number }>(bars: T[]): T[][] => {
@@ -119,7 +115,7 @@ export const packLanes = <T extends { first: number; last: number }>(bars: T[]):
   return rows;
 };
 
-/** A face on a bar (O5): a white circle with the initials 10/600 in the bar's own ink. */
+/** A face on a bar, its initials in the bar's own ink. */
 const LaneFace: React.FC<{ name: string; avatarUrl: string | null; ink: string }> = ({ name, avatarUrl, ink }) => (
   <Avatar className="size-[26px]">
     {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
@@ -133,9 +129,8 @@ const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
- * Who is away (`home-widgets` § 5): today as a count (Small) or a list (Medium), the week as lanes (Large). Pending
- * leave is a dashed edge on white, approved a solid soft fill. What is said about the leave is the server's
- * disclosure rule — a type the reader may not know arrives without a name and reads "Away".
+ * Who is away: today as a count (Small) or a list (Medium), the week as lanes (Large). What is said about the leave is
+ * the server's disclosure rule — a type the reader may not know arrives without a name and reads "Away".
  */
 export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -180,7 +175,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const data = query.data;
   const today = data.from;
   const people = data.people;
-  // O4: "back" is the person's next working day, from the server; this week's day by its weekday ("back Thu"), a later
+  // "back" is the person's next working day, from the server; this week's day by its weekday ("back Thu"), a later
   // one by its date ("back 4 Jan"). A day off that is only today reads "today".
   const typeLine = (person: WhosOutPerson) => {
     const part = rowHalf(person);
@@ -209,7 +204,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             outToday.length > 0 && (
               <span className="flex -space-x-2">
                 {outToday.slice(0, 3).map((p) => {
-                  const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                  const name = fullName(p) || t("card.unnamed");
                   return <PersonFace key={`${p.userId}-${p.startDate}`} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
                 })}
               </span>
@@ -223,7 +218,6 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   if (size === "M") {
     return (
       <WidgetCard title={title} size={size} aside={calendarLink}>
-        {/* O2: the switch hugs its two words. */}
         <div className="self-start">{scope}</div>
         {people.length === 0 ? (
           empty
@@ -231,7 +225,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
           <WidgetScroll>
             <ul className="flex flex-col divide-y divide-divider">
               {people.map((p) => {
-                const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                const name = fullName(p) || t("card.unnamed");
                 return (
                   <li key={`${p.userId}-${p.startDate}`}>
                     <Link
@@ -240,7 +234,6 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                       className={TWO_LINE_ROW.row}
                     >
                       <PersonFace name={name} avatarUrl={p.avatarUrl} size={28} />
-                      {/* O3: the type under the name, the return on the right; no amber in this list. */}
                       <span className="min-w-0 flex-1">
                         <span className={TWO_LINE_ROW.name}>{name}</span>
                         <span className={TWO_LINE_ROW.line}>{typeLine(p)}</span>
@@ -270,7 +263,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
         return { p, first, last, runsOff };
       }),
   );
-  // O7: Upcoming fills the free space only when few people are out this week.
+  // Upcoming fills the free space only when few people are out this week.
   const upcoming = lanes.length <= 2 ? data.upcoming ?? [] : [];
 
   return (
@@ -291,7 +284,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             {lanes.map((row) => (
               <li key={row.map(({ p }) => `${p.userId}-${p.startDate}`).join("|")} className="grid grid-cols-5 gap-1">
                 {row.map(({ p, first, last: lastIndex, runsOff }) => {
-              const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+              const name = fullName(p) || t("card.unnamed");
               const color = leaveClasses(p.policyColor);
               const pending = PENDING.has(p.status);
               const oneDay = first === lastIndex && !runsOff;
@@ -313,10 +306,10 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         <span className="truncate pr-2">
                           {oneDay
                             ? rowHalf(p)
-                              ? t("whosOut.laneHalf", { name: p.firstName ?? name, part: rowHalf(p) ?? "" })
-                              : (p.firstName ?? name)
+                              ? t("whosOut.laneHalf", { name: givenName(p) || name, part: rowHalf(p) ?? "" })
+                              : (givenName(p) || name)
                             : t("whosOut.lane", {
-                                name: p.firstName ?? name,
+                                name: givenName(p) || name,
                                 type: typeOf(p, away).toLocaleLowerCase(locale),
                                 runsOff: runsOff ? "yes" : "no",
                                 back: back(p),
@@ -333,7 +326,6 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
               </li>
             ))}
           </ul>
-          {/* Free space under the lanes: the leave that starts after this week (H12) — only with few people out (O7). */}
           {lanes.length <= 2 && (
           <div className="mt-4 flex flex-col gap-2 border-t border-divider pt-3">
             <p className="text-hint font-medium text-tertiary">{t("whosOut.upcoming")}</p>
@@ -342,17 +334,17 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
             ) : (
               <ul className="flex flex-col gap-2">
                 {upcoming.map((p) => {
-                  const name = fullName(p.firstName, p.lastName) || t("card.unnamed");
+                  const name = fullName(p) || t("card.unnamed");
                   return (
                     <li key={`${p.userId}-${p.startDate}`}>
-                      {/* F0.2: a person opens the calendar on them, not their profile. */}
+                      {/* A person opens the calendar on them, not their profile. */}
                       <Link
                         href={calendarPersonHref(p.userId)}
                         tabIndex={preview ? -1 : undefined}
                         className="flex min-w-0 items-center gap-2 rounded-control text-label font-normal hover:bg-row-hover"
                       >
                         <PersonFace name={name} avatarUrl={p.avatarUrl} size={24} />
-                        <span className="shrink-0 font-medium text-primary">{p.firstName ?? name}</span>
+                        <span className="shrink-0 font-medium text-primary">{givenName(p) || name}</span>
                         <span className="min-w-0 truncate text-tertiary">{typeOf(p, away).toLocaleLowerCase()}</span>
                         <span className="ml-auto shrink-0 text-secondary">{spanText(rowSpan(p), { weekday: true, hideYear: true })}</span>
                       </Link>

@@ -2,12 +2,8 @@ import type { FilterDTO } from "@/models/user/fields";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
 
 /**
- * A saved lens on the company calendar.
- *
- * **No period.** Opened in June, a view shows June through the same filters — it is a lens, not a
- * snapshot. `grouping` is the one dimension the rows are grouped by, or null for a flat board; a view
- * saved before grouping existed has no key at all and reopens flat. The value is read through
- * `parseCalendarGrouping`, because a payload is stored JSON and nothing on the server checks it.
+ * A saved lens on the company calendar: filters, no period. `grouping` is null for a flat board (absent on old views);
+ * read it through `parseCalendarGrouping`, because the payload is stored JSON nothing on the server checks.
  */
 export type CalendarViewPayload = {
   filters: FilterDTO[];
@@ -19,7 +15,7 @@ export type CalendarView = {
   id: string;
   name: string;
   payload: CalendarViewPayload;
-  /** Its place in its owner's row, 0 first — the list comes back in that order (N08c). */
+  /** Its place in its owner's row, 0 first — the list comes back in that order. */
   position?: number;
   createdAt?: string;
   updatedAt?: string;

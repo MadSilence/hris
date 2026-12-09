@@ -66,7 +66,7 @@ describe("the workspace accent", () => {
     expect(properties["--accent-on-light"]).toBe("#2A2A2E");
   });
 
-  it("says nothing about a dark colour darkened for the tints — Basil, a deep green (the designers' AP3)", () => {
+  it("says nothing about a dark colour darkened for the tints — Basil, a deep green", () => {
     expect(deriveAccentInputs(ACCENT_PRESETS.basil).adjusted).toBe(false);
     expect(deriveAccentInputs("#1E7A4F").adjusted).toBe(false);
     expect(deriveAccentInputs(ACCENT_PRESETS.sunflower).adjusted).toBe(true);
@@ -118,7 +118,7 @@ describe("a company colour close to a status colour", () => {
     expect(isRedAccent("#2e7d32")).toBe(false);
   });
 
-  it("measures red in OKLCH, with the designers' check values (Q-30)", () => {
+  it("measures red in OKLCH, with the designers' check values", () => {
     expect(isRedAccent("#BE123C")).toBe(true); // Cherry
     expect(isRedAccent("#C7501E")).toBe(true); // Tangerine
     expect(isRedAccent("#E53935")).toBe(true);

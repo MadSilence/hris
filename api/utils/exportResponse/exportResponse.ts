@@ -4,12 +4,7 @@ export type ExportFormat = "csv" | "xlsx";
 export const formatOf = (req: Request): ExportFormat =>
   new URL(req.url).searchParams.get("format") === "csv" ? "csv" : "xlsx";
 
-/**
- * Passes the Java binary response through as is.
- *
- * Exactly two headers are forwarded: the type and `Content-Disposition`, from which the browser takes
- * the file name the backend's `Exporter` produced. The body is not buffered: an export can be large.
- */
+/** Passes the Java binary response through unbuffered (an export can be large), with only its type and `Content-Disposition`. */
 export const streamBinary = (backendResponse: Response) =>
   new Response(backendResponse.body, {
     status: backendResponse.status,

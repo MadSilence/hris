@@ -18,7 +18,7 @@ import { canAccess } from "@/models/access";
 import { Illustration } from "@/components/illustrations";
 import dynamic from "next/dynamic";
 
-// The chart carries xyflow: loaded apart, so the page around it is not held back by it (HARDENING_PLAN 5.5).
+// The chart carries xyflow: loaded apart, so the page around it is not held back by it.
 const OrgChartCanvas = dynamic(
   () => import("@/components/modules/organization/orgChart/components/OrgChartCanvas").then((m) => m.OrgChartCanvas),
   { ssr: false },

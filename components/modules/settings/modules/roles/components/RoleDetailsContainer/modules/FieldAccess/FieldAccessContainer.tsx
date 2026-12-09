@@ -50,9 +50,8 @@ export default function FieldAccessContainer({ roleId }: { roleId: string }) {
 
   const canEdit = useCanAccess("ROLES.ROLE", "EDIT");
   const isSystemRole = (roles ?? []).find((role) => role.id === roleId)?.systemOwner ?? false;
-  // Backend rejects field-access edits on a system role with RF00005.
-  // `rolesLoading` is read-only for the same reason as in `RolePermissionsContainer`: an unanswered
-  // question defaulted to "not a system role", so the panel was briefly editable when it never is.
+  // Read-only on a system role (the backend rejects it, RF00005) and while roles load: until then
+  // `isSystemRole` defaults to false, which would make the panel briefly editable.
   const readOnly = !canEdit || isSystemRole || rolesLoading;
 
   const [draft, setDraft] = React.useState<FieldAccessDraft>({});

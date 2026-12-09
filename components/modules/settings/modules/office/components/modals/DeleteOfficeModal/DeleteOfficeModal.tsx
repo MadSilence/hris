@@ -61,7 +61,7 @@ export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
         </AlertDialogHeader>
         <AlertDialogFooter>
           {/* No onClick on Cancel: AlertDialogCancel already closes the dialog, which fires
-              onOpenChange — adding a handler here called onRequestCloseAction twice per click. */}
+              onOpenChange — a handler here would call onRequestCloseAction twice. */}
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
           <AlertDialogAction disabled={isLoading || impactLoading} destructive onClick={(event) => {
               event.preventDefault();

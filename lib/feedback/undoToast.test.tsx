@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast, Toaster } from "sonner";
+import { Toaster as AppToaster } from "@/components/desact/sonner";
 import { showUndoToast, UNDO_WINDOW_MS } from "./undoToast";
 
 const showError = jest.fn();
@@ -21,6 +22,14 @@ describe("showUndoToast", () => {
     act(() => {
       toast.dismiss();
     });
+  });
+
+  it("draws one card inside the app's toaster, not a card within a card", async () => {
+    render(<AppToaster />);
+    showUndoToast({ message: "Moved to Contracts", onUndo: jest.fn() });
+
+    await screen.findByText("Moved to Contracts");
+    expect(document.querySelectorAll(".shadow-popover")).toHaveLength(1);
   });
 
   it("says what happened and offers to undo it", async () => {
@@ -79,7 +88,6 @@ describe("showUndoToast", () => {
 
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Undo"]);
     expect(document.body.querySelector('[style*="undo-drain"]')).toBeNull();
-    // Five seconds, as every toast (SPEC § 13.7).
     expect(UNDO_WINDOW_MS).toBe(5000);
   });
 });

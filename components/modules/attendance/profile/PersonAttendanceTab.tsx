@@ -46,9 +46,8 @@ type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;
 const noSubscribe = () => () => {};
 
 /**
- * What the form says before a span is logged beyond a day's norm (the owner, 2026-09-28): a weekend,
- * a holiday, a day of leave or a day outside employment has no norm, so every minute on it is
- * overtime; on any other day, what goes above the norm is. Nothing is refused — the person is told.
+ * What the form says before a span is logged beyond a day's norm: a day with no norm (weekend, holiday, leave, outside
+ * employment) makes every minute overtime. Nothing is refused — the person is told.
  */
 export const beyondNormNotice = (
   days: AttendanceLogDay[],
@@ -84,29 +83,13 @@ export const beyondNormNotice = (
   return parts.length ? parts.join(" ") : null;
 };
 
-/**
- * Hours as the calendar marks them — a day's under its number, and the month's total beneath. Inside the
- * picked range the chip turns white, so it still reads on the band.
- */
+/** Hours as the calendar marks them. Inside the picked range the chip turns white, so it still reads on the band. */
 const HoursBadge: FC<{ minutes: number; onBand?: boolean }> = ({ minutes, onBand = false }) => (
   <span className={`rounded-tag px-2 py-1 text-hint font-medium tabular-nums text-secondary ${onBand ? "bg-card" : "bg-mist/70"}`}>
     {formatMinutes(minutes)}
   </span>
 );
 
-/**
- * The person's Attendance tab (technical_documentation/ATTENDANCE.md § 8): their month on the left, the form on
- * the right, the picked days' entries underneath.
- *
- * **The person logs their own time, and a holder of `PEOPLE.ATTENDANCE_FOR_OTHERS` may log it for them** (U4,
- * reversing the owner's 2026-09-28 call) — a manager fixing a forgotten day. Without either the tab reads and nothing
- * more; the server refuses a write regardless (`canLog` is its answer, not a guess). An entry somebody else wrote says
- * "Logged by {full name}".
- *
- * A span is `From`–`To` on one day, several a day, none overlapping. Dragging across the calendar
- * writes the same span to each picked day, weekends and leave included — the form says when that goes
- * beyond a day's norm rather than skipping the day.
- */
 /** A duration as a button or a total says it: "3 h", "1 h 30 m", "45 m". */
 export const formatDuration = (minutes: number, t: AttendanceTranslator): string => {
   const whole = Math.max(0, Math.round(minutes));
@@ -116,6 +99,12 @@ export const formatDuration = (minutes: number, t: AttendanceTranslator): string
   return m === 0 ? t("log.duration.hours", { h }) : t("log.duration.hoursMinutes", { h, m });
 };
 
+/**
+ * The person's Attendance tab: their month, the form, the picked days' entries. The person logs their own time, and a
+ * holder of `PEOPLE.ATTENDANCE_FOR_OTHERS` may log it for them; otherwise the tab is read-only (`canLog` is the
+ * server's answer). A span is `From`–`To` on one day, none overlapping; dragging across the calendar writes it to each
+ * picked day, and the form says when that goes beyond a day's norm rather than skipping the day.
+ */
 export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
   const formatDisplayDate = useDateFormatter();
   const formatTime = useTimeFormatter();
@@ -124,7 +113,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
   const tCommon = useTranslations("common");
   const todayISO = useMemo(() => dateToISO(new Date()), []);
   const [month, setMonth] = useState(initialMonth && MONTH.test(initialMonth) ? initialMonth : monthOf(todayISO));
-  // Today is picked when the tab opens; × in the panel's head clears the pick (the designers' profile fixes A3).
+  // Today is picked when the tab opens; × in the panel's head clears the pick.
   const [range, setRange] = useState<{ start: string; end: string } | null>({ start: todayISO, end: todayISO });
   const [draft, setDraft] = useState<Draft>(EMPTY);
   /** The last span logged — offered on the next picked day as placeholders, confirmed by Quick Fill. */
@@ -154,8 +143,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
   const pickedEntries = pickedDays.flatMap((day) => day.entries);
   const single = pickedDates.length === 1;
 
-  // The span's date is drawn in the browser only: `formatDisplayDate` follows the reader's own format
-  // there and the defaults on the server, so a server-rendered date failed to hydrate.
+  // Drawn in the browser only: `formatDisplayDate` follows the reader's format there and the defaults on the server.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   const minutes = spanMinutes(draft.from, draft.to);
@@ -236,9 +224,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
     setTried(false);
   };
 
-  // The short style (C1): "Wed, 11 Nov", "Wed–Fri, 11–13 Nov" — no year in the current one.
   const rangeLabel = !inBrowser || !range ? null : shortDates.range(range.start, range.end, { weekday: true });
-  // A4: the error goes under the field that is empty; a span that ends before it starts is said once, under both.
+  // The error goes under the field that is empty; a span that ends before it starts is said once, under both.
   const fromMissing = tried && draft.from === "";
   const toMissing = tried && draft.to === "";
   const spanInvalid = tried && minutes === null && !fromMissing && !toMissing;
@@ -300,7 +287,6 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
                   )}
                 </p>
               )}
-              {/* A2: the hint is the empty state's — once days are picked, they speak for themselves. */}
               {!range && <p className="text-hint text-tertiary">{t("log.pickHint")}</p>}
             </div>
 
@@ -313,7 +299,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
                 void submit();
               }}
             >
-              {/* Presets (C3): from the company's start of day, for the person's norm, half of it, or an hour. */}
+              {/* Presets: from the company's start of day, for the person's norm, half of it, or an hour. */}
               {!editing && (
                 <div className="flex flex-wrap gap-1.5">
                   {presets.map((preset) => (
@@ -447,7 +433,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
                 <TableCell className="tabular-nums">{formatMinutes(entry.minutes)}</TableCell>
                 <TableCell className="truncate" title={entry.description ?? undefined}>
                   {entry.description ?? ""}
-                  {/* U4: somebody else wrote it. A writer since deleted is still somebody else, unnamed. */}
+                  {/* Somebody else wrote it; a writer since deleted is still somebody else, unnamed. */}
                   {entry.loggedBy && entry.loggedBy.id !== entry.userId && (
                     <span className="block truncate text-label font-normal text-tertiary">
                       {t("log.loggedBy", { name: entry.loggedBy.fullName ?? t("log.loggedByUnknown") })}

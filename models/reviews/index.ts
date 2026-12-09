@@ -1,5 +1,5 @@
 /**
- * Performance reviews (technical_design/REVIEWS_DESIGN.md; the owner's answers DECISIONS.md § "Performance reviews"):
+ * Performance reviews:
  * forms, cycles with self, manager, peer and upward reviews, peers nominated by the person reviewed, the approval of
  * the manager review, writing them, and the packets they make.
  */
@@ -16,7 +16,7 @@ export * from "./i18n";
 
 // ── forms ─────────────────────────────────────────────────────────────────────────────────
 
-/** The lifecycle questionnaire's answer types, plus a rating and a section heading (design § 4.1). */
+/** The lifecycle questionnaire's answer types, plus a rating and a section heading. */
 export type ReviewQuestionType =
   | "SECTION"
   | "RATING"
@@ -41,7 +41,7 @@ export type ReviewQuestion = {
   options?: string[] | null;
   /** Never set on a section — a section asks nothing. */
   required?: boolean | null;
-  /** A rating that is the form's overall rating; at most one per form (design § 6.4). */
+  /** A rating that is the form's overall rating; at most one per form. */
   overall?: boolean | null;
 };
 
@@ -89,7 +89,7 @@ export const isChoiceQuestion = (type: ReviewQuestionType) => type === "SINGLE_C
 
 /**
  * The scale a rating is shown on in the form editor's preview, and the one a new cycle starts with — each cycle
- * may change its own (design § 4.2, REVIEWS_PLAN.md A1).
+ * may change its own.
  */
 export const PREVIEW_RATING_SCALE_KEYS = [
   "scale.wellBelow",
@@ -105,17 +105,17 @@ export const defaultScale = (t: ReviewsT): ScalePoint[] =>
 
 // ── cycles ────────────────────────────────────────────────────────────────────────────────
 
-/** UPWARD: a manager reviewed by their direct reports, always anonymous (REVIEWS_PLAN.md 10.1, reversing R3). */
+/** UPWARD: a manager reviewed by their direct reports, always anonymous. */
 export type ReviewKind = "SELF" | "MANAGER" | "PEER" | "UPWARD";
 export type ReviewCycleStatus = "DRAFT" | "ACTIVE" | "CLOSED";
 export type ReviewSharingMode = "MANAGER_SHARES" | "RELEASED_ON_DATE";
-/** AWAITING_APPROVAL: the manager review is in and waits for its approver (10.3). */
+/** AWAITING_APPROVAL: the manager review is in and waits for its approver. */
 export type ReviewParticipantStatus = "COLLECTING" | "AWAITING_APPROVAL" | "SHARED" | "ACKNOWLEDGED" | "REMOVED";
-/** NOMINATED: a peer the person nominated, not approved yet (10.2). */
+/** NOMINATED: a peer the person nominated, not approved yet. */
 export type ReviewAssignmentStatus = "NOMINATED" | "OPEN" | "SUBMITTED" | "DECLINED" | "REASSIGNED" | "CANCELLED";
-/** Who chooses the peers: whoever runs the cycle, or the person reviewed with their manager's approval (10.2). */
+/** Who chooses the peers: whoever runs the cycle, or the person reviewed with their manager's approval. */
 export type ReviewPeerMode = "ADMIN_SELECTS" | "SUBJECT_NOMINATES";
-/** Who approves a manager review before it is shared (10.3). */
+/** Who approves a manager review before it is shared. */
 export type ReviewApprovalMode = "NONE" | "SKIP_LEVEL" | "PERSON";
 export type ReviewNominationStatus = "NOMINATING" | "AWAITING_APPROVAL" | "APPROVED";
 
@@ -198,12 +198,12 @@ export type KindWrite = {
   opensOn: string | null;
   dueOn: string | null;
   anonymous?: boolean | null;
-  /** PEER and UPWARD: fewer anonymous reviews of the kind in than this and they are held back (Q1); 2–10, default 3. */
+  /** PEER and UPWARD: fewer anonymous reviews of the kind in than this and they are held back; 2–10, default 3. */
   anonymityThreshold?: number | null;
   peerMin?: number | null;
   peerMax?: number | null;
   reviewerCap?: number | null;
-  /** PEER only (10.2). */
+  /** PEER only. */
   peerMode?: ReviewPeerMode | null;
   nominationDueOn?: string | null;
   approvalDueOn?: string | null;
@@ -264,15 +264,17 @@ export type Cycle = {
   approvalMode: ReviewApprovalMode;
   approverUserId: string | null;
   approverName: string | null;
-  /** A draft kept to start cycles from (REVIEWS_PLAN.md 11.2): never launched, listed apart. */
+  /** A draft kept to start cycles from: never launched, listed apart. */
   template: boolean;
 };
 
-/** A colleague the Nominate Peers page can name: what the picker shows, nothing more (11.0). */
+/** A colleague the Nominate Peers page can name: what the picker shows, nothing more. */
 export type Colleague = {
   id: string;
   firstName: string | null;
   lastName: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   email: string | null;
   avatarUrl: string | null;
 };
@@ -304,11 +306,11 @@ export type LaunchPreview = {
   noManager: PersonRef[];
   /** What does not stop the launch but should be known first, in words. */
   warnings: string[];
-  /** One per active direct report of every participant who manages somebody (10.1). */
+  /** One per active direct report of every participant who manages somebody. */
   upwardReviews: number;
   /** Managers with fewer reports than the upward threshold: their upward reviews will be held back. */
   fewReports: PersonRef[];
-  /** People asked to nominate their peers (10.2). */
+  /** People asked to nominate their peers. */
   nominations: number;
   /** `blockers` as codes (`ReviewNotice`), one each, in the same order; absent from a backend that predates them. */
   blockerCodes?: CodedMessage[];
@@ -350,10 +352,10 @@ export type PersonRow = {
   /** Nominated and not approved yet. */
   nominatedPeers: number;
   upwardReviews: number;
-  /** Who approves the manager review, once it was submitted (10.3). */
+  /** Who approves the manager review, once it was submitted. */
   approver: PersonRef | null;
   approvedAt: string | null;
-  /** A calibration session changed the final rating (12.1); for result readers only. */
+  /** A calibration session changed the final rating; for result readers only. */
   calibrated: boolean;
 };
 
@@ -394,7 +396,7 @@ export type Answer = { questionId: string; label: string; type: ReviewQuestionTy
 export type AnswersBlock = {
   assignmentId: string;
   kind: ReviewKind;
-  /** Null for an anonymous peer review — nobody sees its author (R4). */
+  /** Null for an anonymous peer review — nobody sees its author. */
   author: PersonRef | null;
   submittedAt: string | null;
   previous: boolean;
@@ -465,7 +467,7 @@ export type MyReviews = {
   steps: StepRow[];
 };
 
-/** A person's nomination of their peers (10.2), as its reader may see it. */
+/** A person's nomination of their peers, as its reader may see it. */
 export type Nomination = {
   participantId: string;
   cycleId: string;
@@ -485,7 +487,7 @@ export type Nomination = {
   excluded: string[];
   nominatedAt: string | null;
   approvedAt: string | null;
-  /** Nobody approved by the approval date and the nominations stood (A7). */
+  /** Nobody approved by the approval date and the nominations stood. */
   autoApproved: boolean;
   canNominate: boolean;
   canApprove: boolean;
@@ -510,14 +512,14 @@ export type Writing = {
   canAmend: boolean;
   canDecline: boolean;
   context: AnswersBlock[];
-  /** Anonymous peer reviews in but not sent: fewer than the threshold (Q1). */
+  /** Anonymous peer reviews in but not sent: fewer than the threshold. */
   peersHeldBack: number;
   anonymityThreshold: number | null;
   mentions: MentionValues;
-  /** Upward reviews of the person in but not sent: fewer than their threshold (A6). */
+  /** Upward reviews of the person in but not sent: fewer than their threshold. */
   upwardHeldBack: number;
   upwardThreshold: number | null;
-  /** A manager review its approver sent back: what should change (10.3). */
+  /** A manager review its approver sent back: what should change. */
   sentBackComment: string | null;
 };
 
@@ -540,13 +542,13 @@ export type Packet = {
   self: AnswersBlock | null;
   managerReview: AnswersBlock | null;
   peers: AnswersBlock[];
-  /** Anonymous peer reviews in but not sent: fewer than the threshold (Q1). */
+  /** Anonymous peer reviews in but not sent: fewer than the threshold. */
   peersHeldBack: number;
   anonymityThreshold: number | null;
   mentions: MentionValues;
   canShare: boolean;
   canAcknowledge: boolean;
-  /** Upward reviews of the person, anonymous; empty while fewer than the threshold are in (A6). */
+  /** Upward reviews of the person, anonymous; empty while fewer than the threshold are in. */
   upward: AnswersBlock[];
   upwardHeldBack: number;
   upwardThreshold: number | null;
@@ -555,9 +557,9 @@ export type Packet = {
   approver: PersonRef | null;
   approvedAt: string | null;
   canApprove: boolean;
-  /** How calibration changed the final rating (12.1); never for the person reviewed (A26). */
+  /** How calibration changed the final rating; never for the person reviewed. */
   calibration: PacketCalibration | null;
-  /** From calibration (12.2); not for the person reviewed. */
+  /** From calibration; not for the person reviewed. */
   potential: ReviewPotential | null;
 };
 
@@ -569,7 +571,7 @@ export type PacketCalibration = {
   at: string | null;
 };
 
-// Calibration and the 9-box (REVIEWS_PLAN.md 12.1–12.2)
+// Calibration and the 9-box
 
 export type ReviewPotential = "LOW" | "MEDIUM" | "HIGH";
 export const REVIEW_POTENTIALS: ReviewPotential[] = ["LOW", "MEDIUM", "HIGH"];
@@ -613,7 +615,7 @@ export type CalibrationRow = {
   calibratedBy: PersonRef | null;
   calibratedAt: string | null;
   shared: boolean;
-  /** Rating and potential can change here (A8: not once shared). */
+  /** Rating and potential can change here (not once shared). */
   editable: boolean;
   /** Why not, while the session is open. */
   lockedReason: string | null;
@@ -639,7 +641,7 @@ export type CalibrationSession = {
   closedAt: string | null;
 };
 
-// Results (REVIEWS_PLAN.md 12.3)
+// Results
 
 export type KindCompletion = { kind: ReviewKind; total: number; submitted: number; overdue: number };
 export type DepartmentCompletion = { department: string; people: number; total: number; submitted: number; shared: number };
@@ -658,7 +660,7 @@ export type CycleResults = {
   byKind: KindCompletion[];
   byDepartment: DepartmentCompletion[];
   scale: ScalePoint[];
-  /** People whose results the reader may not read: left out of every rating figure (A25). */
+  /** People whose results the reader may not read: left out of every rating figure. */
   ratingsHidden: number;
   overall: RatingDistribution;
   ratingsByDepartment: RatingDistribution[];

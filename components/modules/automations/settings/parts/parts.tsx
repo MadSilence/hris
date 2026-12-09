@@ -12,12 +12,10 @@ import { Label } from "@/components/desact/label";
 import { cn } from "@/lib/cn";
 
 /*
- * The small pieces every settings window is built from (`automations-triggers` § Values, the designers' fixes C4): fields
- * full width, labels 13/18 500 and 8 above the control, no "*" (the step cannot be saved without them anyway), hints
- * 12/16 tertiary, 16 between fields, a hairline between parts — and a few parts that are sections of their own (C21).
+ * The small pieces every settings window is built from: full-width fields, no "*" (the step cannot be saved without
+ * them anyway), a hairline between parts — and a few parts that are sections of their own.
  */
 
-/** A window's fields, 16 apart. */
 export const FieldStack: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div className={cn("flex flex-col gap-4", className)}>{children}</div>
 );
@@ -26,8 +24,8 @@ export const FieldStack: React.FC<{ children: React.ReactNode; className?: strin
 export const PartDivider: React.FC = () => <div role="separator" className="-mx-5 h-px bg-divider" />;
 
 /**
- * A label over a control, the hint under it; the error replaces the hint (SPEC § 13.3). `required` is kept for the
- * callers' sake and draws nothing (C4). `labelAction` sits at the right of the label's row ("Insert a field", C18).
+ * A label over a control, the hint under it; the error replaces the hint. `required` is kept for the
+ * callers' sake and draws nothing. `labelAction` sits at the right of the label's row ("Insert a field").
  */
 export const Field: React.FC<{
   label?: React.ReactNode;
@@ -60,8 +58,8 @@ export const Field: React.FC<{
 );
 
 /**
- * A part of a window that is a section of its own (C21): a hairline above it across the whole window, then its title
- * 12/16 600 — "If the date has already passed", "If the change starts later", "When someone stops matching".
+ * A part of a window that is a section of its own: a hairline above it across the whole window, then its title —
+ * "If the date has already passed", "If the change starts later", "When someone stops matching".
  */
 export const WindowSection: React.FC<{ title: React.ReactNode; titleId?: string; children: React.ReactNode }> = ({ title, titleId, children }) => (
   <div className="-mx-5 flex flex-col gap-2 border-t border-divider px-5 pt-4">
@@ -81,10 +79,7 @@ export const GreyLine: React.FC<{ children: React.ReactNode; className?: string 
   <p className={cn("text-body text-secondary", className)}>{children}</p>
 );
 
-/**
- * The Mist note (`automations-steps` § Values, the designers' fixes C17): Mist, radius 8, 10 × 12 inside, a 14 info
- * icon and 13/18 secondary text — `InlineAlert`'s info message in the neutral look the design draws.
- */
+/** The Mist note: `InlineAlert`'s info message in the neutral look. */
 export const MistNote: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div role="note" className={cn("flex items-start gap-2 rounded-control bg-mist px-3 py-2.5 text-label font-normal text-secondary", className)}>
     <Icon icon={InformationCircleIcon} size="sm" className="mt-0.5 size-3.5 shrink-0 text-secondary" />
@@ -92,7 +87,7 @@ export const MistNote: React.FC<{ children: React.ReactNode; className?: string 
   </div>
 );
 
-/** The "Custom" marker beside a company's own field: a gray tag, size S (§ 4.7, § 13.4). */
+/** The "Custom" marker beside a company's own field: a gray tag, size S. */
 export const CustomTag: React.FC = () => {
   const t = useTranslations("automationsSettings");
   return (
@@ -102,7 +97,7 @@ export const CustomTag: React.FC = () => {
   );
 };
 
-/** Under Later and other picked radio options: the extra settings, 24 in from the radio's left edge. */
+/** Under Later and other picked radio options: the extra settings, indented under the radio. */
 export const Indented: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div className={cn("ml-6 flex flex-col gap-3", className)}>{children}</div>
 );
@@ -114,8 +109,7 @@ const toWhole = (raw: string): number | null => {
 };
 
 /**
- * A typed number with its unit inside the field ("[14 days]", "[30 days]") — a number is typed, never a dropdown
- * (PRODUCT-RULES § Controls). The unit follows the number's plural.
+ * A typed number with its unit inside the field ("[14 days]", "[30 days]") — a number is typed, never a dropdown. The unit follows the number's plural.
  */
 export const DaysInput: React.FC<{
   value: number | null | undefined;
@@ -176,7 +170,7 @@ export const parseTime = (raw: string): string | null => {
 };
 
 /**
- * "At [09:00]": a time is typed (PRODUCT-RULES § Controls). It is read when the field is left; what cannot be read
+ * "At [09:00]": a time is typed. It is read when the field is left; what cannot be read
  * as a time stays as typed and is marked.
  */
 export const TimeInput: React.FC<{

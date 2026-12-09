@@ -14,17 +14,14 @@ import { Field, FieldStack, Hint } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import type { StepPartProps } from "./stepPartProps";
 
-/** Paths at most, "Anyone else" included (H4's split card draws three; the brief allows five). */
+/** Paths at most, "Anyone else" included (the card draws three; five are allowed). */
 export const MAX_PATHS = 5;
 
 const hasCondition = (path: SplitPath) => Boolean(path.condition?.filters?.length);
 
 /**
- * Split by a condition (`new-screens/spec.md` § 2, S10–S10c): the question that labels the card, then the paths — each
- * a name and its conditions, joined by "and", tried from the top — and the last one, "Anyone else", fixed. A path is
- * added up to five with Anyone else, and removed while more than one named path is left; the steps on a removed path
- * go with it. A path just added opens its field list at once (S10b); one without a condition while the check holds a
- * turn-on says what to add (S10c).
+ * Split by a condition: named paths tried from the top, then the fixed "Anyone else". Up to five paths; the steps on
+ * a removed path go with it.
  */
 export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep }) => {
   const t = useTranslations("automationsSettings");

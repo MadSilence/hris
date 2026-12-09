@@ -23,20 +23,20 @@ export interface PreviewDocumentModalProps {
   /** Reads the bytes through the shared client; see documentService.fetchPersonalDocument. */
   fetchDocument: (documentId: string) => Promise<Blob>;
   onCloseAction: () => void;
-  /** T26: the name renames in place; resolves true once saved. Absent (no right to rename, or out for signature), it is text. */
+  /** The name renames in place; resolves true once saved. Absent (no right to rename, or out for signature), it is text. */
   onRenameAction?: (name: string) => Promise<boolean>;
   onToggleStarAction?: () => void;
-  /** Move to trash, on the left of the footer, apart (V2-Preview). */
+  /** Move to trash, on the left of the footer, apart. */
   onTrashAction?: () => void;
-  /** Who can see — left out of the meta line on the person's own tab (T18). */
+  /** Who can see — left out of the meta line on the person's own tab. */
   showVisibility?: boolean;
-  /** The right column beside the document — the signing panel while it has one (documents-send-for-signature S07). */
+  /** The right column beside the document — the signing panel while it has one. */
   aside?: ReactNode;
-  /** Beside Download, left of it — Cancel signing while the document is out for signature (S07). */
+  /** Beside Download, left of it — Cancel signing while the document is out for signature. */
   footerAction?: ReactNode;
-  /** "Visible to Reza" / "Hidden from Reza" in the meta line (DT16); without it, "Visible" / "Hidden". */
+  /** "Visible to Reza" / "Hidden from Reza" in the meta line; without it, "Visible" / "Hidden". */
   personFirstName?: string | null;
-  /** "In the Identity folder" (X06); without it the meta line starts with the category. */
+  /** "In the Identity folder"; without it the meta line starts with the category. */
   folderName?: string | null;
 }
 
@@ -102,10 +102,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
 
   const isImage = document?.mimeType?.startsWith("image/") ?? false;
 
-  /*
-   * The meta line (V2-Preview, X06; DT16, X7): 12/16 grey, each part with its icon — the folder or the category, who
-   * can see it, the day it was uploaded. The expiry is not in it any more: it has its own strip under the header.
-   */
+  /* The meta line: the folder or the category, who can see it, the day it was uploaded. The expiry has its own strip. */
   const metaOf = (d: DocumentDTO): ReactNode => {
     const hidden = d.visibility === "HR_ONLY";
     const visibility = personFirstName
@@ -135,7 +132,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onCloseAction()}>
       <DialogContent size="lg" className={cn(aside ? "sm:max-w-[1240px]" : "sm:max-w-[960px]")} onEscapeKeyDown={(e) => { if (isEditingInline()) e.preventDefault(); }}>
-        {/* V2-Preview: the file's tile, its name (renamed in place, T26), the star, and the meta line. */}
+        {/* The file's tile, its name (renamed in place), the star, and the meta line. */}
         <DialogHeader>
           <div className="flex min-w-0 items-center gap-2 pr-8">
             {document && <FileTypeTile mimeType={document.mimeType} name={document.name} />}
@@ -159,7 +156,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {/* X06 (X7): the expiry as its own strip — amber while it is soon, red once it is past. */}
+        {/* The expiry as its own strip — amber while it is soon, red once it is past. */}
         {expiry && (
           <div
             className={cn(
@@ -198,14 +195,13 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
                 className="max-h-[70vh] w-auto max-w-full object-contain"
               />
             ) : document.mimeType === "application/pdf" ? (
-              // A2 (2026-11-18): our own viewer — the same in every browser, and readable on a phone.
+              // Our own viewer: the same in every browser, and readable on a phone.
               <PdfViewer src={objectUrl} title={document.name} className="h-[70vh] w-full" />
             ) : (
               <iframe src={objectUrl} title={document.name} className="h-[70vh] w-full"/>
             )
           )}
         </div>
-        {/* S5: with the signing panel the preview is 1240 wide, the panel 340 on the right. */}
         {aside && <aside className="w-full shrink-0 lg:w-[340px]">{aside}</aside>}
         </div>
 

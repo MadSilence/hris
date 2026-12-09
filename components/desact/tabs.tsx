@@ -6,12 +6,8 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "@/lib/cn";
 
 /*
- * Tabs: a segmented track (the designers' profile fixes T1, confirmed 2026-11-19, on every tab row in the product).
- * The track is Mist, a pill, padding 4, gap 4, as wide as its content; a tab is a pill 28 high, padding 0 12,
- * 14/20 500 tertiary, Ink on hover with no fill; the picked tab takes accent-muted and accent-text — no shadow, no
- * border. Focus shows only on :focus-visible (2 px accent, offset 2, pill-shaped). Switching is instant. A row too
- * wide for its place scrolls sideways with soft fades at the edges, the picked tab kept in view; it never wraps.
- * Saved views above a table are tabs too.
+ * Tabs: a segmented track on every tab row in the product, saved views above a table included. A row too wide for
+ * its place scrolls sideways with soft fades, the picked tab kept in view; it never wraps.
  */
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col gap-4", className)} {...props} />;

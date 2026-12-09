@@ -1,5 +1,5 @@
 /**
- * The canvas's keys (research § B.3, "Keyboard"). A block is moved a day or a lane at a time — React
+ * The canvas's keys. A block is moved a day or a lane at a time — React
  * Flow's own arrow keys move it by pixels, which means nothing on a timeline, so they are switched off
  * and these take their place. Every key here has a field in the side panel as well (WCAG 2.5.7).
  */

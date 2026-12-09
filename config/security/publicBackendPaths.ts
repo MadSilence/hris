@@ -7,15 +7,14 @@ export const normalizeBackendPath = (path: string): string => {
 export const PUBLIC_BACKEND_EXACT_PATHS = [
   "/auth/login",
   "/auth/refresh",
-  // Registration by code, and the handoff that opens the new company's session (SIGN_IN_IMPLEMENTATION_DESIGN.md
-  // § 6.1–6.2): nobody is signed in to it yet, and a session of whoever else uses this browser must not ride along.
+  // Registration by code, and the handoff that opens the new company's session: no session of whoever else uses this browser may ride along.
   "/auth/handoff",
-  // Logging in with an emailed code (§ 6.4) and what the second step's screen reads before anything is typed.
+  // Logging in with an emailed code and what the second step's screen reads before anything is typed.
   "/auth/login-code",
   "/auth/mfa/challenge",
   // Which of Google and Microsoft registration offers.
   "/public/shared-providers",
-  // Sign-out revokes by the refresh cookie (R1.1). A Bearer that has run out would be refused by the
+  // Sign-out revokes by the refresh cookie. A Bearer that has run out would be refused by the
   // filter before the endpoint could end the session it belongs to.
   "/auth/logout",
   // The second step of a sign-in: there is no session yet, and somebody else's must not travel with it.
@@ -23,7 +22,7 @@ export const PUBLIC_BACKEND_EXACT_PATHS = [
 ] as const;
 
 export const PUBLIC_BACKEND_PREFIX_PATHS = [
-  // An outside client's OAuth (INTEGRATION_FOUNDATION_PLAN.md batch 1): the metadata and the token request come from a
+  // An outside client's OAuth: the metadata and the token request come from a
   // client that has no session, and a browser's session must never ride along into a token exchange.
   "/public/oauth/",
   // Forgot password and the reset link: the person cannot sign in, and the token is the credential.
@@ -40,18 +39,14 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   // A published report snapshot: whoever holds the link, signed in or not. The token is the credential,
   // and a session belonging to whoever is signed in on this browser has nothing to do with it.
   "/public/reports/",
-  // An unsubscribe link from an email (EMAIL_NOTIFICATIONS_DESIGN.md § 9.2): opened from a mailbox, the
-  // signed token is the credential, and a session from this browser has nothing to do with it.
+  // An unsubscribe link from an email: the signed token is the credential.
   "/public/email/",
-  // A phone uploading its owner's photo after scanning a QR code. The token is the credential, the
-  // phone has no session, and a session belonging to whoever else is signed in on it must not travel.
+  // A phone uploading its owner's photo after scanning a QR code: the token is the credential.
   "/public/avatar/",
-  // A guest's signing page and the phone page a signing QR code opens (documents-signing G03f, G09). The link's token
-  // is the credential. A session that happened to be on the phone travelled along, and an expired one was refused
-  // with a 401 before the token was read — the phone said "This link has expired" at once (G7, 2026-11-19).
+  // A guest's signing page and the phone page a signing QR code opens: the link's token is the credential. A stray
+  // session would be refused with a 401 before the token was read.
   "/public/sign/",
-  // A company's login page, painted before sign-in. Whoever else is signed in on this browser has
-  // nothing to do with it.
+  // A company's login page, painted before sign-in.
   "/public/company-appearance/",
   // "Don't know your company address?": asked by somebody who cannot sign in.
   "/auth/company-addresses/",
@@ -60,7 +55,7 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   "/auth/mfa/enrol-at-sign-in/",
   "/auth/register/",
   "/auth/login-code/",
-  // Google and Microsoft before there is a session (§ 4.2). `/auth/provider/person/` and `/finish` are not here:
+  // Google and Microsoft before there is a session. `/auth/provider/person/` and `/finish` are not here:
   // a Connect or a re-authentication needs the session that started it.
   "/auth/provider/start",
   "/auth/provider/begin",

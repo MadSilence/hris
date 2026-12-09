@@ -4,8 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { OptionsEditor } from "./OptionsEditor";
 import { AttributeOption, AttributeOptionUpsert, AttributeType } from "@/models/attribute";
 
-// The editor takes stored options, which carry ids and audit columns the tests never look at. Built
-// here so the suite states only what it is about — value and colour.
+// Stored options carry ids and audit columns the tests never look at; built here from value and colour only.
 let optionSeq = 0;
 
 function option(value: string, color: string): AttributeOption {
@@ -75,7 +74,6 @@ describe("OptionsEditor", () => {
     const user = userEvent.setup();
     const { onChange } = setup([option("Red", "ocean")]);
 
-    // The dot opens the eight tag colours, each shown by its name.
     await user.click(screen.getByLabelText("Color for option 1: Ocean"));
     await user.click(screen.getByRole("radio", { name: "Berry" }));
 

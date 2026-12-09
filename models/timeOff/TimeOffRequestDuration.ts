@@ -4,10 +4,10 @@ import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies
 export type TimeOffRequestDuration = {
   amount: number;
   countingMode: TimeOffPolicyCountingMode;
-  /** The picked days that are half-day holidays: each costs half a day (U5, Q13h). */
+  /** The picked days that are half-day holidays: each costs half a day. */
   halfDayHolidays?: string[];
   /**
-   * A range that reaches into the next balance period is split by date between the two (B6): one entry per period —
+   * A range that reaches into the next balance period is split by date between the two: one entry per period —
    * what the request takes from it and what it has before. Empty or absent inside one period.
    */
   periods?: TimeOffRequestPeriodPart[];

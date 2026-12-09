@@ -3,15 +3,8 @@
 import * as React from "react";
 
 /**
- * What a page may ask of the frame the app draws around it (`app/(app)/AppShell.tsx`).
- *
- * `canvas`: a full-screen editor on a canvas (the automation editor, `design/screens/automations-editor` → Layout 1):
- * the app sidebar folds to 64 px and opens *over* the page on hover without pushing it, and the page gets the whole
- * area with no page padding. Leaving the page unfolds the sidebar again; a manual unfold while there is not
- * remembered.
- *
- * `full`: the page fills the area under the banners edge to edge, with no page padding, and the sidebar stays as it is
- * (Appearance, `design/screens/sign-in-appearance`: the stage runs to the window's right and bottom edges).
+ * What a page may ask of the app frame. `canvas`: the sidebar folds and opens over the page on hover, no padding
+ * (unfolds on leaving). `full`: edge to edge under the banners, sidebar unchanged.
  */
 export type AppFrameMode = "page" | "canvas" | "full";
 

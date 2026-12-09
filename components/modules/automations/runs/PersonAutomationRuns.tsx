@@ -11,9 +11,8 @@ import { RunStatusBadge } from "./RunStatusBadge";
 import { runDay, useRunWords } from "./runWords";
 
 /**
- * A person's last runs, on the profile — "why did Anna get this" answered on Anna. Parked by the designers (N10):
- * rows of status, automation and date; a row opens the automation with that run's window. The caller shows it only
- * to readers of `SETTINGS.AUTOMATIONS`.
+ * A person's last runs, on the profile — "why did Anna get this" answered on Anna. A row opens the automation with
+ * that run's window. The caller shows it only to readers of `SETTINGS.AUTOMATIONS`.
  */
 export function PersonAutomationRuns({ personId }: { personId: string }) {
   const t = useTranslations("automationsRuns");

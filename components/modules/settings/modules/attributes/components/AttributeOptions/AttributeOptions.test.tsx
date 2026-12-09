@@ -131,8 +131,7 @@ describe("AttributeOptions", () => {
     expect(savedPatch(onChange).sensitive).toBe(true);
   });
 
-  // Numbers joined text on 2026-09-14, when the backend started guaranteeing uniqueness for them; a
-  // date still has no unique index to stand behind the switch.
+  // A date has no unique index to stand behind the switch.
   it("offers Unique for text and numbers but not for dates", () => {
     const { unmount } = render(
       <AttributeOptions attribute={attribute({ type: AttributeType.DATE })} onChange={jest.fn()} />

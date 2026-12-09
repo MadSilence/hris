@@ -16,33 +16,33 @@ jest.mock("@/lib/date", () => {
   };
 });
 
-const { FullDay: FULL, FirstHalf: MORNING, SecondHalf: AFTERNOON } = TimeOffDayPart;
+const { FullDay: FULL, FirstHalf: FIRST, SecondHalf: SECOND } = TimeOffDayPart;
 
 const text = () => renderHook(() => useLeaveSpanText()).result.current;
 
-describe("useLeaveSpanText — a range with its halves (TIME_OFF.md § Half days 7)", () => {
+describe("useLeaveSpanText — a range with its halves", () => {
   it("writes a range with no half exactly as before", () => {
     expect(text()({ start: "2026-12-09", end: "2026-12-11", startPart: FULL, endPart: FULL })).toBe("9–11 Dec");
     expect(text()({ start: "2026-12-09", end: "2026-12-09" })).toBe("9 Dec");
   });
 
   it("names the half of a one-day request", () => {
-    expect(text()({ start: "2026-12-11", end: "2026-12-11", startPart: MORNING, endPart: MORNING })).toBe("11 Dec, morning");
-    expect(text()({ start: "2026-12-11", end: "2026-12-11", startPart: AFTERNOON, endPart: AFTERNOON })).toBe(
-      "11 Dec, afternoon",
+    expect(text()({ start: "2026-12-11", end: "2026-12-11", startPart: FIRST, endPart: FIRST })).toBe("11 Dec, first half");
+    expect(text()({ start: "2026-12-11", end: "2026-12-11", startPart: SECOND, endPart: SECOND })).toBe(
+      "11 Dec, second half",
     );
   });
 
   it("names the half at each end of a range", () => {
-    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: AFTERNOON, endPart: FULL })).toBe("11 Dec afternoon – 13 Dec");
-    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: FULL, endPart: MORNING })).toBe("11 Dec – 13 Dec morning");
-    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: AFTERNOON, endPart: MORNING })).toBe(
-      "11 Dec afternoon – 13 Dec morning",
+    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: SECOND, endPart: FULL })).toBe("11 Dec second half – 13 Dec");
+    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: FULL, endPart: FIRST })).toBe("11 Dec – 13 Dec first half");
+    expect(text()({ start: "2026-12-11", end: "2026-12-13", startPart: SECOND, endPart: FIRST })).toBe(
+      "11 Dec second half – 13 Dec first half",
     );
   });
 
   it("speaks Russian from the ru catalogue", () => {
     const ru = withTestLocale("ru", () => renderHook(() => useLeaveSpanText()).result.current);
-    expect(ru({ start: "2026-12-11", end: "2026-12-11", startPart: MORNING, endPart: MORNING })).toBe("11 Dec, утро");
+    expect(ru({ start: "2026-12-11", end: "2026-12-11", startPart: FIRST, endPart: FIRST })).toBe("11 Dec, первая половина");
   });
 });

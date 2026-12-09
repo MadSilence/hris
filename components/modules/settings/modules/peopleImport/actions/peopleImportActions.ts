@@ -55,7 +55,7 @@ export async function discardPeopleImportAction(id: string): Promise<ActionResul
   }
 }
 
-/** The preview editor: cells changed, rows removed, the file checked again (IMPORT_NEXT_DESIGN.md § 9). */
+/** The preview editor: cells changed, rows removed, the file checked again. */
 export async function editPeopleImportRowsAction(input: {
   id: string;
   body: PeopleImportRowsEditRequest;

@@ -10,8 +10,8 @@ import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost } from "@/lib/companyAddress";
 
 /**
- * G1 "Join Acme": accepting an invitation with a password ends where a login ends — the session's cookies and the
- * welcome, or the second step's cookie and its route when the company requires a factor (sign-in-invitation).
+ * "Join Acme": accepting an invitation with a password ends where a login ends — the session's cookies and the
+ * welcome, or the second step's cookie and its route when the company requires a factor.
  * A route handler, not an action: it sets cookies.
  */
 export const POST = withErrorMiddleware(async (req) => {

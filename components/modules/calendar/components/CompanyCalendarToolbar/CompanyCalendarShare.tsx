@@ -29,7 +29,7 @@ type Props = {
 };
 
 /**
- * Share (N10c, N10d): the shared Share this view (`components/ui/SavedViews`), with what the calendar's link keeps —
+ * Share: the shared Share this view (`components/ui/SavedViews`), with what the calendar's link keeps —
  * the view's pill, the filter chips, the one person, "Month · from 12 Nov".
  */
 export const CompanyCalendarShare: FC<Props> = ({ href, viewName, fields, filters, personField, person, scale, from }) => {

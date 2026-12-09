@@ -10,7 +10,7 @@ export type StageTab = "app" | "login" | "email";
 
 export const STAGE_TABS: StageTab[] = ["app", "login", "email"];
 
-/** One quiet row of rings at the stage's bottom right (L1): five rings 44, the second in the accent, nodding. */
+/** One quiet row of rings at the stage's bottom right. */
 export function StageRings() {
   return (
     <svg aria-hidden className="appearance-stage-rings pointer-events-none" viewBox="0 0 420 128">
@@ -22,7 +22,7 @@ export function StageRings() {
 }
 
 type Props = PreviewProps & {
-  /** The colour being tried; the stage is an island in it (DESIGN_SYSTEM § 2), the rest of the page keeps the saved one. */
+  /** The colour being tried; the stage is an island in it, the rest of the page keeps the saved one. */
   accent: string | null;
   draft: boolean;
   address: string;
@@ -31,10 +31,8 @@ type Props = PreviewProps & {
 };
 
 /**
- * The stage (sign-in-appearance § Layout, L1): Mist from the column's gap to the window's right and bottom edges,
- * radius 32 on its left corners, one quiet row of rings in its corner; pills on top — Inside noddo · Login page · Email —
- * "Not saved yet" while there is a draft, the picked preview centred (it scrolls if the window is too small for it),
- * and the foot.
+ * The stage: the preview pills on top, "Not saved yet" while there is a draft, the picked preview centred (it
+ * scrolls if the window is too small for it), and the foot.
  */
 export function AppearanceStage({ accent, draft, address, viewerName, ...preview }: Props) {
   const t = useTranslations("settings.appearance.stage");

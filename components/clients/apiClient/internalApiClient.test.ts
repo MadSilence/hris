@@ -4,8 +4,7 @@ import {
 } from "@/components/clients/apiClient/internalApiClient";
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
 
-// jsdom refuses to touch window.location, so the path is set through history and the redirect is
-// observed on the wrapper the client calls.
+// jsdom refuses to touch window.location, so the redirect is observed on the wrapper the client calls.
 let assign: jest.SpyInstance;
 
 function mockLocation(pathname: string) {
@@ -72,8 +71,7 @@ describe("InternalApiClient", () => {
     expect((announced[0] as ForbiddenError).code).toBe("U00037");
   });
 
-  // An expired access token is not a dead session. Tokens last 30 minutes and the refresh token
-  // 30 days, so a working day used to end in a login screen with weeks of validity unused.
+  // An expired access token is not a dead session.
   it("renews the session on 401 and replays the request", async () => {
     const assign = mockLocation("/settings/general/departments");
     fetchMock
@@ -91,9 +89,7 @@ describe("InternalApiClient", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
-  // Rotating perm-hash (role edits, impersonation) leaves in-flight requests holding the previous
-  // token. They come back 401 even though the session is fine, and throwing the user out of it was
-  // the bug this covers.
+  // Rotating perm-hash leaves in-flight requests holding the previous token; they 401 while the session is fine.
   it("does not redirect on 401 when the session probe says the session is alive", async () => {
     const assign = mockLocation("/settings/general/departments");
     fetchMock
@@ -106,14 +102,7 @@ describe("InternalApiClient", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
-  /**
-   * The probe has to be a route that reaches Java.
-   *
-   * It was `/api/users/me`, which decodes the cookie on the Next server and never calls the backend
-   * — so it answered "alive" for any cookie at all, and the redirect below could not fire for a
-   * blocked account, a terminated user or a rotated perm-hash. Observed in a browser: the session
-   * was dead, `/auth/refresh` said 401, and the app rendered "403 Access denied".
-   */
+  /** The probe must reach Java: a route that only decodes the cookie on the Next server answers "alive" for any cookie. */
   it("probes a route that actually asks the backend", async () => {
     mockLocation("/settings/general/departments");
     fetchMock
@@ -126,8 +115,7 @@ describe("InternalApiClient", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/me/access", expect.any(Object));
   });
 
-  // A 304 is the probe's normal answer once useAccess has warmed its ETag, and it means the session
-  // is fine. Reading it as anything else would log people out on a cache hit.
+  // A 304 is the probe's normal answer once useAccess has warmed its ETag; it means the session is fine.
   it("treats a 304 from the probe as a live session", async () => {
     const assign = mockLocation("/settings/general/departments");
     fetchMock

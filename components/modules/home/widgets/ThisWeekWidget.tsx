@@ -21,11 +21,12 @@ import {
   fullName,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { givenName } from "@/models/user/personName";
 
 type HomeT = ReturnType<typeof useTranslations<"home">>;
 
-const nameOf = (item: Celebration, t: HomeT) => fullName(item.firstName, item.lastName) || t("card.unnamed");
-const firstOf = (item: Celebration, t: HomeT) => item.firstName?.trim() || nameOf(item, t);
+const nameOf = (item: Celebration, t: HomeT) => fullName(item) || t("card.unnamed");
+const firstOf = (item: Celebration, t: HomeT) => givenName(item) || nameOf(item, t);
 
 /** The sentence about one person today: "Marta's birthday is today", "Ana joins today", "Tomas: 5 years at the company today". */
 const todaySentence = (item: Celebration, t: HomeT) =>
@@ -39,11 +40,7 @@ const todaySentence = (item: Celebration, t: HomeT) =>
 const what = (item: Celebration, t: HomeT) =>
   item.kind === "BIRTHDAY" ? t("thisWeek.birthday") : item.kind === "NEW_JOINER" ? t("thisWeek.joins") : t("thisWeek.years", { count: item.years ?? 1 });
 
-/**
- * Confetti in the corner, only when someone celebrates today — the designers' drawing exactly (fix T2): the big ring in
- * the accent, the small ring in Ink, the dot and the stick in the second accent, the triangle a light tint of the
- * accent (`--confetti-2`, `--confetti-light` in styles/globals.css). Decoration — hidden from readers.
- */
+/** Confetti in the corner, only when someone celebrates today. Decoration, hidden from readers. */
 const Confetti: React.FC = () => (
   <svg viewBox="0 0 200 110" fill="none" aria-hidden className="pointer-events-none absolute -top-1 -right-2 h-[88px] w-[160px]">
     <circle cx="150" cy="30" r="11" fill="none" stroke="var(--accent)" strokeWidth="5" />
@@ -54,11 +51,7 @@ const Confetti: React.FC = () => (
   </svg>
 );
 
-/**
- * Whether today's people show as faces and a count rather than by name (the board LW06, "Three today": Small and
- * Medium name up to two people, Large up to three — T10–T12). Small with three today once listed all three and hid
- * the rest of the week (walk of 2026-11-19).
- */
+/** Whether today's people show as faces and a count rather than by name: Small and Medium name up to two, Large up to three. */
 export const showsFacesToday = (size: "S" | "M" | "L", todayCount: number): boolean =>
   todayCount >= (size === "L" ? 4 : 3);
 
@@ -66,7 +59,7 @@ const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDA
 
 /**
  * The last day of the company's week that holds `today` (both ISO dates), from the company's first day of the week
- * (`weekStartDay`, Monday unless the company says otherwise) — "Later this week" never reaches into the next one (H4).
+ * (`weekStartDay`, Monday unless the company says otherwise) — "Later this week" never reaches into the next one.
  */
 export const lastDayOfWeek = (today: string, weekStartDay: string | null | undefined): string => {
   const start = Math.max(0, WEEKDAYS.indexOf((weekStartDay ?? "MONDAY").toUpperCase()));
@@ -79,13 +72,7 @@ export const lastDayOfWeek = (today: string, weekStartDay: string | null | undef
 const keyOf = (item: Celebration) => `${item.kind}-${item.userId}`;
 const profileOf = (item: Celebration) => `/organization/people/${item.userId}/personal`;
 
-/**
- * A row of what is coming (the designers' widgets fixes T6, T8, T13), its day in the accent as the week names it
- * ("Thu", "Thu 12" in Large — A6):
- * - `s` — 22 high: avatar 22, 8, "Tomas" 13/22 500 + "5 years" tertiary, no "·"; the day 12/22.
- * - `m` — 32 high (padding 4 0): avatar 24, 8, "Tomas" 13/22 500 + "· 5 years" tertiary; the day 13/22.
- * - `l` — 34 high, two lines: avatar 28, 10, the name 13/17 500 over what 12/17 tertiary; the day 12/20.
- */
+/** A row of what is coming, its day in the accent as the week names it ("Thu", "Thu 12" in Large). */
 const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; preview?: boolean }> = ({ item, variant, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
@@ -129,7 +116,7 @@ const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; preview?: boo
             </span>
           </Link>
         </TooltipTrigger>
-        {/* A row cut with … keeps its whole text in a tooltip (T17). */}
+        {/* A row cut with … keeps its whole text in a tooltip. */}
         <TooltipContent title={name}>{what(item, t)}</TooltipContent>
       </Tooltip>
     </li>
@@ -152,10 +139,7 @@ const ListTooltip: React.FC<{ items: Celebration[]; title: string; withDay?: boo
   );
 };
 
-/**
- * Faces, at most three, then "+N" — a circle of the faces' size on the grey fill; hovering lists everyone under "Today"
- * (T10–T12). Every face has its white ring where they overlap.
- */
+/** Faces, at most three, then "+N"; hovering lists everyone. */
 const Faces: React.FC<{ items: Celebration[]; label: string; size: 22 | 28 | 32 | 48 }> = ({ items, label, size }) => {
   const t = useTranslations("home");
   return (
@@ -166,7 +150,7 @@ const Faces: React.FC<{ items: Celebration[]; label: string; size: 22 | 28 | 32 
             <PersonFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={size} />
           ))}
           {items.length > 3 && (
-            // "+N" sizes its digits as the faces' initials (A1: 32 → 11, 48 → 15), the container's own — at 48 it was 11.
+            // "+N" sizes its digits like the faces' initials.
             <span
               className={cn(
                 "@container z-10 flex items-center justify-center rounded-pill bg-mist text-secondary ring-2 ring-card",
@@ -186,7 +170,7 @@ const Faces: React.FC<{ items: Celebration[]; label: string; size: 22 | 28 | 32 
   );
 };
 
-/** "+3 more this week" with the next faces before it (T4, T15); hovering lists the rest of the week with its days. */
+/** "+3 more this week" with the next faces before it; hovering lists the rest of the week with its days. */
 const MoreThisWeek: React.FC<{ later: Celebration[]; faces?: boolean; ink?: boolean }> = ({ later, faces = true, ink }) => {
   const t = useTranslations("home");
   return (
@@ -216,10 +200,8 @@ const MoreThisWeek: React.FC<{ later: Celebration[]; faces?: boolean; ink?: bool
 };
 
 /**
- * Birthdays, work anniversaries and new joiners this week (`home-widgets` § 6): today first, then the rest of the week
- * by date. **No buttons** — the card only tells; a person opens their profile. Birthdays are only of people who chose
- * to show theirs, and never with a year — both the server's rule. Every state is drawn as the designers' widgets fixes
- * T4–T17 give it: Large is two columns with a hairline between them, its left one sitting at the bottom.
+ * Birthdays, work anniversaries and new joiners this week, today first. No buttons: a person opens their profile.
+ * Birthdays are only of people who chose to show theirs, and never with a year — both the server's rule.
  */
 export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -243,7 +225,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   }
 
   const day = query.data.from;
-  // The read is the next seven days; the widget is this week, to the company's last day of it (H4).
+  // The read is the next seven days; the widget is this week, to the company's last day of it.
   const weekEnd = lastDayOfWeek(day, company?.weekStartDay);
   const items = query.data.items.filter((item) => item.date <= weekEnd);
   const today = items.filter((item) => item.date === day);
@@ -279,7 +261,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
       ))}
     </ul>
   );
-  /** Large: the left column 218 wide at the bottom, a hairline with 24 on each side, the week on the right (T6, T14). */
   const large = (left: React.ReactNode) => (
     <div className="flex min-h-0 flex-1 gap-6">
       <div className="flex w-[218px] shrink-0 flex-col justify-end">{left}</div>
@@ -290,7 +271,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
       </div>
     </div>
   );
-  /** Medium: what today holds, a full-width hairline, 12, "Later this week", 12, the rows (T5, T8). */
   const medium = (top: React.ReactNode) => (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {top}
@@ -344,7 +324,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
 
   if (size === "S") {
     if (hero) {
-      // T4: gap 12, a spacer, the row (avatar 36, the sentence in a 168 column, two lines), then faces + "+3 more".
       return (
         <WidgetCard title={title} size={size} className="gap-3">
           {confetti}
@@ -360,7 +339,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
       );
     }
     if (many) {
-      // T10: faces 32 and the count beside them, then "+5 more this week" in Ink.
       return (
         <WidgetCard title={title} size={size} className="gap-3">
           {confetti}
@@ -390,7 +368,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   if (size === "M") {
     let top: React.ReactNode;
     if (hero) {
-      // T5: avatar 44, 10, the sentence Inter Tight 19/23 500.
       top = (
         <Link href={profileOf(hero)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 items-center gap-2.5">
           <PersonFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={44} />
@@ -398,7 +375,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
         </Link>
       );
     } else if (many) {
-      // T11: "Today", then faces 28 + "5 celebrations".
       top = (
         <div className="flex flex-col gap-2">
           <p className="text-hint font-medium text-tertiary">{t("card.today")}</p>
@@ -411,7 +387,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
         </div>
       );
     } else {
-      // T7: the label, then a pill per person.
       top = (
         <div className="flex flex-col gap-2">
           <p className="text-hint font-medium text-tertiary">{t("thisWeek.celebrationsToday", { count: today.length })}</p>
@@ -447,7 +422,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   // Large.
   let left: React.ReactNode;
   if (hero) {
-    // T6: avatar 64, 10, the sentence Inter Tight 24/28 500.
     left = (
       <Link href={profileOf(hero)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 flex-col items-start gap-2.5">
         <PersonFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={64} />
@@ -455,7 +429,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
       </Link>
     );
   } else if (many) {
-    // T12: faces 48 + "5 celebrations today".
     left = (
       <div className="flex min-w-0 flex-col items-start gap-2.5">
         <Faces items={today} label={t("card.today")} size={48} />
@@ -463,7 +436,6 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
       </div>
     );
   } else {
-    // T9: the count, 12, a pill per person — no "·", no "Today".
     left = (
       <div className="flex min-w-0 flex-col gap-3">
         <p className="text-home-sentence-l font-medium tracking-[-0.02em] text-primary">
@@ -497,7 +469,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   );
 };
 
-/** Small, two or three today: a row each — avatar 22, the name, what, "Today" in the accent. */
+/** Small, two or three today: a row each. */
 const TodayRowS: React.FC<{ item: Celebration; preview?: boolean }> = ({ item, preview }) => {
   const t = useTranslations("home");
   return (

@@ -61,13 +61,13 @@ export class DocumentsRoutes {
     return Response.json(data);
   }
 
-  /** What deleting a category touches (AQ-19), read by the dialog before it asks. */
+  /** What deleting a category touches, read by the dialog before it asks. */
   public async getCategoryDeleteImpact(id: string) {
     const data = await hrisDocumentsService.getCategoryDeleteImpact(id);
     return Response.json(data);
   }
 
-  /** The selection as one zip (D2); the ids ride the query, as a browser navigation sends them. */
+  /** The selection as one zip; the ids ride the query, as a browser navigation sends them. */
   public async downloadZip(req: Request) {
     const ids = new URL(req.url).searchParams.getAll("ids");
     const backendResponse = await hrisDocumentsService.downloadZip(ids);

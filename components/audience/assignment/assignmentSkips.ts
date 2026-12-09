@@ -4,6 +4,7 @@ import type {
   AssignmentSkippedUser,
 } from "@/api/modules/assignments/dto/AssignmentDTO";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
+import { displayName } from "@/models/user/personName";
 
 const REASON_KEY = {
   DUPLICATE: "duplicate",
@@ -15,29 +16,19 @@ const REASON_KEY = {
   DOMAIN_ERROR: "domainError",
 } as const satisfies Record<AssignmentSkipReason, string>;
 
-/**
- * Why the assignment engine passed someone over, in words.
- *
- * The engine has always reported this — `skipped[]` comes back with a reason per person — and the
- * screens have always thrown it away. The result was a confirmation dialog that closed on "success"
- * while nothing had happened: drag an archived colleague onto a team, confirm, watch the chip stay
- * exactly where it was.
- */
+/** Why the assignment engine passed someone over, in words. */
 export function skipReasonText(reason: AssignmentSkipReason, t: AccessTranslator): string {
   return t(`audience.skips.reasons.${REASON_KEY[reason] ?? "domainError"}`);
 }
 
 function personName(user: AssignmentSkippedUser): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  const name = displayName(user);
   return name || user.email;
 }
 
 /**
- * A sentence for what the apply skipped, or null when it skipped nothing.
- *
- * One person gets named — that is the drag-and-drop case, where the answer to "why did nothing
- * happen" has to be specific. Several get counted per reason, because a bulk assign that lists
- * thirty names is not a message anyone reads.
+ * A sentence for what the apply skipped, or null when it skipped nothing. One person is named (the drag-and-drop
+ * case); several are counted per reason.
  */
 export function describeSkips(
   skipped: AssignmentSkippedUser[],
@@ -62,10 +53,8 @@ export function describeSkips(
 }
 
 /**
- * The message to raise when an apply that was meant to move one person did nothing.
- *
- * Only a completely empty result counts as a failure: a bulk apply that added nine of ten people did
- * work, and the note about the tenth belongs next to the result, not in place of it.
+ * The message to raise when an apply meant to move one person did nothing. Only a completely empty result counts:
+ * a bulk apply that added nine of ten did work.
  */
 export function assignmentSkippedEverything(
   result: AssignmentApplyDTO | undefined,

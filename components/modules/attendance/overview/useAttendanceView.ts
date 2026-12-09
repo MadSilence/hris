@@ -8,11 +8,9 @@ import type { FilterDTO } from "@/models/user/fields";
 import { monthOf, monthPeriod } from "@/components/modules/attendance/lib";
 
 /**
- * What the Attendance overview is looking at — a month or a picked range, the search and the filters —
- * held in the URL, so coming back from a person lands on the same view and a link reproduces it.
- *
- * `month=yyyy-MM`, or `from` and `to` for a range; neither means the current month. The current
- * month counts expected days to today, a range to its end (`monthPeriod`).
+ * What the Attendance overview is looking at — month or range, search, filters — held in the URL, so coming back from
+ * a person lands on the same view and a link reproduces it. `month=yyyy-MM`, or `from` and `to`; neither means the
+ * current month.
  */
 export type AttendanceView = {
   month: string;

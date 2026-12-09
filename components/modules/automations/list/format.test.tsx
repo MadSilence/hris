@@ -4,13 +4,13 @@ import { useWhen } from "./format";
 
 const when = () => renderHook(() => useWhen()).result.current;
 const locale = () => renderHook(() => useDisplayLocale()).result.current;
-// A company outside the US writes 24-hour times (owner, 2026-11-18); the tests run as one.
+// A company outside the US writes 24-hour times; the tests run as one.
 const hhmm = (date: Date) =>
   new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 
 describe("useWhen", () => {
-  // The backend's LocalDateTime is a UTC wall clock with no zone. Read as local time it put Activity's When an offset
-  // away from the run window's "started" (walk of 2026-11-12). The check bites wherever jest's zone is not UTC.
+  // The backend's LocalDateTime is a UTC wall clock with no zone; read as local time it put Activity's When an offset
+  // away from the run window's "started". The check bites wherever jest's zone is not UTC.
   it("reads a moment without a zone as UTC, like the run window", () => {
     const now = new Date("2026-11-12T22:00:00Z");
     expect(when()("2026-11-12T20:26:00", true, now)).toContain(hhmm(new Date("2026-11-12T20:26:00Z")));

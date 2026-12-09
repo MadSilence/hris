@@ -39,10 +39,8 @@ type Props = {
 );
 
 /**
- * New folder and Icon and color (documents-tab T03, DT6, DT20): a live tile on top; Name (new folder only); Color as
- * eight round dots 22, the picked one ringed; Icon as tiles in rows of eight (58 × 38, radius 8, a hairline — the
- * picked one accent-subtle with an accent border and the icon in the accent). Every colour keeps its name for a
- * screen reader: the colour is never the only signal.
+ * New folder and Icon and color: a live tile on top; Name (new folder only); Color as eight dots; Icon as tiles in rows
+ * of eight. Every colour keeps its name for a screen reader: the colour is never the only signal.
  */
 export const FolderLookDialog: React.FC<Props> = (props) => {
   const { userId, onCloseAction, onSavedAction } = props;

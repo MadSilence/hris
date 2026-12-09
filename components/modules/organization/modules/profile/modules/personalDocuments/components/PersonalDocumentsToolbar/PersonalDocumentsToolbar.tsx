@@ -15,17 +15,13 @@ type PersonalDocumentsToolbarProps = {
   onCreateFolder: () => void;
   /** Hides the Add menu for a reader — the backend would reject the call anyway. */
   canEdit?: boolean;
-  /** "Request" beside Add (documents-requests R05): only for those who may ask the person for documents. */
+  /** "Request" beside Add: only for those who may ask the person for documents. */
   onRequest?: () => void;
-  /** Trash, a secondary button with its label (documents-tab § 1); absent for those who cannot manage. */
+  /** Trash, a secondary button with its label; absent for those who cannot manage. */
   onOpenTrash?: () => void;
 };
 
-/**
- * The tab's toolbar (documents-tab § 1): Search on the left, 260 wide; on the right Trash, then Request where it is
- * offered, then Add — Upload files · New folder. The views replaced the starred toggle; Who can see sorts instead of
- * filtering.
- */
+/** The tab's toolbar: Search on the left; Trash, Request where it is offered, then Add on the right. */
 export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> = ({
   search,
   onSearchChange,

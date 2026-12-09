@@ -9,7 +9,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
-import { useDateFormatter } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryChangeItemDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -18,10 +18,8 @@ import { YearPills } from "../components/YearPills";
 import { useSalaryChanges } from "../hooks/useSalaryQueries";
 
 /**
- * All changes (SK13, SK13b, SK13c): a centred window, 780, as the time-off balance history. A grey "Now" card with
- * Change salary; year pills; one line per change — the date in its own column, the amount and its % chip, why with the
- * note under it (it wraps), who changed it quiet on the right (avatar 20 and the name, cut at 160 with the light
- * tooltip). The scheduled change first, on the accent tint, with a "Scheduled" tag. Hide amounts here is the tab's.
+ * All changes: a "Now" card with Change salary, year pills, one line per change — the date, the amount and its % chip,
+ * why with its note, who changed it. The scheduled change first, tagged "Scheduled". Hide amounts here is the tab's.
  */
 export function AllChangesDialog({
   open,
@@ -37,7 +35,7 @@ export function AllChangesDialog({
   onChangeSalary: () => void;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const [year, setYear] = useState<number | null>(null);
   const { data, isLoading, error, refetch } = useSalaryChanges(userId, year, open);
@@ -103,7 +101,7 @@ function ChangeRow({
   item: SalaryChangeItemDTO;
   last: boolean;
   money: ReturnType<typeof useMoney>["money"];
-  formatDate: ReturnType<typeof useDateFormatter>;
+  formatDate: ReturnType<typeof useSalaryDate>;
 }) {
   const t = useTranslations("salary");
   const { percent } = useMoney();

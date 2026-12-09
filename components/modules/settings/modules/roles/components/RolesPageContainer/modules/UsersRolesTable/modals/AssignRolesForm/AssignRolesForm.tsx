@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/ta
 import { useRoleAccessPreview } from "@/components/modules/settings/modules/roles/hooks/useRoleAccessPreview";
 import { ResolvedAccessPanel } from "./ResolvedAccessPanel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayName } from "@/models/user/personName";
 
 export type AssignRolesFormValues = {
   roleIds: string[];
@@ -170,7 +171,7 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
   };
 
   const fullName =
-    `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() ||
+    displayName(user ?? {}) ||
     user?.email ||
     t("roles.assign.fallbackUser");
 
@@ -238,11 +239,9 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
           ) : (
             visibleRoles.map((role) => {
               const checked = formik.values.roleIds.includes(role.id);
-              // Default is always on; System Owner can only be granted/revoked by an owner — an Admin
-              // assigns every other role, Admin included, but never this one (A-3, A-4). Admin is
-              // pre-ticked for nobody: it is held by whoever holds it, like any role. An
-              // archived role can be taken away but never put back — unticking it is the only
-              // move left, so the box locks again once it is clear.
+              // Default is always on; System Owner can only be granted or revoked by an owner (an Admin
+              // assigns every other role). An archived role can be taken away but never put back, so
+              // the box locks again once it is clear.
               const locked =
                 role.isDefault
                 || (role.systemOwner && !iAmOwner)

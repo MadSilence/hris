@@ -31,8 +31,9 @@ import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
 import type { DocumentFolderDTO } from "@/api/modules/documents/dto";
 import type { TagColor } from "@/lib/theme/tags";
+import { isDocumentsDrag, readDraggedDocuments } from "../../utils";
 
-/** The folder's icon in its colour's bar shade (V2-List: Contracts' icon in Berry #8E1F5C, DT7). */
+/** The folder's icon in its colour's bar shade. */
 const ICON_TEXT: Record<TagColor, string> = {
   gray: "text-tag-gray-bar",
   berry: "text-tag-berry-bar",
@@ -49,8 +50,8 @@ const ICON_TEXT: Record<TagColor, string> = {
 };
 
 /**
- * The sixteen icons a folder may carry (documents-tab T03, DT6, DT20; the owner's R15, 2026-11-23), in the designers'
- * order — two rows of eight, the plain folder first. Stored by key (`document_folders.icon`, any `[a-z0-9-]` key).
+ * The sixteen icons a folder may carry, in the designers' order — two rows of eight, the plain folder first. Stored by
+ * key (`document_folders.icon`, any `[a-z0-9-]` key).
  */
 export const FOLDER_ICONS = {
   folder: Folder01Icon,
@@ -75,10 +76,7 @@ export const FOLDER_ICON_KEYS = Object.keys(FOLDER_ICONS) as FolderIconKey[];
 
 const has = (map: object, key: string): boolean => Object.prototype.hasOwnProperty.call(map, key);
 
-/**
- * A folder's icon. A key of the ten offered before R15 (the hub's set — briefcase, shield, heart, file, book, building,
- * people) is still drawn as it was, so no stored folder changes; it is only no longer offered. Unknown: the folder.
- */
+/** A folder's icon. A key no longer offered is still drawn as it was, so no stored folder changes. Unknown: the folder. */
 export const folderIcon = (key: string | null | undefined): IconSvgElement => {
   if (!key) return Folder01Icon;
   if (has(FOLDER_ICONS, key)) return FOLDER_ICONS[key as FolderIconKey];
@@ -97,12 +95,39 @@ type PersonalDocumentsFolderCardProps = {
   onChangeLook?: (folder: DocumentFolderDTO) => void;
   /** Files dropped on the tile go into this folder (documents-tab, FolderTile's drop-target state). */
   onDropFiles?: (folder: DocumentFolderDTO, files: File[]) => void;
+  /** Uploaded files dragged from the list onto the tile move into this folder. */
+  onDropDocuments?: (folder: DocumentFolderDTO, ids: string[]) => void;
 };
 
-/**
- * A folder tile (documents-tab, `FolderTile`): Drive-style, above the files — the icon in the folder's colour on a white
- * 40 tile, the name, "N files", and ⋯ with Upload here · Rename · Icon and color · — Delete folder.
- */
+/** The tab above the body, as the tile draws it. */
+const TAB_W = 72;
+const TAB_H = 10;
+const BODY_H = 68;
+const R_TAB = 10;
+const R_BODY = 16;
+
+/** The drop target's dashed line follows the whole folder shape, its tab included — a box outline cannot. */
+const folderOutline = (width: number): string => {
+  const s = 0.75;
+  const h = TAB_H + BODY_H;
+  return [
+    `M ${s} ${h - s - R_BODY}`,
+    `L ${s} ${s + R_TAB}`,
+    `A ${R_TAB} ${R_TAB} 0 0 1 ${s + R_TAB} ${s}`,
+    `L ${TAB_W - s - R_TAB} ${s}`,
+    `A ${R_TAB} ${R_TAB} 0 0 1 ${TAB_W - s} ${s + R_TAB}`,
+    `L ${TAB_W - s} ${TAB_H + s}`,
+    `L ${width - s - R_BODY} ${TAB_H + s}`,
+    `A ${R_BODY} ${R_BODY} 0 0 1 ${width - s} ${TAB_H + s + R_BODY}`,
+    `L ${width - s} ${h - s - R_BODY}`,
+    `A ${R_BODY} ${R_BODY} 0 0 1 ${width - s - R_BODY} ${h - s}`,
+    `L ${s + R_BODY} ${h - s}`,
+    `A ${R_BODY} ${R_BODY} 0 0 1 ${s} ${h - s - R_BODY}`,
+    "Z",
+  ].join(" ");
+};
+
+/** A folder tile, Drive-style, above the files: the icon in the folder's colour, the name, "N files", and ⋯. */
 export const PersonalDocumentsFolderCard: React.FC<PersonalDocumentsFolderCardProps> = ({
   folder,
   fileCount,
@@ -112,37 +137,64 @@ export const PersonalDocumentsFolderCard: React.FC<PersonalDocumentsFolderCardPr
   onUploadHere,
   onChangeLook,
   onDropFiles,
+  onDropDocuments,
 }) => {
   const t = useTranslations("organization");
   const iconText = ICON_TEXT[toTagColor(folder.color)] ?? ICON_TEXT.gray;
-  const [target, setTarget] = React.useState(false);
+  const tileRef = React.useRef<HTMLDivElement>(null);
+  // Something is over the tile: its width then, for the outline.
+  const [target, setTarget] = React.useState<{ width: number } | null>(null);
   const takesFiles = (e: React.DragEvent) => Boolean(onDropFiles) && e.dataTransfer.types.includes("Files");
+  const takesDocuments = (e: React.DragEvent) => Boolean(onDropDocuments) && isDocumentsDrag(e.dataTransfer);
 
   return (
     <div
+      ref={tileRef}
       className={cn(
-        // V2-List (DT7): the Drive-style folder — a tab on the top left (72 × 12), the body square under it, 68 high.
+        // The Drive-style folder: a tab on the top left, the body under it.
         "group relative mt-2.5 flex h-[68px] items-center gap-1 rounded-card rounded-tl-none bg-mist py-3.5 pr-2 pl-3.5",
         "before:absolute before:-top-2.5 before:left-0 before:h-3 before:w-[72px] before:rounded-t-popover before:bg-mist before:content-['']",
-        target && "bg-accent-subtle ring-2 ring-accent before:bg-accent-subtle",
+        target && "bg-accent-subtle before:bg-accent-subtle",
       )}
       onDragOver={(e) => {
-        if (!takesFiles(e)) return;
+        const documents = takesDocuments(e);
+        if (!documents && !takesFiles(e)) return;
         e.preventDefault();
         e.stopPropagation();
-        setTarget(true);
+        e.dataTransfer.dropEffect = documents ? "move" : "copy";
+        if (!target) setTarget({ width: tileRef.current?.offsetWidth ?? 0 });
       }}
-      onDragLeave={() => setTarget(false)}
+      onDragLeave={(e) => {
+        // Leaving for one of the tile's own children is still over the tile.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTarget(null);
+      }}
       onDrop={(e) => {
-        if (!takesFiles(e)) return;
+        const documents = takesDocuments(e);
+        if (!documents && !takesFiles(e)) return;
         // The folder takes it, not the tab around it.
         e.preventDefault();
         e.stopPropagation();
-        setTarget(false);
+        setTarget(null);
+        if (documents) {
+          const ids = readDraggedDocuments(e.dataTransfer);
+          if (ids.length > 0) onDropDocuments?.(folder, ids);
+          return;
+        }
         const files = Array.from(e.dataTransfer.files ?? []);
         if (files.length > 0) onDropFiles?.(folder, files);
       }}
     >
+      {target && (
+        <svg
+          aria-hidden
+          data-slot="drop-outline"
+          width={target.width}
+          height={TAB_H + BODY_H}
+          className="pointer-events-none absolute -top-2.5 left-0 overflow-visible"
+        >
+          <path d={folderOutline(target.width)} fill="none" className="stroke-accent-ring" strokeWidth={1.5} strokeDasharray="4 3" />
+        </svg>
+      )}
       <button type="button" onClick={() => onOpen(folder)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-card">
           <Icon icon={folderIcon(folder.icon)} className={iconText} />
@@ -183,7 +235,7 @@ export const PersonalDocumentsFolderCard: React.FC<PersonalDocumentsFolderCardPr
   );
 };
 
-/** The tile's look in the other places a folder is named — the Move to… list (T06). */
+/** The tile's look in the other places a folder is named — the Move to… list. */
 export const FolderGlyph: React.FC<{ folder: Pick<DocumentFolderDTO, "icon" | "color">; className?: string }> = ({ folder, className }) => (
   <Icon icon={folderIcon(folder.icon)} size="sm" className={cn(TAG_CLASSES[toTagColor(folder.color)].text, className)} />
 );

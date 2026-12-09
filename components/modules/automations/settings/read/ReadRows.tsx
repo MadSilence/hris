@@ -6,15 +6,14 @@ import { cn } from "@/lib/cn";
 
 export type ReadRow = {
   icon: IconSvgElement;
-  /** The value, 14/500. */
   value: React.ReactNode;
   /** A grey line under it saying what it is. */
   caption?: React.ReactNode;
 };
 
 /**
- * Read mode for something live (R3, R4; PRODUCT-RULES § Controls): no disabled inputs — each value an icon row, a
- * grey 16 icon, the value 14/500 and a grey line under it saying what it is.
+ * Read mode for something live: no disabled inputs — each value an icon row with a grey line under it saying what it
+ * is.
  */
 export const ReadRows: React.FC<{ rows: ReadRow[]; className?: string }> = ({ rows, className }) => (
   <ul className={cn("flex flex-col gap-[18px]", className)}>

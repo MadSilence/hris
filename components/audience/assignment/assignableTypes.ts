@@ -1,9 +1,8 @@
 import type { AssignableType } from "@/models/automations";
 
 /**
- * The module path each assignment surface talks to, and the assignable type the engine knows it by.
- * The modal speaks module paths (`/offices/{id}/assignments/apply`); the live rules, the history and
- * the provenance speak types (`OFFICE`). One map, so the two never disagree.
+ * Module path of each assignment surface → the assignable type the engine knows it by. The modal speaks paths;
+ * live rules, history and provenance speak types. One map, so the two never disagree.
  */
 export const ASSIGNABLE_TYPE_BY_BASE_PATH: Record<string, AssignableType> = {
   "/roles": "ROLE",

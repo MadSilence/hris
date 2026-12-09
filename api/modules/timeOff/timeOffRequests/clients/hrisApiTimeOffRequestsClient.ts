@@ -37,7 +37,7 @@ export class HrisApiTimeOffRequestsClient {
     endDate: string,
     parts: TimeOffDayParts = {},
   ): Promise<TimeOffRequestDurationDTO> {
-    // The halves ride only when there are some: absent is a whole day on the server too (TIME_OFF.md § "Half days" 3).
+    // The halves ride only when there are some: absent is a whole day on the server too.
     const qs = new URLSearchParams({
       assignmentId,
       startDate,
@@ -70,7 +70,7 @@ export class HrisApiTimeOffRequestsClient {
     return timeOffRequestMapper.mapTimeOffRequestDTO(dto);
   }
 
-  /** The request with everything its decision needs (WALK_QUESTIONS § 7). */
+  /** The request with everything its decision needs. */
   public async getDecisionContext(id: string): Promise<TimeOffDecisionContext> {
     const dto = await hrisApiClient.get<TimeOffDecisionContextDTO>(`${this.REQUESTS_PATH}/${id}/decision-context`);
     return {
@@ -84,7 +84,7 @@ export class HrisApiTimeOffRequestsClient {
       answeringOnBehalfOfName: dto.answeringOnBehalfOfName ?? null,
       canDecideAnyway: dto.canDecideAnyway ?? false,
       steps: dto.steps ?? [],
-      // Home's deck reads both ("wants 3 days of vacation", "3 working days"); the mapping dropped them (walk of 2026-11-19).
+      // Home's deck reads both ("wants 3 days of vacation", "3 working days").
       leaveTypeName: dto.leaveTypeName ?? null,
       workingDays: dto.workingDays ?? false,
       chain: dto.chain ?? null,
@@ -130,12 +130,6 @@ export class HrisApiTimeOffRequestsClient {
     );
   }
 
-  /**
-   * The approver's answer to a cancellation the employee asked for.
-   *
-   * Two calls rather than one with a flag, mirroring the backend: they are different decisions and
-   * the journal should say which one was taken without anyone reading a boolean.
-   */
   public async edit(
     id: string,
     body: EditTimeOffRequestRequest
@@ -146,6 +140,7 @@ export class HrisApiTimeOffRequestsClient {
     );
   }
 
+  /** The approver's answer to a requested cancellation — two calls, not a flag, so the journal names the decision. */
   public async confirmCancellation(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
       `${this.REQUESTS_PATH}/${id}/cancellation/confirm`

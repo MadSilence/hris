@@ -5,7 +5,7 @@ import type { UnsubscribeResult } from "@/models/email";
 type Props = { searchParams: Promise<{ token?: string }> };
 
 /**
- * Where an email's "Stop these emails" link lands (EMAIL_NOTIFICATIONS_DESIGN.md § 9.2). No session: the signed
+ * Where an email's "Stop these emails" link lands. No session: the signed
  * token is the credential. The page reads what the token is about on the server; switching the emails off is
  * done by the page itself once it is open, so a mail scanner that only fetches the link changes nothing.
  */

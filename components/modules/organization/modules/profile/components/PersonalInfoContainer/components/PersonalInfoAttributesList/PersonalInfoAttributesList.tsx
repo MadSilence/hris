@@ -62,10 +62,8 @@ export const PersonalInfoAttributesList = forwardRef<HTMLDivElement, Props>(
     return (
       <section ref={ref} className="relative h-full min-h-0 overflow-y-auto pr-1">
         {/*
-          Each block carries its own pencil; Save is not in any block but in the bar stuck to the
-          bottom of this area, which appears as soon as something changed and saves every open
-          block in one request. It used to be per block — and before that one page-wide Edit with
-          Save above a form the reader had scrolled past.
+          Each block carries its own pencil; Save is in the bar stuck to the bottom of this area, which appears as
+          soon as something changed and saves every open block in one request.
         */}
         {leadingSections?.map((section) => (
           <div

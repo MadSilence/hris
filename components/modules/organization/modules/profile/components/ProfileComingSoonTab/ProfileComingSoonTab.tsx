@@ -10,13 +10,7 @@ type Props = {
   tab: "publicProfile" | "salary" | "tasks" | "notes";
 };
 
-/**
- * What a profile tab that is not built yet opens.
- *
- * The profile's counterpart of `ComingSoonSettingsPage`: the tab is there so the shape of the profile
- * is visible, and the panel says plainly that nothing is behind it rather than showing invented data.
- * One component, not a copy per tab, so the day a tab is built there is one page to replace.
- */
+/** What a profile tab that is not built yet opens — one component, so the day a tab is built there is one page to replace. */
 export const ProfileComingSoonTab: React.FC<Props> = ({ tab }) => {
   const t = useTranslations("organization");
   return (

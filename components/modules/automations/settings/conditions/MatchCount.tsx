@@ -15,9 +15,8 @@ export const initialsOf = (name: string | null): string => {
 };
 
 /**
- * "48 people match · See who" on accent-subtle, radius 10 (`automations-editor` § Values, the designers' fixes E8): the
- * first three faces — 28, in each person's colours, overlapping — the count in bold, and a popover with the people the
- * check returned.
+ * "48 people match · See who": the first three faces, overlapping, the count in bold, and a popover with the people
+ * the check returned.
  */
 export const MatchCount: React.FC<{ count: Count }> = ({ count }) => {
   const t = useTranslations("automationsSettings");

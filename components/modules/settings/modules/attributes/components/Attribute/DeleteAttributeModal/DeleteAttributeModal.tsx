@@ -83,11 +83,8 @@ export const DeleteAttributeModal: FC<DeleteAttributeModalProps> = ({
                 )}
 
                 {/*
-                  Three outcomes, not two. This block read `impact &&` alone, so "we have not asked
-                  yet" and "we asked and could not get an answer" both rendered as silence \u2014 and
-                  silence here is indistinguishable from "this attribute has no values", which is
-                  the one thing the reader is trying to find out before pressing Delete. The pattern
-                  is `DeleteRoleModal`, one folder away.
+                  Three outcomes: loading, failed and answered. Silence would read as "this attribute
+                  has no values", which is what the reader wants to know before pressing Delete.
                 */}
                 {isImpactLoading && <p>{t("impactLoading")}</p>}
 
@@ -126,9 +123,8 @@ export const DeleteAttributeModal: FC<DeleteAttributeModalProps> = ({
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
 
           {/*
-            Disabled *only* while the question is still open. Once the answer is in \u2014 or once we
-            know it is not coming \u2014 the decision is the admin's to make; refusing to delete because
-            an impact endpoint is down would be a second failure on top of the first.
+            Disabled only while the impact is loading: an impact endpoint that is down must not also
+            block the delete.
           */}
           <AlertDialogAction
             disabled={isLoading || isImpactLoading}

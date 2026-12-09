@@ -13,7 +13,7 @@ import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/util
 import { cn } from "@/lib/cn";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
 
-/** Six lines of 26 px, then the text scrolls inside (A02). */
+/** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
 
 type Row = { key: string; group: "people" | "do" | "ask"; label: string; detail?: string | null; avatarUrl?: string | null; run: () => void };
@@ -22,13 +22,10 @@ const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
- * The box next to the greeting (`home` spec, A01–A02; the designers' Home fixes H1, H16): ask, search or tell noddo
- * what to do. Focused, it **takes the whole greeting row** — the container's left edge to its right — on the same
- * bottom line as the closed box, and grows upward for the text and the chips; the greeting fades out meanwhile
- * (`onOpenChange`). What it finds opens **under** it, over the cards. The greeting row must be `relative`. **A stub where the
- * assistant goes** (DECISIONS.md § "The home redesign"): People are quick search's, Do is a short list of Home's own
- * actions, and *Ask noddo* says the assistant is on its way and sends nothing. `/` focuses it from anywhere on Home;
- * Esc closes it and keeps the text.
+ * The box next to the greeting: ask, search or tell noddo what to do. Focused, it takes the whole greeting row and
+ * grows upward; the greeting fades meanwhile (`onOpenChange`), and what it finds opens under it. The greeting row must
+ * be `relative`. A stub where the assistant goes: People are quick search's, Do is Home's own actions, *Ask noddo*
+ * sends nothing. `/` focuses it from anywhere on Home; Esc closes it and keeps the text.
  */
 export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: boolean) => void; className?: string }> = ({
   onEditHome,
@@ -40,7 +37,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
   const { userId } = useCurrentUser();
   const requestTimeOff = useRequestTimeOff();
   const [open, setOpen] = useState(false);
-  // The greeting fades while the box is open (H1).
+  // The greeting fades while the box is open.
   useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
   const [text, setText] = useState("");
   const [active, setActive] = useState(-1);

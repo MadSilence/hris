@@ -1,6 +1,6 @@
-# The web app's pipeline (PRODUCTION_READINESS_DESIGN.md § 9), moved from GitHub Actions on 2026-12-04.
+# The web app's pipeline.
 # Step 1, every push to master and every merge request: the checks. Step 2, master only: the image (Dockerfile)
-# pushed to this project's container registry and deployed to staging (HARDENING_PLAN 7.9). Step 3, production,
+# pushed to this project's container registry and deployed to staging. Step 3, production,
 # is a manual job added when production exists. The weekly dependency update is the `renovate` job, which runs
 # only from a pipeline schedule.
 
@@ -52,14 +52,14 @@ checks:
     - npm run lint
     - npm test -- --ci
     # The build is a check of its own: a `"use server"` export that is not an async function, or a
-    # server-only import in a client file, passes tsc and jest and fails only here (hris/CLAUDE.md).
+    # server-only import in a client file, passes tsc and jest and fails only here.
     - npm run build
 
 audit:
   extends: .check
   image: node:24
   timeout: 10m
-  # Runtime packages only, high and critical only (S16): a dev tool's advisory does not reach a user,
+  # Runtime packages only, high and critical only: a dev tool's advisory does not reach a user,
   # and a moderate one is read in Renovate's dashboard rather than failing every push.
   script:
     - npm audit --omit=dev --audit-level=high
@@ -83,7 +83,7 @@ secrets:
       gitleaks git --log-opts="$range" --redact --verbose .
 
 # Master only: `checks` already builds the app on every pipeline, and a second build inside Docker would spend the
-# Free plan's 400 compute minutes on every merge request. Staging and production run the same image (PRD § 9).
+# Free plan's 400 compute minutes on every merge request. Staging and production run the same image.
 docker-image:
   extends: .check
   image: docker:29
@@ -97,7 +97,7 @@ docker-image:
     DOCKER_TLS_CERTDIR: /certs
   script:
     - docker build --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
-    # Not root (S12), as the backend's image; a later edit that loses `USER` would pass every other check.
+    # Not root, as the backend's image; a later edit that loses `USER` would pass every other check.
     - |
       user=$(docker image inspect "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" --format '{{.Config.User}}')
       echo "image user: '$user'"
@@ -133,7 +133,7 @@ deploy-staging:
   script:
     - ssh -i "$STAGING_SSH_KEY" "deploy@$STAGING_SSH_HOST" "/opt/noddo/deploy.sh web $CI_COMMIT_SHORT_SHA"
 
-# Weekly update merge requests for the packages and the CI images (S16), in place of Dependabot.
+# Weekly update merge requests for the packages and the CI images, in place of Dependabot.
 # Runs from a pipeline schedule (Build → Pipeline schedules) with RENOVATE_TOKEN set as a masked
 # CI/CD variable on the group: a token with the api and write_repository scopes. The rules it
 # applies are renovate.json.

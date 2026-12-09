@@ -7,7 +7,6 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
-/* Sections separated by hairlines; a section opens with the reorder timing and closes without animating. */
 function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
 }

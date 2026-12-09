@@ -9,20 +9,20 @@ import type {
   SignatureSubmission,
 } from "../dto";
 
-/**
- * The seam for signing and the Documents section: every transport — a route handler, a server action, a server
- * component — comes through here (hris/CLAUDE.md § "API Communication").
- */
-/** A signer's photo as a URL the browser can load (B5) — the backend sends its own path. */
+/** A signer's photo as a URL the browser can load — the backend sends its own path. */
 const withPhotos = (envelope: EnvelopeDTO): EnvelopeDTO => ({
   ...envelope,
   signers: envelope.signers.map((s) => ({ ...s, avatarUrl: resolveBackendAssetUrl(s.avatarUrl) })),
 });
 const allWithPhotos = async (envelopes: Promise<EnvelopeDTO[]>) => (await envelopes).map(withPhotos);
-/** The same for a row of the Documents section that names a person (B8). */
+/** The same for a row of the Documents section that names a person. */
 const photo = (url?: string | null) => resolveBackendAssetUrl(url);
 const oneWithPhotos = async (envelope: Promise<EnvelopeDTO>) => withPhotos(await envelope);
 
+/**
+ * The seam for signing and the Documents section: every transport — a route handler, a server action, a server
+ * component — comes through here.
+ */
 export class HrisApiSigningService {
   send = (body: SendForSignatureRequest) => oneWithPhotos(hrisApiSigningClient.send(body));
   forPerson = (userId: string) => allWithPhotos(hrisApiSigningClient.forPerson(userId));

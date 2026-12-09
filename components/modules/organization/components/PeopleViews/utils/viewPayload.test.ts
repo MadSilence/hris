@@ -7,7 +7,6 @@ const field = (id: string): FieldDTO =>
   partialMock<FieldDTO>({ id, key: id, label: id, isSystem: id.startsWith("sys:") });
 
 describe("applyPayload", () => {
-  /** Found by the walk of 2026-10-26: such a view threw in the click handler and was never applied. */
   it("treats a sort with no field id as no sort instead of throwing", () => {
     const payload = {
       columns: ["sys:first_name", "sys:email"],

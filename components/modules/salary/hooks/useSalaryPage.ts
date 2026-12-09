@@ -23,8 +23,8 @@ const common = (query: SalaryPageQuery) => ({
 });
 
 /**
- * The Pay period tab (SL01–SL16, SALARY_DESIGN.md § 7.3): every person of the reader's scope for one period, with the
- * currency counts and the totals. `periodStart` null opens on the last finished period (Q7). No paging: the pills'
+ * The Pay period tab: every person of the reader's scope for one period, with the
+ * currency counts and the totals. `periodStart` null opens on the last finished period. No paging: the pills'
  * counts and the pinned totals are over all of them, and grouping is done here.
  */
 export const usePayPeriodReport = (periodStart: string | null, query: SalaryPageQuery) => {
@@ -37,7 +37,7 @@ export const usePayPeriodReport = (periodStart: string | null, query: SalaryPage
   });
 };
 
-/** The Salaries tab (SL17–SL22): everyone's current salary, last raise, since and next change; totals a month. */
+/** The Salaries tab: everyone's current salary, last raise, since and next change; totals a month. */
 export const useSalariesReport = (query: SalaryPageQuery, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<SalarySalariesReportDTO>({

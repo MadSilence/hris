@@ -9,15 +9,10 @@ import {
 import { clearSessionCookies, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 
 /**
- * Trades the refresh token for a new pair. The backend rotates the refresh token on every call (R1.1),
- * so the new one is written back every time.
+ * Trades the refresh token for a new pair; the backend rotates it on every call, so the new one is written back.
  *
- * Two refusals are not the end of the session:
- * - **`REFRESH_RACE`** — another tab of this browser renewed the same session a moment ago. The tabs
- *   share the cookie jar, so this browser already holds the new cookies; the answer tells the caller
- *   to retry its request rather than sign out.
- * - every other 401 is: the cookies are cleared, so the next page goes to sign-in instead of trying a
- *   token the server has already refused.
+ * `REFRESH_RACE` (another tab just renewed; the shared cookie jar already holds the new cookies) tells the caller to
+ * retry rather than sign out. Every other 401 clears the cookies, so the next page goes to sign-in.
  */
 export const POST = withErrorMiddleware(async () => {
   const store = await cookies();

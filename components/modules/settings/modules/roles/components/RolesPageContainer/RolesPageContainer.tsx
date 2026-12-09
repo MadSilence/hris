@@ -81,13 +81,7 @@ const RolesPageContainer: React.FC = () => {
     [roles],
   );
 
-  /*
-    What the roles table shows: the archived view or everything else, narrowed by the search.
-    Archived roles used to be listed alongside active ones and marked with a badge, on the argument
-    that a role granting nothing to the people who hold it is what an admin needs to notice. The
-    toggle answers that better — it is one tap, it carries the count, and the list stops mixing two
-    states. Rule: `technical_documentation/ui/ACTIONS_AND_MENUS.md` § 5.
-  */
+  /* What the roles table shows: the archived view or everything else, narrowed by the search. */
   const roleTableRows = React.useMemo(() => {
     let rows = (roles ?? []).filter((role) => (showArchived ? role.archived : !role.archived));
     if (view === "roles" && trimmedQuery.length >= 1) {
@@ -97,9 +91,8 @@ const RolesPageContainer: React.FC = () => {
     return rows;
   }, [roles, view, trimmedQuery, showArchived]);
 
-  // Below the hooks, and rendered rather than thrown. These two were `throw rolesError` /
-  // `throw peopleError` higher up: the boundary they reached replaces the page and discards the
-  // message, so a 403 on the people list and a dead backend produced the same generic sentence.
+  // Below the hooks, and rendered rather than thrown: an error boundary would replace the page and drop the
+  // message, so a 403 and a dead backend would read the same.
   const failure = rolesError ?? peopleError;
   if (failure instanceof ForbiddenError) return <AccessDenied/>;
   if (failure) return <ErrorState error={failure} title={t("roles.page.loadFailed")}/>;
@@ -112,9 +105,8 @@ const RolesPageContainer: React.FC = () => {
       onQueryChange={setQuery}
       roleRows={roleTableRows}
       /*
-        Every role, unfiltered. The assign-roles form needs the archived ones so a person can be
-        taken off them, and the name-collision check needs the ones the search is hiding — it used
-        to read the filtered list, so typing in the search box let a duplicate name through.
+        Every role, unfiltered: the assign-roles form needs the archived ones so a person can be taken
+        off them, and the name-collision check needs the ones the search is hiding.
       */
       allRoles={roles ?? []}
       archivedRoleCount={archivedRoleCount}
@@ -131,7 +123,7 @@ const RolesPageContainer: React.FC = () => {
       }}
       roleTemplates={(roleTemplates ?? []).map((t) => ({ id: t.key, name: t.title, description: t.summary }))}
       // Starting from a template leads into its preview, never straight to a create: the preview is
-      // where a name clash and the grants on sensitive fields are decided (TEMPLATES_DESIGN.md trap 5).
+      // where a name clash and the grants on sensitive fields are decided.
       onCreateRoleFromTemplate={({ templateId }) =>
         router.push(`/settings/general/templates/${encodeURIComponent(templateId)}`)}
       onRenameRole={async (roleId, values) => {

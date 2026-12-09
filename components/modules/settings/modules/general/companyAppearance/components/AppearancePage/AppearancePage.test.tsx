@@ -127,7 +127,6 @@ describe("Appearance", () => {
 
     expect(screen.getByText("Enter a color as #rrggbb, like #2f63c4.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Color code"), { target: { value: "047857" } });
-    // "Your own ·" quiet, the code in mono Ink (AP10).
     expect(screen.getByText("#047857").closest("p")?.textContent).toBe("Your own · #047857");
     expect(screen.getByText(/Close to the color noddo uses for approvals/)).toBeInTheDocument();
   });
@@ -140,7 +139,7 @@ describe("Appearance", () => {
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   });
 
-  it("shows view only with no logo as the letter tile and the logo's name, nothing to drop (L6b)", () => {
+  it("shows view only with no logo as the letter tile and the logo's name, nothing to drop", () => {
     renderPage({}, { canEdit: false, canChangeLogo: false });
 
     expect(screen.getByText("Acme’s logo").previousElementSibling?.textContent).toBe("A");
@@ -148,7 +147,7 @@ describe("Appearance", () => {
     expect(screen.queryByText(/Square PNG, JPEG or WebP/)).not.toBeInTheDocument();
   });
 
-  it("says a light colour is adjusted, and Basil is not (AP3)", () => {
+  it("says a light colour is adjusted, and Basil is not", () => {
     renderPage();
 
     fireEvent.click(ring("Basil"));

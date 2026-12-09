@@ -50,7 +50,7 @@ import { SegmentedControl, useAutomationWords } from "./seams";
 
 const PICKS: ApprovalPick[] = ["APPROVES", "DECLINES", "NO_ANSWER"];
 
-/** The approval steps of a definition, each asked about once (G1: "one question per approval"). */
+/** The approval steps of a definition, each asked about once (one question per approval). */
 export const approvalSteps = (definition: AutomationDefinition): StepSpec[] =>
   allSteps(definition).filter((step) => step.type === "REQUEST_APPROVAL");
 
@@ -74,7 +74,7 @@ const pathName = (definition: AutomationDefinition, key: string | null): string 
 
 const SKIPPED = new Set(["SKIPPED_PATH", "SKIPPED_CONDITION", "SKIPPED_FOR_NOW", "NOT_CONNECTED"]);
 
-/** The test run (G1a, G1, G1b) as a tool window 400, and as an 800 dialog when expanded (G1m). */
+/** The test run as a tool window, and as a dialog when expanded. */
 export const TestRunWindow: React.FC<TestRunWindowProps> = ({
   automationId,
   name,
@@ -110,8 +110,7 @@ export const TestRunWindow: React.FC<TestRunWindowProps> = ({
     );
   }
 
-  // F1–F2: the right window, where step settings open — 340, radius 16, a hairline and level 3; the header "Test run"
-  // over "Nothing is sent or changed.", expand and × beside it.
+  // The right window, where step settings open.
   return (
     <section
       aria-label={t("test.title")}
@@ -135,10 +134,7 @@ export const TestRunWindow: React.FC<TestRunWindowProps> = ({
   );
 };
 
-/**
- * F1: while the test run is open, a small bar over the top left of the canvas, next to the tool block — "Test run ·
- * nothing is sent" and Close.
- */
+/** While the test run is open, a small bar over the top left of the canvas: "Test run · nothing is sent" and Close. */
 export const TestRunBar: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const t = useTranslations("automationsRuns");
   return (
@@ -244,7 +240,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
   const chosenCase = cases.find((c) => c.id === state.chosen) ?? null;
   const family = definition.trigger?.type === "EVENT" ? definition.trigger.event ?? null : null;
 
-  // Nothing real in the last 30 days: the noun follows the trigger, and nothing more is said (the designers' Words).
+  // Nothing real in the last 30 days: the noun follows the trigger, and nothing more is said.
   const process = definition.trigger?.process ?? null;
   const noneKind =
     family === "PROCESS_COMPLETED"
@@ -264,7 +260,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
         ? t("test.hintRequest")
         : t("test.hintPerson");
 
-  // F3: the person's avatar, then "Name · dates".
+  // The person's avatar, then "Name · dates".
   const options = cases.map((c) => ({
     value: c.id,
     label: c.startDate ? t("test.caseLabel", { label: c.label, dates: dates.range(c.startDate, c.endDate) }) : c.label,
@@ -282,7 +278,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
       <div className="flex flex-col gap-2">
         <p className="text-label text-primary">{t("test.tryItOn")}</p>
         {state.cases.isLoading ? (
-          <div className="flex h-9 items-center rounded-control border border-field px-3">
+          <div className="flex h-9 items-center rounded-control border border-strong px-3">
             <NodRing size="sm" />
           </div>
         ) : state.cases.error ? (
@@ -342,7 +338,6 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
         </p>
       )}
 
-      {/* F5: full width, no icon. */}
       <Button type="button" className="w-full" onClick={state.start} loading={state.run.isPending}>
         {state.run.isPending ? t("test.running") : t("test.run")}
       </Button>
@@ -385,7 +380,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
         />
       )}
 
-      {/* F7: what was sent to the tester, and the way to take it back. */}
+      {/* What was sent to the tester, and the way to take it back. */}
       {state.items > 0 && (
         <div className="flex items-center gap-2 rounded-control bg-mist py-2 pr-2 pl-3">
           <p className="min-w-0 flex-1 text-label font-normal text-secondary" title={t("test.itemsHint")}>
@@ -470,7 +465,7 @@ const TestRunResult: React.FC<{
   );
 };
 
-/** F6: one row — the badge, what happens, the hint under it, and "Send it to me" under the lines. */
+/** One row: the badge, what happens, the hint under it, and "Send it to me" under the lines. */
 const ResultLine: React.FC<{
   badge: React.ReactNode;
   title: string;
@@ -499,14 +494,14 @@ const ResultLine: React.FC<{
   </li>
 );
 
-/** Line 1 of a result (F6): what happens, said of the people it happens to — "Admin gets a notification". */
+/** Line 1 of a result: what happens, said of the people it happens to — "Admin gets a notification". */
 const useWhatHappens = () => {
   const t = useTranslations("automationsRuns");
   const locale = useDisplayLocale();
   const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
   return (step: TestRunStep): string | null => {
     const names = step.recipients.map((r) => r.name).filter((n): n is string => Boolean(n));
-    // S9d: said of the step, not of the signers — they are its second line.
+    // Said of the step, not of the signers — they are its second line.
     if (step.outcome === "WOULD_SEND_FOR_SIGNATURE") return t("test.happens.SIGN_DOCUMENT");
     if (names.length === 0 || SKIPPED.has(step.outcome)) return null;
     const who = { names: list(names), count: names.length };
@@ -555,7 +550,7 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
         case "WOULD_WAIT":
           return t("test.outcome.wouldWait");
         case "WOULD_SEND_FOR_SIGNATURE": {
-          // S9d: "Employment contract — Lena Kowalska signs first, then Marta Nowak. 30 days to sign."
+          // "Employment contract — Lena Kowalska signs first, then Marta Nowak. 30 days to sign."
           const days = step.detail != null && step.detail !== "" ? Number(step.detail) : null;
           const document = step.title ?? "";
           const who =

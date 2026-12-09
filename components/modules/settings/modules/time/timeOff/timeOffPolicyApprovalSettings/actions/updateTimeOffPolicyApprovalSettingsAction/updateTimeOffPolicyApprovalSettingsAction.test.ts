@@ -26,7 +26,6 @@ describe("updateTimeOffPolicyApprovalSettingsAction", () => {
   };
 
   it("updates approval settings", async () => {
-    // update resolves an UpdateResponse — the old mock returned a settings-shaped object.
     const response: UpdateResponse = { id: "policy-id" };
     jest.mocked(hrisTimeOffPolicyApprovalSettingsService.update).mockResolvedValue(response);
 

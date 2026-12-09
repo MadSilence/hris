@@ -31,7 +31,7 @@ import { MentionText } from "./editor/MentionText";
 export const reviewFormHref = (id: string) => `/reviews/forms/${id}`;
 
 /**
- * Reviews → Forms: the questionnaires a review cycle asks its reviewers to fill in (REVIEWS_DESIGN.md § 4).
+ * Reviews → Forms: the questionnaires a review cycle asks its reviewers to fill in.
  * A quiet list — the name, how many questions, when it changed — each opening its editor.
  */
 export function ReviewFormsContainer() {
@@ -81,7 +81,7 @@ export function ReviewFormsContainer() {
         archived={archivedCount > 0 ? { count: archivedCount, showing: showArchived, onChange: setShowArchived } : undefined}
         primary={
           <PermissionGate resource="REVIEWS.FORM" action="EDIT">
-            {/* Blank, or one of the library's self, manager and peer forms (REVIEWS_PLAN.md 9.3) — the dialog asks. */}
+            {/* Blank, or one of the library's self, manager and peer forms — the dialog asks. */}
             <Button glyph="add" type="button" onClick={() => setAdding(true)}>
               {t("forms.addForm")}
             </Button>

@@ -4,7 +4,7 @@ import { ssoService } from "@/api/modules/sso";
 import { SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
- * Connect — the signed-in person links their own account to the IdP (R1.3: the only way a System Owner is
+ * Connect — the signed-in person links their own account to the IdP (the only way a System Owner is
  * linked). Java asks for a fresh proof first (`AUTH00009`, answered by the step-up dialog); the page then
  * navigates to `redirectUrl`.
  */

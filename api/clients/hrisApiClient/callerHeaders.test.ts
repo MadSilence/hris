@@ -20,7 +20,7 @@ describe("callerHeaders", () => {
     });
   });
 
-  it("drops what the caller wrote in front of our proxy's entry (HARDENING_PLAN 1.2)", () => {
+  it("drops what the caller wrote in front of our proxy's entry", () => {
     expect(callerHeaders(incoming({ "x-forwarded-for": "1.2.3.4, 203.0.113.7" }), 1))
       .toEqual({ "X-Forwarded-For": "203.0.113.7" });
   });

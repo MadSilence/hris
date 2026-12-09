@@ -18,7 +18,7 @@ import { reviewNoticeLines, type Cycle } from "@/models/reviews";
 import { InlineAlert } from "@/components/desact/alert";
 
 /**
- * Launch, after a preview of what it will do (REVIEWS_DESIGN.md § 5.3): how many people, how many reviews, what
+ * Launch, after a preview of what it will do: how many people, how many reviews, what
  * stops it and who it leaves without a manager review. Nothing is written until Launch is pressed.
  */
 export function LaunchDialog({ cycleId, open, onCloseAction, onLaunchedAction }: {

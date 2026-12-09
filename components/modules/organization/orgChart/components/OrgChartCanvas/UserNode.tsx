@@ -11,6 +11,8 @@ import { cn } from "@/lib/cn";
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 
 import { useOrgChartCanvas } from "./OrgChartCanvasContext";
+import { displayName } from "@/models/user/personName";
+import { TruncatedText } from "@/components/ui/DataTable";
 
 export const NODE_W = 240;
 export const NODE_H = 132;
@@ -27,7 +29,7 @@ export type UserFlowNode = Node<UserNodeData, "user">;
 const hiddenHandle = "!h-1.5 !w-1.5 !min-w-0 !border-0 !bg-transparent";
 
 function fullName(u: OrgChartUser): string {
-  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+  return displayName(u) || u.email;
 }
 
 function initials(u: OrgChartUser): string {
@@ -60,15 +62,14 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
     >
       <Handle type="target" position={Position.Top} className={hiddenHandle} isConnectable={false} />
 
-      {/* Identity */}
       <div className="flex flex-none items-center gap-2.5">
         <Avatar className="h-10 w-10 flex-none">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={name} /> : null}
-          <AvatarFallback name={[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}>{initials(user)}</AvatarFallback>
+          <AvatarFallback name={displayName(user) || user.email}>{initials(user)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold leading-snug text-primary" title={name}>
-            {name}
+          <p className="min-w-0 text-body font-semibold leading-snug text-primary">
+            <TruncatedText text={name} className="block" />
           </p>
           <p className="truncate text-hint text-tertiary" title={user.jobName ?? undefined}>
             {user.jobName}
@@ -76,7 +77,6 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
         </div>
       </div>
 
-      {/* Department */}
       <div className="mt-2.5 flex-1 overflow-hidden">
         {user.department ? (
           <span className="inline-block max-w-full truncate rounded-tag border border-divider bg-subtle px-1.5 py-0.5 text-hint leading-none text-secondary">
@@ -85,7 +85,6 @@ export function UserNode({ data }: NodeProps<UserFlowNode>) {
         ) : null}
       </div>
 
-      {/* Footer: status + reports */}
       <div
         className={cn(
           "flex flex-none items-center justify-between gap-2 border-t pt-2 text-hint leading-none",

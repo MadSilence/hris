@@ -72,12 +72,7 @@ describe("CreateOfficeForm", () => {
     ).toBeInTheDocument();
   });
 
-  /**
-   * `OfficeCreateRequest` marks the whole address `@NotBlank`. While this form called street,
-   * building and post code optional — and labelled them "Optional" — a submit without a building
-   * number left here happily and came back as "check the highlighted fields" with nothing
-   * highlighted, because the client had found nothing wrong.
-   */
+  /** `OfficeCreateRequest` marks the whole address `@NotBlank`; the form must not call it optional. */
   it("requires the whole address, as the API does", async () => {
     const user = userEvent.setup();
     const onSubmitAction = jest.fn();
@@ -212,8 +207,7 @@ describe("CreateOfficeForm", () => {
 
     renderForm({ onSubmitAction });
 
-    // The whole address is filled because the whole address is required — the backend marks it
-    // `@NotBlank`, and this test used to submit a payload the API would have refused.
+    // The whole address is filled because the backend requires it.
     await user.type(screen.getByLabelText(/^name$/i), "London HQ");
     await user.type(screen.getByLabelText(/^country/i), "United Kingdom");
     await user.type(screen.getByLabelText(/street/i), "Baker Street");

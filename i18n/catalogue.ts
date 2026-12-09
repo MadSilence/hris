@@ -9,11 +9,9 @@ export const setBrowserCatalogue = (messages: Messages): void => {
 };
 
 /**
- * The catalogue for code that is a plain function, not a hook, and runs on both sides.
- *
- * On the server, the full catalogues. In the browser, the one the page was rendered with: importing
- * `./messages` from client code puts every language of every area into the JavaScript of every page, and the
- * bundler drops this `require` from the client build because the `typeof window` test is constant there.
+ * The catalogue for plain functions that run on both sides: the full catalogues on the server, the page's own in
+ * the browser. Importing `./messages` from client code would bundle every language into every page; the bundler
+ * drops this `require` from the client build because the `typeof window` test is constant there.
  */
 export const catalogueFor = (locale: AppLocale): Messages => {
   if (typeof window === "undefined") {

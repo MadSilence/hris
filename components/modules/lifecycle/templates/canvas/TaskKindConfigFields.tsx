@@ -40,7 +40,7 @@ type Props = {
 
 /**
  * What a task of each kind needs: which fields, which document category, whether a to-do requires a file,
- * the questions of a questionnaire — and the material any task may carry (DECISIONS.md § "Lifecycle tasks").
+ * the questions of a questionnaire — and the material any task may carry.
  * Shared by the template's side panel and a task added to a running process.
  */
 export function TaskKindConfigFields(props: Props) {
@@ -51,7 +51,7 @@ export function TaskKindConfigFields(props: Props) {
       {kind === "QUESTIONNAIRE" && (
         <QuestionsEditor idPrefix={idPrefix} questions={questions} disabled={disabled} onChange={(q) => onChange({ questions: q })} />
       )}
-      {/* A Sign task's material is its document (P01a): the block is not asked, unless the task already carries some. */}
+      {/* A Sign task's material is its document: the block is not asked, unless the task already carries some. */}
       {(kind !== "SIGN" || materials.length > 0) && (
         <MaterialsEditor idPrefix={idPrefix} materials={materials} disabled={disabled} required={kind === "ACKNOWLEDGE"}
           onChange={(m) => onChange({ materials: m })} />
@@ -62,11 +62,10 @@ export function TaskKindConfigFields(props: Props) {
 
 function KindFields({ idPrefix, kind, type, attributeIds, categoryId, templateId, disabled, onChange }: Props) {
   const t = useTranslations("lifecycle");
-  // The attribute list is read through its sections: there is no flat `/attributes` list on either side of
-  // the stack, and the hook that asked for one got a 404 (found by the live run).
+  // The attribute list is read through its sections: there is no flat `/attributes` list.
   const { data: groups } = useAttributeGroups();
   const { data: allCategories } = useDocumentCategories();
-  // A category deleted with "keep" is picked by nobody again (AQ-19) — but one already chosen stays readable.
+  // A category deleted with "keep" is picked by nobody again — but one already chosen stays readable.
   const categories = allCategories?.filter((c) => c.isActive || c.id === categoryId);
   const attributes = (groups ?? []).flatMap((g) => g.attributes ?? [])
     .filter((a) => type !== "PREBOARDING" || !NOT_ON_PREBOARDING_PAGE.has(String(a.type)));
@@ -96,7 +95,7 @@ function KindFields({ idPrefix, kind, type, attributeIds, categoryId, templateId
   }
 
   if (kind === "DOCUMENT") {
-    // No category: the person uploads a document — any — and it closes the task (owner, 2026-11-02).
+    // No category: the person uploads a document — any — and it closes the task.
     return (
       <p className="text-hint text-tertiary">{t("kindConfig.documentHint")}</p>
     );
@@ -125,7 +124,6 @@ function KindFields({ idPrefix, kind, type, attributeIds, categoryId, templateId
               placeholder={t("kindConfig.categoryPlaceholder")}
               disabled={disabled}
             />
-            {/* An empty select with nothing to say why left the author stuck (walk, SWEEP S11). */}
             {categories !== undefined && categories.length === 0 && (
               <p className="text-hint text-tertiary">{t("kindConfig.noCategories")}</p>
             )}
@@ -149,7 +147,7 @@ function KindFields({ idPrefix, kind, type, attributeIds, categoryId, templateId
 }
 
 /**
- * Who signs a template, in its steps (process-sign-task P01a, P01d): "The person, then their manager" in a dropdown
+ * Who signs a template, in its steps: "The person, then their manager" in a dropdown
  * option, and "The person signs, then their manager." under the chosen one. People of one step are joined by "and".
  */
 export function useSignersText() {
@@ -181,9 +179,8 @@ export function useSignersText() {
 }
 
 /**
- * The Sign task's document (process-sign-task P01a, P01d, P01e): one template, the field its own search, each option
- * with who signs in grey; who signs is the template's, so nothing else is asked. With no templates yet the list says
- * so (P01e); its "Open Document templates" link waits for the templates editor's screen and is not shown.
+ * The Sign task's document: one template, searchable, each option with who signs; who signs is the template's, so
+ * nothing else is asked. With no templates yet the list says so (no link to the templates editor yet).
  */
 export function SignTemplateField({ idPrefix, templateId, disabled, onChange, error }: {
   idPrefix: string;

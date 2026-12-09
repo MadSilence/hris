@@ -7,13 +7,13 @@ import { RegistrationContainer } from "@/components/modules/trial/components/Reg
 import { SIGNUP_PROVIDER_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
- * What `/signup` and `/signup/company` render (sign-in-registration B1–B3a). A server component: the provider draft's
+ * What `/signup` and `/signup/company` render. A server component: the provider draft's
  * cookie is read here. `requireDraft`: `/signup/company` alone.
  */
 export async function SignupScreen({ provider, requireDraft = false }: { provider?: string; requireDraft?: boolean }) {
   const failed = provider === "GOOGLE" || provider === "MICROSOFT" ? provider : null;
   const draftToken = (await cookies()).get(SIGNUP_PROVIDER_COOKIE)?.value;
-  // B2 and B2a hold the address in the page, not the URL: a reload there starts again at B1.
+  // The email steps hold the address in the page, not the URL: a reload there starts again from the beginning.
   if (requireDraft && !draftToken) redirect("/signup");
 
   let draft: ProviderDraft | "expired" | null = null;

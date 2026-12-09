@@ -5,7 +5,7 @@ import { isSharedProvider, type SharedProvider } from "@/api/modules/provider/pr
 
 /**
  * Whether a company's login page offers its identity provider, and under whose name — and which of Google and Microsoft
- * it shows (configured here, allowed by the company, and the company's SSO not required; S6).
+ * it shows (configured here, allowed by the company, and the company's SSO not required).
  */
 export type PublicSso = {
   mode: "OFF" | "OPTIONAL" | "REQUIRED";
@@ -28,7 +28,7 @@ const outcome = (data: LoginResponse, response: Response): SsoOutcome => {
   return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
 };
 
-/** Single sign-on through the BFF (ENTERPRISE_ACCESS_DESIGN.md § 4.4). Java decides; this only carries. */
+/** Single sign-on through the BFF. Java decides; this only carries. */
 class SsoService {
   public async publicSso(subdomain: string): Promise<PublicSso> {
     try {
@@ -48,7 +48,7 @@ class SsoService {
     return hrisApiClient.post("/auth/sso/start", { subdomain, returnTo });
   }
 
-  /** Connect — the signed-in person links their own account (R1.3). */
+  /** Connect — the signed-in person links their own account. */
   public async connect(returnTo: string): Promise<{ redirectUrl: string; stateHash: string }> {
     return hrisApiClient.post("/auth/sso/connect/start", { returnTo });
   }

@@ -24,11 +24,8 @@ type Props = {
 };
 
 /**
- * The app's time field, drawn like `DatePicker`: a button dressed as an input, and a popover with an
- * hour column and a minute column in five-minute steps.
- *
- * Replaces `<input type="time">` for the same reason `DatePicker` replaced the date input — each
- * browser draws that control its own way. The value stays an `HH:mm` string.
+ * The app's time field, drawn like `DatePicker` (each browser draws `<input type="time">` its own way): an hour column
+ * and a minute column in five-minute steps. The value stays an `HH:mm` string.
  */
 export const TimePicker: FC<Props> = ({
   value,
@@ -44,8 +41,7 @@ export const TimePicker: FC<Props> = ({
 
   const [hour, minute] = /^\d{2}:\d{2}$/.test(value) ? value.split(":") : ["", ""];
 
-  // Picking one half before the other fills the missing half with a sensible default, so the
-  // field is never left holding half a time.
+  // Picking one half first fills the other with a default, so the field never holds half a time.
   const pickHour = (next: string) => onChange(`${next}:${minute || "00"}`);
   const pickMinute = (next: string) => {
     onChange(`${hour || "09"}:${next}`);
@@ -67,8 +63,8 @@ export const TimePicker: FC<Props> = ({
           disabled={disabled}
           aria-label={ariaLabel}
           className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-body outline-none transition-colors",
-            "hover:border-strong disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors",
+            "hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50",
             "focus-visible:border-accent focus-visible:ring-accent-ring/50 focus-visible:ring-[3px]",
             className,
           )}

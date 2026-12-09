@@ -19,12 +19,9 @@ const RING: Record<TagColor, string> = {
 };
 
 /**
- * Picking a time off policy's colour (the designers' answer 2.4, `DESIGN_SYSTEM.md` § 7): eleven 32 px circles in K01's
- * order, each the policy marker drawn large — the leave fill with a 16 px dot of its edge — gray is not offered, gray is
- * "Away" — six to a row on 48 px columns, 8 × 12 apart. The picked one carries a 16 px tick in the colour's text tone in
- * place of the dot and a 2 px ring of its edge with a 2 px gap; never the accent. A colour another
- * policy uses says "In use" under it and "Used by …" on hover, and may still be picked. A radio group: the arrow keys
- * move the choice (up and down by a row), Tab leaves it.
+ * Picking a time off policy's colour: the leave palette as circles (gray is not offered — gray is "Away"). The picked
+ * one is never marked in the accent. A colour another policy uses says "In use" and may still be picked. A radio
+ * group: the arrow keys move the choice (up and down by a row), Tab leaves it.
  */
 export const PolicyColorPicker: React.FC<{
   value: TagColor;

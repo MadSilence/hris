@@ -10,7 +10,8 @@ import { ForbiddenError } from "@/components/clients/exceptions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { dateToISO } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -23,10 +24,10 @@ import { AllPayPeriodsButton, CurrentPeriodCard, HistoryCard } from "./PeriodAnd
 import { SalaryPanel } from "./SalaryPanel";
 
 /**
- * Profile › Salary (`hris/design/screens/profile-salary`, SK01–SK25). For whoever holds `PEOPLE.SALARY` on the person
+ * Profile › Salary. For whoever holds `PEOPLE.SALARY` on the person
  * the full tab: the salary panel with what is paid on top, the current pay period, the salary history and their
- * windows. On one's own profile the short view (SK18): the salary and its history, nothing else. The server says which
- * (`view`); the tab only draws it. Every amount opens hidden (SA7).
+ * windows. On one's own profile the short view: the salary and its history, nothing else. The server says which
+ * (`view`); the tab only draws it. Every amount opens hidden.
  */
 export function SalaryTab({ userId }: { userId: string }) {
   const t = useTranslations("salary");
@@ -54,7 +55,7 @@ function SalaryTabBody({
   firstName: string;
 }) {
   const t = useTranslations("salary");
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money } = useMoney();
   const today = dateToISO(new Date());
   const own = overview.view === "OWN";
@@ -79,6 +80,7 @@ function SalaryTabBody({
           current={overview.current}
           scheduled={overview.scheduled}
           defaultCurrency={overview.defaultCurrency}
+          extras={overview.extras ?? []}
         />
       ) : null}
       {extraDialog ? (
@@ -158,7 +160,7 @@ function SalaryTabBody({
     </>
   );
 
-  // SK17: no salary yet — the payroll illustration and, for whoever may, Add salary.
+  // No salary yet — the payroll illustration and, for whoever may, Add salary.
   if (!overview.current) {
     return (
       <>
@@ -176,16 +178,10 @@ function SalaryTabBody({
   }
 
   const hourly = overview.current.basis === "HOUR";
-  // SK15: no Current pay period for somebody not counted against attendance (SD3) — the history takes the width.
-  const periods = own ? [] : (overview.currentPeriod ?? []).filter((p) => p.tracksAttendance);
+  // Somebody not counted against attendance keeps the card too: their salary and what is paid with it.
+  const periods = own ? [] : overview.currentPeriod ?? [];
   const history = (
-    <HistoryCard
-      history={overview.history}
-      today={today}
-      hourly={hourly}
-      onAllChanges={own ? undefined : () => setAllChanges(true)}
-      className={periods.length > 0 ? "self-start" : undefined}
-    />
+    <HistoryCard history={overview.history} today={today} hourly={hourly} onAllChanges={own ? undefined : () => setAllChanges(true)} />
   );
 
   return (
@@ -201,7 +197,7 @@ function SalaryTabBody({
         onRemoveExtra={setRemoving}
       />
 
-      {/* SK01: the pay period and the history side by side, not stretched to each other; SK15 / SK18: the history alone. */}
+      {/* The pay period and the history side by side, not stretched to each other; with no pay period, the history alone. */}
       <div className={cn("grid items-start gap-5", periods.length > 0 && "lg:grid-cols-[minmax(0,519fr)_minmax(0,701fr)]")}>
         {periods.length > 0 ? (
           <div className="flex min-w-0 flex-col gap-3">
@@ -221,7 +217,7 @@ function SalaryTabBody({
   );
 }
 
-/** SK19: skeletons in the same places, the panel and the two cards. */
+/** Skeletons in the same places, the panel and the two cards. */
 function SalaryTabSkeleton() {
   return (
     <div className="flex max-w-310 flex-col gap-5" aria-busy="true">

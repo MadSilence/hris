@@ -7,7 +7,7 @@ describe("ProcessesWidget — when a row says \"starts\"", () => {
     expect(startsAhead({ type: "PREBOARDING", anchorDate: "2026-12-14" }, today)).toBe(true);
   });
 
-  // Walk 2026-12-02: "Offboarding · starts 18 Dec" for an offboarding whose last day was 18 Dec.
+  // Guards "Offboarding · starts 18 Dec" for an offboarding whose last day was 18 Dec.
   it("never says it for an offboarding, whose date is the last day", () => {
     expect(startsAhead({ type: "OFFBOARDING", anchorDate: "2026-12-18" }, today)).toBe(false);
   });

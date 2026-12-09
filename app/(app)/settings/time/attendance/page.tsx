@@ -10,7 +10,6 @@ import {
 /**
  * Attendance settings: how long a company working day is, and the personal schedules that override it. Logged time
  * is priced from the salary record (an hourly salary in force on the day), not from a field chosen here.
- * Logged time itself lives on the Attendance page and the person profile; this is the norm behind it.
  */
 const AttendanceSettingsPage = async () => {
   const t = await getTranslations("timeOff");

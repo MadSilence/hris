@@ -12,11 +12,8 @@ export async function generateMetadata() {
 type Props = { searchParams: Promise<{ token?: string }> };
 
 /**
- * Where the code lands (first-run-photo P6–P10): a phone with no session, holding a one-time token, in the welcome's
- * white frame — the company's logo on top, its rings along the bottom.
- *
- * <p>Resolved on the server so a code that has expired or already been used says so (P10) before the gallery opens,
- * rather than offering a button that will fail after the photo is picked.
+ * Where the phone's code lands: no session, a one-time token, in the welcome's white frame. Resolved on the server so
+ * an expired or used code says so before the gallery opens.
  */
 export default async function MobileAvatarPage({ searchParams }: Props) {
   const t = await getTranslations("firstRun");

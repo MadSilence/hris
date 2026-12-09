@@ -39,8 +39,8 @@ const matches = (option: ComboboxOption, query: string): boolean => {
 };
 
 /**
- * The label with the letters the reader typed in 600 Ink (hub A18). Folding keeps the string's length for the
- * Latin and Cyrillic letters a name is written in, so the match's place in the folded label is its place in the label.
+ * The label with the typed letters in bold. Folding keeps the length for Latin and Cyrillic letters, so the match's
+ * place in the folded label is its place in the label.
  */
 export const HighlightedLabel: React.FC<{ text: string; query: string }> = ({ text, query }) => {
   const q = fold(query.trim());
@@ -105,14 +105,14 @@ type ComboboxBaseProps = {
   listClassName?: string;
   "aria-label"?: string;
   "aria-labelledby"?: string;
-  /** `md` is the form field (36 high); `sm` the compact one inside a condition card (28 high). */
+  /** `md` is the form field; `sm` the compact one inside a condition card. */
   size?: "sm" | "md";
   /** In place of the options: a loading ring, or "We couldn't load the list" with Try again. */
   listState?: React.ReactNode;
   /** Called as the list scrolls — the next page of a long list. */
   onListScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
-  /** A row pinned under the list, past a hairline ("Pick a date"). */
-  footer?: { label: string; onSelect: () => void } | null;
+  /** A row pinned under the list, past a hairline ("Pick a date"); `accent` for one that makes something new. */
+  footer?: { label: string; onSelect: () => void; icon?: React.ReactNode; accent?: boolean } | null;
   /** The text the closed field shows, over the chosen label — a value the options do not list. */
   displayLabel?: string | null;
   defaultOpen?: boolean;
@@ -134,23 +134,14 @@ export type ComboboxProps = ComboboxBaseProps &
         value: string[];
         onChange: (value: string[]) => void;
         clearable?: never;
-        /**
-         * The picks as tags inside the field, each with its ×, and the field grows to hold them (CM07 O4: "the value
-         * field with tags"). Off, the closed field reads the picks as one line.
-         */
+        /** The picks as tags inside the field, each with its ×. Off, the closed field reads the picks as one line. */
         chips?: boolean;
       }
   );
 
 /**
- * A dropdown that is its own search (the designers' hub fixes A18, 2026-11-19; `technical_documentation/ui/
- * FORMS_AND_FIELDS.md` § "A dropdown is its own search"). **The field is the input**: a click or the focus opens the
- * list 4 under it, typing goes straight into the field and narrows the list, the letters typed are 600 Ink in each
- * option, and nothing matching is one muted "Nothing found" row. There is no search row inside the list. Esc closes
- * and keeps the last value; Enter picks the highlighted option; the arrows move.
- *
- * <p>The popover is anchored, not triggered, and not modal: a modal popover traps the focus inside the list, and the
- * focus has to stay in the field. Its rows keep the focus there too (mousedown is prevented), as `PeoplePicker` does.
+ * A dropdown that is its own search: the field is the input. The popover is anchored and not modal — a modal one
+ * traps focus in the list, and focus must stay in the field (rows prevent mousedown too).
  */
 export const Combobox: React.FC<ComboboxProps> = (props) => {
   const {
@@ -183,8 +174,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const listRef = React.useRef<HTMLDivElement>(null);
   const listId = React.useId();
 
-  // Opened from outside — a filter's "Add a condition" opens the new row's field list — the field is the search, so it
-  // takes the focus: without it the list stood open and the keys went nowhere, or into the row before (walk 2026-12-05).
+  // Opened from outside (a filter's "Add a condition"), the field takes the focus, or the keys go nowhere.
   React.useEffect(() => {
     if (openFromOutside && !disabled && document.activeElement !== inputRef.current) inputRef.current?.focus();
   }, [openFromOutside, disabled]);
@@ -202,7 +192,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     displayLabel ?? (chosenOptions.length ? chosenOptions.map((o) => o.label).join(", ") : null);
   const single = !props.multiple ? (chosenOptions[0] ?? null) : null;
   const chips = props.multiple === true && props.chips === true && chosenOptions.length > 0;
-  // Several picks in a closed field: the names that fit, then "+N" (MULTI-VALUE); open, the field is the search again.
+  // Several picks in a closed field: the names that fit, then "+N"; open, the field is the search again.
   const fitted = props.multiple === true && !chips && !open && displayLabel == null && chosenOptions.length > 0;
   const unpick = (value: string) => {
     if (props.multiple) props.onChange(props.value.filter((v) => v !== value));
@@ -262,8 +252,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
         setOpen(true);
       }
     } else if (e.key === "Escape") {
-      // Closing restores the last value: the query goes, the field shows what was chosen. A closed field lets Esc
-      // through to the dialog it sits in.
+      // Closing restores the last value. A closed field lets Esc through to the dialog it sits in.
       if (open) {
         e.preventDefault();
         e.stopPropagation();
@@ -272,7 +261,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     } else if (e.key === "Tab") {
       if (open) setOpen(false);
     } else if (e.key === "Backspace" && chips && query === "") {
-      // As in the people picker: Backspace in an empty field takes the last tag off.
+      // Backspace in an empty field takes the last tag off.
       unpick(chosenOptions[chosenOptions.length - 1].value);
     }
   };
@@ -303,7 +292,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             chips && "h-auto min-h-9 flex-wrap gap-1.5 py-1 pl-1.5",
             "focus-within:border-accent focus-within:shadow-focus",
             invalid && "border-danger hover:border-danger",
-            disabled && "cursor-not-allowed bg-subtle text-disabled hover:border-field",
+            disabled && "cursor-not-allowed border-field bg-subtle text-disabled hover:bg-subtle",
             className,
           )}
         >
@@ -460,8 +449,13 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
                 footer.onSelect();
                 setOpen(false);
               }}
-              className="flex min-h-8 w-full items-center rounded-control px-2 py-1.5 text-left text-body hover:bg-accent-subtle focus-visible:bg-accent-subtle focus-visible:outline-none"
+              className={cn(
+                "flex min-h-8 w-full items-center rounded-control px-2 py-1.5 text-left text-body hover:bg-accent-subtle focus-visible:bg-accent-subtle focus-visible:outline-none",
+                footer.icon && "gap-3",
+                footer.accent && "font-medium text-accent-text",
+              )}
             >
+              {footer.icon}
               {footer.label}
             </button>
           </div>

@@ -29,34 +29,35 @@ export const ownEditableAttributes = (
 
 
 /**
- * The two system fields a person states about themselves — what they go by and their pronouns (DECISIONS.md P6,
- * 2026-12-03; the backend's `FieldRegistry.SELF_DESCRIBED_FIELDS`). The welcome asks them beside the person's own
- * attributes when the server lists them, which it does when the person may edit them about themselves.
+ * The system fields a person states about themselves: what they go by, their pronouns, their birthday. The welcome
+ * asks them when the server lists them.
  */
-export const SELF_DESCRIBED_FIELDS = ["sys:preferred_name", "sys:pronouns"] as const;
+export const SELF_DESCRIBED_FIELDS = ["sys:preferred_name", "sys:pronouns", "sys:date_of_birth"] as const;
 export type SelfDescribedField = (typeof SELF_DESCRIBED_FIELDS)[number];
 
-/** The self-described fields the welcome lists for this person, in a fixed order: the name, then the pronouns. */
+/** The self-described fields the welcome lists for this person, in a fixed order: the name, the pronouns, the birthday. */
 export const ownSelfDescribedFields = (welcome: Pick<WelcomeDTO, "fields"> | undefined): SelfDescribedField[] => {
   const listed = new Set((welcome?.fields ?? []).map((f) => f.id));
   return SELF_DESCRIBED_FIELDS.filter((id) => listed.has(id));
 };
 
 /**
- * The profile save for the self-described fields that moved: `preferredName` / `pronouns` as `PATCH /users/{id}` takes
- * them — an empty string clears either. Empty when nothing moved, so the caller can skip the request.
+ * The profile save for the self-described fields that moved, as `PATCH /users/{id}` takes them: an empty string clears
+ * the preferred name or the pronouns; a birthday is only ever set here, never cleared — the date field cannot say
+ * "clear". Empty when nothing moved, so the caller can skip the request.
  */
 export const selfDescribedPatch = (
   fields: SelfDescribedField[],
   values: Record<string, unknown>,
   stored: Record<string, unknown>,
-): { preferredName?: string; pronouns?: string } => {
+): { preferredName?: string; pronouns?: string; dateOfBirth?: string } => {
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-  const patch: { preferredName?: string; pronouns?: string } = {};
+  const patch: { preferredName?: string; pronouns?: string; dateOfBirth?: string } = {};
   for (const id of fields) {
     if (text(values[id]) === text(stored[id])) continue;
     if (id === "sys:preferred_name") patch.preferredName = text(values[id]);
-    else patch.pronouns = text(values[id]);
+    else if (id === "sys:pronouns") patch.pronouns = text(values[id]);
+    else if (text(values[id])) patch.dateOfBirth = text(values[id]);
   }
   return patch;
 };

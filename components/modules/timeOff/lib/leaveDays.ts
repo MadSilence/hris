@@ -1,12 +1,9 @@
 import { dateToISO, isoToDate, partsToISO } from "@/lib/date";
 import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
-/**
- * Day arithmetic the time off screens share (profile-time-off, 2026-11-19): the month grid's cells, the day a person
- * is back, and how many months a request's days need on screen. Local dates only, as `lib/date` writes them.
- */
+/** Day arithmetic the time off screens share. Local dates only, as `lib/date` writes them. */
 
-/** A run of days; `startPart` / `endPart` the half of an edge, where the range is leave with a half (TIME_OFF.md § "Half days" 9). */
+/** A run of days; `startPart` / `endPart` the half of an edge, where the range is leave with a half. */
 export type DayRange = { start: string; end: string; startPart?: TimeOffDayPart | null; endPart?: TimeOffDayPart | null };
 
 export type MonthCell = {
@@ -17,12 +14,11 @@ export type MonthCell = {
   weekday: number;
 };
 
-/** How far a weekday sits from the company's first day of the week. */
 const offsetOf = (jsDay: number, weekStartsOn: number) => (jsDay - weekStartsOn + 7) % 7;
 
 /**
- * A month as week rows of seven, from the company's first weekday: the leading and trailing days of the neighbours
- * included (`inMonth` false). As many rows as the month touches — four to six.
+ * A month as week rows of seven from the company's first weekday, the neighbours' days included (`inMonth` false).
+ * Four to six rows.
  */
 export const monthWeeks = (year: number, month: number, weekStartsOn: number): MonthCell[][] => {
   const lead = offsetOf(new Date(year, month, 1).getDay(), weekStartsOn);
@@ -44,10 +40,7 @@ export const monthWeeks = (year: number, month: number, weekStartsOn: number): M
 export const inRange = (iso: string, range: DayRange | null | undefined) =>
   Boolean(range && iso >= range.start && iso <= range.end);
 
-/**
- * The first day after `endISO` that is a working day and not a holiday — "Back Mon 7 Dec". Gives up after a year,
- * which only a company with no working days at all would reach.
- */
+/** The first working, non-holiday day after `endISO`. Gives up after a year. */
 export const backOn = (
   endISO: string,
   isNonWorking: (d: Date) => boolean,
@@ -78,9 +71,8 @@ export const monthsOf = (range: DayRange): { year: number; month: number }[] => 
 };
 
 /**
- * How a request's days are drawn when it is opened in full (Q30, Q30d, Q30f): **one** month when the range fits the
- * first month's grid — its trailing days of the next month included; **two** months side by side when it runs into
- * the next; **many** small months in a row beyond that.
+ * How a request's days are drawn in full: one month when the range fits the first month's grid (its trailing days
+ * included), two side by side when it runs into the next, many small months beyond that.
  */
 export const monthsLayout = (range: DayRange, weekStartsOn: number): "one" | "two" | "many" => {
   const a = isoToDate(range.start);

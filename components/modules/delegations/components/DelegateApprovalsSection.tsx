@@ -34,13 +34,9 @@ const toPicked = (ref: DelegationPersonRef | null): PickedUser | null => {
 };
 
 /**
- * "Delegate Approvals" on a person's own preferences (DECISIONS.md § "Owner decisions of 2026-10-16",
- * item 6). While a delegation is in force both people are asked and the first to answer wins; the
- * journal says the delegate answered on the approver's behalf.
- *
- * Three things, in the order somebody needs them: whether their own approved leave delegates for them
- * (on by default), the delegations they gave and the ones they were given, and adding one by hand —
- * proposing their own manager, as the automatic one does, but any colleague may be chosen.
+ * "Delegate Approvals" on a person's own preferences. While a delegation is in force both people are asked and the
+ * first to answer wins. Shows whether their own approved leave delegates for them (on by default), the delegations
+ * given and received, and adding one by hand — their own manager proposed, any colleague allowed.
  */
 export const DelegateApprovalsSection: React.FC = () => {
   const t = useTranslations("timeOff");

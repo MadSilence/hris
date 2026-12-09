@@ -42,9 +42,8 @@ const useDrag = (onMove: (x: number, y: number) => void) => {
 };
 
 /**
- * "Your own" (sign-in-appearance § Layout, L3): a saturation/brightness square 150 high, a hue bar 12, and a "Color
- * code" field taking `#rrggbb` with or without the `#`, a chip of the colour beside it. A wrong code is the field's
- * error; the chip, the ring and the stage keep the last good colour.
+ * "Your own": a saturation/brightness square, a hue bar and a colour-code field taking `#rrggbb` with or without
+ * the `#`. A wrong code is the field's error; the chip, the ring and the stage keep the last good colour.
  */
 export function ColorPicker({ value, onChange, onInvalidChange, invalid }: Props) {
   const t = useTranslations("settings.appearance.color");
@@ -126,7 +125,7 @@ export function ColorPicker({ value, onChange, onInvalidChange, invalid }: Props
 
       <div className="grid gap-1.5">
         <Label htmlFor="appearance-color-code" className="mb-0">{t("code")}</Label>
-        {/* One field with the colour's chip inside on its left (L3-Picker); the code as typed, lowercase. */}
+        {/* One field with the colour's chip inside on its left; the code as typed, lowercase. */}
         <div className="relative">
           <span
             aria-hidden
@@ -143,7 +142,6 @@ export function ColorPicker({ value, onChange, onInvalidChange, invalid }: Props
             className="h-9 pl-9 font-mono text-body font-medium"
           />
         </div>
-        {/* 13/18 under the field (L3-Invalid), a step up from a form's 12/16. */}
         <FieldError id="appearance-color-code-error" className="mt-0 text-label font-normal">{invalid ? t("invalid") : null}</FieldError>
       </div>
     </div>

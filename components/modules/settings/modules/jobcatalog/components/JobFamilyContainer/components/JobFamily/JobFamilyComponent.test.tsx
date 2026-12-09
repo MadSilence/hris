@@ -166,8 +166,7 @@ describe("JobFamilyComponent", () => {
 
     fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "zzz" } });
 
-    // The shared no-results screen, in the approved words (ES5), and no create action -- the
-    // records exist and the query missed them.
+    // The shared no-results screen, and no create action: the records exist and the query missed them.
     expect(screen.getByText("Nothing called “zzz”")).toBeInTheDocument();
     expect(screen.getByText("Try a different word.")).toBeInTheDocument();
   });

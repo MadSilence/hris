@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /**
- * A field holding several picked values (the designers' MULTI-VALUE and AQ-17, 2026-11-20): **as many names as fit,
- * then "+N"** — "Design, Sales +1". The names are measured against the room they have and drop from the end until
- * they fit; one name that is still too long is cut with … and keeps its "+N". Rule: `FORMS_AND_FIELDS.md` § 9.
+ * Several picked values in one field: **as many names as fit, then "+N"** ("Design, Sales +1"). Names drop from the
+ * end until they fit; one name still too long is cut with … and keeps its "+N".
  */
 export const FittedNames: React.FC<{ labels: string[]; className?: string }> = ({ labels, className }) => {
   const t = useTranslations("common");

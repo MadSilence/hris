@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { dateToISO, isoToDate, useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { ArrowDown02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
+import { dateToISO, isoToDate, useDisplayLocale } from "@/lib/date";
+import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import { useMoney } from "../hideAmounts";
 import { formatAxisMoney } from "../lib/money";
-import { salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
+import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
 
 /** One step of the history: from its date, this amount; `percent` against the step before, none across currencies. */
 export type StepPoint = {
@@ -29,17 +32,15 @@ const DATE_W = 64;
 
 const time = (iso: string) => isoToDate(iso).getTime();
 
-/** The history is longer than three years: the switch "3 years · All" shows, opening on 3 years (SK16b). */
+/** The history is longer than three years: the switch "3 years · All" shows, opening on 3 years. */
 export const spansMoreThanThreeYears = (points: StepPoint[], today: string): boolean =>
   points.length > 0 && time(today) - time(points[0].date) > 3 * 365.25 * DAY;
 
 /**
- * Salary history (SK01, SK07, SK16, SK16b; SPEC § 15): a step line — the amount holds until the next change. The axis
- * is the person's own min and max with room, 3–5 round steps, never from zero ({@link salaryAxis}). Each change has
- * its amount above its dot and its % beside its riser; labels that would collide are skipped, the current one always
- * shows. A scheduled change continues as a dashed step. **All** draws every step with small dots, amounts on the first
- * and the current one only, the axis in years, and a tooltip on hover. Hidden amounts keep the shape and lose every
- * number (SK03).
+ * Salary history as a step line — the amount holds until the next change. The axis is the person's own min and max
+ * with room, never from zero ({@link salaryAxis}). Colliding labels are skipped; the current one always shows. A
+ * scheduled change continues dashed. **All** draws every step, amounts on the first and the current only, with a
+ * tooltip. Hidden amounts keep the shape and lose every number.
  */
 export function StepChart({
   points,
@@ -55,7 +56,7 @@ export function StepChart({
 }) {
   const t = useTranslations("salary");
   const locale = useDisplayLocale();
-  const formatDate = useDateFormatter();
+  const formatDate = useSalaryDate();
   const { money, percent, hidden } = useMoney();
   const gradientId = useId();
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -76,7 +77,7 @@ export function StepChart({
     const nowT = time(today);
     const all = range === "ALL";
     const threeYearsAgo = nowT - 3 * 365.25 * DAY;
-    // In 3 years the line starts at the left edge with the salary in force then (SK16b).
+    // In 3 years the line starts at the left edge with the salary in force then.
     let shown = done;
     if (!all && done.length > 0 && time(done[0].date) < threeYearsAgo) {
       const before = done.filter((p) => time(p.date) <= threeYearsAgo);
@@ -115,6 +116,7 @@ export function StepChart({
   const amountShown = all
     ? shown.map((_, i) => i === 0 || i === last)
     : visibleLabels(xs, AMOUNT_W, last);
+  const pct = shown.map((p, i) => (p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
   const monthLabel = (iso: string) => {
     const d = isoToDate(iso);
     return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(d).replace(/\.$/, "");
@@ -230,11 +232,20 @@ export function StepChart({
                   {money({ amount: p.amount, currency: p.currency })}
                 </text>
               ) : null}
-              {!hidden && !all && p.percent !== null && i > 0 && amountShown[i] ? (
-                <text x={xs[i] + 6} y={(ys[i] + ys[i - 1]) / 2 + 4} fontSize={10} className="fill-accent-text font-semibold">
-                  {p.percent > 0 ? "+" : "−"}
-                  {percent(p.percent)}
-                </text>
+              {!hidden && !all && p.percent !== null && pct[i] ? (
+                p.percent < 0 ? (
+                  // A fall is told by its arrow as well as its colour, which a red workspace turns grey.
+                  <g className="text-chart-down">
+                    <Icon icon={ArrowDown02Icon} size="sm" x={pct[i]!.x} y={pct[i]!.y - 9} className="size-2.5" strokeWidth={2.5} />
+                    <text x={pct[i]!.x + 11} y={pct[i]!.y} fontSize={10} className="fill-chart-down font-semibold">
+                      {percent(p.percent)}
+                    </text>
+                  </g>
+                ) : (
+                  <text x={pct[i]!.x} y={pct[i]!.y} fontSize={10} className="fill-accent-text font-semibold">
+                    +{percent(p.percent)}
+                  </text>
+                )
               ) : null}
             </g>
           );

@@ -13,15 +13,14 @@ export const splitExtension = (name: string): [string, string] => {
 /**
  * Whether an InlineRename field has the focus. A Radix dialog hears Escape on the document before the field does, so a
  * dialog holding one passes `onEscapeKeyDown={(e) => isEditingInline() && e.preventDefault()}` — Escape then cancels
- * the rename and leaves the dialog open (walk of 2026-11-18).
+ * the rename and leaves the dialog open.
  */
 export const isEditingInline = () =>
   typeof document !== "undefined" && document.activeElement instanceof HTMLElement && "inlineRename" in document.activeElement.dataset;
 
 /**
- * A preview's title that renames in place (documents-tab T25–T26): one click turns the name into a field, the extension
- * kept outside it; Enter saves, Esc or a click outside cancels. On hover the name gets a soft background. Without
- * `onRename` it is plain text.
+ * A title that renames in place: a click turns the name into a field, the extension kept outside it; Enter saves, Esc
+ * or a click outside cancels. Without `onRename` it is plain text.
  */
 export const InlineRename: React.FC<{
   name: string;
@@ -89,7 +88,7 @@ export const InlineRename: React.FC<{
             cancel();
           }
         }}
-        className="min-w-0 flex-1 rounded-tag border border-field bg-card px-1 outline-none focus-visible:border-accent"
+        className="min-w-0 flex-1 rounded-tag border border-strong bg-card px-1 outline-none focus-visible:border-accent"
       />
       {ext && <span className="shrink-0 text-tertiary">{ext}</span>}
     </span>

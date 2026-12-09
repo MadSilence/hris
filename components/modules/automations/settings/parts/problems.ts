@@ -66,7 +66,7 @@ const isTriggerField = (f: string): f is TriggerField => (TRIGGER_FIELDS as read
 
 /**
  * The sentence under a field for a problem the check found. The backend's own `message` is technical English and is
- * not shown (`hris/CLAUDE.md` § "Showing a failure"); the sentence comes from this part's catalogue by the field, and
+ * not shown; the sentence comes from this part's catalogue by the field, and
  * for "who" by the step's type. An unknown placeholder names the placeholders the backend listed — data, not words.
  */
 export const problemText = (
@@ -75,8 +75,7 @@ export const problemText = (
   stepType?: AutomationStepType | null,
 ): string | null => {
   if (!problem) return null;
-  // A form or a policy can come back by unarchiving, so it says so; the rest say what this pointed to is gone
-  // (WALK_QUESTIONS § 67, 2026-12-05).
+  // A form or a policy can come back by unarchiving, so it says so; the rest say what this pointed to is gone.
   if (problem.code === TARGET_GONE) {
     if (problem.field === "formId") return t("problems.formGone");
     if (problem.field === "policyId") return t("problems.policyGone");

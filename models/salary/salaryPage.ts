@@ -1,4 +1,3 @@
-/** The Salary page (`hris-api` `PayDTOs`, SALARY_DESIGN.md § 7.3). */
 import type { FilterDTO } from "@/models/user/fields";
 import type { PayPeriodDTO, PayPeriodStatus } from "./payPeriods";
 import type { SalaryBasis, SalaryChangeKind } from "./salary";
@@ -55,12 +54,12 @@ export type SalariesRowDTO = {
   next: { amount: number; currency: string; effectiveFrom: string } | null;
 };
 
-/** Totals over MONTH-basis rows only (SL17): a month; a year is × 12 on the screen. */
+/** Totals over MONTH-basis rows only: a month; a year is × 12 on the screen. */
 export type SalariesTotalDTO = { currency: string; people: number; monthly: number };
 
 export type SalariesReportDTO = { currencies: CurrencyCountDTO[]; rows: SalariesRowDTO[]; totals: SalariesTotalDTO[] };
 
-/** Totals by currency (PP15): the period's counts and sums, without the rows. */
+/** Totals by currency: the period's counts and sums, without the rows. */
 export type PayTotalsDTO = { period: PeriodRefDTO; currencies: CurrencyCountDTO[]; totals: PayPageTotalDTO[] };
 
 /** What both tabs are asked: search (≥ 2 characters), the People table's filter rows, a currency pick. */
@@ -71,11 +70,11 @@ export type SalaryPageQuery = {
 };
 
 export type PayPeriodQuery = SalaryPageQuery & {
-  /** A period's first day; absent opens on the last finished period (Q7). */
+  /** A period's first day; absent opens on the last finished period. */
   periodStart?: string | null;
 };
 
-/** The current view as a file (§ 7.4). `unit` is the Salaries tab's Month / Year. */
+/** The current view as a file. `unit` is the Salaries tab's Month / Year. */
 export type SalaryExportRequest = PayPeriodQuery & {
   tab: "PAY_PERIOD" | "SALARIES";
   unit?: "MONTH" | "YEAR";

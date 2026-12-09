@@ -5,7 +5,7 @@ import type { PendingStep } from "./scheduledChangeText";
 
 /**
  * A field that is going to change: `current → new from <date>`, the second half muted — a value that
- * is not yet true is muted (`ui/DESIGN_SYSTEM.md`). With no steps it is the current value, untouched.
+ * is not yet true is muted. With no steps it is the current value, untouched.
  */
 export const PendingValue: React.FC<{ steps: PendingStep[]; children: React.ReactNode }> = ({ steps, children }) => {
   const t = useTranslations("organization");

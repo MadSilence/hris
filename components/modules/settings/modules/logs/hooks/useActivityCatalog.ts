@@ -3,11 +3,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { ActivityCatalog } from "@/models/activityLog";
 import { logsQueryKeys } from "@/components/modules/settings/modules/logs/utils/logsQueryKeys";
 
-/**
- * The filter vocabulary, from the backend.
- *
- * <p>It changes only when the product does — a deploy, not a session — so it is fetched once and kept.
- */
+/** The filter vocabulary, from the backend. It changes only with a deploy, so it is fetched once and kept. */
 export const useActivityCatalog = () => {
   const { internalApiClient } = useAppDataContext();
 

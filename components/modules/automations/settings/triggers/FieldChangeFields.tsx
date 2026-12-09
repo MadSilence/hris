@@ -59,7 +59,7 @@ const anyOf = (t: SettingsTranslator, field: string, label: string) =>
   t("fieldChange.any", { field: isSystemField(field) ? label.toLocaleLowerCase() : label });
 
 /**
- * A field changes (T2): which field, from what and to what (any, or a value — an organisation field's values from the
+ * A field changes: which field, from what and to what (any, or a value — an organisation field's values from the
  * reference catalogues), and whether a change dated ahead runs on its day or when it is entered.
  */
 export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog, problems, onTrigger }) => {
@@ -180,7 +180,7 @@ const ManagerValue: React.FC<{ value: string | null; onChange: (v: string | null
   const { data } = useUser(value ?? "");
   const picked = value
     ? data
-      ? { id: value, firstName: data.firstName, lastName: data.lastName, email: data.email, avatarUrl: data.avatarUrl }
+      ? { id: value, firstName: data.firstName, lastName: data.lastName, preferredName: data.preferredName, email: data.email, avatarUrl: data.avatarUrl }
       : { id: value }
     : null;
   return <UserPickerField value={picked} onChange={(u) => onChange(u?.id ?? null)} placeholder={any} />;

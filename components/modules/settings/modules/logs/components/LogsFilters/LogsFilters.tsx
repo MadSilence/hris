@@ -20,15 +20,9 @@ import type { ActivityCatalog, ActivityLogFilters } from "@/models/activityLog";
 const ANY = "__any__";
 
 /**
- * The filters over what a row is actually stored by.
- *
- * <p><b>The action select is grouped by module</b> — the same fourteen headings the catalogue is
- * written in. There are close to two hundred actions; one flat list of them is a scrollbar and a
- * guess, and the module a person is thinking of is the first thing they know.
- *
- * <p>Deliberately not offered: a free-text filter over the metadata. What a row carries varies by
- * event, and a box that searches "sometimes" is worse than one that says what it searches — the
- * search here matches the three names snapshotted on the row.
+ * The filters over what a row is actually stored by. The action select is grouped by module — there are close
+ * to two hundred actions. Deliberately no free-text filter over the metadata, which varies by event; the search
+ * matches the three names snapshotted on the row.
  */
 export const LogsFilters: React.FC<{
   catalog: ActivityCatalog | undefined;
@@ -57,7 +51,6 @@ export const LogsFilters: React.FC<{
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* The one shared date field: a raw <input type="date"> is gone from this codebase. */}
       <DatePicker
         value={value.from?.slice(0, 10) ?? ""}
         onChange={(date) => set({ from: date ? `${date}T00:00:00` : undefined })}

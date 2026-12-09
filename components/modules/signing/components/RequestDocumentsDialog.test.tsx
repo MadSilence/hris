@@ -55,7 +55,7 @@ const chip = () => {
   return { text: remove ? (remove.parentElement?.textContent ?? "") : null, remove };
 };
 
-describe("RequestDocumentsDialog — who uploads it (R03, R5)", () => {
+describe("RequestDocumentsDialog — who uploads it", () => {
   beforeEach(() => {
     requestMock.mockReset();
     requestMock.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { taskIds: ["t1"] } } as Awaited<

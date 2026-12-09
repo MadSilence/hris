@@ -10,11 +10,9 @@ type Props = {
 };
 
 /**
- * `/login` on a company's own address — `proxy.ts` renders it from here (sign-in-company-login).
- *
- * Dynamic by nature: the page depends on the host. The company's look is read here and in `workspaceAccent` through
- * one cached read, so the colour and the pane are the same answer. `next` is checked on the server and only a page of
- * this app on this host is followed. `reason=ended` is how the API client says a session ran out (N3).
+ * `/login` on a company's own address, rendered from here by `proxy.ts`. The company's look is read here and in
+ * `workspaceAccent` through one cached read, so the colour and the pane agree. `next` is followed only to a page of
+ * this app on this host; `reason=ended` means a session ran out.
  */
 export const dynamic = "force-dynamic";
 

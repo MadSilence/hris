@@ -14,12 +14,9 @@ type Props = {
 };
 
 /**
- * "3 unsaved changes · Discard · Save" — the profile's one Save (owner's decision, 2026-09-14,
- * person-profile plan 9.3).
- *
- * It sticks to the bottom of the profile's scroll area and appears as soon as something changed, so
- * Save is where the reader is rather than above a form they have scrolled past — the problem the
- * page-wide Edit had — and one Save writes every open block, in one request.
+ * "3 unsaved changes · Discard · Save" — the profile's one Save. It sticks to the bottom of the profile's scroll area
+ * and appears as soon as something changed, so Save is where the reader is; one Save writes every open block, in one
+ * request.
  */
 export const ProfileSaveBar: React.FC<Props> = ({
   changeCount,

@@ -12,9 +12,9 @@ export async function generateMetadata() {
 type Props = { params: Promise<{ token: string }> };
 
 /**
- * A guest's signing page (documents-signing G09–G11, G13): the link from their email, no login, in the company's colour
+ * A guest's signing page: the link from their email, no login, in the company's colour
  * and name, "Signing powered by noddo" at the foot. Other signers' emails are never shown — the backend leaves them out.
- * A dead link (G10) says so in the login's words.
+ * A dead link says so in the login's words.
  */
 export default async function GuestSignPage({ params }: Props) {
   const { token } = await params;

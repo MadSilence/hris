@@ -6,9 +6,7 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /*
- * Wizard progress (SPEC § 13.10): every step is a ring — an empty gray ring ahead, an accent ring for the
- * current one, an accent ring with a check once done. The current step's ring is one of the things the
- * workspace accent paints (§ 2).
+ * Wizard progress: every step is a ring — empty ahead, accent for the current one, accent with a check once done.
  *
  *   StepRing   one ring, for a rail that lays out its own labels (the policy wizard's side list)
  *   Stepper    a row of rings with the current step's name, for a full-page wizard (setup, the welcome)

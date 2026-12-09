@@ -24,7 +24,7 @@ jest.mock("@/components/desact/dropdown-menu", () => ({
 const role = partialMock<Role>({ id: "r1", name: "Contractor", userCount: 3, archived: false });
 
 /*
-  Archiving takes the role from everybody who holds it (WALK_QUESTIONS § 22), so it confirms first
+  Archiving takes the role from everybody who holds it, so it confirms first
   and says how many people lose it.
 */
 describe("RolesTable archive", () => {
@@ -53,7 +53,7 @@ describe("RolesTable archive", () => {
   });
 });
 
-/* The mandatory Admin role (A-7): marked, and its ⋯ offers neither Rename, Archive nor Delete — hidden, not greyed. */
+/* The mandatory Admin role: marked, and its ⋯ offers neither Rename, Archive nor Delete — hidden, not greyed. */
 describe("RolesTable mandatory Admin", () => {
   it("marks Admin and hides what cannot work on it", () => {
     const admin = partialMock<Role>({ id: "r-admin", name: "Admin", userCount: 1, archived: false, isAdmin: true });

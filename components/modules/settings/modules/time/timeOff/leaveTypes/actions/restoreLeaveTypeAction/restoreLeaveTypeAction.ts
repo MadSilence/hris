@@ -5,12 +5,7 @@ import { hrisLeaveTypesService } from "@/api/modules/timeOff/leaveTypes/services
 import type { UpdateResponse } from "@/api/models/misc";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/**
- * Bring an archived leave type back.
- *
- * Without it a type archived by mistake could be neither restored nor deleted, and the only way back
- * was a database row.
- */
+/** Brings an archived leave type back. */
 export const restoreLeaveTypeAction = async (
   submission: RestoreLeaveTypeActionInput
 ): Promise<RestoreLeaveTypeActionOutput> => {

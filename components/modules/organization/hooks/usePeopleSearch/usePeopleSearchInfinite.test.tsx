@@ -17,7 +17,7 @@ const params = { limit: 50 };
 
 describe("usePeopleSearchInfinite", () => {
   // A grouped People list hands each group's ids up from an effect keyed on this array: a fresh array every render
-  // looped until React gave up ("Maximum update depth exceeded", the walk of 2026-12-01).
+  // loops until React gives up ("Maximum update depth exceeded").
   it("returns the same items array across renders while the answer is unchanged", async () => {
     post.mockResolvedValue({ items: [{ id: "a" }, { id: "b" }], nextCursor: null });
     const { result, rerender } = renderHook(() => usePeopleSearchInfinite(params), { wrapper });

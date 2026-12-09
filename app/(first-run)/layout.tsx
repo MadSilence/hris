@@ -6,13 +6,9 @@ import { Toaster } from "@/components/desact/sonner";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 
 /**
- * The two screens that come before the product: the company's setup and a person's welcome.
- *
- * <p>Outside `(app)` on purpose. That group's layout is the gate that sends people here, so a screen
- * living inside it would be redirected to itself. They get the providers they actually need — who is
- * signed in, and which company this is — and nothing else: no sidebar, because there is nowhere to
- * navigate to yet, and no navigation is the point. The "confirm it is you" dialog is here too: the welcome's
- * *Connect Google* asks it when the login is not fresh.
+ * The setup and the welcome, the two screens before the product. Outside `(app)` on purpose: its layout is the gate
+ * that sends people here, so a screen inside it would redirect to itself. Only the providers they need, no sidebar;
+ * the "confirm it is you" dialog is here because the welcome's *Connect Google* may ask for it.
  */
 export default function FirstRunLayout({ children }: { children: ReactNode }) {
   return (

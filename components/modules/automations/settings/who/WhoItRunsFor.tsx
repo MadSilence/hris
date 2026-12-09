@@ -14,11 +14,9 @@ import { MatchCount } from "../conditions/MatchCount";
 import { Hint } from "../parts/parts";
 
 /**
- * Who it runs for (G3, G3b; read mode R4): Everyone, or only some people — the condition builder — with the last
- * check's count ("48 people match · See who") and the note that new teammates who match join on their own.
- *
- * <p>"Only some people" with no condition yet is a state of this window, not of the segment (an empty segment is
- * everyone), so it is kept here until the first condition is complete.
+ * Who it runs for: Everyone, or only some people (the condition builder) with the last check's count.
+ * "Only some people" with no condition yet is kept here, not in the segment (an empty segment is everyone), until the
+ * first condition is complete.
  */
 export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly, check, onChange }) => {
   const t = useTranslations("automationsSettings");

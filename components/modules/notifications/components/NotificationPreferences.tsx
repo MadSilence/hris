@@ -29,7 +29,7 @@ const rowHint = (pref: NotificationPreference) => {
   return null;
 };
 
-/** The hours a digest may go at (EM5): the morning, or the end of the working day. */
+/** The hours a digest may go at: the morning, or the end of the working day. */
 const DIGEST_HOURS = [7, 8, 9, 10, 17] as const;
 
 const PreferenceRow: FC<{
@@ -78,7 +78,7 @@ const PreferenceRow: FC<{
   );
 };
 
-/** The hour of the daily email (EMAIL_NOTIFICATIONS_DESIGN.md § 6.3) — the person's own choice, in their own zone. */
+/** The hour of the daily email — the person's own choice, in their own zone. */
 const DigestHour: FC = () => {
   const t = useTranslations("notifications");
   const settings = useUserSettings();

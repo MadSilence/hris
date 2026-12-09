@@ -83,7 +83,7 @@ describe("AddRoleForm", () => {
 
   /**
    * Starting from a template leads into its preview, which names the role and settles a clash —
-   * the form asks for no name of its own (TEMPLATES_DESIGN.md trap 5).
+   * the form asks for no name of its own.
    */
   it("submits role from template into the preview", async () => {
     const onSubmitAction = jest.fn();

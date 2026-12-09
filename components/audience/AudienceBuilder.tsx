@@ -31,14 +31,7 @@ import {
 
 type Props = {
   fields: FieldDTO[] | undefined;
-  /**
-   * Whether `fields` is still on its way.
-   *
-   * An empty field list and an unanswered field list look identical in a dropdown, and the reader
-   * draws the wrong conclusion from the same picture: "there is nothing I can filter on" rather
-   * than "wait a second". Four of the five callers fetch the fields themselves and none of them
-   * passed the flag on.
-   */
+  /** Whether `fields` is still on its way — an empty list and an unanswered one look identical in a dropdown. */
   isLoadingFields?: boolean;
   value: FilterDTO[];
   onChange: (next: FilterDTO[]) => void;
@@ -50,10 +43,7 @@ type Props = {
   onIncludeInactiveChange?: (next: boolean) => void;
   /** The checkbox's words — "search" fits a picker, not an access scope, which reaches people. */
   includeInactiveLabel?: string;
-  /**
-   * `line` (the default): each condition on one line — a popover 620 wide, a dialog. `stacked`: two lines, for a
-   * narrow side panel (~320–400).
-   */
+  /** `line` (default): each condition on one line, for a popover or a dialog. `stacked`: two lines, for a narrow side panel. */
   layout?: ConditionLayout;
   /**
    * The popover's buttons — Reset and Apply. Given, the builder is the popover's whole body: the conditions scroll
@@ -110,14 +100,8 @@ const blankRow = (): Row => ({
 });
 
 /**
- * The conditions of a list of people — the People table, the calendar, Attendance, a picker, an audience, an access
- * scope — in the product's one filter design (`hris/design/screens/filter`, N09b–N09d): a flat AND list of Mist cards,
- * each field 150 · operator 96 · value the rest · ×, "and" between them, "Add a condition" under them.
- *
- * <p>What one line has no room for (AQ-17, as the designers answered it): **include inactive** and **include empty**
- * are checkboxes in the foot, left of Reset; a **range of dates** is the shared date field in range mode; several
- * values from a list are the list's own dropdown, the picks ticked, the closed field reading the names that fit and
- * "+N" (MULTI-VALUE). Include empty is one choice for every excluding condition ("is not", "has none of").
+ * The product's one filter design for a list of people: a flat AND list of condition cards. Include empty is one
+ * choice for every excluding condition.
  */
 export const AudienceBuilder: React.FC<Props> = ({
   fields,
@@ -143,7 +127,7 @@ export const AudienceBuilder: React.FC<Props> = ({
     value.length ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],
   );
   // The row whose field list is open: a new condition opens it at once, and so does its operator or value pressed
-  // before the field is picked (D5).
+  // before the field is picked.
   const [fieldOpenFor, setFieldOpenFor] = useState<number | null>(null);
 
   const commit = (next: Row[]) => {
@@ -269,7 +253,7 @@ export const AudienceBuilder: React.FC<Props> = ({
   );
 
   if (popover) {
-    // N09d: the list scrolls, the foot stays — the one place a divider stays.
+    // The list scrolls, the foot stays — the one place a divider stays.
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         {list}
@@ -333,7 +317,7 @@ const ValueCell: React.FC<{
   }
 
   // Every option list here is data — the company's records, its option lists, the world's countries — so every one
-  // is searched (FORMS_AND_FIELDS.md § 7). Several values are the list's multi-pick, named on the closed field.
+  // is searched. Several values are the list's multi-pick, named on the closed field.
   if (hasOptions || source === "boolean") {
     const list = options.map((o) => ({ value: o.id, label: o.label }));
     if (isMultiOp(op)) {
@@ -389,9 +373,8 @@ const ValueCell: React.FC<{
 };
 
 /**
- * A range ("between"), or several typed values, in the value cell itself (AQ-17, MULTI-VALUE — no separate popover):
- * a range of dates is the shared date field in range mode, reading "1 Jan – 31 Mar" and opening the one picker; a
- * range of numbers is its two ends side by side; several typed values are one field, comma-separated.
+ * A range ("between") or several typed values, in the value cell itself: dates use the shared date field in range mode,
+ * numbers their two ends side by side, typed values one comma-separated field.
  */
 const SummaryValue: React.FC<{
   field: AudienceField;
@@ -455,15 +438,12 @@ const TypedValues: React.FC<{ values: string[]; onChange: (values: string[]) => 
   );
 };
 
-/**
- * A rule stores only the person's id, so the picker was handed `{ id }` and drew "Unknown" for
- * whoever had just been chosen. The name is read back the way the policy wizard's approver field does.
- */
+/** A rule stores only the person's id; the name is read back here, or the picker would draw "Unknown". */
 const PickedPersonField: React.FC<{ id: string; onValue: (v: string) => void }> = ({ id, onValue }) => {
   const t = useTranslations("access");
   const { data } = useUser(id);
   const value = data
-    ? { id, firstName: data.firstName, lastName: data.lastName, email: data.email, avatarUrl: data.avatarUrl }
+    ? { id, firstName: data.firstName, lastName: data.lastName, preferredName: data.preferredName, email: data.email, avatarUrl: data.avatarUrl }
     : { id };
   return (
     <UserPickerField
@@ -478,11 +458,7 @@ const PickedPersonField: React.FC<{ id: string; onValue: (v: string) => void }> 
 
 const FIELD_GROUP_ORDER: AudienceField["group"][] = ["System", "Org", "Custom"];
 
-/**
- * Fifty-odd fields do not fit a plain list (WALK_QUESTIONS § 17, answering NEED_TO_DISCUSS § 19 for
- * this case): the shared combobox the value pickers use — the field is its own search — with the fields in
- * their groups, 28 high inside the card.
- */
+/** Fifty-odd fields do not fit a plain list: the shared combobox, the field its own search, the fields in their groups. */
 const FieldPicker: React.FC<{
   fields: AudienceField[];
   value: string;
@@ -500,7 +476,7 @@ const FieldPicker: React.FC<{
       .map((f) => ({ value: f.key, label: f.label, keywords: f.key, group: t(`audience.builder.fieldGroups.${g}`) })),
   );
 
-  // Hub A18: the field is the search — no search row inside the list.
+  // The field is the search — no search row inside the list.
   return (
     <Combobox
       size="sm"

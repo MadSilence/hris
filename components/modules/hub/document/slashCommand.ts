@@ -2,7 +2,7 @@ import { Extension, type Editor, type Range } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion, { type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
 
-/** The "/" menu's entries (CM06), in the spec's order. */
+/** The "/" menu's entries, in order. */
 export const SLASH_ITEMS = ["heading", "text", "bulletList", "orderedList", "image", "table", "pageLink", "divider"] as const;
 export type SlashItem = (typeof SLASH_ITEMS)[number];
 

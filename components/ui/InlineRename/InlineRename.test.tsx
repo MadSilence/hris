@@ -34,7 +34,7 @@ describe("InlineRename", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("inside a dialog, Escape cancels the rename and leaves the dialog open (walk of 2026-11-18)", () => {
+  it("inside a dialog, Escape cancels the rename and leaves the dialog open", () => {
     const onOpenChange = jest.fn();
     render(
       <Dialog open onOpenChange={onOpenChange}>

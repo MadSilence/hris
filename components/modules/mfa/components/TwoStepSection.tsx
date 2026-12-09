@@ -44,7 +44,7 @@ import { BackupCodesSheet, CodeField, TotpEnrolment } from "./MfaPieces";
 type Dialogs = "setup" | "disable" | "codes" | null;
 
 /**
- * "Two-Step Sign-In" on a person's own preferences (MFA_DESIGN.md § 6): on or off, setting it up, new
+ * "Two-Step Sign-In" on a person's own preferences: on or off, setting it up, new
  * backup codes, switching it off, and the devices that skip the code.
  */
 export const TwoStepSection: React.FC = () => {
@@ -215,7 +215,7 @@ const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, o
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !busy && !codes && onClose()}>
-      {/* With the QR code on screen the paragraph under it is the description; a line above it said the same (P1). */}
+      {/* With the QR code on screen the paragraph under it is the description; a line above it said the same. */}
       <DialogContent className="sm:max-w-md" {...(enrolment && !codes ? { "aria-describedby": undefined } : {})}>
         <DialogHeader>
           <DialogTitle>{t("mfaSignIn.enrol.title")}</DialogTitle>
@@ -259,7 +259,7 @@ const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, o
   );
 };
 
-/** A current code or a backup code — never the password alone (§ 3.6). */
+/** A current code or a backup code — never the password alone. */
 const DisableDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");

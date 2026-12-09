@@ -37,7 +37,7 @@ describe("the paused card's one button", () => {
     expect(pauseFixFor(summary())).toBeNull();
   });
 
-  // WALK_QUESTIONS § 28 (a): the server refuses the owner who lost the right, so they are offered nothing.
+  // The server refuses the owner who lost the right, so they are offered nothing.
   it("is not offered to the owner whose missing right paused it", () => {
     const lacking = summary({
       status: "PAUSED",

@@ -4,27 +4,30 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
-import { useScrollFade } from "@/components/ui/ScrollFade";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { cn } from "@/lib/cn";
 import type { SalaryPersonDTO } from "@/models/salary";
 
-export type SalaryColumn = { key: string; label: string; align?: "end" };
+export type SalaryColumn = { key: string; label: string; icon?: IconSvgElement; align?: "end" };
 
-/** The pay period tab's grid (SL02): Person 320 · To be paid · Salary · Taken off · Added (190 each) · ⌄ · the rest. */
-export const PAY_PERIOD_GRID = "320px repeat(4,190px) 60px minmax(0,1fr)";
-/** The Salaries tab's grid (SL18): Person 320 · Salary · Last raise · Since · Next change. */
-export const SALARIES_GRID = "320px 190px 190px 190px minmax(240px,1fr)";
+/**
+ * The tabs' grids. Person gives up to 60 of its 320 before the window scrolls sideways, so both tabs fit a 1440 screen
+ * with the sidebar open.
+ */
+export const PAY_PERIOD_GRID = "minmax(260px,320px) repeat(4,190px) 60px minmax(0,1fr)";
+export const SALARIES_GRID = "minmax(260px,320px) 190px 170px 170px 260px minmax(0,1fr)";
+/** The least width of each grid's tracks, under which it scrolls sideways. */
+export const PAY_PERIOD_MIN = 260 + 4 * 190 + 60;
+export const SALARIES_MIN = 260 + 190 + 170 + 170 + 260;
 
 export const profileTab = (id: string, tab: "salary" | "attendance") => `/organization/people/${id}/${tab}`;
 
 /**
- * The Salary page's table — the Organization › People table's look, shared through its `people-grid` styles (B7, PM3):
- * column titles 40 with no vertical line, rows 48, lines inset to the page's margin, the hover plate, the vertical line
- * after Person in the rows only; the titles stay on top while the list scrolls, the bottom fades. No checkboxes — the
+ * The Salary page's table, in the People table's look through its shared `people-grid` styles. No checkboxes — the
  * page selects nothing — so Person starts on the margin.
  */
 export function SalaryGrid({
@@ -33,49 +36,50 @@ export function SalaryGrid({
   overlay,
   children,
   label,
+  minWidth,
 }: {
   columns: SalaryColumn[];
   template: string;
-  /** Instead of rows: a state centred in the free area under the titles (SL09–SL13). */
+  /** The tracks' least width, the edges added here. */
+  minWidth: number;
+  /** Instead of rows: a state centred in the free area under the titles. */
   overlay?: ReactNode;
   children?: ReactNode;
   label: string;
 }) {
-  const fadeRef = useScrollFade<HTMLDivElement>();
   return (
     <div
-      ref={fadeRef}
       role="table"
       aria-label={label}
       className="people-grid scroll-thumb @container relative flex min-h-0 flex-1 flex-col overflow-auto"
     >
-      <div className="flex min-h-full min-w-[calc(1200px+2*var(--edge))] flex-col">
+      <div className="flex min-h-full flex-col" style={{ minWidth: `calc(${minWidth}px + 2 * var(--edge))` }}>
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
           {columns.map((c) => (
             <span
               key={c.key}
               role="columnheader"
-              className={cn("flex h-full items-center px-3 text-label font-normal whitespace-nowrap text-tertiary", c.align === "end" && "justify-end")}
+              className={cn(
+                "flex h-full min-w-0 items-center gap-1.5 px-3 text-label font-normal whitespace-nowrap text-tertiary",
+                c.align === "end" && "justify-end",
+              )}
             >
-              {c.label}
+              {c.icon ? <Icon icon={c.icon} size="sm" className="size-3.5 shrink-0" /> : null}
+              {c.label ? <span className="truncate">{c.label}</span> : null}
             </span>
           ))}
         </div>
         {overlay ? (
           <div className="sticky left-0 flex min-h-0 w-[100cqw] flex-1 flex-col">{overlay}</div>
         ) : (
-          <div role="rowgroup">
-            {children}
-            {/* Room for the fade, so the last row can be read once scrolled to. */}
-            <div aria-hidden className="h-18 flex-none" />
-          </div>
+          <div role="rowgroup">{children}</div>
         )}
       </div>
     </div>
   );
 }
 
-/** The Person cell (SL02, SL15): avatar 28 and the full name, cut with … and whole in the light tooltip. */
+/** The Person cell: avatar and full name, cut with … and whole in the tooltip. */
 export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: boolean }) {
   const name = (
     <span className="flex min-w-0 items-center gap-2.5">
@@ -96,14 +100,13 @@ export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: b
   );
 }
 
-/** A number cell, right-aligned (SL02). */
-export const NumberCell = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span role="cell" className={cn("min-w-0 truncate px-3 text-right text-body tabular-nums", className)}>
+export const NumberCell = ({ children, className, start = false }: { children: ReactNode; className?: string; start?: boolean }) => (
+  <span role="cell" className={cn("min-w-0 truncate px-3 text-body tabular-nums", !start && "text-right", className)}>
     {children}
   </span>
 );
 
-/** ⌄ at the end of a hovered row (SL02) — opens the row in place; ↑ while open. */
+/** ⌄ at the end of a hovered row — opens the row in place; ↑ while open. */
 export function OpenToggle({ open, label, onClick }: { open: boolean; label: string; onClick: () => void }) {
   return (
     <span role="cell" className="flex items-center justify-center">
@@ -123,7 +126,7 @@ export function OpenToggle({ open, label, onClick }: { open: boolean; label: str
   );
 }
 
-/** One band of a grouped list (SL06, SL08): the People / Calendar band — label and count, no sums — that folds. */
+/** One band of a grouped list: the People / Calendar band — label and count, no sums — that folds. */
 export function SalaryGroupSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const t = useTranslations("salary");
@@ -143,8 +146,19 @@ export function SalaryGroupSection({ title, count, children }: { title: string; 
   );
 }
 
-/** A row while the list loads (SL11): a circle and a bar in Person, a bar in each number. */
-export function SalarySkeletonRow({ template, cells, index }: { template: string; cells: number; index: number }) {
+/** A row while the list loads: a circle and a bar in Person, a bar in each number. */
+export function SalarySkeletonRow({
+  template,
+  cells,
+  index,
+  start = false,
+}: {
+  template: string;
+  cells: number;
+  index: number;
+  /** The bars at the cells' left, for a tab whose columns are left-aligned. */
+  start?: boolean;
+}) {
   const widths = ["w-16", "w-20", "w-14", "w-18"];
   return (
     <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: template }}>
@@ -153,7 +167,7 @@ export function SalarySkeletonRow({ template, cells, index }: { template: string
         <span className={cn("h-2.5 shimmer rounded-pill bg-mist", index % 2 ? "w-30" : "w-24")} />
       </span>
       {Array.from({ length: cells }).map((_, i) => (
-        <span key={i} className="flex justify-end px-3">
+        <span key={i} className={cn("flex px-3", !start && "justify-end")}>
           <span className={cn("h-2.5 shimmer rounded-pill bg-mist", widths[(index + i) % widths.length])} />
         </span>
       ))}

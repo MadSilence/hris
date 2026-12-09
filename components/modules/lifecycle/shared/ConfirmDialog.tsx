@@ -17,7 +17,7 @@ type Props = {
   /**
    * Holds the confirm button while something it depends on is still being asked — a delete's impact.
    * Only while the answer is on its way: once it arrived, or is known not to come, the decision is
-   * the administrator's (technical_documentation/ERRORS.md).
+   * the administrator's.
    */
   confirmDisabled?: boolean;
   onCancelAction: () => void;

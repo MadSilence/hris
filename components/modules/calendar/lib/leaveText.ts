@@ -4,16 +4,12 @@ import { daysBetween } from "@/components/modules/calendar/lib/boardGeometry";
 import { backAfter, halfOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
 
 /**
- * What a leave pill and the leave card say about one absence — the pure half (N01, N02, N04, N05).
- *
- * The server decides what the reader may know (`COMPANY_CALENDAR.md` § 6): a policy that was not sent is "Away", a
- * length or a comment that was not sent is not said. Nothing here widens that.
+ * What a leave pill and the leave card say about one absence. The server decides what the reader may know; nothing
+ * here widens that.
  */
 
 /**
  * The request's own dates and halves: the board's bar is cut to the loaded days, the card speaks of the whole request.
- * The halves belong to the request's own first and last day, so they come with its dates (TIME_OFF.md § "Half days" 9) — and
- * every range written from here names them ("11 Dec afternoon – 13 Dec", `useLeaveSpanText`).
  */
 export const requestSpan = (a: CompanyCalendarAbsence): LeaveSpan & { start: string; end: string } => ({
   start: a.requestStartDate ?? a.startDate,
@@ -56,7 +52,7 @@ export const pillSuffix = (
 };
 
 /**
- * Somebody else away while a request waits (N05's amber line): who, and the days they overlap it — with the half of an
+ * Somebody else away while a request waits (the amber line): who, and the days they overlap it — with the half of an
  * edge where that edge is their own leave's ("Anna is away too · 11 Dec, morning").
  */
 export type AlsoAway = LeaveSpan & { first: string; others: number; start: string; end: string };

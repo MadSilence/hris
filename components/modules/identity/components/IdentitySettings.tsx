@@ -72,7 +72,7 @@ const CopyField: React.FC<{ label: string; value: string }> = ({ label, value })
 };
 
 /**
- * Settings → Login & SSO → Single Sign-On and Provisioning (ENTERPRISE_ACCESS_DESIGN.md § 4.6): the identity
+ * Settings → Login & SSO → Single Sign-On and Provisioning: the identity
  * provider, the SCIM tokens and the groups it pushed. Behind `SETTINGS.IDENTITY`; every change asks
  * "confirm it is you" and every System Owner is told.
  */
@@ -91,7 +91,7 @@ export const IdentitySettings: React.FC = () => {
 };
 
 /**
- * *Connect Google Workspace* / *Connect Microsoft 365* (SOCIAL_SIGN_IN_DESIGN.md § 11.4): company SSO with nothing to
+ * *Connect Google Workspace* / *Connect Microsoft 365*: company SSO with nothing to
  * register — a System Owner signs in there with an account of the organisation, which pins it; the mode is chosen
  * below, Off until then. Step-up first.
  */
@@ -151,13 +151,13 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
     trustEmail: c.trustEmail,
     secretExpiresAt: c.secretExpiresAt ?? "",
   });
-  // Another provider, protocol or issuer drops every link (E-Q9): said, with the number, before it is saved.
+  // Another provider, protocol or issuer drops every link: said, with the number, before it is saved.
   const [confirmChange, setConfirmChange] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
   const providerChanges = c.configured && !shared && c.linkedCount > 0
     && (draft.provider !== c.provider || draft.protocol !== c.protocol || (draft.protocol === "OIDC" && draft.issuer !== (c.issuer ?? "")));
-  // The provider, its address and the two trusts are the System Owner's alone (A-4); an Admin changes the rest.
-  // Nothing is greyed (NEVER-DISABLED): a locked field reads as it is and, pressed, says whose it is.
+  // The provider, its address and the two trusts are the System Owner's alone; an Admin changes the rest.
+  // Nothing is greyed: a locked field reads as it is and, pressed, says whose it is.
   const locked = !c.mayChangeProvider;
   const ownerOnly = () => explain(t("identity.sso.ownerOnly"));
   const lockedSelect = locked ? { open: false, onOpenChange: (o: boolean) => { if (o) ownerOnly(); } } : {};
@@ -375,7 +375,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
               {t("identity.sso.requiredWarning")}
             </p>
           )}
-          {/* E-Q3: leaving Required warns first — and the people without a password are mailed a link to set one. */}
+          {/* Leaving Required warns first — and the people without a password are mailed a link to set one. */}
           {c.ssoMode === "REQUIRED" && draft.ssoMode !== "REQUIRED" && (
             <p className="text-hint text-tertiary">{t("identity.sso.leavingRequiredWarning")}</p>
           )}
@@ -469,7 +469,7 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       {c.scimEnabled && (
         <>
           <CopyField label={t("identity.scim.baseUrl")} value={c.scimBaseUrl} />
-          {/* B4: shown, never reconciled — the provider never writes a person's email here (A5). */}
+          {/* Shown, never reconciled — the provider never writes a person's email here. */}
           {c.emailDriftCount > 0 && (
             <p className="text-body text-secondary">{t("identity.scim.emailDrift", { count: c.emailDriftCount })}</p>
           )}
@@ -520,7 +520,7 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
               ))}
             </ul>
           )}
-          {/* Two live at once is the most there can be: pressed then, it says so (NEVER-DISABLED). */}
+          {/* Two live at once is the most there can be: pressed then, it says so. */}
           <Button type="button" variant="secondary" onClick={() => (live.length >= 2 ? explain(t("identity.scim.twoLive")) : setIssuing(true))}>
             {t("identity.scim.issueToken")}
           </Button>

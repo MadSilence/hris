@@ -8,10 +8,7 @@ import { TAG_CLASSES, TAG_COLOR_LABELS, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
 import { HUB_COLORS, HUB_ICON_KEYS, hubIcon } from "../shared";
 
-/**
- * "Change icon" (CM06) and "Change icon and colour" (CM03): the icon set, then the package's eight tag colours,
- * each with its name — the colour is never the only signal.
- */
+/** The icon set, then the eight tag colours, each with its name — the colour is never the only signal. */
 export const IconColorPicker: React.FC<{
   icon: string | null;
   color: string | null;

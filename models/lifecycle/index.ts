@@ -1,7 +1,4 @@
-/**
- * Preboarding, onboarding and offboarding — templates, processes and tasks.
- * Design: (claude)/technical_documentation/LIFECYCLE_PROCESSES.md.
- */
+/** Preboarding, onboarding and offboarding — templates, processes and tasks. */
 
 export type ProcessType = "PREBOARDING" | "ONBOARDING" | "OFFBOARDING";
 /**
@@ -20,7 +17,7 @@ export type TaskKind =
   | "APPROVE_REVIEW"
   /** An automation asks for approval before its run goes on; decided with Approve / Decline on the task. */
   | "APPROVE_AUTOMATION"
-  /** Sign a document made from a template (DOCUMENTS_DESIGN.md § 5.5): closed when everybody signed. */
+  /** Sign a document made from a template: closed when everybody signed. */
   | "SIGN";
 
 /** A review and its steps — nominating and approving peers, approving a manager review — come only from a review cycle. */
@@ -44,8 +41,7 @@ export type AssigneeProblem = "MISSING" | "LEFT" | "NOT_STARTED_DRAFT";
 export type Ref = { id: string; name: string | null; firstName?: string | null; avatarUrl?: string | null };
 
 /**
- * Where a task comes from — the "From" of the Tasks tab, the Tasks page and their Completed lists (LIFECYCLE_PROCESSES.md
- * § 4.12). Worked out by the server on read.
+ * Where a task comes from — the "From" of the Tasks tab, the Tasks page and their Completed lists. Worked out by the server on read.
  */
 export type TaskSource =
   | "PREBOARDING"
@@ -202,13 +198,13 @@ export type Task = {
   commentCount: number;
   /** SIGN: the signing it was sent in — the signing screen opens it. */
   envelopeId?: string | null;
-  /** A document request (no process): who asked — the box says "Asked by …" (R07). */
+  /** A document request (no process): who asked — the box says "Asked by …". */
   requestedBy?: Ref | null;
-  /** Where it comes from (§ 4.12). Sent on every task; optional only for the older fixtures. */
+  /** Where it comes from. Sent on every task; optional only for the older fixtures. */
   source?: TaskSource;
-  /** The reader may do it now — its assignee, or MANAGE over its person (O8). */
+  /** The reader may do it now — its assignee, or MANAGE over its person. */
   canComplete?: boolean;
-  /** The reader may move its due date (O9). */
+  /** The reader may move its due date. */
   canMoveDue?: boolean;
   /** DONE: who did it. */
   completedBy?: Ref | null;

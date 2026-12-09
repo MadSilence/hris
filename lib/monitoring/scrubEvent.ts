@@ -1,13 +1,9 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
 /**
- * What leaves for Sentry from the web app, trimmed to what finds a bug (P10, HARDENING_PLAN 7.10) — the same rules as
- * the backend's `SentryEventScrubber`, so "errors, which may carry ids" stays true on the sub-processor page.
- *
- * - A query string goes whole: People's filters name people (`?f=…`), and links carry tokens.
- * - A run of 24 or more URL-safe characters that is not a UUID is a token (ours are 43, base64url) and becomes
- *   `[token]`; a UUID stays, it is an id. An email address becomes `[email]`.
- * - No user, no cookies, no body; of the headers only those that say what called.
+ * What leaves for Sentry, trimmed by the same rules as the backend's `SentryEventScrubber`: query strings dropped
+ * (filters name people, links carry tokens); non-UUID runs of 24+ URL-safe characters become `[token]`, emails
+ * `[email]`; no user, cookies or body.
  */
 export const TOKEN = "[token]";
 export const EMAIL = "[email]";

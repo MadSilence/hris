@@ -29,7 +29,7 @@ beforeEach(() => {
 
 const target = { startDate: "2026-12-08", endDate: "2026-12-10", policyName: "Annual leave", firstName: "Adaeze" };
 
-describe("DecideAnywayControls (QA29)", () => {
+describe("DecideAnywayControls", () => {
   it("names the approver waited on and never says Reject", () => {
     render(<DecideAnywayControls requestId="req-1" target={target} waitingOn="Kasper" />);
 

@@ -44,7 +44,7 @@ const empty = (v: AnswerState["value"]) =>
   v === null || v === undefined || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.length === 0);
 
 /**
- * Writing one review (REVIEWS_DESIGN.md § 12.5): the form, answered in place, the draft saved as it is typed, and
+ * Writing one review: the form, answered in place, the draft saved as it is typed, and
  * Submit. A manager also reads what is already in — the self review and the peers — beside their own form.
  */
 export function WriteReviewContainer({ assignmentId }: { assignmentId: string }) {

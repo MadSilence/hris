@@ -66,7 +66,7 @@ describe("turning on", () => {
     expect(needsVolumeTick(check({ waitingCases: 6, messagesPerFiring: 2 }), "ALL")).toBe(false);
   });
 
-  it("asks for the tick when one firing alone is over the threshold — a schedule to everybody (walk of 2026-11-07)", () => {
+  it("asks for the tick when one firing alone is over the threshold — a schedule to everybody", () => {
     const schedule = check({ waitingCases: 0, messagesPerFiring: 255 });
     expect(needsVolumeTick(schedule, "NONE")).toBe(true);
     expect(firingOverVolume(schedule)).toBe(true);

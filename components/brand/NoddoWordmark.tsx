@@ -3,16 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /*
- * The noddo wordmark (SPEC § 3), drawn from the package's outlined files — never typeset. The last "o" sits
- * 7/40 of the x-height lower: that drop is the nod.
- *
- *   ink      on white and light surfaces: Ink letters, the nod in Wine
- *   white    on Wine or Ink: white letters, the nod in Rose
- *   mono     one colour, `currentColor` — on any other colour, and the gray mark in the sidebar
- *
- * The nod never takes the workspace accent; Wine and Rose are the only colours hard-coded in components, and
- * only here. Below 120 px wide the `heavy` cut (stroke 10) keeps the letters from thinning out; it is picked
- * from the height, since the wordmark is 232 × 68.
+ * The noddo wordmark, drawn from outlined paths — never typeset. The nod (the last "o") never takes the workspace
+ * accent. Below 120 px wide use the `heavy` cut.
  */
 const LETTERS =
   "M0 20H8V24A20 20 0 0 1 40 40V60H32V40A12 12 0 0 0 8 40V60H0ZM48 40A20 20 0 1 1 88 40A20 20 0 1 1 48 40ZM56 40A12 12 0 1 0 80 40A12 12 0 1 0 56 40ZM96 40A20 20 0 1 1 136 40A20 20 0 1 1 96 40ZM104 40A12 12 0 1 0 128 40A12 12 0 1 0 104 40ZM128 0H136V60H128ZM144 40A20 20 0 1 1 184 40A20 20 0 1 1 144 40ZM152 40A12 12 0 1 0 176 40A12 12 0 1 0 152 40ZM176 0H184V60H176Z";
@@ -35,11 +27,11 @@ const COLORS = {
 
 type NoddoWordmarkProps = Omit<React.ComponentProps<"svg">, "children"> & {
   tone?: keyof typeof COLORS;
-  /** Rendered height in pixels; the width follows (232 × 68). */
+  /** Rendered height in pixels; the width follows. */
   height?: number;
 };
 
-/** Wordmarks narrower than this use the heavy cut (SPEC § 3). */
+/** Wordmarks narrower than this use the heavy cut. */
 const HEAVY_BELOW_WIDTH = 120;
 
 export function NoddoWordmark({ tone = "ink", height = 24, className, ...props }: NoddoWordmarkProps) {
@@ -62,7 +54,7 @@ export function NoddoWordmark({ tone = "ink", height = 24, className, ...props }
   );
 }
 
-/** The mark: the nodding "o" in a Wine tile, the ring in Rose (SPEC § 3). */
+/** The mark: the nodding "o" in a Wine tile, the ring in Rose. */
 export function NoddoMark({ size = 32, className, ...props }: Omit<React.ComponentProps<"svg">, "children"> & { size?: number }) {
   return (
     <svg viewBox="0 0 96 96" width={size} height={size} role="img" aria-label="noddo" className={cn("shrink-0", className)} {...props}>

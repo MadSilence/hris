@@ -3,7 +3,7 @@ import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
 import { hrisApiHubService } from "@/api/modules/hub/services";
 import { feedScopeOf, textOf } from "@/api/modules/hub/routes";
 
-/** CH02: a page of 20 posts. Copied value by value: what reaches Java is what the list can ask for. */
+/** The news feed: a page of 20 posts. Copied value by value: what reaches Java is what the list can ask for. */
 export const GET = apiRequestWrapper(async (req: Request) => {
   const params = new URL(req.url).searchParams;
   return NextResponse.json(

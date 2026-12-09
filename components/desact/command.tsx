@@ -9,10 +9,7 @@ import { cn } from "@/lib/cn";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog";
 import { Icon } from "./icon";
 
-/*
- * A searchable list. Inside a field's popover it is the picker; in `CommandDialog` it is the command palette
- * of SPEC § 13.6 — a 560 px dialog near the top of the screen, grouped into people, pages and actions.
- */
+/* A searchable list: the picker inside a field's popover; in `CommandDialog`, the command palette. */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive

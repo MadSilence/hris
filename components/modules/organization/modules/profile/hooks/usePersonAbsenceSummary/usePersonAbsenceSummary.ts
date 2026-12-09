@@ -7,7 +7,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 export const personAbsenceSummaryQueryKey = (userId: string) => ["PERSON_ABSENCE_SUMMARY", userId] as const;
 
 /**
- * A person's absence today and their next one, for the profile header's "Off until" and next leave (R12). Read only
+ * A person's absence today and their next one, for the profile header's "Off until" and next leave. Read only
  * by a holder of `PEOPLE.CALENDAR` VIEW (`enabled`) — the board's gate — so a reader without it is not refused.
  */
 export const usePersonAbsenceSummary = (userId: string, enabled: boolean) => {

@@ -20,14 +20,9 @@ import {
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
 
-/** The full list: the Documents section's Expiring view (documents-section D02). */
 const FULL_LIST = "/documents?view=expiring";
 
-/**
- * Expiring documents (documents-expiry X10, after `home-widgets`): the next few to run out within the reader's scope,
- * soonest first, and how many have already expired — in Pending amber for soon, Declined for past. Nothing expiring
- * is a good state, said so.
- */
+/** The next documents to expire within the reader's scope, soonest first, and how many have already expired. */
 export const ExpiringDocumentsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();

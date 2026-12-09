@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { HubManageGate, OverviewContainer } from "@/components/modules/hub/manage";
 
-/** CM01. Managing the hub is HUB.CONTENT EDIT; the gate is UX, Java's AccessEngine decides. */
+/** The hub's management overview. Managing the hub is HUB.CONTENT EDIT; the gate is UX, Java's AccessEngine decides. */
 export default function HubManageOverviewPage() {
   return (
     <HubManageGate>

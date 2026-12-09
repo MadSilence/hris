@@ -12,9 +12,8 @@ type TruncatedTextProps = {
 };
 
 /**
- * One line that ends in … when it does not fit, and **only then** says itself whole in the light tooltip (DESIGN_SYSTEM
- * § 7: "every name cut with … shows its whole text"; QA23 for a table's Name). Whether it is cut is measured when the
- * pointer or the focus arrives, so a name with room never carries a tooltip.
+ * One line that ends in … when it does not fit, and **only then** shows its whole text in a tooltip. Whether it is cut
+ * is measured when the pointer or the focus arrives.
  */
 export function TruncatedText({ text, children, className }: TruncatedTextProps) {
   const ref = React.useRef<HTMLSpanElement>(null);

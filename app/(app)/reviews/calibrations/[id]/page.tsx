@@ -3,7 +3,7 @@ import { CalibrationContainer } from "@/components/modules/reviews/calibration/C
 
 type Props = { params: Promise<{ id: string }> };
 
-/** One calibration session (REVIEWS_PLAN.md 12.1); which rows the reader sees is the backend's answer. */
+/** One calibration session; which rows the reader sees is the backend's answer. */
 export default async function CalibrationSessionPage({ params }: Props) {
   const { id } = await params;
   return (

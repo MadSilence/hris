@@ -11,8 +11,9 @@ import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
 import { initialsOf } from "./runWords";
+import { displayName } from "@/models/user/personName";
 
-const nameOf = (u: UserRefDTO): string => `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || "";
+const nameOf = (u: UserRefDTO): string => displayName(u) || u.email || "";
 
 const EVERYONE = emptySegment();
 

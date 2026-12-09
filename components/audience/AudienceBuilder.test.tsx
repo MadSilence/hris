@@ -114,7 +114,7 @@ describe("AudienceBuilder", () => {
 });
 
 describe("AudienceBuilder — the field picker", () => {
-  // WALK_QUESTIONS § 17: fifty-odd fields need a search box, not a plain list.
+  // Fifty-odd fields need a search box, not a plain list.
   const many: FieldDTO[] = [
     { id: "sys:first_name", label: "First name", isSystem: true, configurable: false, type: "TEXT" } as FieldDTO,
     { id: "sys:email", label: "Email", isSystem: true, configurable: false, type: "EMAIL" } as FieldDTO,
@@ -137,7 +137,7 @@ describe("AudienceBuilder — the field picker", () => {
     const onChange = jest.fn();
     render(<AudienceBuilder fields={many} value={[]} onChange={onChange} />);
 
-    // The field is its own search (hub A18): typing goes into it, no search row in the list.
+    // The field is its own search: typing goes into it, no search row in the list.
     fireEvent.click(screen.getByRole("combobox", { name: "Field" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Field" }), { target: { value: "shirt" } });
 
@@ -148,7 +148,7 @@ describe("AudienceBuilder — the field picker", () => {
   });
 });
 
-describe("AudienceBuilder — the filter design (N09b)", () => {
+describe("AudienceBuilder — the filter design", () => {
   beforeAll(() => {
     Element.prototype.scrollIntoView = jest.fn();
   });
@@ -175,7 +175,7 @@ describe("AudienceBuilder — the filter design (N09b)", () => {
     expect(screen.getByRole("option", { name: "First name" })).toBeInTheDocument();
   });
 
-  it("keeps a range in the value cell itself — no popover to edit it (AQ-17)", () => {
+  it("keeps a range in the value cell itself — no popover to edit it", () => {
     render(
       <AudienceBuilder
         fields={fields}

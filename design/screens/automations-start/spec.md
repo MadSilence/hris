@@ -99,7 +99,7 @@ An HR admin starts an automation in one of three ways: describe it to noddo AI, 
 - **Canvas placeholder card**: the dashed accent card. States: default and hover (`--accent-muted` fill). Used for "Choose what starts it" and "Add the first step".
 
 ## Open questions
-Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "The automations redesign", the plan `AUTOMATIONS_REDESIGN_PLAN.md` § 1): **Q-6** — the grey example stays. **Owner:** noddo AI is a placeholder for now: the field and the window are built, a prompt is answered "noddo AI isn't connected yet. Start from a template or from scratch — your text is kept." and nothing is drafted.
+Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and live rules", the reference `(claude)/technical_documentation/AUTOMATIONS.md`): **Q-6** — the grey example stays. **Owner:** noddo AI is a placeholder for now: the field and the window are built, a prompt is answered "noddo AI isn't connected yet. Start from a template or from scratch — your text is kept." and nothing is drafted.
 
 ---
 

@@ -29,6 +29,7 @@ import { TimeOffMonth } from "./TimeOffMonth";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 import { AllRequestsDialog } from "./AllRequestsDialog";
+import { givenName } from "@/models/user/personName";
 
 type Props = { userId: string };
 
@@ -36,15 +37,9 @@ type RequestState = { open: boolean; start?: string; end?: string };
 type Opened = { id: string; fromAll?: boolean } | null;
 
 /**
- * **The person profile's Time off tab** (`hris/design/screens/profile-time-off`, Q01–Q32, built 2026-11-20): a grid of
- * 340 and the rest — the time off card on the left, the person's month on the right with no frame.
- *
- * The card: **Request time off** (never disabled; with no policy the card is the empty state instead, Q08), the
- * balances — each opening its history (Q20) — what is coming up, **All requests ›**; under it **+ Assign policy** for
- * whoever may assign, never on one's own view (Q11). The month: leave as pills with their card, days picked by click
- * or drag straight into the request window (Q12). A request opens in full (Q30) from the card's ↗, Upcoming, and All
- * requests. Loading draws the month at once and the balances as shapes (Q09); a month that cannot load says so in its
- * place (Q10).
+ * **The person profile's Time off tab**: the time off card on the left, the person's month on the right. **+ Assign
+ * policy** is for whoever may assign, never on one's own view. Loading draws the month at once and the balances as
+ * shapes; a month that cannot load says so in its place.
  */
 export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const t = useTranslations("leave");
@@ -58,7 +53,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const { company } = useCompanyData();
   const canAdjust = useCanAccess("PEOPLE.TIME_OFF", "MANAGE");
   const own = me === userId;
-  const firstName = own ? null : person?.firstName ?? null;
+  const firstName = own ? null : person ? givenName(person) || null : null;
   const todayISO = useMemo(() => dateToISO(new Date()), []);
 
   const balances = balancesQuery.data;
@@ -102,7 +97,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
   return (
     <>
-      {/* One working view (QA13, RULES-2026-11-30 § 7): on a wide window the tab fits it and never scrolls — the card
+      {/* One working view: on a wide window the tab fits it and never scrolls — the card
           scrolls inside, with the fade, and the month's weeks share the height that is left. */}
       <div className="grid grid-cols-1 items-start gap-8 lg:h-full lg:grid-cols-[340px_minmax(0,1fr)] lg:items-stretch">
         <ScrollFade className="flex flex-col gap-5 lg:min-h-0">
@@ -133,7 +128,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
           </div>
 
           {/* Without an assignment there is no balance and no way to request — the people who manage policies get
-              the entry point on the person. Not on one's own view (Q11); with no policy the empty state carries it. */}
+              the entry point on the person. Not on one's own view; with no policy the empty state carries it. */}
           {!own && hasBalances ? (
             <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
               <button
@@ -222,7 +217,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               endDate: declined.endDate,
               policyName: policyMap.get(declined.policyId)?.name ?? null,
               policyColor: policyMap.get(declined.policyId)?.color ?? null,
-              firstName: person?.firstName ?? null,
+              firstName: person ? givenName(person) || null : null,
             }
           : null}
         onClose={() => setDeclining(null)}
@@ -241,7 +236,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   );
 };
 
-/** The card with no policy to show (Q08): the picture, what is missing, and Assign for whoever may. */
+/** The card with no policy to show: the picture, what is missing, and Assign for whoever may. */
 const NoPolicy: FC<{ firstName: string | null; own: boolean; onAssign: () => void }> = ({ firstName, own, onAssign }) => {
   const t = useTranslations("leave");
   return (

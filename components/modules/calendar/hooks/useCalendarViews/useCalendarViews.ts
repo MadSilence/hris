@@ -14,7 +14,7 @@ import {
 
 export const CALENDAR_VIEWS_QK = ["CALENDAR_VIEWS"];
 
-/** The reader's own views, in the order they put them (N08c). */
+/** The reader's own views, in the order they put them. */
 export const useCalendarViews = () =>
   useQuery<CalendarView[]>({
     queryKey: CALENDAR_VIEWS_QK,
@@ -52,8 +52,8 @@ export const useCalendarViewMutations = () => {
   });
 
   /**
-   * Drop saves the order at once (N08c). The row moves before the answer — a pill that jumps back while the request
-   * is out reads as a refusal — and a real refusal puts the old order back.
+   * Drop saves the order at once. The row moves before the answer — a pill that jumps back while the request is out
+   * reads as a refusal — and a real refusal puts the old order back.
    */
   const reorder = useMutation({
     mutationFn: (ids: string[]) => reorderCalendarViewsAction(ids).then(unwrap),

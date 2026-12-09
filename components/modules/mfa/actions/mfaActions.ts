@@ -31,7 +31,7 @@ export async function confirmMfaEnrolmentAction(code: string, signOutOthers: boo
   }
 }
 
-/** "Set up again" after a backup code (sign-in-second-step D3): the old phone keeps working until the new one's code. */
+/** "Set up again" after a backup code: the old phone keeps working until the new one's code. */
 export async function startMfaReplacementAction(): Promise<ActionResult<EnrolmentStartDTO>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisMfaService.startReplacement() };
@@ -93,7 +93,7 @@ export async function stepUpAction(body: StepUpRequest): Promise<ActionResult<vo
 }
 
 /**
- * Resets somebody's two-step login (AQ-06, U3). `proof` is the admin's own — the password (no factor), a code or a
+ * Resets somebody's two-step login. `proof` is the admin's own — the password (no factor), a code or a
  * backup code (a factor), or the code emailed to them (signs in by code; bound to this browser's `__Host-code`) — and
  * is the step-up. Without it, a fresh step-up is asked for.
  */

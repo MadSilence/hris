@@ -5,16 +5,8 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /*
- * A list of steps a person goes through — who approves a request, who signs a document (the designers' product-wide
- * rule `hris/design/handoffs/2026-11-20-answers-from-design/7-product-wide/STEPS.md`; measured in AQ04a–c). Done is a
- * tick, not a colour: with a green company colour "done" and "now" would both be green.
- *
- *   - Marks 16, avatars 24, both centred on the name's first line; mark, avatar and name 10 apart.
- *   - Done: a Mist circle with an Ink tick. Now: an accent ring with the number, the name in the accent. Not yet: a grey
- *     ring with the number. Declined stays red. Unordered ("any 2 of 3"): no numbers — the tick, an 8 accent dot, an
- *     8 grey dot.
- *   - No frame: a grey label on top, the optional count on its right, the steps 14 apart with a 1 px line between the
- *     marks; under each name one 13/18 line (role · status) in its tone.
+ * A list of steps a person goes through — who approves a request, who signs a document. Done is a tick, not a
+ * colour: with a green company colour "done" and "now" would both be green. Unordered ("any 2 of 3") has no numbers.
  */
 
 /** `skipped`: never needed — the chain finished without it (any N of M reached, or decided over it); a grey dot. */
@@ -25,7 +17,7 @@ export type StepListTone = "approved" | "pending" | "declined" | "neutral";
 
 export type StepListPerson = {
   key: string;
-  /** The person's avatar, 24 (`size-6`) — the caller's own, so a guest or a group can draw theirs. */
+  /** The caller's own avatar, so a guest or a group can draw theirs. */
   avatar: React.ReactNode;
   name: React.ReactNode;
   /** The line under the name: "Manager · Approved Fri 20 Nov". */
@@ -112,7 +104,6 @@ export function StepList({
       <ol className="flex flex-col">
         {steps.map((step, i) => (
           <li key={step.key} className="relative flex gap-2.5 pb-3.5 last:pb-0">
-            {/* The line runs from 4 under this mark to 2 above the next one. */}
             {i < steps.length - 1 && <span aria-hidden className="absolute -bottom-0.5 left-[7.5px] top-6 w-px bg-divider" />}
             <span className="relative z-10 flex h-6 shrink-0 items-center">
               <StepMark state={step.state} number={ordered && step.state !== "skipped" ? step.number ?? i + 1 : undefined} />

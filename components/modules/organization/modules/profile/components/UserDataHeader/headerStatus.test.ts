@@ -15,7 +15,7 @@ const leave = (over: Partial<CompanyCalendarAbsenceSpan>): CompanyCalendarAbsenc
   ...over,
 });
 
-/** Beside the name, the first that applies (profile-header spec, QR3s). */
+/** Beside the name, the first that applies. */
 describe("nameStatusOf", () => {
   const active = { status: "ACTIVE", hireDate: "2023-06-19", terminationDate: null };
 
@@ -29,13 +29,13 @@ describe("nameStatusOf", () => {
       .toEqual({ kind: "lastDay", date: "2026-11-30" });
   });
 
-  it("says Back on the first working day after the request's own end, in the policy's colour (W14)", () => {
+  it("says Back on the first working day after the request's own end, in the policy's colour", () => {
     // The request ends Fri 20 Nov: back Mon 23 Nov, not "Off until Fri 20 Nov".
     expect(nameStatusOf(active, { current: leave({ endDate: "2026-11-19", requestEndDate: "2026-11-20" }), next: null }, today))
       .toEqual({ kind: "back", date: "2026-11-23", policy: "Annual leave", color: "ocean" });
   });
 
-  it("counts Back the way the leave card does — the company's week and the person's holidays (W14)", () => {
+  it("counts Back the way the leave card does — the company's week and the person's holidays", () => {
     const monFri = { isNonWorking: (d: Date) => d.getDay() === 0 || d.getDay() === 6, holidays: new Set(["2026-11-23"]) };
     expect(nameStatusOf(active, { current: leave({}), next: null }, today, monFri))
       .toEqual({ kind: "back", date: "2026-11-24", policy: "Annual leave", color: "ocean" });
@@ -61,7 +61,7 @@ describe("nameStatusOf", () => {
   });
 });
 
-/** The account pill (R11): Active only while the person is active. */
+/** The account pill: Active only while the person is active. */
 describe("accountPillOf", () => {
   it("is Active for an active person with an account", () => {
     expect(accountPillOf({ status: "ACTIVE", accountStatus: "ACTIVE" })).toEqual({ tone: "approved", word: "active" });
@@ -87,7 +87,7 @@ describe("accountPillOf", () => {
   });
 });
 
-// W12: Set to active on a blocked account says the block stays; on any other it promises the login back.
+// Set to active on a blocked account says the block stays; on any other it promises the login back.
 describe("setActiveDescriptionKey", () => {
   const t = translatorFor("organization");
 
@@ -102,7 +102,7 @@ describe("setActiveDescriptionKey", () => {
   });
 });
 
-/** "Start …" in the ⋯ menu follows the processes right on this person, not the profile right (FIXES A1, A2). */
+/** "Start …" in the ⋯ menu follows the processes right on this person, not the profile right. */
 describe("processStartsOf", () => {
   const edit = { "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW", "EDIT"] as ("VIEW" | "EDIT")[] };
 
@@ -134,7 +134,7 @@ describe("processStartsOf", () => {
   });
 });
 
-/** The Tasks package's header slot (TG14): Starts → Last day → Back → Onboarding · n of m → the next leave. */
+/** The Tasks package's header slot: Starts → Last day → Back → Onboarding · n of m → the next leave. */
 describe("nameStatusOf with the person's processes", () => {
   const active = { status: "ACTIVE", hireDate: "2026-11-02", terminationDate: null };
   const onboarding: PersonProcessSummary = {

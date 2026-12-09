@@ -35,7 +35,7 @@ const loginAction = (mutateAsync: jest.Mock) =>
   mockedUseLoginAction.mockReturnValue(partialMock<ReturnType<typeof useLoginAction>>({ mutateAsync, isPending: false, error: null }));
 
 describe("LoginContainer (sign-in-company-login)", () => {
-  it("C1: the password form alone, under 'Log in to Acme'", () => {
+  it("the password form alone, under 'Log in to Acme'", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} />);
 
@@ -54,7 +54,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.queryByText(/Not your company\?/)).not.toBeInTheDocument();
   });
 
-  it("C2: Google and Microsoft come first, then 'or', then the form", () => {
+  it("Google and Microsoft come first, then 'or', then the form", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} providers={["GOOGLE", "MICROSOFT"]} />);
 
@@ -64,7 +64,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByText("or")).toBeInTheDocument();
   });
 
-  it("C3 with Entra: the company's own button does not read as Microsoft", () => {
+  it("with Entra, the company's own button does not read as Microsoft", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", protocol: "OIDC", sharedProviders: [] }} providers={["MICROSOFT"]} />);
 
@@ -72,7 +72,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("link", { name: "Continue with Microsoft" })).toBeInTheDocument();
   });
 
-  it("C5: under required SSO only the company's button, and the System Owner's way in kept quiet", () => {
+  it("under required SSO only the company's button, and the System Owner's way in kept quiet", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", protocol: "OIDC", sharedProviders: [] }} providers={["GOOGLE"]} />);
 
@@ -83,7 +83,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("link", { name: "System Owner login" })).toHaveAttribute("href", "/login/owner");
   });
 
-  it("C9: a refusal is shown in the form, never thrown", async () => {
+  it("a refusal is shown in the form, never thrown", async () => {
     const refusal = new Error("Invalid email or password");
     const mutateAsync = jest.fn().mockRejectedValue(refusal);
     loginAction(mutateAsync);
@@ -111,7 +111,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 
-  it("C8 and N3: the notice above the form", () => {
+  it("the notice above the form", () => {
     loginAction(jest.fn());
     const { rerender } = render(<LoginContainer {...base} notice="passwordChanged" />);
     expect(screen.getByText("Your password was changed. Log in with the new one.")).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByText("You were logged out. Log in again to pick up where you left off.")).toBeInTheDocument();
   });
 
-  it("C10: Email me a login code sends one to the typed address and asks for it", async () => {
+  it("Email me a login code sends one to the typed address and asks for it", async () => {
     loginAction(jest.fn());
     const user = userEvent.setup();
     render(<LoginContainer {...base} />);
@@ -136,7 +136,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
   });
 
-  it("C9: while the Email field shows an error, its error takes the code link's place", async () => {
+  it("while the Email field shows an error, its error takes the code link's place", async () => {
     loginAction(jest.fn());
     const user = userEvent.setup();
     render(<LoginContainer {...base} />);
@@ -149,7 +149,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("button", { name: "Email me a login code" })).toBeInTheDocument();
   });
 
-  it("C10: a refusal is the first thing in the form, above the provider buttons", async () => {
+  it("a refusal is the first thing in the form, above the provider buttons", async () => {
     loginAction(jest.fn().mockRejectedValue(new ApiError("Invalid email or password", { status: 401, code: "AUTH00001" })));
     const user = userEvent.setup();
     render(<LoginContainer {...base} providers={["GOOGLE"]} />);
@@ -164,7 +164,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(alert.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("C13, C15: resending a login code clears the error, empties the boxes and says a new code went", async () => {
+  it("resending a login code clears the error, empties the boxes and says a new code went", async () => {
     const loginCodeVerify = jest.fn().mockRejectedValue(new Error("nope"));
     jest.mocked(useAuthService).mockReturnValue(partialMock<ReturnType<typeof useAuthService>>({ loginCodeSend, loginCodeVerify }));
     loginAction(jest.fn());
@@ -184,7 +184,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByLabelText("Code 1")).toHaveValue("");
   });
 
-  it("C11: the back arrow returns to the form with the address the code went to", async () => {
+  it("the back arrow returns to the form with the address the code went to", async () => {
     loginAction(jest.fn());
     const user = userEvent.setup();
     render(<LoginContainer {...base} />);
@@ -196,7 +196,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByLabelText("Email")).toHaveValue("anna@acme.com");
   });
 
-  it("C9-3r: from the third wrong password the alert sends a reset link and opens F2 with the address (U2)", async () => {
+  it("from the third wrong password the alert sends a reset link and opens Check your email with the address", async () => {
     forgotPasswordAction.mockResolvedValue({ status: "SUCCESS" });
     loginAction(jest.fn().mockRejectedValue(
       new ApiError("Invalid email or password", { status: 401, code: "AUTH00001", offerPasswordReset: true })));

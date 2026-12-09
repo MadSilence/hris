@@ -57,6 +57,7 @@ import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { halfOf, hasHalf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { displayName, givenName } from "@/models/user/personName";
 
 /** The most dashes under the title; past it, the counter alone. */
 const MAX_DASHES = 9;
@@ -78,8 +79,7 @@ const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
 const useDecisionContext = (requestId: string | null) => useLeaveRequestContext(requestId, { staleTime: 30_000 });
 
 /**
- * Every source of the deck, read once for whichever size is drawn. What waits on the reader is the one list
- * (`/me/actions`, A1) the inbox and a profile read too — leave, tasks and review steps, pages to agree to; only HR's
+ * Every source of the deck. What waits on the reader is the one list (`/me/actions`) the inbox reads too; only HR's
  * failed runs, which are to read and not to do, come from the automations week.
  */
 const useDeck = () => {
@@ -109,11 +109,11 @@ const useDeck = () => {
 
   const keep = (next: string[]) => {
     setSkipped(next);
-    // Kept for this person between visits (Q-5); a save that fails only loses the order.
+    // Kept for this person between visits; a save that fails only loses the order.
     save.mutate({ homeSkipped: next }, { onError: () => undefined });
   };
   const skip = (key: string) => keep(skipCard(skipped, key, deck));
-  // A failed run's Mark as read (W13): a permanent skip of that run, in the same list.
+  // A failed run's Mark as read: a permanent skip of that run, in the same list.
   const read = (key: string) => keep(markRead(skipped, key));
 
   return {
@@ -129,16 +129,15 @@ const useDeck = () => {
 };
 
 /**
- * The decisions Home can take, each held on the server with Undo (DECISIONS.md § "Undo and the Admin role"). Each
- * resolves once the answer is held and the deck read again — the server leaves an answered card out of its author's
- * lists — or refused, when the card stays.
+ * The decisions Home can take, each held on the server with Undo. Each resolves once the deck is read again (the
+ * server leaves an answered card out), or is refused and the card stays.
  */
 const useAnswers = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
   const invalidateLeave = useInvalidateLeaveAnswer();
   const tickTask = useTickTask();
-  // An automation's approval is a task: the one list (A1) and the reader's tasks.
+  // An automation's approval is a task: the one list and the reader's tasks.
   const invalidateApproval = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() }),
@@ -177,7 +176,7 @@ const useAnswers = () => {
   };
 };
 
-/** Where a card opens: its request (in full over Home, AQ-12), its task, its review step, its failed run. */
+/** Where a card opens: its request (in full over Home), its task, its review step, its failed run. */
 const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
   switch (card.kind) {
     case "TIME_OFF":
@@ -192,9 +191,9 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
     case "SIGN":
       return `/documents/sign/${card.envelope.id}`;
     case "TASK":
-      // A signature waiting (documents-signing G01): Sign opens the signing screen, not the task list.
+      // A signature waiting: Sign opens the signing screen, not the task list.
       if (card.task.kind === "SIGN" && card.task.envelopeId) return `/documents/sign/${card.task.envelopeId}`;
-      // A request for a document (documents-requests R09, R7): the tab of the person it is about, with the request's
+      // A request for a document: the tab of the person it is about, with the request's
       // upload open at once — for whoever is asked to upload, the person or someone else.
       if (card.task.kind === "DOCUMENT" && card.task.processId === null) {
         return `/organization/people/${card.task.subject.id}/documents?request=${card.task.id}`;
@@ -205,13 +204,10 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
   }
 };
 
-/** A leave type's name inside a sentence: "vacation", "parental leave" (widgets A9) — company data, lower-cased only. */
+/** A leave type's name inside a sentence: "vacation", "parental leave" — company data, lower-cased only. */
 const typeWord = (name: string | null | undefined, locale: string | undefined) => (name ? name.toLocaleLowerCase(locale) : "");
 
-/**
- * The request's policy by its own name — "wants 3 days of annual leave" (QA33: one leave, one name, the one the
- * profile and the request say); the leave type's name only while the policies have not arrived or the policy is gone.
- */
+/** The request's policy by its own name; the leave type's name only while the policies load or the policy is gone. */
 const usePolicyName = (context: { request: { policyId: string }; leaveTypeName?: string | null } | undefined) => {
   const policies = useTimeOffPolicies();
   if (!context) return null;
@@ -223,9 +219,8 @@ const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 
 /**
- * A card's header (widgets W6): line 1 the person (a 20 avatar) or the object, 14/18 600; line 2 what it is about,
- * 13/18 tertiary. While a time-off card's context is on its way the name is not known — "Someone" would read as an
- * answer (walk of 2026-11-11) — so it is a skeleton.
+ * A card's header: the person or the object, then what it is about. While a time-off card's context loads the name is
+ * a skeleton — "Someone" would read as an answer.
  */
 const CardHeader: React.FC<{ face?: string | null; name: React.ReactNode; line: React.ReactNode; loading?: boolean }> = ({
   face,
@@ -296,12 +291,11 @@ const DecisionCard: React.FC<{
       />
     );
     when = dates.ago(card.request.createdAt);
-    // "Thu 19 → Sat 21 Nov" (W7): the span's own form, with an arrow.
-    // With a half: "Thu 19 Nov afternoon → Sat 21 Nov" (TIME_OFF.md § "Half days" 7).
+    // "Thu 19 → Sat 21 Nov", or with a half "Thu 19 Nov afternoon → Sat 21 Nov".
     main = spanText(spanOf(card.request), { weekday: true, hideYear: true }).replace(" – ", " → ");
     const peer = context.data?.peersAway?.[0];
     if (peer) {
-      const peerName = [peer.firstName, peer.lastName].filter(Boolean).join(" ");
+      const peerName = displayName(peer);
       // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, morning").
       const day = peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate;
       const part = (day === peer.startDate ? halfOf(peer.startPart) : undefined) ?? (day === peer.endDate ? halfOf(peer.endPart) : undefined);
@@ -311,8 +305,8 @@ const DecisionCard: React.FC<{
           <PersonFace name={peerName} avatarUrl={peer.avatarUrl} size={20} />
           <span className="truncate">
             {peer.teamName
-              ? t("waitingOnYou.alsoOutTeam", { name: peer.firstName, team: peer.teamName, date })
-              : t("waitingOnYou.alsoOut", { name: peer.firstName, date })}
+              ? t("waitingOnYou.alsoOutTeam", { name: givenName(peer), team: peer.teamName, date })
+              : t("waitingOnYou.alsoOut", { name: givenName(peer), date })}
           </span>
         </p>
       );
@@ -325,14 +319,14 @@ const DecisionCard: React.FC<{
               ? t("waitingOnYou.workingDays", dayAmountArgs(card.request.requestedAmount))
               : days}
           </FactChip>
-          {/* U7: a waiting request is not counted yet — what is left after it is the balance minus what waits. */}
+          {/* A waiting request is not counted yet — what is left after it is the balance minus what waits. */}
           {balance && card.kind === "TIME_OFF" && (
             <FactChip>{t("waitingOnYou.leftAfter", { left: tTimeOff("amount.days", dayAmountArgs(balance.availableBalance ?? balance.currentBalance)) })}</FactChip>
           )}
         </span>
       );
     }
-    // Approving it takes the balance below zero (WALK_QUESTIONS § 66): the button stays, says "anyway", and a mark says why.
+    // Approving it takes the balance below zero: the button stays, says "anyway", and a mark says why.
     const short = card.kind === "TIME_OFF" && context.data?.shortBalance === true;
     if (short) {
       under = (
@@ -380,9 +374,9 @@ const DecisionCard: React.FC<{
     const task = card.task;
     const process = task.processType ? t(`processes.types.${task.processType}`) : "";
     const self = Boolean(userId) && task.subject?.id === userId;
-    // Never the reader's own name (W11).
+    // Never the reader's own name.
     const person = self ? "" : task.subject?.name ?? "";
-    // W11 (DQ-19): a review card is titled "Review", its cycle on the line under it (the review task carries the cycle's
+    // A review card is titled "Review", its cycle on the line under it (the review task carries the cycle's
     // name as its description); no question count, and no "Write your self review", which the card already says.
     const cycle = card.kind === "REVIEW" ? task.description?.trim() ?? "" : "";
     const from = card.kind === "REVIEW" ? cycle : process;
@@ -392,7 +386,7 @@ const DecisionCard: React.FC<{
         : "";
     header = <CardHeader name={card.kind === "REVIEW" ? t("waitingOnYou.kinds.review") : task.title} line={line} />;
     const left = task.dueDate ? daysBetween(today, task.dueDate) : null;
-    // A signature a task stands for reads as one sent from a profile (G01): the signature tile, "Sign by Wed, 17 Dec".
+    // A signature a task stands for reads as one sent from a profile: the signature tile, "Sign by Wed, 17 Dec".
     const signTask = card.kind === "TASK" && task.kind === "SIGN";
     if (signTask) {
       tile = SignatureIcon;
@@ -439,10 +433,10 @@ const DecisionCard: React.FC<{
         </Button>
       );
   } else if (card.kind === "AGREE") {
-    // No agreeing from Home (W15): the button only opens the page, where the person agrees after reading it.
+    // No agreeing from Home: the button only opens the page, where the person agrees after reading it.
     const agreement = card.agreement;
     tile = hubIcon(agreement.icon);
-    // W15 (DQ-22): a page never agreed to has no second line — its name and the card's own action; "was updated" stays
+    // A page never agreed to has no second line — its name and the card's own action; "was updated" stays
     // for a new version of a page agreed to before.
     const lineKey = agreementLineKey(agreement);
     header = <CardHeader name={agreement.title} line={lineKey ? t(`waitingOnYou.${lineKey}`) : null} />;
@@ -451,7 +445,7 @@ const DecisionCard: React.FC<{
       : agreement.dueOn
         ? t("waitingOnYou.agreeBy", { date: dates.date(agreement.dueOn, { weekday: true, hideYear: true }) })
         : t("waitingOnYou.readAndAgree");
-    // The page's What changed points, joined with commas; left out when it has none (W15).
+    // The page's What changed points, joined with commas; left out when it has none.
     const points = agreement.whatChanged ?? [];
     under = points.length ? (
       <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.whatChanged", { points: points.join(", ") })}</p>
@@ -465,7 +459,7 @@ const DecisionCard: React.FC<{
     // Signing is never done on Home: the document has to be read first, on its own screen.
     const envelope = card.envelope;
     const lastDay = envelope.expiresAt ? envelope.expiresAt.slice(0, 10) : null;
-    // Its sender by name; the product never says "HR" (W6).
+    // Its sender by name; the product never says "HR".
     header = (
       <CardHeader
         name={envelope.title}
@@ -495,7 +489,7 @@ const DecisionCard: React.FC<{
         })}
       </span>
     );
-    // Mark as read (the owner, 2026-11-19, W13): the run leaves this person's deck for good.
+    // Mark as read: the run leaves this person's deck for good.
     actions = (
       <>
         <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={onRead}>
@@ -537,7 +531,6 @@ const DecisionCard: React.FC<{
           onClick={onSkip}
           className="inline-flex items-center gap-1 text-label leading-5 text-secondary transition-colors duration-100 hover:text-primary"
         >
-          {/* W9: the arrow at 14. */}
           <Icon icon={ArrowLeft02Icon} size="sm" className="size-3.5" />
           {t("waitingOnYou.skip")}
         </button>
@@ -589,7 +582,6 @@ const DecisionDeck: React.FC<{
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      {/* W5: "1 of 3" 13/20 600, 10 to the bar; dashes 4 high, 4 apart, on the hairline grey. */}
       <div className="flex items-center gap-2.5">
         <span className="shrink-0 text-label leading-5 font-semibold text-accent-text">{t("waitingOnYou.counter", { at: 1, count: deck.length })}</span>
         {deck.length <= MAX_DASHES && (
@@ -631,10 +623,9 @@ const DecisionDeck: React.FC<{
 };
 
 /**
- * What waits for the reader's answer (`home-widgets` § 1): leave to approve, an automation's approval, tasks and review
- * steps, and — for HR — a failed automation run. Always shown, with "All caught up" when nothing waits. The Large one
- * is a deck: Approve answers on Home (held on the server, with Undo), Decline opens the request with its reason field,
- * Skip puts the card at the back for this person.
+ * What waits for the reader's answer; always shown, "All caught up" when nothing waits. Large is a deck: Approve
+ * answers here (held on the server, with Undo), Decline opens the request with its reason field, Skip puts the card at
+ * the back for this person.
  */
 export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -664,7 +655,6 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
     );
   }
 
-  // A3: Small has no link; A2: the number on the left and the faces on the right of one bottom row.
   if (size === "S") {
     return (
       <WidgetCard title={title} size={size}>
@@ -676,7 +666,6 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
   if (size === "M") {
     return (
       <WidgetCard title={title} size={size} aside={inbox}>
-        {/* W2: the count 13/20 600 in the accent, 8, the words 13/20 400 tertiary. */}
         <p className="flex items-baseline gap-2 text-label leading-5 font-normal text-tertiary">
           {t.rich("waitingOnYou.needAnswer", {
             count: deck.length,
@@ -741,7 +730,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         : card.kind === "SIGN"
           ? card.envelope.title
           : card.task.title;
-  // W3: "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
+  // "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
   const type = leave ? typeWord(policyName, locale) : "";
   const line = leave
     ? t("waitingOnYou.rowLine", {
@@ -767,7 +756,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         tabIndex={preview ? -1 : undefined}
         className={TWO_LINE_ROW.row}
       >
-        {/* While a leave's context is on its way its asker is not known: a skeleton, never "Someone" (as the card, W6). */}
+        {/* While a leave's context loads its asker is unknown: a skeleton, never "Someone". */}
         {leave && !context.data ? (
           <>
             <Skeleton className="size-7 shrink-0 rounded-pill" />

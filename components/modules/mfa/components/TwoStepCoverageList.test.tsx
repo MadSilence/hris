@@ -25,7 +25,7 @@ const coverage = (items: TwoStepCoveredPersonDTO[], total = items.length) =>
     hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn(),
   });
 
-describe("TwoStepCoverageList (B3)", () => {
+describe("TwoStepCoverageList", () => {
   it("lists the people the requirement covers, each with whether they have a factor", () => {
     coverage([person("a", "Anna", "ON_REQUIRED"), person("b", "Boris", "OFF_REQUIRED")]);
     render(<TwoStepCoverageList />);

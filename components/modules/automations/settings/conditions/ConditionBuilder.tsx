@@ -48,13 +48,9 @@ export const useFieldOptions = (catalog: AudienceField[]): PickOption[] => {
 };
 
 /**
- * The condition builder of automations (K12) — Who it runs for, a step's Only if, a split's paths, Activity's
- * Filters — over the People table's field catalogue, writing the `Segment` filter DSL.
- *
- * <p>**What the DSL can say, and so what is drawn.** A segment is a flat list of filters that must all hold (hris-api
- * `SegmentDTO`). There is no OR between filters and no nested group, so the joiner is the word "and", not an And / Or
- * switch, and there is no "Add a group"; "Poland or Lithuania" is one condition with "is any of". The time-off and
- * process "Only when" is a different DSL with both — `EventConditionBuilder`.
+ * The condition builder of automations over the People table's field catalogue, writing the `Segment` filter DSL: a
+ * flat list that must all hold, no OR and no nesting — so "Poland or Lithuania" is one condition with "is any of".
+ * The time-off and process "Only when" is a different DSL (`EventConditionBuilder`).
  */
 export const ConditionBuilder: React.FC<
   ConditionBuilderProps & {
@@ -62,7 +58,7 @@ export const ConditionBuilder: React.FC<
     autoOpen?: boolean;
     /** The last condition was removed — a caller that shows "Add a condition" in its place goes back to it. */
     onEmpty?: () => void;
-    /** Inside a split's path box (S10): the operator is 84 wide so the value keeps room. */
+    /** Inside a split's path box: the operator is narrower so the value keeps room. */
     narrow?: boolean;
   }
 > = ({ value, readOnly = false, onChange, count, autoOpen = false, onEmpty, narrow = false }) => {
@@ -193,7 +189,7 @@ const ConditionRowCard: React.FC<{
             <ConditionValue field={field} dto={dto} row={row} onPatch={onPatch} />
           </>
         ) : (
-          // D5: they look like any select; pressing one before a field is picked opens the field list.
+          // Before a field is picked they look like any select; pressing one opens the field list.
           <>
             <div className={cn(operatorWidth, "shrink-0")}>
               <PendingPick placeholder={t("conditions.is")} ariaLabel={t("conditions.operator")} onPress={() => setFieldOpen(true)} />

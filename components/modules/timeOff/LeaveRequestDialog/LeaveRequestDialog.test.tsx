@@ -112,8 +112,8 @@ beforeEach(() => {
 
 const open = () => render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
 
-describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () => {
-  it("gives the requester's waiting request Cancel request and Edit dates, and a count without names (AQ16a, AQ04c)", () => {
+describe("LeaveRequestDialog — the request in full", () => {
+  it("gives the requester's waiting request Cancel request and Edit dates, and a count without names", () => {
     mockMe = "ruta";
     mockContext = context({ chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 1, approvedByNames: [] } });
     open();
@@ -127,7 +127,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
   });
 
-  it("offers Ask to cancel on the requester's approved leave ahead, and names every approver (AQ16b)", async () => {
+  it("offers Ask to cancel on the requester's approved leave ahead, and names every approver", async () => {
     mockMe = "ruta";
     mockContext = context({
       status: "APPROVED",
@@ -153,7 +153,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", cancellationReason: null }));
   });
 
-  it("turns the balance row red and the button into Approve anyway when the balance is short (AQ16d)", () => {
+  it("turns the balance row red and the button into Approve anyway when the balance is short", () => {
     mockContext = context({
       awaitingYou: true,
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
@@ -168,7 +168,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(mockApprove).toHaveBeenCalledWith({ requestId: "r1" });
   });
 
-  it("draws the two periods' rows of a request across the period boundary, as the window did (WALK_QUESTIONS § 59)", () => {
+  it("draws one balance row for a request across the period boundary, as the window does", () => {
     mockContext = context({
       awaitingYou: true,
       request: { ...context().request, requestedAmount: 1, nextBalanceId: "b-next", nextPeriodAmount: 0.5 },
@@ -180,10 +180,11 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
       }),
     });
     open();
-    expect(screen.getByText(/This period, until/)).toBeInTheDocument();
-    expect(screen.getByText(/Next period, from/)).toBeInTheDocument();
+    expect(screen.getByText("0.5 of them come from 2027")).toBeInTheDocument();
     expect(screen.getByText("20")).toBeInTheDocument();
-    expect(screen.getByText("24.5")).toBeInTheDocument();
+    expect(screen.getByText("days left in 2026")).toBeInTheDocument();
+    // The next period's own figure is not shown.
+    expect(screen.queryByText("24.5")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Approve anyway" })).not.toBeInTheDocument();
   });
 
@@ -202,7 +203,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
   });
 
-  it("keeps the badge Approved while its approver answers a cancel ask (AQ16c)", async () => {
+  it("keeps the badge Approved while its approver answers a cancel ask", async () => {
     mockContext = context({
       status: "CANCELLATION_PENDING",
       awaitingYou: true,
@@ -222,7 +223,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(screen.getByRole("button", { name: "Keep it" })).toBeInTheDocument();
   });
 
-  it("draws a chain of several for an approver as steps, in order, with the reader as You (AQ04a)", () => {
+  it("draws a chain of several for an approver as steps, in order, with the reader as You", () => {
     mockContext = context({
       awaitingYou: true,
       chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 1, approvedByNames: [] },
@@ -243,7 +244,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(screen.queryByText("Waiting for approval")).not.toBeInTheDocument();
   });
 
-  it("counts an any-N chain without an \"of\": \"1 approved\" (STEPS.md, 2026-11-20)", () => {
+  it("counts an any-N chain without an \"of\": \"1 approved\"", () => {
     mockContext = context({
       awaitingYou: true,
       chain: { mode: "N_OF_M", ordered: false, total: 3, required: 2, approved: 1, approvedByNames: [] },
@@ -260,7 +261,7 @@ describe("LeaveRequestDialog — the request in full (Q30, AQ-16, AQ-04)", () =>
     expect(within(list).queryByText("1 of 2 approved")).not.toBeInTheDocument();
   });
 
-  it("says the approver's job title on the role line when the step carries one (C5)", () => {
+  it("says the approver's job title on the role line when the step carries one", () => {
     mockContext = context({
       awaitingYou: true,
       chain: { mode: "SEQUENTIAL", ordered: true, total: 2, required: 2, approved: 1, approvedByNames: [] },

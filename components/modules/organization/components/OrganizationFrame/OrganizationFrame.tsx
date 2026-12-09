@@ -15,9 +15,8 @@ const TABS = [
 ] as const;
 
 /**
- * Organization's frame (the People package of 2026-12-01, P3–P5, H01, H23): the title **Organization**, no description
- * — both tabs share it — with the page's actions on its right; the pill tabs People · Org chart **14** under the title
- * row. The page's own content follows; without the right to see people it is the title alone (`tabs={false}`).
+ * Organization's frame: the title **Organization** with the page's actions on its right, and the People · Org chart
+ * tabs under it. Without the right to see people it is the title alone (`tabs={false}`).
  */
 export function OrganizationFrame({
   actions,

@@ -1,5 +1,5 @@
 /**
- * The Salary history's axis (SK01, SK16; SPEC § 15): from the person's own lowest and highest salary **with room**,
+ * The Salary history's axis: from the person's own lowest and highest salary **with room**,
  * never from zero, in 3–5 round steps — 1, 2, 2.5 or 5 × 10ⁿ. €3,300…€4,200 reads €3k · €3.5k · €4k · €4.5k.
  */
 export type Axis = { min: number; max: number; step: number; ticks: number[] };
@@ -47,8 +47,8 @@ export const salaryAxis = (values: number[]): Axis => {
 };
 
 /**
- * Which labels of a row of labels can be drawn without touching (SK01: "colliding labels skipped, the current one
- * always shows"). `xs` are the labels' centres in order, `width` the room one needs; the one at `keep` always stays,
+ * Which labels of a row of labels can be drawn without touching (colliding labels are skipped, the current one
+ * always shows). `xs` are the labels' centres in order, `width` the room one needs; the one at `keep` always stays,
  * and the others are taken from the left while they clear the last one kept and the kept one.
  */
 export const visibleLabels = (xs: number[], width: number, keep: number): boolean[] => {
@@ -78,9 +78,8 @@ const LINE_H = 16;
 const touches = (a: LabelBox, b: LabelBox) => Math.abs(a.y - b.y) < LINE_H && a.left < b.right && a.right > b.left;
 
 /**
- * Where the scheduled change's label goes (SK07): ending at its dot, else starting after it when there is room on the
- * right, else not drawn — it never covers the current amount, which always shows (SK01). The walk of 2026-12-02 found
- * "£4,170 scheduled · +1.7%" written over "£4,100".
+ * Where the scheduled change's label goes: ending at its dot, else starting after it when there is room on the right,
+ * else not drawn — it never covers the current amount, which always shows.
  */
 export const scheduledLabelAnchor = (
   dot: { x: number; y: number },
@@ -92,4 +91,33 @@ export const scheduledLabelAnchor = (
   const start = { left: dot.x + 6, right: dot.x + 6 + width, y: dot.y };
   if (start.right <= rightEdge && !touches(start, current)) return "start";
   return null;
+};
+
+/** Room a "+12.5%" (or a fall's arrow and "12.5%") takes at 10 px semibold; its gap from the riser and the step above. */
+const PERCENT_W = 44;
+const PERCENT_GAP = 6;
+const PERCENT_DROP = 13;
+
+/**
+ * Where a step's "+2.6%" goes: beside its riser, under the higher of the two steps — right of the riser for a rise,
+ * left of it for a fall — so it never sits on a line however short the rise. Null when the neighbouring riser leaves
+ * no room; the current step's always shows.
+ */
+export const percentLabelPlacement = (
+  xs: number[],
+  ys: number[],
+  i: number,
+  rise: boolean,
+): { x: number; y: number } | null => {
+  if (i < 1) return null;
+  const current = i === xs.length - 1;
+  if (rise) {
+    const room = current ? Infinity : xs[i + 1] - xs[i];
+    if (room < PERCENT_W + PERCENT_GAP && !current) return null;
+    return { x: xs[i] + PERCENT_GAP, y: ys[i] + PERCENT_DROP };
+  }
+  const room = xs[i] - xs[i - 1];
+  if (room < PERCENT_W + PERCENT_GAP && !current) return null;
+  // Starts where its room starts, so the arrow before the value has a known place.
+  return { x: xs[i] - PERCENT_GAP - PERCENT_W, y: ys[i - 1] + PERCENT_DROP };
 };

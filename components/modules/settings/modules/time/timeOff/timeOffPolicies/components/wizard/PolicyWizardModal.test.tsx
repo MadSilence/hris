@@ -18,11 +18,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
   }),
 }))
 
-/**
- * A save refused for its name — another policy has it (TOP00004) — is shown under the Name field, with
- * the wizard back on the step that has it. Until the walk of 2026-10-30 the edit page caught the
- * refusal itself and showed a card that slid away before anybody read it.
- */
+/** A save refused for its name (TOP00004) is shown under Name, with the wizard back on that step. */
 describe("PolicyWizardModal — a refused name", () => {
   it("goes back to Basics and says it under Name", async () => {
     const onSubmit = jest.fn().mockRejectedValue(
@@ -68,7 +64,7 @@ describe("PolicyWizardModal — the colour", () => {
   it("opens a new policy on the first colour nobody uses, and marks the used ones", () => {
     render(<PolicyWizardModal isOpen mode="create" onSubmitAction={jest.fn()} onCancelAction={jest.fn()} />);
     const picked = screen.getAllByRole("radio").find((r) => r.getAttribute("aria-checked") === "true");
-    expect(picked).toHaveAccessibleName("Lilac"); // K01's order: Berry and Plum are taken
+    expect(picked).toHaveAccessibleName("Lilac"); // Berry and Plum are taken
     expect(screen.getByRole("radio", { name: /^Berry, Used by Annual Leave/ })).toBeInTheDocument();
   });
 

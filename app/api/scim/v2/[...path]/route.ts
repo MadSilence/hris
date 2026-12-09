@@ -4,10 +4,8 @@ import publicConfig from "@/config/publicConfig";
 import { parseHost, requestHost } from "@/lib/companyAddress";
 
 /**
- * The SCIM endpoint the IdP calls — `https://<company>.<root>/api/scim/v2` — passed to Java unchanged. A
- * pass-through and nothing more: no session, no check of its own (not a third security check), and the
- * `Authorization` header never logged (R2 point 4). The company is the host's, for Java to compare with the
- * token's (A10).
+ * The SCIM endpoint the IdP calls, passed to Java unchanged: no session, no check of its own, and the `Authorization`
+ * header never logged. The company is the host's, for Java to compare with the token's.
  */
 const pass = async (req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) => {
   const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);

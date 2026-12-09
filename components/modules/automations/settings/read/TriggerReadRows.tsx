@@ -8,7 +8,7 @@ import { TRIGGER_CHOICES, choiceOf } from "../triggers/triggerChoices";
 import { useAutomationWords } from "../words/useAutomationWords";
 import { ReadRows, type ReadRow } from "./ReadRows";
 
-/** The trigger in read mode (R3): what starts it and its key settings, as icon rows. */
+/** The trigger in read mode: what starts it and its key settings, as icon rows. */
 export const TriggerReadRows: React.FC<{ definition: AutomationDefinition; catalog: AutomationCatalog }> = ({ definition, catalog }) => {
   const t = useTranslations("automationsSettings");
   const words = useAutomationWords();

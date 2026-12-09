@@ -29,8 +29,7 @@ const fields: FieldDTO[] = [
 ];
 
 describe("FilterPopover", () => {
-  // Walk 2026-12-02: with conditions in force, opening the builder ("+1 more", or Filter) focused the first condition's
-  // field and its list dropped over the conditions.
+  // With conditions in force, opening the builder must not focus the first field and drop its list over them.
   it("opens onto the conditions in force without opening the first field's list", () => {
     render(
       <FilterPopover

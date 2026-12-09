@@ -64,9 +64,8 @@ const initialValues = (current: WorkSchedule | null): FormValues => {
 };
 
 /**
- * Adds a work schedule from a date. There is deliberately no edit and no delete: a schedule is
- * effective-dated, and changing the row in force would silently re-price leave already counted under
- * it — a correction is a new schedule from the date it should have started.
+ * Adds a work schedule from a date. Deliberately no edit and no delete: changing the row in force would silently
+ * re-price leave already counted under it — a correction is a new schedule from the right date.
  */
 export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onCloseAction, onSubmitAction }) => {
   const t = useTranslations("attendance");

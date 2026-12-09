@@ -8,10 +8,8 @@ import { LeaveRequestDialog } from "@/components/modules/timeOff/LeaveRequestDia
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 
 /**
- * **The request in full over any page** (AQ-12 b): a page with `?leaveRequest={id}` shows that request (Q30) on top of
- * itself; closing it takes the parameter off and leaves the page as it was. Every link to a request goes through here
- * — Home's cards, the inbox, an email's button (Home with it open), the company calendar's ↗ — so there is no request
- * page. Mounted once, in the app shell.
+ * The request in full over any page: `?leaveRequest={id}` opens it; closing takes the parameter off. Every link to a
+ * request goes through here, so there is no request page. Mounted once, in the app shell.
  */
 const Host: React.FC = () => {
   const searchParams = useSearchParams();

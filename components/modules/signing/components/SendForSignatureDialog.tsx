@@ -40,7 +40,7 @@ type Draft =
 
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
 
-/** The steps of a signing sent before, for Send again (S08e): the same people in the same boxes. */
+/** The steps of a signing sent before, for Send again: the same people in the same boxes. */
 export const stepsFrom = (envelope: EnvelopeDTO): Draft[][] => {
   const byOrder = new Map<number, Draft[]>();
   for (const s of [...envelope.signers].sort((a, b) => a.order - b.order)) {
@@ -67,10 +67,10 @@ const jobAndOffice = (u: UserRefDTO): string | null => {
 const fullName = (u: UserRefDTO) => `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || "";
 
 /**
- * Send for signature (documents-send-for-signature S02–S06): a title, and **who signs** in step boxes — "Add co-signer"
+ * Send for signature: a title, and **who signs** in step boxes — "Add co-signer"
  * signs in the same step, "Add next signer" adds a step. A signer is somebody in the company or a guest, a name and an
  * email typed in place; a signer is dragged by its handle into another box. The word "order" is never shown. No
- * "Signs as": the label comes from a template (Q-31).
+ * "Signs as": the label comes from a template.
  */
 export function SendForSignatureDialog({
   open,
@@ -88,9 +88,9 @@ export function SendForSignatureDialog({
   documentId: string;
   fileName: string;
   person: { id: string; name: string; avatarUrl?: string | null };
-  /** Their manager today, offered first in the picker (A7); null when they have none. */
+  /** Their manager today, offered first in the picker; null when they have none. */
   manager?: { id: string; name: string } | null;
-  /** A demo mails only its owners: a sample person cannot get their code (B3, S3 — the note is demo only). */
+  /** A demo mails only its owners: a sample person cannot get their code (the note is demo only). */
   demo?: boolean;
   initialSteps?: Draft[][];
   initialTitle?: string;
@@ -170,7 +170,7 @@ export function SendForSignatureDialog({
       setFormError(result.errorMessage ?? null);
       return;
     }
-    // S4: who signs first, by first name — "Sent for signature. Meryem signs first".
+    // Who signs first, by first name — "Sent for signature. Meryem signs first".
     const first = (steps[0] ?? []).map((d) => firstName(d.kind === "user" ? d.name : d.guestName));
     const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(first);
     showSuccess(first.length ? t("send.sentFirst", { names, count: first.length }) : t("send.sent"));
@@ -354,7 +354,7 @@ function AddLink({ label, onClick }: { label: string; onClick: () => void }) {
 }
 
 /**
- * S03: the field is the search — "Find a person" — and the menu under it: their manager first, then people with their
+ * The field is the search — "Find a person" — and the menu under it: their manager first, then people with their
  * job and office, then someone outside the company. Escape or a click outside closes it.
  */
 function SignerSearch({
@@ -383,7 +383,7 @@ function SignerSearch({
   return (
     <Popover open onOpenChange={(next) => !next && onCancelAction()}>
       <PopoverAnchor asChild>
-        <div className="flex h-9 items-center gap-2 rounded-control border border-field bg-card px-3 focus-within:border-accent focus-within:shadow-focus">
+        <div className="flex h-9 items-center gap-2 rounded-control border border-strong bg-card px-3 hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
           <Icon icon={SearchIcon} size="sm" className="shrink-0 text-tertiary" />
           <input
             autoFocus

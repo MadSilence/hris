@@ -53,8 +53,7 @@ describe("PeoplePicker", () => {
   it("widens to people who have not arrived when it widens to people who have left", () => {
     render(<PeoplePicker {...props} includeInactive onIncludeInactiveChange={jest.fn()} />);
 
-    // One switch, both directions: "not an employee today" covers the leaver and the draft, and the
-    // picker is exactly where an account is set up before the first day.
+    // "Not an employee today" covers both the leaver and the draft.
     expect(lastSegment().drafts).toBe("INCLUDE");
     expect(lastSegment().includeInactive).toBe(true);
   });

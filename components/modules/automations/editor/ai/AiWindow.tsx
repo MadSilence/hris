@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import type { AiReply, AiTurn } from "./noddoAiDraft";
 
-/** "Drafted by AI — review before turning on" (D1). */
+/** "Drafted by AI — review before turning on". */
 export const DraftedByAiLabel: React.FC = () => {
   const t = useTranslations("automationsEditor");
   return (
@@ -18,7 +18,7 @@ export const DraftedByAiLabel: React.FC = () => {
   );
 };
 
-/** One reply of noddo AI, in every state the design draws (D1, H1). */
+/** One reply of noddo AI, in every state the design draws. */
 export const AiReplyView: React.FC<{ reply: AiReply; undone?: boolean; onUndo?: () => void; onRetry?: () => void }> = ({
   reply,
   undone,
@@ -64,8 +64,8 @@ export const AiReplyView: React.FC<{ reply: AiReply; undone?: boolean; onUndo?: 
 };
 
 /**
- * The noddo AI tool window (D1, H1), 400 wide: the conversation; the reply box is the window's footer,
- * {@link AiComposer}. Not connected yet (K10): a prompt gets the fixed reply, and the text stays.
+ * The noddo AI tool window: the conversation, with {@link AiComposer} as its footer. Not connected yet: a prompt gets
+ * the fixed reply, and the text stays.
  */
 export const AiWindow: React.FC<{
   turns: AiTurn[];
@@ -103,9 +103,8 @@ export const AiWindow: React.FC<{
 };
 
 /**
- * The reply box of the noddo AI window (the designers' fixes E9): pinned to the bottom under a hairline; the field and
- * a 32 × 32 send button in the accent, never greyed — with nothing typed it puts the focus in the field. ⌘/Ctrl +
- * Enter sends too.
+ * The reply box of the noddo AI window, pinned to the bottom. The send button is never greyed: with nothing typed it
+ * puts the focus in the field. ⌘/Ctrl + Enter sends too.
  */
 export const AiComposer: React.FC<{
   value: string;
@@ -126,7 +125,7 @@ export const AiComposer: React.FC<{
   };
   return (
     <div className="shrink-0 border-t border-divider px-5 pt-4 pb-5">
-      <div className="flex items-end gap-2 rounded-control border border-field bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:border-field-hover focus-within:border-accent focus-within:shadow-focus">
+      <div className="flex items-end gap-2 rounded-control border border-strong bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
         <textarea
           ref={ref}
           value={value}

@@ -1,9 +1,6 @@
 /**
- * The one distinction this service has to keep: a bad token versus an unreadable key source.
- *
- * Merging them is not a cosmetic bug — the BFF answers 401, the API client reads that 401 as a dead
- * session, and a backend outage logs everyone out. The smoke run of 2026-08-28 found exactly that,
- * with `withAuthMiddleware` already written to tell the two apart and never getting the chance.
+ * The one distinction this service has to keep: a bad token versus an unreadable key source. Merged, a backend
+ * outage reads as a dead session and logs everyone out.
  */
 const getSigningKey = jest.fn();
 

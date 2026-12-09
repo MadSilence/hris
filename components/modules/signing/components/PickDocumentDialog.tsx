@@ -17,7 +17,7 @@ import { useDebouncedValue } from "@/components/modules/organization/modules/pro
 import { useSectionDocuments } from "../hooks/useDocumentsSection";
 import { FileTypeTile } from "./DocumentPieces";
 
-/** The typed part of a name in 600, the rest 400 (D14b). */
+/** The typed part of a name emphasised. */
 function Highlighted({ text, query }: { text: string; query: string }) {
   const q = query.trim();
   const at = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
@@ -32,11 +32,8 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 }
 
 /**
- * Send for signature from the Documents page, first step (documents-section D14, D14b, D14c — DS19): pick one PDF.
- * 560 wide like the Send dialog; the field is the search (the toolbar's words); a list of 48-high rows that scrolls
- * after six — checkbox, the file's tile, its name cut with …, "Person · Category" on the right; the picked row
- * accent-subtle. Only PDFs are listed (the backend's `pdfOnly`). Next is never greyed: pressed with nothing picked, the
- * list turns red and says "Pick a document." under it. Next hands the file to the Send dialog (S02).
+ * Send for signature from the Documents page, first step: pick one PDF (the backend's `pdfOnly`). Next is
+ * never greyed: pressed with nothing picked, the list turns red and says so. Next hands the file to the Send dialog.
  */
 export function PickDocumentDialog({
   onCloseAction,
@@ -123,8 +120,7 @@ export function PickDocumentDialog({
                       on ? "bg-accent-subtle" : "hover:bg-subtle",
                     )}
                   >
-                    {/* A drawn box, not the Checkbox: that one is a <button>, and a button inside this row's button is
-                        invalid HTML — React reported it as a hydration error on every open (walk of 2026-11-23). */}
+                    {/* A drawn box, not the Checkbox: that is a <button>, and a button inside this row's button is invalid HTML. */}
                     <span
                       aria-hidden
                       data-state={on ? "checked" : "unchecked"}

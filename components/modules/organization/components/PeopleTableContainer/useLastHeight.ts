@@ -3,9 +3,9 @@
 import { useCallback, useRef, useState } from "react";
 
 /**
- * The height an element last had, kept after it unmounts. People's selection bar takes the toolbar's place; on a
- * narrow window the toolbar wraps onto two rows (~100 px) and the 48 px bar moved every row up under the pointer at the
- * first tick (WALK_QUESTIONS § 52, the owner's 1). The bar's slot keeps the toolbar's last height instead.
+ * The height an element last had, kept after it unmounts. People's selection bar takes the toolbar's place, and on a
+ * narrow window the toolbar wraps onto two rows: the bar's slot keeps its last height, so the rows do not move under
+ * the pointer at the first tick.
  */
 export const useLastHeight = (): [(node: HTMLElement | null) => void, number | undefined] => {
   const [height, setHeight] = useState<number | undefined>(undefined);

@@ -12,7 +12,7 @@ jest.mock("@/components/ui/RowActionsMenu", () => ({
 const doc = (id: string, name: string, isStarred: boolean) =>
   partialMock<DocumentDTO>({ id, name, isStarred, sizeBytes: 193, createdAt: "2026-10-30T12:00:00", mimeType: "application/octet-stream" });
 
-/** The star was an unlabelled icon button: a screen reader announced "button" and nothing else (walk of 2026-10-30). */
+/** The star once was an unlabelled icon button that a screen reader announced as just "button". */
 describe("PersonalDocumentsFilesTable — the star", () => {
   it("says what it does and whether it is on", () => {
     const onToggleStar = jest.fn();
@@ -76,7 +76,7 @@ describe("PersonalDocumentsFilesTable — grouped by folder", () => {
   });
 });
 
-/** The owner's A11 (2026-11-20): one click opens a document; the star and the checkbox keep their own clicks. */
+/** One click opens a document; the star and the checkbox keep their own clicks. */
 describe("PersonalDocumentsFilesTable — one click", () => {
   it("opens the preview from the row, not from its controls", () => {
     const onPreview = jest.fn();

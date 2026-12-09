@@ -37,7 +37,7 @@ describe("home's arrangement", () => {
   });
 
   it("is the role's default until the person arranges it, trimmed to what they may see", () => {
-    // Waiting on you leads everybody's home (WALK_QUESTIONS § 35 (a)).
+    // Waiting on you leads everybody's home.
     expect(shape(arrangeHome(ALL, [], "EMPLOYEE"))).toEqual(
       ["waiting-on-you:L", "my-time-off:M", "celebrations:M", "my-tasks:L", "next-time-off:S"]);
     expect(shape(arrangeHome([TIME_OFF, TASKS], null, "HR"))).toEqual(["my-time-off:M", "my-tasks:L"]);
@@ -73,7 +73,7 @@ describe("home's arrangement", () => {
     expect(arrangeHome([TASKS, WEEK], toPlacements([], [TASKS, WEEK], []), "EMPLOYEE")).toEqual([]);
   });
 
-  it("keeps each widget in the cell it was saved in, empty cells included (E15)", () => {
+  it("keeps each widget in the cell it was saved in, empty cells included", () => {
     const placed = arrangeHome([TASKS, WEEK], [
       { id: "my-tasks", hidden: false, size: "L", col: 3, row: 3 },
       { id: "celebrations", hidden: false, size: "S", col: 1, row: 1 },
@@ -99,7 +99,7 @@ describe("home's arrangement", () => {
     expect(cellsOf(placed)).toContain("my-tasks:L@3,5");
   });
 
-  it("adds at a cell or in the first free one, resizes in place and removes without moving the rest (E17)", () => {
+  it("adds at a cell or in the first free one, resizes in place and removes without moving the rest", () => {
     let placed = defaultHome(ALL, "EMPLOYEE");
     const before = cellsOf(placed);
     placed = addAt(placed, PROCESSES, "S");
@@ -117,7 +117,7 @@ describe("home's arrangement", () => {
     expect(cellsOf(placed)).toContain("waiting-on-you:L@1,3");
   });
 
-  it("packs every role's default without a hole in the middle at four columns (walk of 2026-11-11)", () => {
+  it("packs every role's default without a hole in the middle at four columns", () => {
     // A tiny dense-flow grid: each widget takes the first place it fits, row by row. A hole "in the middle" is a free
     // cell above the row the last widget starts in; what trails beside the last widgets is the end of the page.
     const holesBeforeLast = (entries: { id: string; size: "S" | "M" | "L" }[]) => {

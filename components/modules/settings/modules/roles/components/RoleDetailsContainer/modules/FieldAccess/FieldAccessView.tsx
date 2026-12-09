@@ -28,8 +28,7 @@ import { TagChip } from "@/components/ui/TagChip";
 import type { TagColor } from "@/lib/theme/tags";
 import { Badge } from "@/components/desact/badge";
 
-// Field · Type · Own · Direct reports · Whole company — one template for header + rows.
-// Field column is ~2× the others (2fr : 1fr : 1fr : 1fr : 1fr).
+// Field · Type · Own · Direct reports · Whole company — one template for header and rows.
 const GRID = "grid grid-cols-[2fr_repeat(4,minmax(0,1fr))] items-center gap-3";
 const ROW = `${GRID} min-h-[52px]`;
 
@@ -42,7 +41,6 @@ function dotClass(current: FieldActionLevel, server: FieldActionLevel): string {
   return "bg-status-approved-fill";
 }
 
-// Friendly labels + colored chips per attribute type (like the status/role chips elsewhere).
 const TYPE_LABEL_KEYS = {
   TEXT: "roles.fieldAccess.type.text",
   EMAIL: "roles.fieldAccess.type.email",
@@ -57,7 +55,7 @@ const TYPE_LABEL_KEYS = {
 } as const;
 const isKnownType = (key: string): key is keyof typeof TYPE_LABEL_KEYS => key in TYPE_LABEL_KEYS;
 
-// One tag colour per field type — a category, not a status, so it takes the tag palette (SPEC § 4.7).
+// One tag colour per field type — a category, not a status, so it takes the tag palette.
 const TYPE_TAG: Record<string, TagColor> = {
   TEXT: "gray",
   EMAIL: "ocean",

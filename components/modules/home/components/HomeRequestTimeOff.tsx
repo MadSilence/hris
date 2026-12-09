@@ -12,7 +12,7 @@ type OpenRequest = (() => void) | null;
 const RequestContext = createContext<OpenRequest>(null);
 
 /**
- * "Request time off" on Home opens the request dialog where the reader is (`home-widgets` § 2), the one the profile's
+ * "Request time off" on Home opens the request dialog where the reader is, the one the profile's
  * time-off tab opens — from Time off, from Next time off's empty state and from the AI box's chip. One dialog for the
  * page; `null` while the reader has no balance to request from (the widgets then hide the button).
  */

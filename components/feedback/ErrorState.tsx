@@ -10,13 +10,8 @@ import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/ex
 import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 
 /**
- * A fetch that failed, shown where the data was going to be.
- *
- * This is the "read" half of the error policy: a refusal while reading belongs to the region that
- * could not load, not to the whole page. Containers used to `throw error` here, which unmounted the
- * shell — sidebar, navigation and all — because one list did not come back.
- *
- * `compact` is for a panel or a modal body, where the full-height version would look absurd.
+ * A fetch that failed, shown where the data was going to be — a read failure belongs to the region that could not
+ * load, not to the whole page. `compact` is for a panel or a modal body.
  */
 export const ErrorState: React.FC<{
   error: unknown;
@@ -24,9 +19,8 @@ export const ErrorState: React.FC<{
   compact?: boolean;
   onRetry?: () => void;
   /**
-   * Overrides the resolved text. The route boundary passes the generic sentence: an error that
-   * reached it is unexpected by definition, and its message was written for whoever has to debug
-   * it — "Cannot reach the API at http://localhost:8081" is true, and not for a person to read.
+   * Overrides the resolved text. The route boundary passes the generic sentence: an error that reached it is
+   * unexpected, and its message was written for a developer.
    */
   message?: string;
 }> = ({ error, title, compact = false, onRetry, message: override }) => {
@@ -34,9 +28,8 @@ export const ErrorState: React.FC<{
   const message = override ?? messageForError(error);
   const apiError = error instanceof ApiError ? error : undefined;
 
-  // Worth showing only when the sentence above says nothing specific: then the code is the one
-  // thing support can match on. A recognised refusal explains itself and needs no reference. The request id is never
-  // shown — it is noise for an ordinary person and stays in the log (ERRORS.md, the owner's call of 2026-11-20).
+  // The code is shown only when the sentence says nothing specific — then it is what support can match on.
+  // The request id is never shown; it stays in the log.
   const reference = isFallbackErrorMessage(message) ? apiError?.code : undefined;
 
   const heading = title ?? t(defaultHeading(error));
@@ -69,8 +62,7 @@ export const ErrorState: React.FC<{
         </p>
       )}
 
-      {/* A refusal of rights answers the same however often it is asked; offering a retry promised
-          otherwise (the board's request dialog, walk of 2026-10-30). */}
+      {/* A refusal of rights answers the same however often it is asked, so no retry. */}
       {!(error instanceof ForbiddenError) && (
         <Button type="button" variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
           <Icon icon={Refresh01Icon} size="sm" />

@@ -61,11 +61,8 @@ export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = 
         void triggerExportDownload(`/api/roles/${roleId}/users/export`, format);
       }}
       /*
-       * The refusal has to reach somebody. `mutateAsync` rejects on an ERROR envelope and nothing
-       * caught it, so removing a role that the server refused — the last System Owner, an archived
-       * role — did nothing at all and said nothing at all: no card, no message, no row change. By
-       * the time the answer arrives the confirmation has closed, which is what makes this a card
-       * rather than inline text (`hris/CLAUDE.md` § "Showing a failure").
+       * `mutateAsync` rejects on an ERROR envelope (the last System Owner, an archived role), so catch it.
+       * The confirmation has closed by the time the answer arrives, hence a card rather than inline text.
        */
       onRemoveUser={async (userId) => {
         try {

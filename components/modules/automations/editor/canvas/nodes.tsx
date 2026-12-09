@@ -32,7 +32,7 @@ export function CardNode({ data, dragging }: NodeProps<CardFlowNode>) {
   );
 }
 
-// ── the placeholders of a new automation (F2, F0b) ───────────────────────────────────────────
+// ── the placeholders of a new automation ───────────────────────────────────────────
 
 const placeholderClass =
   "flex w-[320px] flex-col items-start rounded-popover border-[1.5px] border-dashed border-accent-ring bg-accent-subtle p-4 text-left transition-colors duration-(--duration-hover) hover:bg-accent-muted outline-none focus-visible:shadow-focus";
@@ -72,7 +72,7 @@ export function TriggerPlaceholderNode({ data }: NodeProps<TriggerPlaceholderFlo
 }
 
 export type AddPlaceholderData = {
-  /** `emptyPath`: a split's path with no step yet (S10b) — a card-sized slot with a button; `emptyBranch`: an approval's. */
+  /** `emptyPath`: a split's path with no step yet — a card-sized slot with a button; `emptyBranch`: an approval's. */
   kind: "firstStep" | "emptyBranch" | "emptyPath";
   height: number;
   dropTarget?: boolean;
@@ -81,7 +81,7 @@ export type AddPlaceholderData = {
 };
 export type AddPlaceholderFlowNode = Node<AddPlaceholderData, "addPlaceholder">;
 
-/** "What should happen next? · Add the first step" (F0b), and an empty path's own way in. */
+/** "What should happen next? · Add the first step", and an empty path's own way in. */
 export function AddPlaceholderNode({ data }: NodeProps<AddPlaceholderFlowNode>) {
   const t = useTranslations("automationsEditor");
   if (data.readOnly) {
@@ -92,7 +92,6 @@ export function AddPlaceholderNode({ data }: NodeProps<AddPlaceholderFlowNode>) 
     );
   }
   if (data.kind === "emptyPath") {
-    // S10b: a dashed slot as high as a step, "What should happen next?" and a secondary "Add a step".
     return (
       <>
         <Handles />
@@ -141,7 +140,7 @@ export function AddPlaceholderNode({ data }: NodeProps<AddPlaceholderFlowNode>) 
   );
 }
 
-// ── noddo AI adding a step (D1) — built, never drawn while the assistant is not connected (K10) ──
+// ── noddo AI adding a step — built, never drawn while the assistant is not connected ──
 
 export type AiStepPlaceholderData = { label?: string };
 export type AiStepPlaceholderFlowNode = Node<AiStepPlaceholderData, "aiStep">;

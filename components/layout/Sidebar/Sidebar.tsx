@@ -40,9 +40,9 @@ export type NavItem = {
   href: string;
   icon: IconSvgElement;
   badge?: number;
-  /** The sidebar's group (sidebar spec, 2026-11-30): none for Home and Chat on top, then *Personal* and *Company*. */
+  /** The item's group; none for Home and Chat on top. */
   group?: NavGroup;
-  /** Label and icon always in `--accent-text` — Chat (D3). This is not the selected state, which still adds its fill. */
+  /** Label and icon always in `--accent-text` — Chat. This is not the selected state, which still adds its fill. */
   accent?: boolean;
 };
 
@@ -71,14 +71,13 @@ type SidebarProps = {
   /** Absent when the password is not the signed-in person's to change — an impersonated session. */
   onChangePassword?: () => void;
   /**
-   * Offered while the person still has a blank field of their own they may edit (the designers' fix P3) — it opens
-   * *Finish your profile* (`/profile/finish`). Absent otherwise, because a menu item that opens a finished form is a
-   * control that cannot work.
+   * Offered while the person still has a blank field of their own they may edit (opens `/profile/finish`). Absent
+   * otherwise: a menu item that opens a finished form cannot work.
    */
   showFinishProfile?: boolean;
   /**
    * Folded on a canvas page (AppFrame `canvas`): hovering opens the full sidebar *over* the page without pushing it,
-   * and leaving it folds it again. The column the page sees stays 64 px.
+   * and leaving it folds it again. The column the page sees stays at the folded width.
    */
   peekOnHover?: boolean;
 };
@@ -103,9 +102,8 @@ const useSearchShortcutLabel = () => {
 };
 
 /**
- * The navigation column of SPEC § 13.6, top to bottom: the company's logo slot, search (⌘K), the items, a
- * spacer, Settings, a divider, and the profile block. SPEC's 12 px noddo wordmark above the divider is left out by
- * the owner's call (2026-11-05).
+ * The navigation column: the company's logo slot, search, the items, Settings, and the profile block. No noddo
+ * wordmark: inside the app the company is the brand.
  */
 const AppSidebar: FC<SidebarProps> = ({
   collapsed = false,
@@ -171,8 +169,7 @@ const AppSidebar: FC<SidebarProps> = ({
 
   const companyName = company?.name ?? "";
 
-  // Home and Chat first, then each group under its label — 16 above it, 4 below, as the menu's own gap (D1). Folded, the
-  // labels go and the icons keep the order.
+  // Home and Chat first, then each group under its label. Folded, the labels go and the icons keep the order.
   const ungrouped = topItems.filter((item) => !item.group);
   const groups = GROUP_ORDER.map((group) => ({ group, items: topItems.filter((item) => item.group === group) })).filter(
     ({ items }) => items.length > 0,
@@ -189,9 +186,7 @@ const AppSidebar: FC<SidebarProps> = ({
       >
         <SidebarRail />
 
-        {/* Folded (the designers' fix S1, D2): padding 20 top and bottom, the 32 px company mark on top and 16 under
-            it the icons; Settings and the avatar at the bottom. No expand button — hovering opens the full sidebar over
-            the page (J4), where the header's own button unfolds it. */}
+        {/* Folded: no expand button — hovering opens the full sidebar over the page, where the header's own button unfolds it. */}
         <SidebarHeader className="pb-1 group-data-[state=collapsed]:pt-5">
           <div className="flex h-10 items-center gap-2 group-data-[state=collapsed]:mb-2 group-data-[state=collapsed]:h-8 group-data-[state=collapsed]:justify-center">
             <Link
@@ -200,10 +195,9 @@ const AppSidebar: FC<SidebarProps> = ({
               aria-label={companyName ? t("menu.companyHome", { company: companyName }) : t("menu.home")}
             >
               {company?.companyLogo ? (
-                // The company's logo is primary (SPEC § 2): up to 160 × 32 expanded, a 32 px mark collapsed.
+                // Not next/image: an upload of unknown size from the company's address; sized and decoded off the
+                // main thread so the shell neither shifts nor waits for it.
                 // eslint-disable-next-line @next/next/no-img-element
-                // Not next/image: an upload of unknown size from the company's address. Sized and decoded off the main
-                // thread instead, so the shell neither shifts nor waits for it (HARDENING_PLAN 5.5).
                 <img
                   src={company.companyLogo}
                   alt={companyName}
@@ -214,7 +208,6 @@ const AppSidebar: FC<SidebarProps> = ({
                 />
               ) : (
                 <>
-                  {/* No logo: the first letter on an accent square, radius 8 (SPEC § 4.7). */}
                   <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-accent text-body font-semibold text-on-accent">
                     {companyName.slice(0, 1).toUpperCase()}
                   </span>
@@ -229,9 +222,6 @@ const AppSidebar: FC<SidebarProps> = ({
 
           <SidebarMenu>
             <SidebarMenuItem>
-              {/* Search as a field (D2): 36 high, no fill, 1 px `--border-field`, radius 8, padding 0 10, the icon and
-                  "Search" 14/20 400 tertiary, the shortcut as plain hint text — no chip. 12 under it before Home. Folded,
-                  the plain icon key as before. */}
               <SidebarMenuButton
                 tooltip={t("menu.search")}
                 onClick={onSearch}
@@ -270,17 +260,12 @@ const AppSidebar: FC<SidebarProps> = ({
         <SidebarFooter className="gap-3 group-data-[state=collapsed]:pb-5">
           <SidebarMenu>{bottomItems.map(renderItem)}</SidebarMenu>
 
-          {/* No noddo wordmark here (the owner, 2026-11-05) — an exception to SPEC §§ 2 and 13.6, which put one above the
-              divider. Inside the app the company is the brand. */}
+          {/* No noddo wordmark here, unlike the design system: inside the app the company is the brand. */}
           <SidebarSeparator className="-mx-3 w-auto" />
 
           <SidebarMenu>
             <SidebarMenuItem>
-              {/*
-                The user menu: the profile block is its trigger; the items follow ACTIONS_AND_MENUS §§ 2–3
-                through RowAction. Sign out is not destructive — nothing is lost — so it takes no separator
-                and no red.
-              */}
+              {/* Sign out is not destructive — nothing is lost — so it takes no separator and no red. */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
@@ -296,7 +281,7 @@ const AppSidebar: FC<SidebarProps> = ({
                         </AvatarFallback>
                       </Avatar>
                     ) : (
-                      // Still loading: a shimmering circle (SPEC § 12), not a "?" that reads as an unknown person.
+                      // Still loading: a shimmering circle, not a "?" that reads as an unknown person.
                       <Skeleton className="size-8 shrink-0 rounded-pill" />
                     )}
                     <span className="flex min-w-0 flex-col text-left group-data-[state=collapsed]:hidden">

@@ -1,13 +1,6 @@
 /**
- * The ratchet (technical_documentation/I18N.md § 7.1): words written into a component instead of a catalogue
- * may only go down.
- *
- * `baseline.json` holds, per file, how many literal texts it had when extraction started. A file may not
- * exceed its count, and a file not listed may have none — so every new screen is written with `t()` from the
- * first day, while old modules move one at a time. When a file's count drops, tighten the baseline with
- * `npm run i18n:baseline`; the test says so but does not fail, so extraction never blocks on bookkeeping.
- *
- * An exemption is a comment `i18n-exempt: <reason>` on the line or the line above (`scan.js`).
+ * The ratchet: literal texts per file (`baseline.json`) may only go down; tighten with `npm run i18n:baseline`.
+ * Exempt a line with a comment `i18n-exempt: <reason>` on it or the line above.
  */
 import fs from "fs";
 
@@ -36,7 +29,7 @@ describe("literal texts in components (the i18n ratchet)", () => {
 
     if (grown.length > 0) {
       throw new Error(
-        "Words written into components instead of messages/<locale>/*.json — use t() (I18N.md § 2):\n" +
+        "Words written into components instead of messages/<locale>/*.json — use t():\n" +
           grown.join("\n"),
       );
     }

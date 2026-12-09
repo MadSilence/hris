@@ -59,9 +59,9 @@ type CardTexts = {
       title: string;
       subtitle: string | null;
       tokens: string | null;
-      /** "Add a question" on a split with none (S10b). */
+      /** "Add a question" on a split with none. */
       muted: boolean;
-      /** S8b, S8c: what a failure does to it, as a line of its own. */
+      /** What a failure does to it, as a line of its own. */
       note: { text: string; tone: "skip" | "pending" } | null;
     }
   >;
@@ -105,7 +105,7 @@ const cardTexts = (
 
 /**
  * The stored text a card's title is made of, when it holds a field (`{fullName}`): a task's title, an email's subject.
- * The card draws the field as a token, not as its name in plain words (the designers' Words, 2026-11-18).
+ * The card draws the field as a token, not as its name in plain words.
  */
 const titleTokens = (step: StepSpec): string | null => {
   const source = step.type === "CREATE_TASK" ? step.title : step.type === "SEND_EMAIL" ? step.subject : null;
@@ -132,9 +132,9 @@ export type AutomationCanvasProps = {
   readOnly: boolean;
   selectedStepId: string | null;
   triggerSelected: boolean;
-  /** F3: each card's "Add …" line, the trigger's under `null`. */
+  /** Each card's "Add …" line, the trigger's under `null`. */
   needs: Map<string | null, string>;
-  /** S10c: the paths of a split with no condition, as `<stepId>:<pathKey>` — their labels are drawn in red. */
+  /** The paths of a split with no condition, as `<stepId>:<pathKey>` — their labels are drawn in red. */
   pathErrors?: Set<string>;
   /** "· edited" on a live automation. */
   edited: Set<string>;
@@ -143,7 +143,7 @@ export type AutomationCanvasProps = {
   offerAi: boolean;
   /** What the windows cover, so a fit lands in the part left free. */
   insets: CanvasInsets;
-  /** The settings window on the right, when one is open: the selection line ends on its edge (C1b). */
+  /** The settings window on the right, when one is open: the selection line ends on its edge. */
   windowSpan?: WindowSpan | null;
   /** Changes whenever a window opens or closes: the canvas fits itself again. */
   fitKey: string;
@@ -173,10 +173,7 @@ const sameplace = (spot: DropSpot, stepId: string, layout: TreeLayout): boolean 
   return Boolean(into && spot.key === `edge:${into.source}->${into.target}`);
 };
 
-/**
- * − 100 % + (the designers' fixes B6): 130 × 42, padding 4, gap 4, radius 10, level 2; the buttons 32 × 32 radius 8;
- * the number is text, not a button — 48 wide, 12/20 tabular. Steps of 10 %.
- */
+/** − 100 % +: the number is text, not a button. Steps of 10 %. */
 const ZoomControl: React.FC = () => {
   const t = useTranslations("automationsEditor");
   const { zoom } = useViewport();
@@ -214,10 +211,8 @@ const lineYOf = (node: { y: number; height: number }, viewport: { y: number; zoo
   (node.y + node.height / 2) * viewport.zoom + viewport.y;
 
 /**
- * The dashed line from the selected card to the settings window (the designers' fixes C1b): at the card's vertical
- * middle, from 3 px right of the card — outside its focus ring — to the window's left edge exactly; 1.5 px of the
- * accent ring, dashed like a CSS border. It never ends in empty space: past the window's height it is not drawn (the
- * canvas pans the card back on selection, `CanvasInner`).
+ * The dashed line from the selected card to the settings window's left edge, at the card's vertical middle. It never
+ * ends in empty space: past the window's height it is not drawn (the canvas pans the card back on selection).
  */
 const SelectionLine: React.FC<{ node: { x: number; y: number; width: number; height: number } | null; paneWidth: number; span: WindowSpan | null }> = ({
   node,
@@ -251,9 +246,7 @@ function CanvasInner(props: AutomationCanvasProps) {
   const [hoverSpot, setHoverSpot] = React.useState<string | null>(null);
   const [movingId, setMovingId] = React.useState<string | null>(null);
 
-  // The words hook hands out a new object on every render; what the cards say is kept only when it changes, or the
-  // nodes would be rebuilt — and React Flow's state set — on every render, for ever.
-  // A01, S9: a signing step's meta is its template's — who signs in order and the days to sign.
+  // A signing step's meta is its template's: who signs in order and the days to sign.
   const tSettings = useTranslations("automationsSettings");
   const hasSign = allSteps(definition).some((s) => s.type === "SIGN_DOCUMENT");
   const { data: templates } = useDocumentTemplates(hasSign);
@@ -270,6 +263,8 @@ function CanvasInner(props: AutomationCanvasProps) {
     const who = signers.length === 0 ? "" : signers.length === 1 ? signers[0] : t("canvas.signersInOrder", { first: signers[0], then: signers.slice(1).join(", ") });
     return t("canvas.signMeta", { signers: who, days: template.envelopeExpiryDays });
   };
+  // The words hook hands out a new object on every render; what the cards say is kept only when it changes, or the
+  // nodes would be rebuilt — and React Flow's state set — on every render, for ever.
   const texts = useStable(cardTexts(definition, words, t, signMeta));
   const { steps: stepTexts, trigger: triggerTitle, triggerSubtitle } = texts;
   const hasExtraLine = React.useCallback(
@@ -447,7 +442,7 @@ function CanvasInner(props: AutomationCanvasProps) {
   selectedRef.current = selectedNode;
   const spanRef = React.useRef(windowSpan);
   spanRef.current = windowSpan;
-  /** C1b: the viewport moved up or down so the selected card's middle lands within the settings window's height. */
+  /** The viewport moved up or down so the selected card's middle lands within the settings window's height. */
   const withSelectionInWindow = (viewport: { x: number; y: number; zoom: number }) => {
     const node = selectedRef.current;
     const span = spanRef.current;
@@ -465,8 +460,8 @@ function CanvasInner(props: AutomationCanvasProps) {
       if (!pane) return;
       const { layout: l, insets: i } = latest.current;
       const viewport = fitViewport(l.bounds, { width: pane.clientWidth, height: pane.clientHeight }, i, { min: FIT_ZOOM_MIN, max: 1 });
-      // A refit while a step is selected keeps it level with the window (C1b) — walked 2026-11-19: the sentence card
-      // growing to two lines on an insert refitted the flow and left the new step below the window, with no line.
+      // A refit while a step is selected keeps it level with the window, or a growing sentence card refits the flow
+      // and leaves a new step below the window, with no line.
       void setViewport(withSelectionInWindow(viewport), { duration });
     },
      
@@ -481,8 +476,8 @@ function CanvasInner(props: AutomationCanvasProps) {
     setPaneWidth(pane.clientWidth);
     return () => observer.disconnect();
   }, []);
-  // The fits follow their keys only. `fit` is rebuilt whenever React Flow hands out a new `setViewport`, and an effect
-  // keyed on it refitted at random — walked 2026-11-19, it undid the C1b pan right after a step was inserted.
+  // The fits follow their keys only: `fit` is rebuilt whenever React Flow hands out a new `setViewport`, and an effect
+  // keyed on it refits at random.
   const fitRef = React.useRef(fit);
   fitRef.current = fit;
   React.useEffect(() => {
@@ -540,10 +535,9 @@ function CanvasInner(props: AutomationCanvasProps) {
     if (spot) onInsert(type, spot.target);
   };
 
-  // C1b: a step is selected — the canvas pans so the card's middle lands within the window's height, and the line ends
-  // on the window. The flow moves up, past the top edge if it has to. Once per selection and window size; a pan by hand
-  // afterwards is the reader's own.
-  // A refit keeps the selection level with the window itself (`fit`), so this covers a new selection or window size.
+  // A step is selected: the canvas pans so the card's middle lands within the window's height and the line ends on the
+  // window. Once per selection and window size; a pan by hand afterwards is the reader's own. A refit keeps the
+  // selection level by itself (`fit`).
   const panKey = selectedNode && windowSpan ? `${selectedNode.id}|${selectedNode.y}|${windowSpan.top}|${windowSpan.bottom}` : null;
   React.useEffect(() => {
     if (!panKey) return;

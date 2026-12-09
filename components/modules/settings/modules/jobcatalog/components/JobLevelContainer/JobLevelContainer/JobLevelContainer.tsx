@@ -50,8 +50,7 @@ export default function JobLevelContainer() {
 
   const groups = useMemo(() => data ?? [], [data]);
 
-  // A new track is created empty, so the useful next action is adding grades to it — which lives
-  // in manage mode. Dropping it there saves the "where do I add levels" round trip.
+  // A new track is empty, so it lands straight in manage mode, where grades are added.
   useEffect(() => {
     if (!focusGroupId) return;
     if (!groups.some((g) => g.id === focusGroupId)) return;

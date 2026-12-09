@@ -49,13 +49,13 @@ export default function UserChip({
         {avatarUrl ? <AvatarImage src={avatarUrl} alt={name}/> : null}
         <AvatarFallback name={name || [firstName, lastName].filter(Boolean).join(" ") || email}>{initials}</AvatarFallback>
       </Avatar>
-      {/* Cut with … only when there is no room, and then whole in a light tooltip (QA23). */}
+      {/* Cut with … only when there is no room, and then whole in a light tooltip. */}
       <TruncatedText text={name} className="text-body font-medium text-primary" />
     </>
   );
 
-  // The hover pill reaches 6 past each side without moving the content — drawn by `::before`, not by negative margins:
-  // `-mx-1.5 px-1.5` inside a shrinking flex item cut every name 12 px short even with room (QA3).
+  // The hover pill reaches past each side via `::before`: negative margins in a shrinking flex item
+  // cut names short even with room.
   const base = "relative isolate inline-flex max-w-full items-center gap-2 py-1";
   const pill =
     "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-1.5 before:-z-10 before:rounded-control before:transition-colors before:content-['']";

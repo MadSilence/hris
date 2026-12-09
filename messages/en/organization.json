@@ -58,6 +58,7 @@
       "probationEnd": "Probation end",
       "dateOfBirth": "Date of birth",
       "preferredName": "Preferred name",
+      "pronouns": "Pronouns",
       "derivedFrom": "Follows {field}. Change the {fieldLower} to change it."
     },
     "sections": {
@@ -478,6 +479,7 @@
       "select": "Select {name}",
       "batchFailed": "Could not do that to the selection.",
       "movedManyToTrash": "{count, plural, one {# document} other {# documents}} moved to trash",
+      "movedTo": "Moved to {folder}",
       "whoCanSee": "Who can see",
       "visible": "Visible",
       "hidden": "Hidden",
@@ -594,7 +596,12 @@
       "dropMore": "Drop more files",
       "noCategory": "No category",
       "onlyPeople": "Only people with access to {name}’s documents see them.",
-      "needsDate": "Your company asks for an expiry date on {category}."
+      "needsDate": "Your company asks for an expiry date on {category}.",
+      "newFolder": "New folder…",
+      "newFolderHint": "New folder — it’s created with the upload.",
+      "pickExisting": "Pick an existing one",
+      "nameFolder": "Name the folder",
+      "folderExists": "There’s already a folder called {name}"
     },
     "folders": "Folders",
     "views": {

@@ -3,13 +3,7 @@
 import * as React from "react";
 import { Skeleton } from "@/components/desact/skeleton";
 
-/**
- * The career-track cards, waiting.
- *
- * Same auto-fill grid, same card border, same stack of level rows inside — so the tracks do not
- * arrive all at once into a page that was showing a centred spinner. Rule:
- * `technical_documentation/ui/TABLES_AND_LISTS.md` § 2.
- */
+/** The career-track cards loading: the same auto-fill grid, card border and stack of level rows. */
 export const JobLevelSkeleton: React.FC<{ cards?: number }> = ({ cards = 4 }) => (
   <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
     {Array.from({ length: cards }).map((_, i) => (

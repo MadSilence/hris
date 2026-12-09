@@ -11,8 +11,7 @@ import type { OAuthConsent as Consent } from "@/api/modules/oauth/services";
 type Props = { consent: Consent; params: Record<string, string> };
 
 /**
- * The consent an outside client asks for (INTEGRATION_FOUNDATION_PLAN.md 1.3). Bare until its spec is `ready`
- * (8.4, `design/briefs/INTEGRATIONS_BRIEF.md`): the words are final, the layout is the login card's.
+ * The consent an outside client asks for. Bare for now: the words are final, the layout is the login card's.
  */
 export function OAuthConsent({ consent, params }: Props) {
   const t = useTranslations("auth.oauth");

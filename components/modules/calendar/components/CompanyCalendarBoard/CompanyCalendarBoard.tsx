@@ -2,6 +2,8 @@
 
 import { FC, ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { UserIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
 import { MONTH_KEYS, WEEKDAY_KEYS, addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
@@ -45,7 +47,7 @@ export const groupByUser = <T extends { userId: string }>(items: readonly T[]): 
 };
 
 /**
- * The days that are a holiday for every row shown (N25): drawn across the whole column, its header included, instead
+ * The days that are a holiday for every row shown: drawn across the whole column, its header included, instead
  * of once per row. Only a board with rows can say so.
  */
 export const columnHolidaysOf = (
@@ -106,13 +108,9 @@ type Props = {
 };
 
 /**
- * The company calendar's board (N01, N02): a fixed people column and the days, a months row over weekday letters
- * over day numbers. It scrolls sideways without end — more days are loaded as the reader nears either end — and down
- * through the people, the header fixed. A month is 38 px days, as many as fit; a week is seven that fill the board.
- *
- * What is the board's is drawn once behind every row: the 1 px day dividers, the month starts (1.5 px gray-300),
- * solid Mist weekends, a column-wide holiday when it is everyone's (N25), and today — an accent circle on the date
- * and a 2 px accent line down the whole board, under the pills, that never breaks.
+ * The company calendar's board: a fixed people column and the days. It scrolls sideways without end — more days load
+ * as the reader nears either end — and down through the people, the header fixed. What is the board's is drawn once
+ * behind every row: day dividers, month starts, weekends, a column-wide holiday when it is everyone's, and today.
  */
 export const CompanyCalendarBoard: FC<Props> = ({
   range,
@@ -258,8 +256,7 @@ export const CompanyCalendarBoard: FC<Props> = ({
   return (
     <BoardContext.Provider value={context}>
       <div
-        // No frame (N01, QA12): the board runs full-bleed under one hairline — the container takes it past the page's
-        // padding to the sidebar, the window's right edge and its bottom.
+        // No frame: the board runs full-bleed under one hairline, past the page's padding.
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-divider bg-card"
         style={{ ["--holiday-tint" as string]: "color-mix(in srgb, var(--accent) 9%, transparent)" }}
       >
@@ -280,12 +277,9 @@ export const CompanyCalendarBoard: FC<Props> = ({
                         boxShadow: m.start > 0 ? "inset 1.5px 0 0 0 var(--gray-300)" : undefined,
                       }}
                     >
-                      {/* The month's name follows the scroll (N11 "the month row follows"): it was a box as wide as
-                          the month, which leaves a sticky box no room to move, so a month begun before the first day
-                          shown kept its name off screen (walk 2026-12-02). The anchor is no wider than its padding
-                          and the words run out of it, so the name stays at the left edge and, with only a day or two
-                          of the month left in view, is cut at the month's end by the month's own clip — `clip`, not
-                          `hidden`, which would make the month the scroller the name sticks to. */}
+                      {/* The anchor is no wider than its padding, so the sticky name has room to move and stays at the
+                          left edge; the month cuts it with `clip`, not `hidden`, which would make the month the
+                          scroller the name sticks to. */}
                       <span
                         data-month-label=""
                         className="sticky flex h-full w-0 items-end gap-1 overflow-visible pb-0.5 pl-2 whitespace-nowrap"
@@ -301,7 +295,15 @@ export const CompanyCalendarBoard: FC<Props> = ({
                 </div>
               </div>
               <div className="relative flex border-b border-divider" style={{ height: DAY_ROW_H[scale] }}>
-                <div className="sticky left-0 z-10 shrink-0 bg-card" style={{ width: NAME_COL }} />
+                {/* Not sortable: the board's order is the view's. Centred on the day numbers' line. */}
+                <div
+                  data-test="calendar-person-title"
+                  className="sticky left-0 z-10 flex shrink-0 items-end gap-1.5 bg-card pb-2.5 pl-(--page-padding-narrow) text-label whitespace-nowrap text-tertiary xl:pl-(--page-padding)"
+                  style={{ width: NAME_COL }}
+                >
+                  <Icon icon={UserIcon} size="sm" className="mb-0.5 size-3.5 shrink-0" />
+                  <span>{t("board.person")}</span>
+                </div>
                 <div className="relative flex-1">
                   {days.map((d, i) => (
                     <DayHead
@@ -321,7 +323,6 @@ export const CompanyCalendarBoard: FC<Props> = ({
               </div>
             </div>
 
-            {/* ── Body ── */}
             <div className="relative isolate" style={{ minHeight: overlay ? 0 : undefined }}>
               <BoardBackdrop days={days} dayW={dayW} todayIndex={todayIndex} isNonWorkingDay={isNonWorkingDay} columnHolidays={columnHolidays} />
 
@@ -374,10 +375,8 @@ const monthSegments = (days: Date[]) => {
 };
 
 /**
- * One day in the header. Month: the weekday letter 10/12 over the date in a 24 circle. Week (N02): "Mon" over the
- * date, both centred over the column. Today: the date in an accent circle and the letter in accent, a 2 px accent
- * line dropping from the circle. A holiday for everyone shown (N25): the cell in the holiday tint, letter and date in
- * accent, no circle.
+ * One day in the header: the weekday letter over the date ("Mon" over the date at week scale). Today and a holiday
+ * for everyone shown are marked in the accent.
  */
 const DayHead: FC<{
   day: Date;
@@ -405,7 +404,7 @@ const DayHead: FC<{
         className={cn(
           "font-medium",
           week && "text-hint",
-          today || holiday ? "text-accent-text" : "text-tertiary",
+          today || holiday || inPick ? "text-accent-text" : "text-tertiary",
         )}
         // The month's weekday letter is 10/12 (`k-dn .w`), a size no type role has.
         style={week ? undefined : { fontSize: 10, lineHeight: "12px" }}
@@ -416,17 +415,15 @@ const DayHead: FC<{
         className={cn(
           "inline-flex items-center justify-center rounded-pill tabular-nums",
           week ? "size-6.5 font-heading text-card-title" : "size-6 text-hint font-medium",
-          today
+          today || pickEnd
             ? "bg-accent font-semibold text-on-accent"
-            : holiday
-              ? "text-accent-text"
-              : pickEnd
-                ? "bg-accent-muted font-semibold text-accent-text"
-                : inPick
-                  ? "font-semibold text-accent-text"
-                  : weekend
-                    ? "text-disabled"
-                    : "text-secondary",
+            : inPick
+              ? "font-semibold text-accent-text"
+              : holiday
+                ? "text-accent-text"
+                : weekend
+                  ? "text-disabled"
+                  : "text-secondary",
         )}
       >
         {day.getDate()}

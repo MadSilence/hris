@@ -13,6 +13,7 @@ import {
 } from "@/components/modules/settings/modules/departments/utils/personDisplay";
 import type { DepartmentPerson } from "@/models/departments";
 import { formatUserStatus } from "@/models/user/status";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   person: DepartmentPerson;
@@ -38,7 +39,7 @@ export function DepartmentPersonPanel({ person, departmentName, onBack }: Props)
       <div className="flex items-start gap-4">
         <Avatar className="h-12 w-12 flex-none">
           {person.avatarUrl && <AvatarImage src={person.avatarUrl} alt="" />}
-          <AvatarFallback name={[person.firstName, person.lastName].filter(Boolean).join(" ") || person.email}>{personInitials(person)}</AvatarFallback>
+          <AvatarFallback name={displayName(person) || person.email}>{personInitials(person)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-section-title text-primary">

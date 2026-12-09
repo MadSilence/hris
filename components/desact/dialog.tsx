@@ -9,14 +9,8 @@ import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
 /*
- * A dialog (SPEC § 13.7): a short, blocking task. Radius 20, the level-3 shadow, 24 px of padding, over the
- * Ink scrim. Three widths — `sm` 400 (a confirmation), `md` 560 (a form, the default), `lg` 800 (a complex
- * picker). It fades in and does not animate out (the reason is in styles/globals.css).
- *
- * `frame="simple"` is the simple window of RULES-2026-11-30 § 10 (drawn first as "Request time off", profile-time-off
- * Q13): 520 wide, radius 24, 32 inside, no gap of its own (the content spaces itself), scrolling inside the window when
- * it is taller, and its `DialogTitle` in Inter Tight 22/30 600 −0.015em (`text-dialog-title`). A wider simple window
- * passes its own `sm:max-w-[…]` (the request in full, 680).
+ * A dialog: widths `sm`, `md` (default), `lg`. It fades in and does not animate out (see styles/globals.css).
+ * `frame="simple"`: no gap of its own, scrolls inside when taller.
  */
 const DialogFrameContext = React.createContext<"default" | "simple">("default");
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -58,7 +52,6 @@ export const dialogWidths = {
 type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   hideClose?: boolean;
   size?: keyof typeof dialogWidths;
-  /** `simple`: the simple window — 520 / radius 24 / padding 32, the 22/30 title (RULES-2026-11-30 § 10). */
   frame?: "default" | "simple";
 };
 
@@ -76,8 +69,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6",
           "rounded-panel bg-overlay p-6 text-primary shadow-dialog",
-          // The panel is not a control: when Radix moves focus to it (on open, or when the focused field leaves), the
-          // global focus outline drew an accent frame round the whole dialog (the designers' login fix P2).
+          // Radix focuses the panel itself; without this the global focus outline frames the whole dialog.
           "outline-none focus:outline-none focus-visible:outline-none",
           dialogWidths[size],
           frame === "simple" && SIMPLE_FRAME,

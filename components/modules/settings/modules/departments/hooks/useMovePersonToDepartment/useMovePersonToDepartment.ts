@@ -40,8 +40,8 @@ export const useMovePersonToDepartment = () => {
           throw new Error(result.errorMessage ?? t("errors.movePerson"));
         }
 
-        // The engine answers 200 while quietly assigning nobody — an archived person, someone
-        // already there. Without this the dialog closed on "success" and the chip never moved.
+        // The engine answers 200 while assigning nobody (an archived person, someone already there);
+        // treat that as a failure so the dialog does not close on "success".
         const skipped = assignmentSkippedEverything(result.data, tAccess);
         if (skipped) throw new Error(skipped);
 

@@ -18,7 +18,7 @@ export function useRolePermissions(roleId: string) {
   });
 
   const mutation = useMutation<void, Error, UpdateRolePermissionsRequest>({
-    // Adding or removing a SETTINGS.* MANAGE right asks "confirm it is you" first (MFA_DESIGN.md § 3.5).
+    // Adding or removing a SETTINGS.* MANAGE right asks "confirm it is you" first.
     mutationFn: async (payload) =>
       withStepUp(() => internalApiClient.put<void, UpdateRolePermissionsRequest>(`/roles/${roleId}/permissions`, payload)),
     onSuccess: async () => {

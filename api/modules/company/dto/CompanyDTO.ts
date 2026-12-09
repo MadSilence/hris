@@ -22,7 +22,7 @@ export type CompanySettingsDTO = {
   dailyNormMinutes?: number;
   /** When a working day starts, in minutes after midnight (540 = 09:00). */
   workdayStartMinutes?: number;
-  /** The currency a person's first salary is pre-set to; null: none chosen (SALARY_DESIGN.md § 3.6). */
+  /** The currency a person's first salary is pre-set to; null: none chosen. */
   defaultCurrency?: string | null;
   /** The pay cycle — `MONTHLY`, the only one drawn. Read only. */
   payCycle?: string;

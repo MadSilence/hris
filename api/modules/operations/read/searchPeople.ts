@@ -2,6 +2,7 @@ import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersServi
 import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import { LIST_LIMIT, type Operation } from "../operation";
 import { personField, type Sight } from "./personFields";
+import { displayName } from "@/models/user/personName";
 
 type Args = {
   query?: string;
@@ -14,7 +15,7 @@ type Args = {
 const DEFAULT_FIELDS = ["sys:job", "sys:department", "sys:team", "sys:office", "sys:manager", "sys:status"];
 
 /**
- * R2 — people as the reader may see them: at most 25 rows with the total, only the asked-for columns, and a column the
+ * People as the reader may see them: at most 25 rows with the total, only the asked-for columns, and a column the
  * reader may not see said as {@link NOT_VISIBLE}.
  */
 export const searchPeople: Operation<Args> = {
@@ -75,7 +76,7 @@ export const searchPeople: Operation<Args> = {
       const row = item as unknown as Record<string, unknown> & { custom?: Record<string, unknown> };
       const values: Record<string, unknown> = {};
       for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "masked");
-      return { id: item.id, name: `${item.firstName} ${item.lastName}`.trim(), ...values };
+      return { id: item.id, name: displayName(item), ...values };
     });
     return { people, total: count.count, truncated: count.count > people.length };
   },

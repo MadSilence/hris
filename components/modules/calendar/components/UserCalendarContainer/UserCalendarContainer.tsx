@@ -52,9 +52,8 @@ export const UserCalendarContainer: FC<Props> = ({
   const { data: requests, isLoading: requestsLoading } = useTimeOffRequestsByUser({ userId });
   const { data: policies, isLoading: policiesLoading } = useTimeOffPolicies();
 
-  // The month grid marks single days, so each holiday's span is expanded — through the shared
-  // expander, not a local loop. There were three copies of this walk and they had already drifted;
-  // see `expandSpanToDays`. The dates arriving here are observed, resolved server-side.
+  // The month grid marks single days, so each holiday's span is expanded through the shared `expandSpanToDays`.
+  // The dates arriving here are observed, resolved server-side.
   const holidayEvents = useMemo<CalendarHolidayEvent[]>(
     () =>
       (holidays ?? []).flatMap((h) =>

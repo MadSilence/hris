@@ -4,9 +4,8 @@ import { timeOffRequestsService } from "@/components/modules/settings/modules/ti
 import type { TimeOffDayParts } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 /**
- * Live preview of a request's counted duration (working days minus holidays, or calendar days) from the
- * backend — the authoritative number the request form should show. Enabled only for a valid range. The halves are
- * asked with the dates: the server counts them (0.5 each), so the window never works out an amount of its own.
+ * The backend's counted duration of a request (working days minus holidays, or calendar days): the number
+ * the form shows. Enabled only for a valid range; halves are sent with the dates and counted by the server.
  */
 export const useTimeOffRequestDuration = (
   assignmentId: string | undefined,

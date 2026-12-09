@@ -5,10 +5,8 @@ import { NoddoWordmark } from "@/components/brand";
 import { RingGrid } from "./RingGrid";
 
 /*
- * The first-experience base (sign-in-root § Common): registration (B) and the owner's setup (S). The form on the left
- * under noddo's wordmark, a rounded Wine card on the right with the slogan and the orbit — a still Rose ring at the
- * centre, five labelled rings on two dashed circles that turn slowly in opposite directions. noddo's own, so Wine
- * whatever the host. On a phone: a Wine strip with the wordmark and a row of rings, then the form.
+ * The first-experience base: registration and the owner's setup. The form on the left, a Wine card with the slogan
+ * and the orbit on the right — noddo's own, so Wine whatever the host.
  */
 
 function Orbit() {
@@ -37,7 +35,7 @@ function Orbit() {
 
 /**
  * `flow` names what the base carries: `signup` is a login screen (registration), and takes the login screens' field
- * rhythm (the designers' login fixes A1, A2); the owner's setup keeps the product's own.
+ * rhythm; the owner's setup keeps the product's own.
  */
 export function AuthFirstExperience({ back, long = true, flow, children }: {
   back?: ReactNode;

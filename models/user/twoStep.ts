@@ -3,7 +3,7 @@ import type { useTranslations } from "next-intl";
 type CommonT = ReturnType<typeof useTranslations<"common">>;
 
 /**
- * `sys:two_step` — a person's two-step login (MFA_DESIGN.md § 6, FIXES_AND_FOUNDATION_PLAN.md B1): a factor in use or
+ * `sys:two_step` — a person's two-step login: a factor in use or
  * not, and whether the company's requirement covers them. The backend computes it (`TwoStepSql`) and nobody writes
  * it; the vocabulary mirrors `FieldRegistry.TWO_STEP_STATES`.
  */

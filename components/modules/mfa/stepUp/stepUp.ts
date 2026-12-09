@@ -1,7 +1,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 
-/** The backend's "confirm it is you" (MFA_DESIGN.md § 3.5): a 403 the step-up dialog answers. */
+/** The backend's "confirm it is you": a 403 the step-up dialog answers. */
 export const STEP_UP_REQUIRED = "AUTH00009";
 
 type Listener = (resolve: (proved: boolean) => void) => void;

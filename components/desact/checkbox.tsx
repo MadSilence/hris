@@ -8,12 +8,10 @@ import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
 /*
- * Checkboxes (SPEC § 13.12, § 13.11).
- *
- *   square   row selection: 16 px, a 1.5 px strong border, the 4 px glyph corner
+ *   square   row selection
  *   round    tasks and checklists, shaped like the ring
  *
- * Checked: the accent fill with the on-accent check. The hit area reaches 24 px around the 16 px glyph.
+ * The hit area reaches 24 px around the 16 px glyph.
  */
 type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> & {
   shape?: "square" | "round";
@@ -29,7 +27,7 @@ function Checkbox({ className, checked, shape = "square", ...props }: CheckboxPr
         "peer relative inline-flex size-4 shrink-0 items-center justify-center border-[1.5px] border-strong bg-card text-on-accent",
         "transition-colors duration-(--duration-hover)",
         "before:absolute before:-inset-1 before:content-['']",
-        "hover:border-field-hover data-[state=checked]:border-accent data-[state=checked]:bg-accent",
+        "data-[state=unchecked]:hover:bg-subtle data-[state=checked]:border-accent data-[state=checked]:bg-accent",
         "data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent",
         "aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-field disabled:bg-subtle",
         shape === "round" ? "rounded-pill" : "rounded-glyph",

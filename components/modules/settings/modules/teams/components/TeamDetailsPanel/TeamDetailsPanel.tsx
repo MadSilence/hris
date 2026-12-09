@@ -17,6 +17,7 @@ import { TeamPeopleTab } from "@/components/modules/settings/modules/teams/compo
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   team: TeamTreeNode;
@@ -51,7 +52,7 @@ function LeadSection({ team }: { team: TeamTreeNode }) {
       {lead ? (
         <UserChip
           id={lead.id}
-          name={`${lead.firstName ?? ""} ${lead.lastName ?? ""}`.trim() || tShared("lead")}
+          name={displayName(lead) || tShared("lead")}
           firstName={lead.firstName}
           lastName={lead.lastName}
           avatarUrl={lead.avatarUrl}
@@ -86,7 +87,6 @@ export function TeamDetailsPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-5 p-6">
-      {/* Header */}
       <div className="flex flex-none items-start gap-4">
         <div className="flex h-12 w-12 flex-none items-center justify-center rounded-popover bg-mist">
           <TeamIcon />
@@ -142,7 +142,6 @@ export function TeamDetailsPanel({
         </div>
       </div>
 
-      {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
         <TabsList className="flex-none">
           <TabsTrigger value="overview" className="flex items-center gap-2">
@@ -156,7 +155,6 @@ export function TeamDetailsPanel({
         </TabsList>
 
         <TabsContent value="overview" className="mt-5 -mx-1.5 min-h-0 flex-1 space-y-5 overflow-y-auto px-1.5">
-          {/* Description */}
           <div>
             <h3 className="mb-2 text-hint font-semibold text-tertiary">{tCommon("fields.description")}</h3>
             {team.description ? (
@@ -166,16 +164,13 @@ export function TeamDetailsPanel({
             )}
           </div>
 
-          {/* Lead */}
           <LeadSection team={team} />
 
-          {/* Parent team */}
           <div>
             <h3 className="mb-2 text-hint font-semibold text-tertiary">{t("labels.parent")}</h3>
             <p className="text-body text-secondary">{parentName ?? tShared("noneTopLevel")}</p>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-control border border-divider p-3.5">
               <p className="mb-1 text-hint text-tertiary">{tShared("directPeople")}</p>

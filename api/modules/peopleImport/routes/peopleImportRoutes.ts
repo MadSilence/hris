@@ -3,20 +3,15 @@ import type { PeopleImportKind } from "@/api/modules/peopleImport/dto";
 import { formatOf, streamBinary } from "@/api/utils/exportResponse/exportResponse";
 
 /**
- * The kind a request names, or people — what every caller meant before there were kinds. An unknown
- * value is passed on as it is, so the backend refuses it in its own words (IMP00120) rather than this
- * translator quietly importing people.
+ * The kind a request names, or people by default. An unknown value is passed on as it is, so the backend refuses it in
+ * its own words rather than this translator quietly importing people.
  */
 const kindOf = (req: Request): PeopleImportKind =>
   (new URL(req.url).searchParams.get("kind") ?? "PEOPLE_CREATE") as PeopleImportKind;
 
 /**
- * The client-side reads of the import, plus one write that cannot be a server action.
- *
- * **The upload is a route handler, not an action**, and that is the transport table's own exception:
- * a server action's body is capped at 1 MB by default and an import file may be 5 MB, the same reason
- * document upload streams through a route of its own (`hris/CLAUDE.md` § "Transport by purpose").
- * Every other step is a server action.
+ * The client-side reads of the import, plus the upload — a route handler, not a server action, because an action's
+ * body is capped at 1 MB and an import file may be 5 MB. Every other step is a server action.
  */
 export class PeopleImportRoutes {
   public async getCurrent() {

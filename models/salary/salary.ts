@@ -1,12 +1,12 @@
 /**
- * The Salary tab's contract (`hris-api` `SalaryDTOs`, SALARY_DESIGN.md § 7.1). Amounts are numbers, dates `yyyy-MM-dd`,
+ * The Salary tab's contract. Amounts are numbers, dates `yyyy-MM-dd`,
  * every word a code the screen names.
  */
 import type { PayPeriodDTO } from "./payPeriods";
 
 export type SalaryBasis = "MONTH" | "HOUR";
 
-/** SK06's seven, in the window's order. A person's first salary has none ("Start"). */
+/** The seven reasons, in the change window's order. A person's first salary has none ("Start"). */
 export type SalaryReason =
   | "ANNUAL_REVIEW"
   | "PROMOTION"
@@ -72,7 +72,7 @@ export type SalaryExtraDTO = {
   /** Its yearly sum; a one-off's is 0 (the card shows its amount "once"); null for a percentage with no monthly salary. */
   yearly: Money | null;
   nextPayment: string | null;
-  /** What a YEAR or percentage extra was last paid in a closed period (SK01's "last year"). */
+  /** What a YEAR or percentage extra was last paid in a closed period ("last year"). */
   lastPaid: { amount: number; currency: string; periodStart: string } | null;
   version: number;
 };
@@ -100,7 +100,7 @@ export type SalaryOverviewDTO = {
   defaultCurrency: string | null;
 };
 
-/** One line of All changes (SK13). */
+/** One line of All changes. */
 export type SalaryChangeItemDTO = {
   id: string;
   effectiveFrom: string;

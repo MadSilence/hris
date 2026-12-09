@@ -22,7 +22,7 @@ import {
 
 type Props = {
   isOpen: boolean;
-  /** "Unarchive department" — sentence case, like every label (SPEC § 1). */
+  /** "Unarchive department" — sentence case, like every label. */
   title: string;
   /** The name of the record being restored. */
   name: string;
@@ -44,15 +44,10 @@ const INDENT = ["", "pl-6", "pl-12", "pl-[4.5rem]", "pl-24"];
 const indentFor = (depth: number) => INDENT[Math.min(Math.max(depth - 1, 0), INDENT.length - 1)];
 
 /**
- * Restoring a record whose archive took other records along (WALK_QUESTIONS § 1): the reader picks
- * which of them come back with it.
- *
- * What the cascade archived starts ticked; what was archived on its own starts unticked and says when,
- * because bringing it back would undo somebody's separate decision. The tree rule lives in
- * `toggleSelection` — a child cannot be chosen without its parent — so the "parent stays archived"
- * refusal cannot be produced from here.
- *
- * Mounted only while there is something to choose: the caller restores at once when the list is empty.
+ * Restoring a record whose archive took others along: the reader picks which come back. Cascade-archived
+ * ones start ticked; separately archived ones start unticked and say when, since restoring them undoes a
+ * separate decision. `toggleSelection` keeps a child from being chosen without its parent.
+ * Mounted only while there is something to choose.
  */
 export function RestoreWithChildrenModal({
   isOpen,

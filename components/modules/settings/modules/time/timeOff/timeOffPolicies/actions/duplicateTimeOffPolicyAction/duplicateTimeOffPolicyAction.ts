@@ -5,12 +5,7 @@ import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicie
 import type { CreateResponse } from "@/api/models/misc";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/**
- * Copy a policy and everything hanging off it, as a draft.
- *
- * The most expensive entity in the product to create was the only duplicable one without this — the
- * last run made a copy by editing a database row.
- */
+/** Copies a policy and everything hanging off it, as a draft. */
 export const duplicateTimeOffPolicyAction = async (
   submission: DuplicateTimeOffPolicyActionInput
 ): Promise<DuplicateTimeOffPolicyActionOutput> => {

@@ -6,12 +6,7 @@ import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPoli
 import type { TimeOffPolicy } from "@/models/timeOff";
 import { toActionError } from "@/lib/errors/withActionError";
 
-/**
- * Saves every part of a policy in one call.
- *
- * Replaces ten sequential mutations from the wizard: those left the policy half-written whenever one
- * of them was refused, and no screen could say which half had landed.
- */
+/** Saves every part of a policy in one call, so a refusal never leaves it half-written. */
 export const saveTimeOffPolicyAction = async (
   submission: SaveTimeOffPolicyActionInput
 ): Promise<SaveTimeOffPolicyActionOutput> => {

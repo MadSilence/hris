@@ -11,8 +11,7 @@ import type {
 export class TeamMapper {
   public mapDTO(dto: TeamDTO): Team {
     return {
-      // Everything the backend sends, then only what changes on the way. Listing fields one by one
-      // lost every field added later, silently — the working week once never reached the calendar.
+      // Spread the DTO: a field listed by hand is silently lost when the backend adds one.
       ...dto,
       description: dto.about,
       leadId: dto.leadUserId,
@@ -31,13 +30,13 @@ export class TeamMapper {
           id: dto.lead.id,
           firstName: dto.lead.firstName,
           lastName: dto.lead.lastName,
+          preferredName: dto.lead.preferredName,
           avatarUrl: dto.lead.avatarUrl,
         }
       : null;
 
     return {
-      // The node's own extras pass through as they come; the team part is mapped the way a flat
-      // team is. Named one by one, a field added to the node later would silently never arrive.
+      // Spread the node's own extras so later fields arrive; the team part is mapped like a flat team.
       ...dto,
       ...this.mapDTO(dto),
       lead,

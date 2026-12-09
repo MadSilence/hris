@@ -5,15 +5,9 @@ import { LEAVE_CLASSES } from "@/lib/theme/leave";
 import { contrast, distance, SIMULATIONS } from "./colourMaths";
 
 /*
- * The leave palette (K01, 2026-11-19), read from `styles/globals.css`: twelve fill / edge / text triplets, apart from
- * the tags. The light values are the designers'; the dark ones are ours.
- *
- * - every text reads on its fill at 4.5 : 1, in both themes (an approved pill);
- * - dark: every edge stands off a dark card and off its own fill at 3 : 1 (a pending edge, the marker's dot);
- * - dark: every two edges a policy can take stay FLOOR_NORMAL apart for normal vision and FLOOR under protanopia,
- *   deuteranopia and tritanopia (OKLab × 100). The edge is what tells two policies apart — the fills are pale by
- *   design and are told apart by the dot and the name beside them (SPEC § 4.7), so they are not held to it.
- * - light: the designers' edges are reported, not changed — the pairs under the floor are KNOWN_WEAK.
+ * The leave palette from `styles/globals.css`: every text reads on its fill at 4.5 : 1; dark edges stand off a dark
+ * card and their fill at 3 : 1 and stay FLOOR_NORMAL / FLOOR apart (OKLab × 100) under colour-vision deficiency. The
+ * designers' light edges are reported, not changed (KNOWN_WEAK).
  */
 
 const ROOT = path.resolve(__dirname, "..");
@@ -38,7 +32,7 @@ const leave = readLeave();
 const palette = (theme: Theme) => leave[theme] as Record<TagColor, Triplet>;
 const DARK_CARD = /--dark-surface-1:\s*(#[0-9A-Fa-f]{6})/.exec(fs.readFileSync(path.join(ROOT, "styles/noddo/tokens.css"), "utf8"))![1];
 
-/** The designers' light edges under the floor — reported to the owner (2026-11-20), not changed here. */
+/** The designers' light edges under the floor — reported, not changed here. */
 const KNOWN_WEAK: [string, TagColor, TagColor][] = [
   ["none", "plum", "indigo"],
   ["none", "mustard", "bronze"],
@@ -98,7 +92,7 @@ describe("the leave palette", () => {
     expect(closePairs("light", sim)).toEqual(known);
   });
 
-  it("offers a policy eleven colours in K01's order, never gray", () => {
+  it("offers a policy eleven colours in the designers' order, never gray", () => {
     expect(POLICY_COLORS).toEqual(["berry", "plum", "lilac", "indigo", "ocean", "teal", "olive", "mustard", "bronze", "orange", "cocoa"]);
   });
 

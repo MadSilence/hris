@@ -21,7 +21,7 @@ const setPassword = async (password: string) => {
   await user.click(screen.getByRole("button", { name: "Set password" }));
 };
 
-describe("ResetPasswordContainer (sign-in-password F3–F7)", () => {
+describe("ResetPasswordContainer", () => {
   it("says which account the link is for, and asks for one password — no confirmation", () => {
     render(<ResetPasswordContainer brand={brand} token="t1" email="anna@acme.com" codeRequired={false} connectedProviders={[]} />);
 
@@ -48,13 +48,13 @@ describe("ResetPasswordContainer (sign-in-password F3–F7)", () => {
     expect(await screen.findByRole("heading", { name: "Password changed" })).toBeInTheDocument();
   });
 
-  it("warns that a connected Google account is disconnected by this reset (F4)", () => {
+  it("warns that a connected Google account is disconnected by this reset", () => {
     render(<ResetPasswordContainer brand={brand} token="t1" email={null} codeRequired={false} connectedProviders={["GOOGLE"]} />);
 
     expect(screen.getByText("Setting a password this way disconnects Google.", { exact: false })).toBeInTheDocument();
   });
 
-  it("asks a locked account with a factor for its code too (F6)", async () => {
+  it("asks a locked account with a factor for its code too", async () => {
     render(<ResetPasswordContainer brand={brand} token="t1" email={null} codeRequired connectedProviders={[]} />);
 
     await setPassword("tram lilac river");

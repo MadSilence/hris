@@ -105,17 +105,17 @@ describe("the note body", () => {
 });
 
 describe("⋯ on a note", () => {
-  it("offers its author everything (N08)", () => {
+  it("offers its author everything", () => {
     renderCard({});
     expect(items()).toEqual(["Edit", "Pin to top", "Show to Rūta", "Make it a task", "Copy link", "Delete"]);
   });
 
-  it("offers somebody else's note only pin, task and link (N08b)", () => {
+  it("offers somebody else's note only pin, task and link", () => {
     renderCard({ canChange: false });
     expect(items()).toEqual(["Pin to top", "Make it a task", "Copy link"]);
   });
 
-  it("says Hide for a note the person can read, and Unpin for a pinned one (N08c, N08d)", () => {
+  it("says Hide for a note the person can read, and Unpin for a pinned one", () => {
     renderCard({ visibleToSubject: true, pinned: true });
     expect(items()).toEqual(["Edit", "Unpin", "Hide from Rūta", "Make it a task", "Copy link", "Delete"]);
     expect(screen.getByText("Visible to Rūta")).toBeTruthy();
@@ -126,13 +126,13 @@ describe("⋯ on a note", () => {
     expect(items()).toEqual(["Copy link"]);
   });
 
-  it("has no ⋯ in the person's own view (N15)", () => {
+  it("has no ⋯ in the person's own view", () => {
     renderCard({ visibleToSubject: true, canChange: false }, { subjectView: true });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.queryByText("Visible to Rūta")).toBeNull();
   });
 
-  it("says who edited it, and that its author left (NX09)", () => {
+  it("says who edited it, and that its author left", () => {
     renderCard({ editedAt: "2026-11-20T10:00:00Z", editedBy: { id: "ulia", name: "Ulia Tykoon", avatarUrl: null, active: true } });
     expect(screen.getByText("Edited by Ulia Tykoon")).toBeTruthy();
     renderCard({ id: "n2", author: { id: "anna", name: "Anna Petrova", avatarUrl: null, active: false } });

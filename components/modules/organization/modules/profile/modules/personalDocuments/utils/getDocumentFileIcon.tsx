@@ -2,7 +2,7 @@ import * as React from "react";
 import { Doc01Icon, File01Icon, Image01Icon, Pdf01Icon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
-/* A file's type, as an icon of the one set (SPEC § 9): neutral, in the text colour. */
+/* A file's type, as an icon of the one set: neutral, in the text colour. */
 
 export const getDocumentFileIcon = (mimeType: string) => {
   const normalized = mimeType.toLowerCase();

@@ -1,6 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 
-/** Whether the app asks the signed-in owner to confirm their address, and which one (SIGN_IN_IMPLEMENTATION_DESIGN.md § 6.3). */
+/** Whether the app asks the signed-in owner to confirm their address, and which one. */
 export type OwnerEmailStatus = { unverified: boolean; email: string | null };
 
 /**

@@ -7,12 +7,7 @@ import { CountryFlag } from "@/components/ui/CountryFlag";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { SetupCountryDTO } from "@/api/modules/firstRun/dto";
 
-/**
- * One country out of two hundred and forty.
- *
- * <p>The list is searched by name and by code, because somebody typing "UK" and somebody typing
- * "United Kingdom" are the same person in a hurry.
- */
+/** One country of the list, searched by name and by code ("UK" and "United Kingdom" alike). */
 export const CountryPicker: React.FC<{
   countries: SetupCountryDTO[];
   value: string | null;

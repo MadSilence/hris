@@ -8,7 +8,7 @@ describe("ErrorState", () => {
     expect(screen.getByRole("button", { name: /Try again/ })).toBeInTheDocument();
   });
 
-  // A refusal of rights answers the same however often it is asked (walk of 2026-10-30).
+  // A refusal of rights answers the same however often it is asked.
   it("offers no retry for a refusal of rights", () => {
     render(<ErrorState error={new ForbiddenError("nope", { status: 403, code: "E00403" })} onRetry={jest.fn()} />);
     expect(screen.getByText("This is private")).toBeInTheDocument();

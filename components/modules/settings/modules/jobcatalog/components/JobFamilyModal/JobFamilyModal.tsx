@@ -33,11 +33,7 @@ type Props = {
   onRequestCloseAction: () => void;
 };
 
-/**
- * One dialog for all three ways of producing a family. Duplicate is create with the source's
- * fields prefilled — the copy is the same shape as an original, so a separate dialog would be the
- * same form under a different title.
- */
+/** One dialog for create, edit and duplicate: Duplicate is create with the source's fields prefilled. */
 const COPY = {
   create: {
     titleKey: "familyModal.create.title",

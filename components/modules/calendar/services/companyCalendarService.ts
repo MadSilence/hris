@@ -30,9 +30,8 @@ export type CompanyCalendarMarksQuery = {
 };
 
 /**
- * Rows and marks are two calls on purpose: they change for different reasons, and one combined
- * response tied the roster's paging to the date window — so moving the month silently dropped every
- * page the reader had already scrolled past.
+ * Rows and marks are two calls on purpose: they change for different reasons, and the roster's paging must not be
+ * tied to the date window.
  */
 export class CompanyCalendarService {
   /** POST for a read: it carries filter rows, which do not belong in a query string. */
@@ -47,8 +46,7 @@ export class CompanyCalendarService {
     });
   }
 
-  /** The headers of a grouped board, each with its count — same search and filters as the rows. */
-  /** The count beside a saved view (B5), inside the reader's own calendar scope. */
+  /** The count beside a saved view, inside the reader's own calendar scope. */
   public async count(params: { q?: string | null; filters?: FilterDTO[] | null }): Promise<number> {
     const res = await internalApiClient.post<{ total: number }>("/calendar/company/people/count", {
       q: params.q ?? null,
@@ -57,6 +55,7 @@ export class CompanyCalendarService {
     return res.total;
   }
 
+  /** The headers of a grouped board, each with its count — same search and filters as the rows. */
   public async groups(params: CompanyCalendarGroupsQuery): Promise<CompanyCalendarGroup[]> {
     return internalApiClient.post<CompanyCalendarGroup[]>("/calendar/company/groups", {
       q: params.q ?? null,

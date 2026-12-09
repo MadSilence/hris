@@ -32,7 +32,7 @@ export type AppliedView = {
 /**
  * A stored filter, cut down to the fields a filter has today. A view replays its JSON into a request body
  * the backend reads strictly, so a key that has since left FilterDTO would refuse the whole search; the
- * view is cleaned when it is opened instead (decided 2026-10-27, SWEEP O1).
+ * view is cleaned when it is opened instead.
  */
 const cleanFilter = (f: FilterDTO): FilterDTO => {
   const clean: FilterDTO = { field: f.field, op: f.op };
@@ -73,10 +73,8 @@ export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[]): A
     .map(cleanFilter);
   const droppedFilters = (payload.filters ?? []).length - keptFilters.length;
 
-  // The table's own list of sortable columns, not a copy — the copy was six columns long and dropped
-  // a saved sort by hire date. An attribute sort needs the field among the reader's visible ones.
-  // A sort with no field id — a view written by another client, or by hand — is no sort; it used to throw
-  // inside the click handler and leave the view highlighted but never applied (walk of 2026-10-26).
+  // The table's own list of sortable columns, not a copy. An attribute sort needs the field among the reader's
+  // visible ones. A sort with no field id — a view written by another client, or by hand — is no sort.
   const sortField = typeof payload.sort?.fieldId === "string" ? payload.sort.fieldId : null;
   const sort: ViewSort =
     payload.sort && sortField && isSortKeyAvailable(sortField, visibleFields)

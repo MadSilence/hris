@@ -54,12 +54,8 @@ export const AttributeConfigFields: React.FC<Props> = ({ type, value, onChange, 
       </p>
 
       {/*
-        * "Required" promised something the product does not do. Nothing forces a value to exist —
-        * the field can be left empty on creation and stays empty — what the flag prevents is
-        * *clearing* a value that is already there, which is what both sides enforce
-        * (`fieldError`: "This field cannot be cleared."). Required-by-stage is the feature that
-        * would make the old label true, and it is deliberately not built: it needs lifecycle stages
-        * and an outstanding-items screen.
+        * The flag stops a value that is already there from being *cleared*; it does not force a value to
+        * exist, so it is not labelled "Required". Required-by-stage is deliberately not built.
         */}
       <SettingToggle
         label={t("cannotBeCleared")}

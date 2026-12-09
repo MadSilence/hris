@@ -85,7 +85,7 @@ describe("TokenTextField", () => {
   });
 
   it("\"@\" after a space: the token takes the \"@\"'s place and the space stays before it", () => {
-    // Walk of 2026-11-07: "Hi @" + First name read "Hi" + chip + " " — the live range had already moved back.
+    // "Hi @" + First name must not read "Hi" + chip + " ": the live range has already moved back.
     const onChange = jest.fn();
     render(<Harness initial="" onChange={onChange} />);
     const field = screen.getByRole("textbox", { name: "Message" });

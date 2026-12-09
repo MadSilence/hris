@@ -1,5 +1,5 @@
 /**
- * What changed in a version (K7), as the backend stores it on the version: JSON
+ * What changed in a version, as the backend stores it on the version: JSON
  * `{ trigger, whoItRunsFor, added, removed, changed }`; null on the first version. Read defensively — an old or
  * unreadable summary words as nothing rather than breaking the window.
  */

@@ -1,7 +1,7 @@
 "use server";
 
 // Every export is an explicit `async function`: Next refuses anything else in a "use server" file at
-// request time, while tsc, eslint and jest all pass it (hris/CLAUDE.md, "Server Actions").
+// request time, while tsc, eslint and jest all pass it.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";

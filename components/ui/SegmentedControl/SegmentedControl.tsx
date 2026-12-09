@@ -20,25 +20,15 @@ type Props<T extends string> = {
   disabled?: boolean;
   /** Stretch to the parent's width, each segment an equal share (the default), or hug the labels. */
   fill?: boolean;
-  /**
-   * `sm` — Home's small switch (the designers' Home fixes H10, E7, E11b): a pill 28 high, segments 24 high, 12/20,
-   * the picked one 500 and the others 400. `window` — a switch inside an automations settings window (the designers'
-   * fixes C9): the same 32-high track, segments radius 6 at 13/20 500, the picked one under a lighter shadow. The
-   * default stays the 32-high control every other screen uses.
-   */
+  /** `sm`: Home's small switch. `window`: a switch inside an automations settings window. The default is every other screen's. */
   size?: "md" | "sm" | "window";
-  /**
-   * The small switch's track: Mist with a soft shadow under the picked segment (the default); `divider` on a white
-   * page, no shadow; `band` on the accent band — white 16 %, the unpicked words white, no shadow (E7).
-   */
+  /** The small switch's track: `mist` (default), `divider` on a white page, `band` on the accent band. */
   tone?: "mist" | "divider" | "band";
   className?: string;
 };
 
 /**
- * Two to five options side by side (`design/QUESTIONS.md` Q-1, built from the automations frames until the designers
- * add it to the package): 32 high, radius 8, a Mist track, the picked segment white at level 1. PRODUCT-RULES
- * § Controls — two or three options are a segmented control, not a dropdown.
+ * Two to five options side by side. Two or three options are a segmented control, not a dropdown.
  *
  * <p>A radio group to a screen reader and to the keyboard: one tab stop (the picked segment), the arrow keys move the
  * pick and wrap, Home and End go to the ends, and a disabled segment is skipped.

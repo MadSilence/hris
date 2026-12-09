@@ -3,9 +3,11 @@ export interface CompanyCalendarUser {
   id: string;
   firstName: string | null;
   lastName: string | null;
+  /** What the person goes by in place of the first name; the name shown is `displayName`. */
+  preferredName?: string | null;
   email: string;
   avatarUrl: string | null;
-  /** The job title under the name, as the board draws it (B5); null when there is none or it is not to be seen. */
+  /** The job title under the name, as the board draws it; null when there is none or it is not to be seen. */
   jobName?: string | null;
 }
 
@@ -17,11 +19,8 @@ export interface CompanyCalendarPeoplePage {
 export type CompanyCalendarDayPart = "FULL_DAY" | "HALF_DAY";
 
 /**
- * One continuous mark on one person's row — a public holiday over the days it covers.
- *
- * A span, not one entry per day. `startDate`/`endDate` are **observed** and already clipped to the
- * requested window; `nominalDate` carries the legal date when the day was moved, and is null when it
- * was not.
+ * A public holiday as one span on a person's row. Dates are **observed** and clipped to the window; `nominalDate` is
+ * the legal date when the day was moved, else null.
  */
 export interface CompanyCalendarMark {
   userId: string;
@@ -37,7 +36,7 @@ export interface CompanyCalendarMark {
 
 /**
  * One person's leave on the board, clipped to the window. **A field that is missing is a field the reader
- * may not have** — the server leaves it out (the disclosure rule, `COMPANY_CALENDAR.md` § 6):
+ * may not have** — the server leaves it out (the disclosure rule):
  * no `leaveTypeName` means the bar says "Time off" in a neutral tone; no `requestId` means it is not a link.
  * `status` is `PENDING` / `CANCELLATION_PENDING` only for a reader who may see a request still being decided.
  */
@@ -54,8 +53,7 @@ export interface CompanyCalendarAbsence {
   /** The request's current step can be signed by the reader. */
   awaitingYou?: boolean;
   /**
-   * The leave card's comment and length (N04): only for the person and a holder of `PEOPLE.TIME_OFF` over them (the
-   * owner's R4, 2026-11-20). `amount` is the whole request's, in `unit`.
+   * The leave card's comment and length: only for the person and a holder of `PEOPLE.TIME_OFF` over them. `amount` is the whole request's, in `unit`.
    */
   comment?: string;
   amount?: number;
@@ -63,12 +61,11 @@ export interface CompanyCalendarAbsence {
   /** The request's own dates, not cut to the window — `startDate`/`endDate` are the bar's. */
   requestStartDate?: string;
   requestEndDate?: string;
-  /** Beside `amount`, under the same rule: WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days" (B5). */
+  /** Beside `amount`, under the same rule: WORKING_DAYS reads "5 working days", CALENDAR_DAYS "5 days". */
   countingMode?: "WORKING_DAYS" | "CALENDAR_DAYS";
   /**
    * The half of the request's own first and last day (`requestStartDate` / `requestEndDate`) — absent for a whole day.
-   * A bar draws the half only where its own edge is the request's (the board cuts bars to the loaded days;
-   * TIME_OFF.md § "Half days" 9).
+   * A bar draws the half only where its own edge is the request's (the board cuts bars to the loaded days).
    */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
@@ -82,11 +79,8 @@ export interface CompanyCalendarAbsence {
 export type CompanyCalendarGrouping = "DEPARTMENT" | "TEAM" | "OFFICE";
 
 /**
- * One group header. `id` and `name` are null for the "no value" group — the people with no
- * department, team or office — which the backend always sends last.
- *
- * `count` is the rows under this header for the current search and filters, within the reader's
- * scope. A person in two teams is a row under each, and counted in each.
+ * One group header; `id` and `name` are null for the "no value" group, always sent last. A person in two teams is a
+ * row and a count under each.
  */
 export interface CompanyCalendarGroup {
   id: string | null;

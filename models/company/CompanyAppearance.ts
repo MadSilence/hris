@@ -1,15 +1,12 @@
 /**
- * What sits behind the company's logo where outsiders look (sign-in-appearance § "Light"): its colour, or Light —
+ * What sits behind the company's logo where outsiders look: its colour, or Light —
  * Gray 50 with Gray 200 rings on the login pane and the email band. It is also the default of Home's own top.
  */
 export type CompanyBackground = "COLOR" | "LIGHT";
 
 /**
- * A company's visual identity (sign-in-appearance): its colour and its background. The logo is the company's own
- * (`company.companyLogo`), uploaded on the same page; the colours taken from it arrive here.
- *
- * `accent` is a preset's name or a custom `#rrggbb` (`lib/theme/accent.ts` derives every accent role from it); null
- * is Wine. It is the only colour a company chooses; everything else is noddo's.
+ * A company's visual identity (Settings → Appearance). `accent` is a preset's name or a custom `#rrggbb`
+ * (`lib/theme/accent.ts` derives every accent role from it); null is Wine.
  */
 export type CompanyAppearance = {
   accent: string | null;

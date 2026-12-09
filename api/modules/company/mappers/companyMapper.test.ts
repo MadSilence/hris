@@ -61,7 +61,7 @@ describe("companyMapper", () => {
     expect(result).toBe("https://cdn.example.com/logo.png");
   });
 
-  // R3: every company host serves /uploads itself, so the path stays relative — never the backend's address.
+  // Every company host serves /uploads itself, so the path stays relative — never the backend's address.
   it("keeps an upload relative, with its leading slash", () => {
     const result = companyMapper.resolveBackendAssetUrl("uploads/logo.png");
 
@@ -69,9 +69,7 @@ describe("companyMapper", () => {
   });
 
   it("carries the working week through", () => {
-    // It did not, and nothing failed: this mapper lists fields explicitly, so `workingDays` was
-    // added to the backend DTO, shipped, and reached nobody — the calendar went on shading Saturday
-    // and Sunday from its fallback while the server was sending the real week.
+    // Guards the working week against a mapper that names fields by hand and drops a new one silently.
     const result = companyMapper.mapCompanyDTOtoCompany({
       id: "1",
       name: "Acme",

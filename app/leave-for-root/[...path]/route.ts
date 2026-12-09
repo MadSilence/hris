@@ -4,12 +4,9 @@ import { LEAVE_FOR_ROOT_ROUTE, rootDestination } from "@/lib/companyAddress";
 type Context = { params: Promise<{ path: string[] }> };
 
 /**
- * A root page asked for on a company's address — `/pricing`, `/signup` — sent to the root.
- * `proxy.ts` rewrites those requests to `/leave-for-root/<the path>`; see `LEAVE_FOR_ROOT_ROUTE` for
- * why this is a route handler rather than a redirect in the middleware.
- *
- * The path comes from the route's own segments: `request.url` here is still the URL the browser asked for,
- * before the rewrite. Its query is the one that travels on.
+ * A root page asked for on a company's address (`/pricing`, `/signup`), sent to the root. `proxy.ts` rewrites those to
+ * `/leave-for-root/<path>`; `LEAVE_FOR_ROOT_ROUTE` says why this is not a middleware redirect. The path comes from the
+ * segments because `request.url` is still the URL before the rewrite. Its query travels on.
  */
 export async function GET(request: Request, { params }: Context) {
   const { path } = await params;

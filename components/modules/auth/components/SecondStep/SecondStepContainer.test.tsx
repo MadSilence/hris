@@ -46,8 +46,8 @@ async function logInWithABackupCode(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Log in" }));
 }
 
-// D3: after a backup code, "You're logged in" with the codes left — not "Your login timed out" (walk of 2026-11-19).
-describe("SecondStepContainer (D2 → D3)", () => {
+// After a backup code: "You're logged in" with the codes left — not "Your login timed out".
+describe("SecondStepContainer after a backup code", () => {
   it("shows the codes left after a backup code, and asks for the challenge only once", async () => {
     const user = userEvent.setup();
     await logInWithABackupCode(user);
@@ -66,8 +66,8 @@ describe("SecondStepContainer (D2 → D3)", () => {
   });
 });
 
-// D3's "Set up again" (Q-17): with one code left or none, a new phone is set up right from the login.
-describe("SecondStepContainer (D3 → D4, Set up again)", () => {
+// "Set up again": with one code left or none, a new phone is set up right from the login.
+describe("SecondStepContainer — Set up again", () => {
   it.each([1, 0])("with %i left offers Set up again and Later, and Set up again starts a new phone", async (left) => {
     verifyMfa.mockResolvedValue({ backupCodesLeft: left });
     const user = userEvent.setup();
@@ -102,7 +102,7 @@ describe("SecondStepContainer (D3 → D4, Set up again)", () => {
     expect(confirmMfaReplacementAction).toHaveBeenCalledWith("123456");
   });
 
-  it("says a wrong code next to the field and keeps D4", async () => {
+  it("says a wrong code next to the field and stays on the new phone's code", async () => {
     verifyMfa.mockResolvedValue({ backupCodesLeft: 1 });
     jest.mocked(confirmMfaReplacementAction).mockResolvedValue({
       status: ActionStatus.ERROR, code: "AUTH00008", errorMessage: "The code is not correct",

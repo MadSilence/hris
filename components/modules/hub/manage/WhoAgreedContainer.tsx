@@ -24,7 +24,7 @@ import { useRemind } from "./remind";
 const PAGE_SIZE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Reminded in the last 24 h: Remind is disabled for them, "Reminded today" (CM08). */
+/** Reminded in the last 24 h: Remind is disabled for them, "Reminded today". */
 export const remindedRecently = (person: Pick<AgreedPerson, "remindedAt">, now: number = Date.now()): boolean =>
   Boolean(person.remindedAt) && now - new Date(person.remindedAt as string).getTime() < DAY_MS;
 
@@ -40,7 +40,7 @@ export const filterPeople = (rows: AgreedPerson[], filters: Filters): AgreedPers
   );
 };
 
-/** The export of the tab as filtered on screen — its chips and its search travel with it (B5). */
+/** The export of the tab as filtered on screen — its chips and its search travel with it. */
 export const exportHref = (id: string, tab: string, filters: Filters): string => {
   const params = new URLSearchParams({ tab });
   if (filters.department) params.set("department", filters.department);
@@ -84,7 +84,7 @@ const ValueFilter: React.FC<{ label: string; values: string[]; value: string | n
 };
 
 /**
- * CM08, Who agreed: one must-read page person by person — the numbers, Not yet / Agreed, the filters, the table with
+ * Who agreed: one must-read page person by person — the numbers, Not yet / Agreed, the filters, the table with
  * selection, Remind (held back for 5 s behind an Undo) and the CSV of the current tab.
  */
 export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
@@ -120,7 +120,6 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
 
   return (
     <HubPage>
-      {/* Every item an accent link, the page's name included (FIXES A5); 28 to the title (P1). */}
       <HubBreadcrumbs
         label={t("page.breadcrumb")}
         items={[
@@ -129,14 +128,12 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
           ...(data ? [{ href: `/hub/manage/pages/${id}/edit`, label: data.title }] : []),
         ]}
       />
-      {/* h1 → line 6; Edit page and Remind on the title block's bottom line (P2). */}
       <div className="mt-7 flex flex-wrap items-end gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <HubTitle>{t("agreed.title")}</HubTitle>
           {data && (
             <p className="text-body text-secondary">
-              {/* DQ-10 (variant 3): past its date, Overdue shows once, here, as the shared pending pill; the rows carry no
-                  mark of their own. */}
+              {/* Past its date, Overdue shows once, here; the rows carry no mark of their own. */}
               {data.dueOn && data.notYet > 0 && data.dueOn < dateToISO(new Date())
                 ? t.rich("agreed.subtitleOverdue", {
                     page: data.title,
@@ -175,8 +172,6 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
         />
       ) : (
         <>
-          {/* The hero 52 with "of {n} agreed" 16/20, 10 apart; the other two stacked, their tops 10 under the hero's;
-              the groups 56 apart (P3, P4). */}
           <div className="mt-10 flex flex-wrap items-start gap-14">
             <div className="flex flex-col gap-2">
               <p className="flex items-baseline gap-2.5">
@@ -199,7 +194,6 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             )}
           </div>
 
-          {/* 44 under the numbers; 32 high; the divider 1 × 20; 8 between, 16 before the search (P5, P6). */}
           <div className="mt-11 flex h-8 flex-wrap items-center gap-2">
             <HubSegmented<AgreementTab>
               aria-label={t("agreed.title")}
@@ -213,7 +207,6 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             <span aria-hidden className="h-5 w-px bg-divider" />
             <ValueFilter label={t("agreed.department")} values={departments} value={filters.department} onChange={(department) => setFilters((f) => ({ ...f, department }))} />
             <ValueFilter label={t("agreed.office")} values={offices} value={filters.office} onChange={(office) => setFilters((f) => ({ ...f, office }))} />
-            {/* Export: a 32 icon button, its icon 20 secondary, 4 after the search (P7). */}
             <span className="ml-auto flex items-center gap-1 pl-2">
               <SearchBox className="w-60" value={filters.q} onChange={(q) => setFilters((f) => ({ ...f, q }))} aria-label={t("agreed.search")} />
               <Tooltip>
@@ -263,7 +256,6 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                 hint=""
               />
             ) : (
-              // In a card: white, a hairline, radius 16, level 0; the header 12/16 500 and 37 high, cells 0 12, rows 45 (P8).
               <div className="overflow-hidden rounded-card border border-divider bg-card shadow-card">
               <table className="w-full text-body [&_td]:px-3 [&_th]:px-3">
                 <thead>
@@ -342,7 +334,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                 <span className="tabular-nums">
                   {t("agreed.range", { from: pageIndex * PAGE_SIZE + 1, to: Math.min(rows.length, (pageIndex + 1) * PAGE_SIZE), total: rows.length })}
                 </span>
-                {/* Nothing is shown disabled: on the first page there is no Previous, on the last no Next — hidden in place (`invisible` also takes it out of the tab order). */}
+                {/* Nothing is shown disabled: no Previous on the first page, no Next on the last — hidden in place (`invisible` also leaves the tab order). */}
                 <Button
                   type="button"
                   variant="secondary"

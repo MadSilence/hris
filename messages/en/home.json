@@ -251,8 +251,8 @@
     "pending": "Pending",
     "lane": "{name} · {type}{runsOff, select, yes {, back {back} →} other {}}",
     "onlyToday": "today",
-    "typeHalf": "{type} · {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {}}",
-    "laneHalf": "{name} · {part, select, FIRST_HALF {morning} SECOND_HALF {afternoon} other {}}"
+    "typeHalf": "{type} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}",
+    "laneHalf": "{name} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}"
   },
   "thisWeek": {
     "birthdayToday": "{name}’s birthday is today",

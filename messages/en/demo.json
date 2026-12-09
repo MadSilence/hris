@@ -1,8 +1,6 @@
 {
   "banner": {
-    "demo": "This is a demo company with sample people. {days, plural, =0 {The trial ends today.} one {# day left in the trial.} other {# days left in the trial.}}",
     "demoNoTrial": "This is a demo company with sample people.",
-    "trial": "{days, plural, =0 {Your trial ends today.} one {# day left in your trial.} other {# days left in your trial.}}",
     "readOnly": "Your trial has ended. Everything is here and can be exported, but nothing can be changed until the company goes live.",
     "requested": "You asked to go live. We will activate the company shortly.",
     "running": "Going live — removing the sample data…",
@@ -89,5 +87,102 @@
     "retry": "Try again",
     "requestedBy": "Requested by {name} on {date}",
     "notAllowed": "Only the account owner can take the company live."
+  },
+  "trial": {
+    "banner": {
+      "ends": "{days, plural, =0 {Your trial ends today.} one {Your trial ends in # day, on {date}.} other {Your trial ends in # days, on {date}.}}",
+      "endsCall": "{days, plural, =0 {Your trial ends today.} one {Your trial ends in # day, on {date}.} other {Your trial ends in # days, on {date}.}} Your call is on {callDate} at {callTime}.",
+      "endsNote": "{days, plural, =0 {Your trial ends today.} one {Your trial ends in # day, on {date}.} other {Your trial ends in # days, on {date}.}} {name} has your note — you’ll get a reply by email.",
+      "ask": "Ask for more time"
+    },
+    "page": {
+      "title": "Subscription",
+      "pill": "Free trial",
+      "loading": "Loading the subscription"
+    },
+    "hero": {
+      "daysLeft": "{days, plural, one {day left} other {days left}}",
+      "calmTitle": "Your trial runs until {date}",
+      "calmLine": "Everything is open to try.",
+      "actTitle": "Your trial ends on {date}",
+      "actLine": "Need longer to try it? We can give you more days.",
+      "endedTitle": "Your trial ended on {date}",
+      "endedLine": "Everything is still here. Need longer to try it? We can give you more days.",
+      "ask": "Ask for more time",
+      "callEyebrow": "Call booked",
+      "callTitle": "Your call is on {date} at {time}",
+      "callLine": "{minutes} minutes on {video, select, meet {Google Meet} other {a video call}}. We’ll add the days right after.",
+      "addToCalendar": "Add to calendar",
+      "reschedule": "Reschedule",
+      "noteEyebrow": "Note sent · {date}",
+      "noteTitle": "{name} has your note",
+      "noteLine": "You’ll get a reply at {email}.",
+      "bookInstead": "Book a call instead",
+      "grantEyebrow": "Trial extended · {date}",
+      "grantTitle": "{what, select, both {{days, plural, one {# more day} other {# more days}} and {credits, plural, one {# credit} other {# credits}}} days {{days, plural, one {# more day} other {# more days}}} other {{credits, plural, one {# more credit} other {# more credits}}}}",
+      "grantLine": "Your trial now ends on {date}. Enjoy the extra time!",
+      "grantTile": "{what, select, credits {credits} other {{days, plural, one {day} other {days}}}}",
+      "gotIt": "Got it"
+    },
+    "card": {
+      "title": "Free trial",
+      "span": "Started {start} · ends <b>{end}</b>",
+      "spanPlain": "Started {start} · ends {end}",
+      "daysLeft": "{days, plural, =0 {Ends today} one {# day left} other {# days left}}",
+      "days": "Days",
+      "credits": "Assistant credits",
+      "used": "{used, number} of {total, number} used",
+      "addedDays": "+{days, plural, one {# day} other {# days}}",
+      "addedCredits": "+{credits, number}"
+    },
+    "person": {
+      "role": "Your person at noddo",
+      "line": "Questions, setup, a quick tour — write or book a call anytime.",
+      "lineCall": "Questions before the call? Write anytime.",
+      "write": "Write a message",
+      "book": "Book a call"
+    },
+    "tips": {
+      "title": "Things to try",
+      "ask": {
+        "title": "Ask noddo",
+        "text": "Ask a question or hand it a job. It answers from your data, or keeps an eye on things for you.",
+        "example": "“Who’s off next week?”",
+        "link": "Ask noddo"
+      },
+      "timeOff": {
+        "title": "Book a day off",
+        "text": "See a request go from asking to approved in a few clicks.",
+        "link": "Try it"
+      },
+      "people": {
+        "title": "Make People your own",
+        "text": "Pick columns, group by team, filter — and save it as your view.",
+        "link": "Open People"
+      }
+    },
+    "window": {
+      "title": "Want more time?",
+      "callLine": "Happy to give you more. Grab {minutes} minutes with {name} — your questions answered, a few good tips, and the extra days right after.",
+      "noteLine": "Tell {name} what you need and we’ll sort it out.",
+      "justAsk": "Just ask for more days",
+      "byNeeto": "Booking by NeetoCal",
+      "embedLabel": "Pick a time with {name}",
+      "noteLabel": "Your note to {name}",
+      "noteStart": "Hi {name}, could we have a bit more time? We still want to try ",
+      "noteHint": "Add to it or write your own.",
+      "bookInstead": "Book a call instead",
+      "send": "Send",
+      "bookedTitle": "You’re booked with {name}",
+      "bookedLine": "We’ll add the days right after the call.",
+      "bookedWhen": "<b>{date}, {from} – {to}</b> · {zone} time",
+      "bookedVideo": "{video, select, meet {Google Meet} other {Video call}}",
+      "bookedInvite": "The invite is on its way to {email}",
+      "bookedMove": "To move it, use the link in the invite.",
+      "sentTitle": "Sent to {name}",
+      "sentLine": "You’ll get a reply at {email}.",
+      "done": "Done",
+      "icsTitle": "noddo: {minutes} minutes with {name}"
+    }
   }
 }

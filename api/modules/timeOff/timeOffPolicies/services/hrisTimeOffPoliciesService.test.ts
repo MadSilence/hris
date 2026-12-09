@@ -92,7 +92,6 @@ describe("HrisTimeOffPoliciesService", () => {
   });
 
   it("delegates delete to client", async () => {
-    // The client resolves void — a delete has nothing to hand back.
     jest.mocked(hrisApiTimeOffPoliciesClient.delete).mockResolvedValue(undefined);
 
     const result = await hrisTimeOffPoliciesService.delete("policy-id");

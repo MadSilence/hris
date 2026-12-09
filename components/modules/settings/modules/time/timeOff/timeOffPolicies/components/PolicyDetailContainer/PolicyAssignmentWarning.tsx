@@ -26,12 +26,8 @@ const names = (
 };
 
 /**
- * Before a policy is assigned by hand: who it cannot work for.
- *
- * The submission edge already refuses a request whose approval chain resolves to nobody. Without this
- * the problem is found by the employee, one refused request at a time — the worst place to find it.
- * The decision was to refuse at both edges; this is the assignment edge, as a warning the administrator
- * reads before pressing Add.
+ * Before a policy is assigned by hand: who it cannot work for (an approval chain that resolves to nobody).
+ * Submission refuses such requests too; this warns the administrator before the employee finds out.
  */
 export const PolicyAssignmentWarning: React.FC<Props> = ({ policyId, userIds }) => {
   const t = useTranslations("timeOff");

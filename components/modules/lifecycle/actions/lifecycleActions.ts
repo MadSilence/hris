@@ -1,8 +1,7 @@
 "use server";
 
-// Every export is an explicit `async function`. Next refuses anything else in a "use server" file —
-// `export const x = withActionError(...)` compiles under tsc and fails at request time with "Server
-// Actions must be async functions" — so the body calls `run`, which is the same middle.
+// Every export is an explicit `async function`: Next refuses anything else in a "use server" file (a `const` compiles
+// and fails at request time), so each body calls `run`.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
@@ -62,7 +61,7 @@ export async function completeProcessTaskAction(
   return run("completeProcessTaskAction", () =>
     hrisApiLifecycleService.completeProcessTask(input.id, input.taskId, input.documentId));
 }
-// Editing a running process (DECISIONS.md § "Lifecycle tasks", C2)
+// Editing a running process
 export async function addProcessTaskAction(input: { id: string; body: TaskAddRequest }): Promise<ActionResult<Process>> {
   return run("addProcessTaskAction", () => hrisApiLifecycleService.addProcessTask(input.id, input.body));
 }
@@ -105,7 +104,7 @@ export async function answerQuestionnaireAction(
 ): Promise<ActionResult<Task>> {
   return run("answerQuestionnaireAction", () => hrisApiLifecycleService.answerQuestionnaire(input.id, input.answers));
 }
-// The Tasks tab and page (LIFECYCLE_PROCESSES.md § 4.12)
+// The Tasks tab and page
 export async function createTaskAction(input: CreateTaskRequest): Promise<ActionResult<{ id: string }>> {
   return run("createTaskAction", () => hrisApiLifecycleService.createTask(input));
 }
@@ -116,7 +115,7 @@ export async function addTaskCommentAction(input: { id: string; body: string }):
   return run("addTaskCommentAction", () => hrisApiLifecycleService.addTaskComment(input.id, input.body));
 }
 
-// Material: a file HR attaches to a task (B1). Multipart, so it travels as FormData.
+// Material: a file HR attaches to a task. Multipart, so it travels as FormData.
 export async function uploadLifecycleFileAction(form: FormData): Promise<ActionResult<LifecycleFile>> {
   return run("uploadLifecycleFileAction", async () => {
     const file = form.get("file");

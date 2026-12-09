@@ -27,10 +27,8 @@ type Props = {
 };
 
 /**
- * Requesting leave from the board (sitting 2, C7): for oneself, or — for someone allowed to file leave
- * for others — on a colleague's row. The same request dialog as the profile, opened with the days dragged
- * across. Whether it may be filed for this person is the server's answer, not this component's: a refusal
- * comes back into the dialog like any other.
+ * Requesting leave from the board, for oneself or on a colleague's row, with the days dragged across. Whether it may
+ * be filed for this person is the server's answer: a refusal comes back into the dialog like any other.
  */
 export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
   const t = useTranslations("calendar");
@@ -82,8 +80,7 @@ export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
       policyMap={policyMap}
       initialStartDate={request.start}
       initialEndDate={request.end}
-      // On a colleague's row the dialog would otherwise look exactly like one's own request — and the
-      // balance beside it is theirs, which is easy to misread as yours (walk of 2026-10-30).
+      // Otherwise a colleague's request looks like one's own, with their balance easy to misread as yours.
       forName={request.userId === me ? undefined : request.name}
       onCloseAction={close}
     />

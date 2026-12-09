@@ -1,7 +1,7 @@
 import { answerMcp, bearerFor, CLIENT_CORS, doorCompany, notFound, unauthorized, unparsable } from "@/api/modules/oauth";
 
 /**
- * `/api/mcp` — the MCP door of a company (INTEGRATION_FOUNDATION_PLAN.md 6.4). Bare by design: it reads no cookie, only
+ * `/api/mcp` — the MCP door of a company. Bare by design: it reads no cookie, only
  * a Bearer token issued for this resource, which passes to Java as the person's. The company is the host.
  */
 export async function POST(request: Request): Promise<Response> {

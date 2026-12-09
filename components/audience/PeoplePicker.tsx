@@ -29,6 +29,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { cn } from "@/lib/cn";
 import type { Messages } from "@/i18n/messages";
 import { Illustration } from "@/components/illustrations";
+import { displayName, givenName } from "@/models/user/personName";
 
 /** A column's title, from `access` → `audience.peoplePicker.columns`. */
 export type PeopleColumnHeaderKey = keyof Messages["access"]["audience"]["peoplePicker"]["columns"];
@@ -126,7 +127,6 @@ export const calendarColumn: PeopleColumn = {
 
 export type PeoplePickerProps = {
   fields: FieldDTO[] | undefined;
-  /** Passed straight through to the builder — see its own note on why the two look alike. */
   isLoadingFields?: boolean;
   filters: FilterDTO[];
   onFiltersChange: (next: FilterDTO[]) => void;
@@ -145,19 +145,18 @@ export type PeoplePickerProps = {
   includeInactive?: boolean;
   onIncludeInactiveChange?: (next: boolean) => void;
   /**
-   * Why a person cannot be picked here, or null when they can — "Already assigned" for somebody who
-   * already holds the target. For a target with no person field to exclude by (`extraFilters`); the
-   * row stays in the list, greyed, rather than disappearing.
+   * Why a person cannot be picked, or null when they can ("Already assigned"). For a target with no person field
+   * to exclude by (`extraFilters`); the row stays, greyed.
    */
   unavailableReason?: (user: UserRefDTO) => string | null;
 };
 
 function fullName(u: UserRefDTO) {
-  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email || "—";
+  return displayName(u) || u.email || "—";
 }
 
 function initials(u: UserRefDTO) {
-  const a = (u.firstName ?? "").trim();
+  const a = givenName(u);
   const b = (u.lastName ?? "").trim();
   const i = (a ? a[0] : "") + (b ? b[0] : "");
   return (i || (u.email?.[0] ?? "—")).toUpperCase();
@@ -188,7 +187,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
     () => columns.map((c) => c.include).filter((k): k is string => Boolean(k)),
     [columns],
   );
-  const colCount = 2 + columns.length; // checkbox + user + trailing columns
+  const colCount = 2 + columns.length;
 
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<FilterDTO[]>(filters);
@@ -216,9 +215,8 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
     onFiltersChange([]);
   };
 
-  // The same switch widens the search in both directions: people who have left, and people who have
-  // not arrived. Both are "not an employee today", both are off by default, and a picker is exactly
-  // where somebody sets up an account before the first day.
+  // The switch widens the search both ways: people who have left and people who have not arrived yet
+  // (a picker is where an account is set up before the first day).
   const segment: Segment = React.useMemo(
     () => ({
       filters: [...filters, ...(extraFilters ?? [])],
@@ -240,7 +238,6 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
 
   return (
     <div className="flex flex-col gap-3 p-1">
-      {/* Toolbar: filter (left) + clear, search (right) */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
           <Popover open={open} onOpenChange={openChange}>
@@ -259,7 +256,6 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
               align="start"
               className="flex max-h-[min(760px,var(--radix-popover-content-available-height))] w-[620px] max-w-[92vw] flex-col p-0"
             >
-              {/* The product's filter (N09b): the conditions scroll, the foot — include inactive, Reset, Apply — stays. */}
               <AudienceBuilder
                 key={seed}
                 fields={fields}
@@ -297,7 +293,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
         <SearchBox value={query} onChange={setQuery}/>
       </div>
 
-      {/* Fixed-height table area so the modal keeps a constant size */}
+      {/* Fixed height so the modal keeps a constant size */}
       <div className="h-[380px] overflow-y-auto">
         {resolve.isLoading || matched.length > 0 ? (
           <table className="w-full caption-bottom text-body">
@@ -353,7 +349,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
                     <div className="flex items-center gap-2.5">
                       <Avatar className="h-7 w-7 shrink-0">
                         {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt={fullName(u)} /> : null}
-                        <AvatarFallback name={[u.firstName, u.lastName].filter(Boolean).join(" ") || u.email}>{initials(u)}</AvatarFallback>
+                        <AvatarFallback name={displayName(u) || u.email}>{initials(u)}</AvatarFallback>
                       </Avatar>
                       <span className="min-w-0">
                         <span className="block truncate text-body font-medium">{fullName(u)}</span>

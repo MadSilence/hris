@@ -23,9 +23,9 @@ import {
 } from "@/models/reviews";
 
 /**
- * A cycle's results in numbers (REVIEWS_PLAN.md 12.3): completion by kind and by department, the rating distribution
+ * A cycle's results in numbers: completion by kind and by department, the rating distribution
  * overall and by department, and ratings by manager. No answer is shown here; ratings are counted only over the people
- * whose results the reader may read (A25). The export (12.4) is for whoever runs cycles.
+ * whose results the reader may read. The export is for whoever runs cycles.
  */
 export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: string; cycleName: string; canExport: boolean }) {
   const t = useTranslations("reviews");

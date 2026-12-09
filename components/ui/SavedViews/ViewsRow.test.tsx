@@ -6,8 +6,7 @@ const view = { id: "v1", name: "Walk by office", payload: { filters: [] } };
 
 describe("ViewsRow", () => {
   it("keeps the rename popover open after Rename in the view's menu, and saves the new name", async () => {
-    // The menu handed focus back to ⋯ as it closed, outside the popover, and the popover closed at once (walk of
-    // 2026-11-23).
+    // Regression: the menu handed focus back to ⋯ as it closed, outside the popover, and the popover closed at once.
     const user = userEvent.setup();
     const onRename = jest.fn();
     render(
@@ -36,7 +35,7 @@ describe("ViewsRow", () => {
   });
 
   it("shows the open view in the row when it would sit in the list", () => {
-    // The walk of 2026-12-02: a reload on a view kept in "N more" left nothing on screen saying which view was open.
+    // Regression: a reload on a view kept in "N more" left nothing on screen saying which view was open.
     const offset = jest.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
     const client = jest.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(500);
     const views = ["A", "B", "C", "D", "E"].map((n) => ({ id: n, name: `Walk ${n}`, payload: { filters: [] } }));

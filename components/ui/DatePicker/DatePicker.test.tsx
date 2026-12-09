@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DatePicker } from "./DatePicker";
 import { DateRangePicker } from "./DateRangePicker";
 
-/** X5 / AQ-02: the one date field takes a typed date, and the picker opens from it. */
+/** The one date field takes a typed date, and the picker opens from it. */
 describe("DatePicker", () => {
   it("keeps a typed date on Enter", () => {
     const onChange = jest.fn();

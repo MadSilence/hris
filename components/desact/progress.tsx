@@ -5,7 +5,7 @@ import * as ProgressPrimitive from "@radix-ui/react-progress";
 
 import { cn } from "@/lib/cn";
 
-/* A progress bar in the accent (SPEC § 12) — for a wait over 10 seconds, always beside what is happening. */
+/* For a wait over 10 seconds, always beside what is happening. */
 function Progress({ className, value, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
     <ProgressPrimitive.Root

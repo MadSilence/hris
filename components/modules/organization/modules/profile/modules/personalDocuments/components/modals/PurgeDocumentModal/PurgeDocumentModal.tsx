@@ -25,14 +25,7 @@ export interface PurgeDocumentModalProps {
   onConfirmAction: () => void;
 }
 
-/**
- * Confirmation for **Delete forever** — the one action in the documents module that cannot be
- * undone.
- *
- * It had none: the irreversible purge fired on a single click while the *reversible* delete beside
- * it opened a full dialog. The confirmations were on backwards, which is the shape of mistake that
- * only shows up once, on someone else's file.
- */
+/** Confirmation for **Delete forever** — the one action in the documents module that cannot be undone. */
 export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
   isOpen,
   isLoading = false,

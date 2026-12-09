@@ -3,10 +3,8 @@ import path from "path";
 import { cn } from "./cn";
 
 /*
- * `cn` merges classes with tailwind-merge, which knows a type size from a colour only by the names `lib/cn.ts` lists.
- * A size declared in `styles/globals.css` and missing there is dropped beside a colour, with no error anywhere: Home's
- * Light greeting rendered at 14 px for that reason (the designers' fixes L1 and widgets H1, 2026-11-18 → 11-19). This
- * reads every size the stylesheet declares and proves each one survives a colour after it.
+ * tailwind-merge tells a type size from a colour only by the names `lib/cn.ts` lists; a size declared in
+ * `styles/globals.css` and missing there is silently dropped beside a colour. This proves every declared size survives.
  */
 const sizes = (): string[] => {
   const css = fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8");

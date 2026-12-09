@@ -1,6 +1,6 @@
 import type { AutomationSummary, TriggerSpec } from "@/models/automations";
 
-/** The status chips of the list (Q-9): single choice. */
+/** The status chips of the list: single choice. */
 export type StatusChip = "ALL" | "ACTIVE" | "PAUSED" | "DRAFT";
 export const STATUS_CHIPS: StatusChip[] = ["ALL", "ACTIVE", "PAUSED", "DRAFT"];
 
@@ -69,12 +69,8 @@ export type MenuItem =
   | "unarchive";
 
 /**
- * The ⋯ menu shows only what applies (`automations-list` → Actions):
- * Active — Edit, Duplicate, Turn off, Run history, Change owner, Archive;
- * Paused — Edit, Duplicate, Turn on, Run history, Change owner, Archive;
- * Draft — Edit, Duplicate, Change owner, then Delete (a draft that ran is archived instead);
- * Archived — Unarchive, Duplicate, Run history.
- * A holiday calendar's binding (`SYSTEM`) is changed through the place's field, so it offers its history alone.
+ * The ⋯ menu shows only what applies; a draft that ran is archived, not deleted. A `SYSTEM` holiday-calendar binding
+ * offers its history alone.
  */
 export const menuFor = (automation: AutomationSummary): MenuItem[] => {
   if (automation.origin === "SYSTEM") return ["runHistory"];
@@ -101,8 +97,8 @@ export const pauseFixFor = (automation: AutomationSummary, viewerId?: string | n
     case "OWNER_LEFT":
       return "makeMeOwner";
     case "OWNER_LACKS_RIGHT":
-      // The owner who lost the right is the one person the server refuses to make the owner again (OWNER_NOT_ALLOWED):
-      // a button that can only fail is worse than none (WALK_QUESTIONS § 28 (a)); the sentence says what to do.
+      // The owner who lost the right is the one person the server refuses to make the owner again:
+      // a button that can only fail is worse than none; the sentence says what to do.
       return isPausedOwner(automation, viewerId) ? null : "makeMeOwner";
     case "TARGET_GONE":
       return "fixStep";

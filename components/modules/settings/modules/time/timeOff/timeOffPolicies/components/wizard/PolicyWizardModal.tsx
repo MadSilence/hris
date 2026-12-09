@@ -70,16 +70,14 @@ type Props = {
   /** The policy being edited — its own colour is not "in use". */
   policyId?: string;
   /**
-   * What is already standing under the rules being changed, shown on the Review step.
-   *
-   * Editing a policy re-prices nothing — the numbers already decided stay decided. This is what
-   * makes that visible before the save instead of leaving the administrator to guess.
+   * What is already standing under the rules being changed, shown on the Review step. Editing re-prices
+   * nothing, so this makes that visible before the save.
    */
   editImpact?: {
     affectedRequests: number;
     inProgressRequests: number;
     affectedPeople: number;
-    /** The ones with a half day: named when the edit switches half days off (TIME_OFF.md § "Half days" 6). */
+    /** The ones with a half day: named when the edit switches half days off. */
     halfDayRequests?: number;
   };
   onSubmitAction: (values: PolicyWizardValues, activate: boolean) => void | Promise<void>;
@@ -120,8 +118,7 @@ export const PolicyWizardModal: FC<Props> = ({
   }, [policies, policyId]);
   const freeColor = useRef<TagColor>(POLICY_COLORS[0]);
   freeColor.current = nextPolicyColor((policies ?? []).filter((p) => p.id !== policyId).map((p) => p.color));
-  // What the wizard opened with — the dirty check compares against it, so the colour picked for a new policy is not
-  // an edit of its own.
+  // What the wizard opened with, for the dirty check: a new policy's picked colour is not an edit.
   const [openedWith, setOpenedWith] = useState<PolicyWizardValues>(defaultPolicyWizardValues);
 
   useEffect(() => {
@@ -187,7 +184,6 @@ export const PolicyWizardModal: FC<Props> = ({
   };
 
   const handleSave = async (activate: boolean) => {
-    // Validate every step before saving.
     for (const s of STEPS) {
       const err = validatePolicyStep(s.id, values, t);
       if (err) {
@@ -286,7 +282,6 @@ export const PolicyWizardModal: FC<Props> = ({
       >
         <DialogContent hideClose size="lg" className="gap-0 overflow-hidden p-0">
           <div className="flex h-[86vh] max-h-[880px]">
-            {/* Vertical step sidebar */}
             <aside className="hidden w-64 shrink-0 flex-col border-r border-divider bg-subtle/40 p-5 sm:flex">
               <DialogHeader className="mb-5 space-y-1 text-left">
                 <DialogTitle className="text-body">
@@ -331,7 +326,6 @@ export const PolicyWizardModal: FC<Props> = ({
               </nav>
             </aside>
 
-            {/* Step content */}
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex flex-none items-center justify-between gap-3 border-b border-divider px-6 py-4">
                 <div className="flex items-center gap-3">

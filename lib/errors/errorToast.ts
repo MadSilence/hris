@@ -5,24 +5,15 @@ import { fallbackErrorMessage, isFallbackErrorMessage, messageForCode, messageFo
 import type { ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * The sliding card, for failures that have nowhere else to go.
- *
- * Reach for it when the action is over and its context has closed — a dialog that dismissed, a row
- * action, a drag that was refused. Do **not** use it for input validation: that message belongs
- * next to the field it is about, and a card will slide away before anyone works out which field
- * that was.
- *
- * An unexpected failure does not auto-dismiss: the person has to read what failed. Its request id is **not** shown —
- * an ordinary person has no use for the number (the owner, 2026-11-20; `technical_documentation/ERRORS.md`). It stays
- * in the backend's log under the same id, and goes to the browser console here for whoever is debugging.
- */
-/**
- * A toast has no full stop at its end (`technical_documentation/ui/NAMING.md` § 1). The catalogues are written that
- * way, but an error text is shared with the in-form message, which is a sentence — so the toast drops the last stop
- * here. An ellipsis and the stops between two sentences stay.
+ * A toast has no full stop at its end. An error text is shared with the in-form message, which is a sentence, so the
+ * last stop is dropped here; an ellipsis and the stops between sentences stay.
  */
 export const toastText = (message: string): string => message.replace(/(?<!\.)\.\s*$/, "");
 
+/**
+ * The sliding card, for failures with nowhere else to go (the action's context is closed). Never for input
+ * validation. An unexpected failure does not auto-dismiss; its request id goes to the console, not the person.
+ */
 const show = (message: string, reference?: string) => {
   // A server out of reach is as unexpected as it gets, and the person has to read what failed.
   const unexpected = isFallbackErrorMessage(message) || message === messageForCode("E00503");

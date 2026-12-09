@@ -35,24 +35,14 @@ const readNotNow = (): string[] => {
 };
 
 /**
- * The decision bar — "Waiting on you" above the profile's tabs (B5; the designers' answer 3.2, `DESIGN_SYSTEM.md` § 7):
- * what the reader has to do about this person — a time off request waiting on their decision, a review they are to
- * write. Seen only by that reader, and only while something is open. Its own component, not a Banner.
- *
- * A head with an accent counter; strips 40 px, radius 10, in the accent's subtle tint, the module's icon, "<module> ·
- * <details>" on one line; "Not now" 88 and the main button 112, 8 apart; two shown, then "Show N more" / "Show less".
- * After a decision the strip goes, the next rises and the counter drops. The request stays Pending — this is not a
- * status.
- *
- * "Not now" hides a strip for the session; the task stays in the inbox. **Approve is held on the server** with Undo
- * (DECISIONS.md § "Undo and the Admin role"): it is sent at once, the server leaves the request out of the reader's list
- * while it is held, and the strip goes when the list is read again. Undo cancels it there and the strip comes back.
+ * "Waiting on you" above the profile's tabs: what this reader has to decide about this person. "Not now" hides it for
+ * the session; Approve is held on the server with Undo (the server leaves a held request out of the list).
  */
 export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId, firstName }) => {
   const t = useTranslations("organization");
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();
-  // The one list of what waits on the reader (A1), narrowed to this person — Home and the inbox read the same list.
+  // The one list of what waits on the reader, narrowed to this person — Home and the inbox read the same list.
   const { data: waiting } = useWaitingOnMe();
   const awaiting = waiting?.requests;
   const { data: policies } = useTimeOffPolicies();

@@ -1,13 +1,8 @@
 import type { ColumnItem } from "@/models/userTable";
 
 /**
- * The array order *is* the table's column order, so the picker cannot merely display the chosen
- * columns first — it has to move them. Otherwise the list and the table disagree the moment someone
- * drags a row.
- *
- * Turning a column on puts it at the end of the chosen block, i.e. it appears as the rightmost
- * column: predictable, and it does not shuffle the columns already in place. Turning one off drops
- * it to the top of the rest, next to where it will be looked for again.
+ * The array order *is* the table's column order, so the picker moves columns rather than merely listing chosen ones
+ * first. Turning a column on puts it last among the chosen; turning one off puts it first among the rest.
  */
 export function toggleColumn(
   columns: ColumnItem[],

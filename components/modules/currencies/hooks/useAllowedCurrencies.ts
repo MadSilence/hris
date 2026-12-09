@@ -8,7 +8,7 @@ import type { AllowedCurrency } from "@/models/currency";
 export const currenciesQueryKey = ["CURRENCIES"] as const;
 
 /**
- * The currencies money may be written in, from the backend's one list (SALARY_DESIGN.md § 3.6). Read once per visit:
+ * The currencies money may be written in, from the backend's one list. Read once per visit:
  * it changes with a release, not with anybody's edit. Every currency option of a MONEY field reads it through
  * `getCatalogOptions(CURRENCY)`, so the list is handed to the catalogue as soon as it arrives.
  */

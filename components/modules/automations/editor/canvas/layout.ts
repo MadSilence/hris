@@ -2,12 +2,8 @@ import type { AutomationDefinition, StepSpec } from "@/models/automations";
 import { branches, branchList, numbers, type Branch, type InsertTarget } from "@/components/modules/automations/model/tree";
 
 /**
- * Where every card of the editor's canvas sits — a top-down tree computed from the definition on every render, never
- * stored (the canvas rule of `hris/CLAUDE.md`, as on the lifecycle template canvas).
- *
- * The trigger's card on top, the trunk under it; a branch point (an approval, a split) ends its line and its paths
- * stand side by side under it, each as wide as the widest thing on it. Paths do not join again (K1). Pure: no React,
- * no words.
+ * Where every card of the canvas sits — a top-down tree computed on every render, never stored. A branch point's
+ * paths stand side by side, each as wide as its widest card; paths do not join again. Pure.
  */
 
 export const CARD_W = 320;
@@ -28,7 +24,7 @@ export const FIRST_STEP_H = 80;
 export const EMPTY_BRANCH_H = 44;
 
 /**
- * A split's own geometry (S10): 44 down to the bar, 76 from the bar to each path's first card, with the path's label on
+ * A split's own geometry: 44 down to the bar, 76 from the bar to each path's first card, with the path's label on
  * that segment; paths 80 apart; an empty path's first slot is a placeholder card as high as a step.
  */
 export const SPLIT_BAR = 44;
@@ -77,7 +73,7 @@ export type TreeLayout = {
 };
 
 /**
- * A step card's height (the designers' fixes B4): the border, 16 padding top and bottom, the kind line, 8, the title;
+ * A step card's height: the border, 16 padding top and bottom, the kind line, 8, the title;
  * the meta line right under the title; 8 and a line more for what it shows under that. 80 without meta, 96 with.
  */
 export const cardHeight = ({
@@ -103,7 +99,7 @@ export type LayoutOptions = {
   heightOf?: (step: StepSpec) => number;
   /** The trigger card's height. */
   whenHeight?: number;
-  /** A new automation with nothing under its placeholder offers noddo AI there (F2). */
+  /** A new automation with nothing under its placeholder offers noddo AI there. */
   offerAi?: boolean;
 };
 
@@ -254,7 +250,7 @@ export const nearestSpot = (spots: DropSpot[], point: { x: number; y: number }, 
 };
 
 /**
- * The smallest zoom the automatic fit goes to (WALK_QUESTIONS § 31 (a)): below it the cards cannot be read, so a wide
+ * The smallest zoom the automatic fit goes to: below it the cards cannot be read, so a wide
  * tree stays readable and the rest is reached by scrolling. Zooming by hand still goes lower (the canvas's own floor).
  */
 export const FIT_ZOOM_MIN = 0.75;

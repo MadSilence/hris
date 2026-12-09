@@ -37,8 +37,7 @@ afterEach(() => {
 });
 
 describe("backTrail", () => {
-  // Walk 2026-12-02: an address typed into a tab that had been on Manage hub gave a settings page the back link
-  // "Manage hub".
+  // An address typed into a tab that had been on Manage hub gave a settings page the back link "Manage hub".
   it("forgets an earlier visit's trail when the tab is loaded at a new address", () => {
     window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/hub/manage", label: "Manage hub", scroll: 0 }]));
     loadedBy("navigate");
@@ -72,8 +71,7 @@ describe("backTrail", () => {
     expect(trail.previousScreen()).toBeNull();
   });
 
-  // Walk 2026-11-30: a post opened over News and closed again left the post's own address on the trail, so the News
-  // page's back link read "News" and reopened the post.
+  // A post opened over News and closed again must not leave its address on the trail.
   it("does not move when a news post opens over a screen and closes again", () => {
     const trail = load();
     trail.recordNavigation("/hub/news");
@@ -89,7 +87,7 @@ describe("backTrail", () => {
     expect(trail.previousScreen()).toBeNull();
   });
 
-  // Walk 2026-12-02: Attendance scrolls its table in a frame of its own, `main` stays at 0, and Back came to the top.
+  // Attendance scrolls its table in a frame of its own while `main` stays at 0.
   it("records and restores the scroll of a list that scrolls inside the page", () => {
     const sized = (el: HTMLElement, scrollHeight: number, clientHeight: number) => {
       Object.defineProperty(el, "scrollHeight", { configurable: true, value: scrollHeight });

@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /*
- * The nod — the brand's only motion (SPEC § 11). The ring drops 7/40 of its height, overshoots, settles,
- * holds and comes back. It is used for loaders, the Approve button and the splash screens, nowhere else;
- * three dots and classic spinners do not exist in noddo (SPEC § 12).
+ * The nod — the brand's only motion. Used for loaders, the Approve button and the splash screens, nowhere else;
+ * three dots and classic spinners do not exist in noddo.
  */
 
 const RING_SIZES = { sm: 16, md: 24, lg: 40 } as const;
@@ -17,7 +16,7 @@ export type NodRingProps = Omit<React.ComponentProps<"span">, "children"> & {
   label?: string;
 };
 
-/** One nodding ring in the accent: the loader for a wait of 0.3 to 2 seconds (SPEC § 12). */
+/** One nodding ring in the accent: the loader for a wait of 0.3 to 2 seconds. */
 function NodRing({ size = "md", label: labelProp, className, ...props }: NodRingProps) {
   const t = useTranslations("common");
   const label = labelProp ?? t("states.loadingShort");
@@ -44,11 +43,7 @@ function NodRing({ size = "md", label: labelProp, className, ...props }: NodRing
   );
 }
 
-/**
- * The ring that precedes the Approve label (assets/icons/noddo_icon_approve-ring.svg). It dips on hover of
- * its button and nods once while the approval is being sent; both come from the button, through
- * `group-hover/approve` and `data-loading`.
- */
+/** The ring before the Approve label. It dips on hover and nods while sending, via `group-hover/approve` and `data-loading`. */
 function ApproveRing({ className }: { className?: string }) {
   return (
     <svg

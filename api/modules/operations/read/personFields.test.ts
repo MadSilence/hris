@@ -3,8 +3,7 @@ import { NOT_VISIBLE } from "../operation";
 import { personField } from "./personFields";
 import { parseFilter } from "./searchPeople";
 
-// A row as POST /users/search sends it: system fields under their own properties, never under `sys:` keys (walk
-// 2026-12-06: every column read notVisibleToYou for a System Owner).
+// A row as POST /users/search sends it: system fields under their own properties, never under `sys:` keys.
 const row = {
   id: "u1",
   firstName: "Adaeze",
@@ -27,7 +26,7 @@ describe("personField", () => {
   });
 
   it("calls a missing value empty only where the reader is known to see the field", () => {
-    // The API leaves out an empty value exactly as it leaves out a withheld one (walk 2026-12-06).
+    // The API leaves out an empty value exactly as it leaves out a withheld one.
     expect(personField(row, "sys:office", "yes")).toBeNull();
     expect(personField(row, "sys:office", "unknown")).toBe(NOT_VISIBLE);
     expect(personField(row, "attr:gone", "yes")).toBeNull();

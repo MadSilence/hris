@@ -64,6 +64,7 @@
     "hoursHTimesRate": "{hours} ч × {rate}",
     "notEmployed": "Не в штате",
     "missingDays": "{count, plural, one {# день пропущен} few {# дня пропущено} many {# дней пропущено} other {# дня пропущено}}",
+    "missingDaysTitle": "Пропущенные дни",
     "unpaidLeave": "Отпуск без сохранения",
     "overtimeHours": "{hours} ч переработки",
     "overtime": "Переработка",
@@ -159,7 +160,12 @@
     "editTitle": "Изменить запланированное",
     "enterAmount": "Введите сумму",
     "pickCurrency": "Выберите валюту",
-    "pickDate": "Выберите дату"
+    "pickDate": "Выберите дату",
+    "oldCurrencyExtras": {
+      "endOn": "Завершить {date}",
+      "remove": "Удалить",
+      "ended": "{name}: выплата завершена"
+    }
   },
   "extra": {
     "addTitle": "Добавить бонус или надбавку",

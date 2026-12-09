@@ -133,7 +133,7 @@ export class HrisApiAutomationsClient {
   run(runId: string) {
     return hrisApiClient.get<AutomationRun>(`/automations/runs/${runId}`);
   }
-  /** Home's Automations widget (the home redesign, Q-6). */
+  /** Home's Automations widget. */
   runWeek() {
     return hrisApiClient.get<AutomationsWeek>("/automations/runs/week");
   }

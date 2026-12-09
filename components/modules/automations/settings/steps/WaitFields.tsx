@@ -38,7 +38,7 @@ const FILLABLE_KEY: Record<
   "sys:office": "office",
   "sys:legal_entity": "legalEntity",
   "sys:department": "department",
-  // Offered to wait for, not to watch change (NEED_TO_DISCUSS § 41, answered 2026-12-01): preboarding can wait for a
+  // Offered to wait for, not to watch change: preboarding can wait for a
   // newcomer's birthday before HR's payroll step.
   "sys:date_of_birth": "dateOfBirth",
 };
@@ -74,7 +74,7 @@ export const useTaskStepsAbove = (definition: StepPartProps["definition"], step:
 };
 
 /**
- * Wait until (S3, S4): a task from this run is done — one of the task steps above it, disabled with a hint when there
+ * Wait until: a task from this run is done — one of the task steps above it, disabled with a hint when there
  * is none — or a field is filled; at most so many days; and what happens if it's not done by then, with whom to tell.
  */
 export const WaitFields: React.FC<StepPartProps> = ({ definition, step, catalog, problems, onStep, event }) => {
@@ -85,7 +85,7 @@ export const WaitFields: React.FC<StepPartProps> = ({ definition, step, catalog,
   // With no task above, a wait can only be for a field: shown so, and written so with the field's pick.
   const until = tasks.length === 0 ? "FIELD_FILLED" : step.until ?? "TASK_DONE";
   const timeout = step.onTimeout ?? "STOP_AND_TELL";
-  // S9c: waiting for a document from this run to be signed.
+  // Waiting for a document from this run to be signed.
   const signing = until === "TASK_DONE" ? tasks.find((x) => x.value === step.taskStepId && x.signing) ?? null : null;
   const fillable = [
     ...FILLABLE.map((f) => ({ value: f as string, label: fieldLabel(f) })),
@@ -96,7 +96,6 @@ export const WaitFields: React.FC<StepPartProps> = ({ definition, step, catalog,
 
   return (
     <FieldStack>
-      {/* C16: "Wait until" over its two choices. */}
       <Field label={t("wait.until")} labelId={ids.until}>
       <RadioGroup
         value={until}

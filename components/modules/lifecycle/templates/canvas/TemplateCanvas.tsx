@@ -60,7 +60,7 @@ const LANE_TAIL = 48;
 
 export type ZoomPreset = "beforeStart" | "firstWeek" | "ninetyDays" | "fit";
 
-/** In the words of the domain, not percentages (research § B.3): the days each preset shows. */
+/** In the words of the domain, not percentages: the days each preset shows. */
 export const ZOOM_PRESETS: { id: ZoomPreset; from: number; to: number }[] = [
   { id: "beforeStart", from: -14, to: 0 },
   // A few days either side of Day 1, at a zoom where a block and a person's name read in full.
@@ -213,7 +213,7 @@ function TemplateCanvasInner({
 
   // The lanes stay under the ruler. When every person fits the pane's height there is nothing to scroll to
   // vertically, so the extent below the lanes is the pane itself and a scroll cannot move them; only a template
-  // with more people than fit scrolls down, and no further than its last lane (owner, 2026-11-02).
+  // with more people than fit scrolls down, and no further than its last lane.
   const zoom = useStore((st) => st.transform[2]);
   const [paneHeight, setPaneHeight] = useState(0);
   useEffect(() => {
@@ -281,10 +281,8 @@ function TemplateCanvasInner({
   }, [items, layout, readOnly, selectedKey, laneLabel, laneIndex, tints, onFocusBlockAction, onCellClickAction, type]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(computedNodes);
-  // Carry React Flow's own measurement over to the recomputed nodes. A node handed back without
-  // `measured` has its handle bounds reset until it is measured again — and a block of a fixed size is
-  // never re-measured (its ResizeObserver does not fire), so every "waits for" arrow silently stopped
-  // drawing after the first edit (found in the live walk of 2026-10-17).
+  // Carry React Flow's own measurement over to the recomputed nodes: a node without `measured` loses its handle
+  // bounds, and a fixed-size block is never re-measured, so its "waits for" arrows would stop drawing.
   useEffect(() => setNodes((prev) => {
     const measured = new Map(prev.map((n) => [n.id, n.measured]));
     return computedNodes.map((n) => {
@@ -309,10 +307,8 @@ function TemplateCanvasInner({
   const fitPreset = useCallback((id: ZoomPreset, duration = 200) => {
     const p = ZOOM_PRESETS.find((z) => z.id === id) ?? ZOOM_PRESETS[1];
     const bounds = id === "fit" ? boundsForTasks(layout) : boundsForOffsets(layout, p.from, p.to);
-    // Fitted, then pinned to the top: centred, a short template floated in the middle of the pane, its
-    // people far from the ruler they are read against.
-    // After the fit's own animation: its promise settles before the animation ends, and pinning then was
-    // undone by the frames still to come.
+    // Fitted, then pinned to the top: centred, a short template floats far from the ruler. Pinned after the fit's
+    // animation: its promise settles before the animation ends, and the remaining frames would undo the pin.
     void fitBounds(bounds, { padding: 0.04, duration });
     window.setTimeout(() => {
       const v = getViewport();
@@ -320,7 +316,7 @@ function TemplateCanvasInner({
     }, duration + 20);
   }, [fitBounds, getViewport, setViewport, layout]);
 
-  // Opens on the first week, where most tasks are, rather than on everything (research § B.5).
+  // Opens on the first week, where most tasks are, rather than on everything.
   const opened = useRef(false);
   const onInit = useCallback(() => {
     if (opened.current) return;
@@ -352,8 +348,7 @@ function TemplateCanvasInner({
     if (node.type === "task") onSelectBlockAction(node.id);
   };
 
-  // A circle is not refused here: refused here, the drop did nothing at all and nobody learnt why. The
-  // editor's `connect` refuses it and says so (walk of 2026-10-30).
+  // A circle is not refused here, where the drop would just do nothing; the editor's `connect` refuses it and says so.
   const isValidConnection: IsValidConnection<Edge> = (c) => Boolean(c.source && c.target);
 
   const onConnect = (c: Connection) => {
@@ -403,7 +398,7 @@ function TemplateCanvasInner({
           // The canvas's own keys replace these: a day or a lane per arrow, Delete asks first.
           disableKeyboardA11y
           deleteKeyCode={null}
-          // Two-finger scroll pans; pinch or Ctrl/Cmd + scroll zooms (research § B.3).
+          // Two-finger scroll pans; pinch or Ctrl/Cmd + scroll zooms.
           panOnScroll
           // i18n-exempt: key names, not text
           zoomActivationKeyCode={["Meta", "Control"]}

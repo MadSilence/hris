@@ -324,7 +324,10 @@
   "pronouns": {
     "she": "she/her",
     "he": "he/him",
-    "they": "they/them"
+    "they": "they/them",
+    "writeOwn": "Write your own",
+    "ownLabel": "Your pronouns",
+    "ownPlaceholder": "e.g. ze/zir"
   },
   "savedViews": {
     "everyone": "Everyone",
@@ -355,5 +358,10 @@
     "noTeam": "No team",
     "noOffice": "No office",
     "untitled": "Untitled"
+  },
+  "smallGroup": {
+    "fewerThanFive": "Fewer than 5 people",
+    "why": "We hide figures for small groups so no one can be identified.",
+    "fewerThanFiveAnswered": "Fewer than 5 people answered"
   }
 }

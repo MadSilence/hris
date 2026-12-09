@@ -1,12 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import type { CompanyState } from "@/models/demo";
+import type { CompanyState, TrialView } from "@/models/demo";
 import { DemoBanner } from "./DemoBanner";
 
 let state: CompanyState | undefined;
 let owner = true;
+let trial: TrialView | null = null;
 
 jest.mock("@/components/modules/demo/hooks", () => ({
   useCompanyState: () => ({ data: state }),
+  useTrial: (enabled: boolean) => ({ data: enabled ? trial : undefined }),
 }));
 jest.mock("@/components/auth/useAccess", () => ({
   useAccess: () => ({ access: owner ? { systemOwner: true } : { systemOwner: false, permissions: {} } }),
@@ -23,17 +25,64 @@ const company = (overrides: Partial<CompanyState>): CompanyState => ({
   ...overrides,
 });
 
-/** The company's state on every page (DEMO_PLAN.md 4.2, the owner's B1). */
+const view = (overrides: Partial<TrialView>): TrialView => ({
+  status: "TRIALING",
+  startedAt: "2026-12-03T10:00:00Z",
+  endsAt: "2026-12-17T10:00:00Z",
+  heldUntil: null,
+  daysTotal: 14,
+  daysLeft: 14,
+  creditsTotal: 500,
+  creditsUsed: 0,
+  person: { name: "Ulia Smirnova", avatarUrl: null },
+  ask: null,
+  grant: null,
+  booking: null,
+  ...overrides,
+});
+
 describe("DemoBanner", () => {
   beforeEach(() => {
     owner = true;
+    trial = null;
   });
 
-  it("says a demo is a demo, counts the trial and offers Go live to the owner", () => {
+  it("says a demo is a demo and offers Go live to the owner, without counting a trial not yet ending", () => {
     state = company({ isDemo: true, trialDaysLeft: 9 });
+    trial = view({ daysLeft: 9 });
     render(<DemoBanner />);
-    expect(screen.getByText(/This is a demo company with sample people\. 9 days left in the trial\./)).toBeInTheDocument();
+    expect(screen.getByText("This is a demo company with sample people.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go live" })).toHaveAttribute("href", "/settings/admin/subscription");
+  });
+
+  it("tells a billing admin in the trial's last days when it ends, and offers to ask for more", () => {
+    state = company({ trialDaysLeft: 5 });
+    trial = view({ daysLeft: 5 });
+    render(<DemoBanner />);
+    expect(screen.getByText(/Your trial ends in 5 days, on Thu, 17 Dec\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ask for more time" })).toHaveAttribute(
+      "href",
+      "/settings/admin/subscription?ask=call",
+    );
+  });
+
+  it("names the note's reader once a note is sent, and no longer offers to ask", () => {
+    state = company({ trialDaysLeft: 3 });
+    trial = view({
+      daysLeft: 3,
+      ask: { id: "a1", note: "Hi", noteSentAt: "2026-12-08T10:00:00Z", requestedByEmail: "x@y.z", call: null },
+    });
+    render(<DemoBanner />);
+    expect(screen.getByText(/Ulia has your note/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ask for more time" })).not.toBeInTheDocument();
+  });
+
+  it("shows nothing of the trial to somebody who does not manage billing", () => {
+    owner = false;
+    state = company({ trialDaysLeft: 2 });
+    trial = view({ daysLeft: 2 });
+    const { container } = render(<DemoBanner />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("shows somebody who may not go live the sentence alone, with no button", () => {
@@ -43,12 +92,6 @@ describe("DemoBanner", () => {
     expect(screen.getByText(/This is a demo company with sample people\./)).toBeInTheDocument();
     expect(screen.queryByText(/account owner/)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Go live" })).not.toBeInTheDocument();
-  });
-
-  it("counts an empty trial's days without calling it a demo", () => {
-    state = company({ trialDaysLeft: 1 });
-    render(<DemoBanner />);
-    expect(screen.getByText("1 day left in your trial.")).toBeInTheDocument();
   });
 
   it("says a company whose trial ended is read-only", () => {

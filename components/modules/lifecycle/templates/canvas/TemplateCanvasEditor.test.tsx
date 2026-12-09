@@ -116,8 +116,7 @@ describe("TemplateCanvasEditor", () => {
     expect(screen.queryByText(/Give the template a name/)).not.toBeInTheDocument();
   });
 
-  // Walk of 2026-11-18: a Sign task moved to the manager's lane held the save and said nothing anywhere — the change
-  // looked made and was lost on leaving. Unlike a half-typed field, nothing on screen shows what is wrong.
+  // A Sign task out of the person's lane holds the save; nothing on screen shows what is wrong unless it is said.
   it("says why it does not save a Sign task out of the person's lane", async () => {
     jest.mocked(useLifecycleTemplate).mockReturnValue(partialMock<ReturnType<typeof useLifecycleTemplate>>({
       data: { ...template, items: [...template.items, {

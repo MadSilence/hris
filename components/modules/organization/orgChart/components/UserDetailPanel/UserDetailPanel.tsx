@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import { Button } from "@/components/desact/button";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { displayName } from "@/models/user/personName";
 
 type Props = {
   user: OrgChartUser;
@@ -31,7 +32,7 @@ type Props = {
 };
 
 function fullName(u: OrgChartUser): string {
-  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email;
+  return displayName(u) || u.email;
 }
 
 function initials(u: OrgChartUser): string {
@@ -51,7 +52,7 @@ function PersonRow({ user, onSelect }: { user: OrgChartUser; onSelect: (id: stri
     >
       <Avatar className="h-6 w-6 flex-none">
         {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
-        <AvatarFallback name={[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}>{initials(user)}</AvatarFallback>
+        <AvatarFallback name={displayName(user) || user.email}>{initials(user)}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body font-medium text-primary">{fullName(user)}</span>
@@ -92,11 +93,10 @@ export function UserDetailPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Header */}
       <div className="flex flex-none items-start gap-3 border-b border-divider p-5">
         <Avatar className="h-12 w-12 flex-none">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={name} /> : null}
-          <AvatarFallback name={[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}>{initials(user)}</AvatarFallback>
+          <AvatarFallback name={displayName(user) || user.email}>{initials(user)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-body font-semibold text-primary">{name}</h2>
@@ -126,9 +126,7 @@ export function UserDetailPanel({
         </button>
       </div>
 
-      {/* Body */}
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
-        {/* Contacts */}
         <div>
           <SectionTitle>{t("orgChart.panel.contacts")}</SectionTitle>
           {user.email ? (
@@ -149,7 +147,6 @@ export function UserDetailPanel({
           </Link>
         </div>
 
-        {/* Reporting */}
         <div>
           <SectionTitle>{t("orgChart.panel.manager")}</SectionTitle>
           {manager ? (
@@ -157,9 +154,8 @@ export function UserDetailPanel({
           ) : (
             <p className="px-1.5 text-body text-tertiary">{t("orgChart.panel.topOfOrganisation")}</p>
           )}
-          {/* The drag is the fast way; this is the way that does not need the other person on screen.
-              Both write the profile's own manager field, so the rules (no cycles, not oneself) are the
-              server's, and a refusal arrives as a card. */}
+          {/* For when the other person is not on screen. Like the drag, it writes the profile's manager field, so the
+              rules are the server's and a refusal arrives as a card. */}
           {canEditManager && onChangeManager ? (
             <div className="mt-2 space-y-2 px-1.5">
               <UserPickerField
@@ -243,7 +239,6 @@ export function UserDetailPanel({
           )}
         </div>
 
-        {/* Organization */}
         {(orgRows.length > 0 || user.teams.length > 0) && (
           <div>
             <SectionTitle>{t("orgChart.panel.organization")}</SectionTitle>

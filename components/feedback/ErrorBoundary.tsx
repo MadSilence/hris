@@ -14,12 +14,8 @@ type Props = {
 type State = { error: unknown };
 
 /**
- * Catches what a subtree throws while rendering, so one broken widget does not take the page with
- * it. `app/(app)/error.tsx` is the route-level net above this; use this one to keep a failure
- * inside a panel, a tab or a card.
- *
- * React only calls this for errors thrown during render, in a lifecycle, or in a constructor — not
- * for a rejected promise in an event handler. Those go through `withActionError` instead.
+ * Keeps a render failure inside a panel, a tab or a card; `app/(app)/error.tsx` is the route-level net above it.
+ * Not for a rejected promise in an event handler — that goes through `withActionError`.
  */
 export class ErrorBoundary extends React.Component<Props, State> {
   public state: State = { error: undefined };

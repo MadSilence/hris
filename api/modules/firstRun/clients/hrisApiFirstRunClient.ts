@@ -10,11 +10,8 @@ import type {
 } from "@/api/modules/firstRun/dto";
 
 /**
- * The two reads the app shell makes before it renders anything, and the writes behind them.
- *
- * One client for two backend areas because they answer one question — *is this session's first run
- * over* — and the gate asks both together on every app page. Splitting them would mean two modules
- * whose only caller is the same function.
+ * The two reads the app shell makes before it renders anything, and the writes behind them — one client because the
+ * gate asks both together: is this session's first run over?
  */
 export class HrisApiFirstRunClient {
   public async getCompanySetup(): Promise<CompanySetupDTO> {
@@ -30,10 +27,8 @@ export class HrisApiFirstRunClient {
   }
 
   /**
-   * The welcome, with the photo's address as a page writes it.
-   *
-   * <p>The backend answers `/uploads/<key>`; every company host serves that path itself (R3, `app/uploads`).
-   * Every other avatar in the product goes through this same resolver; this one once was the exception.
+   * The welcome, with the photo's address as a page writes it: the backend answers `/uploads/<key>`, which every
+   * company host serves itself.
    */
   public async getWelcome(): Promise<WelcomeDTO> {
     const dto = await hrisApiClient.get<WelcomeDTO>("/me/welcome");

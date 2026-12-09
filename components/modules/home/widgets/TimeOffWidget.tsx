@@ -54,7 +54,7 @@ export const currentBalances = (balances: EmployeeTimeOffBalance[], today: strin
 const unitOf = (policy: TimeOffPolicy | undefined) => (policy?.unit === TimeOffPolicyUnit.Hours ? "hours" : "days");
 
 /**
- * A request's days as Home writes them: a span ("4–7 Dec"), or one day with its weekday ("Fri, 4 Dec"); no year (A7).
+ * A request's days as Home writes them: a span ("4–7 Dec"), or one day with its weekday ("Fri, 4 Dec"); no year.
  * A half is named ("Fri, 4 Dec, morning", "4 Dec afternoon – 7 Dec").
  */
 const useRequestDays = () => {
@@ -79,10 +79,7 @@ const RequestStatus: React.FC<{ pending: boolean }> = ({ pending }) => {
   );
 };
 
-/**
- * A request as a one-line pill (C4, C6): 36 high, its dates and its status as an icon and a word with no fill. Pending
- * is a 1 px dashed accent edge on white, approved the Mist fill. `wide` (Large) puts the status at the right end.
- */
+/** A request as a one-line pill: its dates and its status. `wide` (Large) puts the status at the right end. */
 const RequestPill: React.FC<{ request: TimeOffRequest; href: string; tabIndex?: number; wide?: boolean }> = ({ request, href, tabIndex, wide }) => {
   const days = useRequestDays();
   const pending = request.status !== "APPROVED";
@@ -102,7 +99,7 @@ const RequestPill: React.FC<{ request: TimeOffRequest; href: string; tabIndex?: 
   );
 };
 
-/** A request in the "+N" menu (C5): a plain row 32 high, the date on the left and the status on the right. */
+/** A request in the "+N" menu. */
 const RequestRow: React.FC<{ request: TimeOffRequest }> = ({ request }) => {
   const days = useRequestDays();
   const leaveHref = useLeaveRequestHref();
@@ -118,9 +115,8 @@ const RequestRow: React.FC<{ request: TimeOffRequest }> = ({ request }) => {
 };
 
 /**
- * The reader's own time off (`home-widgets` § 2): what is left of the main type as the hero, the other types as a quiet
- * list, the nearest request as a pill and "+N" for the rest; Request time off opens the dialog right here. Only what is
- * left — never "of N", a total or "used"; a type without a limit says "No limit".
+ * The reader's own time off: what is left of the main type as the hero, the other types as a list, the nearest request
+ * and "+N" for the rest. Only what is left — never "of N", a total or "used"; a type without a limit says "No limit".
  */
 export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
@@ -170,7 +166,6 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
 
   const [main, ...others] = current;
   const mainPolicy = policyMap.get(main.policyId);
-  // "2 days left" with the number in Ink 600 (C3).
   const left = (balance: EmployeeTimeOffBalance) => {
     const policy = policyMap.get(balance.policyId);
     if (policy?.unlimitedQuota) return t("timeOff.noLimit");
@@ -181,7 +176,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       b: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
     });
   };
-  // The policy's own name (QA33, replacing A9's leave type): "23 days left · Annual leave", "Sick leave".
+  // The policy's own name (not the leave type): "23 days left · Annual leave", "Sick leave".
   const typeName = (policy: TimeOffPolicy | undefined) => policy?.name || policy?.leaveTypeName || "";
   const upcoming = (requests.data ?? [])
     .filter((r) => HOLDING.has(r.status) && r.endDate >= today)
@@ -191,19 +186,18 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     count: main.currentBalance,
     unit: unitOf(mainPolicy),
   });
-  // A main type with no limit has no number to show; it says so in words (PRODUCT-RULES 5).
+  // A main type with no limit has no number to show; it says so in words.
   const heroValue = mainPolicy?.unlimitedQuota ? t("timeOff.noLimit") : formatDayAmount(main.currentBalance);
   const heroWord = mainPolicy?.unlimitedQuota ? typeName(mainPolicy) : mainWord;
   const requestButton = (wide: boolean, small?: boolean) =>
     requestTimeOff && (
-      <Button type="button" size={small ? "sm" : "md"} className={cn(wide && "w-full", small && "leading-5" /* C2: 13/20 in Small */)} tabIndex={preview ? -1 : undefined} onClick={requestTimeOff}>
+      <Button type="button" size={small ? "sm" : "md"} className={cn(wide && "w-full", small && "leading-5" /* 13/20 in Small */)} tabIndex={preview ? -1 : undefined} onClick={requestTimeOff}>
         {t("timeOff.requestTimeOff")}
       </Button>
     );
   const tab = preview ? -1 : undefined;
 
   if (size === "S") {
-    // C2: a small label row in place of the title, the number 2 under it, the button 32 high across the card.
     return (
       <WidgetCard title={title} size={size} bare className="gap-3">
         <div className="flex min-w-0 items-center justify-between gap-3 text-label leading-5">
@@ -218,7 +212,6 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  // C3: 13/18 400 secondary, the value's number in Ink 600; rows 4 apart, 10 under the hairline.
   const otherTypes = (
     <ul className="flex flex-col gap-1">
       {others.map((balance) => (
@@ -230,7 +223,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     </ul>
   );
 
-  // "+2" (M): a 36 circle on Mist; "+2 more" (L): plain accent text. Opened: plain rows, a hairline, the link (C4–C6).
+  // "+2" (M) or "+2 more" (L), opening the rest in a menu.
   const moreMenu = (rest: TimeOffRequest[], long: boolean) =>
     rest.length > 0 && (
       <Popover>

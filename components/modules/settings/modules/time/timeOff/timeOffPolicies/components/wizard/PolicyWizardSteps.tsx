@@ -102,7 +102,7 @@ function Field({
   );
 }
 
-/** Lightweight switch row — no heavy box, just label + hint + switch. */
+/** A switch row: label, hint and switch, no box. */
 function ToggleField({
   label,
   hint,
@@ -127,7 +127,7 @@ function ToggleField({
   );
 }
 
-/** Indented group for fields revealed by a toggle — shows they belong together. */
+/** Indented group for the fields a toggle reveals. */
 function Reveal({ children }: { children: ReactNode }) {
   return (
     <div className="ml-0.5 space-y-4 border-l-2 border-divider pl-4">{children}</div>
@@ -256,8 +256,7 @@ function setRenewalMode(set: WizardSetter, mode: string) {
 function renewalSummary(v: PolicyWizardValues, t: TimeOffT): string {
   switch (v.renewalType) {
     case TimeOffPolicyRenewalType.Manual:
-      // "Manual" implied an action somebody performs. There is none: the balance simply never
-      // renews, and an administrator adjusts it when they mean to.
+      // Not "Manual": nobody performs anything; the balance never renews and an administrator adjusts it.
       return t("policyWizard.entitlement.summaryManual");
     case TimeOffPolicyRenewalType.Anniversary:
       return t("policyWizard.entitlement.summaryHire");
@@ -527,10 +526,8 @@ export const CountingStep: FC<StepProps> = ({ values, set }) => {
       </Select>
     </Field>
 
-    {/* The weekday picker is gone on purpose. Which days a person works is a fact about the
-        person, not about the policy: it now comes from their own work schedule, falling back to the
-        company week. A third per-policy layer meant a company whose week is Sun–Thu got Mon–Fri
-        charges from a policy that looked correctly configured. */}
+    {/* No weekday picker on purpose: working days come from the person's own schedule, falling back to
+        the company week, not from the policy. */}
 
     <ToggleField
       label={t("policyWizard.counting.holidays")}
@@ -550,9 +547,8 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
   <div className="space-y-6">
     <StepIntro>{t("policyWizard.requests.intro")}</StepIntro>
 
-    {/* The policy switch (TIME_OFF.md § "Half days" 6): whole days or half days, off for a new policy (H6). A policy stored as
-        HOURS shows it on — hours behave as half days until they exist (H4) — and keeps HOURS until the switch is
-        touched. */}
+    {/* Whole or half days, off for a new policy. A policy stored as HOURS shows it on and keeps HOURS until
+        the switch is touched. */}
     <ToggleField
       label={t("policyWizard.requests.halfDays")}
       hint={t("policyWizard.requests.halfDaysHint")}
@@ -561,8 +557,7 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
     />
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* "Certificate / attachment" is not offered: it was stored and nothing enforced it — leave has no
-          attachments. It comes back with attachments (decided 2026-10-27, NEED_TO_DISCUSS § 17); the stored
+      {/* "Certificate / attachment" is not offered: leave has no attachments, so nothing enforced it. The stored
           value still round-trips untouched. */}
       <Field label={t("policyWizard.requests.minDuration")} htmlFor="wiz-mindur" hint={t("policyWizard.requests.minDurationHint")}>
         <Input
@@ -620,8 +615,7 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
         checked={values.reqAllowPastRequests}
         onCheckedChange={(v) => {
           set("reqAllowPastRequests", v);
-          // Turning this on clears the rule it contradicts, rather than leaving a switch that says
-          // "on" and does nothing.
+          // Turning this on clears the rule it contradicts.
           if (v) set("reqNoticeRequiredEnabled", false);
         }}
       />
@@ -640,9 +634,8 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
       )}
 
       <div className="pt-1">
-        {/* The two are mutually exclusive, and the API refuses the combination — a past date always
-            falls before today + N, so notice would refuse everything "allow in the past" allows.
-            Greyed rather than hidden: a disappearing switch reads as a bug. */}
+        {/* Mutually exclusive with "allow in the past" (the API refuses the combination). Greyed rather than
+            hidden: a disappearing switch reads as a bug. */}
         <ToggleField
           label={t("policyWizard.requests.notice")}
           hint={
@@ -679,8 +672,7 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
 const hasApproverName = (u: WizardApproverUser) =>
   Boolean(u.firstName || u.lastName || u.email);
 
-/** Resolves a prefilled approver (id-only) to a display name via the global user cache, so the
- *  picker shows the person rather than "Unknown" when editing an existing policy. */
+/** Resolves a prefilled (id-only) approver to a name via the global user cache, so editing does not show "Unknown". */
 const ResolvingApproverField: FC<{
   user: WizardApproverUser;
   onChange: (u: PickedUser | null) => void;
@@ -692,6 +684,7 @@ const ResolvingApproverField: FC<{
         id: user.id,
         firstName: data.firstName,
         lastName: data.lastName,
+        preferredName: data.preferredName,
         email: data.email,
         avatarUrl: data.avatarUrl,
       }
@@ -715,12 +708,9 @@ const FALLBACK_DEFAULT = "__default__";
 const FALLBACK_NONE = "__none__";
 
 /**
- * The policy's fallback: a role, so it survives the next leaver. Any step that resolves to nobody —
- * a named approver who left, a manager step for somebody with no manager, an approver away with
- * nobody standing in — goes to its holders. No fallback is allowed and warned about, the way a chain
- * with nobody in it is.
- *
- * The roles list needs ROLES.ROLE VIEW; without it the field still shows the role already chosen.
+ * The policy's fallback role: any step that resolves to nobody (a leaver, no manager, an approver away
+ * with nobody standing in) goes to its holders. No fallback is allowed, with a warning.
+ * The roles list needs ROLES.ROLE VIEW; without it the field still shows the chosen role.
  */
 export const FallbackRoleField: FC<StepProps> = ({ values, set }) => {
   const t = useTranslations("timeOff");
@@ -828,7 +818,6 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
                       onValueChange={(v) =>
                         patchApprover(index, {
                           type: v as TimeOffPolicyApproverType,
-                          // clear the picked user when switching back to Manager
                           user: v === TimeOffPolicyApproverType.SpecificUser ? approver.user : null,
                         })
                       }
@@ -878,8 +867,7 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
             </p>
           </div>
 
-          {/* One question with three answers, replacing two switches that described the same
-              mechanism twice and could not express "any two of these three" between them. */}
+          {/* One question with three answers, so "any two of these three" can be expressed. */}
           <div className="space-y-2 border-t border-divider pt-4">
             <Label>{t("policyWizard.approvals.howDecide")}</Label>
             <Select
@@ -899,8 +887,7 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
             {values.apprMode === "N_OF_M" && (
               <div className="flex items-center gap-2 pt-1">
                 <span className="text-body text-tertiary">{t("policyWizard.approvals.any")}</span>
-                {/* The sentence "Any [N] of the 3 listed" reads well on screen and reaches a screen
-                    reader as an unnamed spinbutton, so the field carries its own name. */}
+                {/* Inside the sentence the field has no label, so it carries its own name for screen readers. */}
                 <Input
                   type="number"
                   min={1}
@@ -1015,9 +1002,8 @@ export const AccrualStep: FC<StepProps> = ({ values, set }) => {
     );
   }
 
-  // Unlimited plus Accrued is a contradiction the engine resolves by ignoring the accrual entirely:
-  // there is no quota to earn a share of. Saying so beats offering a cadence and a cap that decide
-  // nothing — which is what this step used to do.
+  // Unlimited plus Accrued: the engine ignores the accrual (no quota to earn a share of), so say so
+  // instead of offering settings that decide nothing.
   if (values.unlimitedQuota) {
     return (
       <div className="space-y-6">
@@ -1186,13 +1172,7 @@ const RESTRICTION_LABEL = {
   [TimeOffRestrictionType.CoverageCap]: "policyWizard.restrictions.coverageCap",
 } as const satisfies Record<TimeOffRestrictionType, string>;
 
-/**
- * Blackouts and coverage caps, in one step.
- *
- * They were two steps for two rules that share everything except their payload — a scope, a moment
- * of evaluation and a block-or-warn outcome. Splitting them is why only one of them had a scope (so
- * a company shutdown had to be retyped on every policy) and only one of them could warn.
- */
+/** Blackouts and coverage caps in one step: they share a scope, a moment of evaluation and a block-or-warn outcome. */
 export const RestrictionsStep: FC<StepProps> = ({ values, set }) => {
   const t = useTranslations("timeOff");
   const patchRow = (index: number, patch: Partial<WizardRestriction>) =>
@@ -1515,9 +1495,7 @@ export const ReviewStep: FC<{
           value={values.countingMode === TimeOffPolicyCountingMode.WorkingDays ? t("policies.overview.workingDays") : t("policies.overview.calendarDays")}
         />
         <Summary label={t("policyWizard.review.negativeBalance")} value={values.allowNegativeBalance ? t("policies.overview.allowed") : t("policies.overview.notAllowed")} />
-        {/* Says how the chain decides, not just how long it is. "Auto-approve" is now the truth
-            rather than a wizard default: with approvalRequired off the request is approved on
-            submission instead of waiting in PENDING for an administrator. */}
+        {/* Says how the chain decides. With approval off, a request is approved on submission. */}
         <Summary label={t("policyWizard.review.approval")} value={approvalSummary(values, t)} />
       </div>
 

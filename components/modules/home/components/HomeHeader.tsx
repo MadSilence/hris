@@ -31,6 +31,7 @@ import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
 import { greetingFor, hourInZone, isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { displayName, givenName } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};
 
@@ -44,10 +45,9 @@ const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
- * The band behind the top of Home (`home` spec, Layout 1): the company accent as a gradient with one quiet ring in its
- * corner — or, with the Light header, a white page and the ring in the muted accent. It sits behind the page's own
- * padding, so the first row of widgets rises over it. `height` is Edit home's: its band ends part-way down the zoomed
- * first row (E3).
+ * The band behind the top of Home: the company accent as a gradient with one quiet ring — or, with the Light header,
+ * white with the ring in the muted accent. It sits behind the page's own padding, so the first row of widgets rises
+ * over it. `height` is Edit home's.
  */
 export const HomeBand: React.FC<{ style: HomeHeaderStyle; height?: number }> = ({ style, height }) => (
   <div
@@ -65,9 +65,8 @@ export const HomeBand: React.FC<{ style: HomeHeaderStyle; height?: number }> = (
 );
 
 /**
- * My profile (P01; the designers' Home fixes H13): no name header — the menu starts with the reader's own pages, then
- * their settings, then Log out, each group after a divider. Edit home is only the button at the end of Home. "My
- * documents" carries "{n} to sign" when something waits for the reader's signature.
+ * My profile: no name header — the reader's own pages, then their settings, then Log out. "My documents" carries
+ * "{n} to sign" when something waits for the reader's signature.
  */
 export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => {
   const t = useTranslations("home");
@@ -77,7 +76,7 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
   const canSeeTimeOff = useCanAccess("PEOPLE.TIME_OFF", "VIEW");
   const canSeeDocuments = useCanAccess("PEOPLE.DOCUMENTS", "VIEW");
   const canSeeAttendance = useCanAccess("PEOPLE.ATTENDANCE", "VIEW");
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const name = displayName(user ?? {});
   const toSign = useToSignCount(canSeeDocuments);
   const profile = (tab: string) => (userId ? `/organization/people/${userId}/${tab}` : "/organization/people");
 
@@ -144,11 +143,9 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
 };
 
 /**
- * The date and "Good afternoon, Ulia" (`home` spec, Layout 3): the greeting by the reader's own hour, the date the
- * company's today — "Wednesday, 18 November", in Rose on the band (H2). A long name wraps to two lines and is never
- * cut. Drawn in the browser only — the hour is the reader's clock, so a server-rendered greeting failed to hydrate
- * (walk of 2026-10-29). `faded` while the AI box is open over the row (H1): in place, 150 ms, and not in the narrow
- * layout, where the box sits under it.
+ * The date and "Good afternoon, Ulia": the greeting by the reader's own hour, the date the company's today. A long
+ * name wraps and is never cut. Drawn in the browser only — the hour is the reader's clock, so a server-rendered
+ * greeting fails to hydrate. `faded` while the AI box is open over the row, not in the narrow layout.
  */
 export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = ({ style, faded }) => {
   const t = useTranslations("home");
@@ -161,7 +158,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
   const companyZone = settings.data?.companyTimeZone ?? null;
   const hour = hourInZone(now, settings.data?.timeZone ?? companyZone);
   const today = isoDateInZone(now, companyZone);
-  const name = user?.firstName?.trim();
+  const name = givenName(user ?? {}) || undefined;
 
   return (
     <div
@@ -173,7 +170,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
       <p className={cn("text-body font-medium", style === "COLOUR" ? "on-band-tint" : "text-accent-text")}>
         {inBrowser ? dates.long(today, { weekday: true, hideYear: true }) : " "}
       </p>
-      {/* A back link on the next screen names Home, not the greeting (QA43). */}
+      {/* A back link on the next screen names Home, not the greeting. */}
       <h1
         data-back-label={tNav("menu.home")}
         className={cn("text-home-greeting break-words", style === "COLOUR" ? "on-band" : "text-primary")}

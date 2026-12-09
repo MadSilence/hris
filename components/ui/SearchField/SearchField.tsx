@@ -36,9 +36,8 @@ type Props = {
 };
 
 /**
- * Plain search box: optional mode switch, a counter and prev/next arrows. Knows nothing about what
- * is being searched — callers own the matching. **Escape and the × clear it**, as {@link SearchBox} (B10, C10): the
- * canvas's "no match" pill offers no Clear search of its own.
+ * Plain search box: optional mode switch, a counter and prev/next arrows. Callers own the matching. **Escape and the
+ * × clear it**, as {@link SearchBox}.
  */
 export function SearchField({
   value,

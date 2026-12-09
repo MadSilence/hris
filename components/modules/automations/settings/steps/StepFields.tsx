@@ -25,7 +25,7 @@ export const eventOf = (definition: AutomationDefinition, catalog: AutomationCat
 
 /**
  * The fields a text may insert: the catalogue's and the trigger event's, once each — and "document", the signed
- * document, when the automation sends one for signature (A05, Q-43).
+ * document, when the automation sends one for signature.
  */
 export const placeholdersOf = (definition: AutomationDefinition, catalog: AutomationCatalog): string[] => [
   ...new Set([
@@ -66,8 +66,8 @@ const OwnFields: React.FC<StepPartProps> = (props) => {
 };
 
 /**
- * One step's settings (S1–S7, G4, D3, H4): the step's own fields, a divider, then the common When and Only if. Read
- * mode (R3) is icon rows. Each step gets fresh field state (a key), so switching steps never carries a half-typed
+ * One step's settings: the step's own fields, a divider, then the common When and Only if. Read
+ * mode is icon rows. Each step gets fresh field state (a key), so switching steps never carries a half-typed
  * value across.
  */
 export const StepFields: React.FC<StepFieldsProps> = ({ definition, step, catalog, readOnly, problems, onChange }) => {
@@ -82,7 +82,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ definition, step, catalo
     event: eventOf(definition, catalog),
     placeholders: placeholdersOf(definition, catalog),
   };
-  // WALK_QUESTIONS § 39: a warning, not a problem — the step still saves.
+  // A warning, not a problem — the step still saves.
   const unsigned = unsignedDocumentWait(definition, step);
   return (
     <FieldStack key={step.id}>

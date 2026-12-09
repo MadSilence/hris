@@ -7,20 +7,15 @@ import { isActiveStatus, isProspectiveStatus } from "@/models/user/status";
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 
-/** What "Back {date}" is counted from: the company's working week and the person's own holidays (W14). */
+/** What "Back {date}" is counted from: the company's working week and the person's own holidays. */
 export type ReturnDays = { isNonWorking: (d: Date) => boolean; holidays: ReadonlySet<string> };
 
-/** How far ahead the next leave is named beside the name (profile-header spec, QR3s 4). */
+/** How far ahead the next leave is named beside the name. */
 export const NEXT_LEAVE_DAYS = 14;
 
 /**
- * The one thing said beside the name (profile-header spec, "Beside the name"; the Tasks package's header slot), the
- * first that applies: Starts → Last day → Back → Onboarding · n of m → the next leave within 14 days → nothing. A leave's `policy` and `color` are null when the
- * reader may not see the policy — it is then drawn gray, "Away" (the board's disclosure rule).
- *
- * Somebody off today is said the one way the product says when a person returns (W14): "Back {first working day}" —
- * the day after the request's end that is a working day and not a holiday, as the leave card counts it (`backOn`) —
- * never "Off until {last day off}".
+ * The one thing said beside the name, the first that applies. A leave the reader may not see the policy of is gray,
+ * "Away". Somebody off today is "Back {first working day after}" (as `backOn` counts it), never "Off until".
  */
 export type NameStatus =
   | { kind: "starts"; date: string }
@@ -43,11 +38,9 @@ const ymd = (iso: string): [number, number, number] => {
 };
 
 /**
- * What the slot knows of the person's processes (the Tasks package, header slot; TG14): whether the reader may see
- * them — `PEOPLE.LIFECYCLE_PROCESSES` VIEW on this person, the server's answer — and their one-line summaries.
- * Starts, Last day and "Onboarding · 4 of 12" are **only for that reader**; everybody else, and the person themself
- * unless they hold the right, sees none of them. Left out (older callers), the slot behaves as before: Starts and Last
- * day for everybody, no onboarding.
+ * The person's processes as the slot knows them. Starts, Last day and "Onboarding · 4 of 12" are only for a reader with
+ * `PEOPLE.LIFECYCLE_PROCESSES` VIEW on this person (the server's answer). Left out, Starts and Last day show for
+ * everybody and onboarding for nobody.
  */
 export type HeaderProcessView = { seesProcesses: boolean; processes: PersonProcessSummary[] };
 
@@ -91,7 +84,7 @@ export const nameStatusOf = (
 };
 
 /**
- * The account pill on the right (profile-header spec, "On the right"; DECISIONS.md R11): Active only while the person
+ * The account pill on the right: Active only while the person
  * is active — not for a draft, a joiner or an archived person. Locked and Login paused live in it too.
  */
 export type AccountPill = {
@@ -117,26 +110,19 @@ export const accountPillOf = (
   return null;
 };
 
-/**
- * What *Set to active* tells the reader (W12, the owner 2026-11-23): an inactive person comes back to the active lists,
- * but a blocked account is a separate decision and stays blocked until somebody unblocks it — so the line does not
- * promise a login it will not give.
- */
+/** Set to active brings an inactive person back, but a blocked account stays blocked: the line does not promise a login. */
 export const setActiveDescriptionKey = (
   user: Pick<User, "accountStatus">,
 ): "profile.setActive.description" | "profile.setActive.descriptionBlocked" =>
   user.accountStatus === "BLOCKED" ? "profile.setActive.descriptionBlocked" : "profile.setActive.description";
 
-/** The ⋯ menu's status of a person (AQ-08, U8). */
+/** The ⋯ menu's status of a person. */
 export type MenuStatus = "draft" | "joining" | "active" | "inactive";
 
 /**
- * Which "Start …" items the ⋯ menu offers (LIFECYCLE_BRIEF.md § 3). Starting a process is
- * PEOPLE.LIFECYCLE_PROCESSES EDIT on this person — the per-target answer Java sends in `capabilities`, and what it
- * checks on start — never the profile right (FIXES_AND_FOUNDATION_PLAN.md A1). Preboarding is for somebody with no
- * account, onboarding for somebody in the system, and an offboarding counts from the last working day, so it needs
- * the termination recorded — before or after the day itself (DECISIONS.md § "Lifecycle tasks", D1; A2). A second
- * open offboarding is refused by Java with its own message.
+ * Which "Start …" items the ⋯ menu offers: PEOPLE.LIFECYCLE_PROCESSES EDIT on this person (the per-target
+ * `capabilities`), never the profile right. Preboarding is for somebody with no account, onboarding for somebody in the
+ * system, offboarding needs the termination recorded. Java refuses a second open offboarding itself.
  */
 export const processStartsOf = (
   person: { menuStatus: MenuStatus; isOwnProfile: boolean; capabilities?: User["capabilities"]; terminationDate?: string | null },

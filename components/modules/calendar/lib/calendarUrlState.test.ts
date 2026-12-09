@@ -31,7 +31,7 @@ describe("a calendar state as an address", () => {
     expect(parseCalendarUrl(new URLSearchParams({ f: "{not json" })).filters).toEqual([]);
   });
 
-  it("opens Home's Who's out on the calendar filtered to one person (F0.2)", () => {
+  it("opens Home's Who's out on the calendar filtered to one person", () => {
     expect(calendarPersonHref("p-1")).toBe("/calendar?person=p-1");
   });
 });

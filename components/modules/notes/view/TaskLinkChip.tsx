@@ -10,9 +10,8 @@ import { useShortDates } from "@/lib/date";
 import type { NoteTaskLink } from "@/models/notes";
 
 /**
- * The task a note was made into (N07d), new component: a 24-high pill, a hairline ring, 12/16 500 Slate — the task glyph,
- * "Task for {name} · due {date}" and a chevron. Done (N07e): a tick, and the whole chip grey. It opens today's task
- * view (the Tasks page): the task page is not designed yet (spec "Open questions").
+ * The task a note was made into: "Task for {name} · due {date}"; done, a tick and the whole chip grey. It opens the
+ * Tasks page: there is no page for one task yet.
  */
 export const TaskLinkChip: React.FC<{ task: NoteTaskLink }> = ({ task }) => {
   const t = useTranslations("notes");

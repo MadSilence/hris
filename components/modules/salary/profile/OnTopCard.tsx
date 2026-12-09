@@ -17,7 +17,7 @@ import type { Money, SalaryExtraDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 
 /**
- * What one extra shows on the right (SK01): its amount and how often ("€150 a quarter"); a percentage, the last amount
+ * What one extra shows on the right: its amount and how often ("€150 a quarter"); a percentage, the last amount
  * it paid ("€3,900 last year") or, before it has paid, its yearly estimate at today's salary.
  */
 export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "MONTH" | "QUARTER" | "YEAR" | "ONCE" | "lastYear" } => {
@@ -27,10 +27,8 @@ export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "
 };
 
 /**
- * On top of salary (SK01, SK11, SK21; `.sj-ext`): a white card inside the panel. The header — the title, the count, the
- * yearly total per currency ("€8,020 a year") and **Add**; one 40-high row per extra — the kind's icon, the name (cut
- * at 260), the detail (takes the rest, cut too; both whole in the light tooltip), the amount; after five rows it
- * scrolls inside with the fade. Hover a row: ⋯ → Edit · Remove.
+ * On top of salary: a card inside the panel — the title, the count, the yearly total per currency and **Add**; one row
+ * per extra (icon, name, detail, amount), scrolling inside after five. Hover a row: ⋯ → Edit · Remove.
  */
 export function OnTopCard({
   extras,

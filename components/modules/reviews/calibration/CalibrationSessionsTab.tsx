@@ -23,7 +23,7 @@ import { useCalibrations, useInvalidateReviews } from "@/components/modules/revi
 import { CalibrationStatusBadge } from "@/components/modules/reviews/shared/ReviewBadges";
 import type { FilterDTO } from "@/models/user/fields";
 
-/** A cycle's calibration sessions (REVIEWS_PLAN.md 12.1): a list, and Add Session while the cycle runs. */
+/** A cycle's calibration sessions: a list, and Add Session while the cycle runs. */
 export function CalibrationSessionsTab({ cycleId, canAdd }: { cycleId: string; canAdd: boolean }) {
   const t = useTranslations("reviews");
   const formatDisplayDate = useDateFormatter();

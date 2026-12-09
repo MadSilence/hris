@@ -42,11 +42,9 @@ type Props = Shared & {
 };
 
 /**
- * A grouped board's body (N06c): one band per group, each with its own rows.
- *
- * Every section pages **its own** rows. Paging the whole roster and sorting it into groups here would slot each newly
- * loaded page into groups above the reader — the page would grow above the viewport and the scroll position would stop
- * meaning anything. A section that is folded, or has not yet come near the screen, fetches nothing.
+ * A grouped board's body: one band per group, each with its own rows. Every section pages its own rows — paging the
+ * whole roster and sorting it into groups would slot new rows into groups above the reader and break the scroll
+ * position. A section that is folded, or not yet near the screen, fetches nothing.
  */
 export const CompanyCalendarGroupedRows: FC<Props> = ({ groups, isLoading, collapsed, onToggle, ...shared }) => {
   if (isLoading && !groups) {
@@ -69,7 +67,7 @@ export const CompanyCalendarGroupedRows: FC<Props> = ({ groups, isLoading, colla
             key={key}
             group={group}
             collapsed={collapsed.has(key)}
-            // Two bands in a row share one line (N06c).
+            // Two bands in a row share one line.
             followsBand={i > 0 && collapsed.has(groupKey(list[i - 1]))}
             onToggle={() => onToggle(key)}
             {...shared}
@@ -202,8 +200,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
 
   return (
     <div ref={sectionRef} role="group" aria-label={title}>
-      {/* The group band (N06c): white, 32 high, no day cells, a 2 px line on both sides; it sticks under the header
-          while its rows scroll past, and the today line runs through it. */}
+      {/* The group band: it sticks under the header while its rows scroll past. */}
       <div
         className={cn("sticky z-[15] border-y-2 border-divider bg-card", followsBand && "-mt-0.5")}
         style={{ top: geometry.headerHeight, height: BAND_H, width }}

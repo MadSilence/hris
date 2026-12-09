@@ -39,7 +39,7 @@ type Props = {
 
 /**
  * One entry of a review form: a question, or a section heading that groups the questions under it. The
- * text is what the reviewer reads; an `@` token in it — `@subject`, `@manager`… — becomes a name (Q2).
+ * text is what the reviewer reads; an `@` token in it — `@subject`, `@manager`… — becomes a name.
  */
 export function QuestionCard({
   question: q, number, first, last, readOnly, problem, onChange, onOverallChange, onMove, onDuplicate, onRemove,

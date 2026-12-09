@@ -21,12 +21,7 @@ type Props = {
   isOpen: boolean;
   isLoading?: boolean;
   policy: TimeOffPolicy | null;
-  /**
-   * Why the deletion was refused, shown inside the dialog.
-   *
-   * <p>Without it TIME_OFF_POLICY_IN_USE was invisible: the modal did not accept a message, so a
-   * policy that could not be deleted simply did not get deleted and said nothing about why.
-   */
+  /** Why the deletion was refused (e.g. TIME_OFF_POLICY_IN_USE), shown inside the dialog. */
   errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;

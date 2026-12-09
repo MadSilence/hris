@@ -24,7 +24,7 @@ export class HrisApiMfaClient {
     return hrisApiClient.post<BackupCodesDTO>("/auth/mfa/enrolment/confirm", { code, signOutOthers });
   }
 
-  /** "Set up again" (sign-in-second-step D3): a new phone beside the working one; needs a fresh step-up. */
+  /** "Set up again": a new phone beside the working one; needs a fresh step-up. */
   public async startReplacement(): Promise<EnrolmentStartDTO> {
     return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/replacement/start");
   }
@@ -63,7 +63,7 @@ export class HrisApiMfaClient {
   }
 
   /**
-   * One window (AQ-06): the admin's own proof may ride on the reset — `password` (no factor), `code` / `backupCode`
+   * One window: the admin's own proof may ride on the reset — `password` (no factor), `code` / `backupCode`
    * (a factor), or `emailCode` with the `__Host-code` browser token (signs in by code). Without it a fresh step-up is
    * needed. `verifiedOutOfBand` must be true.
    */
@@ -79,7 +79,7 @@ export class HrisApiMfaClient {
     return hrisApiClient.get<SecuritySettingsDTO>("/company/security-settings");
   }
 
-  /** Who the two-step requirement covers, and whether each has a factor (B3); a roster page, by first name. */
+  /** Who the two-step requirement covers, and whether each has a factor; a roster page, by first name. */
   public async securityCoverage(params: { q?: string | null; cursor?: string | null; limit?: number }): Promise<TwoStepCoveragePageDTO> {
     const search = new URLSearchParams();
     if (params.q) search.set("q", params.q);

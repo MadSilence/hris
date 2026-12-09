@@ -1,6 +1,6 @@
 import { backPage, failedPage } from "./providerPaths";
 
-/** Where a refused provider round trip sends the browser (SIGN_IN_IMPLEMENTATION_DESIGN.md § 4.2). */
+/** Where a refused provider round trip sends the browser. */
 describe("backPage", () => {
   it.each([
     ["/login", "/login"],
@@ -28,7 +28,7 @@ describe("failedPage", () => {
     expect(failedPage("/login", "GOOGLE", false)).toBe("/login?provider=GOOGLE");
   });
 
-  it("keeps an invitation's token and says the account is somebody else's (I9)", () => {
+  it("keeps an invitation's token and says the account is somebody else's", () => {
     expect(failedPage("/invite?token=t", "MICROSOFT", true)).toBe("/invite?token=t&provider=MICROSOFT&inUse=1");
   });
 

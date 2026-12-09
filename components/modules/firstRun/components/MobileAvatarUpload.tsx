@@ -12,11 +12,8 @@ import { uploadAvatarByTokenAction } from "@/components/modules/firstRun/actions
 import { ActionStatus } from "@/components/models/ActionStatus";
 
 /**
- * The phone's side of the code (first-run-photo P6–P9): one big button in thumb reach that opens the phone's
- * **gallery** — the input asks for an image, not the camera, so the picker offers the library (and the camera beside
- * it, the phone's own choice). Then the upload, and its answer.
- *
- * <p>It says the first name and the company and nothing else about anybody. A stolen code should be worth a photo on
+ * The phone's side of the code: one big button that opens the phone's gallery (the input asks for an image, not the
+ * camera), then the upload. It names only the first name and the company — a stolen code should be worth a photo on
  * one profile, not a directory.
  */
 export const MobileAvatarUpload: React.FC<{ token: string; firstName: string | null; lastName?: string | null; company: string }> = ({

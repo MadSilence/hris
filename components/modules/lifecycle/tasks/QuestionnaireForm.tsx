@@ -14,14 +14,14 @@ import { explain } from "@/lib/feedback/explainToast";
 import type { Question } from "@/models/lifecycle";
 
 /**
- * A questionnaire, answered in place (DECISIONS.md § "Lifecycle tasks", A5) — in a task row and on the
+ * A questionnaire, answered in place — in a task row and on the
  * preboarding page. Sent once: the task closes with the answers. The backend checks every answer; the
  * form only stops a send with a required question left empty, where the reader can see which.
  */
 export function QuestionnaireForm({ taskId, questions, onSubmit, preview }: {
   taskId: string;
   questions: Question[];
-  /** A preview: the questions can be tried, nothing is sent — Send says so when pressed (NEVER-DISABLED). */
+  /** A preview: the questions can be tried, nothing is sent — Send says so when pressed. */
   preview?: boolean;
   onSubmit: (answers: Record<string, unknown>) => Promise<string | null>;
 }) {

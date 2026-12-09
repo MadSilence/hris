@@ -78,10 +78,8 @@ export const DeleteRoleModal: FC<DeleteRoleModalProps> = ({
               )}
 
               {/*
-                "We could not ask" is not the same as "there is nothing to say". When the impact
-                request fails the counts are unknown, and the smoke run of 2026-08-28 found the
-                dialog quietly showing the generic sentence below instead — the reader had no way
-                to tell an empty role from an unreachable API before pressing Delete.
+                "We could not ask" is not "there is nothing to say": an empty role and an unreachable
+                API must read differently before Delete is pressed.
               */}
               {!isImpactLoading && !impact && !!impactError && (
                 <p className="text-body text-secondary">
@@ -122,9 +120,8 @@ export const DeleteRoleModal: FC<DeleteRoleModalProps> = ({
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
 
           {/*
-            Disabled only while the impact question is still open. Once we know \u2014 or know we cannot
-            find out \u2014 the decision belongs to the admin. This is what "presses Delete blind" in the
-            2026-08-28 run actually was: not a missing branch, but a live button in front of one.
+            Disabled only while the impact question is still open. Once we know, or know we cannot
+            find out, the decision belongs to the admin.
           */}
           <AlertDialogAction
             disabled={isLoading || isImpactLoading}

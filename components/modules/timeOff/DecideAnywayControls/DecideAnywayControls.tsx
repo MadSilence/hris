@@ -21,12 +21,8 @@ type Props = {
 };
 
 /**
- * An administrator deciding instead of the approver waited on (DECISIONS.md § "Owner decisions of 2026-10-16",
- * item 6; the designers' QA29, approved by Ulia 30 Nov): the approver's own footer (Q30c) — Decline · Approve on the
- * right — under one quiet line, "Kasper hasn’t answered yet. You can decide instead." Approve acts at once ("Time off
- * approved"); Decline opens the one Decline window (AQ-13) with its optional comment ("Time off declined"). The word
- * "Reject" is never shown. Shown only where the backend said the reader may (`canDecideAnyway`); the backend checks
- * again and journals it as an override.
+ * An administrator deciding instead of the approver waited on. Shown only where the backend said the reader may
+ * (`canDecideAnyway`); the backend checks again and journals it as an override.
  */
 export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError }) => {
   const t = useTranslations("timeOff");

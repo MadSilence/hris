@@ -3,7 +3,7 @@ import type { Operation } from "../operation";
 
 type Args = { personId: string; assignmentId: string; startDate: string; endDate: string };
 
-/** R7 — what a request would charge and whom it overlaps. The model never counts working days itself. */
+/** What a request would charge and whom it overlaps. The model never counts working days itself. */
 export const checkTimeOff: Operation<Args> = {
   name: "check_time_off",
   description:

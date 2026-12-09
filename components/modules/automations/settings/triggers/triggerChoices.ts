@@ -16,8 +16,8 @@ import type { IconSvgElement } from "@/components/desact/icon";
 import type { AutomationCatalog, AutomationEvent, TriggerSpec } from "@/models/automations";
 
 /**
- * The events of the trigger list (F2) — one row each, though the four time-off rows are one trigger type (`EVENT`)
- * with a different `event`, and the process row is `EVENT` too. The key is the shared catalogue's `trigger.*` key.
+ * The rows of the trigger list. The four time-off rows and the process row are all trigger type `EVENT`, told apart
+ * by `event`. The key is the shared catalogue's `trigger.*` key.
  */
 export type TriggerChoiceKey =
   | "PERSON_HIRED"
@@ -81,7 +81,7 @@ export const offered = (catalog: Pick<AutomationCatalog, "triggers" | "events">,
 /**
  * A new trigger with the design's defaults: a related date is 14 days before the hire date; a schedule monthly on
  * day 1 at 09:00 in each person's zone; a field change the office, dated as the change starts; time off counts step
- * days from the first day off (T3's pick); a process is any onboarding.
+ * days from the first day off; a process is any onboarding.
  */
 export const defaultTrigger = (key: TriggerChoiceKey): TriggerSpec => {
   switch (key) {

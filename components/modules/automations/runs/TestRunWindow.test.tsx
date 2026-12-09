@@ -164,7 +164,7 @@ describe("the test run window", () => {
     expect(automationTestSendAction).toHaveBeenCalledWith({ automationId: "rule-1", definition, caseId: "request:1", stepId: "e1" });
     expect(screen.getByText("Sent to you")).toBeInTheDocument();
     expect(screen.getByText("1 test item sent to you")).toBeInTheDocument();
-    // F7: one strip — the count and Delete test items; what deleting removes is the line's title.
+    // One strip: the count and Delete test items; what deleting removes is the line's title.
     expect(screen.getByTitle("Removes the notifications, tasks and test documents; emails stay in your inbox.")).toBeInTheDocument();
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete test items" })));

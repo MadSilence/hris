@@ -1,18 +1,7 @@
 #!/usr/bin/env node
 /*
- * Regenerates `scenes.tsx` from the package's ring illustrations in `styles/noddo/assets/illustrations/*.svg`.
- *
- *   node components/illustrations/generate.mjs        (or: npm run illustrations)
- *
- * The SVGs are the designers' final drawings and are copied into the package folder as they come — never edited.
- * This script only translates them to JSX: attributes to camelCase, `style` to an object, the `var(--x, #hex)`
- * fallbacks dropped (the tokens are always loaded in the app), a hard white knock-out turned into
- * `--illustration-knockout`, and the root's stroke defaults (width, caps, joins) written onto each top-level
- * element, since the root <svg> is `Illustration.tsx`'s, not the file's. Metadata, titles and the provenance
- * manifests stay in the files.
- *
- * Sub-folders are not scenes. `404/` is the 404 page's own drawing — the one illustration that moves — and is
- * written to `notFoundScenes.tsx`, the moving cut and the still one, for `NotFoundDrawing.tsx`.
+ * Regenerates `scenes.tsx` (and `notFoundScenes.tsx` from `404/`) from `styles/noddo/assets/illustrations/*.svg`:
+ * `npm run illustrations`. The SVGs are never edited — this only translates them to JSX.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -23,11 +12,7 @@ const SOURCE = join(HERE, "../../styles/noddo/assets/illustrations");
 const TARGET = join(HERE, "scenes.tsx");
 const NOT_FOUND_TARGET = join(HERE, "notFoundScenes.tsx");
 
-/*
- * Labels for files that do not carry an `aria-label` of their own — the scenes added on 2026-11-06
- * (`design/screens/empty-state-illustrations/spec.md`, "Scene labels"). The six redrawn scenes keep the label
- * they had; the `-s` cuts, which the spec gives no label, say what their full scene says.
- */
+/* Labels for files without an `aria-label` of their own; the `-s` cuts say what their full scene says. */
 const LABELS = {
   "coming-soon": "Coming soon: a sprout in a pot, its bud is the ring",
   archive: "Archive: a box with its lid lifted, an accent ring inside",
@@ -66,7 +51,7 @@ const ROOT_DEFAULTS = ["stroke-width", "stroke-linecap", "stroke-linejoin"];
 const camel = (name) => (name.startsWith("data-") || name.startsWith("aria-") ? name : name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
 const dropFallback = (value) => value.replace(/var\((--[\w-]+)\s*,\s*#[0-9A-Fa-f]+\)/g, "var($1)");
 
-/* A bare colour in a style is the on-Wine recipe (SPEC § 10): it becomes the token it is, never a raw HEX. */
+/* A bare colour in a style is the on-Wine recipe: it becomes the token it is, never a raw HEX. */
 const TOKENS = { "#FFFFFF": "var(--white)", "#9E2F4F": "var(--wine-500)" };
 function styleColour(value) {
   if (!/^#[0-9A-Fa-f]+$/.test(value)) return value;
@@ -146,7 +131,7 @@ const files = readdirSync(SOURCE, { withFileTypes: true })
 const scenes = files.map((file) => convert(file));
 
 const out = `/*
- * The ${scenes.length} ring illustrations of the noddo design system (SPEC § 10), generated from the package's
+ * The ${scenes.length} ring illustrations of the noddo design system, generated from the package's
  * \`assets/illustrations/*.svg\` by \`generate.mjs\` beside this file — regenerate rather than edit by hand. The
  * provenance manifests the files carry are left out of the bundle; the package keeps them.
  *
@@ -179,11 +164,11 @@ const still = convert("404-balls-static.svg", notFoundDir);
 writeFileSync(
   NOT_FOUND_TARGET,
   `/*
- * The 404 page's drawing (empty-state spec, "404 page"), generated from the package's
+ * The 404 page's drawing, generated from the package's
  * \`assets/illustrations/404/*.svg\` by \`generate.mjs\` — regenerate rather than edit by hand.
  *
  * MOVING plays once (SMIL, 3.6 s, \`fill="freeze"\`): five balls fall from one point, bounce, roll apart and stay.
- * STILL is the same picture at rest, for reduced motion. Lines are 5 px, the page's own.
+ * STILL is the same picture at rest, for reduced motion. Lines match the page's own.
  */
 import * as React from "react";
 

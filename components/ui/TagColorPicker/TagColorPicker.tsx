@@ -11,9 +11,8 @@ import { cn } from "@/lib/cn";
 import { TAG_CLASSES, TAG_COLOR_LABELS, TAG_COLORS, toTagColor, type TagColor } from "@/lib/theme/tags";
 
 /*
- * Picking a tag colour (SPEC § 4.7): the eight colours of the tag palette, each shown as the chip it will
- * become, with its name — the colour is never the only signal, so a person picking it reads it too. There
- * is no custom colour: the palette is what keeps tags apart from statuses and from the workspace accent.
+ * Picking a tag colour: the tag palette, each shown as the chip it will become, with its name. No custom colour: the
+ * palette is what keeps tags apart from statuses and from the workspace accent.
  */
 export const TagColorSwatches: React.FC<{
   value: string | null | undefined;
@@ -56,8 +55,8 @@ export const TagColorSwatches: React.FC<{
 };
 
 /**
- * The compact control beside a list option: its colour's dot, opening the swatches in a dialog. A dialog
- * rather than a popover: it renders in a portal, so the option list's scroll container cannot clip it.
+ * The compact control beside a list option, opening the swatches in a dialog — not a popover: a portal, so the
+ * option list's scroll container cannot clip it.
  */
 export const TagColorPicker: React.FC<{
   value: string | null | undefined;

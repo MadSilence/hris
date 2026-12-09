@@ -12,7 +12,7 @@ import { FolderGlyph } from "../../PersonalDocumentsFolderCard/PersonalDocuments
 export type MoveDocumentFolderOption = {
   id: string;
   name: string;
-  /** The folder's look (T06): its icon in its colour beside the name. */
+  /** The folder's look: its icon in its colour beside the name. */
   icon?: string | null;
   color?: string | null;
   /** Files in it, as the reader sees them — "4 files"; absent, no count. */
@@ -29,16 +29,15 @@ export interface MoveDocumentFormProps {
   currentFolderId?: string;
   onCancelAction: () => void;
   onSubmitAction: (values: MoveDocumentFormValues) => void | Promise<void>;
-  /** "New folder" on the left of the footer (T06); absent for a reader who may not make one. */
+  /** "New folder" on the left of the footer; absent for a reader who may not make one. */
   onNewFolderAction?: () => void;
 }
 
 const ROOT_FOLDER_ID = "root";
 
 /**
- * Move to… (documents-tab T06, DT21): no select with a search inside it — a list of where the files can go. Not in a
- * folder, then each folder with its icon tile and its count; the one picked is accent-subtle with a tick. New folder on
- * the left of the footer, Cancel · Move here on the right.
+ * Move to…: a list of where the files can go, not a select with a search inside it. Not in a folder, then each folder
+ * with its icon tile and its count.
  */
 export const MoveDocumentForm: FC<MoveDocumentFormProps> = ({
   isLoading = false,

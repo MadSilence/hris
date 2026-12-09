@@ -43,9 +43,10 @@ export const useCountedFromOptions = (catalog: Pick<AutomationCatalog, "dateFiel
 };
 
 /**
- * The part every step has (S2b, S7): When — right away, or later: so many days before or after the step before or
- * one of the person's dates, at a time in each person's zone — and Only if, a condition the person must match when
- * the step runs; and, on a step that can fail, If it fails. Right away keeps what Later held until it is saved (the spec), so switching back loses nothing.
+ * The part every step has: When — right away, or later: so many days before or after the step before or one of the
+ * person's dates, at a time in each person's zone — and Only if, a condition the person must match when the step runs;
+ * and, on a step that can fail, If it fails. Right away keeps what Later held until it is saved, so switching back
+ * loses nothing.
  */
 export const CommonFields: React.FC<Pick<StepPartProps, "definition" | "step" | "catalog" | "problems" | "onStep">> = ({ definition, step, catalog, problems, onStep }) => {
   const t = useTranslations("automationsSettings");
@@ -122,8 +123,8 @@ export const CommonFields: React.FC<Pick<StepPartProps, "definition" | "step" | 
 };
 
 /**
- * "If it fails" (S8, S8b, S8c): stop and tell the owner — what a failure always did — or skip the step and go on. With
- * Skip, a Wait until on this step is named: it is skipped too (S8c).
+ * "If it fails": stop and tell the owner, or skip the step and go on. With Skip, a Wait until on this step is named:
+ * it is skipped too.
  */
 const IfFailsField: React.FC<Pick<StepPartProps, "definition" | "step" | "onStep">> = ({ definition, step, onStep }) => {
   const t = useTranslations("automationsSettings");

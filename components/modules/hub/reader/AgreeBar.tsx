@@ -10,14 +10,12 @@ import { useHubDates } from "../shared";
 
 export type AgreeBarState = "waiting" | "agreeing" | "agreed" | "gone";
 
-/** How long the quiet "You agreed…" line stays before it leaves (CP02). */
+/** How long the quiet "You agreed…" line stays before it leaves. */
 export const AGREED_LINE_MS = 5000;
 
 /**
- * The agree bar (`AgreeBar`, CP02): sticky at the bottom, as wide as the reading column. "Agree to version {n} by
- * {d Mon}" — or "— it was due {d Mon}" when overdue — over "{owner} will see that you agreed and when", and
- * **I agree**. Agreeing shows "Agreeing…" and ignores a second click; it succeeds into a quiet line that leaves after
- * 5 s; it fails into a toast with Retry, and the bar stays. No confirm and no undo: an agreement is a record.
+ * The sticky agree bar. Agreeing ignores a second click; it succeeds into a quiet line that leaves after 5 s, or fails
+ * into a toast with Retry and the bar stays. No confirm and no undo: an agreement is a record.
  */
 export const AgreeBar: React.FC<{
   versionNo: number;
@@ -57,7 +55,7 @@ export const AgreeBar: React.FC<{
   if (state === "gone") return null;
 
   return (
-    // Always at the foot of the viewport: the reading column reaches it, and the bar sits at its end (FIXES F4).
+    // Always at the foot of the viewport.
     <div className="sticky bottom-6 z-20 mt-auto">
       {state === "agreed" ? (
         <p role="status" className="flex h-[60px] items-center gap-2 rounded-card bg-card px-5 text-body text-secondary">
@@ -76,7 +74,6 @@ export const AgreeBar: React.FC<{
             </span>
             <span className="text-hint text-tertiary">{t("page.ownerWillSee", { name: ownerFirstName })}</span>
           </div>
-          {/* "I agree" hugs its words; only the agreeing state may be wider (FIXES F5). */}
           <Button type="button" loading={state === "agreeing"} onClick={() => void agree()}>
             {state === "agreeing" ? t("page.agreeing") : t("page.agree")}
           </Button>

@@ -9,11 +9,11 @@ import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
-/** `IdentityBusinessError.PROVIDER_ACCOUNT_IN_USE`: the account is somebody else's here (I9). */
+/** `IdentityBusinessError.PROVIDER_ACCOUNT_IN_USE`: the account is somebody else's here. */
 const ACCOUNT_IN_USE = "IDN00013";
 
 /**
- * Back on the origin (SIGN_IN_IMPLEMENTATION_DESIGN.md § 4.2). With a handoff, Java spends it only here and only with
+ * Back on the origin. With a handoff, Java spends it only here and only with
  * this browser's `__Host-provider-origin`, then does what the round trip was for: a session and the page the person
  * was going to (an invitation's `/welcome`), the second step, or — Connect, re-authentication — back to the page it
  * started from. Without one, the provider refused on the way: back to the page the button was on.
@@ -41,7 +41,7 @@ export const GET = async (req: NextRequest) => {
       trustedDevice: store.get(TRUSTED_DEVICE_COOKIE)?.value ?? null,
     });
     if (result.kind === "signup") {
-      // B3 asks for the company; the draft waits in a cookie of the root's own, never in the address bar.
+      // A registration asks for the company; the draft waits in a cookie of the root's own, never in the address bar.
       const res = to("/signup/company");
       res.cookies.set({ name: SIGNUP_PROVIDER_COOKIE, value: result.draft, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
       return res;

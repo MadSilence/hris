@@ -10,11 +10,7 @@ import { useHandbook } from "../hooks";
 
 export type PickedPage = { pageId: string; title: string };
 
-/**
- * "Link a handbook page" (CM05) and "Link to a page" ("/" menu, CM06): a searchable list of the handbook's pages,
- * by section. The list is the handbook as its editor reads it — published pages only, since a link to a draft
- * would lead readers nowhere.
- */
+/** A searchable list of the handbook's published pages, by section — a link to a draft would lead readers nowhere. */
 export const HandbookPagePicker: React.FC<{ onPick: (page: PickedPage) => void; excludeId?: string }> = ({ onPick, excludeId }) => {
   const t = useTranslations("hub");
   const tCommon = useTranslations("common");
@@ -57,7 +53,7 @@ export const HandbookPagePicker: React.FC<{ onPick: (page: PickedPage) => void; 
           }}
           aria-label={t("editor.searchPages")}
           placeholder={tCommon("actions.search")}
-          className="h-8 w-full rounded-control border border-field bg-card pr-2 pl-8 text-body outline-none focus:border-accent"
+          className="h-8 w-full rounded-control border border-strong bg-card pr-2 pl-8 text-body outline-none hover:bg-subtle focus:border-accent"
         />
       </div>
       <div role="listbox" aria-label={t("editor.linkPage")} className="max-h-64 overflow-y-auto">

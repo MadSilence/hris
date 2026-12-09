@@ -19,7 +19,7 @@ type Props = {
   isLoading: boolean;
   selectedPersonId: string | null;
   onSelectPerson: (person: DepartmentPerson) => void;
-  /** Phase 5 turns these chips into drag sources and the panel into a drop target. */
+  /** Lets the caller render the chips as drag sources. */
   renderPersonChip?: (person: DepartmentPerson) => React.ReactNode;
 };
 

@@ -13,14 +13,7 @@ import { Separator } from "./separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
-/*
- * The app's navigation column (SPEC § 13.6). 240 px wide, 64 when collapsed — icons only, each with a tooltip.
- * It follows the app's theme: in the light theme the subtle surface with a hairline on the right, in the
- * dark theme the company colour mixed into the dark surface. Items are 32 px, radius 8, a 20 px icon and a
- * 14/20 medium label; the active one is the accent's muted tint with accent text. On a phone it is a sheet.
- *
- * ⌘B / Ctrl+B toggles it.
- */
+/* The app's navigation column; collapsed it shows icons only, each with a tooltip. On a phone it is a sheet. */
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 type SidebarContextProps = {
@@ -138,8 +131,7 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<"div">)
       <div
         data-slot="sidebar-container"
         className={cn(
-          // Inside the shell's sidebar + main row (RC9): the row is `relative`, so the column fills the window under any
-          // banner instead of the whole window.
+          // The shell's row is `relative`, so the column fills the window under any banner.
           "absolute inset-y-0 left-0 z-10 hidden h-full w-(--sidebar-width) border-r border-sidebar-border bg-sidebar md:flex",
           "transition-[width] duration-(--duration-dialog) ease-standard group-data-[state=collapsed]:w-(--sidebar-collapsed)",
           className,
@@ -234,11 +226,9 @@ const menuButton = cn(
   "hover:bg-sidebar-item-hover data-[active=true]:bg-sidebar-item-active data-[active=true]:text-sidebar-item-active-text",
   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-focus",
   "disabled:pointer-events-none disabled:text-disabled aria-disabled:pointer-events-none",
-  // Folded (the designers' fix S1, D2): each icon a 40 × 32 key, radius 8, the icon #45454A, 4 apart.
   "group-data-[state=collapsed]:h-8 group-data-[state=collapsed]:w-10 group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:px-0",
   "group-data-[state=collapsed]:[&>svg]:text-secondary group-data-[state=collapsed]:data-[active=true]:[&>svg]:text-sidebar-item-active-text",
-  // Collapsed, the label goes — its tooltip says it; a badge's dot (aria-hidden) stays. Clipped to the 40 px square it
-  // showed as "Sea", "I", "T" beside the icons (walk of 2026-11-05).
+  // Collapsed, the label goes (its tooltip says it); a badge's dot (aria-hidden) stays.
   "group-data-[state=collapsed]:[&>span:not([aria-hidden])]:hidden",
   "[&>svg]:text-sidebar-icon data-[active=true]:[&>svg]:text-sidebar-item-active-text [&>span:last-child]:truncate",
 );

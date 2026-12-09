@@ -20,7 +20,7 @@ import type { DrawingPickup, SigningParty } from "@/api/modules/signing/dto";
 import { drawingLinkAction } from "../actions";
 import { SignaturePad, type SignaturePadHandle } from "./SignaturePad";
 
-/** The typed signature's font (Q-37): an e-signature, not design — an exception to SPEC § 5. */
+/** The typed signature's font: an e-signature, not design — an exception to the system's type rules. */
 const marck = Marck_Script({ weight: "400", subsets: ["latin", "cyrillic"], display: "swap" });
 
 export type SignatureValue = { name: string; drawing: string | null };
@@ -28,7 +28,7 @@ export type SignatureValue = { name: string; drawing: string | null };
 type Phone = { kind: "off" } | { kind: "qr"; dataUrl: string; expiresAt: number } | { kind: "expired" };
 
 /**
- * "Your signature" (documents-signing G03, G03b–G03e): **Type** — the full name, previewed in Marck Script — or
+ * "Your signature": **Type** — the full name, previewed in Marck Script — or
  * **Draw** — on the pad, or on the phone through a one-time QR code (ten minutes), the profile photo's mechanics: the
  * screen asks every few seconds and the phone's drawing lands on the pad by itself.
  */
@@ -42,14 +42,14 @@ export const SignatureInput = React.forwardRef<
   const [error, setError] = React.useState<string | null>(null);
   const [phone, setPhone] = React.useState<Phone>({ kind: "off" });
   const [fromPhone, setFromPhone] = React.useState<string | null>(null);
-  // Clear shows only once there is ink (G03b against G03c).
+  // Clear shows only once there is ink.
   const [inked, setInked] = React.useState(false);
   const pad = React.useRef<SignaturePadHandle>(null);
 
   React.useImperativeHandle(ref, () => ({
     error: setError,
     value: () => {
-      // The name is asked on Type only (G5); a drawn signature carries the signer's name as the company knows it.
+      // The name is asked on Type only; a drawn signature carries the signer's name as the company knows it.
       const signedName = (mode === "type" ? name : name || defaultName).trim();
       if (!signedName) {
         setError(t("signature.needName"));

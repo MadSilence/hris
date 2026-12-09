@@ -3,7 +3,7 @@ import type { AutomationCatalog, AutomationEventOption, RecipientKind, Recipient
 /** One recipient's identity: two picks of "Their manager" are one, two company roles are two. */
 export const recipientKey = (r: RecipientSpec): string => `${r.kind}:${r.roleId ?? r.userId ?? ""}`;
 
-/** The roles that change with each person, in the design's order (S1b); those the catalogue offers. */
+/** The roles that change with each person, in the design's order; those the catalogue offers. */
 const RELATIVE: RecipientKind[] = ["PERSON", "MANAGER", "MANAGERS_MANAGER", "DEPARTMENT_HEAD", "ONBOARDING_MANAGER"];
 
 /**

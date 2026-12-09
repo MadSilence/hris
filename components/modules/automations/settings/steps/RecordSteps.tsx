@@ -27,8 +27,8 @@ export const ASSIGNABLE_SOURCE: Record<Exclude<AssignableType, "TIME_OFF_POLICY"
 const RELATION = "rel:";
 
 /**
- * Which calendar (S5c): the ones that change with each person first — their office's, country's, legal entity's
- * (the catalogue's `relations`) — then the calendars A–Z, each country with its flag (Q-3).
+ * Which calendar: the ones that change with each person first — their office's, country's, legal entity's
+ * (the catalogue's `relations`) — then the calendars A–Z, each country with its flag.
  */
 const useCalendarOptions = (relations: CalendarRelation[]) => {
   const t = useTranslations("automationsSettings");
@@ -49,7 +49,7 @@ const useCalendarOptions = (relations: CalendarRelation[]) => {
   return { options, isLoading: calendars.isLoading, isError: calendars.isError, refetch: calendars.refetch };
 };
 
-/** Assign or unassign (S5, S5b, S5c): the action, what kind of thing, and which. */
+/** Assign or unassign: the action, what kind of thing, and which. */
 export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep }) => {
   const t = useTranslations("automationsSettings");
   const tA = useTranslations("automations");
@@ -118,7 +118,7 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
 };
 
 /**
- * A policy row's words: "Everyone" when an automation that is on gives it to everybody (§ 33 A3, S6b), else its yearly
+ * A policy row's words: "Everyone" when an automation that is on gives it to everybody, else its yearly
  * amount — "{n} days" or "No limit".
  */
 export const policyHint = (
@@ -135,8 +135,8 @@ export const policyHint = (
         : undefined;
 
 /**
- * Grant a time-off policy (S6, S6b): the company's policies A–Z with their yearly amount. No "Changes with each
- * person" group (QA2) — a policy is not bound to a place, so there is nothing to resolve it from.
+ * Grant a time-off policy: the company's policies A–Z with their yearly amount. No "Changes with each
+ * person" group — a policy is not bound to a place, so there is nothing to resolve it from.
  */
 export const PolicyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep }) => {
   const t = useTranslations("automationsSettings");

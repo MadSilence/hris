@@ -21,7 +21,7 @@ const METHOD_LABEL = {
   PASSWORD: "sessions.method.password",
   OIDC: "sessions.method.sso",
   SAML: "sessions.method.sso",
-  // A login by Google, Microsoft or an emailed code showed the bare namespace, "auth" (live walk of 2026-11-13).
+  // A login by Google, Microsoft or an emailed code showed the bare namespace, "auth".
   GOOGLE: "sessions.method.google",
   MICROSOFT: "sessions.method.microsoft",
   EMAIL_CODE: "sessions.method.emailCode",
@@ -29,8 +29,7 @@ const METHOD_LABEL = {
 } as const satisfies Record<SessionDTO["authMethod"], string>;
 
 /**
- * "Signed-in Sessions" on a person's own preferences (DECISIONS.md § "The decision session, sitting 3",
- * R1.1): every browser signed in as them, and a way to end any but this one — or all the others at once,
+ * "Signed-in Sessions" on a person's own preferences: every browser signed in as them, and a way to end any but this one — or all the others at once,
  * which is what somebody does when a laptop goes missing.
  *
  * This browser's session is marked and has no button: ending it is signing out, which has its own place.

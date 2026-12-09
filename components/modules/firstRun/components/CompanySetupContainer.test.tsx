@@ -42,14 +42,14 @@ const row = (patch: Partial<CompanySetupDTO>): CompanySetupDTO => ({
   ...patch,
 });
 
-/** S1 answered: an industry, 10–50 people, Poland. */
+/** The first step answered: an industry, 10–50 people, Poland. */
 const answerS1 = () => {
   fireEvent.change(screen.getByLabelText("What does the company do?"), { target: { value: "Software & IT" } });
   fireEvent.change(screen.getByLabelText("How many people are in the company?"), { target: { value: "TEN_TO_50" } });
   fireEvent.change(screen.getByLabelText("Where is the company based?"), { target: { value: "PL" } });
 };
 
-/** first-run-setup S1–S5, read through the real catalogue. */
+/** The company setup steps, read through the real catalogue. */
 describe("CompanySetupContainer", () => {
   beforeEach(() => {
     setupData = undefined;
@@ -57,7 +57,7 @@ describe("CompanySetupContainer", () => {
     submit.mockResolvedValue({ status: ActionStatus.SUCCESS });
   });
 
-  it("S1 names the company and asks the company's language, starting on the screen's own", () => {
+  it("the first step names the company and asks the company's language, starting on the screen's own", () => {
     render(<CompanySetupContainer companyName="Acme" />);
 
     expect(screen.getByText("Step 1 of 2 · Your company")).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("CompanySetupContainer", () => {
     expect(screen.getByText("Everybody in the company sees noddo in it — screens, emails and exports.")).toBeInTheDocument();
   });
 
-  it("S1's Continue, pressed with nothing answered, says what is missing beside each field", () => {
+  it("the first step's Continue, pressed with nothing answered, says what is missing beside each field", () => {
     render(<CompanySetupContainer companyName="Acme" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -86,7 +86,7 @@ describe("CompanySetupContainer", () => {
     )).toBeInTheDocument();
   });
 
-  it("S2 offers two cards — no Full demo — and asks for a choice before it starts", () => {
+  it("What to start with offers two cards — no Full demo — and asks for a choice before it starts", () => {
     render(<CompanySetupContainer companyName="Acme" />);
     answerS1();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -100,7 +100,7 @@ describe("CompanySetupContainer", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("Example company opens the slider at the S1 size, moves stop by stop, and sends the number", async () => {
+  it("Example company opens the slider at the size answered on the first step, moves stop by stop, and sends the number", async () => {
     render(<CompanySetupContainer companyName="Acme" />);
     answerS1();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -133,7 +133,7 @@ describe("CompanySetupContainer", () => {
     await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({ dataset: "EMPTY", peopleCount: null })));
   });
 
-  it("S4: a failed run brings back S2 with the step it stopped on and the answers kept", () => {
+  it("a failed run brings back What to start with, with the step it stopped on and the answers kept", () => {
     setupData = row({ status: "FAILED", dataset: "SAMPLE", seededPeople: 60, step: "Building your public holiday calendar", stepCode: "HOLIDAYS", errorDetail: "timeout" });
     render(<CompanySetupContainer companyName="Acme" />);
 
@@ -144,7 +144,7 @@ describe("CompanySetupContainer", () => {
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "60");
   });
 
-  it("S3: the progress list marks the current step, and Start empty has no example company", () => {
+  it("the progress list marks the current step, and Start empty has no example company", () => {
     setupData = row({ status: "RUNNING", dataset: "EMPTY", step: "Building your public holiday calendar", stepCode: "HOLIDAYS" });
     render(<CompanySetupContainer companyName="Acme" />);
 

@@ -34,7 +34,7 @@ Reports are saved, renamed, copied, deleted, exported to XLSX or CSV, shared wit
 roles (to view or to edit), and published outside the company as a frozen snapshot. Fourteen templates ship in a
 gallery.
 
-The full list of capabilities, line by line: `(claude)/technical_design/REPORTS_CAPABILITIES.md` on the owner's side.
+The full list of capabilities, line by line: `REPORTS_CAPABILITIES.md` beside this brief.
 
 ## Decided (2026-11-12)
 

@@ -124,7 +124,6 @@ export function ExportOrgTreeModal({
         </DialogHeader>
 
         <div className="space-y-5">
-          {/* Target */}
           <div className="space-y-1.5">
             <Label htmlFor="export-node">{n("label")}</Label>
             <SearchableSelect
@@ -139,7 +138,6 @@ export function ExportOrgTreeModal({
             <FieldError>{tried && !selected ? tCommon("validation.required") : null}</FieldError>
           </div>
 
-          {/* Format */}
           <div className="space-y-3">
             <div className="text-body font-medium">{t("shared.exportFormat.format")}</div>
             <div className="grid grid-cols-2 gap-3">
@@ -162,7 +160,6 @@ export function ExportOrgTreeModal({
             </div>
           </div>
 
-          {/* Options */}
           <div className="space-y-3">
             <OptionRow
               title={n("includeSub")}

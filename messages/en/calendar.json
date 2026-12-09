@@ -53,6 +53,7 @@
     "month": "{month} {year}"
   },
   "board": {
+    "person": "Person",
     "away": "Away"
   },
   "toolbar": {

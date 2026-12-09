@@ -14,8 +14,7 @@ const lena = person("lena", "Lena Brandt", 1);
 const marc = person("marc", "Marc Weber", 3);
 
 describe("useKeepPicked", () => {
-  // Walk 2026-12-02: the picked assignee's last task marked done took them out of the board's list, and the pill read
-  // "Assignee:" with no name and Coming up lost "Nothing coming up for Lena."
+  // Regression: the picked assignee's last task done took them out of the list and the pill lost its name.
   it("keeps the picked person, with 0, after the board stops listing them", () => {
     const { result, rerender } = renderHook(({ people, value }) => useKeepPicked(people, value), {
       initialProps: { people: [lena, marc], value: "lena" as string | null },

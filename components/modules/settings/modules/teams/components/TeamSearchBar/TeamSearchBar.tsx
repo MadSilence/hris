@@ -7,6 +7,7 @@ import { SearchField } from "@/components/ui/SearchField";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import type { TeamPerson } from "@/models/teams";
 import { Illustration } from "@/components/illustrations";
+import { displayName } from "@/models/user/personName";
 
 export type TeamSearchMode = "units" | "people";
 
@@ -36,7 +37,7 @@ type Props = {
 };
 
 function personName(person: TeamPerson): string {
-  const name = `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim();
+  const name = displayName(person);
   return name || person.email;
 }
 
@@ -109,7 +110,7 @@ export function TeamSearchBar({
                 >
                   <Avatar className="h-7 w-7 flex-none">
                     {person.avatarUrl && <AvatarImage src={person.avatarUrl} alt="" />}
-                    <AvatarFallback name={[person.firstName, person.lastName].filter(Boolean).join(" ") || person.email}>{initials(person)}</AvatarFallback>
+                    <AvatarFallback name={displayName(person) || person.email}>{initials(person)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body text-primary">

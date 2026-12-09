@@ -67,7 +67,7 @@ beforeEach(() => {
 });
 
 describe("Activity", () => {
-  it("V8: chips with their counts, every column, and the runs out of sight counted", () => {
+  it("chips with their counts, every column, and the runs out of sight counted", () => {
     renderTab();
 
     expect(screen.getByRole("button", { name: "All 1,284" })).toBeInTheDocument();
@@ -98,13 +98,13 @@ describe("Activity", () => {
     expect(push).toHaveBeenLastCalledWith("/automations/a1?run=r2");
   });
 
-  it("V8b: one automation — the pill, Open in editor, no Automation column", () => {
+  it("one automation — the pill, Open in editor, no Automation column", () => {
     const { onAutomationChange } = renderTab({ automationId: "a1" });
 
     expect(screen.getByText("Long time off approval")).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Automation" })).not.toBeInTheDocument();
-    // With one automation picked the chips still follow the search and the Filters (walk of 2026-11-07: "All 45"
-    // over two rows) — Run history is the list that counts its whole history.
+    // With one automation picked the chips still follow the search and the Filters — Run history is the list that
+    // counts its whole history.
     expect(queries[queries.length - 1]).toEqual(expect.objectContaining({ automationId: "a1", countsFollowSearch: true }));
 
     fireEvent.click(screen.getByRole("button", { name: "Open in editor" }));

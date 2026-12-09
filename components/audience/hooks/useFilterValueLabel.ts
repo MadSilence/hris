@@ -6,13 +6,13 @@ import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudience
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDateFormatter } from "@/lib/date";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
+import { displayName } from "@/models/user/personName";
 
 const isMulti = (op: FilterDTO["op"]) => op === "in" || op === "has_any" || op === "not_in" || op === "not_has_any";
 
 /**
- * What one condition's value says, in words — an applied chip ("Design"), a range or several values summarised in a
- * condition's value cell ("1 Mar 2027 – 5 Apr 2027", "Poland, Lithuania"). The value is stored by id; the label is
- * read back the way the value picker lists it, so a renamed option shows its new name.
+ * What one condition's value says, in words — a chip or a summarised range/list. The value is stored by id; the
+ * label is read back the way the value picker lists it, so a renamed option shows its new name.
  */
 export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO | null, filter: FilterDTO): string => {
   const t = useTranslations("access");
@@ -28,9 +28,9 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
     if (source === "date") return formatDate(v, { style: "medium" });
     if (source === "people") {
       const d = person.data;
-      return d ? `${d.firstName ?? ""} ${d.lastName ?? ""}`.trim() : "";
+      return d ? displayName(d) : "";
     }
-    // While the names load, an id is not a name to show (the walk of 2026-12-02: a department chip read its UUID).
+    // While the names load, show a placeholder rather than an id.
     return options.find((o) => o.id === v)?.label ?? (isLoading ? "…" : v);
   };
 

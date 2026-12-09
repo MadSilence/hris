@@ -11,14 +11,8 @@ import {
 } from "@/components/desact/table";
 
 /**
- * The legal entities table, waiting.
- *
- * **Same six columns, same widths, same header, same row height.** It used to be five bars at
- * `1.2fr 0.8fr 2fr 1.2fr 1fr` rendered *instead of* the table, so the header appeared out of
- * nowhere and every column moved when the rows landed — the exact defect
- * `technical_documentation/ui/TABLES_AND_LISTS.md` § 2 names.
- *
- * A skeleton is a promise about what is coming; this one keeps it.
+ * The legal entities table loading: the same columns, widths, header and row height, so nothing moves when the
+ * rows land.
  */
 export const LegalEntitySettingsSkeleton: React.FC<{ rows?: number }> = ({ rows = 6 }) => {
   const t = useTranslations("structure.legalEntities");

@@ -16,10 +16,9 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { SetUpTwoStepContainer } from "./SetUpTwoStepContainer";
 
 /*
- * The second step of a login (sign-in-second-step D1–D3 and the timeout; D3's "Set up again" hands over to D4–D5 for a
- * new phone), on its own route — the challenge is a cookie
- * this page cannot read, so the page asks the server what it is: whether *Remember this device* is offered and for how
- * many days (0 = not offered: the company does not allow it, or a System Owner).
+ * The second step of a login, on its own route. The challenge is a cookie this page cannot read, so the page asks the
+ * server whether *Remember this device* is offered and for how many days (0 = not offered: the company does not allow
+ * it, or a System Owner).
  */
 
 const CHALLENGE_GONE = "AUTH00007";
@@ -39,7 +38,7 @@ export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; ret
   const [settingUp, setSettingUp] = React.useState(false);
 
   // Asked once: after a backup code logs in, the challenge is spent, and asking again (a new client once the session
-  // cookie is set) answered "gone" and put "Your login timed out" over D3 (walk of 2026-11-19).
+  // cookie is set) answers "gone" and would show "Your login timed out".
   const described = React.useRef(false);
   React.useEffect(() => {
     if (described.current) return;
@@ -87,14 +86,13 @@ export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; ret
     );
   }
 
-  // D3's "Set up again" (Q-17): D4 and D5 for a new phone, inside the session the backup code just opened.
+  // "Set up again": a new phone, inside the session the backup code just opened.
   if (codesLeft != null && settingUp) {
     return <SetUpTwoStepContainer brand={brand} returnTo={returnTo} replace />;
   }
 
   if (codesLeft != null) {
     const last = codesLeft === 0;
-    // With one code left or none, D3 offers to set a new phone up; with more, only *Continue*.
     const offerSetUp = codesLeft <= 1;
     return (
       <AuthSplit brand={brand}>
@@ -171,7 +169,6 @@ export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; ret
         </Button>
       </form>
       {!useBackup && (
-        // A link 13/18 500 accent-text, 28 under the form — the step's own gap (the designers' login fix D7).
         <button type="button" className="self-start text-label text-accent-text underline-offset-4 hover:underline"
                 onClick={() => { setUseBackup(true); setCode(""); setFieldError(null); }}>
           {t("secondStep.useBackup")}

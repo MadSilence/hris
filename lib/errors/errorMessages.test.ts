@@ -16,15 +16,7 @@ describe("messageForCode", () => {
     );
   });
 
-  /**
-   * The set is empty now, and that is the point of this test.
-   *
-   * Forty-six codes used to live on the backend's own wording because their message carries values
-   * ("Unknown attribute: {0}") and the values were only available inside the formatted sentence.
-   * They travel as `params` since 2026-09-07, so every one of those codes has a real entry and the
-   * escape hatch has nothing in it. Keeping the mechanism under test means the next code that needs
-   * it still works.
-   */
+  /** Empty on purpose: every code has its own entry. The mechanism stays tested for the next code that needs it. */
   it("has nothing left on the server's own wording", () => {
     expect(SERVER_TEXT_CODES.size).toBe(0);
   });
@@ -41,10 +33,7 @@ describe("messageForCode", () => {
     );
   });
 
-  /**
-   * A placeholder with no value stays visible. "must be at least " reads as a sentence somebody
-   * wrote badly; "must be at least {1}" reads as unfinished, which is what it is.
-   */
+  /** A placeholder with no value stays visible: the text reads as unfinished rather than badly written. */
   it("leaves a placeholder alone when its value is missing", () => {
     expect(messageForCode("AV0006", "x must be at least 3", ["Age"])).toBe("Age must be at least {1}.");
   });
@@ -77,7 +66,7 @@ describe("counts in an error", () => {
   });
 });
 
-describe("dates and decimals in an error (L8)", () => {
+describe("dates and decimals in an error", () => {
   const params = ["2026-12-31", "30.00", "31.00", "2027-01-01", "25.00", "2.50"];
 
   it("are written as the reader reads them, not as the backend stores them", () => {

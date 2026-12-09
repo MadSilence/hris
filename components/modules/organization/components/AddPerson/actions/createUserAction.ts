@@ -1,8 +1,7 @@
 "use server";
 
-// Every export is an explicit `async function`. Next refuses anything else in a "use server" file —
-// `export const x = withActionError(...)` compiles under tsc and fails at request time with "Server
-// Actions must be async functions" — so the body catches with `toActionError`, the same middle.
+// Every export is an explicit `async function`: `export const x = withActionError(...)` compiles under tsc but fails
+// at request time ("Server Actions must be async functions"), so the body catches with `toActionError`.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";

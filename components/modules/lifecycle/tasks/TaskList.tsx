@@ -39,7 +39,7 @@ import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickBu
 
 type Props = {
   tasks: Task[];
-  /** A Sign task's signing, by its envelope — on a process page, to say how it stands or how it ended (A1). */
+  /** A Sign task's signing, by its envelope — on a process page, to say how it stands or how it ended. */
   signingOf?: (envelopeId: string) => EnvelopeDTO | undefined;
   /** Show whose task it is — on a process page, where tasks belong to several people. */
   showAssignee?: boolean;
@@ -47,7 +47,7 @@ type Props = {
   showSubject?: boolean;
   /**
    * The reader, in the Tasks tab: a task listed there but assigned to somebody else is an approval delegated to the
-   * reader for today, and its row says for whom (owner, 2026-11-14).
+   * reader for today, and its row says for whom.
    */
   viewerId?: string;
   /** Tick a to-do or acknowledge; a to-do that requires a file is ticked with the file it was given. */
@@ -57,7 +57,7 @@ type Props = {
   isMine?: (task: Task) => boolean;
   /** Something was done in place — a field filled, a file uploaded, answers sent: read the tasks again. */
   onChangedAction?: () => void | Promise<void>;
-  /** A running process's own edits (C2); without them the row has no menu. */
+  /** A running process's own edits; without them the row has no menu. */
   onEditAction?: (task: Task) => void;
   onCancelAction?: (task: Task) => void;
   busyTaskId?: string | null;
@@ -69,7 +69,7 @@ type Props = {
 };
 
 /**
- * Tasks, one row each, done where they are shown (DECISIONS.md § "Lifecycle tasks", B3): a to-do is ticked —
+ * Tasks, one row each, done where they are shown: a to-do is ticked —
  * with its file when it asks for one —, fields are filled, a document uploaded and a questionnaire answered in
  * the row itself. The profile is reached only for a field the row cannot show. Whatever is done goes through
  * the profile's own checks; nothing here grants anything.
@@ -128,8 +128,8 @@ function TaskListRow({
   const cancelled = task.status === "CANCELLED";
   const open = task.status === "OPEN";
   const overdue = open && task.dueReached;
-  // Decision 10: until what it waits for is done, the task is not its assignee's yet — said in words,
-  // with the names, rather than drawn as an ordinary open task.
+  // Until what it waits for is done, the task is not its assignee's yet — said in words, with the names, rather than
+  // drawn as an ordinary open task.
   const waiting = task.status === "WAITING";
   const waitingFor = (task.waitingFor ?? []).map((w) => w.name ?? t("shared.anotherTask")).join(", ");
   const live = open || waiting;
@@ -272,7 +272,7 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
   const [error, setError] = useState<string | null>(null);
   const [answering, setAnswering] = useState(false);
   const disabled = busy || working;
-  // In a preview nothing acts, while the fields stay usable: the button says so when pressed (NEVER-DISABLED).
+  // In a preview nothing acts, while the fields stay usable: the button says so when pressed.
   const previewed = () => {
     if (preview) explain(t("preview.nothingSent"));
     return Boolean(preview);
@@ -290,11 +290,11 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
     }
   };
 
-  /** Into the person's Documents, under the task's category: one place for files (B2). */
+  /** Into the person's Documents, under the task's category: one place for files. */
   const upload = async (picked: File) =>
     documentService.uploadPersonalDocument({ userId: task.subject.id, file: picked, categoryId: task.category?.id ?? null });
 
-  // A review is written on its own page and closes when it is submitted there (REVIEWS_DESIGN.md § 8.1).
+  // A review is written on its own page and closes when it is submitted there.
   if (task.kind === "REVIEW") {
     if (!mine || preview) return null;
     return (
@@ -306,7 +306,7 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
     );
   }
 
-  // An automation's approval (C3): decided here, by its approver or their delegate.
+  // An automation's approval: decided here, by its approver or their delegate.
   if (task.kind === "APPROVE_AUTOMATION") {
     if (!mine || preview) return null;
     const decide = (approve: boolean) => run(async () => {
@@ -325,7 +325,7 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
     );
   }
 
-  // The steps of a review are done on their own pages, and close there (REVIEWS_PLAN.md 10.2–10.3).
+  // The steps of a review are done on their own pages, and close there.
   if (task.kind === "NOMINATE_PEERS" || task.kind === "APPROVE_PEERS" || task.kind === "APPROVE_REVIEW") {
     if (!mine || preview) return null;
     const label = task.kind === "NOMINATE_PEERS" ? t("taskList.nominatePeers") : task.kind === "APPROVE_PEERS" ? t("taskList.approvePeers") : t("taskList.openReview");
@@ -486,7 +486,7 @@ export async function openFile(material: Material) {
   }
 }
 
-/** Shown beside a task the person it goes to cannot do as things stand (C4). */
+/** Shown beside a task the person it goes to cannot do as things stand. */
 export function AccessWarning({ text }: { text: string }) {
   return (
     <span className="inline-flex items-center gap-1 text-hint text-status-pending-text">
