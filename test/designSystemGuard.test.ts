@@ -105,6 +105,8 @@ const RULES: Rule[] = [
       /^components\/brand\//,
       // The accent derivation works on HEX values by definition, and its tests feed it some.
       /^lib\/theme\/accent(\.test)?\.ts$/,
+      // An email's ring row is a picture baked in a company's HEX: mail apps read no tokens.
+      /^lib\/theme\/emailRings(\.test)?\.ts$/,
       // A company's custom colour is typed and validated as a HEX, and read on the server as one.
       /^components\/modules\/settings\/modules\/general\/companyAppearance\//,
       /^components\/providers\/WorkspaceAccent\//,

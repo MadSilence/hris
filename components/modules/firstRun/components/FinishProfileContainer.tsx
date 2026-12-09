@@ -138,6 +138,7 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
           ))}
           {fields.map((attribute) => (
             <PersonalInfoAttributesRow
+              compact
               key={attribute.id}
               attribute={attribute}
               rawValue={values[attribute.id]}

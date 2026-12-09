@@ -4,6 +4,9 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-09** — **Email rings in a company's own colour** (Q-28 closed): drawn by the web app at
+  `/email/rings/own/…` with the presets' geometry and tints; on Light the nodding ring is the company colour, not a
+  logo's colours. **People no longer offers Two-step login as a column** — it stays a filter and a profile value.
 - **2026-12-09** — **The AI package built, on a stub** (no model; agents kept in the browser; each screen's "Built"
   says what differs; not walked yet). New in the code: `components/modules/assistant/` (the edge tab, the panel, the
   Chat screen, `AiField` — the one AI input with "+" and the microphone), `components/ui/MiddleTruncate` with

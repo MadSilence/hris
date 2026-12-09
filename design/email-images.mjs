@@ -6,8 +6,8 @@
 //
 // Writes public/email/ from scratch; never edit a file there by hand. The backend's names for these files are in
 // hris-api `EmailImages` — a renamed file here is a broken image there. The presets are `AccentPreset`'s; a preset
-// added there needs a line here. A company's own HEX, and the logo's colours in Light, have no image: the band is
-// drawn without its rings (Q-28 — "the band works without it").
+// added there needs a line here. A company's own HEX has its ring rows drawn by the web app when a mail app asks
+// (lib/theme/emailRings.ts, the same geometry and tints — change both together); its icons and paper are neutral.
 //
 // The renderer is `sharp`, which Next.js installs for its image optimiser — no dependency of our own.
 

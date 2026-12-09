@@ -48,6 +48,7 @@ describe("usePublicHolidayTemplatePreview", () => {
       queryKey: getPublicHolidayTemplatePreviewQueryKey("template-id", 2026),
       queryFn: expect.any(Function),
       enabled: true,
+      retry: false,
     });
 
     await capturedOpts.queryFn();
@@ -73,6 +74,7 @@ describe("usePublicHolidayTemplatePreview", () => {
       queryKey: getPublicHolidayTemplatePreviewQueryKey("template-id", 0),
       queryFn: expect.any(Function),
       enabled: false,
+      retry: false,
     });
   });
 
@@ -90,6 +92,7 @@ describe("usePublicHolidayTemplatePreview", () => {
       queryKey: getPublicHolidayTemplatePreviewQueryKey("", 2026),
       queryFn: expect.any(Function),
       enabled: false,
+      retry: false,
     });
   });
 
@@ -107,6 +110,7 @@ describe("usePublicHolidayTemplatePreview", () => {
       queryKey: getPublicHolidayTemplatePreviewQueryKey("undefined", 2026),
       queryFn: expect.any(Function),
       enabled: false,
+      retry: false,
     });
   });
 });

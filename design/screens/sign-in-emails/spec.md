@@ -72,7 +72,7 @@ Email template (moment / notice), facts table, code box, steps flow (M18).
 
 ## Open questions
 - ~~Q-21 — senders and reply-to.~~ Closed 18 Nov: every email from "noddo <no-reply@noddo.so>" (Sender above).
-- Q-28 — the ring row is a PNG per accent: with "Your own" and with Light it has to be generated per company. Blocks nothing: the band works without it.
+- ~~Q-28 — the ring row per company.~~ Closed: a company's own colour gets its ring rows drawn by the web app on first request (Built below).
 
 ---
 
@@ -82,8 +82,9 @@ Email template (moment / notice), facts table, code box, steps flow (M18).
 - **Where to see it:** Mailpit — `LoginEmail` / `LoginEmailLayout` (Moment, Notice, Light), the ring and icon PNGs drawn by
   `design/email-images.mjs` into `public/email/`. Built 2026-11-13 (`(claude)/technical_documentation/LOGIN.md`), walked locally the same evening (`(claude)/HISTORY.md` § "Signing in").
 - **Differs from the design:**
-  - **The ring row for a company's own colour and for Light uses the nearest preset's PNG** — no image is drawn per
-    company yet (`(claude)/DECISIONS.md` § "Signing in", A17, Q-28).
+  - **The ring row in a company's own colour** is drawn by the web app the first time a mail app asks
+    (`lib/theme/emailRings.ts`, the presets' geometry and tints). **On Light the nodding ring is the company colour,
+    never the logo's colours** when the logo has several.
   - **No postal address in the footer**: the product has no such field; the line names the company only (A21).
   - **M14 (SSO logins failing) is not built** — it waits on what counts as a run of failures (A6).
   - M5 for a locked person without a factor says to ask the administrator — no reset is sent to such an account (A15).

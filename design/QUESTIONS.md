@@ -27,11 +27,6 @@ Recommended: the limits the code already uses for the logo; tell us and we fix t
 **The code's limits (2026-11-13):** PNG, JPEG or WebP, up to 5 MB, checked by the file's bytes. No SVG: the logo is served without a session, and an SVG can carry script. No minimum size is enforced. The page says "PNG, JPEG or WebP" until you fix `words.md`.
 **Blocks:** nothing
 
-## Q-28 — The ring row in emails per company · sign-in-emails · from designers · 2026-11-13
-The band's rings are a static image; with "Your own" and with the Light background they have to be generated per company (or drawn as a table of circles).
-Recommended: generate the PNG when the colour or the background is saved.
-**Blocks:** nothing
-
 ## Q-44 — The Templates round: templates are written in noddo, not uploaded · documents templates · from code · 2026-11-18
 The owner decided on 2026-11-18 that a document template is **a document written in noddo's own editor** (the
 company hub's TipTap editor), not an uploaded Word file. Its text carries **field chips** from the attribute

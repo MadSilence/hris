@@ -17,22 +17,6 @@ const renderWith = (columnId: string, label: string, data: UsersSearchItemDTO[])
   render(<PeopleTable data={data} visibleColumns={[{ id: columnId, label, checked: true }]} />);
 
 describe("PeopleTable — computed and derived system columns", () => {
-  /** `sys:two_step` is drawn as the status chip, in the reader's words. */
-  it.each([
-    ["ON", "On"],
-    ["ON_REQUIRED", "On, required"],
-    ["OFF", "Off"],
-    ["OFF_REQUIRED", "Required, not set up"],
-  ])("shows two-step login %s as %s", (state, words) => {
-    renderWith("sys:two_step", "Two-step login", [row({ twoStep: state })]);
-    expect(screen.getByText(words)).toBeInTheDocument();
-  });
-
-  it("leaves the two-step cell empty when the reader may not see the field", () => {
-    const { container } = renderWith("sys:two_step", "Two-step login", [row({})]);
-    expect(container.querySelector('[data-slot="status-badge"]')).toBeNull();
-  });
-
   /** The column id is `sys:level`, not "job_level". */
   it("shows the grade in the Level column", () => {
     renderWith("sys:level", "Level", [row({ level: { id: "l1", name: "Senior" } })]);

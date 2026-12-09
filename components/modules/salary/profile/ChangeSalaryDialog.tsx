@@ -266,41 +266,42 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
                   currencyLabel={t("currency.label")}
                 />
                 <FieldError>{errors.amount ?? errors.currency}</FieldError>
-                {inTheWay.length > 0 && from ? (
-                  <ul className="flex flex-col gap-1">
-                    {inTheWay.map((extra) => {
-                      const how = endBefore(extra, from);
-                      return (
-                        <li key={extra.id} className="flex items-center gap-2 text-label">
-                          <span className="min-w-0 flex-1 truncate text-primary">
-                            {extra.name}
-                            {extra.amount !== null && extra.currency ? (
-                              <span className="text-tertiary"> · {money({ amount: extra.amount, currency: extra.currency }, { cents: true })}</span>
-                            ) : null}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            loading={ending === extra.id}
-                            disabled={ending !== null && ending !== extra.id}
-                            onClick={() => void takeOutOfTheWay(extra)}
-                          >
-                            {how.kind === "end"
-                              ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
-                              : t("change.oldCurrencyExtras.remove")}
-                          </Button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <RequiredLabel htmlFor={ids.from} required>{t("change.from")}</RequiredLabel>
                 <DatePicker id={ids.from} value={from} onChange={setFrom} clearable={false} invalid={Boolean(errors.from)} />
                 <FieldError>{errors.from}</FieldError>
               </div>
+              {/* Across both columns: an extra's name and its amount need the room the date column leaves. */}
+              {inTheWay.length > 0 && from ? (
+                <ul className="col-span-2 flex flex-col gap-1">
+                  {inTheWay.map((extra) => {
+                    const how = endBefore(extra, from);
+                    return (
+                      <li key={extra.id} className="flex items-center gap-2 text-label">
+                        <span className="min-w-0 flex-1 truncate text-primary">
+                          {extra.name}
+                          {extra.amount !== null && extra.currency ? (
+                            <span className="text-tertiary"> · {money({ amount: extra.amount, currency: extra.currency }, { cents: true })}</span>
+                          ) : null}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          loading={ending === extra.id}
+                          disabled={ending !== null && ending !== extra.id}
+                          onClick={() => void takeOutOfTheWay(extra)}
+                        >
+                          {how.kind === "end"
+                            ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
+                            : t("change.oldCurrencyExtras.remove")}
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>
 
             {!first && before && after ? (

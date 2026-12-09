@@ -160,7 +160,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
         showSuccess(t("extra.toastSaved"));
       } else {
         await create.mutateAsync({ userId, ...body });
-        showSuccess(t("extra.toastAdded"));
+        showSuccess(t("extra.toastAdded", { name: body.name }));
       }
       onOpenChange(false);
     } catch (error) {

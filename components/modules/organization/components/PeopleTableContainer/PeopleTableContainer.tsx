@@ -84,7 +84,13 @@ const NO_COLLAPSED: ReadonlySet<string> = new Set();
 const NAME_COLUMN_ID = "sys:first_name";
 const LAST_NAME_FIELD_ID = "sys:last_name";
 
-const isColumnOffered = (f: FieldDTO): boolean => f.id !== LAST_NAME_FIELD_ID;
+/**
+ * Who has two-step sign-in is answered on Settings → Login & SSO, not as a column a list of colleagues can carry. The
+ * field stays a filter and a profile value.
+ */
+const NOT_A_COLUMN = new Set([LAST_NAME_FIELD_ID, "sys:two_step"]);
+
+const isColumnOffered = (f: FieldDTO): boolean => !NOT_A_COLUMN.has(f.id);
 
 const columnLabel = (f: FieldDTO, nameLabel: string): string =>
   f.id === NAME_COLUMN_ID ? nameLabel : f.label ?? f.key ?? f.id;

@@ -10,6 +10,7 @@ import {
   parseCheckboxValue,
   parsePersonValue,
 } from "@/models/attribute/attributeValue";
+import { rowLayout } from "./rowLayout";
 import { type DateFormatter, useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import {
   UserPickerField,
@@ -46,6 +47,8 @@ export type PersonalInfoAttributesRowProps = {
   wasFilled?: boolean;
   onChange?: (v: unknown) => void;
   onValidityChange?: (error: string | null) => void;
+  /** In a narrow column (the welcome, *Finish your profile*): the label takes a share, not a fixed width. */
+  compact?: boolean;
 };
 
 export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps> = ({
@@ -56,6 +59,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   wasFilled = false,
   onChange,
   onValidityChange,
+  compact = false,
 }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
@@ -70,7 +74,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   React.useEffect(() => () => onValidityChangeRef.current?.(null), []);
 
   return (
-    <div className="grid grid-cols-[minmax(14rem,18rem)_1fr] panel-open:grid-cols-[minmax(7rem,40%)_minmax(0,1fr)] panel-open:[overflow-wrap:anywhere] gap-5 py-4">
+    <div className={rowLayout(compact)}>
       <div className="text-body text-tertiary">
         <span>{attribute.name}</span>
         {attribute.required && (

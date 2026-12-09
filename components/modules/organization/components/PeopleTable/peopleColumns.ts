@@ -6,7 +6,6 @@ import {
   Calendar03Icon,
   Location01Icon,
   Mail01Icon,
-  SquareLock02Icon,
   TextIcon,
   UserGroupIcon,
   UserIcon,
@@ -14,7 +13,7 @@ import {
 
 /**
  * The People table's grid: checkbox · Name · Job title · Department · Team · Manager · Status. Job title, Department
- * and Team are a tight group; Name and Manager take the free width. Email, a date and Two-step have fixed widths; every
+ * and Team are a tight group; Name and Manager take the free width. Email and a date have fixed widths; every
  * other column — an attribute, a reference — shares the free width like Manager.
  */
 type Track = { css: string; min: number };
@@ -39,7 +38,6 @@ const SYSTEM_TRACKS: Record<string, Track> = {
   termination_date: fixed(110),
   date_of_birth: fixed(110),
   pronouns: fixed(120),
-  two_step: fixed(140),
 };
 
 const OTHER_TRACK = free(160, 1);
@@ -92,7 +90,6 @@ const SYSTEM_ICONS: Record<string, IconSvgElement> = {
   status: Activity01Icon,
   email: Mail01Icon,
   office: Location01Icon,
-  two_step: SquareLock02Icon,
 };
 
 const DATE_KEYS = new Set(["created_at", "updated_at", "hire_date", "probation_end", "termination_date", "date_of_birth"]);

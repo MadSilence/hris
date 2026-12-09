@@ -29,6 +29,7 @@ const fields: FieldDTO[] = [
   field("sys:manager", "Manager"),
   field("sys:status", "Status"),
   field("sys:email", "Email"),
+  field("sys:two_step", "Two-step login"),
 ];
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: fields, isLoading: false, error: null }),
@@ -45,7 +46,7 @@ const teamView: PeopleView = {
   id: "v-design",
   name: "Design",
   payload: {
-    columns: ["sys:first_name", "sys:email"],
+    columns: ["sys:first_name", "sys:email", "sys:two_step"],
     filters: [{ field: "sys:team", op: "has_any", values: ["t-design"] }],
     sort: { fieldId: "first_name", dir: "desc" },
     grouping: "TEAM",
@@ -99,7 +100,9 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleTable"
   default: (props: { visibleColumns: { id: string }[] }) => (
     <span data-test="columns">{props.visibleColumns.map((c) => c.id).join(",")}</span>
   ),
-  PeopleGrid: () => <span data-test="columns">grouped</span>,
+  PeopleGrid: (props: { visibleColumns: { id: string }[] }) => (
+    <span data-test="columns">{props.visibleColumns.map((c) => c.id).join(",")}</span>
+  ),
   PeopleSkeletonRow: () => null,
 }));
 jest.mock("@/components/modules/organization/components/PeopleTopbar/components/PeopleExport", () => ({ PeopleExport: () => null }));
@@ -164,6 +167,13 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
       },
       expect.anything(),
     );
+  });
+
+  it("never shows two-step sign-in as a column, not even from a view saved with it", async () => {
+    await renderPage();
+    await userEvent.setup().click(screen.getByRole("button", { name: "open Design" }));
+
+    expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email$/);
   });
 
   it("opens a link to somebody else's view with its state, no pill, and no grouping the reader may not use", async () => {

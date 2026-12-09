@@ -16,7 +16,7 @@ import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValu
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
 import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
-import { AccountStatusBadge, TwoStepBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
+import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { displayName } from "@/models/user/personName";
 
@@ -171,9 +171,6 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return <Text value={refNames(row.calendars)} />;
       case "policy":
         return <Text value={refNames(row.policies)} />;
-      // Computed (TwoStepSql), read-only: a factor in use, and whether the requirement covers the person.
-      case "two_step":
-        return <TwoStepBadge state={row.twoStep} size="sm" />;
       case "manager":
         return <PersonValue value={row.manager} />;
       default:

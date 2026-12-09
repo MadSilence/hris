@@ -200,7 +200,7 @@
     "add": "Add",
     "save": "Save",
     "cancel": "Cancel",
-    "toastAdded": "Bonus added",
+    "toastAdded": "{name} added",
     "toastSaved": "Saved",
     "enterName": "Enter a name",
     "enterAmount": "Enter an amount",

@@ -41,8 +41,9 @@ Finish your profile · Fill in what’s missing. All of it can wait. · Save · 
 *Filled by the code side.*
 
 - **Where to see it:** `/profile/finish` — `app/(first-run)/profile/finish/page.tsx`,
-  `components/modules/firstRun/components/FinishProfileContainer.tsx`; the frame is the welcome's `WelcomeFrame`. Built
-  2026-11-18, **not yet looked at in a browser**.
+  `components/modules/firstRun/components/FinishProfileContainer.tsx`; the frame is the welcome's `WelcomeFrame`. Walked by
+  the assistant. In the 400 column a row's label takes a share of the width (as with the AI panel open), not My
+  profile's fixed label column — that one left the fields a sliver; the welcome's W3 does the same.
 - **Which fields:** the welcome's rule (`WelcomeService`): the person's own custom attributes they may edit **about
   themselves** — a field an HR or System Owner grant lets them edit company-wide is not asked here, as it is not on the
   welcome. The list is taken when the page opens, so a field filled while it is open stays on it.

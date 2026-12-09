@@ -74,6 +74,14 @@ describe("FinishProfileContainer", () => {
     expect(screen.queryByText(/Step \d of/)).not.toBeInTheDocument();
   });
 
+  it("gives a row's label a share of the narrow column, not the profile page's fixed width", async () => {
+    show();
+
+    const row = (await screen.findByText("Preferred name")).closest(".grid");
+    expect(row).not.toBeNull();
+    expect(row?.className).not.toContain("minmax(14rem");
+  });
+
   it("with nothing to finish goes back instead of showing an empty form", async () => {
     mockWelcome = { ...welcomeData, values: { "attr:nick": "Jo", "attr:phone": "+370 600 00000" }, outstanding: false };
     show();

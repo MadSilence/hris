@@ -247,6 +247,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
             ))}
             {editable.map((attribute) => (
               <PersonalInfoAttributesRow
+                compact
                 key={attribute.id}
                 attribute={attribute}
                 rawValue={values[`${ATTR_PREFIX}${attribute.id}`]}

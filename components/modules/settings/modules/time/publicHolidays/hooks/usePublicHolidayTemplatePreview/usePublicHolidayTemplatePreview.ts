@@ -31,5 +31,7 @@ export const usePublicHolidayTemplatePreview = ({
       return publicHolidayTemplatesService.preview(templateId, year, regionCode);
     },
     enabled: Boolean(templateId && templateId !== "undefined" && year),
+    // The server already retries the holiday source; retrying here too keeps the page loading for half a minute.
+    retry: false,
   });
 };
