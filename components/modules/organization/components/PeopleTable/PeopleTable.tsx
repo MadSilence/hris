@@ -21,6 +21,7 @@ import {
   PeopleCell,
   profileHref,
 } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { useAssistant } from "@/components/modules/assistant";
 
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
@@ -79,7 +80,9 @@ export const PeopleGrid: React.FC<{
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
-  const template = gridTemplate(ids);
+  // Beside noddo's panel the columns pull in before the table starts to scroll sideways.
+  const { open: compact } = useAssistant();
+  const template = gridTemplate(ids, compact);
   // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
@@ -96,7 +99,7 @@ export const PeopleGrid: React.FC<{
     >
       <div
         className="flex min-h-full flex-col"
-        style={{ minWidth: `calc(${gridMinWidth(ids)}px + 2 * var(--edge))` }}
+        style={{ minWidth: `calc(${gridMinWidth(ids, compact)}px + 2 * var(--edge))` }}
       >
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
           <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
@@ -165,6 +168,7 @@ export const PeopleRow = React.forwardRef<
   const router = useRouter();
   const ids = visibleColumns.map((c) => c.id);
   const nameFirst = ids[0] === NAME_COLUMN;
+  const { open: compact } = useAssistant();
   return (
     <div
       ref={ref}
@@ -172,7 +176,7 @@ export const PeopleRow = React.forwardRef<
       data-grid-row="body"
       data-selected={checked || undefined}
       className="group/row cursor-pointer"
-      style={{ gridTemplateColumns: gridTemplate(ids) }}
+      style={{ gridTemplateColumns: gridTemplate(ids, compact) }}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a,button,[role=checkbox]")) return;
         router.push(profileHref(row.id));
@@ -207,8 +211,9 @@ const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 /** A row while the list loads: the checkbox, a circle and a bar in Name and Manager, a pill in Status, a bar elsewhere. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
+  const { open: compact } = useAssistant();
   return (
-    <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids) }}>
+    <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids, compact) }}>
       <span className="flex items-center justify-center">
         <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
       </span>

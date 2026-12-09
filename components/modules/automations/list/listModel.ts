@@ -20,12 +20,22 @@ export const triggerKey = (trigger: TriggerSpec | null | undefined): TriggerKey 
   return trigger.type;
 };
 
-export type ListFilters = { q: string; chip: StatusChip; startsWhen: TriggerKey | null };
+/** The kind chips: an agent is a flow with an AI step; everything the server keeps today is a flow. */
+export type KindChip = "ALL" | "AGENT" | "FLOW";
+export const KIND_CHIPS: KindChip[] = ["ALL", "AGENT", "FLOW"];
 
-export const EMPTY_FILTERS: ListFilters = { q: "", chip: "ALL", startsWhen: null };
+export type ListFilters = { q: string; kind: KindChip; chip: StatusChip; startsWhen: TriggerKey | null };
+
+export const EMPTY_FILTERS: ListFilters = { q: "", kind: "ALL", chip: "ALL", startsWhen: null };
 
 export const isFiltered = (filters: ListFilters) =>
-  filters.q.trim() !== "" || filters.chip !== "ALL" || filters.startsWhen !== null;
+  filters.q.trim() !== "" || filters.kind !== "ALL" || filters.chip !== "ALL" || filters.startsWhen !== null;
+
+/** Mine is what the reader owns; Company is everything they may see. */
+export type ListScope = "mine" | "company";
+
+export const inScope = (automations: AutomationSummary[], scope: ListScope, viewerId: string | null | undefined) =>
+  scope === "company" ? automations : automations.filter((automation) => !!viewerId && automation.owner?.id === viewerId);
 
 /** The cards a filter leaves, in the server's order — with one just duplicated put first. */
 export const filterAutomations = (
@@ -35,6 +45,7 @@ export const filterAutomations = (
 ): AutomationSummary[] => {
   const q = filters.q.trim().toLowerCase();
   const kept = automations.filter((automation) => {
+    if (filters.kind === "AGENT") return false;
     if (filters.chip !== "ALL" && automation.status !== filters.chip) return false;
     if (filters.startsWhen && triggerKey(automation.trigger) !== filters.startsWhen) return false;
     if (!q) return true;
@@ -130,5 +141,4 @@ export const automationsHref = {
       : `/automations?tab=activity&automation=${encodeURIComponent(automationId)}&chip=FAILED&why=1`,
   newFromTemplate: (key: string) => `/automations/new?template=${encodeURIComponent(key)}`,
   newFromScratch: "/automations/new",
-  newWithAi: (prompt: string) => `/automations/new?ai=${encodeURIComponent(prompt)}`,
 };

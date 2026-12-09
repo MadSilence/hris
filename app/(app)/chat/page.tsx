@@ -1,8 +1,11 @@
-import { getTranslations } from "next-intl/server";
-import { EmptyState } from "@/components/feedback/EmptyState";
+import { Suspense } from "react";
+import { ChatScreen } from "@/components/modules/assistant";
 
-/** `/chat`: the general AI chat is not designed yet, so the product's coming-soon page stands in, centred. */
-export default async function ChatPage() {
-  const t = await getTranslations("navigation");
-  return <EmptyState scene="coming-soon" title={t("chat.unavailableTitle")} description={t("chat.unavailableLine")} />;
+/** `/chat`: the full-page AI. The open chat is read from the address, which needs its own Suspense boundary. */
+export default function ChatPage() {
+  return (
+    <Suspense fallback={null}>
+      <ChatScreen />
+    </Suspense>
+  );
 }

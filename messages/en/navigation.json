@@ -8,9 +8,9 @@
     "calendar": "Calendar",
     "attendance": "Attendance",
     "salary": "Salary",
-    "processes": "Processes",
+    "processes": "Lifecycle",
     "reviews": "Reviews",
-    "automations": "Automations",
+    "automations": "Agents & flows",
     "settings": "Settings",
     "search": "Search",
     "companyHome": "{company} home",
@@ -24,10 +24,6 @@
     "chat": "Chat",
     "personal": "Personal",
     "company": "Company"
-  },
-  "chat": {
-    "unavailableTitle": "Chat is not available yet",
-    "unavailableLine": "We’re building it — nothing to set up yet."
   },
   "public": {
     "nav": {

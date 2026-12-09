@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { GridViewIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, GridViewIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
@@ -33,16 +33,24 @@ import {
   useAutomations,
 } from "@/components/modules/automations/hooks";
 import { AiPromptField } from "@/components/modules/automations/shared";
+import { useAssistant } from "@/components/modules/assistant";
 import type { AutomationSummary } from "@/models/automations";
 import { AutomationCard, type CardAction } from "./AutomationCard";
+import { AgentCard } from "./AgentCard";
+import type { LocalAgent } from "@/components/modules/assistant";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { ChangeOwnerDialog } from "./dialogs/ChangeOwnerDialog";
 import { ListConfirmDialog } from "./dialogs/ListConfirmDialog";
 import {
   automationsHref,
   EMPTY_FILTERS,
   filterAutomations,
+  inScope,
   isFiltered,
+  KIND_CHIPS,
   STATUS_CHIPS,
+  type ListScope,
+  type StatusChip,
   triggerKeysOf,
   type ListFilters,
   type TriggerKey,
@@ -65,11 +73,16 @@ export const AutomationsListContainer: React.FC<{
   canManage: boolean;
   /** Opens New automation; `templates` — "Pick a template" — opens it at the templates. */
   onOpenNew: (templates: boolean) => void;
-}> = ({ canManage, onOpenNew }) => {
+  /** Mine: what the reader owns, and their agents; Company: every flow. */
+  scope?: ListScope;
+  /** The reader's agents, shown on Mine. */
+  agents?: LocalAgent[];
+}> = ({ canManage, onOpenNew, scope = "company", agents = [] }) => {
   const t = useTranslations("automationsList");
   const tShared = useTranslations("automations");
   const tCommon = useTranslations("common");
   const router = useRouter();
+  const { ask } = useAssistant();
 
   const [filters, setFilters] = React.useState<ListFilters>(EMPTY_FILTERS);
   const [showArchived, setShowArchived] = React.useState(false);
@@ -91,8 +104,20 @@ export const AutomationsListContainer: React.FC<{
   const changeOwner = useAutomationMutation(changeAutomationOwnerAction);
   const takeOver = useAutomationMutation(takeOverAutomationAction);
 
-  const automations = React.useMemo(() => query.data ?? [], [query.data]);
+  const { user: viewer } = useCurrentUser();
+  const automations = React.useMemo(() => inScope(query.data ?? [], scope, viewer?.id), [query.data, scope, viewer?.id]);
   const shown = React.useMemo(() => filterAutomations(automations, filters, firstId), [automations, filters, firstId]);
+  const listedAgents = React.useMemo(() => (scope === "mine" && !showArchived ? agents : []), [scope, showArchived, agents]);
+  const shownAgents = React.useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    return listedAgents.filter(
+      (agent) =>
+        filters.kind !== "FLOW" &&
+        filters.startsWhen === null &&
+        (filters.chip === "ALL" || (filters.chip === "ACTIVE" ? agent.status === "on" : filters.chip === "PAUSED" && agent.status === "paused")) &&
+        (!q || [agent.name, agent.watches, agent.tellsWhen].some((text) => text.toLowerCase().includes(q))),
+    );
+  }, [listedAgents, filters]);
   const triggerKeys = React.useMemo(() => triggerKeysOf(automations), [automations]);
 
   const open = (kind: ConfirmKind, automation: AutomationSummary) => {
@@ -211,7 +236,7 @@ export const AutomationsListContainer: React.FC<{
               <AiPromptField
                 value={prompt}
                 onChange={setPrompt}
-                onSubmit={(value) => router.push(automationsHref.newWithAi(value))}
+                onSubmit={(value) => ask(value)}
                 variant="page"
                 className="text-left"
               />
@@ -239,9 +264,9 @@ export const AutomationsListContainer: React.FC<{
 
   // Nothing at all: no toolbar, because there is nothing to search. With something archived the toolbar stays, so the
   // archive can still be reached.
-  if (!showArchived && automations.length === 0 && !(archivedCount.data ?? 0)) return empty;
+  if (!showArchived && automations.length === 0 && listedAgents.length === 0 && !(archivedCount.data ?? 0)) return empty;
 
-  const searchOnly = filters.q.trim() !== "" && filters.chip === "ALL" && filters.startsWhen === null;
+  const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL" && filters.chip === "ALL" && filters.startsWhen === null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -250,15 +275,20 @@ export const AutomationsListContainer: React.FC<{
         filter={
           <div className="flex items-center gap-2">
             {!showArchived &&
-              STATUS_CHIPS.map((chip) => (
+              KIND_CHIPS.map((kind) => (
                 <FilterChip
-                  key={chip}
-                  selected={filters.chip === chip}
-                  onClick={() => setFilters((current) => ({ ...current, chip }))}
+                  key={kind}
+                  noCheck={kind === "ALL"}
+                  selected={filters.kind === kind}
+                  onClick={() => setFilters((current) => ({ ...current, kind }))}
                 >
-                  {t(`toolbar.chips.${chip}`)}
+                  {kind === "AGENT" && <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />}
+                  {t(`toolbar.kinds.${kind}`)}
                 </FilterChip>
               ))}
+            {!showArchived && (
+              <StatusFilter value={filters.chip} onChange={(chip) => setFilters((current) => ({ ...current, chip }))} />
+            )}
             <StartsWhenFilter
               keys={triggerKeys}
               value={filters.startsWhen}
@@ -276,8 +306,8 @@ export const AutomationsListContainer: React.FC<{
         }}
       />
 
-      {shown.length === 0 ? (
-        !showArchived && automations.length === 0 && !isFiltered(filters) ? (
+      {shown.length === 0 && shownAgents.length === 0 ? (
+        !showArchived && automations.length === 0 && listedAgents.length === 0 && !isFiltered(filters) ? (
           empty
         ) : showArchived && !isFiltered(filters) ? (
           <EmptyState
@@ -292,7 +322,7 @@ export const AutomationsListContainer: React.FC<{
             <NoResults
               variant="page"
               scene={searchOnly ? "no-results-s" : "no-match-s"}
-              title={searchOnly ? tCommon("emptyState.nothingCalled", { query: filters.q.trim() }) : t("noResults.title")}
+              title={searchOnly ? tCommon("emptyState.nothingCalled", { query: filters.q.trim() }) : t("noResults.title", { kind: filters.kind })}
               hint={searchOnly ? undefined : tCommon("emptyState.tryFewerFilters")}
               action={
                 searchOnly ? undefined : (
@@ -305,7 +335,13 @@ export const AutomationsListContainer: React.FC<{
           </div>
         )
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        // Up to three across, never a card under 280: the room decides, so the panel beside the page takes a column away.
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
+          {shownAgents.map((agent) => (
+            <li key={agent.id}>
+              <AgentCard agent={agent} />
+            </li>
+          ))}
           {shown.map((automation) => (
             <li key={automation.id}>
               <AutomationCard automation={automation} canManage={canManage} onAction={onAction} />
@@ -460,3 +496,22 @@ const ListSkeleton: React.FC = () => (
     </ul>
   </div>
 );
+
+/** Status: a menu, single choice, beside the kind chips. */
+const StatusFilter: React.FC<{ value: StatusChip; onChange: (value: StatusChip) => void }> = ({ value, onChange }) => {
+  const t = useTranslations("automationsList");
+  return (
+    <ChoiceMenu
+      label={t("toolbar.status")}
+      options={STATUS_CHIPS.map((chip) => ({ value: chip, label: chip === "ALL" ? t("toolbar.statusAny") : t(`toolbar.chips.${chip}`) }))}
+      value={value}
+      onChange={onChange}
+      className="w-auto min-w-[180px]"
+      trigger={
+        <FilterChip withArrow selected={value !== "ALL"}>
+          {value === "ALL" ? t("toolbar.status") : t("toolbar.statusPicked", { status: t(`toolbar.chips.${value}`) })}
+        </FilterChip>
+      }
+    />
+  );
+};

@@ -33,6 +33,7 @@ import { formatShortDate, useCompanyDateStyle, useDisplayLanguage } from "@/lib/
 import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
+import { KindMark } from "@/components/modules/assistant";
 import { daysBetween, useWhen } from "./format";
 
 export type CardAction = MenuItem | PauseFix | "seeWhy";
@@ -56,8 +57,9 @@ const PAUSE_FIX_ICONS: Record<PauseFix, IconSvgElement> = {
 };
 
 /**
- * One automation on the list. The card opens the automation; the ⋯ menu, the pause button and "See why" sit above
- * that link. A viewer (`canManage` false) sees no ⋯, no pause button and no "See why".
+ * One flow on the list, in the card Agents & flows shares with agents. The card opens the automation; the ⋯ menu, the
+ * pause button and "See why" sit above that link. A viewer (`canManage` false) sees no ⋯, no pause button and no
+ * "See why".
  */
 export const AutomationCard: React.FC<{
   automation: AutomationSummary;
@@ -78,7 +80,7 @@ export const AutomationCard: React.FC<{
       data-test="automation-card"
       data-status={automation.status}
       className={cn(
-        "group relative flex h-[212px] flex-col gap-2 rounded-card border border-divider bg-card p-4 shadow-card",
+        "group @container relative flex h-full min-h-[212px] flex-col gap-3 rounded-card border border-divider bg-card p-5 shadow-card",
         "transition-shadow duration-(--duration-hover) hover:shadow-raised focus-within:shadow-raised",
       )}
     >
@@ -89,73 +91,94 @@ export const AutomationCard: React.FC<{
         className="absolute inset-0 rounded-card focus-visible:shadow-focus focus-visible:outline-none"
       />
 
-      <div className="flex h-8 items-center justify-between">
-        <AutomationStatusBadge status={automation.status} />
-        {menu.length > 0 ? (
-          <div className="relative z-10">
-            <RowActionsMenu label={t("card.actions", { name: automation.name })} stopPropagation>
-              {menu.map((item) =>
-                item === "delete" ? (
-                  <RowActionDestructive
-                    key={item}
-                    icon={<Icon icon={MENU_ICONS[item]} size="sm" />}
-                    onClick={() => onAction(item, automation)}
-                  >
-                    {t(`menu.${item}`)}
-                  </RowActionDestructive>
-                ) : (
-                  <RowAction key={item} icon={<Icon icon={MENU_ICONS[item]} size="sm" />} onClick={() => onAction(item, automation)}>
-                    {t(`menu.${item}`)}
-                  </RowAction>
-                ),
-              )}
-            </RowActionsMenu>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="flex items-start gap-3">
-        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-mist text-secondary">
+      {/* One grid so the status is one element: on a narrow card it drops under the name, beside the kind, and the name
+          keeps its words whole. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-start gap-x-3">
+        <span className="row-span-2 inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-mist text-secondary">
           <AutomationIcon icon={automation.icon} trigger={trigger} size={20} />
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
-            <h3 className="line-clamp-2 min-w-0 pt-1.75 text-card-title break-words text-primary">{automation.name}</h3>
+            <h3 className="col-start-2 line-clamp-2 min-w-0 text-card-title break-words text-primary">{automation.name}</h3>
           </TooltipTrigger>
           <TooltipContent>{automation.name}</TooltipContent>
         </Tooltip>
+        <KindMark agent={false} className="col-start-2 row-start-2 justify-self-start" />
+        <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
+          <AutomationStatusBadge status={automation.status} size="sm" />
+        </span>
+        <span className="col-start-4 row-start-1 -ml-2 flex shrink-0 items-center">
+          {menu.length > 0 ? (
+            <span className="relative z-10">
+              <RowActionsMenu label={t("card.actions", { name: automation.name })} stopPropagation>
+                {menu.map((item) =>
+                  item === "delete" ? (
+                    <RowActionDestructive
+                      key={item}
+                      icon={<Icon icon={MENU_ICONS[item]} size="sm" />}
+                      onClick={() => onAction(item, automation)}
+                    >
+                      {t(`menu.${item}`)}
+                    </RowActionDestructive>
+                  ) : (
+                    <RowAction key={item} icon={<Icon icon={MENU_ICONS[item]} size="sm" />} onClick={() => onAction(item, automation)}>
+                      {t(`menu.${item}`)}
+                    </RowAction>
+                  ),
+                )}
+              </RowActionsMenu>
+            </span>
+          ) : null}
+        </span>
       </div>
 
-      {startsWhen ? (
-        <p className="flex min-w-0 items-center gap-2 text-body text-secondary">
-          <Icon icon={triggerLineIcon(trigger)} size="sm" className="shrink-0 text-tertiary" />
-          <span className="truncate">{startsWhen}</span>
-        </p>
-      ) : null}
+      <div className="flex min-w-0 items-center gap-2 text-body text-secondary">
+        {startsWhen ? (
+          <>
+            <Icon icon={triggerLineIcon(trigger)} size="sm" className="shrink-0 text-tertiary" />
+            <span className="min-w-0 flex-1 truncate">{startsWhen}</span>
+          </>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <OwnerAvatar automation={automation} />
+      </div>
 
-      <div className="mt-auto flex flex-col gap-2 border-t border-divider pt-3">
+      {/* The last thing it did, or why it does nothing now. */}
+      <div className="mt-auto flex flex-col gap-1.5 rounded-popover bg-canvas px-3.5 py-3">
+        <LastLabel automation={automation} />
         {automation.status === "PAUSED" && automation.pause ? <PauseSentence automation={automation} viewerId={viewer?.id} /> : null}
-        <div className="flex min-h-6 items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 pr-3">
-            {fix ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="relative z-10"
-                onClick={() => onAction(fix, automation)}
-              >
-                <Icon icon={PAUSE_FIX_ICONS[fix]} size="sm" />
-                {tShared(`pause.${fix}`)}
-              </Button>
-            ) : (
-              <CardFooter automation={automation} canManage={canManage} onSeeWhy={() => onAction("seeWhy", automation)} />
-            )}
-          </div>
-          <OwnerAvatar automation={automation} />
-        </div>
+        {fix ? (
+          <Button type="button" variant="secondary" size="sm" className="relative z-10 mt-1 w-fit" onClick={() => onAction(fix, automation)}>
+            <Icon icon={PAUSE_FIX_ICONS[fix]} size="sm" />
+            {tShared(`pause.${fix}`)}
+          </Button>
+        ) : automation.status !== "PAUSED" ? (
+          <CardFooter automation={automation} canManage={canManage} onSeeWhy={() => onAction("seeWhy", automation)} />
+        ) : null}
       </div>
     </article>
+  );
+};
+
+/** "Last run · Today, 10:12", "Last run · failed on 4 Dec", "Last run · since 12 Nov". */
+const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {
+  const t = useTranslations("automationsList");
+  const language = useDisplayLanguage();
+  const when = useWhen();
+  const at =
+    automation.status === "PAUSED" && automation.pause?.at
+      ? t("card.pausedSince", { date: formatShortDate(automation.pause.at, { language }) })
+      : automation.lastRun?.failed
+        ? t("card.failedOn", { date: formatShortDate(automation.lastRun.at, { language }) })
+        : automation.lastRun?.at
+          ? t("card.when", { when: when(automation.lastRun.at, false, new Date(), true) })
+          : null;
+  return (
+    <span className="flex items-center gap-1 text-hint font-medium text-tertiary">
+      {t("card.lastRunLabel")}
+      {at ? <span className={cn("font-normal", automation.lastRun?.failed && automation.status !== "PAUSED" && "text-status-declined-text")}>{at}</span> : null}
+    </span>
   );
 };
 
@@ -172,7 +195,7 @@ const PauseSentence: React.FC<{ automation: AutomationSummary; viewerId?: string
       : pause.reason === "TARGET_GONE"
         ? t("pause.TARGET_GONE")
         : t(`pause.${pause.reason}`, { name: automation.owner?.name ?? pause.by?.name ?? someone });
-  return <p className="line-clamp-2 text-hint text-secondary">{text}</p>;
+  return <p className="line-clamp-2 text-label font-normal text-secondary">{text}</p>;
 };
 
 const CardFooter: React.FC<{ automation: AutomationSummary; canManage: boolean; onSeeWhy: () => void }> = ({
@@ -225,7 +248,7 @@ const CardFooter: React.FC<{ automation: AutomationSummary; canManage: boolean; 
   } else {
     text = t("card.notRunYet", { waiting: automation.waiting });
   }
-  return <p className="truncate text-hint text-tertiary">{text}</p>;
+  return <p className="line-clamp-2 text-label font-normal text-secondary">{text}</p>;
 };
 
 const OwnerAvatar: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {

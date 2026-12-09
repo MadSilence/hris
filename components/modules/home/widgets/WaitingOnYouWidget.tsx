@@ -89,6 +89,8 @@ const useDeck = () => {
   const week = useAutomationsWeek(canSeeAutomations);
   const save = useSaveHomeSettings();
   const [skipped, setSkipped] = useState<string[]>([]);
+  // Answered here and held on the server: gone from the deck at once, so nothing is left under the Undo toast.
+  const [answered, setAnswered] = useState<string[]>([]);
   const stored = settings.data?.homeSkipped;
   useEffect(() => {
     if (stored) setSkipped(stored);
@@ -103,8 +105,8 @@ const useDeck = () => {
         agreements: waiting.data?.agreements ?? [],
         envelopes: waiting.data?.envelopes ?? [],
         skipped,
-      }),
-    [waiting.data, week.data, skipped],
+      }).filter((card) => !answered.includes(card.key)),
+    [waiting.data, week.data, skipped, answered],
   );
 
   const keep = (next: string[]) => {
@@ -120,6 +122,8 @@ const useDeck = () => {
     deck,
     skip,
     read,
+    answer: (key: string) => setAnswered((keys) => [...keys, key]),
+    undo: (key: string) => setAnswered((keys) => keys.filter((k) => k !== key)),
     loading: waiting.isLoading,
     error: waiting.error,
     refetch: () => {
@@ -145,13 +149,14 @@ const useAnswers = () => {
     ]);
 
   return {
-    approve: (card: DeckCard): Promise<unknown> => {
+    approve: (card: DeckCard, onUndone: () => void): Promise<boolean> => {
       switch (card.kind) {
         case "TIME_OFF":
           return holdWithUndo({
             kind: "TIME_OFF_APPROVE",
             targetId: card.request.id,
             message: t("waitingOnYou.toasts.approved"),
+            onUndone,
             invalidate: invalidateLeave,
           });
         case "CANCELLATION":
@@ -159,6 +164,7 @@ const useAnswers = () => {
             kind: "TIME_OFF_CANCELLATION_CONFIRM",
             targetId: card.request.id,
             message: t("waitingOnYou.toasts.cancellationApproved"),
+            onUndone,
             invalidate: invalidateLeave,
           });
         case "AUTOMATION":
@@ -166,10 +172,11 @@ const useAnswers = () => {
             kind: "AUTOMATION_APPROVAL_APPROVE",
             targetId: card.task.id,
             message: t("waitingOnYou.toasts.automationApproved"),
+            onUndone,
             invalidate: invalidateApproval,
           });
         default:
-          return Promise.resolve();
+          return Promise.resolve(false);
       }
     },
     markDone: (card: DeckCard): Promise<unknown> => (card.kind === "TASK" ? tickTask(card.task) : Promise.resolve()),
@@ -506,7 +513,7 @@ const DecisionCard: React.FC<{
   return (
     <article
       data-deck-leaving={leaving ?? undefined}
-      className="relative flex h-full flex-col gap-1 rounded-panel bg-card px-5 py-[18px] shadow-deck [transform:rotate(-0.5deg)]"
+      className="relative flex h-full flex-col gap-1 rounded-panel bg-card px-5 py-[18px] shadow-deck"
     >
       <Link href={href} tabIndex={tab} className="flex min-w-0 items-center gap-2.5">
         <span
@@ -560,7 +567,9 @@ const DecisionDeck: React.FC<{
   preview?: boolean;
   onSkip: (key: string) => void;
   onRead: (key: string) => void;
-}> = ({ deck, preview, onSkip, onRead }) => {
+  onAnswered: (key: string) => void;
+  onUndone: (key: string) => void;
+}> = ({ deck, preview, onSkip, onRead, onAnswered, onUndone }) => {
   const t = useTranslations("home");
   const answers = useAnswers();
   const [leaving, setLeaving] = useState<{ key: string; how: "approve" | "skip" } | null>(null);
@@ -611,7 +620,12 @@ const DecisionDeck: React.FC<{
             card={front}
             preview={preview}
             leaving={leaving?.key === front.key ? leaving.how : null}
-            onApprove={() => leave("approve", () => answers.approve(front))}
+            onApprove={() =>
+              leave("approve", async () => {
+                const key = front.key;
+                if (await answers.approve(front, () => onUndone(key))) onAnswered(key);
+              })
+            }
             onDone={() => leave("approve", () => answers.markDone(front))}
             onSkip={() => leave("skip", () => onSkip(front.key))}
             onRead={() => leave("approve", () => onRead(front.key))}
@@ -629,7 +643,7 @@ const DecisionDeck: React.FC<{
  */
 export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
-  const { deck, skip, read, loading, error, refetch } = useDeck();
+  const { deck, skip, read, answer, undo, loading, error, refetch } = useDeck();
   const title = t("widgets.waitingOnYou.title");
   const inbox = size === "S" ? undefined : <WidgetLink href={NEEDS_ACTION_INBOX_HREF}>{t("waitingOnYou.inbox")}</WidgetLink>;
 
@@ -686,7 +700,7 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
 
   return (
     <WidgetCard title={title} size={size} aside={inbox}>
-      <DecisionDeck deck={deck} preview={preview} onSkip={skip} onRead={read} />
+      <DecisionDeck deck={deck} preview={preview} onSkip={skip} onRead={read} onAnswered={answer} onUndone={undo} />
     </WidgetCard>
   );
 };

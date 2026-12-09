@@ -302,7 +302,8 @@
   },
   "selection": {
     "selected": "Выбрано: {count}",
-    "clear": "Снять выбор"
+    "clear": "Снять выбор",
+    "askNoddo": "Спросить noddo"
   },
   "columns": {
     "pick": "Столбцы",

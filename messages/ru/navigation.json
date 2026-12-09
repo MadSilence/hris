@@ -8,9 +8,9 @@
     "calendar": "Календарь",
     "attendance": "Учёт времени",
     "salary": "Зарплата",
-    "processes": "Процессы",
+    "processes": "Жизненный цикл",
     "reviews": "Оценка",
-    "automations": "Автоматизации",
+    "automations": "Агенты и сценарии",
     "settings": "Настройки",
     "search": "Поиск",
     "companyHome": "{company} — главная",
@@ -24,10 +24,6 @@
     "chat": "Чат",
     "personal": "Личное",
     "company": "Компания"
-  },
-  "chat": {
-    "unavailableTitle": "Чат пока недоступен",
-    "unavailableLine": "Мы это делаем — настраивать пока нечего."
   },
   "public": {
     "nav": {

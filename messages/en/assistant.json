@@ -1,0 +1,262 @@
+{
+  "tab": {
+    "open": "Ask noddo",
+    "hide": "Hide noddo",
+    "shortcutMac": "⌘J",
+    "shortcutPc": "Ctrl J"
+  },
+  "panel": {
+    "label": "noddo",
+    "newChat": "New chat",
+    "yourChats": "Your chats",
+    "openInChat": "Open in Chat",
+    "renameChat": "Rename the chat",
+    "recent": "Recent chats",
+    "search": "Search",
+    "noChats": "No chats yet",
+    "noMatches": "Nothing called “{query}”"
+  },
+  "field": {
+    "label": "Message noddo",
+    "placeholder": "Ask, search or tell noddo what to do",
+    "attach": "Attach a file",
+    "speak": "Speak",
+    "send": "Send",
+    "stop": "Stop",
+    "keepVoice": "Keep the words",
+    "dropVoice": "Drop the words",
+    "removeContext": "Leave it out",
+    "removeFile": "Remove {name}"
+  },
+  "chip": {
+    "page": "About: {page}",
+    "pageCount": "About: {page} · {count}",
+    "named": "About: {name}",
+    "selection": "About: {what}"
+  },
+  "selection": {
+    "count": "{noun, select, people {{count, plural, one {# person selected} other {# people selected}}} documents {{count, plural, one {# document selected} other {# documents selected}}} tasks {{count, plural, one {# task selected} other {# tasks selected}}} other {{count, plural, one {# row selected} other {# rows selected}}}}",
+    "askNoddo": "Ask noddo"
+  },
+  "intro": {
+    "askAbout": "Ask about {page}",
+    "sees": "noddo sees this page — the list, the filters and what you select.",
+    "selectionTitle": "What should noddo do with {noun, select, people {{count, plural, one {this person} other {these # people}}} documents {{count, plural, one {this document} other {these # documents}}} tasks {{count, plural, one {this task} other {these # tasks}}} other {{count, plural, one {this row} other {these # rows}}}}?",
+    "selectionLine": "noddo works only with the {noun, select, people {people} documents {documents} tasks {tasks} other {rows}} you selected."
+  },
+  "ideas": {
+    "people": {
+      "one": "Who’s out next week?",
+      "two": "People without a manager",
+      "three": "Who joins this month?"
+    },
+    "selection": {
+      "one": "When were they last reviewed?",
+      "two": "Who is their manager?",
+      "three": "Compare their time off this year"
+    },
+    "calendar": {
+      "one": "Who’s out next week?",
+      "two": "Where is a team short-staffed?",
+      "three": "Public holidays this month"
+    },
+    "documents": {
+      "one": "Which documents expire soon?",
+      "two": "Who hasn’t signed the handbook?",
+      "three": "Contracts without a signature"
+    },
+    "agents": {
+      "one": "Did any of my agents find something today?",
+      "two": "Which flows failed this week?",
+      "three": "Make an agent for expiring documents"
+    },
+    "salary": {
+      "one": "Who has a change coming up?",
+      "two": "Average salary by team",
+      "three": "Who hasn’t had a raise in a year?"
+    },
+    "home": {
+      "one": "How many days off do I have left?",
+      "two": "What is waiting for me?",
+      "three": "Who’s out today?"
+    },
+    "other": {
+      "one": "What is waiting for me?",
+      "two": "Who’s out next week?",
+      "three": "How does time off work here?"
+    }
+  },
+  "message": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "askAgain": "Ask again",
+    "good": "Good answer",
+    "bad": "Bad answer",
+    "jumpToLatest": "Back to the latest message",
+    "nowOn": "Now on {page}"
+  },
+  "answer": {
+    "error": "We couldn’t get an answer. Your question is kept.",
+    "tryAgain": "Try again",
+    "notConnected": "noddo can’t answer yet — it isn’t connected. Your question is kept."
+  },
+  "draft": {
+    "label": "Drafted by AI — review before sending",
+    "applyLabel": "Drafted by AI — review before applying",
+    "to": "To",
+    "in": "In",
+    "inbox": "Inbox",
+    "email": "Email",
+    "edit": "Edit",
+    "send": "Send",
+    "apply": "Apply",
+    "sentTo": "Sent to {name}’s {channel, select, email {email} other {Inbox}} · {time}",
+    "applied": "Applied · {time}",
+    "from": "From {date}"
+  },
+  "pages": {
+    "chat": "Chat",
+    "home": "Home",
+    "people": "People",
+    "profile": "Profile",
+    "calendar": "Calendar",
+    "attendance": "Attendance",
+    "salary": "Salary",
+    "documents": "Documents",
+    "hub": "Company hub",
+    "lifecycle": "Lifecycle",
+    "reviews": "Reviews",
+    "reports": "Reports",
+    "agents": "Agents & flows",
+    "tasks": "Tasks",
+    "inbox": "Inbox",
+    "settings": "Settings"
+  },
+  "agent": {
+    "draft": "Draft",
+    "kindAgent": "Agent",
+    "kindFlow": "Flow",
+    "watches": "Watches",
+    "tellsWhen": "Tells you when",
+    "tellsIn": "Tells you in",
+    "channels": {
+      "inbox": "Inbox",
+      "email": "Email",
+      "chat": "Chat"
+    },
+    "inNoddo": "In noddo",
+    "note": "To change something, just tell noddo in the chat.",
+    "testRun": "Test run",
+    "turnOn": "Turn on",
+    "firstVersion": "{name} · first version",
+    "olderVersion": "{name} · version {version}",
+    "isOn": "{name} is on",
+    "onLine": "Watches {watches}. Tells you in {channels}.",
+    "openInAgents": "Open in Agents & flows",
+    "testRunLabel": "Test run · nothing was sent to anyone",
+    "wouldTell": "<b>{name}</b> would tell you now:",
+    "testRunEmpty": "Nothing to tell you right now.",
+    "fieldPlaceholder": "Change anything — just say it",
+    "testRunAsk": "Test run"
+  },
+  "chatScreen": {
+    "chats": "Chats",
+    "newChat": "New chat",
+    "searchChats": "Search chats",
+    "pinned": "Pinned",
+    "folders": "Folders",
+    "recents": "Recents",
+    "sortLabel": "Sort recents",
+    "newest": "Newest",
+    "byTab": "By tab",
+    "newestFirst": "Newest first",
+    "showAll": "Show all {count}",
+    "showLess": "Show less",
+    "hideColumn": "Hide chats",
+    "showColumn": "Show chats",
+    "more": "More",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "rename": "Rename",
+    "moveToFolder": "Move to folder",
+    "newFolder": "New folder",
+    "newFolderName": "New folder {number}",
+    "outOfFolder": "Out of the folder",
+    "delete": "Delete",
+    "deleteTitle": "Delete this chat?",
+    "deleteLine": "“{title}” and everything said in it will be gone.",
+    "deleted": "Chat deleted",
+    "startPlaceholder": "How can noddo help you today?",
+    "forYou": "For you today",
+    "search": {
+      "label": "Search chats",
+      "placeholder": "Search chats",
+      "esc": "esc",
+      "all": "All",
+      "recent": "Recent",
+      "count": "{count, plural, one {# chat} other {# chats}}",
+      "close": "Close"
+    },
+    "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Welcome}}{hasName, select, yes {, {name}} other {}}"
+  },
+  "preview": {
+    "working": "Checking time off for 6 people in Design",
+    "outAnswer": "Three people in Design are out next week, 7–11 Dec.",
+    "people": {
+      "one": {
+        "name": "Anna Lee",
+        "what": "Annual leave",
+        "when": "Mon 7 – Fri 11 Dec"
+      },
+      "two": {
+        "name": "Emma Brown",
+        "what": "Annual leave",
+        "when": "from Tue 8 Dec · back 4 Jan"
+      },
+      "three": {
+        "name": "Lucy Green",
+        "what": "Personal day",
+        "when": "Wed 9 Dec"
+      }
+    },
+    "openInCalendar": "Open in Calendar",
+    "draftIntro": "Here’s a message to Sarah Wilson, Anna’s manager, for her Inbox in noddo. Nothing is sent until you press Send.",
+    "draftTo": "Sarah Wilson",
+    "draftText": "Hi Sarah, Anna is on annual leave 7–11 Dec, the week of the Atlas launch. Could you plan who covers her design reviews that week? Thanks, Kate",
+    "noAccess": "You can’t see other people’s pay, so I can’t answer this.",
+    "cannotDo": "I can’t delete people. To end Ryan’s job, start an offboarding from his profile — it closes his account on the last day.",
+    "cannotDoLink": "Open Ryan’s profile",
+    "agentIntro": "Here’s an agent for that. Check it, then turn it on.",
+    "agent": {
+      "name": "Team coverage alerts",
+      "watches": "Time off requests, all teams",
+      "tellsWhen": "Half of a team or more is off on the same dates"
+    },
+    "agentChangedIntro": "Done — it now watches Design and Product only, and emails you too.",
+    "agentChangedWatches": "Time off requests in Design and Product",
+    "changeIntro": "Here’s the change for 3 people. Nothing changes until you press Apply.",
+    "plain": "Here’s what I found.",
+    "testRun": "Half of Design will be off 22–26 Dec — 3 of 6 people.",
+    "testRunIntro": "I ran it on today’s requests. Here’s what it would tell you now — nothing was sent.",
+    "forYou": {
+      "one": {
+        "title": "3 requests wait for you",
+        "line": "Olivia, Tom and Jack asked for time off in December.",
+        "link": "Review them",
+        "ask": "Show me the time off requests waiting for me"
+      },
+      "two": {
+        "title": "Ben Adams joins on 14 Dec",
+        "line": "His first week isn’t planned yet.",
+        "link": "Plan his first week",
+        "ask": "Plan Ben Adams’s first week"
+      },
+      "three": {
+        "title": "4 people haven’t signed the handbook",
+        "line": "The deadline is Friday.",
+        "link": "Remind them",
+        "ask": "Message the people who haven’t signed the handbook"
+      }
+    }
+  }
+}

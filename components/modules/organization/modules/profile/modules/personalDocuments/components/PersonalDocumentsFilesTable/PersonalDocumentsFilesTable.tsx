@@ -50,6 +50,7 @@ import { DOCUMENTS_DRAG_TYPE } from "../../utils/documentDrag";
 import { useShortDates } from "@/lib/date";
 import { Button } from "@/components/desact/button";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { useAssistant } from "@/components/modules/assistant";
 
 type PersonalDocumentsFilesTableProps = {
   documents: DocumentDTO[];
@@ -147,21 +148,23 @@ const Head: React.FC<{
 
 /*
  * Column widths: the name takes the rest and cuts with …, so the table fits a 1440 window with no sideways scroll. Each
- * width carries the 16 between columns.
+ * width carries the 16 between columns. Beside noddo's panel some pull in and Name may go down to 200.
  */
 const W = {
   check: "w-10",
   folder: "w-40",
-  category: "w-36",
+  category: "w-36 panel-open:w-32",
   expires: "w-[184px]",
-  visibility: "w-36",
+  visibility: "w-36 panel-open:w-[118px]",
   size: "w-24",
-  uploaded: "w-[120px]",
-  actions: "w-28",
+  uploaded: "w-[120px] panel-open:w-[110px]",
+  actions: "w-28 panel-open:w-24",
   actionsWide: "w-[248px]",
 } as const;
 /** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it. */
 const PX = { folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
+const PX_BESIDE_PANEL = { ...PX, category: 128, visibility: 118, uploaded: 110, actions: 96 } as const;
+const NAME_MIN_BESIDE_PANEL = 200;
 
 export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTableProps> = ({
   documents,
@@ -195,6 +198,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
     !hiddenColumns.includes(key) && (key !== "visibility" || showVisibility);
   const tSigning = useTranslations("signing");
   const t = useTranslations("organization");
+  const { open: besidePanel } = useAssistant();
   const shortDates = useShortDates();
   const wideActions = requestNewOnRow && Boolean(onRequestNew);
   const tCommon = useTranslations("common");
@@ -216,15 +220,16 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   const hiddenLabel = personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden");
   const visibleLabel = personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible");
 
+  const px = besidePanel ? PX_BESIDE_PANEL : PX;
   const fixedWidths = [
-    folderNames ? PX.folder : 0,
-    ...(["category", "expires", "visibility", "size", "uploaded"] as const).map((key) => (shows(key) ? PX[key] : 0)),
-    wideActions ? PX.actionsWide : PX.actions,
+    folderNames ? px.folder : 0,
+    ...(["category", "expires", "visibility", "size", "uploaded"] as const).map((key) => (shows(key) ? px[key] : 0)),
+    wideActions ? px.actionsWide : px.actions,
   ];
 
   return (
     <>
-    <DataTable checkbox={Boolean(selectedIds)} fixedWidths={fixedWidths}>
+    <DataTable checkbox={Boolean(selectedIds)} fixedWidths={fixedWidths} nameMin={besidePanel ? NAME_MIN_BESIDE_PANEL : undefined}>
       <TableHeader>
         <TableRow>
           {selectedIds && (

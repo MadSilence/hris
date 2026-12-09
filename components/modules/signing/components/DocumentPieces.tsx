@@ -16,7 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
-import { TruncatedText } from "@/components/ui/DataTable";
+import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /* The pieces every Documents list draws the same way, in one place so the tab, the section and the pickers cannot drift apart. */
 
@@ -101,7 +101,7 @@ export function DocumentName({ name, className }: { name: string; className?: st
         className,
       )}
     >
-      <TruncatedText text={name} />
+      <MiddleTruncate text={name} />
     </span>
   );
 }

@@ -23,8 +23,10 @@ import {
   scopesToChoice,
 } from "@/components/modules/settings/modules/roles/utils/rolePermissionsPayload";
 
-// Shared column template so the sticky header and every row line up. One column per ACCESS_ACTIONS.
-const GRID = "grid grid-cols-[minmax(0,1fr)_170px_170px_170px_170px] items-center gap-4";
+// Shared column template so the sticky header and every row line up. One column per ACCESS_ACTIONS. The resource
+// column keeps room to read; when the page is narrower (beside noddo's panel) the rows scroll sideways in the card,
+// and the minimum width carries the header's background across them.
+const GRID = "grid min-w-[60.5rem] grid-cols-[minmax(14rem,1fr)_170px_170px_170px_170px] items-center gap-4";
 
 // Dot before a cell's value: blue = unsaved change, gray = no access, green = granted.
 function dotClass(current: ScopeChoice, server: ScopeChoice): string {

@@ -206,15 +206,15 @@ describe("UploadDocumentForm", () => {
     expect(screen.getAllByText("contract.pdf")).toHaveLength(1);
   });
 
-  it("shortens a long file name and keeps the full name in the title", () => {
+  it("cuts a long file name in the middle, keeping its end, and names it in full", () => {
     renderForm();
 
     fireEvent.change(screen.getByLabelText(/^files$/i), { target: { files: [longFile] } });
 
-    const fileName = screen.getByTitle(longFile.name);
-
-    // One ellipsis character before the extension, never three dots.
-    expect(fileName).toHaveTextContent(/^573100011_840662625139539_2498625148756301642_n_ext…\.jpg$/);
+    // The cut is the stylesheet's: the head may shrink, the last characters and the extension never do.
+    const fileName = screen.getByLabelText(longFile.name);
+    expect(fileName).toHaveTextContent(longFile.name);
+    expect(fileName.lastElementChild).toHaveTextContent(/extra\.jpg$/);
   });
 
   it("removes a queued file", () => {

@@ -45,6 +45,7 @@ import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame"
 import { cn } from "@/lib/cn";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
+import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant } from "@/components/modules/assistant";
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
@@ -72,6 +73,11 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   const handleSignOut = useSignOut();
 
+  // noddo beside the page: not on the Chat screen, which is all AI, and not on the editor's canvas, which has its own.
+  const assistant = useAssistant();
+  const withAssistant = !canvas && !assistant.onChatScreen;
+  const panelOpen = withAssistant && assistant.open;
+
   // Non-GET calls through InternalApiClient announce a refusal this way (a failed read belongs to its own region).
   // Server actions have no window; mutations reach the same cards through showActionError.
   useEffect(() => {
@@ -97,7 +103,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   // hidden loses its label too.
   const allTopItems: (NavItem & { resources?: ResourceCode[]; widerThanSelf?: boolean; action?: AccessAction })[] = [
     { label: t("menu.home"), href: "/dashboard", icon: Home01Icon },
-    // The general AI chat is not drawn yet: the item opens the coming-soon page, always in the accent.
+    // The full-page AI, always in the accent.
     { label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true },
     { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
     // Where tasks assigned to me land, a preboarding's included once the person registers. Everyone has one.
@@ -166,11 +172,11 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   return (
     // The shell is exactly the window: a banner on top, then the sidebar + main row filling
     // the rest. Only `main` scrolls, and only when its page is taller — a banner never makes the window scroll.
-    <div className="flex h-dvh flex-col overflow-hidden bg-page">
+    <div className="flex h-dvh flex-col overflow-hidden bg-page" data-ai-panel={panelOpen ? "open" : undefined}>
       <ImpersonationBanner/>
       <OwnerEmailBanner/>
       <DemoBanner/>
-      <div className="relative grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+      <div className="relative grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)]">
       <Sidebar
         collapsed={canvas ? !canvasUnfolded : collapsed}
         onToggle={() => (canvas ? setCanvasUnfolded((current) => !current) : setCollapsed((current) => !current))}
@@ -209,6 +215,23 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
             {children}
           </div>
         </main>
+
+        {/* The panel pushes the page rather than covering it; closed, the column is the tab alone. */}
+        {withAssistant && (
+          <div
+            className={cn(
+              "relative min-h-0 transition-[width] duration-(--duration-dialog) ease-(--ease-standard) motion-reduce:transition-none",
+              panelOpen ? "w-(--ai-panel-width)" : "w-0",
+            )}
+          >
+            <AiEdgeTab className="absolute top-1/2 right-full z-20 -translate-y-1/2" />
+            <div className="h-full overflow-hidden">
+              <div className="h-full w-(--ai-panel-width)" inert={!panelOpen}>
+                <AiPanel />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <QuickSearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} appPages={appPages}/>
@@ -252,7 +275,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <ImpersonationProvider>
           <UserSettingsProvider>
             <AppFrameProvider>
-              <LayoutContent>{children}</LayoutContent>
+              <AssistantProvider>
+                <LayoutContent>{children}</LayoutContent>
+              </AssistantProvider>
             </AppFrameProvider>
           </UserSettingsProvider>
         </ImpersonationProvider>

@@ -204,3 +204,9 @@ against the 48 rule, the selection bar's colour, the Salary windows' size, an ex
 correction, "Base salary" ÷ 12, the screens still owed, and the small differences kept.
 **Blocks:** nothing
 
+
+## Q-75 — Answers on the AI package of 9 Dec · ai-panel, chat, agents-and-flows, page-with-panel-open · from code · 2026-12-09
+Written out in `handoffs/2026-12-09-answers-to-design/ANSWERS-2026-12-09.md`: the eleven questions answered for the
+stub that is built (what noddo sees, actions, "For you today", search, the AI step, what an agent watches, rights,
+Undo, MCP, one message a day, the placeholder). The screens are `built`; each spec's "Built" says what differs.
+**Blocks:** nothing

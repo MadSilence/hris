@@ -18,12 +18,16 @@ export const ListToolbar: React.FC<{
   className?: string;
 }> = ({ search, filter, archived, secondary, primary, className }) => (
   <div className={`flex items-center justify-between gap-4 ${className ?? ""}`}>
-    <div className="flex items-center gap-2">
-      <SearchBox value={search.value} onChange={search.onChange} />
-      {filter}
+    <div className="flex min-w-0 items-center gap-2">
+      <div className="shrink-0">
+        <SearchBox value={search.value} onChange={search.onChange} />
+      </div>
+      {/* One line always: filters that do not fit scroll sideways in their own strip, never the page. The padding keeps
+          a focus ring inside the strip's clip. */}
+      {filter ? <div className="scroll-thumb -m-1 flex min-w-0 items-center overflow-x-auto p-1">{filter}</div> : null}
     </div>
 
-    <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-center gap-3">
       {archived && (
         <ArchivedToggle
           count={archived.count}

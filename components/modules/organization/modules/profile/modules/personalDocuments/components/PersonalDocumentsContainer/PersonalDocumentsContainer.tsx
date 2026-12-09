@@ -79,6 +79,7 @@ import { uploadFileKey, type UploadDocumentFormValues, type UploadFileStatus } f
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useIsDemo } from "@/components/modules/demo";
+import { useAskAboutSelection } from "@/components/modules/assistant";
 
 type PersonalDocumentsContainerProps = {
   userId: string;
@@ -291,6 +292,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const [batchMoveOpen, setBatchMoveOpen] = useState(false);
   const visibleIds = useMemo(() => documents.map((d) => d.id), [documents]);
   const selectedIds = useMemo(() => [...selected].filter((id) => visibleIds.includes(id)), [selected, visibleIds]);
+  const askAboutSelected = useAskAboutSelection("documents", selectedIds.length);
   const clearSelection = React.useCallback(() => setSelected(new Set()), []);
   const toggleSelected = (id: string) =>
     setSelected((prev) => {
@@ -584,6 +586,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   <SelectionBar
                     count={selectedIds.length}
                     onClear={clearSelection}
+                    onAskNoddo={askAboutSelected}
                     extra={selectedIds.length < documents.length ? (
                       <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(new Set(visibleIds))}>
                         {t("documents.container.selectAll", { count: documents.length })}

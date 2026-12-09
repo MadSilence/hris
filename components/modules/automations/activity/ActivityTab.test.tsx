@@ -139,7 +139,7 @@ describe("Activity", () => {
     slice = { ...slice, content: [], outsideScope: 0, counts: { ...counts, all: 0 } };
     const { onGoToAutomations } = renderTab();
 
-    fireEvent.click(screen.getByRole("button", { name: "Go to automations" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to Agents & flows" }));
     expect(onGoToAutomations).toHaveBeenCalled();
   });
 

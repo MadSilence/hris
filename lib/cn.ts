@@ -16,7 +16,7 @@ const twMerge = extendTailwindMerge({
         "home-badge-day", "home-day", "home-greeting", "home-input", "home-micro", "home-pill",
         "home-sentence", "home-sentence-m", "home-sentence-l",
         "hub-celebration", "hub-cover", "hub-doc-title", "hub-sheet-title", "hub-heading", "hub-hero", "hub-reading", "hub-stat", "hub-title",
-        "hub-pinned", "hub-card", "hub-tile", "hub-ask", "hub-small", "hub-lead",
+        "hub-pinned", "hub-card", "hub-tile", "hub-small", "hub-lead",
         "leave-balance", "leave-dates", "profile-name", "profile-job", "account-section", "task-title", "task-body",
         "status-tile", "status-line",
       ],

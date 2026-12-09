@@ -6,19 +6,30 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
+import { Icon } from "@/components/desact/icon";
+import { Activity01Icon } from "@hugeicons/core-free-icons";
+import { useAgents } from "@/components/modules/assistant";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
+import { useAutomations } from "@/components/modules/automations/hooks";
+import { inScope } from "./listModel";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { ActivityTab, isActivityChip } from "@/components/modules/automations/activity";
 import { AutomationsListContainer } from "./AutomationsListContainer";
-import { NewAutomationDialog } from "./NewAutomationDialog";
+import { NewAutomationDialog, TemplatesTab } from "./NewAutomationDialog";
 import PageTitle from "@/components/layout/PageTitle";
 
-type Tab = "automations" | "activity";
+type Tab = "mine" | "company" | "templates" | "activity";
+
+const tabOf = (value: string | null, canManage: boolean): Tab =>
+  value === "activity" || value === "templates" ? value : value === "company" && canManage ? "company" : "mine";
 
 /**
- * Sidebar → Automations: the header, the tabs Automations | Activity, and the tab. The address carries the tab and
- * Activity's deep link — `?tab=activity&automation=<id>&run=<id>` (`&chip=FAILED&why=1` from a card's "See why").
+ * Sidebar → Agents & flows: the header, the tabs Mine · Company · Templates | Activity, and the tab. The address
+ * carries the tab and Activity's deep link — `?tab=activity&automation=<id>&run=<id>` (`&chip=FAILED&why=1` from a
+ * card's "See why").
  *
- * Gated by the page (`SETTINGS.AUTOMATIONS` VIEW); MANAGE decides the Add button, the menus and the card buttons.
+ * Gated by the page (`SETTINGS.AUTOMATIONS` VIEW); MANAGE decides Create, the menus, the card buttons and the Company
+ * tab — without it a reader sees what they own and the templates.
  */
 export const AutomationsPage: React.FC = () => {
   const t = useTranslations("automationsList");
@@ -27,7 +38,12 @@ export const AutomationsPage: React.FC = () => {
   const params = useSearchParams();
   const canManage = useCanAccess("SETTINGS.AUTOMATIONS", "MANAGE");
 
-  const tab: Tab = params.get("tab") === "activity" ? "activity" : "automations";
+  const tab: Tab = tabOf(params.get("tab"), canManage);
+  const { agents } = useAgents();
+  const { user: viewer } = useCurrentUser();
+  const all = useAutomations();
+  const mineCount = inScope(all.data ?? [], "mine", viewer?.id).length + agents.length;
+  const companyCount = (all.data ?? []).length;
   const automationId = params.get("automation");
   const runId = params.get("run");
   const chip = params.get("chip");
@@ -59,7 +75,7 @@ export const AutomationsPage: React.FC = () => {
           <p className="text-body text-tertiary">{t("page.description")}</p>
           {!canManage ? <p className="mt-2 text-body text-tertiary">{t("page.viewOnly")}</p> : null}
         </div>
-        {canManage && tab === "automations" ? (
+        {canManage && tab !== "activity" ? (
           <Button glyph="add" type="button" onClick={() => openNew(false)}>
             {t("page.add")}
           </Button>
@@ -72,22 +88,38 @@ export const AutomationsPage: React.FC = () => {
           setParams(
             value === "activity"
               ? { tab: "activity" }
-              : { tab: null, automation: null, run: null, chip: null, why: null },
+              : { tab: value === "mine" ? null : value, automation: null, run: null, chip: null, why: null },
           )
         }
       >
-        <TabsList>
-          <TabsTrigger value="automations">
-            {t("page.tabs.automations")}
+        <TabsList aria-label={t("page.tabs.label")}>
+          <TabsTrigger value="mine">
+            {t("page.tabs.mine")}
+            <span className="text-tertiary tabular-nums">{mineCount}</span>
           </TabsTrigger>
-          <TabsTrigger value="activity">
+          {canManage ? (
+            <TabsTrigger value="company">
+              {t("page.tabs.company")}
+              <span className="text-tertiary tabular-nums">{companyCount}</span>
+            </TabsTrigger>
+          ) : null}
+          <TabsTrigger value="templates">{t("page.tabs.templates")}</TabsTrigger>
+          <span aria-hidden className="mx-1 h-5 w-px self-center bg-divider" />
+          {/* Activity is another kind of page: plain text with its icon, no pill. */}
+          <TabsTrigger
+            value="activity"
+            className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:text-accent-text data-[state=active]:shadow-none"
+          >
+            <Icon icon={Activity01Icon} size="sm" />
             {t("page.tabs.activity")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {tab === "automations" ? (
-        <AutomationsListContainer canManage={canManage} onOpenNew={openNew} />
+      {tab === "mine" || tab === "company" ? (
+        <AutomationsListContainer key={tab} scope={tab} agents={agents} canManage={canManage} onOpenNew={openNew} />
+      ) : tab === "templates" ? (
+        <TemplatesTab />
       ) : (
         <ActivityTab
           // A new chip from the address (a card's "See why") starts the tab afresh. The automation pill does not: keyed

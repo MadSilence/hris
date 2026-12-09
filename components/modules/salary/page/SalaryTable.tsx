@@ -16,13 +16,14 @@ export type SalaryColumn = { key: string; label: string; icon?: IconSvgElement; 
 
 /**
  * The tabs' grids. Person gives up to 60 of its 320 before the window scrolls sideways, so both tabs fit a 1440 screen
- * with the sidebar open.
+ * with the sidebar open. The pay period's tracks live in the stylesheet: beside noddo's panel they pull in so all five
+ * columns still fit.
  */
-export const PAY_PERIOD_GRID = "minmax(260px,320px) repeat(4,190px) 60px minmax(0,1fr)";
+export const PAY_PERIOD_GRID = "var(--salary-pay-period-grid)";
 export const SALARIES_GRID = "minmax(260px,320px) 190px 170px 170px 260px minmax(0,1fr)";
 /** The least width of each grid's tracks, under which it scrolls sideways. */
-export const PAY_PERIOD_MIN = 260 + 4 * 190 + 60;
-export const SALARIES_MIN = 260 + 190 + 170 + 170 + 260;
+export const PAY_PERIOD_MIN = "var(--salary-pay-period-min)";
+export const SALARIES_MIN = `${260 + 190 + 170 + 170 + 260}px`;
 
 export const profileTab = (id: string, tab: "salary" | "attendance") => `/organization/people/${id}/${tab}`;
 
@@ -37,15 +38,18 @@ export function SalaryGrid({
   children,
   label,
   minWidth,
+  footer,
 }: {
   columns: SalaryColumn[];
   template: string;
-  /** The tracks' least width, the edges added here. */
-  minWidth: number;
+  /** The tracks' least width as a CSS length, the edges added here. */
+  minWidth: string;
   /** Instead of rows: a state centred in the free area under the titles. */
   overlay?: ReactNode;
   children?: ReactNode;
   label: string;
+  /** Pinned under the rows; it scrolls sideways with the columns, so each figure stays under its own. */
+  footer?: ReactNode;
 }) {
   return (
     <div
@@ -53,7 +57,7 @@ export function SalaryGrid({
       aria-label={label}
       className="people-grid scroll-thumb @container relative flex min-h-0 flex-1 flex-col overflow-auto"
     >
-      <div className="flex min-h-full flex-col" style={{ minWidth: `calc(${minWidth}px + 2 * var(--edge))` }}>
+      <div className="flex min-h-full flex-col" style={{ minWidth: `calc(${minWidth} + 2 * var(--edge))` }}>
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
           {columns.map((c) => (
             <span
@@ -74,6 +78,7 @@ export function SalaryGrid({
         ) : (
           <div role="rowgroup">{children}</div>
         )}
+        {footer && !overlay ? <div className="sticky bottom-0 mt-auto bg-card px-(--edge) pt-2">{footer}</div> : null}
       </div>
     </div>
   );

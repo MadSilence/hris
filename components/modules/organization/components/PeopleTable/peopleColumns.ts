@@ -44,21 +44,41 @@ const SYSTEM_TRACKS: Record<string, Track> = {
 
 const OTHER_TRACK = free(160, 1);
 
+/**
+ * With noddo's panel beside the page every column may pull in to these widths and they share what is left evenly;
+ * past them the table scrolls sideways as it does anyway. A column not named here gives up a fifth of its width.
+ */
+const COMPACT_MIN: Record<string, number> = {
+  first_name: 196,
+  job: 150,
+  department: 100,
+  team: 100,
+  manager: 128,
+  hire_date: 104,
+  status: 90,
+};
+
+const compactTrack = (key: string | null, track: Track): Track => {
+  const min = (key && COMPACT_MIN[key]) || Math.round(track.min * 0.8);
+  return free(min, key === "first_name" ? 1.5 : 1);
+};
+
 const sysKey = (id: string): string | null => (id.startsWith("sys:") ? id.slice(4) : null);
 
-export function columnTrack(id: string): Track {
+export function columnTrack(id: string, compact = false): Track {
   const key = sysKey(id);
-  return (key && SYSTEM_TRACKS[key]) || OTHER_TRACK;
+  const track = (key && SYSTEM_TRACKS[key]) || OTHER_TRACK;
+  return compact ? compactTrack(key, track) : track;
 }
 
 /** The grid's columns for these visible columns, the checkbox first. */
-export function gridTemplate(ids: string[]): string {
-  return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id).css)].join(" ");
+export function gridTemplate(ids: string[], compact = false): string {
+  return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id, compact).css)].join(" ");
 }
 
 /** The least width of the columns — under it the table scrolls sideways with the checkbox and Name held. */
-export function gridMinWidth(ids: string[]): number {
-  return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id).min, 0);
+export function gridMinWidth(ids: string[], compact = false): number {
+  return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id, compact).min, 0);
 }
 
 /** The icon before a column title: the system columns as drawn; the rest by their kind. */

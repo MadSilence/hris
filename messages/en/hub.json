@@ -31,16 +31,13 @@
     "emptyWrite": "Write the first post",
     "emptyAddPage": "Add a page"
   },
-  "ask": {
-    "placeholder": "Ask about policies, offices, benefits — or search news",
-    "handbookPlaceholder": "Ask the handbook, or search pages",
-    "send": "Ask",
-    "askRow": "Ask noddo: “{text}”",
+  "search": {
+    "placeholder": "Search pages and news",
+    "handbookPlaceholder": "Search pages",
     "noResults": "Nothing found for “{text}”",
     "groups": {
       "pages": "Pages",
-      "news": "News",
-      "ask": "Ask noddo"
+      "news": "News"
     }
   },
   "news": {

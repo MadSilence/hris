@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { formatBytes } from "../../../utils/formatBytes";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 
@@ -76,25 +77,6 @@ export interface UploadDocumentFormProps {
 
 const ROOT_FOLDER_ID = "root";
 const NO_CATEGORY_ID = "none";
-const MAX_FILE_NAME_LENGTH = 56;
-
-/** A long name cut in the middle, the extension kept: "Employment contract…pdf" — one ellipsis character, not three dots. */
-export function shortenFileName(fileName: string) {
-  if (fileName.length <= MAX_FILE_NAME_LENGTH) return fileName;
-
-  const lastDotIndex = fileName.lastIndexOf(".");
-  const hasExtension = lastDotIndex > 0 && lastDotIndex < fileName.length - 1;
-
-  if (!hasExtension) {
-    return `${fileName.slice(0, MAX_FILE_NAME_LENGTH - 1).trimEnd()}…`;
-  }
-
-  const extension = fileName.slice(lastDotIndex);
-  const baseName = fileName.slice(0, lastDotIndex);
-  const availableBaseLength = MAX_FILE_NAME_LENGTH - extension.length - 1;
-
-  return `${baseName.slice(0, availableBaseLength).trimEnd()}…${extension}`;
-}
 
 export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   initialFiles = [],
@@ -261,7 +243,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                 >
                   <FileTypeTile mimeType={file.type} name={file.name} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-body font-medium text-primary" title={file.name}>{shortenFileName(file.name)}</span>
+                    <MiddleTruncate text={file.name} className="text-body font-medium text-primary" />
                     {status?.state === "failed" && (
                       <span className="text-hint text-status-declined-text">{status.message}</span>
                     )}

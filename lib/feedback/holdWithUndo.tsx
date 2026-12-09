@@ -65,6 +65,7 @@ export const holdWithUndo = async ({
   message,
   invalidate,
   quietRefusal = false,
+  onUndone,
 }: {
   kind: HeldActionKind;
   /** The id the direct endpoint takes in its path. */
@@ -77,6 +78,8 @@ export const holdWithUndo = async ({
   invalidate: Invalidate;
   /** The caller shows a refusal itself (a window with its own red line), so no card slides in. */
   quietRefusal?: boolean;
+  /** Undo was pressed: a caller that hid the answered item brings it back. */
+  onUndone?: () => void;
 }): Promise<boolean> => {
   const held = await call(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }));
   if (held === null) return false;
@@ -101,6 +104,7 @@ export const holdWithUndo = async ({
         onUndo={() => {
           if (!settle()) return;
           toast.dismiss(ownId);
+          onUndone?.();
           void (async () => {
             const result = await call(() => cancelHeldActionAction(id));
             // A 409 reads "Already applied" from the catalogue — the one refusal an Undo can meet that is not a fault.

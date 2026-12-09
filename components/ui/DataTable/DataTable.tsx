@@ -17,6 +17,8 @@ type DataTableProps = Omit<React.ComponentProps<"table">, "ref"> & {
   checkbox?: boolean;
   /** The widths, in px, of every other column that has one set (its header's `w-…`). */
   fixedWidths?: number[];
+  /** The least width of a flexible column, when a page narrows it further than usual — beside noddo's panel. */
+  nameMin?: number;
   /**
    * How many columns have no width and share the free space, Name included (default 1). Each is held at
    * {@link NAME_COLUMN_MIN} at least.
@@ -43,6 +45,7 @@ export function DataTable({
   checkbox = false,
   fixedWidths = [],
   flexibleColumns = 1,
+  nameMin = NAME_COLUMN_MIN,
   scroll = "x",
   surface = "page",
   scrollRef,
@@ -74,7 +77,7 @@ export function DataTable({
 
   const checkboxWidth = checkbox ? CHECKBOX_COLUMN : 0;
   const minWidth =
-    checkboxWidth + fixedWidths.reduce((sum, w) => sum + w, 0) + Math.max(1, flexibleColumns) * NAME_COLUMN_MIN;
+    checkboxWidth + fixedWidths.reduce((sum, w) => sum + w, 0) + Math.max(1, flexibleColumns) * nameMin;
 
   return (
     <div

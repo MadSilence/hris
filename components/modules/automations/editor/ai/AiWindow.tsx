@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Alert02Icon, ArrowUp02Icon, SparklesIcon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { AttachButton, FileChip, MicButton, useVoice, type AttachedFile } from "@/components/modules/assistant";
 import type { AiReply, AiTurn } from "./noddoAiDraft";
 
 /** "Drafted by AI — review before turning on". */
@@ -104,7 +105,7 @@ export const AiWindow: React.FC<{
 
 /**
  * The reply box of the noddo AI window, pinned to the bottom. The send button is never greyed: with nothing typed it
- * puts the focus in the field. ⌘/Ctrl + Enter sends too.
+ * puts the focus in the field. ⌘/Ctrl + Enter sends too. "+" and the microphone are the same as in every AI field.
  */
 export const AiComposer: React.FC<{
   value: string;
@@ -114,18 +115,28 @@ export const AiComposer: React.FC<{
 }> = ({ value, busy, onChange, onSubmit }) => {
   const t = useTranslations("automationsEditor");
   const ref = React.useRef<HTMLTextAreaElement>(null);
+  const [files, setFiles] = React.useState<AttachedFile[]>([]);
+  const voice = useVoice(value, onChange, useLocale());
   const send = () => {
-    if (busy) return;
+    if (busy || voice.listening) return;
     const prompt = value.trim();
     if (!prompt) {
       ref.current?.focus();
       return;
     }
     onSubmit(prompt);
+    setFiles([]);
   };
   return (
     <div className="shrink-0 border-t border-divider px-5 pt-4 pb-5">
-      <div className="flex items-end gap-2 rounded-control border border-strong bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
+      {files.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-2">
+          {files.map((file, i) => (
+            <FileChip key={`${file.name}-${i}`} file={file} onRemove={() => setFiles(files.filter((_, j) => j !== i))} />
+          ))}
+        </div>
+      )}
+      <div className="flex items-end gap-1 rounded-control border border-strong bg-card px-3 py-2.5 transition-[border-color,box-shadow] duration-(--duration-hover) hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
         <textarea
           ref={ref}
           value={value}
@@ -142,7 +153,11 @@ export const AiComposer: React.FC<{
           }}
           className="field-sizing-content max-h-36 min-h-8 min-w-0 flex-1 resize-none self-center overflow-y-auto bg-transparent py-1.5 text-body text-primary outline-none placeholder:text-tertiary"
         />
-        <Button type="button" size="icon-sm" onClick={send} loading={busy} aria-label={t("ai.send")}>
+        <AttachButton
+          onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
+        />
+        <MicButton supported={voice.supported} onClick={voice.listening ? voice.keep : voice.start} />
+        <Button type="button" size="icon-sm" onClick={send} loading={busy} aria-label={t("ai.send")} className="mb-1 ml-1">
           {!busy && <Icon icon={ArrowUp02Icon} size="sm" />}
         </Button>
       </div>

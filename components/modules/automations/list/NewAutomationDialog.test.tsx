@@ -6,6 +6,13 @@ import { NewAutomationDialog } from "./NewAutomationDialog";
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 
+const ask = jest.fn();
+jest.mock("@/components/modules/assistant", () => ({
+  ...jest.requireActual("@/components/modules/assistant"),
+  useAssistant: () => ({ ...jest.requireActual("@/components/modules/assistant").useAssistant(), ask }),
+}));
+
+
 const template = (key: string, name: string, category: string): AutomationTemplate => ({
   key,
   name,
@@ -28,6 +35,7 @@ jest.mock("./seams", () => ({
 
 beforeEach(() => {
   push.mockReset();
+  ask.mockReset();
   templates = {
     isLoading: false,
     error: null,
@@ -43,7 +51,7 @@ describe("New automation", () => {
   it("lists the templates with what starts them and what they do, and filters by category", () => {
     render(<NewAutomationDialog open onOpenChange={jest.fn()} />);
 
-    expect(screen.getByRole("heading", { name: "New automation" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New agent or flow" })).toBeInTheDocument();
     expect(screen.getAllByText("7 days before the hire date")).toHaveLength(3);
     // Line 2 says what a template does: a known template its own line, another its first step's title.
     expect(screen.getByText("Tell their manager")).toBeInTheDocument();
@@ -57,15 +65,17 @@ describe("New automation", () => {
     expect(screen.queryByRole("link", { name: /Birthday/ })).not.toBeInTheDocument();
   });
 
-  it("starts from scratch, or from a prompt for noddo AI", () => {
-    render(<NewAutomationDialog open onOpenChange={jest.fn()} />);
+  it("starts from scratch, or hands the prompt to noddo in the panel", () => {
+    const onOpenChange = jest.fn();
+    render(<NewAutomationDialog open onOpenChange={onOpenChange} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Start from scratch" }));
     expect(push).toHaveBeenLastCalledWith("/automations/new");
 
     fireEvent.change(screen.getByLabelText("Describe what should happen"), { target: { value: "Tell HR & the manager" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
-    expect(push).toHaveBeenLastCalledWith("/automations/new?ai=Tell%20HR%20%26%20the%20manager");
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(ask).toHaveBeenCalledWith("Tell HR & the manager");
   });
 
   it("keeps the AI field and Start from scratch when the templates do not load", () => {

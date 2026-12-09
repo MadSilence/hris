@@ -20,6 +20,12 @@
 }
 
 /*
+ * While the AI panel is open the page is narrower: a block that has a tighter form takes it
+ * (`px-3 panel-open:px-[9px]`). The shell carries `data-ai-panel="open"`.
+ */
+@custom-variant panel-open (&:where([data-ai-panel="open"] *));
+
+/*
  * The package names the families ("Inter"); next/font serves them under generated names
  * (`styles/fonts/fonts.ts`). Same stacks as tokens.css otherwise.
  */
@@ -36,6 +42,23 @@
 :root {
   --page-padding-y: 32px;
   --page-fill-height: calc(100cqh - 2 * var(--page-padding-y));
+}
+
+/*
+ * The AI panel's width follows the window and cannot be dragged; the page gives up exactly this much.
+ */
+:root { --ai-panel-width: 360px; }
+@media (min-width: 1360px) { :root { --ai-panel-width: 400px; } }
+@media (min-width: 1600px) { :root { --ai-panel-width: 480px; } }
+
+/* Salary's pay-period grid; beside the panel its columns pull in so all five still fit. */
+:root {
+  --salary-pay-period-grid: minmax(260px, 320px) repeat(4, 190px) 60px minmax(0, 1fr);
+  --salary-pay-period-min: 1080px;
+}
+[data-ai-panel="open"] {
+  --salary-pay-period-grid: minmax(250px, 320px) repeat(4, 150px) 44px minmax(0, 1fr);
+  --salary-pay-period-min: 894px;
 }
 
 /*
@@ -384,6 +407,10 @@
   /* Home's AI box: closed, a soft drop only; open, the focus halo and a deeper drop. */
   --shadow-ai-box: 0 10px 32px rgba(11, 11, 12, 0.1);
   --shadow-ai-box-open: 0 0 0 3px var(--accent-muted), 0 10px 32px rgba(11, 11, 12, 0.14);
+  /* The AI tab on the window's right edge: a drop thrown to the left, onto the page. */
+  --shadow-edge-tab: -4px 0 14px rgba(11, 11, 12, 0.08);
+  /* The round "back to the latest message" button over a long chat. */
+  --shadow-jump: 0 1px 2px rgba(11, 11, 12, 0.05), 0 4px 12px rgba(11, 11, 12, 0.08);
   /* The selection bar: its shadow tinted with the company colour, a product-wide rule. */
   --shadow-selection: 0 4px 16px color-mix(in srgb, var(--accent) 16%, transparent);
   /* The automations editor: a picked segment of a window's switch, and the small
@@ -586,8 +613,6 @@
   --text-hub-tile: 15px;
   --text-hub-tile--line-height: 18px;
   --text-hub-tile--font-weight: 500;
-  --text-hub-ask: 15px;
-  --text-hub-ask--line-height: 20px;
   --text-hub-small: 13px;
   --text-hub-small--line-height: 20px;
   --text-hub-lead: 16px;

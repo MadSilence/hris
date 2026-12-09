@@ -4,6 +4,11 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-09** — **The AI package built, on a stub** (no model; agents kept in the browser; each screen's "Built"
+  says what differs; not walked yet). New in the code: `components/modules/assistant/` (the edge tab, the panel, the
+  Chat screen, `AiField` — the one AI input with "+" and the microphone), `components/ui/MiddleTruncate` with
+  `lib/middleCut` (one middle-cut for file names), "Ask noddo" in `SelectionBar`, and the `panel-open:` variant —
+  how a page fits beside the panel, in `rules/DESIGN_SYSTEM.md`.
 - **2026-12-08** — **Your rounds of 4 and 8 Dec built** (each screen's "Built" says what differs; not walked yet,
   pictures owed; open points `(claude)/NEED_TO_DISCUSS.md` § 68, several are for you: A3, A5, A6, A7, A10). Shared
   pieces new in the code: `components/ui/StatusHero` (the Subscription top block), `components/ui/PronounsField`,

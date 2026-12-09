@@ -16,6 +16,13 @@ jest.mock("@/components/providers/CurrentUserProvider", () => ({
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 
+const ask = jest.fn();
+jest.mock("@/components/modules/assistant", () => ({
+  ...jest.requireActual("@/components/modules/assistant"),
+  useAssistant: () => ({ ...jest.requireActual("@/components/modules/assistant").useAssistant(), ask }),
+}));
+
+
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   duplicateAutomationAction: jest.fn(),
   archiveAutomationAction: jest.fn(),
@@ -107,6 +114,7 @@ const renderList = (canManage = true) => {
 
 beforeEach(() => {
   push.mockReset();
+  ask.mockReset();
   archivedCount = 0;
   listState = { isLoading: false, error: null };
   list = [
@@ -177,14 +185,14 @@ describe("the cards", () => {
 });
 
 describe("the filters", () => {
-  it("narrow by status chip and by search, and clear back", () => {
+  it("narrow by status and by search, and clear back", () => {
     renderList();
 
-    fireEvent.click(screen.getByRole("button", { name: "Drafts" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Drafts" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "laptop" } });
-    expect(screen.getByText("No automations match")).toBeInTheDocument();
+    expect(screen.getByText("No agents or flows match")).toBeInTheDocument();
     expect(screen.getByText("Try fewer filters.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
@@ -205,27 +213,63 @@ describe("the filters", () => {
   });
 });
 
+describe("Mine and the kinds", () => {
+  const agent = {
+    id: "g1",
+    name: "Team coverage",
+    watches: "Time off requests in Design",
+    tellsWhen: "Half of a team is off",
+    tellsIn: ["inbox" as const],
+    status: "on" as const,
+    createdAt: "2026-12-01T10:00:00Z",
+    chatId: null,
+    feed: [],
+  };
+
+  it("Mine keeps what the reader owns, with their agents first", () => {
+    list = [summary({ id: "m", name: "Mine", owner: { id: "viewer", name: "Me" } }), summary({ id: "o", name: "Others'" })];
+    render(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" agents={[agent]} />);
+
+    expect(screen.getByTestId("agent-card")).toHaveTextContent("Team coverage");
+    expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "Others'" })).not.toBeInTheDocument();
+  });
+
+  it("the kind chips split agents from flows", () => {
+    list = [summary({ id: "m", name: "Mine", owner: { id: "viewer", name: "Me" } })];
+    render(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" agents={[agent]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(screen.queryByTestId("automation-card")).not.toBeInTheDocument();
+    expect(screen.getByTestId("agent-card")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Flows" }));
+    expect(screen.queryByTestId("agent-card")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
+  });
+});
+
 describe("the states", () => {
   it("nothing yet — the AI field and the two ways, no toolbar", () => {
     list = [];
     const { onOpenNew } = renderList();
 
-    expect(screen.getByText("No automations yet")).toBeInTheDocument();
+    expect(screen.getByText("No agents or flows yet")).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Search" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pick a template" }));
     expect(onOpenNew).toHaveBeenCalledWith(true);
 
     fireEvent.change(screen.getByLabelText("Describe what should happen"), { target: { value: "Remind managers" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
-    expect(push).toHaveBeenLastCalledWith("/automations/new?ai=Remind%20managers");
+    expect(ask).toHaveBeenLastCalledWith("Remind managers");
   });
 
   it("an error, with a way to try again", () => {
     listState = { isLoading: false, error: new Error("boom") };
     renderList();
 
-    expect(screen.getByText("We couldn't load automations")).toBeInTheDocument();
-    expect(screen.getByText("Your automations keep running.")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load agents and flows")).toBeInTheDocument();
+    expect(screen.getByText("They keep running. Try again in a moment.")).toBeInTheDocument();
   });
 });
 

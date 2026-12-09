@@ -18,7 +18,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { createHubPageAction } from "../actions";
 import { hubQueryKeys, useHubHome, useInvalidateHub } from "../hooks";
-import { HubAskBox, HubHeading, HubLoadError, HubPage, HubSegmented, HubState, HubTitle, LoadingBlock, NewSectionDialog, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
+import { HubSearchBox, HubHeading, HubLoadError, HubPage, HubSegmented, HubState, HubTitle, LoadingBlock, NewSectionDialog, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
 import { CelebrationStrip } from "./CelebrationStrip";
 import { AgreeCallout, HandbookSectionCard, orderSectionCards, SavedPopover, SectionLinkArrow, useFeedScope } from "./HomeParts";
 
@@ -118,7 +118,7 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 panel-open:grid-cols-1">
             {cards.map((section) => (
               <HandbookSectionCard key={section.id} section={section} />
             ))}
@@ -239,7 +239,7 @@ export const HubHomeContainer: React.FC = () => {
         </span>
       </div>
 
-      <HubAskBox className="mt-8" placeholder={t("ask.placeholder")} />
+      <HubSearchBox className="mt-7" placeholder={t("search.placeholder")} />
 
       {data && <CelebrationStrip flags={data.celebrations} />}
 
@@ -283,7 +283,7 @@ export const HubHomeContainer: React.FC = () => {
           />
         </div>
       ) : (
-        <div className="mt-12 grid grid-cols-1 gap-16 min-[1280px]:grid-cols-[7fr_5fr]">
+        <div className="mt-12 grid grid-cols-1 gap-16 min-[1280px]:grid-cols-[7fr_5fr] panel-open:gap-8 panel-open:min-[1280px]:grid-cols-[7fr_4fr]">
           <NewsColumn home={data} scope={scope} onScope={setScope} />
           <HandbookColumn home={data} manager={manager} adding={newPage.busy} onAddPage={() => void newPage.create()} />
         </div>

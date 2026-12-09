@@ -302,7 +302,8 @@
   },
   "selection": {
     "selected": "{count} selected",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "askNoddo": "Ask noddo"
   },
   "columns": {
     "pick": "Columns",

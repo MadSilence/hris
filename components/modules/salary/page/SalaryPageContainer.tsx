@@ -389,7 +389,32 @@ function PayPeriodTab({
         {pillCounts ? <CurrencyPills counts={pillCounts} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
       </div>
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
-        <SalaryGrid columns={columns} template={PAY_PERIOD_GRID} minWidth={PAY_PERIOD_MIN} overlay={state.overlay} label={t("page.tabs.payPeriod")}>
+        <SalaryGrid
+          columns={columns}
+          template={PAY_PERIOD_GRID}
+          minWidth={PAY_PERIOD_MIN}
+          overlay={state.overlay}
+          label={t("page.tabs.payPeriod")}
+          footer={
+            data && totals.length > 0 ? (
+              <PinnedTotal
+                className="-mx-3"
+                gridTemplate={PAY_PERIOD_GRID}
+                rows={shownTotals.map((total) => ({
+                  key: total.currency,
+                  label: t("page.total", { currency: total.currency }),
+                  note: t("page.people", { count: total.people }),
+                  cells: totalCells(total),
+                }))}
+                footer={
+                  shownTotals.length < totals.length ? (
+                    <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
+                  ) : null
+                }
+              />
+            ) : null
+          }
+        >
           {state.loading
             ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={PAY_PERIOD_GRID} cells={4} />)
             : groups
@@ -405,23 +430,7 @@ function PayPeriodTab({
               : rows.map(row)}
         </SalaryGrid>
       </div>
-      {data && totals.length > 0 && !state.overlay ? (
-        <PinnedTotal
-          className="-mx-3 mt-2 flex-none"
-          gridTemplate={PAY_PERIOD_GRID}
-          rows={shownTotals.map((total) => ({
-            key: total.currency,
-            label: t("page.total", { currency: total.currency }),
-            note: t("page.people", { count: total.people }),
-            cells: totalCells(total),
-          }))}
-          footer={
-            shownTotals.length < totals.length ? (
-              <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
-            ) : null
-          }
-        />
-      ) : null}
+
       {periodsOf ? (
         <PayPeriodsDialog
           open
@@ -542,7 +551,40 @@ function SalariesTab({
         {pillCounts ? <CurrencyPills counts={pillCounts} value={view.currency} onChange={onCurrency} /> : <span className="block h-8" />}
       </div>
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
-        <SalaryGrid columns={columns} template={SALARIES_GRID} minWidth={SALARIES_MIN} overlay={state.overlay} label={t("page.tabs.salaries")}>
+        <SalaryGrid
+          columns={columns}
+          template={SALARIES_GRID}
+          minWidth={SALARIES_MIN}
+          overlay={state.overlay}
+          label={t("page.tabs.salaries")}
+          footer={
+            data && totals.length > 0 ? (
+              <PinnedTotal
+                className="-mx-3"
+                gridTemplate={SALARIES_GRID}
+                rows={shownTotals.map((total) => ({
+                  key: total.currency,
+                  label: t("page.total", { currency: total.currency }),
+                  note: t("page.people", { count: total.people }),
+                  cells: [
+                    <span key="s" className="block font-semibold text-primary tabular-nums">
+                      {money({ amount: year ? total.monthly * 12 : total.monthly, currency: total.currency })}
+                    </span>,
+                    <span key="r" />,
+                    <span key="d" />,
+                    <span key="n" />,
+                    <span key="x" />,
+                  ],
+                }))}
+                footer={
+                  shownTotals.length < totals.length ? (
+                    <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
+                  ) : null
+                }
+              />
+            ) : null
+          }
+        >
           {state.loading
             ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={SALARIES_GRID} cells={4} start />)
             : groups
@@ -558,31 +600,7 @@ function SalariesTab({
               : rows.map(row)}
         </SalaryGrid>
       </div>
-      {data && totals.length > 0 && !state.overlay ? (
-        <PinnedTotal
-          className="-mx-3 mt-2 flex-none"
-          gridTemplate={SALARIES_GRID}
-          rows={shownTotals.map((total) => ({
-            key: total.currency,
-            label: t("page.total", { currency: total.currency }),
-            note: t("page.people", { count: total.people }),
-            cells: [
-              <span key="s" className="block font-semibold text-primary tabular-nums">
-                {money({ amount: year ? total.monthly * 12 : total.monthly, currency: total.currency })}
-              </span>,
-              <span key="r" />,
-              <span key="d" />,
-              <span key="n" />,
-              <span key="x" />,
-            ],
-          }))}
-          footer={
-            shownTotals.length < totals.length ? (
-              <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
-            ) : null
-          }
-        />
-      ) : null}
+
       <TotalsByCurrencyDialog
         open={allTotals}
         onOpenChange={setAllTotals}

@@ -1,12 +1,16 @@
 {
   "page": {
-    "title": "Automations",
-    "description": "Routine people work that runs by itself.",
-    "add": "Add automation",
-    "viewOnly": "You can view automations, not change them",
+    "title": "Agents & flows",
+    "description": "Work that runs by itself, and agents that keep an eye on things for you.",
+    "add": "Create",
+    "viewOnly": "You can view agents and flows, not change them",
     "tabs": {
       "automations": "Automations",
-      "activity": "Activity"
+      "activity": "Activity",
+      "mine": "Mine",
+      "company": "Company",
+      "templates": "Templates",
+      "label": "What to show"
     }
   },
   "toolbar": {
@@ -18,7 +22,15 @@
     },
     "startsWhen": "Starts when",
     "startsWhenPicked": "Starts when: {trigger}",
-    "startsWhenAny": "Anything"
+    "startsWhenAny": "Anything",
+    "kinds": {
+      "ALL": "All",
+      "AGENT": "Agents",
+      "FLOW": "Flows"
+    },
+    "status": "Status",
+    "statusPicked": "Status: {status}",
+    "statusAny": "Any status"
   },
   "when": {
     "today": "today, {time}",
@@ -38,7 +50,15 @@
     "noOwner": "No owner",
     "actions": "Actions for {name}",
     "someone": "Someone",
-    "ownerLabel": "Owner: {name}"
+    "ownerLabel": "Owner: {name}",
+    "lastMessage": "Last message",
+    "lastRunLabel": "Last run",
+    "newMark": "New",
+    "when": "· {when}",
+    "failedOn": "· failed on {date}",
+    "pausedSince": "· since {date}",
+    "pausedLine": "Doesn’t run while it’s paused.",
+    "nothingYet": "Nothing yet"
   },
   "menu": {
     "edit": "Edit",
@@ -108,21 +128,21 @@
     "deleted": "Automation deleted"
   },
   "empty": {
-    "title": "No automations yet",
-    "description": "Tell noddo what should happen.\nWe’ll draft the steps.",
+    "title": "No agents or flows yet",
+    "description": "Tell noddo what should happen. We’ll draft it.",
     "pickTemplate": "Pick a template",
     "fromScratch": "Start from scratch"
   },
   "noResults": {
-    "title": "No automations match"
+    "title": "{kind, select, AGENT {No agents match} FLOW {No flows match} other {No agents or flows match}}"
   },
   "emptyArchive": {
     "title": "Nothing archived",
     "description": "Automations you archive wait here, with their run history."
   },
   "error": {
-    "title": "We couldn't load automations",
-    "description": "Your automations keep running."
+    "title": "We couldn’t load agents and flows",
+    "description": "They keep running. Try again in a moment."
   },
   "ai": {
     "label": "Describe what should happen",
@@ -131,11 +151,10 @@
     "hintPage": "You check every step before it turns on.",
     "hintDialog": "noddo AI drafts the steps. You check them before turning it on.",
     "submit": "Draft with AI",
-    "busy": "Drafting…",
-    "notConnected": "noddo AI isn't connected yet. Start from a template or from scratch — your text is kept."
+    "busy": "Drafting…"
   },
   "newDialog": {
-    "title": "New automation",
+    "title": "New agent or flow",
     "section": "Or start from a template",
     "categories": {
       "all": "All",
@@ -195,7 +214,7 @@
     "empty": {
       "title": "Nothing has run yet",
       "description": "Runs show up here once an automation is on.",
-      "action": "Go to automations"
+      "action": "Go to Agents & flows"
     },
     "noResults": {
       "title": "No runs match",
@@ -212,5 +231,23 @@
       "description": "Your automations keep running."
     },
     "closeRun": "Close the run"
+  },
+  "agentPage": {
+    "back": "Agents & flows",
+    "pause": "Pause",
+    "turnOn": "Turn on",
+    "paused": "Paused",
+    "active": "Active",
+    "whatItDoes": "What it does",
+    "madeInChat": "Made in Chat · {date} · by you",
+    "nothingTitle": "Nothing to tell you yet",
+    "nothingLine": "It writes here when it finds something.",
+    "errorTitle": "We couldn’t load its messages",
+    "errorLine": "The agent keeps running.",
+    "placeholder": "Reply, or change what it watches",
+    "pausedBy": "Paused by you · {when}",
+    "turnedOn": "Turned on by you · {when}",
+    "notFoundTitle": "This agent isn’t here",
+    "notFoundLine": "It may have been made in another browser. Agents are kept on this device until noddo is connected."
   }
 }

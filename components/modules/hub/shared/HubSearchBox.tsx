@@ -3,22 +3,20 @@
 import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { ArrowUp02Icon, File01Icon, Megaphone01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { File01Icon, Megaphone01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { useHubSearch } from "../hooks";
 
-type Row = { key: string; group: "pages" | "news" | "ask"; label: string; detail?: string | null; run: () => void };
+type Row = { key: string; group: "pages" | "news"; label: string; detail?: string | null; run: () => void };
 
 /**
- * The hub's ask box: **Pages** and **News** come from the hub's search over what the reader may see; **Ask noddo**
- * says the assistant is on its way and sends nothing, as on Home. `pagesOnly` searches handbook pages alone.
+ * The hub's search: **Pages** and **News** from the hub's search over what the reader may see. A plain search —
+ * AI on these pages is the panel's, reached by the tab like everywhere. `pagesOnly` searches handbook pages alone.
  */
-export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; className?: string }> = ({ placeholder, pagesOnly = false, className }) => {
+export const HubSearchBox: React.FC<{ placeholder: string; pagesOnly?: boolean; className?: string }> = ({ placeholder, pagesOnly = false, className }) => {
   const t = useTranslations("hub");
-  const tHome = useTranslations("home");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
@@ -37,10 +35,6 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  const ask = React.useCallback(() => {
-    toast(tHome("ai.notYet"));
-  }, [tHome]);
-
   const rows: Row[] = React.useMemo(() => {
     if (term.length < 2) return [];
     const pages = (search.data?.pages ?? []).slice(0, 5).map(
@@ -51,8 +45,8 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
       : (search.data?.posts ?? []).slice(0, 4).map(
           (hit): Row => ({ key: `post-${hit.id}`, group: "news", label: hit.title, detail: hit.context, run: () => router.push(postHref(hit.id), { scroll: false }) }),
         );
-    return [...pages, ...news, { key: "ask", group: "ask", label: t("ask.askRow", { text: term }), run: ask }];
-  }, [term, search.data, pagesOnly, router, t, ask]);
+    return [...pages, ...news];
+  }, [term, search.data, pagesOnly, router]);
 
   const runRow = (row: Row) => {
     setOpen(false);
@@ -79,21 +73,20 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
     if (event.key === "Enter") {
       event.preventDefault();
       if (active >= 0 && rows[active]) runRow(rows[active]);
-      else if (term) ask();
+      else if (rows[0]) runRow(rows[0]);
     }
   };
 
   const groups: { id: Row["group"]; label: string }[] = [
-    { id: "pages", label: t("ask.groups.pages") },
-    { id: "news", label: t("ask.groups.news") },
-    { id: "ask", label: t("ask.groups.ask") },
+    { id: "pages", label: t("search.groups.pages") },
+    { id: "news", label: t("search.groups.news") },
   ];
-  const found = rows.some((r) => r.group !== "ask");
+  const found = rows.length > 0;
 
   return (
     <div ref={root} className={cn("relative", className)}>
-      <div className="flex h-14 items-center gap-3 rounded-ai-box border border-divider bg-card pr-2 pl-[18px] shadow-card focus-within:border-accent">
-        <Icon icon={SparklesIcon} size="md" className="shrink-0 text-accent" />
+      <div className="flex h-11 items-center gap-2.5 rounded-control border border-strong bg-card px-3.5 hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
+        <Icon icon={Search01Icon} size="sm" className="shrink-0 text-tertiary" />
         <input
           value={text}
           role="combobox"
@@ -109,19 +102,9 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
             setOpen(true);
           }}
           onKeyDown={onKeyDown}
-          className="min-w-0 flex-1 bg-transparent text-hub-ask text-primary outline-none placeholder:text-tertiary"
+          inputMode="search"
+          className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
         />
-        <button
-          type="button"
-          aria-label={t("ask.send")}
-          onClick={() => {
-            if (active >= 0 && rows[active]) runRow(rows[active]);
-            else if (term) ask();
-          }}
-          className="flex size-10 shrink-0 items-center justify-center rounded-tint bg-accent text-on-accent hover:bg-accent-hover"
-        >
-          <Icon icon={ArrowUp02Icon} size="md" />
-        </button>
       </div>
       {open && term.length >= 2 && (
         <ul
@@ -129,7 +112,7 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
           role="listbox"
           className="absolute top-full right-0 left-0 z-30 mt-2 flex max-h-[360px] flex-col gap-1 overflow-y-auto rounded-popover border border-divider bg-overlay p-2 shadow-popover"
         >
-          {!found && !search.isFetching && <li className="px-2 py-1 text-label text-tertiary">{t("ask.noResults", { text: term })}</li>}
+          {!found && !search.isFetching && <li className="px-2 py-1 text-label text-tertiary">{t("search.noResults", { text: term })}</li>}
           {groups.map((group) => {
             const inGroup = rows.filter((r) => r.group === group.id);
             if (inGroup.length === 0) return null;
@@ -152,11 +135,7 @@ export const HubAskBox: React.FC<{ placeholder: string; pagesOnly?: boolean; cla
                         }}
                         className={cn("flex cursor-pointer items-center gap-2.5 rounded-control px-2 py-1.5 text-body", index === active ? "bg-subtle" : "hover:bg-subtle")}
                       >
-                        <Icon
-                          icon={row.group === "pages" ? File01Icon : row.group === "news" ? Megaphone01Icon : SparklesIcon}
-                          size="sm"
-                          className={row.group === "ask" ? "text-accent" : "text-tertiary"}
-                        />
+                        <Icon icon={row.group === "pages" ? File01Icon : Megaphone01Icon} size="sm" className="text-tertiary" />
                         <span className="truncate text-primary">{row.label}</span>
                         {row.detail && <span className="truncate text-hint text-tertiary">{row.detail}</span>}
                       </li>

@@ -34,6 +34,7 @@ import leave from "./leave.json";
 import notes from "./notes.json";
 import tasks from "./tasks.json";
 import salary from "./salary.json";
+import assistant from "./assistant.json";
 
 const ru: DeepPartial<typeof import("@/messages/en").default> = {
   common,
@@ -66,6 +67,7 @@ const ru: DeepPartial<typeof import("@/messages/en").default> = {
   notes,
   tasks,
   salary,
+  assistant,
 };
 
 export default ru;

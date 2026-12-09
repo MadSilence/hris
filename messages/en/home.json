@@ -39,8 +39,7 @@
       "myTasks": "My tasks",
       "inbox": "Inbox",
       "editHome": "Edit home"
-    },
-    "notYet": "noddo’s assistant is on its way. Nothing was sent"
+    }
   },
   "widgets": {
     "waitingOnYou": {

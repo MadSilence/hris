@@ -2,8 +2,7 @@
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
@@ -12,6 +11,7 @@ import { useGlobalSearch } from "@/components/modules/search/hooks";
 import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { cn } from "@/lib/cn";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
+import { AttachButton, FileChip, MicButton, useAssistant, useVoice, type AttachedFile } from "@/components/modules/assistant";
 
 /** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
@@ -24,8 +24,9 @@ const initialsOf = (name: string) =>
 /**
  * The box next to the greeting: ask, search or tell noddo what to do. Focused, it takes the whole greeting row and
  * grows upward; the greeting fades meanwhile (`onOpenChange`), and what it finds opens under it. The greeting row must
- * be `relative`. A stub where the assistant goes: People are quick search's, Do is Home's own actions, *Ask noddo*
- * sends nothing. `/` focuses it from anywhere on Home; Esc closes it and keeps the text.
+ * be `relative`. People are quick search's, Do is Home's own actions, *Ask noddo* opens the Chat screen with the
+ * question. Open, it takes a file and a voice like every AI field. `/` focuses it from anywhere on Home; Esc closes it
+ * and keeps the text.
  */
 export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: boolean) => void; className?: string }> = ({
   onEditHome,
@@ -40,6 +41,9 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
   // The greeting fades while the box is open.
   useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
   const [text, setText] = useState("");
+  const [files, setFiles] = useState<AttachedFile[]>([]);
+  const voice = useVoice(text, setText, useLocale());
+  const { askInChat } = useAssistant();
   const [active, setActive] = useState(-1);
   const area = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -80,7 +84,10 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
   }, [text, open]);
 
   const ask = () => {
-    toast(t("ai.notYet"));
+    if (!term && files.length === 0) return;
+    askInChat(term, files);
+    setText("");
+    setFiles([]);
   };
 
   const actions = useMemo(
@@ -147,7 +154,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       if (active >= 0 && rows[active]) runRow(rows[active]);
-      else if (term) {
+      else if (term || files.length > 0) {
         close();
         ask();
       }
@@ -173,7 +180,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
       aria-label={t("ai.send")}
       onClick={() => {
         if (active >= 0 && rows[active]) runRow(rows[active]);
-        else if (term) ask();
+        else if (term || files.length > 0) ask();
       }}
       className="flex size-10 shrink-0 items-center justify-center rounded-tint bg-accent text-on-accent hover:bg-accent-hover"
     >
@@ -227,11 +234,24 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
         </div>
         {open ? (
           <>
+            {files.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {files.map((file, i) => (
+                  <FileChip key={`${file.name}-${i}`} file={file} onRemove={() => setFiles(files.filter((_, j) => j !== i))} />
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {requestTimeOff && chip(t("ai.chips.requestTimeOff"), () => { close(); requestTimeOff(); })}
               {chip(t("ai.chips.whosOutFriday"), () => setText(t("ai.chips.whosOutFriday")))}
               {chip(t("ai.chips.myBalance"), () => setText(t("ai.chips.myBalance")))}
-              <span className="ml-auto">{send}</span>
+              <span className="ml-auto flex items-center">
+                <AttachButton
+                  onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
+                />
+                <MicButton supported={voice.supported} onClick={voice.listening ? voice.keep : voice.start} />
+                <span className="ml-2">{send}</span>
+              </span>
             </div>
           </>
         ) : (

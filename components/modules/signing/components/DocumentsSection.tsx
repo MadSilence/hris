@@ -72,6 +72,7 @@ import { DocumentName, FileTypeTile, SortHeader, ViewLabel, VisibilityCell, isRo
 import { useQueryClient } from "@tanstack/react-query";
 import PageTitle from "@/components/layout/PageTitle";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { useAskAboutSelection, useAssistant } from "@/components/modules/assistant";
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
@@ -79,21 +80,26 @@ const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
 const DAY = 86_400_000;
 const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
 
-/* The name takes the rest and cuts with …; every other column is as wide as drawn, gap included. */
+/*
+ * The name takes the rest and cuts with …; every other column is as wide as drawn, gap included. Beside noddo's panel
+ * the columns pull in and the name may go down to 200 before the table scrolls sideways.
+ */
 const W = {
   check: "w-10",
-  person: "w-[216px]",
-  category: "w-[136px]",
-  expires: "w-[156px]",
-  visibility: "w-32",
-  uploaded: "w-[120px]",
-  actions: "w-24",
+  person: "w-[216px] panel-open:w-[176px]",
+  category: "w-[136px] panel-open:w-[120px]",
+  expires: "w-[156px] panel-open:w-[128px]",
+  visibility: "w-32 panel-open:w-28",
+  uploaded: "w-[120px] panel-open:w-[108px]",
+  actions: "w-24 panel-open:w-20",
   action: "w-[200px]",
   due: "w-[136px]",
   status: "w-[168px]",
 } as const;
 /** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it. */
 const PX = { person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
+const PX_BESIDE_PANEL = { person: 176, category: 120, expires: 128, visibility: 112, uploaded: 108, actions: 80 } as const;
+const NAME_MIN_BESIDE_PANEL = 200;
 
 /** A person in a cell: their photo or initials, and the name. */
 function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
@@ -137,6 +143,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const [picking, setPicking] = React.useState(false);
   const [sending, setSending] = React.useState<SectionDocumentRow | null>(null);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const askAboutSelected = useAskAboutSelection("documents", selected.size);
+  const { open: besidePanel } = useAssistant();
   const invalidate = useInvalidateSigning();
   const queryClient = useQueryClient();
   const isDemo = useIsDemo();
@@ -224,6 +232,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             <SelectionBar
               count={picked.length}
               onClear={() => setSelected(new Set())}
+              onAskNoddo={askAboutSelected}
               actions={[{
                 key: "download",
                 label: tCommon("actions.download"),
@@ -234,7 +243,11 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           )}
           <DataTable
             checkbox
-            fixedWidths={[PX.person, PX.category, PX.expires, PX.visibility, PX.uploaded, PX.actions]}
+            fixedWidths={(() => {
+              const px = besidePanel ? PX_BESIDE_PANEL : PX;
+              return [px.person, px.category, px.expires, px.visibility, px.uploaded, px.actions];
+            })()}
+            nameMin={besidePanel ? NAME_MIN_BESIDE_PANEL : undefined}
           >
             <TableHeader>
               <TableRow>

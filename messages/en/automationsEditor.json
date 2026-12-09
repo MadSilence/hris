@@ -275,7 +275,7 @@
     "title": "We couldn't load this automation",
     "body": "It keeps running as it was.",
     "retry": "Try again",
-    "back": "Back to automations"
+    "back": "Back to Agents & flows"
   },
   "ai": {
     "title": "noddo AI",

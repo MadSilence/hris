@@ -29,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage, } from "@/components/desact/avatar
 import { Separator } from "@/components/desact/separator";
 import { Alert02Icon, Cancel01Icon, CloudUploadIcon, Delete02Icon, ImageAdd01Icon, UserBlock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 export type UpdateUserAvatarSubmission =
   | {
@@ -192,9 +193,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
                     <div className="rounded-card border bg-mist/30 px-4 py-3">
                       <div className="flex items-center justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="truncate text-body font-medium">
-                            {shortenFileName(selectedFile.name)}
-                          </p>
+                          <MiddleTruncate text={selectedFile.name} className="text-body font-medium" />
                           <p className="text-hint text-tertiary">
                             {formatFileSize(selectedFile.size)}
                           </p>
@@ -403,21 +402,6 @@ function initialsOf(name: string) {
   return initials || "?";
 }
 
-function shortenFileName(fileName: string, maxLength = 24) {
-  if (fileName.length <= maxLength) {
-    return fileName;
-  }
-
-  const lastDotIndex = fileName.lastIndexOf(".");
-  const extension = lastDotIndex > 0 ? fileName.slice(lastDotIndex) : "";
-  const nameWithoutExtension =
-    lastDotIndex > 0 ? fileName.slice(0, lastDotIndex) : fileName;
-
-  const start = nameWithoutExtension.slice(0, 11);
-  const end = nameWithoutExtension.slice(-5);
-
-  return `${start}.....${end}${extension}`;
-}
 
 /**
  * The size of the chosen avatar. Deliberately NOT `lib/formatBytes`: that one would show "347 B", while

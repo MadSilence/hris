@@ -28,7 +28,7 @@ export const SelfDescribedFieldRow: React.FC<{
   const label = tAccess(LABEL_KEYS[field]);
 
   return (
-    <div className="grid grid-cols-[minmax(14rem,18rem)_1fr] gap-5 py-4">
+    <div className="grid grid-cols-[minmax(14rem,18rem)_1fr] panel-open:grid-cols-[minmax(7rem,40%)_minmax(0,1fr)] panel-open:[overflow-wrap:anywhere] gap-5 py-4">
       <div className="text-body text-tertiary">
         <span>{label}</span>
       </div>

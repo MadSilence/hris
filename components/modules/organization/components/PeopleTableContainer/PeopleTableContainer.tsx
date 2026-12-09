@@ -61,6 +61,7 @@ import { availableGroupings, type PeopleGrouping } from "@/components/ui/Groupin
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { showError } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
+import { useAskAboutSelection, useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
 
 const PAGE_SIZE = 100;
 
@@ -253,9 +254,12 @@ const PeopleTableContainer: React.FC = () => {
     [grouping, items, groupRows],
   );
 
-  // The N of "Select all N" — the backend's TABLE count, the set the edit will write. Asked once anybody is held.
-  const { data: matching } = usePeopleSearchCount(params, selectedIds.size > 0 || allMatching);
+  // The N of "Select all N" — the backend's TABLE count, the set the edit will write. Asked once anybody is held, and
+  // while noddo's panel is open, whose chip names it: "About: People · 20".
+  const { open: assistantOpen } = useAssistant();
+  const { data: matching } = usePeopleSearchCount(params, selectedIds.size > 0 || allMatching || assistantOpen);
   const matchingCount = matching?.count ?? null;
+  useAssistantPageFacts({ count: matchingCount });
   const offerAllMatching = offersAllMatching(selectedIds, matchingCount, allMatching);
 
   const loadMore = useCallback(() => {
@@ -421,6 +425,7 @@ const PeopleTableContainer: React.FC = () => {
     samples: params.samples,
   });
   const heldCount = heldCountFor(allMatching, selectedIds, matchingCount);
+  const askAboutSelected = useAskAboutSelection("people", heldCount);
 
   const activeName =
     activeView === null ? null : [...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null;
@@ -554,6 +559,7 @@ const PeopleTableContainer: React.FC = () => {
               lead="checkbox"
               count={heldCount}
               onClear={clearSelection}
+              onAskNoddo={askAboutSelected}
               label={allMatching ? t("table.selection.allSelected", { count: matchingCount ?? heldCount }) : undefined}
               extra={
                 offerAllMatching && !allMatching ? (

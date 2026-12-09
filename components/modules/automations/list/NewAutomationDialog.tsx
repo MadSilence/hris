@@ -17,6 +17,7 @@ import { useAutomationWords } from "./seams";
 import { AiPromptField, STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
 import type { AutomationTemplate } from "@/models/automations";
 import { automationsHref } from "./listModel";
+import { useAssistant } from "@/components/modules/assistant";
 
 /** The categories of the code's templates, in the dialog's order; a template's `category` is one of these names. */
 export const TEMPLATE_CATEGORIES = ["Onboarding", "People", "Celebrations", "Compliance", "Time off", "Offboarding"] as const;
@@ -49,9 +50,9 @@ type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 const isKnownTemplate = (key: string): key is TemplateKey => (TEMPLATE_KEYS as readonly string[]).includes(key);
 
 /**
- * New automation: describe it to noddo AI, pick a template by category, or start from scratch. On a short window only
- * the template grid scrolls. Each way leaves for the editor: `/automations/new?ai=…`, `?template=<key>`, or nothing.
- * Nothing is kept on close.
+ * New agent or flow: describe it to noddo, pick a template by category, or start from scratch. Three rows of templates
+ * show and the list scrolls inside, fading at its lower edge. Draft with AI closes the dialog and asks noddo in the
+ * panel; a template and Start from scratch leave for the editor. Nothing is kept on close.
  */
 export const NewAutomationDialog: React.FC<{
   open: boolean;
@@ -62,6 +63,7 @@ export const NewAutomationDialog: React.FC<{
   const t = useTranslations("automationsList");
   const tCommon = useTranslations("common");
   const router = useRouter();
+  const { ask } = useAssistant();
   const [prompt, setPrompt] = React.useState("");
   const [category, setCategory] = React.useState<TemplateCategory | null>(null);
   const templatesRef = React.useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export const NewAutomationDialog: React.FC<{
         size="lg"
         hideClose
         aria-describedby={undefined}
-        className="flex max-h-[calc(100dvh-4rem)] flex-col gap-0 bg-card p-0 sm:max-w-[960px]"
+        className="flex h-[836px] max-h-[calc(100dvh-4rem)] flex-col gap-0 bg-card p-0 sm:max-w-[960px]"
       >
         <DialogHeader className="flex-row items-center justify-between gap-4 px-6 pt-6 pr-6">
           <DialogTitle>{t("newDialog.title")}</DialogTitle>
@@ -103,7 +105,10 @@ export const NewAutomationDialog: React.FC<{
           <AiPromptField
             value={prompt}
             onChange={setPrompt}
-            onSubmit={(value) => router.push(automationsHref.newWithAi(value))}
+            onSubmit={(value) => {
+              onOpenChange(false);
+              ask(value);
+            }}
             variant="dialog"
             autoFocus={!atTemplates}
           />
@@ -128,7 +133,7 @@ export const NewAutomationDialog: React.FC<{
           ) : null}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)]">
           {templates.isLoading ? (
             <TemplatesSkeleton />
           ) : templates.error ? (
@@ -151,6 +156,40 @@ export const NewAutomationDialog: React.FC<{
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+};
+
+/** The Templates tab of Agents & flows: the same templates as the dialog, by category, on the page. */
+export const TemplatesTab: React.FC = () => {
+  const t = useTranslations("automationsList");
+  const [category, setCategory] = React.useState<TemplateCategory | null>(null);
+  const templates = useAutomationTemplates(true);
+  const categories = TEMPLATE_CATEGORIES.filter((name) => (templates.data ?? []).some((tpl) => tpl.category === name));
+  const shown = (templates.data ?? []).filter((tpl) => category === null || tpl.category === category);
+  if (templates.isLoading) return <TemplatesSkeleton />;
+  if (templates.error) {
+    return <ErrorState error={templates.error} title={t("newDialog.templatesError")} onRetry={() => void templates.refetch()} />;
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("page.tabs.templates")}>
+        <FilterChip noCheck selected={category === null} onClick={() => setCategory(null)}>
+          {t("newDialog.categories.all")}
+        </FilterChip>
+        {categories.map((name) => (
+          <FilterChip key={name} selected={category === name} onClick={() => setCategory(name)}>
+            {t(`newDialog.categories.${name}`)}
+          </FilterChip>
+        ))}
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
+        {shown.map((template) => (
+          <li key={template.key} className="flex">
+            <TemplateCard template={template} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
 

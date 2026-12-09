@@ -229,7 +229,7 @@ export const SystemFieldGroup: React.FC<Props> = ({
           return (
             <div
               key={field.id}
-              className="grid grid-cols-[minmax(14rem,18rem)_1fr] items-center gap-5 py-3.5"
+              className="grid grid-cols-[minmax(14rem,18rem)_1fr] panel-open:grid-cols-[minmax(7rem,40%)_minmax(0,1fr)] panel-open:[overflow-wrap:anywhere] items-center gap-5 py-3.5"
             >
               <div className="text-body text-tertiary">{field.label}</div>
               <div className="text-body text-primary">

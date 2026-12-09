@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { IconSvgElement } from "@hugeicons/react";
-import { Cancel01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, Cancel01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -44,7 +44,9 @@ export const SelectionBar: React.FC<{
   actions: SelectionAction[];
   /** `checkbox`: People's bar — a partial checkbox first (it clears), × last. `close`, the default: × first. */
   lead?: "close" | "checkbox";
-}> = ({ count, onClear, label, extra, actions, lead = "close" }) => {
+  /** "Ask noddo" after the actions: the panel opens about exactly these rows. */
+  onAskNoddo?: () => void;
+}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo }) => {
   const t = useTranslations("common");
   const bar = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -154,6 +156,15 @@ export const SelectionBar: React.FC<{
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+          {onAskNoddo && (
+            <>
+              <span aria-hidden className="mx-1 h-5 w-px bg-divider" />
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle" onClick={onAskNoddo}>
+                <Icon icon={AiMagicIcon} size="sm" className="text-accent" />
+                {t("selection.askNoddo")}
+              </Button>
+            </>
           )}
           {lead === "checkbox" ? (
             <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}

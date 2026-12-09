@@ -20,6 +20,7 @@ import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /** A request for a document: an open DOCUMENT task outside any process. */
 export const isDocumentRequest = (task: Task) => task.kind === "DOCUMENT" && task.processId === null && task.status === "OPEN";
@@ -220,7 +221,7 @@ function UploadForRequestDialog({
               {file && (
                 <div className="flex items-center gap-3 rounded-control border border-divider px-3 py-2">
                   <FileTypeTile mimeType={file.type} name={file.name} />
-                  <span className="min-w-0 flex-1 truncate text-body text-primary" title={file.name}>{file.name}</span>
+                  <MiddleTruncate text={file.name} className="flex-1 text-body text-primary" />
                   <Button
                     type="button"
                     variant="ghost"

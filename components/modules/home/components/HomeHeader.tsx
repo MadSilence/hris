@@ -55,12 +55,21 @@ export const HomeBand: React.FC<{ style: HomeHeaderStyle; height?: number }> = (
     style={height ? { height } : undefined}
     className={cn("pointer-events-none absolute inset-x-0 top-0 h-[380px] overflow-hidden max-[1281px]:h-[420px]", style === "COLOUR" && "home-band")}
   >
-    <span
-      className={cn(
-        "absolute -top-[200px] -right-[180px] size-[600px] rounded-pill border-[80px]",
-        style === "COLOUR" ? "home-ring-colour" : "home-ring-light",
-      )}
-    />
+    {/*
+      * The ring belongs to the content column, not the window: My profile and the AI box always sit the same way
+      * against it, and a wide window shows plain band to its right. Its centre is 17 inside the column's right edge
+      * and 33 below the band's top; the padding and the 1200 column repeat the page's own.
+      */}
+    <div className="h-full px-(--page-padding-narrow) xl:px-(--page-padding)">
+      <div className="relative mx-auto h-full max-w-[1200px]">
+        <span
+          className={cn(
+            "absolute -top-[267px] -right-[283px] size-[600px] rounded-pill border-[80px]",
+            style === "COLOUR" ? "home-ring-colour" : "home-ring-light",
+          )}
+        />
+      </div>
+    </div>
   </div>
 );
 

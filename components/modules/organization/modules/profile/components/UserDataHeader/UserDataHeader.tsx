@@ -331,9 +331,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </button>
           </PermissionGate>
 
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3">
-            <div className="min-w-0">
-              <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 panel-open:flex-nowrap panel-open:gap-x-8">
+            {/* Beside the panel the name takes what is left and is the one to cut; the folded facts keep their width. */}
+            <div className="min-w-0 panel-open:flex-1">
+              {/* The marks may go under the name there: the 96 avatar sets the height, so the header does not grow. */}
+              <div className="flex min-w-0 items-center gap-3.5 panel-open:flex-wrap panel-open:gap-y-1">
                 <div className="flex min-w-0 items-baseline gap-2">
                   <h1 className={cn("min-w-0 font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}>
                     <TruncatedText text={fullName} className="block" />
@@ -347,7 +349,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               {user.jobName && <p className="mt-2 truncate text-profile-job text-secondary">{user.jobName}</p>}
             </div>
 
-            <div className="flex min-w-0 items-center gap-12">
+            {/* Beside noddo's panel the facts fold into a short list, so the header keeps one line and its height. */}
+            <div className="flex min-w-0 items-center gap-12 panel-open:max-w-[45%] panel-open:flex-none panel-open:flex-col panel-open:items-start panel-open:gap-1.5">
               {user.manager && (
                 <HeaderFact
                   label={t("profile.header.manager")}
@@ -767,16 +770,16 @@ function LifecycleNote({ user, startsShown }: { user: User; startsShown: boolean
   );
 }
 
-/** A fact: a round mark, then the label over the value. */
+/** A fact: a round mark, then the label over the value; beside noddo's panel, a line of the folded list. */
 function HeaderFact({ label, mark, children }: { label: string; mark: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      {mark}
-      <div className="min-w-0">
-        <p className="text-hint text-tertiary">{label}</p>
+    <div className="flex min-w-0 items-center gap-3 panel-open:max-w-full">
+      <span className="contents panel-open:hidden">{mark}</span>
+      <div className="min-w-0 panel-open:flex panel-open:items-baseline">
+        <p className="text-hint text-tertiary panel-open:w-[60px] panel-open:shrink-0">{label}</p>
         {/* Label → value 2 for every fact: a link or a tooltip's span inside is a block of the line's height,
             so an inline box no longer sits lower than plain text. */}
-        <div className="mt-0.5 truncate text-body font-medium text-primary">{children}</div>
+        <div className="mt-0.5 truncate text-body font-medium text-primary panel-open:mt-0 panel-open:min-w-0">{children}</div>
       </div>
     </div>
   );

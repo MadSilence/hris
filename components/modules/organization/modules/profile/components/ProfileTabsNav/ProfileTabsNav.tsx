@@ -96,12 +96,13 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
 
   return (
     <Tabs value={active} className="w-full">
-      <TabsList>
+      {/* The bar spans the page, so it divides the header from the tab across the whole width. */}
+      <TabsList className="w-full self-stretch">
         {visibleTabs.map((tab) => {
           const href = `${base}/${tab.id}`;
 
           return (
-            <TabsTrigger key={tab.id} value={tab.id} asChild>
+            <TabsTrigger key={tab.id} value={tab.id} asChild className="text-secondary panel-open:px-[9px]">
               <Link
                 href={href}
                 className="no-underline"

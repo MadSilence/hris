@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { useCanAccess } from "@/components/auth";
 import type { HandbookSection } from "@/models/hub";
 import { useHandbook } from "../hooks";
-import { HubAskBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
+import { HubSearchBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
 import BackLink from "@/components/layout/BackLink";
 
 /** A section's first pages: those waiting for the reader first, then the editor's order. */
@@ -82,7 +82,7 @@ export const HandbookContainer: React.FC = () => {
           {t("handbook.lead", { company, pages: data.pageCount, sections: data.sectionCount })}
         </p>
       )}
-      <HubAskBox className="mt-7 max-w-[860px]" placeholder={t("ask.handbookPlaceholder")} pagesOnly />
+      <HubSearchBox className="mt-7 max-w-[860px]" placeholder={t("search.handbookPlaceholder")} pagesOnly />
       <div className="mt-10 flex flex-1 flex-col">
         {handbook.isLoading ? (
           <LoadingBlock

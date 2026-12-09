@@ -1,0 +1,262 @@
+{
+  "tab": {
+    "open": "Спросить noddo",
+    "hide": "Скрыть noddo",
+    "shortcutMac": "⌘J",
+    "shortcutPc": "Ctrl J"
+  },
+  "panel": {
+    "label": "noddo",
+    "newChat": "Новый чат",
+    "yourChats": "Ваши чаты",
+    "openInChat": "Открыть в Чате",
+    "renameChat": "Переименовать чат",
+    "recent": "Недавние чаты",
+    "search": "Поиск",
+    "noChats": "Чатов пока нет",
+    "noMatches": "Ничего не нашлось по «{query}»"
+  },
+  "field": {
+    "label": "Сообщение для noddo",
+    "placeholder": "Спросите, найдите или скажите noddo, что сделать",
+    "attach": "Прикрепить файл",
+    "speak": "Сказать голосом",
+    "send": "Отправить",
+    "stop": "Остановить",
+    "keepVoice": "Оставить текст",
+    "dropVoice": "Убрать текст",
+    "removeContext": "Не учитывать",
+    "removeFile": "Убрать {name}"
+  },
+  "chip": {
+    "page": "О чём: {page}",
+    "pageCount": "О чём: {page} · {count}",
+    "named": "О чём: {name}",
+    "selection": "О чём: {what}"
+  },
+  "selection": {
+    "count": "{noun, select, people {{count, plural, one {выбран # человек} few {выбрано # человека} many {выбрано # человек} other {выбрано # человека}}} documents {{count, plural, one {выбран # документ} few {выбрано # документа} many {выбрано # документов} other {выбрано # документа}}} tasks {{count, plural, one {выбрана # задача} few {выбрано # задачи} many {выбрано # задач} other {выбрано # задачи}}} other {{count, plural, one {выбрана # строка} few {выбрано # строки} many {выбрано # строк} other {выбрано # строки}}}}",
+    "askNoddo": "Спросить noddo"
+  },
+  "intro": {
+    "askAbout": "Спросите про раздел «{page}»",
+    "sees": "noddo видит эту страницу — список, фильтры и то, что вы выбрали.",
+    "selectionTitle": "Что noddo сделать {noun, select, people {{count, plural, one {с этим человеком} other {с этими людьми (#)}}} documents {{count, plural, one {с этим документом} other {с этими документами (#)}}} tasks {{count, plural, one {с этой задачей} other {с этими задачами (#)}}} other {{count, plural, one {с этой строкой} other {с этими строками (#)}}}}?",
+    "selectionLine": "noddo работает только с {noun, select, people {людьми} documents {документами} tasks {задачами} other {строками}}, которые вы выбрали."
+  },
+  "ideas": {
+    "people": {
+      "one": "Кто в отпуске на следующей неделе?",
+      "two": "Люди без руководителя",
+      "three": "Кто выходит в этом месяце?"
+    },
+    "selection": {
+      "one": "Когда у них было последнее ревью?",
+      "two": "Кто их руководитель?",
+      "three": "Сравнить их отпуска за этот год"
+    },
+    "calendar": {
+      "one": "Кто в отпуске на следующей неделе?",
+      "two": "В какой команде не хватает людей?",
+      "three": "Праздники в этом месяце"
+    },
+    "documents": {
+      "one": "У каких документов скоро истекает срок?",
+      "two": "Кто не подписал справочник?",
+      "three": "Договоры без подписи"
+    },
+    "agents": {
+      "one": "Нашли ли мои агенты что-нибудь сегодня?",
+      "two": "Какие сценарии упали на этой неделе?",
+      "three": "Сделать агента для истекающих документов"
+    },
+    "salary": {
+      "one": "У кого скоро изменение?",
+      "two": "Средняя зарплата по командам",
+      "three": "Кому не повышали зарплату больше года?"
+    },
+    "home": {
+      "one": "Сколько дней отпуска у меня осталось?",
+      "two": "Что ждёт моего ответа?",
+      "three": "Кто сегодня отсутствует?"
+    },
+    "other": {
+      "one": "Что ждёт моего ответа?",
+      "two": "Кто в отпуске на следующей неделе?",
+      "three": "Как здесь устроены отпуска?"
+    }
+  },
+  "message": {
+    "copy": "Скопировать",
+    "copied": "Скопировано",
+    "askAgain": "Спросить ещё раз",
+    "good": "Хороший ответ",
+    "bad": "Плохой ответ",
+    "jumpToLatest": "К последнему сообщению",
+    "nowOn": "Теперь на странице «{page}»"
+  },
+  "answer": {
+    "error": "Не получилось получить ответ. Ваш вопрос сохранён.",
+    "tryAgain": "Попробовать ещё раз",
+    "notConnected": "noddo пока не может ответить — он ещё не подключён. Ваш вопрос сохранён."
+  },
+  "draft": {
+    "label": "Черновик от AI — проверьте перед отправкой",
+    "applyLabel": "Черновик от AI — проверьте перед применением",
+    "to": "Кому",
+    "in": "Куда",
+    "inbox": "Входящие",
+    "email": "Почта",
+    "edit": "Изменить",
+    "send": "Отправить",
+    "apply": "Применить",
+    "sentTo": "Отправлено: {name}, {channel, select, email {на почту} other {во Входящие}} · {time}",
+    "applied": "Применено · {time}",
+    "from": "С {date}"
+  },
+  "pages": {
+    "chat": "Чат",
+    "home": "Главная",
+    "people": "Люди",
+    "profile": "Профиль",
+    "calendar": "Календарь",
+    "attendance": "Учёт времени",
+    "salary": "Зарплата",
+    "documents": "Документы",
+    "hub": "Портал компании",
+    "lifecycle": "Жизненный цикл",
+    "reviews": "Оценка",
+    "reports": "Отчёты",
+    "agents": "Агенты и сценарии",
+    "tasks": "Задачи",
+    "inbox": "Входящие",
+    "settings": "Настройки"
+  },
+  "agent": {
+    "draft": "Черновик",
+    "kindAgent": "Агент",
+    "kindFlow": "Сценарий",
+    "watches": "Следит за",
+    "tellsWhen": "Сообщает, когда",
+    "tellsIn": "Сообщает в",
+    "channels": {
+      "inbox": "Входящие",
+      "email": "Почта",
+      "chat": "Чат"
+    },
+    "inNoddo": "В noddo",
+    "note": "Чтобы что-то изменить, просто скажите noddo в чате.",
+    "testRun": "Пробный запуск",
+    "turnOn": "Включить",
+    "firstVersion": "{name} · первая версия",
+    "olderVersion": "{name} · версия {version}",
+    "isOn": "{name} включён",
+    "onLine": "Следит за: {watches}. Сообщает в: {channels}.",
+    "openInAgents": "Открыть в разделе «Агенты и сценарии»",
+    "testRunLabel": "Пробный запуск · никому ничего не отправлено",
+    "wouldTell": "<b>{name}</b> сообщил бы сейчас:",
+    "testRunEmpty": "Сейчас сообщать нечего.",
+    "fieldPlaceholder": "Измените что угодно — просто скажите",
+    "testRunAsk": "Пробный запуск"
+  },
+  "chatScreen": {
+    "chats": "Чаты",
+    "newChat": "Новый чат",
+    "searchChats": "Поиск по чатам",
+    "pinned": "Закреплённые",
+    "folders": "Папки",
+    "recents": "Недавние",
+    "sortLabel": "Сортировка недавних",
+    "newest": "Новые",
+    "byTab": "По разделам",
+    "newestFirst": "Сначала новые",
+    "showAll": "Показать все {count}",
+    "showLess": "Свернуть",
+    "hideColumn": "Скрыть чаты",
+    "showColumn": "Показать чаты",
+    "more": "Ещё",
+    "pin": "Закрепить",
+    "unpin": "Открепить",
+    "rename": "Переименовать",
+    "moveToFolder": "Переместить в папку",
+    "newFolder": "Новая папка",
+    "newFolderName": "Новая папка {number}",
+    "outOfFolder": "Убрать из папки",
+    "delete": "Удалить",
+    "deleteTitle": "Удалить этот чат?",
+    "deleteLine": "«{title}» и всё, что в нём сказано, будет удалено.",
+    "deleted": "Чат удалён",
+    "startPlaceholder": "Чем noddo может помочь сегодня?",
+    "forYou": "Для вас сегодня",
+    "search": {
+      "label": "Поиск по чатам",
+      "placeholder": "Поиск по чатам",
+      "esc": "esc",
+      "all": "Все",
+      "recent": "Недавние",
+      "count": "{count, plural, one {# чат} few {# чата} many {# чатов} other {# чата}}",
+      "close": "Закрыть"
+    },
+    "greeting": "{part, select, morning {Доброе утро} afternoon {Добрый день} evening {Добрый вечер} other {Добро пожаловать}}{hasName, select, yes {, {name}} other {}}"
+  },
+  "preview": {
+    "working": "Checking time off for 6 people in Design",
+    "outAnswer": "Three people in Design are out next week, 7–11 Dec.",
+    "people": {
+      "one": {
+        "name": "Anna Lee",
+        "what": "Annual leave",
+        "when": "Mon 7 – Fri 11 Dec"
+      },
+      "two": {
+        "name": "Emma Brown",
+        "what": "Annual leave",
+        "when": "from Tue 8 Dec · back 4 Jan"
+      },
+      "three": {
+        "name": "Lucy Green",
+        "what": "Personal day",
+        "when": "Wed 9 Dec"
+      }
+    },
+    "openInCalendar": "Open in Calendar",
+    "draftIntro": "Here’s a message to Sarah Wilson, Anna’s manager, for her Inbox in noddo. Nothing is sent until you press Send.",
+    "draftTo": "Sarah Wilson",
+    "draftText": "Hi Sarah, Anna is on annual leave 7–11 Dec, the week of the Atlas launch. Could you plan who covers her design reviews that week? Thanks, Kate",
+    "noAccess": "You can’t see other people’s pay, so I can’t answer this.",
+    "cannotDo": "I can’t delete people. To end Ryan’s job, start an offboarding from his profile — it closes his account on the last day.",
+    "cannotDoLink": "Open Ryan’s profile",
+    "agentIntro": "Here’s an agent for that. Check it, then turn it on.",
+    "agent": {
+      "name": "Team coverage alerts",
+      "watches": "Time off requests, all teams",
+      "tellsWhen": "Half of a team or more is off on the same dates"
+    },
+    "agentChangedIntro": "Done — it now watches Design and Product only, and emails you too.",
+    "agentChangedWatches": "Time off requests in Design and Product",
+    "changeIntro": "Here’s the change for 3 people. Nothing changes until you press Apply.",
+    "plain": "Here’s what I found.",
+    "testRun": "Half of Design will be off 22–26 Dec — 3 of 6 people.",
+    "testRunIntro": "I ran it on today’s requests. Here’s what it would tell you now — nothing was sent.",
+    "forYou": {
+      "one": {
+        "title": "3 requests wait for you",
+        "line": "Olivia, Tom and Jack asked for time off in December.",
+        "link": "Review them",
+        "ask": "Show me the time off requests waiting for me"
+      },
+      "two": {
+        "title": "Ben Adams joins on 14 Dec",
+        "line": "His first week isn’t planned yet.",
+        "link": "Plan his first week",
+        "ask": "Plan Ben Adams’s first week"
+      },
+      "three": {
+        "title": "4 people haven’t signed the handbook",
+        "line": "The deadline is Friday.",
+        "link": "Remind them",
+        "ask": "Message the people who haven’t signed the handbook"
+      }
+    }
+  }
+}
