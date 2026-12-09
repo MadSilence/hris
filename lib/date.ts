@@ -203,6 +203,23 @@ export const dateFormatterFor = (language: string, dateStyle?: CompanyDateStyle)
  */
 export const useCompanyDateStyle = (): CompanyDateStyle => dateStyleOf(useOptionalCompanyData()?.company?.dateStyle);
 
+/**
+ * The company's working week, shared by both calendars and matching the backend's day counting — never a hardcoded
+ * Saturday/Sunday.
+ */
+const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+
+export const DEFAULT_WORKING_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
+
+/**
+ * Builds the "is this a day off" test from a working-day list. An empty or missing list falls back to Monday–Friday:
+ * the provider can be mid-flight, and a board shaded end to end would read as a bug.
+ */
+export const nonWorkingDayTest = (workingDays?: string[]) => {
+  const working = new Set(workingDays?.length ? workingDays : DEFAULT_WORKING_DAYS);
+  return (d: Date) => !working.has(DAY_NAMES[d.getDay()]);
+};
+
 export type WeekDayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const WEEK_DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"] as const;

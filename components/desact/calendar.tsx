@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
-import { dateToISO, useDisplayLocale, useWeekStartsOn } from "@/lib/date";
+import { dateToISO, nonWorkingDayTest, useDisplayLocale, useWeekStartsOn } from "@/lib/date";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
-import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { ChoiceMenu } from "./choice-menu";
 import { Icon } from "./icon";
 
