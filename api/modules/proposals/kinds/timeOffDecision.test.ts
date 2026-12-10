@@ -1,0 +1,78 @@
+import { partialMock } from "@/test/types";
+import type { EmployeeTimeOffBalance, TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
+import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+
+const getDecisionContext = jest.fn();
+const approve = jest.fn();
+const reject = jest.fn();
+jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
+  hrisTimeOffRequestsService: {
+    getDecisionContext: (...a: unknown[]) => getDecisionContext(...a),
+    approve: (...a: unknown[]) => approve(...a),
+    reject: (...a: unknown[]) => reject(...a),
+  },
+}));
+
+import { timeOffDecisionKind } from "./timeOffDecision";
+
+const context = (over: Partial<TimeOffDecisionContext> = {}) =>
+  partialMock<TimeOffDecisionContext>({
+    request: partialMock<TimeOffRequest>({
+      id: "r1",
+      status: TimeOffRequestStatus.Pending,
+      startDate: "2026-07-13",
+      endDate: "2026-07-14",
+      requestedAmount: 2,
+    }),
+    requesterName: "Ann Lee",
+    leaveTypeName: "Vacation",
+    workingDays: true,
+    balance: partialMock<EmployeeTimeOffBalance>({ currentBalance: 10, pendingBalance: 2, availableBalance: 8 }),
+    awaitingYou: true,
+    shortBalance: false,
+    ...over,
+  });
+
+beforeEach(() => jest.clearAllMocks());
+
+describe("propose_time_off_decision", () => {
+  it("shows the request and the balance an approval leaves", async () => {
+    getDecisionContext.mockResolvedValue(context());
+    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" });
+    expect(preview.title).toBe("Approve vacation for Ann Lee");
+    expect(preview.changes).toEqual([
+      { name: "Dates", from: "", to: "2026-07-13 – 2026-07-14 (2 working days)" },
+      { name: "Status", from: "Pending", to: "Approved" },
+      { name: "Balance", from: "10", to: "8" },
+    ]);
+    expect(preview.blocked).toBeUndefined();
+  });
+
+  it("a rejection hands the reserved days back", async () => {
+    getDecisionContext.mockResolvedValue(context());
+    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "REJECT" });
+    expect(preview.changes[2]).toEqual({ name: "Balance", from: "8", to: "10" });
+  });
+
+  it("is blocked when the request does not wait on the reader", async () => {
+    getDecisionContext.mockResolvedValue(context({ awaitingYou: false }));
+    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" });
+    expect(preview.blocked).toBe("This request is not waiting for your decision.");
+  });
+
+  it("goes stale when the request was answered meanwhile", async () => {
+    getDecisionContext.mockResolvedValue(context());
+    const before = (await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" })).fingerprint;
+    getDecisionContext.mockResolvedValue(
+      context({ request: partialMock<TimeOffRequest>({ ...context().request, status: TimeOffRequestStatus.Approved }) }),
+    );
+    expect((await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" })).fingerprint).not.toBe(before);
+  });
+
+  it("applies through approve, or reject with the comment", async () => {
+    await timeOffDecisionKind.apply({ requestId: "r1", decision: "APPROVE" });
+    expect(approve).toHaveBeenCalledWith("r1");
+    await timeOffDecisionKind.apply({ requestId: "r1", decision: "REJECT", comment: "Busy week" });
+    expect(reject).toHaveBeenCalledWith("r1", { comment: "Busy week" });
+  });
+});

@@ -1,0 +1,14 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type Anthropic from "@anthropic-ai/sdk";
+
+/**
+ * The turn a tool runs inside: a tool that calls a model itself (drafting) reserves that call on the same turn, and
+ * reads the person's own words — never what the chat model composed, which could carry data read elsewhere.
+ */
+export type TurnScope = { turnId: string; client: Anthropic; draftModel: string; maxTokens: number; question: string };
+
+const scope = new AsyncLocalStorage<TurnScope>();
+
+export const withTurn = <T>(turn: TurnScope, run: () => Promise<T>): Promise<T> => scope.run(turn, run);
+
+export const currentTurn = (): TurnScope | undefined => scope.getStore();

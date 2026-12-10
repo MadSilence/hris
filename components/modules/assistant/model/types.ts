@@ -68,7 +68,17 @@ export type AnswerBlock =
       sentAt?: string;
     }
   /** A change drafted for selected rows; nothing changes until Apply. */
-  | { kind: "change"; id: string; changes: DraftChange[]; from: string; state: "draft" | "applied" }
+  | {
+      kind: "change";
+      id: string;
+      changes: DraftChange[];
+      from: string;
+      state: "draft" | "applied" | "dismissed" | "failed";
+      /** A change the server holds as a proposal: Apply applies it there, as the person. */
+      proposalId?: string;
+      /** The sentence of a failed apply, from the error catalogue. */
+      failure?: string;
+    }
   /** An agent drafted from what the person said; nothing runs until Turn on. */
   | {
       kind: "agent";
@@ -111,6 +121,8 @@ export type Chat = {
   pinned: boolean;
   folderId: string | null;
   messages: ChatMessage[];
+  /** The conversation the server keeps for the model; null until the first answer, and for a preview chat. */
+  serverId?: string | null;
 };
 
 export type ChatFolder = { id: string; name: string };

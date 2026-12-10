@@ -266,5 +266,726 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "kind": "read",
     "name": "get_scheduled_changes",
   },
+  {
+    "description": "Lists your open tasks: what each asks, whom it is about, and when it is due.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_my_tasks",
+  },
+  {
+    "description": "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every active calendar when neither is given.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "calendarId": {
+          "description": "A holiday calendar.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "personId": {
+          "description": "The person whose holidays to list.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "year": {
+          "maximum": 2100,
+          "minimum": 2000,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "year",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_public_holidays",
+  },
+  {
+    "description": "Lists what you may build an automation from: its triggers, the date fields, date attributes and changeable fields a trigger can watch, the events, the actions, what an action can assign, the recipients, roles, process templates and review forms.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_automation_catalog",
+  },
+  {
+    "description": "Lists the fields and measures of a report dataset you may use: which fields can group a report, which can be measured, where each field's history starts, whether it narrows the report to the people you may see it on, and whether each measure is a stock (a value on a date) or a flow (events in a range). Call it before run_report. PEOPLE when no dataset is given.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "enum": [
+            "PEOPLE",
+            "TIME_OFF",
+            "ATTENDANCE",
+            "LIFECYCLE",
+            "SALARY",
+            "REVIEWS",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_report_fields",
+  },
+  {
+    "description": "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) or over a range (from, to; a SERIES needs a step). A FLOW report takes flow measures over a range. Returns at most 50 cells with the total row and column counts; narrowedBy names fields that limited the report to the people you may see them on, coverage where a field's history starts — say both aloud.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "asOf": {
+          "description": "Run on this past date instead of today.",
+          "format": "date",
+          "type": "string",
+        },
+        "compareTo": {
+          "description": "A second date shown beside each figure.",
+          "format": "date",
+          "type": "string",
+        },
+        "dataset": {
+          "description": "PEOPLE when not given.",
+          "enum": [
+            "PEOPLE",
+            "TIME_OFF",
+            "ATTENDANCE",
+            "LIFECYCLE",
+            "SALARY",
+            "REVIEWS",
+          ],
+          "type": "string",
+        },
+        "filters": {
+          "items": {
+            "description": "Who the report is about, written as for search_people: field:op:value[,value…].",
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "from": {
+          "format": "date",
+          "type": "string",
+        },
+        "groupBy": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "Needed for a date field.",
+                "enum": [
+                  "MONTH",
+                  "QUARTER",
+                  "YEAR",
+                  "TENURE_BANDS",
+                  "AGE_BANDS",
+                ],
+                "type": "string",
+              },
+              "field": {
+                "description": "A groupable field id from list_report_fields.",
+                "maxLength": 100,
+                "type": "string",
+              },
+            },
+            "required": [
+              "field",
+            ],
+            "type": "object",
+          },
+          "maxItems": 2,
+          "type": "array",
+        },
+        "includeInactive": {
+          "description": "Count people who have left as well.",
+          "type": "boolean",
+        },
+        "measures": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "description": "The field a measure such as avg or sum is taken over.",
+                "maxLength": 100,
+                "type": "string",
+              },
+              "id": {
+                "description": "A measure id from list_report_fields, e.g. headcount.",
+                "maxLength": 64,
+                "type": "string",
+              },
+            },
+            "required": [
+              "id",
+            ],
+            "type": "object",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "shape": {
+          "description": "AGGREGATE when not given.",
+          "enum": [
+            "AGGREGATE",
+            "SERIES",
+            "FLOW",
+          ],
+          "type": "string",
+        },
+        "step": {
+          "enum": [
+            "WEEK",
+            "MONTH",
+            "QUARTER",
+            "YEAR",
+          ],
+          "type": "string",
+        },
+        "to": {
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "measures",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "run_report",
+  },
+  {
+    "description": "Explains how a measure changed between two dates: its value before and after, and the groups that moved it most along every field you may use. For a flow measure, before is the range of the same length just ahead of from. Word these numbers; never compute others from them.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "description": "PEOPLE when not given.",
+          "enum": [
+            "PEOPLE",
+            "TIME_OFF",
+            "ATTENDANCE",
+            "LIFECYCLE",
+            "SALARY",
+            "REVIEWS",
+          ],
+          "type": "string",
+        },
+        "filters": {
+          "items": {
+            "description": "Who the report is about, written as for search_people: field:op:value[,value…].",
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "from": {
+          "format": "date",
+          "type": "string",
+        },
+        "includeInactive": {
+          "description": "Count people who have left as well.",
+          "type": "boolean",
+        },
+        "measure": {
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "description": "The field a measure such as avg or sum is taken over.",
+              "maxLength": 100,
+              "type": "string",
+            },
+            "id": {
+              "description": "A measure id from list_report_fields, e.g. headcount.",
+              "maxLength": 64,
+              "type": "string",
+            },
+          },
+          "required": [
+            "id",
+          ],
+          "type": "object",
+        },
+        "to": {
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "measure",
+        "from",
+        "to",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "explain_change",
+  },
+  {
+    "description": "Searches noddo's help articles for how the product works and returns the best matches with their links. Use it for a "how do I" question the help index does not answer; it says nothing about the company's own data.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "The question or a few words, in English.",
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "query",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "search_help",
+  },
+  {
+    "description": "Returns one help article in full, as Markdown, by its slug from the help index or search_help. Link the article in the answer.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "description": "The article's slug, e.g. request-time-off.",
+          "maxLength": 80,
+          "type": "string",
+        },
+      },
+      "required": [
+        "slug",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "read_help_article",
+  },
+  {
+    "description": "Drafts an automation (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Apply, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_automation",
+  },
+  {
+    "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Apply. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "assignmentId": {
+          "description": "The person's policy assignment, from get_time_off_balances.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "endDate": {
+          "format": "date",
+          "type": "string",
+        },
+        "endPart": {
+          "description": "The last day: whole, morning or afternoon. A whole day when not given.",
+          "enum": [
+            "FULL_DAY",
+            "FIRST_HALF",
+            "SECOND_HALF",
+          ],
+          "type": "string",
+        },
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "reason": {
+          "description": "A note for the approver, in the person's words.",
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "startDate": {
+          "format": "date",
+          "type": "string",
+        },
+        "startPart": {
+          "description": "The first day: whole, morning or afternoon. A whole day when not given.",
+          "enum": [
+            "FULL_DAY",
+            "FIRST_HALF",
+            "SECOND_HALF",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+        "assignmentId",
+        "startDate",
+        "endDate",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_time_off_request",
+  },
+  {
+    "description": "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Apply. requestId from list_requests_awaiting_me.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "description": "Rejecting only: a comment the requester is shown.",
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "decision": {
+          "enum": [
+            "APPROVE",
+            "REJECT",
+          ],
+          "type": "string",
+        },
+        "requestId": {
+          "description": "A request from list_requests_awaiting_me.",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "requestId",
+        "decision",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_time_off_decision",
+  },
+  {
+    "description": "Proposes changing fields on one person's profile, and shows it as a card with each field's current and new value. Nothing changes until the person presses Apply. personId from search_people; field keys from list_people_fields — the name, preferred name, pronouns (SHE, HE, THEY), hire date, probation end, date of birth, manager (a personId) and custom fields with one value (a choice field takes its option id, a checkbox true or false). An empty value clears a field. Department, team, office, legal entity and job go through propose_assignment.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "description": "A field key from list_people_fields, e.g. sys:hire_date.",
+                "maxLength": 100,
+                "type": "string",
+              },
+              "value": {
+                "description": "The new value; dates as YYYY-MM-DD.",
+                "maxLength": 2000,
+                "type": "string",
+              },
+            },
+            "required": [
+              "field",
+              "value",
+            ],
+            "type": "object",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+        "changes",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_profile_update",
+  },
+  {
+    "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job, holiday calendar or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (holiday calendars from list_public_holidays, policies from list_time_off_policies); personIds from search_people. Roles cannot be proposed.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "effectiveFrom": {
+          "description": "When it takes effect; today when not given.",
+          "format": "date",
+          "type": "string",
+        },
+        "personIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string",
+          },
+          "maxItems": 25,
+          "type": "array",
+        },
+        "target": {
+          "enum": [
+            "team",
+            "department",
+            "office",
+            "legal_entity",
+            "job",
+            "holiday_calendar",
+            "time_off_policy",
+          ],
+          "type": "string",
+        },
+        "targetId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "target",
+        "targetId",
+        "personIds",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_assignment",
+  },
+  {
+    "description": "Proposes logging a span of the reader's own worked time on one day, and shows it as a card with what that day already holds. Nothing is logged until the person presses Apply. personId is the reader's own id.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "type": "string",
+        },
+        "description": {
+          "description": "What the time was spent on.",
+          "maxLength": 500,
+          "type": "string",
+        },
+        "endTime": {
+          "description": "HH:mm, later than the start on the same day.",
+          "maxLength": 5,
+          "type": "string",
+        },
+        "personId": {
+          "description": "The reader's own id.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "startTime": {
+          "description": "HH:mm, e.g. 09:00.",
+          "maxLength": 5,
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+        "date",
+        "startTime",
+        "endTime",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_attendance_entry",
+  },
+  {
+    "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. Nothing is saved until the person presses Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "asOf": {
+          "description": "Run on this past date instead of today.",
+          "format": "date",
+          "type": "string",
+        },
+        "compareTo": {
+          "description": "A second date shown beside each figure.",
+          "format": "date",
+          "type": "string",
+        },
+        "dataset": {
+          "description": "PEOPLE when not given.",
+          "enum": [
+            "PEOPLE",
+            "TIME_OFF",
+            "ATTENDANCE",
+            "LIFECYCLE",
+            "SALARY",
+            "REVIEWS",
+          ],
+          "type": "string",
+        },
+        "description": {
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "filters": {
+          "items": {
+            "description": "Who the report is about, written as for search_people: field:op:value[,value…].",
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "from": {
+          "format": "date",
+          "type": "string",
+        },
+        "groupBy": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bucket": {
+                "description": "Needed for a date field.",
+                "enum": [
+                  "MONTH",
+                  "QUARTER",
+                  "YEAR",
+                  "TENURE_BANDS",
+                  "AGE_BANDS",
+                ],
+                "type": "string",
+              },
+              "field": {
+                "description": "A groupable field id from list_report_fields.",
+                "maxLength": 100,
+                "type": "string",
+              },
+            },
+            "required": [
+              "field",
+            ],
+            "type": "object",
+          },
+          "maxItems": 2,
+          "type": "array",
+        },
+        "includeInactive": {
+          "description": "Count people who have left as well.",
+          "type": "boolean",
+        },
+        "measures": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "description": "The field a measure such as avg or sum is taken over.",
+                "maxLength": 100,
+                "type": "string",
+              },
+              "id": {
+                "description": "A measure id from list_report_fields, e.g. headcount.",
+                "maxLength": 64,
+                "type": "string",
+              },
+            },
+            "required": [
+              "id",
+            ],
+            "type": "object",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "name": {
+          "maxLength": 200,
+          "type": "string",
+        },
+        "shape": {
+          "description": "AGGREGATE when not given.",
+          "enum": [
+            "AGGREGATE",
+            "SERIES",
+            "FLOW",
+          ],
+          "type": "string",
+        },
+        "step": {
+          "enum": [
+            "WEEK",
+            "MONTH",
+            "QUARTER",
+            "YEAR",
+          ],
+          "type": "string",
+        },
+        "to": {
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+        "measures",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_report",
+  },
 ]
 `;

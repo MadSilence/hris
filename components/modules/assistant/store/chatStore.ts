@@ -100,6 +100,8 @@ export const createChatStore = (key: string) => {
       const clean = title.replace(/\s+/g, " ").trim();
       if (clean) updateChat(chatId, (chat) => ({ ...chat, title: clean }));
     },
+    /** Ties the chat to the conversation the server keeps for the model. */
+    link: (chatId: string, serverId: string) => updateChat(chatId, (chat) => ({ ...chat, serverId })),
     setPinned: (chatId: string, pinned: boolean) => updateChat(chatId, (chat) => ({ ...chat, pinned })),
     moveToFolder: (chatId: string, folderId: string | null) => updateChat(chatId, (chat) => ({ ...chat, folderId })),
     remove: (chatId: string) => commit({ ...state, chats: state.chats.filter((chat) => chat.id !== chatId) }),

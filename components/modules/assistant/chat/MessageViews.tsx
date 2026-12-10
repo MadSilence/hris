@@ -34,6 +34,8 @@ import { cn } from "@/lib/cn";
 import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
+import { applyProposalAction, dismissProposalAction } from "../actions";
+import { ActionStatus } from "@/components/models/ActionStatus";
 
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
@@ -220,20 +222,52 @@ const DraftCard: React.FC<{
   );
 };
 
-/** A change drafted for the selected rows: who, from what, to what; Apply. */
-const ChangeCard: React.FC<{ block: Extract<AnswerBlock, { kind: "change" }>; onChange: (block: AnswerBlock) => void }> = ({
-  block,
-  onChange,
-}) => {
+type ChangeBlock = Extract<AnswerBlock, { kind: "change" }>;
+
+/**
+ * Apply and Dismiss of a change the server holds as a proposal. A proposal that went stale is said as such, not as an
+ * error: the world moved since the card was made, and asking again makes a fresh one.
+ */
+const useProposal = (block: ChangeBlock, onChange: (block: AnswerBlock) => void) => {
   const t = useTranslations("assistant.draft");
+  const [busy, setBusy] = React.useState(false);
+  const run = async (dismiss: boolean) => {
+    if (!block.proposalId) {
+      onChange({ ...block, state: dismiss ? "dismissed" : "applied" });
+      return;
+    }
+    setBusy(true);
+    const result = await (dismiss ? dismissProposalAction : applyProposalAction)(block.proposalId);
+    setBusy(false);
+    if (result.status !== ActionStatus.SUCCESS) {
+      onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });
+      return;
+    }
+    const status = result.data?.status;
+    if (status === "APPLIED") onChange({ ...block, state: "applied" });
+    else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
+    else onChange({ ...block, state: "failed", failure: t("stale") });
+  };
+  return { busy, apply: () => void run(false), dismiss: () => void run(true) };
+};
+
+/** A change drafted for the selected rows: who, from what, to what; Apply. */
+const ChangeCard: React.FC<{ block: ChangeBlock; onChange: (block: AnswerBlock) => void }> = ({ block, onChange }) => {
+  const t = useTranslations("assistant.draft");
+  const { busy, apply, dismiss } = useProposal(block, onChange);
   const applied = block.state === "applied";
+  const settled = block.state !== "draft";
   return (
-    <div className={cn("flex flex-col gap-2.5 rounded-card border border-divider px-4 py-3.5", applied ? "bg-canvas" : "bg-card shadow-card")}>
+    <div className={cn("flex flex-col gap-2.5 rounded-card border border-divider px-4 py-3.5", settled ? "bg-canvas" : "bg-card shadow-card")}>
       {applied ? (
         <span className="flex items-center gap-1.5 text-hint text-status-approved-text">
           <Icon icon={CheckmarkCircle02Icon} size="sm" className="size-3.5 text-success" />
           {t("applied", { time: hhmm() })}
         </span>
+      ) : block.state === "dismissed" ? (
+        <span className="text-hint text-secondary">{t("dismissed")}</span>
+      ) : block.state === "failed" ? (
+        <QuietLine icon={AlertCircleIcon} text={block.failure ?? t("stale")} />
       ) : (
         <DraftedLabel text={t("applyLabel")} />
       )}
@@ -248,9 +282,14 @@ const ChangeCard: React.FC<{ block: Extract<AnswerBlock, { kind: "change" }>; on
         ))}
       </ul>
       {block.from && <span className="text-label font-normal text-secondary">{t("from", { date: block.from })}</span>}
-      {!applied && (
-        <div className="flex justify-end">
-          <Button type="button" size="sm" onClick={() => onChange({ ...block, state: "applied" })}>
+      {!settled && (
+        <div className="flex justify-end gap-2">
+          {block.proposalId && (
+            <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={dismiss}>
+              {t("dismiss")}
+            </Button>
+          )}
+          <Button type="button" size="sm" disabled={busy} onClick={apply}>
             {t("apply")}
           </Button>
         </div>

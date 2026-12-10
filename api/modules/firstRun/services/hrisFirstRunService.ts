@@ -59,6 +59,15 @@ export class HrisFirstRunService {
     return hrisApiFirstRunClient.updateUserSettings(body);
   }
 
+  /** One id at a time, so two tabs closing different hints cannot undo each other. */
+  public async dismissHint(hintId: string): Promise<UserSettingsDTO> {
+    return hrisApiFirstRunClient.dismissHint(hintId);
+  }
+
+  public async restoreHint(hintId: string): Promise<UserSettingsDTO> {
+    return hrisApiFirstRunClient.restoreHint(hintId);
+  }
+
   public async resolveAvatarUploadToken(token: string): Promise<{ firstName: string | null; lastName: string | null }> {
     return hrisApiFirstRunClient.resolveAvatarUploadToken(token);
   }

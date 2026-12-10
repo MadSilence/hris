@@ -43,6 +43,16 @@ export class HrisApiFirstRunClient {
     return hrisApiClient.put<UserSettingsDTO, UpdateUserSettingsRequest>("/me/settings", body);
   }
 
+  /** Adds one hint to the closed ones; closing it again is no change. */
+  public async dismissHint(hintId: string): Promise<UserSettingsDTO> {
+    return hrisApiClient.post<UserSettingsDTO>(`/me/settings/dismissed-hints/${encodeURIComponent(hintId)}`);
+  }
+
+  /** Takes one hint out of the closed ones, so it shows again. */
+  public async restoreHint(hintId: string): Promise<UserSettingsDTO> {
+    return hrisApiClient.delete<UserSettingsDTO>(`/me/settings/dismissed-hints/${encodeURIComponent(hintId)}`);
+  }
+
   /** Who a QR upload link belongs to. Peeked, never spent: opening the page is not using it. */
   public async resolveAvatarUploadToken(token: string): Promise<{ firstName: string | null; lastName: string | null }> {
     return hrisApiClient.post<{ firstName: string | null; lastName: string | null }>(

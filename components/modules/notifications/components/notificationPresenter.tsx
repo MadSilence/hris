@@ -838,6 +838,17 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         icon: SquareLock02Icon,
         href: "/preferences",
       };
+    case "ASSISTANT_BUDGET_LOW":
+      // To whoever holds the integrations settings; there is no settings screen yet to send them to.
+      return {
+        title: t("presenter.assistantBudgetLow.title"),
+        message: t("presenter.assistantBudgetLow.message", {
+          trial: p.trial === true || str(p.trial) === "true" ? "true" : "false",
+          percent: Number(p.percent ?? 80),
+        }),
+        icon: Alert02Icon,
+        href: null,
+      };
     case "INTEGRATION_FAILING": {
       // To whoever set it up. Settings → Integrations has no screen yet, so there is nowhere to send them.
       const name = str(p.name) || t("fallback.anApp");

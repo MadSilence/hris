@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AttachedFile, ChatContext, ChatOrigin } from "../model/types";
-import { askNoddo, previewEnabled, type PreviewWords } from "../seam/noddoAssistant";
+import { askNoddo, previewEnabled, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
 import { useAssistant, useChatState } from "./AssistantProvider";
 
 /** The preview's sample answers, from the catalogue; null outside development. */
@@ -38,6 +38,15 @@ const usePreviewWords = (): PreviewWords | null => {
   }, [t]);
 };
 
+/** The live answer's frame: what noddo is doing, and why it stopped early. */
+const useLiveWords = (): LiveWords => {
+  const t = useTranslations("assistant.live");
+  return React.useMemo(
+    () => ({ working: (topic) => t(`working.${topic}`), stopped: (why) => t(`stopped.${why}`) }),
+    [t],
+  );
+};
+
 /**
  * One conversation: send, stop, try again. The chat is created on the first question, with the tab it was asked on;
  * `onCreated` tells the caller its id. While noddo works, `working` is what it is doing now.
@@ -47,6 +56,7 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
   const { chats } = useChatState();
   const chat = chats.find((c) => c.id === chatId) ?? null;
   const preview = usePreviewWords();
+  const live = useLiveWords();
   const [working, setWorking] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const abort = React.useRef<AbortController | null>(null);
@@ -72,10 +82,13 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
       abort.current = controller;
       setBusy(true);
       setWorking(null);
-      const history = store.getState().chats.find((c) => c.id === id)?.messages ?? [];
+      const current = store.getState().chats.find((c) => c.id === id);
+      const history = current?.messages ?? [];
+      const input = { text, files, context, history, signal: controller.signal, conversationId: current?.serverId ?? null };
       try {
-        for await (const event of askNoddo({ text, files, context, history, signal: controller.signal }, preview)) {
+        for await (const event of askNoddo(input, preview, live)) {
           if (event.type === "working") setWorking(event.line);
+          else if (event.type === "conversation") store.link(id, event.id);
           else store.append(id, { role: "noddo", blocks: event.blocks, question: text });
         }
       } catch (error) {
@@ -89,7 +102,7 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
         setWorking(null);
       }
     },
-    [store, preview],
+    [store, preview, live],
   );
 
   const send = React.useCallback(

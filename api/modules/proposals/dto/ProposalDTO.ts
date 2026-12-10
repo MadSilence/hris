@@ -1,0 +1,34 @@
+export type ProposalStatus = "PROPOSED" | "APPLYING" | "APPLIED" | "FAILED" | "DISMISSED" | "EXPIRED" | "STALE";
+
+/** A proposal as Java keeps it: the operation, its arguments, and the preview the person was shown. */
+export type ProposalDTO = {
+  id: string;
+  origin: string;
+  clientName: string | null;
+  operation: string;
+  args: Record<string, unknown>;
+  preview: ProposalPreview;
+  status: ProposalStatus;
+  result: unknown;
+  errorCode: string | null;
+  createdAt: string;
+  expiresAt: string;
+  link: string;
+};
+
+/** One row of a card: who or what, from what, to what. */
+export type ProposalChange = { name: string; from: string; to: string };
+
+/**
+ * What the card shows and what applying re-checks. `fingerprint` is the state the preview was computed from; when it
+ * differs at Apply, the world moved and the proposal is stale.
+ */
+export type ProposalPreview = {
+  title: string;
+  changes: ProposalChange[];
+  from?: string;
+  warnings?: string[];
+  /** Set when the person may not apply it at all: the card says so and offers no Apply. */
+  blocked?: string;
+  fingerprint: string;
+};

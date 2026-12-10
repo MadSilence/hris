@@ -11,6 +11,8 @@ type EmbedOptions = {
   organization: string;
   elementSelector: string;
   slug: string;
+  /** Required: the embed reads `styles.height` and throws, leaving the box empty, when it is missing. */
+  styles: Record<string, string>;
   queryParams?: Record<string, string>;
 };
 
@@ -85,6 +87,7 @@ export function NeetoCalEmbed({
       organization,
       elementSelector: `#${id}`,
       slug,
+      styles: { width: "100%", height: "100%" },
       ...(prefillToken ? { queryParams: { prefill_token: prefillToken } } : {}),
     });
   }, [id, organization, slug, prefillToken]);

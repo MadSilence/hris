@@ -1,5 +1,6 @@
 export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState } from "./state/AssistantProvider";
 export { useChatSession } from "./state/useChatSession";
+export { useAssistantShown } from "./state/useAssistantStatus";
 export { AiPanel } from "./panel/AiPanel";
 export { AiEdgeTab } from "./panel/AiEdgeTab";
 export { AiField, AttachButton, MicButton, ContextChip, FileChip, useAiFieldState } from "./field/AiField";

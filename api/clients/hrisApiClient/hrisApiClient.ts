@@ -11,6 +11,7 @@ import {
   ValidationError,
 } from "@/components/clients/exceptions";
 import { scopedBearer } from "./bearerScope";
+import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";
 import publicConfig from "@/config/publicConfig";
 import { isPublicBackendPath } from "@/config/security/publicBackendPaths";
@@ -67,6 +68,16 @@ export const callerHeaders = (
 export const proxyHopsFromEnv = (): number => {
   const hops = Number(process.env.APP_PROXY_HOPS ?? 0);
   return Number.isInteger(hops) && hops > 0 ? hops : 0;
+};
+
+/** A JWT's `exp`, read without verifying it: only to decide whether to renew, never to trust. */
+const tokenExpiry = (token: string): number | null => {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: unknown };
+    return typeof payload.exp === "number" ? payload.exp : null;
+  } catch {
+    return null;
+  }
 };
 
 export class HrisApiClient {
@@ -227,6 +238,18 @@ export class HrisApiClient {
   }
 
   /**
+   * The browser's access token, renewed first when it has less than `minValidSeconds` left — for a stream that calls
+   * the backend long after its response has started, when no cookie can be written any more. Null when signed out.
+   */
+  public async freshSessionToken(minValidSeconds: number): Promise<string | null> {
+    const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+    if (!token) return null;
+    const expiresAt = tokenExpiry(token);
+    if (expiresAt !== null && expiresAt - Date.now() / 1000 > minValidSeconds) return token;
+    return (await this.renewSession()) ?? token;
+  }
+
+  /**
    * Trades the refresh cookie for a new pair and writes it back — **only where cookies can be written** (a server
    * action, a route handler). In a server component the write throws, and nothing is traded: renewing there would spend
    * the refresh token the browser still holds, and its next request would be refused. Null when it could not renew.
@@ -336,6 +359,8 @@ export class HrisApiClient {
     for (const [name, value] of Object.entries(callerHeaders(await incomingHeaders()))) {
       headers.set(name, value);
     }
+    const proposal = scopedProposal();
+    if (proposal) headers.set(PROPOSAL_HEADER, proposal);
 
     return headers;
   }

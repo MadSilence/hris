@@ -18,13 +18,31 @@ const show = (message: string, reference?: string) => {
   // A server out of reach is as unexpected as it gets, and the person has to read what failed.
   const unexpected = isFallbackErrorMessage(message) || message === messageForCode("E00503");
 
-  if (reference) console.warn(`[error] ${message} (request ${reference})`);
+  if (reference) {
+    console.warn(`[error] ${message} (request ${reference})`);
+    remember(reference);
+  }
 
   toast.error(toastText(message), {
     duration: unexpected ? Infinity : undefined,
     closeButton: true,
   });
 };
+
+const RECENT_LIMIT = 3;
+
+/**
+ * The request ids of the last error cards this tab showed, newest first — what a feedback report attaches. Memory
+ * only, never stored: a reload empties it, and the card being reported is still on screen.
+ */
+let recent: string[] = [];
+
+const remember = (reference: string) => {
+  recent = [reference, ...recent.filter((id) => id !== reference)].slice(0, RECENT_LIMIT);
+};
+
+/** The request ids of the last three error cards shown in this tab, newest first. */
+export const recentRequestIds = (): string[] => [...recent];
 
 /** For the result of a server action. */
 export const showActionError = (result: Pick<ActionResult, "errorMessage" | "requestId">) =>

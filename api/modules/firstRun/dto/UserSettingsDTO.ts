@@ -27,6 +27,8 @@ export type UserSettingsDTO = {
   digestHour: number;
   /** The columns this person hid, per table — `{ "documents": ["size"] }`. */
   hiddenColumns?: Record<string, string[]>;
+  /** The page hints this person closed, by id — on every device. Changed one id at a time, never through the update. */
+  dismissedHints: string[];
 };
 
 export type UpdateUserSettingsRequest = {

@@ -112,7 +112,10 @@
     "apply": "Apply",
     "sentTo": "Sent to {name}’s {channel, select, email {email} other {Inbox}} · {time}",
     "applied": "Applied · {time}",
-    "from": "From {date}"
+    "from": "From {date}",
+    "dismiss": "Dismiss",
+    "dismissed": "Dismissed",
+    "stale": "This changed since noddo prepared it. Ask again for a fresh card."
   },
   "pages": {
     "chat": "Chat",
@@ -257,6 +260,27 @@
         "link": "Remind them",
         "ask": "Message the people who haven’t signed the handbook"
       }
+    }
+  },
+  "live": {
+    "working": {
+      "people": "Looking through people…",
+      "timeOff": "Checking time off…",
+      "tasks": "Reading your tasks…",
+      "holidays": "Checking the holidays…",
+      "reports": "Counting…",
+      "help": "Reading the help…",
+      "automations": "Reading the automations…",
+      "other": "Working on it…"
+    },
+    "stopped": {
+      "refusal": "noddo won’t answer that one.",
+      "cutOff": "The answer was too long and got cut off. Ask for less at a time.",
+      "repeated": "noddo got stuck going round in circles and stopped. Try asking differently.",
+      "rounds": "This needed too many steps, so noddo stopped with what it had.",
+      "turnSpent": "This answer reached its limit. Ask a narrower question.",
+      "signedOut": "Your session ended. Sign in again and ask once more.",
+      "unavailable": "The assistant is busy right now. Try again in a minute."
     }
   }
 }

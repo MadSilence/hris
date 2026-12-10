@@ -527,6 +527,10 @@
       "webhookDisabled": "Вебхуки на {name} отключены: они не доходили сутки. Исправьте принимающую сторону и включите их снова.",
       "connectionBroken": "Подключение к {name} перестало работать. Подключите его заново."
     },
+    "assistantBudgetLow": {
+      "title": "Бюджет ассистента заканчивается",
+      "message": "{trial, select, true {Ассистент израсходовал {percent}% того, что входит в пробный период.} other {Ассистент израсходовал {percent}% бюджета этого месяца. Когда он закончится, ассистент остановится до 1-го числа.}}"
+    },
     "trialExtended": {
       "title": "Пробный период продлён",
       "message": "{what, select, both {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} и {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}} days {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}} other {Ещё {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}}} в пробном периоде.{hasUntil, select, yes { Теперь он заканчивается {until}.} other {}}"

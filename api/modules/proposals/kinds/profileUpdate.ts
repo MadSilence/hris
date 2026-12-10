@@ -1,0 +1,132 @@
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import type { PatchUserPayload } from "@/api/modules/users/clients/hrisApiUsersClient";
+import { AttributeType } from "@/models/attribute/AttributeType";
+import type { FieldDTO } from "@/models/user/fields";
+import type { User } from "@/models/user/User";
+import { displayName } from "@/models/user/personName";
+import type { ProposalChange } from "../dto";
+import type { ProposalKind } from "./proposalKind";
+
+export type ProfileUpdateArgs = { personId: string; changes: { field: string; value: string }[] };
+
+type SystemKey = "firstName" | "lastName" | "hireDate" | "probationEnd" | "dateOfBirth" | "preferredName" | "pronouns";
+
+/**
+ * The system fields a profile edit writes as plain values. The email is left out: changing one's own asks "confirm it
+ * is you", which a card cannot. References other than the manager are assignments, not profile edits.
+ */
+const SYSTEM: Record<string, SystemKey> = {
+  "sys:first_name": "firstName",
+  "sys:last_name": "lastName",
+  "sys:hire_date": "hireDate",
+  "sys:probation_end": "probationEnd",
+  "sys:date_of_birth": "dateOfBirth",
+  "sys:preferred_name": "preferredName",
+  "sys:pronouns": "pronouns",
+};
+
+const MANAGER = "sys:manager";
+
+/** Custom types whose value is one string, number or yes/no — what a `{field, value}` pair can say. */
+const SCALAR = new Set<AttributeType>([
+  AttributeType.TEXT,
+  AttributeType.LONG_TEXT,
+  AttributeType.SELECT,
+  AttributeType.CHECKBOX,
+  AttributeType.NUMBER,
+  AttributeType.DATE,
+  AttributeType.EMAIL,
+  AttributeType.URL,
+  AttributeType.PHONE,
+  AttributeType.COUNTRY,
+  AttributeType.LANGUAGE,
+  AttributeType.TIMEZONE,
+  AttributeType.CURRENCY,
+]);
+
+const shown = (value: unknown): string => {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") {
+    const v = value as { label?: unknown; name?: unknown };
+    if (typeof v.label === "string") return v.label;
+    if (typeof v.name === "string") return v.name;
+  }
+  return JSON.stringify(value);
+};
+
+const current = (user: User, field: string): unknown => {
+  if (field === MANAGER) return user.manager?.id ?? null;
+  const key = SYSTEM[field];
+  return key ? (user[key] ?? null) : (user.custom?.[field] ?? null);
+};
+
+/** What the API stores for a custom value given as text: an empty one clears it. */
+const customValue = (type: AttributeType, value: string): unknown => {
+  if (value === "") return null;
+  if (type === AttributeType.NUMBER) return Number(value);
+  if (type === AttributeType.CHECKBOX) return value === "true";
+  return value;
+};
+
+type Planned = { field: string; row: ProposalChange; before: unknown } | { blocked: string };
+
+const plan = async (user: User, fields: FieldDTO[], field: string, value: string): Promise<Planned> => {
+  const def = fields.find((f) => f.id === field);
+  if (!def || def.level === "NONE") return { blocked: `There is no field "${field}" you may see.` };
+  const managed = field === MANAGER || field in SYSTEM || (field.startsWith("attr:") && SCALAR.has(def.type));
+  if (!managed) return { blocked: `${def.label} cannot be changed from here.` };
+  if (user.fieldAccess?.[field] !== "EDIT") return { blocked: `You may not change ${def.label} for this person.` };
+  const before = current(user, field);
+  let to = value;
+  let from = shown(before);
+  if (field === MANAGER) {
+    from = user.manager?.name ?? "";
+    to = value === "" ? "" : displayName(await hrisApiUsersService.getUser(value));
+  } else if (def.type === AttributeType.SELECT && field.startsWith("attr:")) {
+    const option = def.options?.find((o) => o.id === value);
+    to = option ? (option.label ?? option.value) : value;
+  } else if (def.type === AttributeType.CHECKBOX) {
+    to = value === "" ? "" : value === "true" ? "Yes" : "No";
+  }
+  return { field, before, row: { name: def.label, from, to } };
+};
+
+const payloadOf = (changes: ProfileUpdateArgs["changes"], fields: FieldDTO[]): PatchUserPayload => {
+  const payload: PatchUserPayload = {};
+  const attributes: Record<string, unknown> = {};
+  for (const { field, value } of changes) {
+    const key = SYSTEM[field];
+    if (key) payload[key] = value;
+    else if (field === MANAGER) {
+      if (value === "") payload.clear = [...(payload.clear ?? []), "managerId"];
+      else payload.managerId = value;
+    } else {
+      const type = fields.find((f) => f.id === field)?.type ?? AttributeType.TEXT;
+      attributes[field.slice("attr:".length)] = customValue(type, value);
+    }
+  }
+  if (Object.keys(attributes).length > 0) payload.attributes = attributes;
+  return payload;
+};
+
+/** One person's fields, in one save through the profile's own `PATCH /users/{id}`. */
+export const profileUpdateKind: ProposalKind<ProfileUpdateArgs> = {
+  operation: "propose_profile_update",
+  preview: async ({ personId, changes }) => {
+    const [user, fields] = await Promise.all([hrisApiUsersService.getUser(personId), hrisApiUsersService.getFields()]);
+    const planned = await Promise.all(changes.map((c) => plan(user, fields, c.field, c.value)));
+    const blocked = planned.flatMap((p) => ("blocked" in p ? [p.blocked] : []));
+    const rows = planned.flatMap((p) => ("row" in p ? [p] : []));
+    return {
+      title: `Update ${displayName(user)}'s profile`,
+      changes: rows.map((r) => r.row),
+      ...(blocked.length > 0 ? { blocked: blocked.join(" ") } : {}),
+      fingerprint: JSON.stringify(rows.map((r) => [r.field, r.before])),
+    };
+  },
+  apply: async ({ personId, changes }) =>
+    hrisApiUsersService.patchUser(personId, payloadOf(changes, await hrisApiUsersService.getFields())),
+};

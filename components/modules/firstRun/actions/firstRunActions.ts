@@ -36,6 +36,24 @@ export async function updateUserSettingsAction(
   }
 }
 
+/** Closes one page hint for this person, on every device. */
+export async function dismissHintAction(hintId: string): Promise<ActionResult<UserSettingsDTO>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.dismissHint(hintId) };
+  } catch (error) {
+    return toActionError(error, "dismissHintAction");
+  }
+}
+
+/** Shows one page hint again. */
+export async function restoreHintAction(hintId: string): Promise<ActionResult<UserSettingsDTO>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.restoreHint(hintId) };
+  } catch (error) {
+    return toActionError(error, "restoreHintAction");
+  }
+}
+
 /** Finished or skipped — the same answer, and the reason this is one action and not two. */
 export async function completeWelcomeAction(): Promise<ActionResult<void>> {
   try {

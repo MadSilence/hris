@@ -826,7 +826,8 @@ export const AutomationEditor: React.FC<{
       try {
         const before = draftRef.current.definition;
         const reply = await noddoAiDraft(prompt, before);
-        if (reply.kind === "draft" || reply.kind === "cantDo") {
+        // A reply that changes no step leaves the draft as it was: nothing to save, nothing to undo.
+        if ((reply.kind === "draft" || reply.kind === "cantDo") && reply.changedSteps > 0) {
           aiUndo.current.set(turnId, before);
           setDefinition(reply.definition);
         }

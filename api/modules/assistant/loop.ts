@@ -1,0 +1,310 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type {
+  ContentBlock,
+  MessageCreateParamsBase,
+  MessageParam,
+  Tool,
+  ToolResultBlockParam,
+  ToolUseBlock,
+} from "@anthropic-ai/sdk/resources/messages";
+import { ApiError, UnauthorizedError } from "@/components/clients/exceptions";
+import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
+import { withHealthData } from "@/api/modules/operations/healthScope";
+import { modelClient } from "./client";
+import { SYSTEM_PROMPT, turnContext, type AskedOn } from "./prompt";
+import { withTurn } from "./turnScope";
+import { assistantTurns, type ModelUsage, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
+
+/** Why an answer ended before the model finished it — the panel says each in its own words. */
+export type StopReason =
+  | "refusal"
+  | "cutOff"
+  | "repeated"
+  | "rounds"
+  | "turnSpent"
+  | "signedOut"
+  | "unavailable";
+
+/** A card the assistant prepared; nothing happens until the person applies it. */
+export type ProposalEvent = { id: string; tool: string; summary: unknown };
+
+/** What the browser reads, one JSON object a line. */
+export type ChatEvent =
+  | { type: "conversation"; id: string }
+  | { type: "working"; tool: string }
+  | { type: "text"; text: string }
+  | { type: "proposal"; proposal: ProposalEvent }
+  | { type: "stopped"; reason: StopReason }
+  | { type: "refused"; code: string; params?: string[] }
+  | { type: "failed"; requestId?: string }
+  | { type: "done" };
+
+export type TurnInput = { conversationId: string | null; question: string; askedOn: AskedOn };
+
+type Emit = (event: ChatEvent) => void;
+
+/** Cards one answer may leave: more is a list to review elsewhere, not a chat. */
+export const MAX_PROPOSALS = 10;
+
+const tokens = (value: unknown): number => Math.ceil(JSON.stringify(value ?? "").length / 4);
+
+/** The registry as the model reads it, the last tool marked so the whole frozen prefix is cached with it. */
+const panelTools = (): Tool[] => {
+  const ops = operationsFor("panel");
+  return ops.map((op, index) => ({
+    name: op.name,
+    description: op.description,
+    input_schema: op.inputSchema as Tool["input_schema"],
+    // A long input streams as it is written; every input is checked against its schema before it runs.
+    eager_input_streaming: true,
+    ...(index === ops.length - 1 ? { cache_control: { type: "ephemeral" as const } } : {}),
+  }));
+};
+
+const SYSTEM = [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }];
+
+const usageOf = (u: Anthropic.Usage): ModelUsage => ({
+  inputTokens: u.input_tokens,
+  outputTokens: u.output_tokens,
+  cacheReadTokens: u.cache_read_input_tokens ?? 0,
+  cacheWriteTokens: u.cache_creation_input_tokens ?? 0,
+});
+
+/** A tool's result as the model reads it: cut to the limit, with the cut said, so it does not read a part as all. */
+const resultText = (value: unknown, limit: number): string => {
+  const text = JSON.stringify(value ?? null);
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit)}… [cut: the result was ${text.length} characters; ask for less]`;
+};
+
+/** A proposal a propose tool stored: the card the panel draws. */
+const proposalIn = (value: unknown): { id: string; summary: unknown } | null => {
+  if (typeof value !== "object" || value === null || !("proposal" in value)) return null;
+  const p = (value as { proposal?: { id?: unknown; summary?: unknown } }).proposal;
+  return p && typeof p.id === "string" ? { id: p.id, summary: p.summary ?? null } : null;
+};
+
+const refusedBy = (error: unknown): { code: string; params?: string[] } | null =>
+  error instanceof ApiError && error.code?.startsWith("AST") ? { code: error.code, params: error.params } : null;
+
+/**
+ * One question, answered: opens the turn in Java, calls the model as many rounds as the tools need, runs each tool as
+ * the person, and ends the turn whatever happens. Every call is reserved before it is made and settled after; a call
+ * that never settles counts as spent when the turn finishes.
+ */
+export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal): Promise<void> => {
+  let start: TurnStart;
+  try {
+    start = await assistantTurns.open({
+      conversationId: input.conversationId,
+      question: input.question,
+      append: [{ role: "user", content: [{ type: "text", text: input.question }] }],
+    });
+  } catch (error) {
+    const refused = refusedBy(error);
+    if (refused) emit({ type: "refused", ...refused });
+    else if (error instanceof UnauthorizedError) emit({ type: "stopped", reason: "signedOut" });
+    else emit({ type: "failed", requestId: error instanceof ApiError ? error.requestId : undefined });
+    return;
+  }
+  emit({ type: "conversation", id: start.conversationId });
+
+  const client = modelClient(start.provider, start.models.small);
+  const tools = panelTools();
+  const model = start.models.chat;
+  const messages: MessageParam[] = start.history.map((m) => ({ role: m.role, content: m.content }) as MessageParam);
+  // Stored by the next call's reservation, or by the finish when there is none.
+  let unstored: StoredMessage[] = [{ role: "system", content: turnContext(start.context, input.askedOn) }];
+  messages.push(...(unstored as MessageParam[]));
+  const seen = new Set<string>();
+  const proposing = new Set(operationsFor("panel").filter((o) => o.kind === "propose").map((o) => o.name));
+  let proposals = 0;
+  const state: { outcome: TurnOutcome; stop: StopReason | null } = { outcome: "DONE", stop: null };
+  const end = (why: StopReason, how: TurnOutcome = "STOPPED") => {
+    state.stop = why;
+    state.outcome = how;
+  };
+
+  // The title is the small model's: one call kept back for it.
+  const rounds = Math.max(1, start.limits.callsPerTurn - (start.newConversation ? 1 : 0));
+  try {
+    for (let round = 0; ; round++) {
+      if (round >= rounds) {
+        end("rounds");
+        break;
+      }
+      const request: MessageCreateParamsBase = {
+        model,
+        max_tokens: start.limits.maxTokens,
+        system: SYSTEM,
+        tools,
+        messages,
+        output_config: { effort: "low" },
+      };
+      try {
+        await assistantTurns.reserve(start.turnId, {
+          model,
+          inputTokens: tokens(messages) + tokens(SYSTEM) + tokens(tools),
+          outputTokens: start.limits.maxTokens,
+          append: unstored,
+        });
+        unstored = [];
+      } catch (error) {
+        const refused = refusedBy(error);
+        if (refused?.code === "AST00010") end("turnSpent");
+        else if (refused) {
+          emit({ type: "refused", ...refused });
+          end("turnSpent");
+        } else throw error;
+        break;
+      }
+
+      let message: Anthropic.Message;
+      try {
+        const stream = client.messages.stream(request, { signal });
+        stream.on("text", (delta) => emit({ type: "text", text: delta }));
+        stream.on("streamEvent", (event) => {
+          if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+            emit({ type: "working", tool: event.content_block.name });
+          }
+        });
+        message = await stream.finalMessage();
+      } catch (error) {
+        // The provider refused the call before answering: nothing was billed. A broken stream may have been, and stays
+        // reserved until the finish counts it.
+        if (error instanceof Anthropic.APIError && typeof error.status === "number") {
+          await assistantTurns.settle(start.turnId, {
+            model,
+            usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            answer: null,
+          });
+          end("unavailable", "FAILED");
+          break;
+        }
+        throw error;
+      }
+
+      // An empty answer (a refusal) is not kept: the API refuses an empty message in the history.
+      const kept = message.content.length > 0;
+      await assistantTurns.settle(start.turnId, {
+        model,
+        usage: usageOf(message.usage),
+        answer: kept ? { role: "assistant", content: message.content } : null,
+      });
+      if (kept) messages.push({ role: "assistant", content: message.content as MessageParam["content"] });
+
+      // A refusal's content is not an answer; it is read before anything else.
+      if (message.stop_reason === "refusal") {
+        end("refusal", "DONE");
+        unstored = [...unstored, ...unanswered(message.content, "The answer was refused.")];
+        break;
+      }
+      // A tool call cut off mid-input is never run: its input may be a truncated half.
+      if (message.stop_reason === "max_tokens" || message.stop_reason === "model_context_window_exceeded") {
+        end("cutOff");
+        unstored = [...unstored, ...unanswered(message.content, "Not run: the answer was cut off.")];
+        break;
+      }
+      if (message.stop_reason !== "tool_use") break;
+
+      const calls = message.content.filter((b): b is ToolUseBlock => b.type === "tool_use");
+      const results: ToolResultBlockParam[] = [];
+      for (const call of calls) {
+        const key = `${call.name}:${JSON.stringify(call.input)}`;
+        if (seen.has(key)) {
+          results.push({ type: "tool_result", tool_use_id: call.id, content: "Not run: the same call was made before in this answer.", is_error: true });
+          end("repeated");
+          continue;
+        }
+        seen.add(key);
+        if (proposing.has(call.name) && proposals >= MAX_PROPOSALS) {
+          results.push({ type: "tool_result", tool_use_id: call.id, content: `Not run: one answer may leave at most ${MAX_PROPOSALS} cards. Say what is left and stop.`, is_error: true });
+          continue;
+        }
+        if (state.stop === "signedOut") {
+          results.push({ type: "tool_result", tool_use_id: call.id, content: "Not run: the session ended.", is_error: true });
+          continue;
+        }
+        try {
+          const turn = {
+            turnId: start.turnId,
+            client,
+            draftModel: start.models.draft,
+            maxTokens: start.limits.maxTokens,
+            question: input.question,
+          };
+          const value = await withTurn(turn, () =>
+            withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input)),
+          );
+          const proposal = proposalIn(value);
+          if (proposal) {
+            proposals++;
+            emit({ type: "proposal", proposal: { ...proposal, tool: call.name } });
+          }
+          results.push({
+            type: "tool_result",
+            tool_use_id: call.id,
+            content: resultText(value, start.limits.toolResultChars),
+            ...(isOperationError(value) ? { is_error: true } : {}),
+          });
+        } catch (error) {
+          if (!(error instanceof UnauthorizedError)) throw error;
+          results.push({ type: "tool_result", tool_use_id: call.id, content: "Not run: the session ended.", is_error: true });
+          end("signedOut");
+        }
+      }
+      const answer: StoredMessage = { role: "user", content: results };
+      messages.push(answer as MessageParam);
+      unstored = [answer];
+      if (state.stop) break;
+    }
+  } catch (error) {
+    if (signal.aborted || (error instanceof Error && error.name === "AbortError") || error instanceof Anthropic.APIUserAbortError) {
+      state.outcome = "STOPPED";
+      state.stop = null;
+    } else {
+      state.outcome = "FAILED";
+      emit({ type: "failed", requestId: error instanceof ApiError ? error.requestId : undefined });
+    }
+  }
+
+  let title: string | null = null;
+  if (start.newConversation && state.outcome !== "FAILED" && !signal.aborted) {
+    title = await titleFor(client, start, input.question).catch(() => null);
+  }
+  try {
+    await assistantTurns.finish(start.turnId, { outcome: state.outcome, title, append: unstored });
+  } catch {
+    // The sweeper ends a turn its tab left open; the answer the person saw stands.
+  }
+  if (state.stop) emit({ type: "stopped", reason: state.stop });
+  if (state.outcome !== "FAILED") emit({ type: "done" });
+};
+
+/** Every tool call of a message the loop will not run gets its result, so the history stays one the API accepts. */
+const unanswered = (content: ContentBlock[], why: string): StoredMessage[] => {
+  const calls = content.filter((b): b is ToolUseBlock => b.type === "tool_use");
+  if (calls.length === 0) return [];
+  return [{ role: "user", content: calls.map((c) => ({ type: "tool_result", tool_use_id: c.id, content: why, is_error: true })) }];
+};
+
+/** A few words for the chats list, from the small model, reserved and settled like any call. */
+const titleFor = async (client: Anthropic, start: TurnStart, question: string): Promise<string | null> => {
+  const model = start.models.small;
+  const messages: MessageParam[] = [
+    {
+      role: "user",
+      content: `Write a title of at most six words for a chat that starts with the question below, in its language. Answer with the title only.\n\n<question>${question.slice(0, 1000)}</question>`,
+    },
+  ];
+  await assistantTurns.reserve(start.turnId, { model, inputTokens: tokens(messages), outputTokens: 30, append: [] });
+  const reply = await client.messages.create({ model, max_tokens: 30, messages });
+  await assistantTurns.settle(start.turnId, { model, usage: usageOf(reply.usage), answer: null });
+  const text = reply.content
+    .filter((b) => b.type === "text")
+    .map((b) => (b as { text: string }).text)
+    .join("")
+    .replace(/["«»“”]/g, "")
+    .trim();
+  return text.length > 0 ? text.slice(0, 120) : null;
+};

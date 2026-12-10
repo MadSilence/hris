@@ -20,8 +20,9 @@ export const contentSecurityPolicy = (nonce: string, mode: CspMode): string => {
     // The browser talks only to its own host (`/api/…`); development adds the reload socket. `blob:` lets `PdfViewer`
     // fetch the blob URL made from a downloaded file — only a script on this page can mint one.
     "connect-src": ["'self'", "blob:", ...(development ? ["ws:", "wss:"] : [])],
-    // A document preview opens the downloaded file as a blob in an iframe (PreviewDocumentModal).
-    "frame-src": ["'self'", "blob:"],
+    // A document preview opens the downloaded file as a blob in an iframe (PreviewDocumentModal); a trial books its
+    // call in NeetoCal's own page, framed inline. Its script arrives through `'strict-dynamic'`.
+    "frame-src": ["'self'", "blob:", "https://*.neetocal.com"],
     "worker-src": ["'self'", "blob:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

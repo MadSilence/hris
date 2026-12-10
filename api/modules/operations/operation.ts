@@ -14,7 +14,14 @@ export type PropertySchema =
   | { type: "string"; description?: string; format?: "uuid" | "date"; enum?: readonly string[]; maxLength?: number }
   | { type: "integer"; description?: string; minimum?: number; maximum?: number }
   | { type: "boolean"; description?: string }
-  | { type: "array"; description?: string; items: PropertySchema; maxItems?: number };
+  | { type: "array"; description?: string; items: PropertySchema; maxItems?: number }
+  | {
+      type: "object";
+      description?: string;
+      properties: Record<string, PropertySchema>;
+      required?: readonly string[];
+      additionalProperties: false;
+    };
 
 export type InputSchema = {
   type: "object";

@@ -49,7 +49,7 @@ export const AiReplyView: React.FC<{ reply: AiReply; undone?: boolean; onUndo?: 
       return (
         <div className="flex flex-col items-start gap-2">
           <p className="text-body text-primary">{reply.message}</p>
-          <div className="flex items-center gap-2 text-hint text-tertiary">
+          {reply.changedSteps > 0 && <div className="flex items-center gap-2 text-hint text-tertiary">
             <span>{t("ai.changed", { count: reply.changedSteps })}</span>
             {onUndo && !undone && (
               <Button type="button" variant="ghost" size="sm" onClick={onUndo}>
@@ -57,7 +57,7 @@ export const AiReplyView: React.FC<{ reply: AiReply; undone?: boolean; onUndo?: 
                 {t("ai.undo")}
               </Button>
             )}
-          </div>
+          </div>}
           {reply.kind === "draft" && <DraftedByAiLabel />}
         </div>
       );

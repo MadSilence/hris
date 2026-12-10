@@ -39,6 +39,10 @@ describe("contentSecurityPolicy", () => {
     expect(directive(contentSecurityPolicy("n", "production"), "connect-src")).toEqual(["'self'", "blob:"]);
   });
 
+  it("frames only its own blobs and NeetoCal's booking page", () => {
+    expect(directive(contentSecurityPolicy("n", "production"), "frame-src")).toEqual(["'self'", "blob:", "https://*.neetocal.com"]);
+  });
+
   it("does not restrict form targets, so a provider's sign-in redirect still works", () => {
     expect(directive(contentSecurityPolicy("n", "production"), "form-action")).toEqual([]);
   });

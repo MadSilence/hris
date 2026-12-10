@@ -22,6 +22,7 @@ export const getTimeOffBalances: Operation<{ personId: string }> = {
     ]);
     return cut(
       balances.map((b) => ({
+        assignmentId: b.assignmentId,
         policyId: b.policyId,
         policyName: name(b.policyId),
         periodStart: b.periodStart,

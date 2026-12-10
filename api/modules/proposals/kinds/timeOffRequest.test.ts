@@ -1,0 +1,114 @@
+import { partialMock } from "@/test/types";
+import type { User } from "@/models/user/User";
+import type { EmployeeTimeOffBalance } from "@/models/timeOff";
+import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
+import { TimeOffDayPart, TimeOffRequestStatus, type TimeOffOverlapDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
+
+const previewDuration = jest.fn();
+const listOverlaps = jest.fn();
+const listRequests = jest.fn();
+const create = jest.fn();
+const listByUserId = jest.fn();
+const getUser = jest.fn();
+jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
+  hrisTimeOffRequestsService: {
+    previewDuration: (...a: unknown[]) => previewDuration(...a),
+    listOverlaps: (...a: unknown[]) => listOverlaps(...a),
+    listByUserId: (...a: unknown[]) => listRequests(...a),
+    create: (...a: unknown[]) => create(...a),
+  },
+}));
+jest.mock("@/api/modules/timeOff/employeeTimeOffBalances/services", () => ({
+  hrisEmployeeTimeOffBalancesService: { listByUserId: (...a: unknown[]) => listByUserId(...a) },
+}));
+jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
+  hrisApiUsersService: { getUser: (...a: unknown[]) => getUser(...a) },
+}));
+jest.mock("@/api/modules/operations/read/names", () => ({
+  policyNames: async () => (id: string) => (id === "policy" ? "Annual leave" : "notVisibleToYou"),
+}));
+
+import { timeOffRequestKind } from "./timeOffRequest";
+
+const args = { personId: "ann", assignmentId: "assignment", startDate: "2026-07-13", endDate: "2026-07-17" };
+
+const balance = (available: number) =>
+  partialMock<EmployeeTimeOffBalance>({
+    id: "balance",
+    assignmentId: "assignment",
+    policyId: "policy",
+    periodStart: "2026-01-01",
+    periodEnd: "2026-12-31",
+    availableBalance: available,
+  });
+
+const overlap = partialMock<TimeOffOverlapDTO>({
+  userId: "bob",
+  firstName: "Bob",
+  lastName: "Ray",
+  startDate: "2026-07-14",
+  endDate: "2026-07-15",
+  status: TimeOffRequestStatus.Approved,
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  getUser.mockResolvedValue(partialMock<User>({ id: "ann", firstName: "Ann", lastName: "Lee" }));
+  previewDuration.mockResolvedValue({ amount: 5, countingMode: TimeOffPolicyCountingMode.WorkingDays });
+  listOverlaps.mockResolvedValue([overlap]);
+  listByUserId.mockResolvedValue([balance(12)]);
+  listRequests.mockResolvedValue([]);
+});
+
+describe("propose_time_off_request", () => {
+  it("warns when the person already has time off on these dates, and goes stale when that changes", async () => {
+    listRequests.mockResolvedValue([
+      { id: "r1", startDate: "2026-07-15", endDate: "2026-07-15", status: TimeOffRequestStatus.Pending },
+      { id: "r2", startDate: "2026-07-16", endDate: "2026-07-16", status: TimeOffRequestStatus.Rejected },
+    ]);
+    const first = await timeOffRequestKind.preview(args);
+    expect(first.warnings).toContain("You already have time off on some of these dates; it may not be sent.");
+
+    listRequests.mockResolvedValue([]);
+    const second = await timeOffRequestKind.preview(args);
+    expect(second.warnings).not.toContain("You already have time off on some of these dates; it may not be sent.");
+    expect(second.fingerprint).not.toBe(first.fingerprint);
+  });
+
+  it("shows the dates, the days charged, the balance before and after, and who else is off", async () => {
+    const preview = await timeOffRequestKind.preview(args);
+
+    expect(preview.title).toBe("Request Annual leave for Ann Lee");
+    expect(preview.changes).toEqual([
+      { name: "Dates", from: "", to: "2026-07-13 – 2026-07-17" },
+      { name: "Duration", from: "", to: "5 working days" },
+      { name: "Annual leave balance", from: "12", to: "7" },
+    ]);
+    expect(preview.warnings).toEqual(["Also off: Bob Ray (2026-07-14 – 2026-07-15)."]);
+    expect(preview.blocked).toBeUndefined();
+  });
+
+  it("warns when the balance would go below zero", async () => {
+    listByUserId.mockResolvedValue([balance(3)]);
+    const preview = await timeOffRequestKind.preview(args);
+    expect(preview.warnings).toContain("This takes the balance below zero.");
+  });
+
+  it("fingerprints the balance and the overlaps, so a moved balance makes the card stale", async () => {
+    const before = (await timeOffRequestKind.preview(args)).fingerprint;
+    expect((await timeOffRequestKind.preview(args)).fingerprint).toBe(before);
+    listByUserId.mockResolvedValue([balance(10)]);
+    expect((await timeOffRequestKind.preview(args)).fingerprint).not.toBe(before);
+  });
+
+  it("applies through the create endpoint with the stored arguments", async () => {
+    await timeOffRequestKind.apply({ ...args, startPart: TimeOffDayPart.SecondHalf, reason: "Summer" });
+    expect(create).toHaveBeenCalledWith({
+      assignmentId: "assignment",
+      startDate: "2026-07-13",
+      endDate: "2026-07-17",
+      reason: "Summer",
+      startPart: TimeOffDayPart.SecondHalf,
+    });
+  });
+});

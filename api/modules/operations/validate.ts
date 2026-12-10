@@ -10,17 +10,27 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const validateArgs = (schema: InputSchema, args: unknown): string | null => {
   if (args === undefined || args === null) args = {};
   if (typeof args !== "object" || Array.isArray(args)) return "The arguments must be an object";
-  const record = args as Record<string, unknown>;
+  const problem = checkObject(schema, args as Record<string, unknown>);
+  return problem && `${problem.key === null ? "" : `Argument "${problem.key}": `}${problem.message}`;
+};
+
+type Problem = { key: string | null; message: string };
+
+/** `key` null: the problem is the object's own — an unknown or a missing key — and names the key itself. */
+const checkObject = (
+  schema: { properties: Record<string, PropertySchema>; required?: readonly string[] },
+  record: Record<string, unknown>,
+): Problem | null => {
   for (const key of Object.keys(record)) {
-    if (!(key in schema.properties)) return `Unknown argument "${key}"`;
+    if (!(key in schema.properties)) return { key: null, message: `Unknown argument "${key}"` };
   }
   for (const key of schema.required ?? []) {
-    if (record[key] === undefined || record[key] === null) return `Missing argument "${key}"`;
+    if (record[key] === undefined || record[key] === null) return { key: null, message: `Missing argument "${key}"` };
   }
   for (const [key, value] of Object.entries(record)) {
     if (value === undefined || value === null) continue;
-    const problem = check(schema.properties[key], value);
-    if (problem) return `Argument "${key}": ${problem}`;
+    const message = check(schema.properties[key], value);
+    if (message) return { key, message };
   }
   return null;
 };
@@ -50,6 +60,11 @@ const check = (p: PropertySchema, value: unknown): string | null => {
         if (problem) return problem;
       }
       return null;
+    }
+    case "object": {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) return "must be an object";
+      const problem = checkObject(p, value as Record<string, unknown>);
+      return problem && (problem.key === null ? problem.message : `"${problem.key}" ${problem.message}`);
     }
   }
 };

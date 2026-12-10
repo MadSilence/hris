@@ -3,16 +3,33 @@ import { toActionError } from "@/lib/errors/withActionError";
 import type { Door, Operation, OperationError } from "./operation";
 import {
   checkTimeOff,
+  explainChange,
+  getAutomationCatalog,
   getPerson,
   getScheduledChanges,
   getTimeOffBalances,
+  listMyTasks,
   listOrgUnits,
+  listPublicHolidays,
+  listReportFields,
   listPeopleFields,
   listRequestsAwaitingMe,
   listTimeOffPolicies,
   listTimeOffRequests,
+  readHelpArticle,
+  runReport,
+  searchHelp,
   searchPeople,
 } from "./read";
+import {
+  draftAutomation,
+  proposeAssignment,
+  proposeAttendanceEntry,
+  proposeProfileUpdate,
+  proposeReport,
+  proposeTimeOffDecision,
+  proposeTimeOffRequest,
+} from "./propose";
 import { validateArgs } from "./validate";
 
 /**
@@ -30,6 +47,21 @@ export const OPERATIONS: readonly Operation[] = [
   listOrgUnits,
   listTimeOffPolicies,
   getScheduledChanges,
+  listMyTasks,
+  listPublicHolidays,
+  getAutomationCatalog,
+  listReportFields,
+  runReport,
+  explainChange,
+  searchHelp,
+  readHelpArticle,
+  draftAutomation,
+  proposeTimeOffRequest,
+  proposeTimeOffDecision,
+  proposeProfileUpdate,
+  proposeAssignment,
+  proposeAttendanceEntry,
+  proposeReport,
 ] as readonly Operation[];
 
 export const operationsFor = (door: Door): readonly Operation[] => OPERATIONS.filter((o) => o.doors.includes(door));

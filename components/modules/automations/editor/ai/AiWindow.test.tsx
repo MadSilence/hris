@@ -1,5 +1,6 @@
 import * as React from "react";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import type { AutomationDefinition } from "@/models/automations";
 import { AiWindow } from "./AiWindow";
 
 describe("AiWindow", () => {
@@ -16,5 +17,18 @@ describe("AiWindow", () => {
     const { rerender, unmount } = render(<AiWindow turns={[]} {...props} />);
     rerender(<AiWindow turns={[{ id: 1, prompt: "Tell HR", reply: { kind: "notConnected" } }]} {...props} />);
     expect(() => unmount()).not.toThrow();
+  });
+
+  it("says nothing about changes, and offers no undo, when the reply changed no step", () => {
+    const definition = { steps: [] } as unknown as AutomationDefinition;
+    const turn = (changedSteps: number) => ({
+      id: 1,
+      prompt: "Tell HR",
+      reply: { kind: "cantDo" as const, message: "Cannot", definition, changedSteps },
+    });
+    const { rerender } = render(<AiWindow turns={[turn(0)]} onSubmit={jest.fn()} onUndo={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: /undo/i })).toBeNull();
+    rerender(<AiWindow turns={[turn(2)]} onSubmit={jest.fn()} onUndo={jest.fn()} />);
+    expect(screen.getByRole("button", { name: /undo/i })).toBeTruthy();
   });
 });

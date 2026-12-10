@@ -1,9 +1,12 @@
+import { internalApiClient } from "@/components/clients/apiClient";
+import { ApiError } from "@/components/clients/exceptions";
+import { messageForCode } from "@/lib/errors/errorMessages";
 import type { AnswerBlock, AttachedFile, ChatContext, ChatMessage } from "../model/types";
 
 /**
- * The one place an answer comes from. The assistant's loop is not connected yet, so every question is answered by
- * "not connected" — calmly, the question kept. In development the preview plays the drawn states instead, so the
- * screens can be walked before a model exists; a production build never does, whatever the environment says.
+ * The one place an answer comes from: the web server's loop, which asks the model as the person and streams the
+ * answer back a JSON line at a time. In development the preview can play the drawn states instead, so the screens
+ * can be walked without a model; a production build never does, whatever the environment says.
  */
 export type AskInput = {
   text: string;
@@ -11,9 +14,164 @@ export type AskInput = {
   context: ChatContext | null;
   history: ChatMessage[];
   signal: AbortSignal;
+  /** The server's conversation this chat continues; null for a new one. */
+  conversationId: string | null;
 };
 
-export type TurnEvent = { type: "working"; line: string } | { type: "answer"; blocks: AnswerBlock[] };
+export type TurnEvent =
+  | { type: "working"; line: string }
+  | { type: "answer"; blocks: AnswerBlock[] }
+  | { type: "conversation"; id: string };
+
+/** Why the server stopped an answer early. */
+export type StopWhy = "refusal" | "cutOff" | "repeated" | "rounds" | "turnSpent" | "signedOut" | "unavailable";
+
+/** What a working line may say about a tool: its family, never its raw name. */
+export type WorkingTopic = "people" | "timeOff" | "tasks" | "holidays" | "reports" | "help" | "automations" | "other";
+
+/** The words the live answer is framed in, from the catalogue. */
+export type LiveWords = {
+  working: (topic: WorkingTopic) => string;
+  stopped: (why: StopWhy) => string;
+};
+
+const TOPICS: Record<string, WorkingTopic> = {
+  list_people_fields: "people",
+  search_people: "people",
+  get_person: "people",
+  list_org_units: "people",
+  get_scheduled_changes: "people",
+  get_time_off_balances: "timeOff",
+  list_time_off_requests: "timeOff",
+  list_requests_awaiting_me: "timeOff",
+  check_time_off: "timeOff",
+  list_time_off_policies: "timeOff",
+  list_my_tasks: "tasks",
+  list_public_holidays: "holidays",
+  list_report_fields: "reports",
+  run_report: "reports",
+  explain_change: "reports",
+  search_help: "help",
+  read_help_article: "help",
+  get_automation_catalog: "automations",
+};
+
+export const topicOf = (tool: string): WorkingTopic =>
+  TOPICS[tool] ?? (tool.includes("automation") ? "automations" : tool.includes("time_off") ? "timeOff" : "other");
+
+type ServerEvent =
+  | { type: "conversation"; id: string }
+  | { type: "working"; tool: string }
+  | { type: "text"; text: string }
+  | { type: "proposal"; proposal: { id: string; tool: string; summary: unknown } }
+  | { type: "stopped"; reason: StopWhy }
+  | { type: "refused"; code: string; params?: string[] }
+  | { type: "failed"; requestId?: string }
+  | { type: "done" };
+
+/** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
+const proposalBlock = (p: { id: string; summary: unknown }): AnswerBlock => {
+  const s = (p.summary ?? {}) as { changes?: { name?: string; from?: string; to?: string }[]; from?: string };
+  return {
+    kind: "change",
+    id: p.id,
+    proposalId: p.id,
+    state: "draft",
+    from: s.from ?? "",
+    changes: (s.changes ?? []).map((c) => ({ name: c.name ?? "", from: c.from ?? "", to: c.to ?? "" })),
+  };
+};
+
+/** The refusals that mean "no assistant here" rather than "not this question". */
+const NOT_HERE = new Set(["AST00002"]);
+
+const refusalBlock = (code: string, params?: string[]): AnswerBlock =>
+  NOT_HERE.has(code) ? { kind: "notConnected" } : { kind: "cannotDo", text: messageForCode(code, undefined, params) };
+
+/** Reads the server's lines as they come; a line split across chunks waits for its end. */
+async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<ServerEvent> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut = buffer.indexOf("\n");
+    while (cut >= 0) {
+      const line = buffer.slice(0, cut).trim();
+      buffer = buffer.slice(cut + 1);
+      if (line) yield JSON.parse(line) as ServerEvent;
+      cut = buffer.indexOf("\n");
+    }
+  }
+  if (buffer.trim()) yield JSON.parse(buffer) as ServerEvent;
+}
+
+const askedOn = (context: ChatContext | null) =>
+  context === null
+    ? null
+    : context.kind === "page"
+      ? { kind: "page" as const, page: context.page, count: context.count ?? null }
+      : context.kind === "selection"
+        ? { kind: "selection" as const, page: context.origin, count: context.count }
+        : { kind: "named" as const, page: context.origin, name: context.name };
+
+/**
+ * The live answer. Text arrives in pieces and is shown whole at the end, with the cards the assistant prepared and,
+ * when the server stopped early, the reason in a line of its own.
+ */
+export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerator<TurnEvent> {
+  let response: Response;
+  try {
+    response = await internalApiClient.fetch("/assistant/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversationId: input.conversationId, question: input.text, askedOn: askedOn(input.context) }),
+      signal: input.signal,
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.code?.startsWith("AST")) {
+      yield { type: "answer", blocks: [refusalBlock(error.code, error.params)] };
+      return;
+    }
+    throw error;
+  }
+  if (!response.body) throw new Error("The answer had no body");
+  let text = "";
+  const cards: AnswerBlock[] = [];
+  const notes: AnswerBlock[] = [];
+  let failed = false;
+  for await (const event of lines(response.body)) {
+    switch (event.type) {
+      case "conversation":
+        yield { type: "conversation", id: event.id };
+        break;
+      case "working":
+        yield { type: "working", line: words.working(topicOf(event.tool)) };
+        break;
+      case "text":
+        text += event.text;
+        break;
+      case "proposal":
+        cards.push(proposalBlock(event.proposal));
+        break;
+      case "stopped":
+        notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
+        break;
+      case "refused":
+        notes.push(refusalBlock(event.code, event.params));
+        break;
+      case "failed":
+        failed = true;
+        break;
+      case "done":
+        break;
+    }
+  }
+  const blocks: AnswerBlock[] = [...(text.trim() ? [{ kind: "text" as const, text: text.trim() }] : []), ...cards, ...notes];
+  yield { type: "answer", blocks: failed && blocks.length === 0 ? [{ kind: "error" }] : blocks.length > 0 ? blocks : [{ kind: "error" }] };
+}
 
 /** The words a preview answer is made of — sample data, read from the catalogue so nothing is typed into code. */
 export type PreviewWords = {
@@ -108,10 +266,9 @@ const previewAnswer = (input: AskInput, words: PreviewWords): AnswerBlock[] => {
   return [{ kind: "text", text: words.plain }];
 };
 
-export async function* askNoddo(input: AskInput, preview: PreviewWords | null): AsyncGenerator<TurnEvent> {
+export async function* askNoddo(input: AskInput, preview: PreviewWords | null, live: LiveWords): AsyncGenerator<TurnEvent> {
   if (!preview || !previewEnabled()) {
-    await wait(400, input.signal);
-    yield { type: "answer", blocks: [{ kind: "notConnected" }] };
+    yield* askLive(input, live);
     return;
   }
   yield { type: "working", line: preview.working };

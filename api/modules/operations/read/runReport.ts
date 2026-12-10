@@ -1,0 +1,159 @@
+import { hrisApiReportsService } from "@/api/modules/reports/services";
+import type {
+  ReportBucket,
+  ReportDefinition,
+  ReportMeasureValue,
+  ReportResult,
+  ReportRow,
+  ReportShape,
+  ReportStep,
+  ReportTime,
+} from "@/api/modules/reports/dto";
+import { NOT_VISIBLE, type Operation, type PropertySchema } from "../operation";
+import {
+  MEASURE_SCHEMA,
+  POPULATION_SCHEMA,
+  toMeasure,
+  toPopulation,
+  unreadableFilter,
+  type MeasureArg,
+  type PopulationArgs,
+} from "./reportDefinition";
+
+/** At most this many cells reach the model; the counts of rows and columns say what was left out. */
+export const CELL_LIMIT = 50;
+
+/** Java's own ceiling for a report's rows: asked for whole, so the row count said beside the cut is the true one. */
+const ROW_CEILING = 500;
+
+const SHAPES = ["AGGREGATE", "SERIES", "FLOW"] as const satisfies readonly ReportShape[];
+const BUCKETS = ["MONTH", "QUARTER", "YEAR", "TENURE_BANDS", "AGE_BANDS"] as const satisfies readonly ReportBucket[];
+const STEPS = ["WEEK", "MONTH", "QUARTER", "YEAR"] as const satisfies readonly ReportStep[];
+
+export type ReportArgs = PopulationArgs & {
+  shape?: (typeof SHAPES)[number];
+  measures: MeasureArg[];
+  groupBy?: { field: string; bucket?: (typeof BUCKETS)[number] }[];
+  asOf?: string;
+  from?: string;
+  to?: string;
+  step?: (typeof STEPS)[number];
+  compareTo?: string;
+};
+
+const invalid = (message: string) => ({ error: { code: "INVALID_ARGUMENTS", message } });
+
+const timeOf = (args: ReportArgs): ReportTime | string => {
+  const range = args.from !== undefined || args.to !== undefined;
+  if (range && args.asOf) return "Give a date or a range, not both.";
+  if (range && (!args.from || !args.to)) return "A range needs both from and to.";
+  const compareTo = args.compareTo ? { date: args.compareTo } : null;
+  if (range) return { mode: "RANGE", range: { from: { date: args.from }, to: { date: args.to }, step: args.step ?? null }, compareTo };
+  if (args.asOf) return { mode: "AS_OF", asOf: { date: args.asOf }, compareTo };
+  return { mode: "LIVE", compareTo };
+};
+
+/** A hidden small-group figure is withheld, not zero, and is said so. */
+const values = (row: ReportRow, of: Record<string, ReportMeasureValue> | undefined) =>
+  of &&
+  Object.fromEntries(Object.entries(of).map(([key, v]) => [key, row.suppressed?.includes(key) ? NOT_VISIBLE : v]));
+
+const rowView = (row: ReportRow) => ({
+  group: row.dimensions?.map((c) => ({ value: c.value ?? null, label: c.label ?? null })) ?? [],
+  values: values(row, row.values) ?? {},
+  ...(row.compare ? { compare: values(row, row.compare) } : {}),
+  people: row.people ?? null,
+});
+
+/**
+ * The result cut to {@link CELL_LIMIT} cells, with everything the report says about itself — who it could not count,
+ * where history starts, which fields it left out — kept as fields, so the model says them rather than drops them.
+ */
+export const reportView = (result: ReportResult) => {
+  const measures = result.columns.filter((c) => c.kind === "MEASURE").length;
+  const perRow = Math.max(1, result.columns.length + (result.compareTo ? measures : 0));
+  const shown = result.rows.slice(0, Math.max(1, Math.floor(CELL_LIMIT / perRow)));
+  return {
+    shape: result.shape,
+    timeMode: result.timeMode ?? null,
+    asOf: result.asOf ?? null,
+    from: result.from ?? null,
+    to: result.to ?? null,
+    compareTo: result.compareTo ?? null,
+    columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false })),
+    rows: shown.map(rowView),
+    totalRows: result.rows.length,
+    totalColumns: result.columns.length,
+    truncated: shown.length < result.rows.length,
+    totals: result.totals ? rowView(result.totals) : null,
+    people: result.total ?? null,
+    narrowedBy: result.narrowedBy ?? [],
+    coverage: result.coverage ?? [],
+    droppedFields: result.droppedFields ?? [],
+  };
+};
+
+/** What a report is given, as run_report and propose_report both take it. */
+export const REPORT_PROPERTIES: Record<string, PropertySchema> = {
+  ...POPULATION_SCHEMA,
+  shape: { type: "string", enum: SHAPES, description: "AGGREGATE when not given." },
+  measures: { type: "array", items: MEASURE_SCHEMA, maxItems: 10 },
+  groupBy: {
+    type: "array",
+    maxItems: 2,
+    items: {
+      type: "object",
+      properties: {
+        field: { type: "string", maxLength: 100, description: "A groupable field id from list_report_fields." },
+        bucket: { type: "string", enum: BUCKETS, description: "Needed for a date field." },
+      },
+      required: ["field"],
+      additionalProperties: false,
+    },
+  },
+  asOf: { type: "string", format: "date", description: "Run on this past date instead of today." },
+  from: { type: "string", format: "date" },
+  to: { type: "string", format: "date" },
+  step: { type: "string", enum: STEPS },
+  compareTo: { type: "string", format: "date", description: "A second date shown beside each figure." },
+};
+
+/** The definition these arguments compose, or the sentence that says why they compose none. */
+export const reportDefinitionOf = (args: ReportArgs): { definition: ReportDefinition } | { problem: string } => {
+  const population = toPopulation(args);
+  if ("unreadable" in population) return { problem: unreadableFilter(population.unreadable).error.message };
+  const time = timeOf(args);
+  if (typeof time === "string") return { problem: time };
+  return {
+    definition: {
+      ...population.definition,
+      shape: args.shape ?? "AGGREGATE",
+      groupBy: (args.groupBy ?? []).map((d) => ({ field: d.field, bucket: d.bucket ?? null })),
+      measures: args.measures.map(toMeasure),
+      time,
+    },
+  };
+};
+
+/** A report composed as a definition — never a query — and run with the asker's rights. */
+export const runReport: Operation<ReportArgs> = {
+  name: "run_report",
+  description:
+    "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) " +
+    "or over a range (from, to; a SERIES needs a step). A FLOW report takes flow measures over a range. Returns at most 50 cells " +
+    "with the total row and column counts; narrowedBy names fields that limited the report to the people you may see them on, " +
+    "coverage where a field's history starts — say both aloud.",
+  kind: "read",
+  doors: ["panel", "mcp"],
+  inputSchema: {
+    type: "object",
+    properties: REPORT_PROPERTIES,
+    required: ["measures"],
+    additionalProperties: false,
+  },
+  handler: async (args) => {
+    const built = reportDefinitionOf(args);
+    if ("problem" in built) return invalid(built.problem);
+    return reportView(await hrisApiReportsService.run({ ...built.definition, limit: ROW_CEILING }));
+  },
+};

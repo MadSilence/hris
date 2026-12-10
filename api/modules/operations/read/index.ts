@@ -1,4 +1,10 @@
 export { checkTimeOff } from "./checkTimeOff";
+export { explainChange } from "./explainChange";
+export { getAutomationCatalog } from "./getAutomationCatalog";
+export { listMyTasks } from "./listMyTasks";
+export { listPublicHolidays } from "./listPublicHolidays";
+export { listReportFields } from "./listReportFields";
+export { REPORT_PROPERTIES, runReport } from "./runReport";
 export { getPerson } from "./getPerson";
 export { getScheduledChanges } from "./getScheduledChanges";
 export { getTimeOffBalances } from "./getTimeOffBalances";
@@ -8,3 +14,5 @@ export { listRequestsAwaitingMe } from "./listRequestsAwaitingMe";
 export { listTimeOffPolicies } from "./listTimeOffPolicies";
 export { listTimeOffRequests } from "./listTimeOffRequests";
 export { searchPeople } from "./searchPeople";
+export { readHelpArticle } from "./readHelpArticle";
+export { searchHelp } from "./searchHelp";

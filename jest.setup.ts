@@ -48,37 +48,40 @@ Object.defineProperty(global, "IntersectionObserver", {
   value: IntersectionObserverMock,
 });
 
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {
-    },
-    removeListener: () => {
-    },
-    addEventListener: () => {
-    },
-    removeEventListener: () => {
-    },
-    dispatchEvent: () => false,
-  }),
-});
+// A suite that runs in node (a server stream, the model's SDK) has no window to dress.
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {
+      },
+      removeListener: () => {
+      },
+      addEventListener: () => {
+      },
+      removeEventListener: () => {
+      },
+      dispatchEvent: () => false,
+    }),
+  });
 
-window.scrollTo = () => {
-};
+  window.scrollTo = () => {
+  };
 
-// jsdom lacks Pointer Capture and scrollIntoView, which Radix calls when a listbox opens.
-Object.assign(Element.prototype, {
-  hasPointerCapture: Element.prototype.hasPointerCapture ?? (() => false),
-  setPointerCapture: Element.prototype.setPointerCapture ?? (() => {
-  }),
-  releasePointerCapture: Element.prototype.releasePointerCapture ?? (() => {
-  }),
-  scrollIntoView: Element.prototype.scrollIntoView ?? (() => {
-  }),
-});
+  // jsdom lacks Pointer Capture and scrollIntoView, which Radix calls when a listbox opens.
+  Object.assign(Element.prototype, {
+    hasPointerCapture: Element.prototype.hasPointerCapture ?? (() => false),
+    setPointerCapture: Element.prototype.setPointerCapture ?? (() => {
+    }),
+    releasePointerCapture: Element.prototype.releasePointerCapture ?? (() => {
+    }),
+    scrollIntoView: Element.prototype.scrollIntoView ?? (() => {
+    }),
+  });
+}
 
 configure({
   testIdAttribute: "data-test",

@@ -100,6 +100,13 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedActions: ["VIEW"],
         supportedScopes: COMPANY_ONLY,
       },
+      {
+        // Asking noddo in the app; it reads as its person and every change is a card the person applies.
+        code: "ASSISTANT.CHAT",
+        messageKey: "assistantChat",
+        supportedActions: ["VIEW"],
+        supportedScopes: COMPANY_ONLY,
+      },
     ],
   },
   {

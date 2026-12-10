@@ -45,7 +45,7 @@ import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame"
 import { cn } from "@/lib/cn";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
-import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant } from "@/components/modules/assistant";
+import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant, useAssistantShown } from "@/components/modules/assistant";
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
@@ -75,7 +75,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   // noddo beside the page: not on the Chat screen, which is all AI, and not on the editor's canvas, which has its own.
   const assistant = useAssistant();
-  const withAssistant = !canvas && !assistant.onChatScreen;
+  const assistantShown = useAssistantShown();
+  const withAssistant = assistantShown && !canvas && !assistant.onChatScreen;
   const panelOpen = withAssistant && assistant.open;
 
   // Non-GET calls through InternalApiClient announce a refusal this way (a failed read belongs to its own region).

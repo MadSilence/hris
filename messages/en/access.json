@@ -40,6 +40,10 @@
       "label": "Outside AI clients",
       "description": "Connect an AI client such as Claude or ChatGPT to one's own account. It reads what the person can see and proposes changes they apply themselves; it never writes."
     },
+    "assistantChat": {
+      "label": "Assistant",
+      "description": "Ask noddo in the app. It reads only what the person can see and proposes changes they apply themselves. Works once the company's assistant switch is on."
+    },
     "peopleProfile": {
       "label": "Profiles",
       "description": "Employee profiles and personal information. Block covers blocking, unblocking and sending a password reset."

@@ -527,6 +527,10 @@
       "webhookDisabled": "Webhooks to {name} were switched off after failing for a day. Fix the receiving side, then switch them back on.",
       "connectionBroken": "The connection to {name} stopped working. Connect it again."
     },
+    "assistantBudgetLow": {
+      "title": "The assistant's budget is running low",
+      "message": "{trial, select, true {The assistant has used {percent}% of what your trial includes.} other {The assistant has used {percent}% of this month's budget. When it is used up, it pauses until the 1st.}}"
+    },
     "trialExtended": {
       "title": "Trial extended",
       "message": "{what, select, both {{days, plural, one {# more day} other {# more days}} and {credits, plural, one {# credit} other {# credits}}} days {{days, plural, one {# more day} other {# more days}}} other {{credits, plural, one {# more credit} other {# more credits}}}} in your trial.{hasUntil, select, yes { It now ends on {until}.} other {}}"
