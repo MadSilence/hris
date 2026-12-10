@@ -1,0 +1,77 @@
+import {
+  emptyResult,
+  headcountByDepartment,
+  headcountByMonth,
+  headcountByMonthAndDepartment,
+  headcountToday,
+  hiresAndLeavers,
+  peopleTable,
+} from "@/test/fixtures/reportResults";
+import { buildChart } from "./buildChart";
+import { foldRows, hasNoData, pivot } from "./chartData";
+import { chooseChart } from "./chooseChart";
+
+describe("chooseChart", () => {
+  it("draws a figure with no grouping as one number", () => {
+    expect(chooseChart({}, headcountToday())).toBe("NUMBER");
+  });
+
+  it("draws names as bars, a series as a line, hires against leavers as two-sided bars", () => {
+    expect(chooseChart({}, headcountByDepartment())).toBe("BARS");
+    expect(chooseChart({}, headcountByMonth())).toBe("LINE");
+    expect(chooseChart({ groupBy: [{ field: "hire_date", bucket: "MONTH" }] }, hiresAndLeavers())).toBe("TWO_SIDED_BARS");
+  });
+
+  it("draws a list of people as a table, whatever the hint says", () => {
+    expect(chooseChart({ chart: { type: "LINE" } }, peopleTable())).toBe("TABLE");
+  });
+
+  it("keeps several lines to the size's limit and turns more groups into a heat map", () => {
+    expect(chooseChart({}, headcountByMonthAndDepartment(3))).toBe("MULTI_LINE");
+    expect(chooseChart({}, headcountByMonthAndDepartment(9))).toBe("HEAT_MAP");
+    expect(chooseChart({ chart: { type: "MULTI_LINE" } }, headcountByMonthAndDepartment(9))).toBe("HEAT_MAP");
+  });
+
+  it("allows a donut only for two or three parts", () => {
+    expect(chooseChart({ chart: { type: "PIE" } }, headcountByDepartment(3))).toBe("DONUT");
+    expect(chooseChart({ chart: { type: "PIE" } }, headcountByDepartment(6))).toBe("BARS");
+  });
+
+  it("ignores a hint the data cannot carry", () => {
+    expect(chooseChart({ chart: { type: "LINE" } }, headcountByDepartment())).toBe("BARS");
+    expect(chooseChart({ chart: { type: "something new" } }, headcountByMonth())).toBe("LINE");
+  });
+
+  it("reads an older BAR hint as columns over time and bars over names", () => {
+    expect(chooseChart({ chart: { type: "BAR" } }, headcountByMonth())).toBe("COLUMNS");
+    expect(chooseChart({ chart: { type: "BAR" } }, headcountByDepartment())).toBe("BARS");
+  });
+});
+
+describe("chart data", () => {
+  it("folds the smallest names into Other when the measure adds up", () => {
+    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, "headcount");
+    expect(data.categories).toHaveLength(6);
+    expect(data.categories[5]).toMatchObject({ key: "__other", folded: 4 });
+  });
+
+  it("cuts a rate to the biggest instead of adding it up", () => {
+    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, "turnover_rate");
+    expect(data.categories.map((c) => c.key)).not.toContain("__other");
+  });
+
+  it("keeps a hidden small group hidden, never a zero", () => {
+    const data = pivot(headcountByDepartment(4), { axis: 0 });
+    expect(data.series[0].values[3]).toEqual({ value: null, suppressed: true });
+  });
+
+  it("says a run with no rows has nothing to show", () => {
+    expect(hasNoData(emptyResult())).toBe(true);
+    expect(hasNoData(headcountByDepartment())).toBe(false);
+  });
+
+  it("compares a number with its value a year ago", () => {
+    const chart = buildChart({}, headcountToday());
+    expect(chart).toMatchObject({ kind: "NUMBER", value: { value: 128 }, change: { delta: 22, against: "YEAR_AGO" } });
+  });
+});

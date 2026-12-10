@@ -17,9 +17,11 @@ import {
   AudienceField,
   AudienceOperator,
   buildAudienceFields,
+  isListOperator,
   isNegativeOperator,
 } from "@/components/audience/fieldCatalog";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
+import { carryOperand } from "@/components/audience/carryOperand";
 import {
   AddConditionButton,
   CompactSelect,
@@ -50,6 +52,8 @@ type Props = {
    * inside it and the foot (the checkboxes, then these) stays under a hairline.
    */
   actions?: React.ReactNode;
+  /** Off where the filter is read without today's tree of units — a report's population. */
+  subUnits?: boolean;
 };
 
 type Row = {
@@ -62,8 +66,7 @@ type Row = {
   includeEmpty: boolean;
 };
 
-const isMultiOp = (op: AudienceOperator) =>
-  op === "in" || op === "has_any" || op === "not_in" || op === "not_has_any";
+const isMultiOp = (op: AudienceOperator) => isListOperator(op);
 const isRangeOp = (op: AudienceOperator) => op === "between";
 
 const rowComplete = (r: Row): boolean => {
@@ -113,6 +116,7 @@ export const AudienceBuilder: React.FC<Props> = ({
   includeInactiveLabel,
   layout = "line",
   actions,
+  subUnits = true,
 }) => {
   const t = useTranslations("access");
   const { access } = useAccess();
@@ -120,8 +124,13 @@ export const AudienceBuilder: React.FC<Props> = ({
   // Only offer fields the caller can actually see (e.g. no JOBS.TITLE VIEW → no Job filter). In a list of people the
   // grouping catalogues are not asked for: their values come from /users/group-options (peopleListFilter).
   const catalog = useMemo(
-    () => buildAudienceFields(fields, catalogGate(inPeopleList, (resource) => canAccess({ access, resource, action: "VIEW" }))),
-    [fields, access, inPeopleList],
+    () =>
+      buildAudienceFields(
+        fields,
+        catalogGate(inPeopleList, (resource) => canAccess({ access, resource, action: "VIEW" })),
+        { subUnits },
+      ),
+    [fields, access, inPeopleList, subUnits],
   );
   const [rows, setRows] = useState<Row[]>(() =>
     value.length ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],
@@ -147,8 +156,14 @@ export const AudienceBuilder: React.FC<Props> = ({
     patch(id, { key, op, value: "", valueTo: "", values: [], includeEmpty: op ? isNegativeOperator(op) && includeEmpty : false });
   };
 
-  const onPickOp = (id: number, op: AudienceOperator) =>
-    patch(id, { op, value: "", valueTo: "", values: [], includeEmpty: isNegativeOperator(op) && includeEmpty });
+  const onPickOp = (id: number, op: AudienceOperator) => {
+    const row = rows.find((r) => r.id === id);
+    patch(id, {
+      op,
+      ...(row ? carryOperand(row, op) : { value: "", valueTo: "", values: [] }),
+      includeEmpty: isNegativeOperator(op) && includeEmpty,
+    });
+  };
 
   const addRow = () => {
     const row = blankRow();
@@ -215,7 +230,9 @@ export const AudienceBuilder: React.FC<Props> = ({
                         ariaLabel={t("audience.builder.operator")}
                         options={field.operators.map((o) => ({ value: o, label: t(`audience.operators.${o}`) }))}
                         value={r.op}
-                        triggerLabel={t(`audience.operatorWords.${r.op}`)}
+                        triggerLabel={
+                          r.op === "in_subtree" ? t("audience.builder.subUnitsShort") : t(`audience.operatorWords.${r.op}`)
+                        }
                         onChange={(v) => onPickOp(r.id, v as AudienceOperator)}
                       />
                     </div>

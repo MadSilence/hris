@@ -16,6 +16,7 @@ import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValu
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
 import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
+import { formatGender } from "@/models/user/gender";
 import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { displayName } from "@/models/user/personName";
@@ -143,6 +144,8 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return <Text value={formatEmploymentType(t, row.employmentType)} />;
       case "probation_end":
         return date(row.probationEnd);
+      case "contract_end":
+        return date(row.contractEnd);
       case "termination_date":
         return date(row.terminationDate);
       case "date_of_birth":
@@ -151,6 +154,8 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return <Text value={row.preferredName} />;
       case "pronouns":
         return <Text value={row.pronouns ? formatPronouns(tCommon, row.pronouns) : null} />;
+      case "gender":
+        return <Text value={row.gender ? formatGender(tCommon, row.gender) : null} />;
       case "job":
         return <Text value={row.jobName} />;
       // Derived from the position the person holds — there is no grade on a person.

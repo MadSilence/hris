@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { EyeIcon, UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { KindMark, type LocalAgent } from "@/components/modules/assistant";
+import type { LocalAgent } from "@/components/modules/assistant";
+import { KindLine } from "./KindLine";
 import { AutomationStatusBadge } from "@/components/modules/automations/shared";
 import { cn } from "@/lib/cn";
 
@@ -31,7 +32,7 @@ export const AgentCard: React.FC<{ agent: LocalAgent }> = ({ agent }) => {
           <Icon icon={UserMultipleIcon} size="md" className="text-accent" />
         </span>
         <h3 className="col-start-2 line-clamp-2 text-card-title break-words text-primary">{agent.name}</h3>
-        <KindMark agent className="col-start-2 row-start-2 justify-self-start" />
+        <KindLine agent className="col-start-2 row-start-2 justify-self-start" />
         {/* Under the name on a narrow card, as a flow's status does. */}
         <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
           <AutomationStatusBadge status={agent.status === "on" ? "ACTIVE" : "PAUSED"} size="sm" />
@@ -42,8 +43,8 @@ export const AgentCard: React.FC<{ agent: LocalAgent }> = ({ agent }) => {
         <span className="truncate">{agent.watches}</span>
       </p>
       <div className="mt-auto flex flex-col gap-1 rounded-popover bg-canvas px-3.5 py-3">
-        <span className="text-hint font-medium text-tertiary">{t("card.lastMessage")}</span>
-        <p className="line-clamp-2 text-label font-normal text-secondary">
+        <span className="text-hint font-medium text-secondary">{t("card.lastMessage")}</span>
+        <p className="line-clamp-2 text-body text-primary">
           {agent.status === "paused" ? t("card.pausedLine") : t("card.nothingYet")}
         </p>
       </div>

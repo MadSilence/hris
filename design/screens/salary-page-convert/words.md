@@ -1,0 +1,491 @@
+# salary-page-convert — every string on the frames
+
+Taken from the frames in reading order, sample data included. Interface words proper: `spec.md` → Words. English, sentence case.
+
+## C01-NotConverted
+_C01 · Pay period, amounts shown, not converted: “Convert” sits at the right end of the currency pills row — it belongs with the currencies. The total stays one line per currency; there is no overall total_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- Convert
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 12 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## C02-ConvertMenu
+_C02 · Convert opened: “Convert to” — Don’t convert (ticked) and only the currencies the company pays in_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- Convert
+- Convert to
+- Don’t convert
+- EUR · Euro
+- USD · US dollar
+- MDL · Moldovan leu
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 12 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## C03-InEur
+_C03 · EUR picked: in its place the pill “In: EUR” with ×, the line “Other currencies are converted to EUR at today’s rate” beside it; every amount in EUR; hover on a converted amount shows the original and the rate; the total is one line “Total in EUR”_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- Other currencies are converted to EUR at today’s rate
+- In:
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total in EUR
+- 17 people
+- · 1 MDL = €0.051 today
+
+## C04-AmountsHidden
+_C04 · As the page opens (amounts hidden), not converted: the same row with Convert; totals per currency, hidden_
+
+- Salary
+- Show amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- Convert
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- MDL ••••
+- —
+- Anna Miller
+- € ••••
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- $ ••••
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- an hour
+- Total EUR
+- 12 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## C05-SalariesNotConverted
+_C05 · Salaries tab, not converted: Convert in the same place; totals per currency (hourly people stay out)_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- Convert
+- Person
+- Last raise
+- Since
+- Next change
+- Amel Belkacem
+- 1 Jul 2026
+- —
+- Anna Miller
+- 1 Apr 2026
+- Anouk Bakker
+- 1 Jan 2026
+- David Clark
+- €4,100 on 1 Jan 2027
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- New
+- 1 Dec 2026
+- John Taylor
+- 1 Jul 2025
+- $7,600 on 1 Jan 2027
+- Karen Andersen
+- Kate Wilson
+- €4,500 on 1 Apr 2027
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- 12 May 2025
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 11 people
+- Total USD
+- 3 people
+- Total MDL
+- 2 people
+
+## C06-SalariesInEur
+_C06 · Salaries tab, EUR picked: salaries and next changes in EUR, one total line; Month · Year still works_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Month
+- Year
+- Group
+- All
+- Other currencies are converted to EUR at today’s rate
+- In:
+- Person
+- Last raise
+- Since
+- Next change
+- Amel Belkacem
+- 1 Jul 2026
+- —
+- Anna Miller
+- 1 Apr 2026
+- Anouk Bakker
+- 1 Jan 2026
+- David Clark
+- €4,100 on 1 Jan 2027
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- New
+- 1 Dec 2026
+- John Taylor
+- 1 Jul 2025
+- €6,992 on 1 Jan 2027
+- Karen Andersen
+- Kate Wilson
+- €4,500 on 1 Apr 2027
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- 12 May 2025
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total in EUR
+- 16 people
+
+## C07-ManyCurrenciesConvertMenu
+_C07 · Many currencies: the pills show All, the five with the most people, then “25 more ⌄”. Convert opened — “Convert to”, a search field on top, Don’t convert, then the company’s currencies, most people first; the list scrolls with a fade_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 25 more
+- Convert
+- Convert to
+- Search currencies
+- Don’t convert
+- EUR · Euro
+- USD · US dollar
+- GBP · British pound
+- PLN · Polish zloty
+- MDL · Moldovan leu
+- RON · Romanian leu
+- CZK · Czech koruna
+- SEK · Swedish krona
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 180 people
+- Total USD
+- 96 people
+- Total GBP
+- 41 people
+- Show all 30 currencies
+
+## C08-ManyCurrenciesInEur
+_C08 · Many currencies, converted to EUR: the pills stay (All, five, “25 more”); the line and “In: EUR” on the right; every amount in EUR; one total line “Total in EUR · 412 people” — no per-currency lines, no “Show all 30 currencies”_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 25 more
+- Other currencies are converted to EUR at today’s rate
+- In:
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total in EUR
+- 412 people
+
+## C09-MoreCurrencies
+_C09 · “25 more” opened: a search field on top (“Search currencies”), the rest of the currencies with their people, most people first; the list scrolls with a fade. Picking one filters the page to it, as a pill does_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 25 more
+- Search currencies
+- RON · Romanian leu
+- CZK · Czech koruna
+- SEK · Swedish krona
+- HUF · Hungarian forint
+- NOK · Norwegian krone
+- DKK · Danish krone
+- CHF · Swiss franc
+- BGN · Bulgarian lev
+- Convert
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 180 people
+- Total USD
+- 96 people
+- Total GBP
+- 41 people
+- Show all 30 currencies
+
+## PP14-ManyCurrencies
+_14 · A company paying in 30 currencies: pills — All, the five with the most people, “25 more ⌄” (10 Dec: five, was three) (a menu with the rest, searchable); the total shows the three biggest currencies, then “Show all 30 currencies ›”_
+
+- Salary
+- Hide amounts
+- Export
+- Pay period
+- Salaries
+- Search
+- Filter
+- Group
+- 1–30 Nov
+- All
+- 25 more
+- Person
+- To be paid
+- Taken off
+- Added
+- Amel Belkacem
+- —
+- Anna Miller
+- Anouk Bakker
+- David Clark
+- Emma Brown
+- Inga Ruiz
+- Ion Rusu
+- John Taylor
+- Karen Andersen
+- Kate Wilson
+- Lucija Babić
+- Marius Vaitkus
+- Mary Johnson
+- Nora Price
+- Oliver Hill
+- Sana Ahmed
+- Sofia Lind
+- €30 an hour
+- Total EUR
+- 180 people
+- Total USD
+- 96 people
+- Total GBP
+- 41 people
+- Show all 30 currencies

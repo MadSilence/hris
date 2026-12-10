@@ -12,7 +12,8 @@ import { cn } from "@/lib/cn";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import type { AutomationRunDay, AutomationsWeek } from "@/models/home";
 import { useAutomationsWeek } from "@/components/modules/home/hooks";
-import { automationsHref } from "@/components/modules/automations/list";
+import { automationsHref, NewAutomationDialog } from "@/components/modules/automations/list";
+import { useCanAccess } from "@/components/auth/useAccess";
 import { useRunWords } from "@/components/modules/automations/runs";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -142,10 +143,12 @@ const NextRun: React.FC<{ week: AutomationsWeek }> = ({ week }) => {
   );
 };
 
-/** What automations did this week, HR and admins only; a failure's Fix it opens the failed run in Activity. */
+/** What agents and flows did this week, HR and admins only; a failure's Fix it opens the failed run in Activity. */
 export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const query = useAutomationsWeek();
+  const canManage = useCanAccess("SETTINGS.AUTOMATIONS", "MANAGE");
+  const [newOpen, setNewOpen] = React.useState(false);
   const title = t("widgets.automations.title");
   const seeAll = <WidgetLink href={automationsHref.list}>{t("card.seeAll")}</WidgetLink>;
 
@@ -175,13 +178,21 @@ export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
           title={t("automations.emptyTitle")}
           line={t("automations.emptyLine")}
           action={
-            size === "S" ? undefined : (
-              <Button glyph="add" asChild variant="secondary" size="md" tabIndex={preview ? -1 : undefined}>
-                <Link href={automationsHref.list}>{t("automations.create")}</Link>
+            size === "S" || !canManage ? undefined : (
+              <Button
+                glyph="add"
+                type="button"
+                variant="secondary"
+                size="md"
+                tabIndex={preview ? -1 : undefined}
+                onClick={() => setNewOpen(true)}
+              >
+                {t("automations.create")}
               </Button>
             )
           }
         />
+        {canManage && !preview ? <NewAutomationDialog open={newOpen} onOpenChange={setNewOpen} /> : null}
       </WidgetCard>
     );
   }

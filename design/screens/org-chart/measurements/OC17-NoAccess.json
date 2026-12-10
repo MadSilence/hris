@@ -1,0 +1,77 @@
+{
+ "title": "OC17 · No access",
+ "els": [
+  {
+   "sel": "main.k-main",
+   "x": 240,
+   "y": 0,
+   "w": 1470,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "div.k-top > div.dsh > h1",
+   "x": 272,
+   "y": 28,
+   "w": 143,
+   "h": 32,
+   "text": "Organization",
+   "font": "Inter Tight 24px/32px 600",
+   "ls": "-0.48px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.c-empty > div.ill > svg",
+   "x": 875,
+   "y": 506,
+   "w": 200,
+   "h": 125,
+   "icon": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "3"
+  },
+  {
+   "sel": "main.k-main > div.c-empty > h3",
+   "x": 891,
+   "y": 647,
+   "w": 168,
+   "h": 26,
+   "text": "Not available to you",
+   "font": "Inter Tight 18px/26px 600",
+   "ls": "-0.18px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.k-main > div.c-empty > p",
+   "x": 834,
+   "y": 677,
+   "w": 282,
+   "h": 20,
+   "text": "Ask an admin of your company for access.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | 0 | 1px solid rgb(234, 234, 236) (--border-divider) | 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

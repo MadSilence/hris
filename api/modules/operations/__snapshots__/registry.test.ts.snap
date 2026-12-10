@@ -146,6 +146,44 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_time_off_requests",
   },
   {
+    "description": "Lists who is away between two dates, across everyone you may see on the company calendar — optionally narrowed by field filters (the same form as search_people's, e.g. sys:department:in:<id>). Each item is one absence with the person's name, the policy and the days it covers inside the window. The window is at most 62 days.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "items": {
+            "description": "A filter as field:op:value[,value…], as in search_people.",
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "from": {
+          "description": "The first day of the window, YYYY-MM-DD.",
+          "format": "date",
+          "type": "string",
+        },
+        "to": {
+          "description": "The last day of the window, YYYY-MM-DD.",
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "from",
+        "to",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_whos_out",
+  },
+  {
     "description": "Lists the time-off requests waiting for your decision.",
     "doors": [
       "panel",
@@ -616,7 +654,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "draft_automation",
   },
   {
-    "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Apply. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
+    "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
     "doors": [
       "panel",
     ],
@@ -676,7 +714,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_time_off_request",
   },
   {
-    "description": "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Apply. requestId from list_requests_awaiting_me.",
+    "description": "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Approve or Decline. requestId from list_requests_awaiting_me.",
     "doors": [
       "panel",
     ],

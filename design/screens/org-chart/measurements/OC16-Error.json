@@ -1,0 +1,195 @@
+{
+ "title": "OC16 · Couldn’t load — on white, no canvas",
+ "els": [
+  {
+   "sel": "main.k-main",
+   "x": 240,
+   "y": 0,
+   "w": 1470,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "div.k-top > div.dsh > h1",
+   "x": 272,
+   "y": 30,
+   "w": 143,
+   "h": 32,
+   "text": "Organization",
+   "font": "Inter Tight 24px/32px 600",
+   "ls": "-0.48px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.k-top > span > button.btn.sec.ico",
+   "x": 1494,
+   "y": 28,
+   "w": 40,
+   "h": 36,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "gap": "8px"
+  },
+  {
+   "sel": "span > button.btn.sec.ico > svg.i16",
+   "x": 1506,
+   "y": 38,
+   "w": 16,
+   "h": 16,
+   "icon": "DownloadIcon",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.k-top > button.btn.pri",
+   "x": 1546,
+   "y": 28,
+   "w": 132,
+   "h": 36,
+   "text": "Add person",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.k-top > button.btn.pri > svg.i16",
+   "x": 1561,
+   "y": 38,
+   "w": 16,
+   "h": 16,
+   "icon": "PlusSignIcon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.oc-tabs > span.orgtabs",
+   "x": 272,
+   "y": 78,
+   "w": 213,
+   "h": 36,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "4px",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.oc-tabs > span.orgtabs > span",
+   "x": 276,
+   "y": 82,
+   "w": 92,
+   "h": 28,
+   "text": "People",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.orgtabs > span > svg.i16",
+   "x": 288,
+   "y": 88,
+   "w": 16,
+   "h": 16,
+   "icon": "UserGroupIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-tabs > span.orgtabs > span.on",
+   "x": 372,
+   "y": 82,
+   "w": 109,
+   "h": 28,
+   "text": "Org chart",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.914706 0.862941 0.878235) (--accent-muted)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.orgtabs > span.on > svg.i16",
+   "x": 384,
+   "y": 88,
+   "w": 16,
+   "h": 16,
+   "icon": "GitBranchIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-empty > div.ill > svg",
+   "x": 855,
+   "y": 479,
+   "w": 240,
+   "h": 150,
+   "icon": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "3"
+  },
+  {
+   "sel": "div > div.oc-empty > h3",
+   "x": 844,
+   "y": 655,
+   "w": 262,
+   "h": 24,
+   "text": "We couldn’t load the org chart",
+   "font": "Inter 18px/24px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div.oc-empty > p",
+   "x": 848,
+   "y": 687,
+   "w": 253,
+   "h": 20,
+   "text": "Nothing is lost. Try again in a moment.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div > div.oc-empty > button.btn.sec",
+   "x": 929,
+   "y": 727,
+   "w": 92,
+   "h": 36,
+   "text": "Try again",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | 0 | 1px solid rgb(234, 234, 236) (--border-divider) | 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

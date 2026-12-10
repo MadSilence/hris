@@ -96,6 +96,7 @@
   "dateField": {
     "HIRE_DATE": "Hire date",
     "PROBATION_END": "End of probation",
+    "CONTRACT_END": "End of contract",
     "LAST_WORKING_DAY": "Last working day",
     "DATE_OF_BIRTH": "Date of birth",
     "ATTRIBUTE": "A date field",
@@ -104,6 +105,7 @@
   "changeableField": {
     "hireDate": "Hire date",
     "probationEnd": "End of probation",
+    "contractEnd": "End of contract",
     "firstName": "First name",
     "lastName": "Last name",
     "email": "Email",

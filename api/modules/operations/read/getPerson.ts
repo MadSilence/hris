@@ -23,6 +23,7 @@ export const getPerson: Operation<{ personId: string }> = {
     return {
       id: user.id,
       name: displayName(user),
+      avatarUrl: user.avatarUrl ?? null,
       email: user.email ?? NOT_VISIBLE,
       status: user.status ?? NOT_VISIBLE,
       fields,

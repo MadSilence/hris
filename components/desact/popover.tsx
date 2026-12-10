@@ -13,10 +13,14 @@ function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimiti
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+/** How close a popover or a menu may come to any edge of the window. */
+export const WINDOW_EDGE = 16;
+
 function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  collisionPadding = WINDOW_EDGE,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
   return (
@@ -26,6 +30,7 @@ function PopoverContent({
         data-motion="menu"
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           "z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-popover border border-divider bg-overlay p-4 text-primary shadow-popover outline-hidden",
           className,

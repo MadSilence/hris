@@ -1,0 +1,419 @@
+{
+ "title": "20 · Your tasks: title, about whom, due date; overdue in red words; hovering a task shows it can be opened — a click opens the task in a window over the page",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1201,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1211,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1251,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1281,
+   "y": 17,
+   "w": 297,
+   "h": 22,
+   "text": "Your tasks",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1582,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1590,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1622,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1630,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1662,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1670,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1529,
+   "y": 76,
+   "w": 157,
+   "h": 40,
+   "text": "What are my tasks?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 136,
+   "w": 393,
+   "h": 20,
+   "text": "You have three open tasks. One is late.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1293,
+   "y": 168,
+   "w": 393,
+   "h": 168,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow > span.cbx",
+   "x": 1309,
+   "y": 195,
+   "w": 18,
+   "h": 18,
+   "border": "1px solid rgb(201, 201, 206) (--gray-300)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.trow > span.nm > b",
+   "x": 1339,
+   "y": 184,
+   "w": 252,
+   "h": 20,
+   "text": "Sign the new handbook",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.trow > span.nm > span",
+   "x": 1339,
+   "y": 206,
+   "w": 70,
+   "h": 16,
+   "text": "Documents",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow > span.d.late",
+   "x": 1603,
+   "y": 194,
+   "w": 67,
+   "h": 20,
+   "text": "2 days late",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(161, 34, 21) (--status-declined-text)"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2 > div.trow.hov",
+   "x": 1299,
+   "y": 228,
+   "w": 381,
+   "h": 48,
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "10px",
+   "padding": "0px 10px",
+   "gap": "12px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow.hov > span.cbx",
+   "x": 1309,
+   "y": 243,
+   "w": 18,
+   "h": 18,
+   "border": "1px solid rgb(201, 201, 206) (--gray-300)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.trow.hov > span.nm > b",
+   "x": 1339,
+   "y": 232,
+   "w": 207,
+   "h": 20,
+   "text": "Plan Ben’s first week",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.trow.hov > span.nm > span",
+   "x": 1339,
+   "y": 254,
+   "w": 136,
+   "h": 16,
+   "text": "Ben Adams · Lifecycle",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow.hov > span.d",
+   "x": 1558,
+   "y": 242,
+   "w": 76,
+   "h": 20,
+   "text": "Mon, 14 Dec",
+   "font": "Inter 13px/20px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)"
+  },
+  {
+   "sel": "div.trow.hov > span.chev > svg.i16",
+   "x": 1654,
+   "y": 244,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow > span.cbx",
+   "x": 1309,
+   "y": 291,
+   "w": 18,
+   "h": 18,
+   "border": "1px solid rgb(201, 201, 206) (--gray-300)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.trow > span.nm > b",
+   "x": 1339,
+   "y": 280,
+   "w": 255,
+   "h": 20,
+   "text": "Review Anna’s probation",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.trow > span.nm > span",
+   "x": 1339,
+   "y": 302,
+   "w": 120,
+   "h": 16,
+   "text": "Anna Lee · Reviews",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.trow > span.d",
+   "x": 1606,
+   "y": 290,
+   "w": 64,
+   "h": 20,
+   "text": "Fri, 18 Dec",
+   "font": "Inter 13px/20px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1293,
+   "y": 354,
+   "w": 117,
+   "h": 32,
+   "text": "Open Tasks",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1383,
+   "y": 362,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1247,
+   "y": 1008,
+   "w": 447,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1262,
+   "y": 1017,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1380,
+   "y": 1023,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1262,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1292,
+   "y": 1057,
+   "w": 238,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1550,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1560,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1600,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1610,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1650,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1660,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

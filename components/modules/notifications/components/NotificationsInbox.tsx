@@ -359,7 +359,7 @@ export const NotificationsInbox: FC = () => {
                 className={cn(
                   "rounded-pill border px-3 py-1 text-hint font-medium transition-colors",
                   category === c
-                    ? "border-inverse bg-inverse text-on-inverse"
+                    ? "border-accent-muted bg-accent-muted text-accent-text"
                     : "border-divider text-tertiary hover:bg-subtle",
                 )}
               >

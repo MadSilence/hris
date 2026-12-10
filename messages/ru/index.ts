@@ -5,6 +5,7 @@ import type { DeepPartial } from "@/i18n/messages";
  * the catalogue test lists what is missing. Machine-translated first, then read by a person.
  */
 import common from "./common.json";
+import share from "./share.json";
 import navigation from "./navigation.json";
 import errors from "./errors.json";
 import auth from "./auth.json";
@@ -35,9 +36,12 @@ import notes from "./notes.json";
 import tasks from "./tasks.json";
 import salary from "./salary.json";
 import assistant from "./assistant.json";
+import reports from "./reports.json";
+import reportEditor from "./reportEditor.json";
 
 const ru: DeepPartial<typeof import("@/messages/en").default> = {
   common,
+  share,
   navigation,
   errors,
   auth,
@@ -68,6 +72,8 @@ const ru: DeepPartial<typeof import("@/messages/en").default> = {
   tasks,
   salary,
   assistant,
+  reports,
+  reportEditor,
 };
 
 export default ru;

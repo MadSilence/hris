@@ -37,7 +37,7 @@ export type AutomationStepType =
 export type AutomationLatePolicy = "RUN_LATE" | "SKIP";
 export type AutomationRunStatus = "SCHEDULED" | "IN_PROGRESS" | "WAITING" | "DONE" | "SKIPPED" | "FAILED" | "CANCELLED";
 export type AutomationStepStatus = "SCHEDULED" | "DONE" | "SKIPPED" | "FAILED" | "CANCELLED" | "STOPPED" | "WAITING";
-export type DateField = "HIRE_DATE" | "PROBATION_END" | "LAST_WORKING_DAY" | "DATE_OF_BIRTH" | "ATTRIBUTE" | "FIXED";
+export type DateField = "HIRE_DATE" | "PROBATION_END" | "CONTRACT_END" | "LAST_WORKING_DAY" | "DATE_OF_BIRTH" | "ATTRIBUTE" | "FIXED";
 export type TriggerDirection = "BEFORE" | "ON" | "AFTER";
 export type RecipientKind =
   | "PERSON"

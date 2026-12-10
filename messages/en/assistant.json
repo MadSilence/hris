@@ -90,8 +90,6 @@
     "copy": "Copy",
     "copied": "Copied",
     "askAgain": "Ask again",
-    "good": "Good answer",
-    "bad": "Bad answer",
     "jumpToLatest": "Back to the latest message",
     "nowOn": "Now on {page}"
   },
@@ -200,7 +198,26 @@
       "count": "{count, plural, one {# chat} other {# chats}}",
       "close": "Close"
     },
-    "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Welcome}}{hasName, select, yes {, {name}} other {}}"
+    "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Welcome}}{hasName, select, yes {, {name}} other {}}",
+    "cards": {
+      "find": {
+        "title": "Find anyone",
+        "example": "Who in Design is out next week?"
+      },
+      "do": {
+        "title": "Get it done",
+        "example": "Request 3 days off in January"
+      },
+      "report": {
+        "title": "Build a report",
+        "example": "Headcount by team, as of today"
+      },
+      "agent": {
+        "title": "Make an agent",
+        "example": "Tell me when someone’s probation ends"
+      }
+    },
+    "noChatsYet": "Your chats will appear here."
   },
   "preview": {
     "working": "Checking time off for 6 people in Design",
@@ -281,6 +298,160 @@
       "turnSpent": "This answer reached its limit. Ask a narrower question.",
       "signedOut": "Your session ended. Sign in again and ask once more.",
       "unavailable": "The assistant is busy right now. Try again in a minute."
+    },
+    "done": {
+      "people": "Looked through people",
+      "timeOff": "Checked time off",
+      "tasks": "Read your tasks",
+      "holidays": "Checked the holidays",
+      "reports": "Counted",
+      "help": "Read the help",
+      "automations": "Read the automations",
+      "other": "Done"
+    },
+    "unreadable": {
+      "type": "{name} can’t be read — only text files are read for now. Paste the part you need into your message.",
+      "size": "{name} is too long to read whole. Paste the part you need into your message.",
+      "empty": "{name} is empty, so there was nothing to read."
+    },
+    "aboutFiles": "What is in {names}?"
+  },
+  "answers": {
+    "link": {
+      "calendar": "Open in Calendar",
+      "profile": "Open profile",
+      "report": "Open as report",
+      "reports": "Open in Reports",
+      "myTimeOff": "Open my time off",
+      "theirTimeOff": "Open {name}’s time off",
+      "organization": "Open in Organization",
+      "inbox": "Open in Inbox",
+      "tasks": "Open Tasks",
+      "orgChart": "Open org chart",
+      "people": "Open in People"
+    },
+    "showAll": "Show all {count} in People",
+    "showAllCalendar": "Show all {count} in Calendar",
+    "hidden": "{count, plural, one {# more you can’t see} other {# more you can’t see}}",
+    "person": {
+      "manager": "Manager",
+      "team": "Team",
+      "email": "Email",
+      "private": "Other details are private",
+      "left": "Left on {date}",
+      "lastDay": "Last day {date}",
+      "starts": "Starts {date}"
+    },
+    "number": {
+      "today": "Today, {date}"
+    },
+    "balance": {
+      "daysLeft": "{count, plural, one {day left} other {days left}}",
+      "until": "Until {date}",
+      "pending": "{amount} {count, plural, one {day} other {days}} of {policy} {count, plural, one {is} other {are}} waiting for approval"
+    },
+    "table": {
+      "showing": "Showing {shown} of {total} rows",
+      "total": "Total",
+      "nobody": "Nobody matches"
+    },
+    "chart": {
+      "other": "Other",
+      "people": "People",
+      "share": "Share"
+    },
+    "dates": {
+      "halfDay": "half day"
+    },
+    "help": {
+      "from": "From the handbook"
+    },
+    "changes": {
+      "now": "Now",
+      "scheduled": "Scheduled",
+      "from": "From {date}"
+    },
+    "waiting": {
+      "what": "{policy} · {amount} {count, plural, one {day} other {days}}"
+    },
+    "tasks": {
+      "late": "{count, plural, one {# day late} other {# days late}}"
+    },
+    "teams": {
+      "head": "Head: {name}",
+      "size": "{count, plural, one {# person} other {# people}}"
+    },
+    "page": {
+      "go": "Go",
+      "name": {
+        "people": "People",
+        "orgChart": "Org chart",
+        "calendar": "Calendar",
+        "myTimeOff": "My time off",
+        "tasks": "Tasks",
+        "inbox": "Inbox",
+        "reports": "Reports",
+        "documents": "Documents",
+        "agents": "Agents & flows",
+        "hub": "Company hub"
+      },
+      "section": {
+        "people": "Organization",
+        "orgChart": "Organization",
+        "calendar": "Time off",
+        "myTimeOff": "My profile",
+        "tasks": "Your work",
+        "inbox": "Your work",
+        "reports": "Reports",
+        "documents": "Documents",
+        "agents": "Agents & flows",
+        "hub": "Company"
+      },
+      "view": {
+        "byTeam": "Grouped by team",
+        "byDepartment": "Grouped by department",
+        "joinedThisYear": "Joined in {year}",
+        "leftThisYear": "Left in {year}"
+      }
+    },
+    "limit": {
+      "hour": "Your requests for this hour are used up. You can ask again within the hour.",
+      "day": "Your requests for today are used up. You can ask again from {time} — in {hours, plural, one {# hour} other {# hours}}.",
+      "share": "Your share of noddo for this month is used up. You can ask again from {date}.",
+      "budget": "noddo has used this month’s budget. You can ask again from {date}, or an admin can raise the budget."
+    },
+    "card": {
+      "label": {
+        "send": "Drafted by AI — review before sending",
+        "approve": "Drafted by AI — review before deciding",
+        "decline": "Drafted by AI — review before deciding",
+        "save": "Drafted by AI — review before saving",
+        "apply": "Drafted by AI — review before applying"
+      },
+      "button": {
+        "send": "Send request",
+        "approve": "Approve",
+        "decline": "Decline",
+        "save": "Save report",
+        "apply": "Apply"
+      },
+      "done": {
+        "send": "Request sent",
+        "approve": "Approved",
+        "decline": "Declined",
+        "save": "Report saved",
+        "apply": "Applied"
+      },
+      "dismiss": "Dismiss",
+      "dismissed": "Dismissed — nothing was sent",
+      "failed": "We couldn’t do it: {reason} Nothing was changed.",
+      "tryAgain": "Try again",
+      "expired": "This draft expired after 30 minutes. Data may have changed.",
+      "askAgain": "Ask again",
+      "edit": "Edit",
+      "comment": "Add a comment (optional)",
+      "sentTo": "Request sent to {name}",
+      "from": "From"
     }
   }
 }

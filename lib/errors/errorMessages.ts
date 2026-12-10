@@ -3,7 +3,7 @@ import { createTranslator } from "next-intl";
 import { ApiError } from "@/components/clients/exceptions";
 import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { catalogueFor } from "@/i18n/catalogue";
-import { formatDisplayDate } from "@/lib/date";
+import { displayLocale, formatDisplayDate } from "@/lib/date";
 import enErrors from "@/messages/en/errors.json";
 
 /**
@@ -86,8 +86,11 @@ const format = (locale: AppLocale, code: string, rawParams?: string[]): string =
   // The backend sends every parameter as a string, and an ICU plural needs a number. Only a plural's: a plain
   // `{0}` given a number would be formatted, and a year would read "2,026".
   const plurals = new Set([...template.matchAll(/\{(\d+),\s*plural/g)].map((match) => Number(match[1])));
-  const values = Object.fromEntries((params ?? []).map((value, index) =>
-    [String(index), plurals.has(index) && /^-?\d+$/.test(value) ? Number(value) : value]));
+  // A plural's number is read from what the backend sent, not from the localised text ("2,5" is no number).
+  const values = Object.fromEntries((params ?? []).map((value, index) => {
+    const raw = rawParams?.[index] ?? "";
+    return [String(index), plurals.has(index) && /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : value];
+  }));
   const wanted = [...template.matchAll(/\{(\d+)[,}]/g)].map((match) => Number(match[1]));
   if (wanted.every((index) => params?.[index] !== undefined)) {
     let translator = translators.get(locale);
@@ -107,10 +110,28 @@ const format = (locale: AppLocale, code: string, rawParams?: string[]): string =
  */
 const readable = (locale: AppLocale, value: string): string => {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDisplayDate(value, { style: "medium", language: locale });
+  const money = /^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/.exec(value);
+  if (money) return readableMoney(locale, Number(money[1]), money[2]) ?? value;
   if (/^-?\d+\.\d+$/.test(value)) {
     return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(Number(value));
   }
   return value;
+};
+
+/** An amount with its currency code, `1234.00 EUR` → "€1,234"; cents only when there are some. */
+const readableMoney = (locale: AppLocale, amount: number, currency: string): string | null => {
+  const whole = Math.abs(amount - Math.round(amount)) < 0.005;
+  try {
+    return new Intl.NumberFormat(displayLocale(locale), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    }).format(amount).replace("-", "−");
+  } catch {
+    return null;
+  }
 };
 
 /**

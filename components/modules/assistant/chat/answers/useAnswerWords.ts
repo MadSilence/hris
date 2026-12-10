@@ -1,0 +1,116 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { useShortDates } from "@/lib/date";
+import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { labelOfChange } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import type { ScheduledChange } from "@/models/user/ScheduledChange";
+import type { ChangeRow, DataBlock, Place, RowValue } from "../../model/blocks";
+
+/** People rows shown before "Show all". */
+export const PEOPLE_SHOWN = 5;
+
+const daysBetween = (fromIso: string, toIso: string) =>
+  Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/**
+ * Every word a block says, from the catalogue, and the block as plain text — the version Copy puts on the clipboard
+ * and a screen reader reads. One place, so the drawn block and its text never say different things.
+ */
+export const useAnswerWords = () => {
+  const t = useTranslations("assistant.answers");
+  const tOrg = useTranslations("organization");
+  const tCommon = useTranslations("common");
+  const dates = useShortDates();
+
+  return React.useMemo(() => {
+    const value = (v: RowValue | null | undefined) =>
+      !v ? "" : v.kind === "text" ? v.text : dates.range(v.start, v.end ?? v.start, { weekday: !v.end || v.end === v.start });
+    const place = (p: Place) => (p.kind === "theirTimeOff" ? t("link.theirTimeOff", { name: p.name ?? "" }) : t(`link.${p.kind}`));
+    const change = (row: ChangeRow) => labelOfChange(tOrg, tCommon, row as unknown as ScheduledChange);
+    const lateBy = (due: string) => Math.max(1, daysBetween(due, todayIso()));
+    const hidden = (count: number) => t("hidden", { count });
+    const days = (amount: number) => ({ count: amount, amount: formatDayAmount(amount) });
+
+    const plainOf = (block: DataBlock): string => {
+      const lines: string[] = [];
+      switch (block.kind) {
+        case "people":
+          for (const r of block.rows.slice(0, PEOPLE_SHOWN)) {
+            lines.push([r.name, r.line, r.leftOn ? t("person.left", { date: dates.date(r.leftOn, { weekday: true }) }) : null, value(r.value)].filter(Boolean).join(" · "));
+          }
+          if (block.hidden) lines.push(hidden(block.hidden));
+          if (block.total > PEOPLE_SHOWN) lines.push(t("showAll", { count: block.total }));
+          break;
+        case "person":
+          lines.push([block.name, block.job].filter(Boolean).join(" · "));
+          if (block.status) lines.push(t(`person.${block.status.kind}`, { date: dates.date(block.status.date, { weekday: true }) }));
+          if (block.manager) lines.push(`${t("person.manager")}: ${block.manager}`);
+          if (block.team) lines.push(`${t("person.team")}: ${block.team}`);
+          if (block.email) lines.push(`${t("person.email")}: ${block.email}`);
+          if (block.hidden) lines.push(t("person.private"));
+          break;
+        case "number":
+          for (const f of block.figures) lines.push(`${f.value} ${f.label}`);
+          break;
+        case "balance":
+          for (const r of block.rows) lines.push(`${r.name}: ${formatDayAmount(r.left)} ${t("balance.daysLeft", { count: r.left })}`);
+          if (block.hidden) lines.push(hidden(block.hidden));
+          if (block.pending) lines.push(t("balance.pending", { ...days(block.pending.days), policy: block.pending.policy }));
+          break;
+        case "table":
+          lines.push(block.columns.map((c) => c.label).join("\t"));
+          for (const row of block.rows) lines.push(row.map((c) => c ?? "").join("\t"));
+          if (block.totals) lines.push([t("table.total"), ...block.totals.slice(1).map((c) => c ?? "")].join("\t"));
+          break;
+        case "chart":
+          lines.push(block.title);
+          for (const p of block.points) lines.push(`${p.label}: ${p.value}`);
+          if (block.other) lines.push(`${t("chart.other")}: ${block.other}`);
+          break;
+        case "dates":
+          for (const r of block.rows) lines.push(`${dates.range(r.date, r.endDate ?? r.date, { weekday: true })} · ${r.name}`);
+          break;
+        case "help":
+          for (const r of block.rows) lines.push(`${r.title} — ${r.summary}`);
+          break;
+        case "changes":
+          for (const r of block.rows) lines.push(`${change(r)} · ${t("changes.from", { date: dates.date(r.effectiveAt, { weekday: true }) })}`);
+          break;
+        case "waiting":
+          for (const r of block.rows) lines.push(`${r.name} · ${t("waiting.what", { policy: r.policy, ...days(r.days) })} · ${dates.range(r.start, r.end)}`);
+          break;
+        case "tasks":
+          for (const r of block.rows) {
+            const due = r.due ? (r.late ? t("tasks.late", { count: lateBy(r.due) }) : dates.date(r.due, { weekday: true })) : "";
+            lines.push([r.title, r.about, due].filter(Boolean).join(" · "));
+          }
+          break;
+        case "teams":
+          for (const r of block.rows) {
+            const head = r.head ? t("teams.head", { name: r.head }) : null;
+            const size = r.size != null ? t("teams.size", { count: r.size }) : null;
+            lines.push(`${"  ".repeat(r.depth)}${[r.name, head, size].filter(Boolean).join(" · ")}`);
+          }
+          break;
+        case "page":
+          lines.push(t(`page.name.${block.page}`));
+          break;
+        case "choices":
+          lines.push(block.choices.map((c) => c.label).join(" · "));
+          break;
+      }
+      return lines.join("\n");
+    };
+
+    return { t, dates, value, place, change, lateBy, hidden, days, plainOf };
+  }, [t, tOrg, tCommon, dates]);
+};
+
+export type AnswerWords = ReturnType<typeof useAnswerWords>;

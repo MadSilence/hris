@@ -232,6 +232,8 @@ const LeaveRequestBody: React.FC<{
         ? balance.currentBalance + request.requestedAmount
         : balance.currentBalance
     : undefined;
+  // Other waiting requests can already have taken the balance below zero; the note says so rather than a bare size.
+  const leftBefore = (value: number) => lengthOf(t, value, bUnit, value < 0 ? "−" : "");
   // Across the period boundary the request is two parts, each on its own period's balance; either short makes it
   // "Approve anyway".
   const periodParts = splitRows({ request, balance, nextBalance, pending, answeringCancel, unlimited });
@@ -383,6 +385,7 @@ const LeaveRequestBody: React.FC<{
           requestId={request.id}
           target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, policyName: policy?.name, policyColor: policy?.color, firstName }}
           waitingOn={waitingName?.split(" ")[0] ?? null}
+          short={short}
           onError={setError}
           onDecided={async () => {
             await refresh();
@@ -464,8 +467,8 @@ const LeaveRequestBody: React.FC<{
             : lengthOf(t, request.requestedAmount, unit, "−")}
           note={short && balance
             ? own
-              ? t("full.youHave", { length: lengthOf(t, leftAfter! + request.requestedAmount, bUnit) })
-              : t("full.hasLeft", { name: firstName ?? "", length: lengthOf(t, leftAfter! + request.requestedAmount, bUnit) })
+              ? t("full.youHave", { length: leftBefore(leftAfter! + request.requestedAmount) })
+              : t("full.hasLeft", { name: firstName ?? "", length: leftBefore(leftAfter! + request.requestedAmount) })
             : undefined}
           noLimit={unlimited ? t("noLimit") : undefined}
           value={leftAfter !== undefined ? (leftAfter < 0 ? `−${formatDayAmount(-leftAfter)}` : formatDayAmount(leftAfter)) : undefined}
@@ -503,6 +506,7 @@ const LeaveRequestBody: React.FC<{
       <DeclineLeaveDialog
         target={declineOpen
           ? { requestId: request.id, startDate: request.startDate, endDate: request.endDate,
+              startPart: request.startPart, endPart: request.endPart,
               policyName: policy?.name, policyColor: policy?.color, firstName }
           : null}
         onClose={() => setDeclineOpen(false)}

@@ -97,7 +97,9 @@ export function StepChart({
   const x = (tms: number) => M.left + ((tms - startT) / Math.max(endT - startT, DAY)) * innerW;
   const y = (amount: number) => M.top + (1 - (amount - axis.min) / Math.max(axis.max - axis.min, 1)) * innerH;
 
-  if (shown.length === 0) return <div ref={boxRef} className="h-[207px]" />;
+  if (shown.length === 0 && !ahead) return <div ref={boxRef} className="h-[207px]" />;
+  // A first salary dated ahead has no line yet: only its dashed step, from Now.
+  const first = shown[0] ?? ahead!;
 
   const xs = shown.map((p) => x(time(p.date)));
   const ys = shown.map((p) => y(p.amount));
@@ -105,10 +107,10 @@ export function StepChart({
   const last = shown.length - 1;
 
   // The line: flat to the next change, then up (or down) to it; on to Now; a scheduled change dashed beyond.
-  let path = `M ${xs[0]} ${ys[0]}`;
+  let path = shown.length ? `M ${xs[0]} ${ys[0]}` : "";
   for (let i = 1; i < shown.length; i++) path += ` H ${xs[i]} V ${ys[i]}`;
-  path += ` H ${nowX}`;
-  const area = `${path} V ${M.top + innerH} H ${xs[0]} Z`;
+  if (shown.length) path += ` H ${nowX}`;
+  const area = shown.length ? `${path} V ${M.top + innerH} H ${xs[0]} Z` : "";
   const aheadX = ahead ? x(time(ahead.date)) : null;
   const aheadY = ahead ? y(ahead.amount) : null;
 
@@ -129,7 +131,9 @@ export function StepChart({
   const allTicks = [...ticksX, nowTick, ...(aheadTick ? [aheadTick] : [])];
   const dateShown = visibleLabels(allTicks.map((tk) => tk.x), DATE_W, ticksX.length);
   const scheduledAnchor =
-    ahead && aheadX !== null && aheadY !== null
+    ahead && aheadX !== null && aheadY !== null && shown.length === 0
+      ? "end"
+      : ahead && aheadX !== null && aheadY !== null
       ? scheduledLabelAnchor(
           { x: aheadX, y: aheadY - 10 },
           SCHEDULED_W,
@@ -145,7 +149,7 @@ export function StepChart({
     <div ref={boxRef} className="relative w-full">
       <svg
         role="img"
-        aria-label={t("history.chartLabel", { from: formatDate(shown[0].date), to: t("history.now") })}
+        aria-label={t("history.chartLabel", { from: formatDate(first.date), to: t("history.now") })}
         width={width}
         height={HEIGHT}
         className="block overflow-visible"
@@ -174,19 +178,23 @@ export function StepChart({
             <line x1={M.left} x2={width - M.right} y1={y(v)} y2={y(v)} className="stroke-divider" strokeDasharray="3 3" />
             {hidden ? null : (
               <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize={10} className="fill-tertiary">
-                {formatAxisMoney(v, shown[0].currency, locale)}
+                {formatAxisMoney(v, first.currency, locale)}
               </text>
             )}
           </g>
         ))}
 
-        <path d={area} fill={gradientFill(gradientId)} stroke="none" />
-        <path d={path} fill="none" className="stroke-chart-1" strokeWidth={2} strokeLinejoin="round" />
+        {shown.length ? (
+          <>
+            <path d={area} fill={gradientFill(gradientId)} stroke="none" />
+            <path d={path} fill="none" className="stroke-chart-1" strokeWidth={2} strokeLinejoin="round" />
+          </>
+        ) : null}
         {ahead && aheadX !== null && aheadY !== null ? (
           <>
             <line x1={nowX} x2={nowX} y1={M.top} y2={M.top + innerH} className="stroke-divider" strokeDasharray="2 3" />
             <path
-              d={`M ${nowX} ${ys[last]} H ${aheadX} V ${aheadY} H ${width - M.right}`}
+              d={`${shown.length ? `M ${nowX} ${ys[last]} H ${aheadX} V ${aheadY}` : `M ${aheadX} ${aheadY}`} H ${width - M.right}`}
               fill="none"
               className="stroke-chart-1"
               strokeWidth={1.5}

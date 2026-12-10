@@ -26,6 +26,7 @@ import { useCreateTimeOffRequest } from "@/components/modules/settings/modules/t
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
 import { useTimeOffApproverPreview } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview";
 import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
@@ -56,6 +57,10 @@ type Props = {
   forName?: string;
   /** "Edit dates" on one's own waiting request: the window filled in with it, saved as an edit. */
   editing?: TimeOffRequest;
+  /** A new request filled in ahead — a drafted one opened to change before it is sent. */
+  draft?: { assignmentId: string; startPart?: string; endPart?: string; reason?: string };
+  /** The request is filed: whom it went to first, when anyone. */
+  onSentAction?: (approverName: string | null) => void;
   onCloseAction: () => void;
 };
 
@@ -73,6 +78,8 @@ export const RequestTimeOffModal: FC<Props> = ({
   initialEndDate,
   forName,
   editing,
+  draft,
+  onSentAction,
   onCloseAction,
 }) => {
   const t = useTranslations("leave");
@@ -106,7 +113,12 @@ export const RequestTimeOffModal: FC<Props> = ({
     return [...byAssignment.values()].sort((a, c) => isVacation(a) - isVacation(c));
   }, [balances, policyMap]);
 
-  const [assignmentId, setAssignmentId] = useState(editing?.assignmentId ?? selectable[0]?.assignmentId ?? "");
+  const [assignmentId, setAssignmentId] = useState(
+    editing?.assignmentId ??
+      (draft && selectable.some((b) => b.assignmentId === draft.assignmentId) ? draft.assignmentId : undefined) ??
+      selectable[0]?.assignmentId ??
+      "",
+  );
   const [startDate, setStartDate] = useState(editing?.startDate ?? initialStartDate ?? "");
   const [endDate, setEndDate] = useState(editing?.endDate ?? initialEndDate ?? initialStartDate ?? "");
   /** The first day is picked and the second is awaited — the band follows the pointer. */
@@ -117,9 +129,16 @@ export const RequestTimeOffModal: FC<Props> = ({
     const d = first ? isoToDate(first) : new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
   });
-  const [reason, setReason] = useState(editing?.reason ?? "");
+  const [reason, setReason] = useState(editing?.reason ?? draft?.reason ?? "");
   const [parts, setParts] = useState<DayParts>(() =>
-    editing ? { startPart: editing.startPart ?? WHOLE_DAYS.startPart, endPart: editing.endPart ?? WHOLE_DAYS.endPart } : WHOLE_DAYS,
+    editing
+      ? { startPart: editing.startPart ?? WHOLE_DAYS.startPart, endPart: editing.endPart ?? WHOLE_DAYS.endPart }
+      : draft
+        ? {
+            startPart: asTimeOffDayPart(draft.startPart) ?? WHOLE_DAYS.startPart,
+            endPart: asTimeOffDayPart(draft.endPart) ?? WHOLE_DAYS.endPart,
+          }
+        : WHOLE_DAYS,
   );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ policy?: string; dates?: string }>({});
@@ -248,6 +267,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         ...sent,
         reason: reason.trim() || null,
       });
+      onSentAction?.(firstApprover?.name ?? null);
       // A policy set to WARN lets the request through and tells the person the days are thin.
       const warnDays = result.data?.coverageWarningDays ?? [];
       if (warnDays.length > 0) {
@@ -299,6 +319,15 @@ export const RequestTimeOffModal: FC<Props> = ({
           noLimit={unlimited ? t("noLimit") : undefined}
           value={selected ? formatDayAmount(available) : undefined}
           unit={selected ? t("left", { unit: bUnit, count: available }) : undefined}
+        />
+      );
+    }
+    if (durationPreview?.noBalance) {
+      return (
+        <LeaveBalanceRow
+          change={lengthOf(t, days, unit, "−")}
+          note={<span className="text-status-declined-text">{t("request.noBalance")}</span>}
+          short
         />
       );
     }

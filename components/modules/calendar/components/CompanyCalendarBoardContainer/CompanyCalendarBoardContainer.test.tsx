@@ -53,9 +53,6 @@ jest.mock("@/components/modules/timeOff", () => ({
   DeclineLeaveDialog: ({ target }: { target: { requestId: string; firstName?: string | null } | null }) =>
     target ? <div data-test="decline-dialog">{`${target.requestId} ${target.firstName ?? ""}`}</div> : null,
 }));
-jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarShare", () => ({
-  CompanyCalendarShare: () => null,
-}));
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport", () => ({
   CompanyCalendarExport: () => null,
 }));
@@ -104,6 +101,11 @@ jest.mock("@/components/ui/SavedViews", () => ({
       <button type="button" onClick={() => props.onReorder(["b", "a"])}>reorder</button>
     </div>
   ),
+  ShareViewButton: () => null,
+  ShareViewPill: () => null,
+  ShareFilterChips: () => null,
+  ShareFilterChip: () => null,
+  shareChipClass: "",
 }));
 let board: BoardDouble | null = null;
 jest.mock("@/components/modules/calendar/components/CompanyCalendarBoard/CompanyCalendarBoard", () => ({

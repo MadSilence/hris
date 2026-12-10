@@ -11,6 +11,8 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { NoResults } from "@/components/feedback/EmptyState";
+import { SearchBox } from "@/components/ui/SearchBox";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { useAutomationTemplates } from "@/components/modules/automations/hooks";
 import { useAutomationWords } from "./seams";
@@ -35,6 +37,7 @@ export const TEMPLATE_KEYS = [
   "manager-first-day",
   "onboarding-done",
   "probation-review",
+  "contract-ending",
   "department-move",
   "monthly-details",
   "work-anniversary",
@@ -125,7 +128,7 @@ export const NewAutomationDialog: React.FC<{
                 {t("newDialog.categories.all")}
               </FilterChip>
               {categories.map((name) => (
-                <FilterChip key={name} selected={category === name} onClick={() => setCategory(name)}>
+                <FilterChip key={name} noCheck selected={category === name} onClick={() => setCategory(name)}>
                   {t(`newDialog.categories.${name}`)}
                 </FilterChip>
               ))}
@@ -159,36 +162,46 @@ export const NewAutomationDialog: React.FC<{
   );
 };
 
-/** The Templates tab of Agents & flows: the same templates as the dialog, by category, on the page. */
+/** The Templates tab of Agents & flows: the same templates as the dialog, searched and by category, on the page. */
 export const TemplatesTab: React.FC = () => {
   const t = useTranslations("automationsList");
+  const tCommon = useTranslations("common");
   const [category, setCategory] = React.useState<TemplateCategory | null>(null);
+  const [search, setSearch] = React.useState("");
   const templates = useAutomationTemplates(true);
   const categories = TEMPLATE_CATEGORIES.filter((name) => (templates.data ?? []).some((tpl) => tpl.category === name));
-  const shown = (templates.data ?? []).filter((tpl) => category === null || tpl.category === category);
+  const q = search.trim().toLowerCase();
+  const shown = (templates.data ?? []).filter(
+    (tpl) => (category === null || tpl.category === category) && (!q || tpl.name.toLowerCase().includes(q)),
+  );
   if (templates.isLoading) return <TemplatesSkeleton />;
   if (templates.error) {
     return <ErrorState error={templates.error} title={t("newDialog.templatesError")} onRetry={() => void templates.refetch()} />;
   }
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("page.tabs.templates")}>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("page.tabs.templates")}>
+        <SearchBox value={search} onChange={setSearch} aria-label={t("newDialog.search")} />
         <FilterChip noCheck selected={category === null} onClick={() => setCategory(null)}>
           {t("newDialog.categories.all")}
         </FilterChip>
         {categories.map((name) => (
-          <FilterChip key={name} selected={category === name} onClick={() => setCategory(name)}>
+          <FilterChip key={name} noCheck selected={category === name} onClick={() => setCategory(name)}>
             {t(`newDialog.categories.${name}`)}
           </FilterChip>
         ))}
       </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
-        {shown.map((template) => (
-          <li key={template.key} className="flex">
-            <TemplateCard template={template} />
-          </li>
-        ))}
-      </ul>
+      {shown.length === 0 && q ? (
+        <NoResults title={tCommon("emptyState.nothingCalled", { query: search.trim() })} />
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
+          {shown.map((template) => (
+            <li key={template.key} className="flex">
+              <TemplateCard template={template} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

@@ -42,6 +42,10 @@ export class ReportsRoutes {
     return Response.json(await hrisApiReportsService.templates());
   }
 
+  public async overview() {
+    return Response.json(await hrisApiReportsService.overview());
+  }
+
   public async run(request: Request) {
     const body = await bodyOf<ReportRunUnsavedRequest>(request);
     return Response.json(await hrisApiReportsService.run(body.definition, body.cursor));

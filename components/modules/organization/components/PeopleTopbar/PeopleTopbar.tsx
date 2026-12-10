@@ -1,8 +1,10 @@
 "use client";
 
 import { FilterChip } from "@/components/ui/FilterChip";
+import * as React from "react";
 import { useTranslations } from "next-intl";
-import { LayoutThreeColumnIcon } from "@hugeicons/core-free-icons";
+import { LayoutThreeColumnIcon, ViewOffIcon } from "@hugeicons/core-free-icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
@@ -13,6 +15,33 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { DraftsToggle } from "@/components/ui/DraftsToggle";
 import { GroupControl, filterChipsShown, type PeopleGrouping } from "@/components/ui/Grouping";
+
+/** Below this width — the AI panel open beside a 1440 window — Columns and Hide samples fold into icon buttons. */
+const FOLD_BELOW_PX = 960;
+
+/** True while the toolbar is too narrow for every control's words; false where the browser cannot measure. */
+const useFolded = (ref: React.RefObject<HTMLDivElement | null>) => {
+  const [folded, setFolded] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setFolded(el.clientWidth < FOLD_BELOW_PX));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return folded;
+};
+
+/** An icon-only control keeps its words as its name and in a tooltip. */
+const Folded: React.FC<{ folded: boolean; label: string; children: React.ReactElement }> = ({ folded, label, children }) =>
+  folded ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  ) : (
+    children
+  );
 
 export type FieldMeta = Pick<FieldDTO, "id" | "key" | "label" | "type" | "isSystem" | "options" | "sortable">;
 
@@ -50,7 +79,9 @@ type PeopleTopbarProps = {
 
 /**
  * People's toolbar: the search · Filter with its count and the applied chips, "+N more", Clear all; on the right Group
- * · Drafts · Columns · in a demo company Hide samples. Export, Import and Add person live in the title row.
+ * · Drafts · Columns · in a demo company Hide samples. Export, Import and Add person live in the title row. It stays one
+ * line at every width: narrow, the search gives up some room and Columns and Hide samples become icons; past that the
+ * row scrolls sideways.
  */
 export default function PeopleTopbar({
   query,
@@ -69,10 +100,12 @@ export default function PeopleTopbar({
 }: PeopleTopbarProps) {
   const tDemo = useTranslations("demo.sample");
   const t = useTranslations("organization");
+  const row = React.useRef<HTMLDivElement>(null);
+  const folded = useFolded(row);
 
   return (
-    <div className="flex flex-none flex-wrap items-center gap-2">
-      <SearchBox size="md" fullWidth className="w-[260px]" value={query} onChange={onQueryChangeAction} />
+    <div ref={row} className="-m-1 flex flex-none flex-nowrap items-center gap-2 overflow-x-auto p-1">
+      <SearchBox size="md" fullWidth className="w-[260px] min-w-[160px] shrink" value={query} onChange={onQueryChangeAction} />
 
       <FilterPopover
         fields={fields}
@@ -81,7 +114,7 @@ export default function PeopleTopbar({
         chipsShown={filterChipsShown(PEOPLE_CHIP_ROOM, { grouped: grouping !== null })}
       />
 
-      <span className="flex-1" />
+      <span className="min-w-0 flex-1" />
 
       {groupingLoading || groupingOptions.length > 0 || grouping !== null ? (
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChangeAction} />
@@ -90,21 +123,26 @@ export default function PeopleTopbar({
       {drafts ? <DraftsToggle count={drafts.count} showingDrafts={drafts.showing} onChange={drafts.onChange} /> : null}
 
       <Popover>
-        <PopoverTrigger asChild>
-          <Button type="button" variant="ghost" className="text-secondary">
-            <Icon icon={LayoutThreeColumnIcon} size="sm" />
-            {t("topbar.columns")}
-          </Button>
-        </PopoverTrigger>
+        <Folded folded={folded} label={t("topbar.columns")}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="ghost" size={folded ? "icon" : "md"} className="text-secondary">
+              <Icon icon={LayoutThreeColumnIcon} size="sm" />
+              <span className={folded ? "sr-only" : undefined}>{t("topbar.columns")}</span>
+            </Button>
+          </PopoverTrigger>
+        </Folded>
         <PopoverContent align="end" className="w-60 p-1">
           <ColumnsManager columns={columns} onChange={onColumnsChangeAction} pinnedId={PINNED_COLUMN_ID} />
         </PopoverContent>
       </Popover>
 
       {samples ? (
-        <FilterChip selected={samples.hiding} tone="accent" onClick={() => samples.onChange(!samples.hiding)}>
-          {tDemo("hide")}
-        </FilterChip>
+        <Folded folded={folded} label={tDemo("hide")}>
+          <FilterChip selected={samples.hiding} tone="accent" onClick={() => samples.onChange(!samples.hiding)} className="shrink-0">
+            {folded && <Icon icon={ViewOffIcon} size="sm" />}
+            <span className={folded ? "sr-only" : undefined}>{tDemo("hide")}</span>
+          </FilterChip>
+        </Folded>
       ) : null}
     </div>
   );

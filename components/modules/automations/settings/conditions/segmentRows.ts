@@ -1,6 +1,6 @@
 import type { FilterDTO } from "@/models/user/fields";
 import type { Segment } from "@/models/segment/Segment";
-import { isNegativeOperator, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { isListOperator, isNegativeOperator, type AudienceOperator } from "@/components/audience/fieldCatalog";
 
 /**
  * One condition of the builder while it is being written. The `Segment` DSL is a flat list of filters that all must
@@ -18,8 +18,7 @@ export type ConditionRow = {
   includeEmpty: boolean;
 };
 
-export const isMultiOp = (op: AudienceOperator | null): boolean =>
-  op === "in" || op === "has_any" || op === "not_in" || op === "not_has_any";
+export const isMultiOp = (op: AudienceOperator | null): boolean => isListOperator(op);
 export const isRangeOp = (op: AudienceOperator | null): boolean => op === "between";
 
 let seq = 1;

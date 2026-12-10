@@ -5,6 +5,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
+import { WINDOW_EDGE } from "./popover";
 import { Icon } from "./icon";
 
 /* Menus, product-wide. A dangerous item (`variant="destructive"`) is red and last, after a divider. */
@@ -33,13 +34,19 @@ function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof DropdownM
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
-function DropdownMenuContent({ className, sideOffset = 4, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+function DropdownMenuContent({
+  className,
+  sideOffset = 4,
+  collisionPadding = WINDOW_EDGE,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         data-motion="menu"
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           menuSurface,
           "max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)",
@@ -171,11 +178,12 @@ function DropdownMenuSubTrigger({
   );
 }
 
-function DropdownMenuSubContent({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+function DropdownMenuSubContent({ className, collisionPadding = WINDOW_EDGE, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   return (
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       data-motion="menu"
+      collisionPadding={collisionPadding}
       className={cn(menuSurface, "origin-(--radix-dropdown-menu-content-transform-origin)", className)}
       {...props}
     />

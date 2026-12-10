@@ -13,6 +13,8 @@ import { AiField, useAiFieldState } from "../field/AiField";
 import { ChatThread } from "../chat/ChatThread";
 import { useContextLabel } from "../chat/contextWords";
 import { ChatTitle } from "../chat/ChatTitle";
+import { LimitNote } from "../chat/answers";
+import type { AttachedFile } from "../model/types";
 import { NewChatIntro } from "./NewChatIntro";
 import { YourChatsPopover } from "./YourChatsPopover";
 
@@ -41,7 +43,15 @@ export const AiPanel: React.FC<{ className?: string }> = ({ className }) => {
   const { activeChatId, setActiveChatId, context, dismissContext, origin, store, takePending, pending, open } = assistant;
   const field = useAiFieldState();
   const label = useContextLabel();
-  const { chat, send, stop, retry, busy, working } = useChatSession(activeChatId, origin, setActiveChatId);
+  const { setText, setFiles } = field;
+  const giveBack = React.useCallback(
+    (text: string, files: AttachedFile[]) => {
+      setText(text);
+      setFiles(files);
+    },
+    [setText, setFiles],
+  );
+  const { chat, send, stop, retry, busy, working, limit } = useChatSession(activeChatId, origin, setActiveChatId, giveBack);
 
   // "Draft with AI" hands over a first question; one handed to the Chat screen is left for it.
   React.useEffect(() => {
@@ -96,6 +106,7 @@ export const AiPanel: React.FC<{ className?: string }> = ({ className }) => {
       )}
 
       <div className="shrink-0 px-4 pb-4">
+        {limit && <LimitNote limit={limit} className="mb-2" />}
         <AiField
           state={field}
           onSend={(text, files) => send(text, files, context)}

@@ -1,9 +1,10 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { BadRequestError, ForbiddenError } from "@/components/clients/exceptions";
 import type { ReportColumn, ReportResult, ReportRow } from "@/api/modules/reports/dto";
 
 const run = jest.fn();
+const datasets = jest.fn();
 jest.mock("@/api/modules/reports/services", () => ({
-  hrisApiReportsService: { run: (...args: unknown[]) => run(...args) },
+  hrisApiReportsService: { run: (...args: unknown[]) => run(...args), datasets: (...args: unknown[]) => datasets(...args) },
 }));
 
 import { NOT_VISIBLE } from "../operation";
@@ -147,5 +148,23 @@ describe("run_report", () => {
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     run.mockRejectedValue(new ForbiddenError("Access denied", { status: 403, code: "E00403" }));
     expect(await runOperation("mcp", "run_report", { measures: [{ id: "headcount" }] })).toMatchObject({ error: { code: "E00403" } });
+  });
+
+  it("names the dataset's measures when a measure is refused, so the next try is not another guess", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    run.mockRejectedValue(new BadRequestError("Unknown measure days for this dataset", { status: 400, code: "RP00005" }));
+    datasets.mockResolvedValue({
+      dataset: "TIME_OFF",
+      fields: [],
+      measures: [
+        { id: "requests", label: "Requests", kind: "FLOW" },
+        { id: "on_leave", label: "On leave", kind: "STOCK" },
+      ],
+    });
+
+    const out = await runOperation("panel", "run_report", { dataset: "TIME_OFF", measures: [{ id: "days" }] });
+
+    expect(datasets).toHaveBeenCalledWith("TIME_OFF");
+    expect(out).toMatchObject({ error: { code: "RP00005", message: expect.stringContaining("requests (flow), on_leave (stock)") } });
   });
 });

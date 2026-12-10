@@ -11,7 +11,10 @@ import type {
   ReportDriversRequest,
   ReportDTO,
   ReportExportRequest,
+  ReportOverviewChoiceRequest,
+  ReportOverviewDTO,
   ReportPublicationDTO,
+  ReportPublicationEndRequest,
   ReportPublicDTO,
   ReportPublishedDTO,
   ReportPublishRequest,
@@ -43,9 +46,23 @@ export class HrisApiReportsClient {
     return hrisApiClient.get<ReportDatasetDTO>(dataset ? `/reports/datasets?dataset=${dataset}` : "/reports/datasets");
   }
 
-  /** The gallery: every report template made concrete for this company. Applying one is `/templates/{key}/apply`. */
+  /** The ready reports, made concrete for this company. */
   public async templates(): Promise<ReportTemplateDTO[]> {
     return hrisApiClient.get<ReportTemplateDTO[]>("/reports/templates");
+  }
+
+  /** A ready report saved as the caller's own — the way to share or publish it. */
+  public async copyTemplate(key: string): Promise<ReportDTO> {
+    return hrisApiClient.post<ReportDTO>(`/reports/templates/${encodeURIComponent(key)}/copy`);
+  }
+
+  /** The reader's four numbers on Overview, counted once a day. */
+  public async overview(): Promise<ReportOverviewDTO> {
+    return hrisApiClient.get<ReportOverviewDTO>("/reports/overview");
+  }
+
+  public async chooseOverview(body: ReportOverviewChoiceRequest): Promise<ReportOverviewDTO> {
+    return hrisApiClient.patch<ReportOverviewDTO, ReportOverviewChoiceRequest>("/reports/overview", body);
   }
 
   public async create(body: ReportCreateRequest): Promise<CreateResponse> {
@@ -128,6 +145,24 @@ export class HrisApiReportsClient {
 
   public async revokePublication(publicationId: string): Promise<void> {
     await hrisApiClient.post<void>(`/reports/publications/${encodeURIComponent(publicationId)}/revoke`);
+  }
+
+  /** The link again, rebuilt from the publication's id. */
+  public async publicationLink(publicationId: string): Promise<ReportPublishedDTO> {
+    return hrisApiClient.get<ReportPublishedDTO>(`/reports/publications/${encodeURIComponent(publicationId)}/link`);
+  }
+
+  /** A live link's new end date, 90 days at most. */
+  public async changePublicationEnd(publicationId: string, body: ReportPublicationEndRequest): Promise<void> {
+    await hrisApiClient.patch<unknown, ReportPublicationEndRequest>(
+      `/reports/publications/${encodeURIComponent(publicationId)}`,
+      body,
+    );
+  }
+
+  /** A link turned off, back on — the inverse of `revokePublication`. */
+  public async restorePublication(publicationId: string): Promise<void> {
+    await hrisApiClient.post<unknown>(`/reports/publications/${encodeURIComponent(publicationId)}/restore`);
   }
 
   /**

@@ -4,6 +4,9 @@
  */
 
 /** The tab a chat started on: the icon in every list of chats, and the Chat screen's grouping. */
+import type { DataBlock } from "./blocks";
+import type { ProposalEdit } from "@/api/modules/proposals/dto";
+
 export type ChatOrigin =
   | "chat"
   | "home"
@@ -78,7 +81,24 @@ export type AnswerBlock =
       proposalId?: string;
       /** The sentence of a failed apply, from the error catalogue. */
       failure?: string;
+      /** The card's own title and warnings, as the proposal described them. */
+      title?: string;
+      warnings?: string[];
+      /** What the main button does: send a request, decide one, save a report, or apply a change. */
+      verb?: ChangeVerb;
+      /** HH:mm, once applied. */
+      appliedAt?: string;
+      /** How the draft can be changed before it is applied; no Edit without it. */
+      edit?: ProposalEdit;
+      /** Once a request is sent: the approver it went to, when one is known. */
+      sentTo?: string | null;
     }
+  /** Facts drawn from what the tools returned. */
+  | { kind: "data"; block: DataBlock }
+  /** What the answer could not check, in one plain line under it. */
+  | { kind: "partial"; text: string }
+  /** A question refused for a limit: when the person can ask again. */
+  | { kind: "limit"; code: string; params?: string[] }
   /** An agent drafted from what the person said; nothing runs until Turn on. */
   | {
       kind: "agent";
@@ -103,7 +123,13 @@ export type AnswerBlock =
   /** The assistant is not connected yet in this environment. */
   | { kind: "notConnected" };
 
-export type AttachedFile = { name: string; size: number; type: string };
+export type ChangeVerb = "send" | "approve" | "decline" | "save" | "apply";
+
+/**
+ * A file in the field or a sent message. Its text rides with the question only; a file the browser cannot read as
+ * text says why on its chip, and noddo says so in its answer.
+ */
+export type AttachedFile = { name: string; size: number; type: string; text?: string; unreadable?: "type" | "size" | "empty" };
 
 export type ChatMessage =
   | { id: string; role: "me"; text: string; files?: AttachedFile[]; at: string }

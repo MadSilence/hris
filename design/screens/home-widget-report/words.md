@@ -1,0 +1,878 @@
+# home-widget-report — every string on the frames
+
+Taken from the boards, frame by frame, in reading order. It includes the sample data (people's names, numbers, report names) so that nothing on a frame is left unexplained; the interface words proper are in `spec.md` → Words. English, sentence case; the code translates them.
+
+## RP76-WidgetSizesStates
+_76 · Home widget “Report”: Small and Medium for every chart type, Large, states_
+
+- Home widget — Report
+- The eleventh Home widget: any report put on Home. Built by the Home widget system — the same three sizes, card, title and states.
+- One widget is one report
+- A person adds any report they can see — a ready one, their own, or one shared with them. Several report widgets can stand on Home.
+- Two ways to add
+- “Add to Home” in the report’s menu, or “Report” in the Widgets panel of Edit home — then pick the report.
+- A click opens the report
+- Any size: the whole card opens the report in its usual window, over Home. From that window “Reports › People” leads to the category.
+- Sizes follow the chart
+- Seven chart types have all three sizes. Several lines and Stacked bars start at Medium, Heat map is Large only — the size choice offers only
+- Small and Medium, for every chart type
+- Small 254 × 160: the report’s name and period on one line, then one thing. Medium 254 × 344: the name (two lines at most, then “…”), the per
+- 1 · Number
+- The number itself. Medium adds the last 12 months.
+- Headcount
+- Today
+- people
+- +22 vs a year ago
+- 2 · Bars
+- Small: the top three, no bars. Medium: the top five with bars. When the report has more, “+N more” says so — a click opens them all.
+- Headcount by department
+- Engineering
+- Sales
+- Customer success
+- +5 more
+- Today · 180 people
+- Operations
+- Finance
+- +3 more
+- 3 · Columns
+- Small fits six columns, Medium twelve. When the report has more, “+N more” says so. Up to six columns keep their numbers; with more, only th
+- People by age
+- +2 more
+- 4 · Line
+- The latest value as a number, the line beside or under it.
+- Headcount by month
+- 12 months
+- +14% in a year
+- Last 12 months
+- people now
+- 5 · Several lines
+- Four named lines do not fit 254 × 160. Starts at Medium: the lines, then their names with today’s value.
+- No Small
+- Four named lines cannot be read at this size.
+- Headcount by office and month
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- 6 · Stacked bars
+- A split inside every bar needs room and a legend. Starts at Medium: the top four.
+- A split inside every bar, plus a legend, cannot be read at this size.
+- Headcount by department and employment type
+- Full-time
+- Part-time
+- Contractor
+- 7 · Two-sided bars
+- Small: the two totals. Medium: the totals, then the months.
+- Hires and leavers by month
+- joined
+- left
+- 8 · Donut
+- Two or three parts: the ring with the total inside, the parts with their share. A donut never has more: a report with four or more parts is
+- Leavers by reason
+- Voluntary
+- End of contract
+- Involuntary
+- Last 12 months · 14 people
+- 9 · Heat map
+- Large only. A pattern of rows by months needs the numbers in its cells to mean anything; below Large they do not fit.
+- Rows by months cannot be read at this size.
+- No Medium
+- Without numbers in the cells the pattern says too little.
+- 10 · Table
+- Small: how many, with faces. Medium: the first rows, then “+N more”. A table of numbers (not people) has no Small.
+- New in Engineering
+- Since Oct 2023
+- AL
+- DM
+- EB
+- Since Oct 2023 · 6 people
+- Anna Lee
+- 12 Mar 2024
+- Daniel Moore
+- 6 Jan 2025
+- Emma Brown
+- 21 Oct 2023
+- JS
+- Jack Scott
+- 14 Aug 2025
+- Large
+- 532 × 344 — the card from the Reports page, in the Home widget’s clothes: every chart type fits as it is.
+- Large · line
+- Reports
+- We grew by 22 in a year · last 12 months
+- Large · columns
+- Hires by month
+- 34 people joined · last 12 months
+- Large · heat map — its only size
+- Absence rate by department and month
+- Absence peaks in August, most of all in Sales · last 12 months, %
+- Dec
+- Jan
+- Feb
+- Mar
+- Apr
+- May
+- Jun
+- Jul
+- Aug
+- Sep
+- Oct
+- Nov
+- Less More
+- States — approved
+- The same for every size; drawn in Medium. As on every Home widget, only this card fails — the rest of Home works.
+- Loading, after 2 s
+- No data yet
+- Nothing to show yet
+- Nobody is in this report yet.
+- Error
+- Couldn’t load the report
+- Check your connection.
+- Try again
+- The report is gone
+- Report not available
+- It was deleted or is no longer shared with you.
+- Remove widget
+
+## RP77-MenuAddToHome
+_77 · Adding a report to Home: “Add to Home” in the report’s menu (then it reads “Remove from Home”)_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Edit
+- Pin to the top
+- Add to Home
+- Save a copy
+- Share
+- Download
+- Marketing
+- Legal
+- Department
+- Vs a year ago
+- You see the people you have access to.
+- How it is counted
+
+## RP85-AddToHome
+_85 · “Add to Home” pressed: every size this report has, side by side as it will look. Click one, then Add to Home. Medium is picked first. Then a toast “Added to Home”_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Add to Home
+- Headcount by department · pick a size
+- Today
+- +5 more
+- Small
+- Today · 180 people
+- +3 more
+- Medium
+- Large
+- You can move it or change its size on Home later.
+- Cancel
+
+## RP86-AddToHomeLarge
+_86 · Add to Home · Large clicked: the ring and the tick move to it_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Add to Home
+- Headcount by department · pick a size
+- Today
+- +5 more
+- Small
+- Today · 180 people
+- +3 more
+- Medium
+- Large
+- You can move it or change its size on Home later.
+- Cancel
+
+## RP87-AddToHomeTwoSizes
+_87 · Add to Home · a chart with fewer sizes (Several lines): only the sizes it has are shown_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Add to Home
+- Headcount by office and month · pick a size
+- Headcount by office and month
+- Last 12 months
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Medium
+- Remote grew the fastest · last 12 months
+- Large
+- You can move it or change its size on Home later.
+- Cancel
+
+## RP84-OpenedFromHome
+_84 · A report opened from its Home widget: the usual report window over Home. “Reports › People” above the name leads to the category in Reports_
+
+- My profile
+- KT
+- Wednesday, 9 December
+- Good afternoon, Kate
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- ↑
+- Waiting on you
+- Inbox
+- 1 of 3
+- LN
+- Lena Novak
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- ← Skip
+- Decline
+- Approve
+- Time off
+- My time off
+- vacation days
+- Personal
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- My time
+- Started 09:02
+- of 8h today
+- Finish the day
+- 3 breaks
+- 55m
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- →
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- AS
+- Ana
+- · joins
+- JK
+- Jonas
+- · birthday
+- Sat
+- To sign
+- All documents
+- pending
+- Next due Fri, 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- All
+- Ana Silva
+- Onboarding
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- Headcount by department
+- Today · 180 people
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- +3 more
+- Edit home
+- Reports People
+- Live
+- A third of us are engineers · today
+- Edit
+- Marketing
+- People
+- Legal
+- Department
+- Share
+- Vs a year ago
+- You see the people you have access to.
+- How it is counted
+
+## RP88-EditHomeRow
+_88 · Edit home › Widgets: the “Report” row — choose the report in its field, pick the size, press + (or drag it). The preview is the real report. The row stays, so several reports can be added_
+
+- Edit home
+- Try things out. Nothing changes until you press Save.
+- Cancel
+- Save
+- Header
+- Colour
+- Light
+- Reset to default
+- L
+- Waiting on you
+- Inbox
+- 1 of 3
+- LN
+- Lena Novak
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- ← Skip
+- Decline
+- Approve
+- M
+- Time off
+- My time off
+- vacation days
+- Personal
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- Request time off
+- My time
+- Started 09:02
+- of 8h today
+- Finish the day
+- 3 breaks
+- 55m
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- →
+- S
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- AS
+- Ana
+- · joins
+- JK
+- Jonas
+- · birthday
+- Sat
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- All
+- Ana Silva
+- Onboarding
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- Automations
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Widgets
+- ×
+- Search widgets
+- For me
+- Company
+- Pick a size, then drag the widget onto your home or click +
+- Headcount by department
+- Today · 180 people
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- +3 more
+- Report
+- Any report from Reports, on your home
+- Small
+- Medium
+- Large
+- To sign
+- All documents
+- pending
+- Remote work policy
+- Due Fri, 13 Nov
+- Sign
+- NDA update
+- Due Fri, 20 Nov
+- Documents waiting for your signature
+- Tasks from processes and people, by due date
+- On your home
+- A quiet countdown to your next day off
+- Today’s hours, breaks and clock out
+
+## RP89-EditHomeChooseReport
+_89 · Edit home › Widgets › Report: the field opened — it is its own search; reports grouped as in Reports (Pinned, Mine, the categories)_
+
+- Edit home
+- Try things out. Nothing changes until you press Save.
+- Cancel
+- Save
+- Header
+- Colour
+- Light
+- Reset to default
+- L
+- Waiting on you
+- Inbox
+- 1 of 3
+- LN
+- Lena Novak
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- ← Skip
+- Decline
+- Approve
+- M
+- Time off
+- My time off
+- vacation days
+- Personal
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- Request time off
+- My time
+- Started 09:02
+- of 8h today
+- Finish the day
+- 3 breaks
+- 55m
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- →
+- S
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- AS
+- Ana
+- · joins
+- JK
+- Jonas
+- · birthday
+- Sat
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- All
+- Ana Silva
+- Onboarding
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- Automations
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Widgets
+- ×
+- Search widgets
+- For me
+- Company
+- Pick a size, then drag the widget onto your home or click +
+- Headcount by department
+- Today · 180 people
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- +3 more
+- Report
+- Any report from Reports, on your home
+- Search reports
+- Pinned
+- Headcount by month
+- Board pack · Q3
+- Mine
+- Leavers in Sales
+- New in Engineering
+- People
+- People by tenure
+- People by age
+- Small
+- Medium
+- Large
+- To sign
+- All documents
+- pending
+- Remote work policy
+- Due Fri, 13 Nov
+- Sign
+- NDA update
+- Due Fri, 20 Nov
+- Documents waiting for your signature
+- Tasks from processes and people, by due date
+- On your home
+- A quiet countdown to your next day off
+- Today’s hours, breaks and clock out

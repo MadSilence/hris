@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
   ReportDataset,
@@ -11,6 +12,7 @@ import type {
   ReportDriversDTO,
   ReportDriversRequest,
   ReportDTO,
+  ReportOverviewDTO,
   ReportPublicationDTO,
   ReportResult,
   ReportRunRequest,
@@ -21,6 +23,7 @@ import type {
   ReportTemplateDTO,
 } from "@/api/modules/reports/dto";
 import { reportQueryKeys } from "./reportQueryKeys";
+import { labelBlankGroups } from "./labelBlankGroups";
 
 const reportPath = (id: string) => `/reports/${encodeURIComponent(id)}`;
 
@@ -54,10 +57,7 @@ export const useReportDataset = (dataset?: ReportDataset, enabled = true) => {
   });
 };
 
-/**
- * The gallery: every report template made concrete for this company, ready for `useReportRun` ("try
- * before keeping"). Applying one is `useApplyTemplate` from the templates module, as for every template.
- */
+/** The ready reports, made concrete for this company and ready for `useReportRun`. */
 export const useReportTemplates = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<ReportTemplateDTO[]>({
@@ -67,13 +67,25 @@ export const useReportTemplates = (enabled = true) => {
   });
 };
 
+/** The plaque on Overview: the reader's four numbers, counted by the server once a day. */
+export const useReportOverview = () => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<ReportOverviewDTO>({
+    queryKey: reportQueryKeys.overview,
+    queryFn: () => internalApiClient.get<ReportOverviewDTO>("/reports/overview"),
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
 /**
  * An unsaved definition run — the builder, a template tried before applying. A read sent as a POST; the
  * previous result stays on screen while a changed definition runs.
  */
 export const useReportRun = (definition: ReportDefinition | null, cursor?: string | null, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
+  const t = useTranslations("reports.chart");
   return useQuery<ReportResult>({
+    select: (result) => labelBlankGroups(result, t("blank")),
     queryKey: reportQueryKeys.run(definition ?? {}, cursor),
     queryFn: () => internalApiClient.post<ReportResult>("/reports/run", { definition, cursor: cursor ?? null }),
     enabled: enabled && definition !== null,
@@ -84,7 +96,9 @@ export const useReportRun = (definition: ReportDefinition | null, cursor?: strin
 /** A saved report's run, with an optional time override or a table's next page; what is saved is untouched. */
 export const useSavedReportRun = (id: string | null, request: ReportRunRequest = {}, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
+  const t = useTranslations("reports.chart");
   return useQuery<ReportResult>({
+    select: (result) => labelBlankGroups(result, t("blank")),
     queryKey: reportQueryKeys.runSaved(id ?? "", request),
     queryFn: () => internalApiClient.post<ReportResult>(`${reportPath(id!)}/run`, { ...request }),
     enabled: enabled && Boolean(id),

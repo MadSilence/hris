@@ -1,0 +1,220 @@
+{
+  "start": {
+    "title": "New report",
+    "templates": "Start from a template",
+    "all": "All",
+    "fromScratch": "Start from scratch",
+    "templatesError": "The templates did not load",
+    "close": "Close"
+  },
+  "header": {
+    "untitled": "Untitled report",
+    "draft": "Draft",
+    "save": "Save report",
+    "saving": "Saving…",
+    "rename": "Rename {name}",
+    "nameLabel": "Report name",
+    "close": "Close"
+  },
+  "tools": {
+    "label": "Tools",
+    "settings": "Settings",
+    "close": "Close Settings"
+  },
+  "settings": {
+    "whatToCount": "What to count",
+    "pick": "Pick what to count",
+    "countedAs": "Counted as",
+    "splitBy": "Split by",
+    "thenBy": "Then by",
+    "addSecondSplit": "Add a second split",
+    "removeSecondSplit": "Remove the second split",
+    "people": "People",
+    "everyone": "Everyone",
+    "somePeople": "Only some people",
+    "when": "When",
+    "oneDay": "One day",
+    "aPeriod": "A period",
+    "date": "Date",
+    "period": "Period",
+    "compareWith": "Compare with",
+    "chart": "Chart",
+    "chartHint": "Only the charts that fit these numbers.",
+    "nothing": "Nothing"
+  },
+  "groups": {
+    "PEOPLE": "People",
+    "HIRING": "Hiring",
+    "LEAVING": "Leaving",
+    "TIME_OFF": "Time off",
+    "ATTENDANCE": "Attendance",
+    "LIFECYCLE": "Lifecycle",
+    "PAY": "Pay",
+    "YOUR_FIELDS": "Your fields",
+    "WHERE": "Where",
+    "JOB": "Job",
+    "PERSON": "Person",
+    "TIME": "Time"
+  },
+  "measures": {
+    "headcount": "Headcount",
+    "avg_tenure": "Average tenure",
+    "median_tenure": "Median tenure",
+    "span_of_control": "Direct reports per manager",
+    "transfers": "Job and team changes",
+    "promotions": "Promotions",
+    "hires": "Hires",
+    "rehires": "Rehires",
+    "retention_rate": "New hires still here",
+    "early_leavers": "Early leavers",
+    "leavers": "Leavers",
+    "turnover_rate": "Turnover rate",
+    "regrettable_turnover_rate": "Regrettable turnover rate",
+    "absence_days": "Absence days",
+    "absence_hours": "Absence hours",
+    "absence_rate": "Absence rate",
+    "sick_days": "Sick days",
+    "sick_spells": "Sick leave spells",
+    "open_balance": "Unused leave",
+    "hours": "Hours worked",
+    "avg_hours_per_person": "Average hours per person",
+    "overtime_hours": "Overtime hours",
+    "cost": "Attendance cost",
+    "processes_started": "Processes started",
+    "processes_completed": "Processes completed",
+    "on_time_rate": "Finished on time",
+    "avg_days_to_complete": "Days to complete",
+    "overdue_tasks": "Overdue tasks",
+    "monthly_salary": "Payroll",
+    "avg_monthly_salary": "Average salary",
+    "median_monthly_salary": "Median salary",
+    "salary_changes": "Pay raises",
+    "people_raised": "People given a raise",
+    "pay_gap": "Pay gap, women and men"
+  },
+  "aggregates": {
+    "avg": "Average",
+    "sum": "Sum",
+    "median": "Median",
+    "min": "Lowest",
+    "max": "Highest"
+  },
+  "fieldMeasure": "{field}, {aggregate}",
+  "fields": {
+    "department": "Department",
+    "team": "Team",
+    "office": "Office",
+    "country": "Country",
+    "legalEntity": "Legal entity",
+    "manager": "Manager",
+    "jobTitle": "Job title",
+    "level": "Level",
+    "employmentType": "Employment type",
+    "status": "Status",
+    "tenure": "Tenure",
+    "age": "Age",
+    "gender": "Gender",
+    "eachPerson": "Each person",
+    "reasonForLeaving": "Reason for leaving",
+    "regrettable": "Regrettable or not"
+  },
+  "time": {
+    "MONTH": "Month",
+    "QUARTER": "Quarter",
+    "YEAR": "Year"
+  },
+  "days": {
+    "TODAY": "Today",
+    "END_OF_LAST_MONTH": "End of last month",
+    "END_OF_LAST_QUARTER": "End of last quarter",
+    "END_OF_LAST_YEAR": "End of last year",
+    "DATE": "Another date"
+  },
+  "periods": {
+    "LAST_30_DAYS": "Last 30 days",
+    "LAST_12_MONTHS": "Last 12 months",
+    "THIS_YEAR": "This year",
+    "LAST_YEAR": "Last year",
+    "LAST_QUARTER": "Last quarter",
+    "RANGE": "Another period"
+  },
+  "compare": {
+    "NONE": "Nothing",
+    "MONTH": "A month earlier",
+    "QUARTER": "A quarter earlier",
+    "YEAR": "A year earlier",
+    "DATE": "Another date"
+  },
+  "charts": {
+    "NUMBER": "Number",
+    "BARS": "Bars",
+    "COLUMNS": "Columns",
+    "LINE": "Line",
+    "MULTI_LINE": "Several lines",
+    "STACKED_BARS": "Stacked bars",
+    "TWO_SIDED_BARS": "Two-sided bars",
+    "DONUT": "Donut",
+    "HEAT_MAP": "Heat map",
+    "TABLE": "Table"
+  },
+  "chartChanged": "Chart changed to {chart}",
+  "sentence": {
+    "empty": "Show <gap>what to count</gap>.",
+    "full": "Show <m>{what}</m>{split, select, none {} other { by <m>{split}</m>}}{then, select, none {} other {, then by <m>{then}</m>}} for <m>{people}</m>, <m>{when}</m>{compare, select, none {} other {, compared with <m>{compare}</m>}}.",
+    "everyone": "everyone",
+    "somePeople": "some people",
+    "today": "today",
+    "asOf": "as of {date}",
+    "periods": {
+      "LAST_30_DAYS": "over the last 30 days",
+      "LAST_12_MONTHS": "over the last 12 months",
+      "THIS_YEAR": "this year",
+      "LAST_YEAR": "last year",
+      "LAST_QUARTER": "last quarter",
+      "RANGE": "from {from} to {to}"
+    },
+    "compare": {
+      "MONTH": "a month earlier",
+      "QUARTER": "a quarter earlier",
+      "YEAR": "a year earlier",
+      "DATE": "{date}"
+    }
+  },
+  "autoName": {
+    "name": "{what}, {when}",
+    "today": "today",
+    "onDate": "{date}",
+    "periods": {
+      "LAST_30_DAYS": "last 30 days",
+      "LAST_12_MONTHS": "last 12 months",
+      "THIS_YEAR": "this year",
+      "LAST_YEAR": "last year",
+      "LAST_QUARTER": "last quarter",
+      "RANGE": "{from} – {to}"
+    }
+  },
+  "scratch": {
+    "title": "Choose what to count",
+    "line": "Pick it on the left.",
+    "shows": "The report shows up here."
+  },
+  "leave": {
+    "title": "Save your changes?",
+    "line": "You changed {name}. Save the changes before you leave.",
+    "keep": "Keep editing",
+    "save": "Save and leave"
+  },
+  "saved": "Report saved",
+  "saveFailed": "We couldn’t save the report. Your changes are kept",
+  "tryAgain": "Try again",
+  "templates": {
+    "needsTitle": "This template needs {field}",
+    "needsLine": "{company} doesn’t use {field} yet. Pick another split.",
+    "leftOut": "{field} is left out. {company} doesn’t use it yet."
+  },
+  "error": {
+    "title": "This report did not load",
+    "line": "Nothing is lost. Try again in a moment.",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,355 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import type { ReportResult, ReportRow } from "@/api/modules/reports/dto";
+import { Avatar, AvatarFallback } from "@/components/desact/avatar";
+import { TruncatedText } from "@/components/ui/DataTable";
+import { cn } from "@/lib/cn";
+import { useDateFormatter } from "@/lib/date";
+import {
+  ChartFigure,
+  isAdditive,
+  mainCurrency,
+  measureColumns,
+  tableOf,
+  useNumberFormat,
+  valueOf,
+  type BuiltChart,
+  type ChartData,
+  type ChartValue,
+  useCategoryLabel,
+  usePeriodLabel,
+} from "../charts";
+
+/** A group a reader can open: its key as the result gave it, its name, and how many people it holds. */
+export type DrillTarget = { key: NonNullable<ReportRow["key"]>; group: string; count: number | null };
+
+type Cell =
+  | { kind: "text"; text: string; strong?: boolean }
+  | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean }
+  | { kind: "person"; name: string };
+
+type Table = { headers: string[]; rows: { key: string; cells: Cell[] }[]; total?: { label: string; cells: Cell[] } };
+
+const DAY = 86_400_000;
+
+const nearYear = (a: string, b: string) => {
+  const days = Math.abs(Date.parse(b) - Date.parse(a)) / DAY;
+  return days >= 360 && days <= 370;
+};
+
+/**
+ * The numbers under the chart, laid out for what the chart shows: one row per group with its share and its change,
+ * the groups of a second split side by side, a period's rise and fall — or, for a list, the people themselves.
+ */
+const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: boolean): Table | null => {
+  const t = useTranslations("reports.window.table");
+  const tc = useTranslations("reports.chart");
+  const formatDate = useDateFormatter();
+  const format = useNumberFormat();
+  const category = useCategoryLabel();
+  const period = usePeriodLabel();
+
+  const text = (value: string, strong = false): Cell => ({ kind: "text", text: value, strong });
+  const plain = (n: number | null): ChartValue => ({ value: n, suppressed: false });
+
+  if (chart.kind === "TABLE") {
+    const table = tableOf(result);
+    const named = table.rows.some((r) => r.name !== null);
+    const write = (value: string, type?: string) =>
+      type === "DATE" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, { style: "medium" }) : value;
+    const changes = result.shape === "CHANGES";
+    const CHANGE_WORDS = ["changeWhat", "changeWas", "changeNow", "changeFrom"] as const;
+    return {
+      headers: [
+        ...(named ? [tc("name")] : []),
+        ...table.columns.map((c, i) => (changes && CHANGE_WORDS[i] ? t(CHANGE_WORDS[i]) : c.label)),
+      ],
+      rows: table.rows.map((row) => ({
+        key: row.key,
+        cells: [
+          ...(named ? [{ kind: "person" as const, name: row.name ?? "" }] : []),
+          ...table.columns.map((c) => text(write(row.cells[c.key] ?? "", c.type))),
+        ],
+      })),
+    };
+  }
+
+  const measures = measureColumns(result);
+  const first = measures[0];
+  if (!first) return null;
+  const currency = mainCurrency(result, first.key);
+  const unit = currency ? ("money" as const) : first.percent ? ("percent" as const) : ("number" as const);
+
+  if (chart.kind === "NUMBER" && result.columns.every((c) => c.kind !== "DIMENSION")) {
+    const row = result.rows[0] ?? result.totals;
+    if (!row?.compare || !result.compareTo) return null;
+    const now = valueOf(row, first.key, currency);
+    const then = valueOf(row, first.key, currency, "compare");
+    const change = now.value !== null && then.value !== null ? now.value - then.value : null;
+    return {
+      headers: [t("comparedWith"), t("then", { measure: first.label }), t("change")],
+      rows: [
+        {
+          key: "compare",
+          cells: [
+            text(formatDate(result.compareTo, { style: "medium" })),
+            { kind: "value", value: then },
+            text(change === null ? "—" : format.delta(change)),
+          ],
+        },
+      ],
+    };
+  }
+
+  const data: ChartData | null = "data" in chart ? chart.data : null;
+  const axisLabel = result.columns.find((c) => c.kind === "DIMENSION")?.label ?? "";
+
+  if (data && (chart.kind === "MULTI_LINE" || chart.kind === "HEAT_MAP")) {
+    const seriesLabel = result.columns.filter((c) => c.kind === "DIMENSION").find((c) => c.label !== axisLabel)?.label ?? "";
+    const firstAt = 0;
+    const lastAt = data.categories.length - 1;
+    if (chart.kind === "MULTI_LINE") {
+      return {
+        headers: [
+          seriesLabel,
+          period(data.categories[lastAt]?.key ?? "", "monthYear"),
+          period(data.categories[firstAt]?.key ?? "", "monthYear"),
+          t("change"),
+        ],
+        rows: data.series.map((s) => {
+          const last = s.values[lastAt] ?? plain(null);
+          const start = s.values[firstAt] ?? plain(null);
+          const change = last.value !== null && start.value !== null ? format.delta(last.value - start.value) : "—";
+          return { key: s.key, cells: [text(s.label), { kind: "value", value: last }, { kind: "value", value: start }, text(change)] };
+        }),
+      };
+    }
+    return {
+      headers: [seriesLabel, t("average"), t("highest"), t("lowest")],
+      rows: data.series.map((s) => {
+        const known = s.values.map((v, i) => ({ v: v.value, i })).filter((x): x is { v: number; i: number } => x.v !== null);
+        const avg = known.length ? known.reduce((sum, x) => sum + x.v, 0) / known.length : null;
+        const hi = known.reduce<{ v: number; i: number } | null>((b, x) => (b === null || x.v > b.v ? x : b), null);
+        const lo = known.reduce<{ v: number; i: number } | null>((b, x) => (b === null || x.v < b.v ? x : b), null);
+        const at = (x: { v: number; i: number } | null) =>
+          x ? t("valueAt", { value: format.value(x.v, unit, currency ?? undefined), period: period(data.categories[x.i]?.key ?? "") }) : "—";
+        return { key: s.key, cells: [text(s.label), { kind: "value", value: plain(avg) }, text(at(hi)), text(at(lo))] };
+      }),
+    };
+  }
+
+  if (data && chart.kind === "STACKED_BARS") {
+    return {
+      headers: [axisLabel, ...data.series.map((s) => s.label), t("total")],
+      rows: data.categories.map((c, i) => {
+        const sum = data.series.reduce((acc, s) => acc + (s.values[i]?.value ?? 0), 0);
+        return {
+          key: c.key,
+          cells: [
+            text(category(c)),
+            ...data.series.map((s): Cell => ({ kind: "value", value: s.values[i] ?? plain(null) })),
+            { kind: "value", value: plain(sum) },
+          ],
+        };
+      }),
+    };
+  }
+
+  if (data && chart.kind === "TWO_SIDED_BARS" && data.series.length === 2) {
+    return {
+      headers: [axisLabel, data.series[0].label, data.series[1].label, t("net")],
+      rows: data.categories.map((c, i) => {
+        const up = data.series[0].values[i] ?? plain(null);
+        const down = data.series[1].values[i] ?? plain(null);
+        const net = up.value !== null && down.value !== null ? format.delta(up.value - down.value) : "—";
+        return { key: c.key, cells: [text(period(c.key, "monthYear")), { kind: "value", value: up }, { kind: "value", value: down }, text(net)] };
+      }),
+    };
+  }
+
+  const dims = result.columns.filter((c) => c.kind === "DIMENSION");
+  const timeAxis = chart.kind === "LINE" || chart.kind === "COLUMNS";
+  const totalValue = result.totals ? valueOf(result.totals, first.key, currency) : null;
+  // A result that carries its own share already says it; a second column would repeat it.
+  const withShare =
+    dims.length === 1 &&
+    isAdditive(first.key) &&
+    !measures.some((m) => m.percent) &&
+    totalValue?.value != null &&
+    totalValue.value > 0;
+  // Each measure in its own unit: the first one's would write a share as a bare count.
+  const ownUnit = (m: (typeof measures)[number]) => Boolean(m.percent) && !first.percent;
+  const hasCompare = result.rows.some((r) => r.compare && first.key in r.compare);
+  const compareHeader = result.compareTo
+    ? nearYear(result.compareTo, result.asOf ?? result.to ?? result.compareTo)
+      ? t("vsYearAgo")
+      : t("vsDate", { date: formatDate(result.compareTo, { style: "medium" }) })
+    : t("change");
+  const label = (row: ReportRow, i: number) => {
+    const cell = row.dimensions?.[i];
+    const raw = cell?.label ?? (cell?.value === null || cell?.value === undefined ? "" : String(cell.value));
+    return timeAxis && dims[i]?.type !== "BUCKET" ? period(raw, "monthYear") : raw;
+  };
+  const ordered =
+    dims.length === 1 && chart.kind === "BARS"
+      ? [...result.rows].sort((a, b) => (valueOf(b, first.key, currency).value ?? -Infinity) - (valueOf(a, first.key, currency).value ?? -Infinity))
+      : result.rows;
+
+  const rows = ordered.map((row, index) => {
+    const group = dims.map((_, i) => label(row, i)).join(" · ");
+    const main = valueOf(row, first.key, currency);
+    const drill: DrillTarget | undefined =
+      drillable && row.key && main.value !== null && !main.suppressed ? { key: row.key, group, count: row.people ?? null } : undefined;
+    const cells: Cell[] = [
+      ...dims.map((_, i) => text(label(row, i))),
+      ...measures.map((m, i): Cell => ({
+        kind: "value",
+        value: valueOf(row, m.key, mainCurrency(result, m.key)),
+        drill: i === 0 ? drill : undefined,
+        percent: ownUnit(m),
+      })),
+    ];
+    if (withShare && totalValue?.value) cells.push(text(main.value === null || main.suppressed ? "—" : format.share(main.value, totalValue.value)));
+    if (hasCompare) {
+      const before = valueOf(row, first.key, currency, "compare");
+      cells.push(text(main.value !== null && before.value !== null ? format.delta(main.value - before.value) : "—"));
+    }
+    return { key: row.key?.map(String).join("|") || String(index), cells };
+  });
+
+  const headers = [
+    ...dims.map((d) => d.label),
+    ...measures.map((m) => m.label),
+    ...(withShare ? [tc("share")] : []),
+    ...(hasCompare ? [compareHeader] : []),
+  ];
+
+  const total =
+    result.totals && dims.length > 0 && rows.length > 1
+      ? {
+          label: t("totalOf", { count: rows.length }),
+          cells: [
+            ...dims.slice(1).map(() => text("")),
+            ...measures.map((m): Cell => ({
+              kind: "value",
+              value: valueOf(result.totals, m.key, mainCurrency(result, m.key)),
+              percent: ownUnit(m),
+            })),
+            ...(withShare ? [text("")] : []),
+            ...(hasCompare ? [text("")] : []),
+          ],
+        }
+      : undefined;
+
+  return { headers, rows, total };
+};
+
+const CellView: React.FC<{
+  cell: Cell;
+  write: (n: number) => string;
+  writePercent: (n: number) => string;
+  onDrill?: (target: DrillTarget) => void;
+  first: boolean;
+}> = ({ cell, write: writeMain, writePercent, onDrill, first }) => {
+  if (cell.kind === "person") {
+    return (
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Avatar className="size-6">
+          <AvatarFallback name={cell.name} />
+        </Avatar>
+        <TruncatedText text={cell.name} className="text-body font-medium text-primary" />
+      </span>
+    );
+  }
+  const write = cell.kind === "value" && cell.percent ? writePercent : writeMain;
+  if (cell.kind === "text") {
+    return <TruncatedText text={cell.text} className={cn("block text-body", first || cell.strong ? "text-primary" : "text-secondary")} />;
+  }
+  if (cell.drill && onDrill) {
+    const target = cell.drill;
+    return (
+      <button
+        type="button"
+        onClick={() => onDrill(target)}
+        className="text-body font-medium text-accent-text tabular-nums outline-none hover:underline focus-visible:underline"
+      >
+        {cell.value.value === null ? "—" : write(cell.value.value)}
+      </button>
+    );
+  }
+  return <ChartFigure value={cell.value} format={write} className="text-body text-secondary tabular-nums" />;
+};
+
+/**
+ * The table under the chart: the name column takes the room, the numbers stand close together, the last column takes
+ * what is left. The first number of a group opens the people behind it; the total stays pinned at the bottom.
+ */
+export const ReportWindowTable: React.FC<{
+  result: ReportResult;
+  chart: BuiltChart;
+  onDrill?: (target: DrillTarget) => void;
+  className?: string;
+}> = ({ result, chart, onDrill, className }) => {
+  const format = useNumberFormat();
+  const table = useWindowTable(result, chart, Boolean(onDrill));
+  if (!table || table.rows.length === 0) return null;
+  const first = measureColumns(result)[0];
+  const currency = first ? mainCurrency(result, first.key) : null;
+  const unit = currency ? ("money" as const) : first?.percent ? ("percent" as const) : ("number" as const);
+  const write = (n: number) => format.value(n, unit, currency ?? undefined);
+  const writePercent = (n: number) => format.value(n, "percent");
+  const numbers = table.headers.length - 1;
+  const total = table.total;
+
+  return (
+    <table data-slot="report-window-table" className={cn("w-full table-fixed border-collapse text-left", className)}>
+      <colgroup>
+        <col className="w-[34%]" />
+        {Array.from({ length: Math.max(0, numbers - 1) }, (_, i) => (
+          <col key={i} className="w-[148px]" />
+        ))}
+        {numbers > 0 ? <col /> : null}
+      </colgroup>
+      <thead>
+        <tr className="h-9 border-b border-divider">
+          {table.headers.map((h, i) => (
+            <th key={`${h}-${i}`} scope="col" className="pr-4 text-hint font-medium text-tertiary">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row) => (
+          <tr key={row.key} className="h-11 border-b border-divider">
+            {row.cells.map((cell, i) => (
+              <td key={i} className="pr-4">
+                <CellView cell={cell} write={write} writePercent={writePercent} onDrill={onDrill} first={i === 0} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      {total ? (
+        <tfoot className="sticky bottom-0">
+          <tr data-slot="report-total" className="h-11 bg-mist">
+            <td className="rounded-l-card pl-3 pr-4 text-body font-semibold text-primary">{total.label}</td>
+            {total.cells.map((cell, i) => (
+              <td key={i} className={cn("pr-4", i === total.cells.length - 1 && "rounded-r-card")}>
+                {cell.kind === "value" ? (
+                  <ChartFigure
+                    value={cell.value}
+                    format={cell.percent ? writePercent : write}
+                    className={cn("text-body tabular-nums text-primary", i === 0 && "font-semibold")}
+                  />
+                ) : null}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      ) : null}
+    </table>
+  );
+};

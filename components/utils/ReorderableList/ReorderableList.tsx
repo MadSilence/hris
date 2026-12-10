@@ -87,12 +87,7 @@ export function ReorderableList<T>({
         }}
       >
         {activeItem && OverlayComponent ? (
-          <div style={{
-            pointerEvents: "none",
-            boxShadow: "var(--shadow-lg, 0 8px 24px rgba(0,0,0,.16))",
-            borderRadius: "var(--radius-card, 12px)",
-            opacity: 0.95,
-          }}>
+          <div className="pointer-events-none rotate-[-1.5deg] rounded-card shadow-drag">
             <OverlayComponent item={activeItem}/>
           </div>
         ) : null}

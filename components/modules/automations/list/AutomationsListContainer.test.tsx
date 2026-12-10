@@ -87,15 +87,6 @@ jest.mock("@/components/desact/dropdown-menu", () => ({
   ),
   DropdownMenuSeparator: () => <hr />,
 }));
-jest.mock("@/components/desact/choice-menu", () => ({
-  ChoiceMenu: ({ options, onChange }: { options: { value: unknown; label: React.ReactNode }[]; onChange: (v: unknown) => void }) => (
-    <div role="menu">
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" role="menuitemradio" onClick={() => onChange(o.value)}>{o.label}</button>
-      ))}
-    </div>
-  ),
-}));
 
 const ok = (data: unknown = null): Envelope => ({ status: ActionStatus.SUCCESS, data });
 const mocked = <T extends (...args: never[]) => unknown>(fn: T) => fn as unknown as jest.Mock;
@@ -143,19 +134,20 @@ describe("the cards", () => {
     renderList();
 
     expect(within(cardOf("New hire: first week")).getByText("Active")).toBeInTheDocument();
-    expect(within(cardOf("New hire: first week")).getByText(/^Last run .+ · 312 runs$/)).toBeInTheDocument();
-    expect(menuOf("New hire: first week")).toEqual(["Edit", "Duplicate", "Turn off", "Run history", "Change owner", "Archive"]);
+    expect(within(cardOf("New hire: first week")).getByText("Last run")).toBeInTheDocument();
+    expect(within(cardOf("New hire: first week")).getByText("312 runs")).toBeInTheDocument();
+    expect(menuOf("New hire: first week")).toEqual(["Edit", "Duplicate", "Pause", "History", "Change owner", "Archive"]);
 
     const paused = cardOf("Probation review reminder");
-    expect(within(paused).getByText("Paused")).toBeInTheDocument();
+    expect(within(paused).getAllByText("Paused")).toHaveLength(2);
     expect(within(paused).getByText("Marta Nowak left the company, so it can't run.")).toBeInTheDocument();
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
-    expect(within(cardOf("Sick day notice")).getByText("Draft")).toBeInTheDocument();
-    expect(within(cardOf("Sick day notice")).getByText("Not turned on yet")).toBeInTheDocument();
+    expect(within(cardOf("Sick day notice")).getAllByText("Draft")).toHaveLength(2);
+    expect(within(cardOf("Sick day notice")).getByText("Not turned on yet.")).toBeInTheDocument();
     expect(menuOf("Sick day notice")).toEqual(["Edit", "Duplicate", "Change owner", "Delete"]);
 
-    expect(within(cardOf("Equipment return")).getByText(/^Last run failed on/)).toBeInTheDocument();
+    expect(within(cardOf("Equipment return")).getByText(/^· failed on/)).toBeInTheDocument();
   });
 
   it("route the pause buttons, See why and the menu to where they act", () => {
@@ -170,7 +162,7 @@ describe("the cards", () => {
     fireEvent.click(within(cardOf("Probation review reminder")).getByRole("menuitem", { name: "Turn on" }));
     expect(push).toHaveBeenLastCalledWith("/automations/a2?turnOn=1");
 
-    fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Run history" }));
+    fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "History" }));
     expect(push).toHaveBeenLastCalledWith("/automations?tab=activity&automation=a1");
   });
 
@@ -185,31 +177,27 @@ describe("the cards", () => {
 });
 
 describe("the filters", () => {
-  it("narrow by status and by search, and clear back", () => {
+  it("narrow by kind and by search, and clear back", () => {
     renderList();
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Drafts" }));
-    expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
-
-    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "laptop" } });
-    expect(screen.getByText("No agents or flows match")).toBeInTheDocument();
-    expect(screen.getByText("Try fewer filters.")).toBeInTheDocument();
-
+    fireEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(screen.getByText("No agents match")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(5);
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "laptop" } });
+    expect(screen.getByText("Nothing called “laptop”")).toBeInTheDocument();
   });
 
-  it("filter by what starts it", () => {
-    list = [
-      summary({ id: "x", name: "Welcome", trigger: { type: "PERSON_HIRED" } }),
-      summary({ id: "y", name: "Leave heads-up", trigger: { type: "EVENT", event: "TIME_OFF_REQUESTED" } }),
-    ];
+  it("offer the archive by a quiet link, and lead back by the pill", () => {
+    archivedCount = 2;
     renderList();
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Time off is requested" }));
-
-    expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Leave heads-up" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Status" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Archived 2" }));
+    expect(screen.queryByRole("button", { name: "Agents" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back to agents and flows" }));
+    expect(screen.getByRole("button", { name: "Agents" })).toBeInTheDocument();
   });
 });
 
@@ -250,6 +238,22 @@ describe("Mine and the kinds", () => {
 });
 
 describe("the states", () => {
+  it("Mine empty while the company has some — the short invitation, no search", () => {
+    list = [summary({ id: "o", name: "Others'" })];
+    const onOpenNew = jest.fn();
+    render(<AutomationsListContainer canManage onOpenNew={onOpenNew} scope="mine" companyHasSome />);
+
+    expect(screen.getByText("You have no agents or flows yet")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Search" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    expect(onOpenNew).toHaveBeenCalledWith(false);
+  });
+
+  it("the owner's face on Company only", () => {
+    renderList();
+    expect(within(cardOf("Probation review reminder")).getByLabelText("Owner: Marta Nowak")).toBeInTheDocument();
+  });
+
   it("nothing yet — the AI field and the two ways, no toolbar", () => {
     list = [];
     const { onOpenNew } = renderList();
@@ -295,7 +299,6 @@ describe("the dialogs", () => {
     fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" }));
     expect(screen.getByText(/3 requests waiting on a manager stay as they are/)).toBeInTheDocument();
     const confirm = screen.getByRole("button", { name: "Archive" });
-    expect(confirm.className).toContain("bg-tertiary");
     await act(async () => fireEvent.click(confirm));
 
     expect(actions.archiveAutomationAction).toHaveBeenCalledWith("a1");
@@ -330,12 +333,12 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Automation deleted");
   });
 
-  it("Turn off fires at once, and Undo turns it on for new cases only", async () => {
+  it("Pause fires at once, and Undo turns it on for new cases only", async () => {
     mocked(actions.turnOffAutomationAction).mockResolvedValue(ok());
     mocked(actions.turnOnAutomationAction).mockResolvedValue(ok());
     renderList();
 
-    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Turn off" })));
+    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Pause" })));
 
     expect(actions.turnOffAutomationAction).toHaveBeenCalledWith("a1");
     const toast = mocked(showUndoToast).mock.calls[0][0] as { message: string; onUndo: () => Promise<unknown> };
@@ -346,11 +349,11 @@ describe("the dialogs", () => {
     expect(actions.turnOnAutomationAction).toHaveBeenCalledWith({ id: "a1", request: { backfill: "NONE", confirmVolume: true } });
   });
 
-  it("Turn off's refusal goes to the card", async () => {
+  it("Pause's refusal goes to the card", async () => {
     mocked(actions.turnOffAutomationAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No." });
     renderList();
 
-    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Turn off" })));
+    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Pause" })));
 
     expect(showError).toHaveBeenCalled();
     expect(showUndoToast).not.toHaveBeenCalled();

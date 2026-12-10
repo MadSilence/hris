@@ -1,0 +1,595 @@
+{
+ "title": "2 · Dates, redone: a small date tile (month + day, as in the Home “Next time off” widget), the name, and one grey line — weekday, half day, which office. Only what is still ahead",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1201,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1211,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1251,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1281,
+   "y": 17,
+   "w": 297,
+   "h": 22,
+   "text": "What holidays are left this year?",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1582,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1590,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1622,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1630,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1662,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1670,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1447,
+   "y": 76,
+   "w": 239,
+   "h": 40,
+   "text": "What holidays are left this year?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 136,
+   "w": 393,
+   "h": 40,
+   "text": "Three public holidays are left this year in your offices, then New Year’s Day.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1293,
+   "y": 188,
+   "w": 393,
+   "h": 264,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.hrow > span.dtile",
+   "x": 1309,
+   "y": 206,
+   "w": 44,
+   "h": 48,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div.hrow > span.dtile > em",
+   "x": 1320,
+   "y": 213,
+   "w": 22,
+   "h": 12,
+   "text": "Dec",
+   "font": "Inter 10px/12px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.hrow > span.dtile > b",
+   "x": 1320,
+   "y": 225,
+   "w": 23,
+   "h": 22,
+   "text": "24",
+   "font": "Inter Tight 18px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > b",
+   "x": 1367,
+   "y": 211,
+   "w": 188,
+   "h": 20,
+   "text": "Christmas Eve",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > span",
+   "x": 1367,
+   "y": 231,
+   "w": 188,
+   "h": 18,
+   "text": "Thursday · half day · all offices",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.hrow > span.dtile",
+   "x": 1309,
+   "y": 266,
+   "w": 44,
+   "h": 48,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div.hrow > span.dtile > em",
+   "x": 1320,
+   "y": 273,
+   "w": 22,
+   "h": 12,
+   "text": "Dec",
+   "font": "Inter 10px/12px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.hrow > span.dtile > b",
+   "x": 1320,
+   "y": 285,
+   "w": 23,
+   "h": 22,
+   "text": "25",
+   "font": "Inter Tight 18px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > b",
+   "x": 1367,
+   "y": 271,
+   "w": 108,
+   "h": 20,
+   "text": "Christmas Day",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > span",
+   "x": 1367,
+   "y": 291,
+   "w": 108,
+   "h": 18,
+   "text": "Friday · all offices",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.hrow > span.dtile",
+   "x": 1309,
+   "y": 326,
+   "w": 44,
+   "h": 48,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div.hrow > span.dtile > em",
+   "x": 1320,
+   "y": 333,
+   "w": 22,
+   "h": 12,
+   "text": "Dec",
+   "font": "Inter 10px/12px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.hrow > span.dtile > b",
+   "x": 1320,
+   "y": 345,
+   "w": 23,
+   "h": 22,
+   "text": "28",
+   "font": "Inter Tight 18px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > b",
+   "x": 1367,
+   "y": 331,
+   "w": 107,
+   "h": 20,
+   "text": "Boxing Day",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > span",
+   "x": 1367,
+   "y": 351,
+   "w": 107,
+   "h": 18,
+   "text": "Monday · London",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.hrow > span.dtile",
+   "x": 1309,
+   "y": 386,
+   "w": 44,
+   "h": 48,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div.hrow > span.dtile > em",
+   "x": 1320,
+   "y": 393,
+   "w": 22,
+   "h": 12,
+   "text": "Jan",
+   "font": "Inter 10px/12px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.hrow > span.dtile > b",
+   "x": 1327,
+   "y": 405,
+   "w": 8,
+   "h": 22,
+   "text": "1",
+   "font": "Inter Tight 18px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > b",
+   "x": 1367,
+   "y": 391,
+   "w": 108,
+   "h": 20,
+   "text": "New Year’s Day",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.hrow > span.t > span",
+   "x": 1367,
+   "y": 411,
+   "w": 108,
+   "h": 18,
+   "text": "Friday · all offices",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1293,
+   "y": 470,
+   "w": 152,
+   "h": 32,
+   "text": "Open in Calendar",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1418,
+   "y": 478,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1293,
+   "y": 512,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1301,
+   "y": 520,
+   "w": 16,
+   "h": 16,
+   "icon": "Copy01Icon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1327,
+   "y": 512,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1335,
+   "y": 520,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowReloadHorizontalIcon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1546,
+   "y": 560,
+   "w": 140,
+   "h": 40,
+   "text": "Any in February?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 616,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 623,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 620,
+   "w": 393,
+   "h": 20,
+   "text": "There are no public holidays in February in your offices.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1293,
+   "y": 652,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1301,
+   "y": 660,
+   "w": 16,
+   "h": 16,
+   "icon": "Copy01Icon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1327,
+   "y": 652,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1335,
+   "y": 660,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowReloadHorizontalIcon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1247,
+   "y": 1008,
+   "w": 447,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1262,
+   "y": 1017,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1380,
+   "y": 1023,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1262,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1292,
+   "y": 1057,
+   "w": 238,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1550,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1560,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1600,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1610,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1650,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1660,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

@@ -20,9 +20,11 @@ export const FIELDS_WITH_AN_EDITOR = new Set([
   "sys:email",
   "sys:hire_date",
   "sys:probation_end",
+  "sys:contract_end",
   "sys:date_of_birth",
   "sys:preferred_name",
   "sys:pronouns",
+  "sys:gender",
   "sys:manager",
   "sys:job",
   "sys:office",
@@ -39,11 +41,15 @@ export type SystemDraft = {
   email: string;
   hireDate: string;
   probationEnd: string;
+  /** Empty = open-ended; cleared on the wire by naming it in `clear`. */
+  contractEnd: string;
   dateOfBirth: string;
   /** Empty = goes by the first name; sent as `""`, which clears it. */
   preferredName: string;
   /** SHE / HE / THEY, or `NONE_VALUE` for not said — sent as `""`, which clears it. */
   pronouns: string;
+  /** WOMAN / MAN, or `NONE_VALUE` for not stated — sent as `""`, which clears it. */
+  gender: string;
   manager: PickedUser | null;
   jobId: string;
   officeId: string;
@@ -59,9 +65,11 @@ export const systemDraftOf = (user: User): SystemDraft => ({
   email: user.email ?? "",
   hireDate: toDateInput(user.hireDate),
   probationEnd: toDateInput(user.probationEnd),
+  contractEnd: toDateInput(user.contractEnd),
   dateOfBirth: toDateInput(user.dateOfBirth),
   preferredName: user.preferredName ?? "",
   pronouns: user.pronouns ?? NONE_VALUE,
+  gender: user.gender ?? NONE_VALUE,
   manager: user.manager ? { id: user.manager.id, firstName: user.manager.name } : null,
   jobId: user.jobId ?? NONE_VALUE,
   officeId: user.office?.id ?? NONE_VALUE,
@@ -98,6 +106,14 @@ const FIELD_WRITERS: Record<
   "sys:probation_end": {
     changed: (d, i) => d.probationEnd !== i.probationEnd,
     write: (d) => ({ probationEnd: d.probationEnd }),
+  },
+  "sys:contract_end": {
+    changed: (d, i) => d.contractEnd !== i.contractEnd,
+    write: (d) => ({ contractEnd: d.contractEnd === "" ? null : d.contractEnd }),
+  },
+  "sys:gender": {
+    changed: (d, i) => d.gender !== i.gender,
+    write: (d) => ({ gender: d.gender === NONE_VALUE ? "" : d.gender }),
   },
   "sys:date_of_birth": {
     changed: (d, i) => d.dateOfBirth !== i.dateOfBirth,

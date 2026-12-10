@@ -11,7 +11,10 @@ import type {
   ReportDriversRequest,
   ReportDTO,
   ReportExportRequest,
+  ReportOverviewChoiceRequest,
+  ReportOverviewDTO,
   ReportPublicationDTO,
+  ReportPublicationEndRequest,
   ReportPublicDTO,
   ReportPublishedDTO,
   ReportPublishRequest,
@@ -45,6 +48,18 @@ export class HrisApiReportsService {
 
   public async templates(): Promise<ReportTemplateDTO[]> {
     return hrisApiReportsClient.templates();
+  }
+
+  public async copyTemplate(key: string): Promise<ReportDTO> {
+    return hrisApiReportsClient.copyTemplate(key);
+  }
+
+  public async overview(): Promise<ReportOverviewDTO> {
+    return hrisApiReportsClient.overview();
+  }
+
+  public async chooseOverview(body: ReportOverviewChoiceRequest): Promise<ReportOverviewDTO> {
+    return hrisApiReportsClient.chooseOverview(body);
   }
 
   public async create(body: ReportCreateRequest): Promise<CreateResponse> {
@@ -117,6 +132,18 @@ export class HrisApiReportsService {
 
   public async revokePublication(publicationId: string): Promise<void> {
     return hrisApiReportsClient.revokePublication(publicationId);
+  }
+
+  public async publicationLink(publicationId: string): Promise<ReportPublishedDTO> {
+    return hrisApiReportsClient.publicationLink(publicationId);
+  }
+
+  public async changePublicationEnd(publicationId: string, body: ReportPublicationEndRequest): Promise<void> {
+    return hrisApiReportsClient.changePublicationEnd(publicationId, body);
+  }
+
+  public async restorePublication(publicationId: string): Promise<void> {
+    return hrisApiReportsClient.restorePublication(publicationId);
   }
 
   /** The public page's read, no session — for a server component, when that page is built. */

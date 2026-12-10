@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { AudienceField } from "@/components/audience/fieldCatalog";
+import { isListOperator, type AudienceField } from "@/components/audience/fieldCatalog";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDateFormatter } from "@/lib/date";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 
-const isMulti = (op: FilterDTO["op"]) => op === "in" || op === "has_any" || op === "not_in" || op === "not_has_any";
+const isMulti = (op: FilterDTO["op"]) => isListOperator(op);
 
 /**
  * What one condition's value says, in words — a chip or a summarised range/list. The value is stored by id; the

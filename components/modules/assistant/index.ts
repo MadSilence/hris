@@ -3,7 +3,7 @@ export { useChatSession } from "./state/useChatSession";
 export { useAssistantShown } from "./state/useAssistantStatus";
 export { AiPanel } from "./panel/AiPanel";
 export { AiEdgeTab } from "./panel/AiEdgeTab";
-export { AiField, AttachButton, MicButton, ContextChip, FileChip, useAiFieldState } from "./field/AiField";
+export { AiField, AttachButton, MicButton, ContextChip, FileChip, useAiFieldState, useControlledAiFieldState, VoiceControls, type AiFieldSize } from "./field/AiField";
 export { useVoice } from "./field/useVoice";
 export { ChatThread } from "./chat/ChatThread";
 export { AgentDraftCard, KindMark } from "./chat/AgentDraftCard";

@@ -22,17 +22,18 @@ const TONES: Record<Exclude<AutomationStatus, "PAUSED">, StatusTone> = {
  */
 export const AutomationStatusBadge: React.FC<AutomationStatusBadgeProps & { size?: "sm" | "md" }> = ({ status, size = "md" }) => {
   const t = useTranslations("automations");
-  if (status === "DRAFT" && size === "md") {
+  if (status === "DRAFT") {
     return (
       <span
         data-slot="status-badge"
         data-status="draft"
         className={
-          "inline-flex h-5.5 w-fit shrink-0 items-center gap-1 rounded-pill border border-dashed border-status-draft-border " +
-          "px-2 text-hint font-semibold whitespace-nowrap text-status-draft-text"
+          "inline-flex w-fit shrink-0 items-center gap-1 rounded-pill border border-dashed border-status-draft-border bg-card " +
+          `text-hint font-semibold whitespace-nowrap text-status-draft-text ${size === "sm" ? "h-5 px-1.5" : "h-5.5 px-2"}`
         }
       >
-        <Icon icon={PencilEdit02Icon} size="sm" className="size-3.5 text-status-draft-icon" />
+        {/* A card's badge is the word alone. */}
+        {size === "md" ? <Icon icon={PencilEdit02Icon} size="sm" className="size-3.5 text-status-draft-icon" /> : null}
         {t("status.DRAFT")}
       </span>
     );

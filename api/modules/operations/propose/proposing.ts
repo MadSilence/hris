@@ -24,10 +24,12 @@ export const proposing = <A extends Record<string, unknown>>(
       return { error: { code: "CANNOT_APPLY", message: preview.blocked } };
     }
     const proposal = await hrisApiProposalsService.propose(kind.operation, args, preview);
+    const edit = kind.edit ? await kind.edit(args) : null;
     return {
       proposal: {
         id: proposal.id,
         summary: { title: preview.title, changes: preview.changes, from: preview.from, warnings: preview.warnings ?? [] },
+        ...(edit ? { edit } : {}),
       },
       note: SHOWN,
     };

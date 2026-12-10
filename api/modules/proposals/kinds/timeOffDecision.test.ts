@@ -48,6 +48,14 @@ describe("propose_time_off_decision", () => {
     expect(preview.blocked).toBeUndefined();
   });
 
+  it("says one day in the singular", async () => {
+    getDecisionContext.mockResolvedValue(
+      context({ request: partialMock<TimeOffRequest>({ ...context().request, endDate: "2026-07-13", requestedAmount: 1 }) }),
+    );
+    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "REJECT" });
+    expect(preview.changes[0]).toEqual({ name: "Dates", from: "", to: "2026-07-13 (1 working day)" });
+  });
+
   it("a rejection hands the reserved days back", async () => {
     getDecisionContext.mockResolvedValue(context());
     const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "REJECT" });
@@ -74,5 +82,13 @@ describe("propose_time_off_decision", () => {
     expect(approve).toHaveBeenCalledWith("r1");
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "REJECT", comment: "Busy week" });
     expect(reject).toHaveBeenCalledWith("r1", { comment: "Busy week" });
+  });
+
+  it("offers the comment field on a rejection only, filled with the drafted comment", async () => {
+    expect(await timeOffDecisionKind.edit?.({ requestId: "r1", decision: "REJECT", comment: "Busy week" })).toEqual({
+      kind: "comment",
+      text: "Busy week",
+    });
+    expect(await timeOffDecisionKind.edit?.({ requestId: "r1", decision: "APPROVE" })).toBeNull();
   });
 });

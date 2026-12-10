@@ -17,6 +17,7 @@ import type { StepPartProps } from "./stepPartProps";
 export const FILLABLE = [
   "sys:hire_date",
   "sys:probation_end",
+  "sys:contract_end",
   "sys:termination_date",
   "sys:manager",
   "sys:job",
@@ -28,10 +29,11 @@ export const FILLABLE = [
 type Fillable = (typeof FILLABLE)[number];
 const FILLABLE_KEY: Record<
   Fillable,
-  "hireDate" | "probationEnd" | "terminationDate" | "manager" | "job" | "office" | "legalEntity" | "department" | "dateOfBirth"
+  "hireDate" | "probationEnd" | "contractEnd" | "terminationDate" | "manager" | "job" | "office" | "legalEntity" | "department" | "dateOfBirth"
 > = {
   "sys:hire_date": "hireDate",
   "sys:probation_end": "probationEnd",
+  "sys:contract_end": "contractEnd",
   "sys:termination_date": "terminationDate",
   "sys:manager": "manager",
   "sys:job": "job",

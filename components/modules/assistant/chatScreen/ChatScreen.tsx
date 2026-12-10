@@ -4,7 +4,18 @@ import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AiMagicIcon, ArrowRight02Icon, Calendar03Icon, File01Icon, MoreHorizontalIcon, SidebarLeftIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import {
+  AiMagicIcon,
+  ArrowRight02Icon,
+  Calendar03Icon,
+  ChartHistogramIcon,
+  File01Icon,
+  FlashIcon,
+  MoreHorizontalIcon,
+  SidebarLeftIcon,
+  UserGroupIcon,
+  UserSearch01Icon,
+} from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
@@ -15,11 +26,12 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { greetingFor, hourInZone } from "@/components/modules/home/utils/zonedTime";
 import { givenName } from "@/models/user/personName";
 import { cn } from "@/lib/cn";
-import type { Chat, ChatOrigin } from "../model/types";
-import { previewEnabled } from "../seam/noddoAssistant";
+import type { AttachedFile, Chat, ChatOrigin } from "../model/types";
+import { previewEnabled, type LimitReached } from "../seam/noddoAssistant";
 import { useAssistant, useChatState } from "../state/AssistantProvider";
 import { useChatSession } from "../state/useChatSession";
-import { AiField, useAiFieldState } from "../field/AiField";
+import { AiField, useAiFieldState, type AiFieldState } from "../field/AiField";
+import { LimitNote } from "../chat/answers";
 import { ChatThread } from "../chat/ChatThread";
 import { usePageName } from "../chat/contextWords";
 import { ChatTitle } from "../chat/ChatTitle";
@@ -39,10 +51,21 @@ const useForYou = () => {
   ];
 };
 
-/** No chat open: the greeting, the tall field, and what noddo noticed today. */
-const ChatStart: React.FC<{ onSend: (text: string, files: Parameters<typeof AiField>[0]["state"]["files"]) => void }> = ({ onSend }) => {
+/** What noddo can do, each with a real example — shown while "For you today" has nothing. */
+const START_CARDS = [
+  { key: "find", icon: UserSearch01Icon },
+  { key: "do", icon: Calendar03Icon },
+  { key: "report", icon: ChartHistogramIcon },
+  { key: "agent", icon: FlashIcon },
+] as const;
+
+/** No chat open: the greeting, the big box, and what noddo noticed today — or, with nothing noticed, what it can do. */
+const ChatStart: React.FC<{
+  field: AiFieldState;
+  onSend: (text: string, files: AttachedFile[]) => void;
+  limit: LimitReached | null;
+}> = ({ field, onSend, limit }) => {
   const t = useTranslations("assistant.chatScreen");
-  const field = useAiFieldState();
   const forYou = useForYou();
   const { user } = useCurrentUser();
   const settings = useUserSettings();
@@ -57,14 +80,35 @@ const ChatStart: React.FC<{ onSend: (text: string, files: Parameters<typeof AiFi
         <Icon icon={AiMagicIcon} size="lg" className="size-8 text-accent" />
         {t("greeting", { part: inBrowser ? greetingFor(hour) : "welcome", hasName: name ? "yes" : "no", name: name ?? "" })}
       </h1>
+      {limit && <LimitNote limit={limit} className="mt-7 w-full max-w-[720px]" />}
       <AiField
         state={field}
-        variant="tall"
+        size="big"
         autoFocus
         placeholder={t("startPlaceholder")}
         onSend={onSend}
-        className="mt-7 w-full max-w-[720px] shadow-card"
+        className={cn("w-full max-w-[720px]", limit ? "mt-2" : "mt-7")}
       />
+      {forYou.length === 0 && (
+        <div className="mt-10 grid w-full max-w-[720px] grid-cols-1 gap-3 sm:grid-cols-2">
+          {START_CARDS.map((card) => (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => field.fill(t(`cards.${card.key}.example`))}
+              className="flex items-center gap-3.5 rounded-card border border-divider bg-card p-4 text-left outline-none hover:border-accent-ring focus-visible:shadow-focus"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-tint bg-accent-subtle">
+                <Icon icon={card.icon} size="md" className="text-accent-text" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-body font-semibold text-primary">{t(`cards.${card.key}.title`)}</span>
+                <span className="text-label font-normal text-tertiary">{t(`cards.${card.key}.example`)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       {forYou.length > 0 && (
         <section className="mt-10 w-full max-w-[720px]">
           <h2 className="mb-2.5 text-hint font-medium text-tertiary">{t("forYou")}</h2>
@@ -120,7 +164,15 @@ export const ChatScreen: React.FC = () => {
   );
   // A new chat takes the empty start's place in history, so Back does not return to a blank screen.
   const showCreated = React.useCallback((id: string) => router.replace(`${pathname}?c=${encodeURIComponent(id)}`), [router, pathname]);
-  const { chat, send, stop, retry, busy, working } = useChatSession(activeId, "chat", showCreated);
+  const { setText, setFiles } = field;
+  const giveBack = React.useCallback(
+    (text: string, files: AttachedFile[]) => {
+      setText(text);
+      setFiles(files);
+    },
+    [setText, setFiles],
+  );
+  const { chat, send, stop, retry, busy, working, limit } = useChatSession(activeId, "chat", showCreated, giveBack);
 
   // Home's box hands its question over: a new chat, asked at once, marked with the tab it came from.
   React.useEffect(() => {
@@ -212,6 +264,7 @@ export const ChatScreen: React.FC = () => {
               />
             </div>
             <div className="shrink-0 px-6 pb-6">
+              {limit && <LimitNote limit={limit} className="mx-auto mb-2 w-full max-w-[760px]" />}
               <AiField
                 state={field}
                 busy={busy}
@@ -222,7 +275,7 @@ export const ChatScreen: React.FC = () => {
             </div>
           </>
         ) : (
-          <ChatStart onSend={(text, files) => send(text, files, null)} />
+          <ChatStart field={field} limit={limit} onSend={(text, files) => send(text, files, null)} />
         )}
       </section>
 

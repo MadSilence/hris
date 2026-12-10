@@ -198,6 +198,7 @@
       "in": "Is any of",
       "not_in": "Is none of",
       "has_any": "Has any of",
+      "in_subtree": "Is any of, including sub-units",
       "not_has_any": "Has none of",
       "before": "Before",
       "after": "After",
@@ -215,6 +216,7 @@
       "in": "is",
       "not_in": "is not",
       "has_any": "has",
+      "in_subtree": "is",
       "not_has_any": "has none of",
       "before": "before",
       "after": "after",
@@ -251,13 +253,15 @@
       "and": "and",
       "addCondition": "Add a condition",
       "range": "{from} – {to}",
-      "typedValues": "Values, separated by commas"
+      "typedValues": "Values, separated by commas",
+      "subUnitsShort": "+ sub-units"
     },
     "filter": {
       "button": "Filter",
       "clearAll": "Clear all",
       "more": "+{count} more",
-      "removeChip": "Remove the filter: {field}"
+      "removeChip": "Remove the filter: {field}",
+      "withSubUnits": "including sub-units"
     },
     "peoplePicker": {
       "columns": {
@@ -376,9 +380,11 @@
     "dateOfBirth": "Date of birth",
     "preferredName": "Preferred name",
     "pronouns": "Pronouns",
+    "gender": "Gender",
     "hireDate": "Hire date",
     "employmentType": "Employment type",
     "probationEnd": "Probation end",
+    "contractEnd": "Contract end",
     "terminationDate": "Termination date",
     "job": "Job title",
     "level": "Job level",

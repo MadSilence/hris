@@ -38,6 +38,7 @@
   "cancelScheduled": {
     "title": "Cancel the scheduled change?",
     "description": "{name} keeps {amount}. The change from {date} is not made.",
+    "descriptionFirst": "{name} has no salary until another is added. The salary from {date} is not added.",
     "confirm": "Cancel change",
     "toast": "Scheduled change cancelled"
   },

@@ -35,6 +35,7 @@
     "titleFor": "Запросить отпуск для: {name}",
     "editTitle": "Изменить даты",
     "countFailed": "Не удалось посчитать дни",
+    "noBalance": "Ни один баланс этой политики не покрывает эти даты.",
     "split": {
       "fromYear": "{count, plural, one {Из них {amount} — за счёт {year} года} few {Из них {amount} — за счёт {year} года} many {Из них {amount} — за счёт {year} года} other {Из них {amount} — за счёт {year} года}}",
       "fromYearShort": "{count, plural, one {Из них {amount} — за счёт {year} года, где не хватает {missing}} few {Из них {amount} — за счёт {year} года, где не хватает {missing}} many {Из них {amount} — за счёт {year} года, где не хватает {missing}} other {Из них {amount} — за счёт {year} года, где не хватает {missing}}}",

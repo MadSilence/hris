@@ -9,8 +9,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { cn } from "@/lib/cn";
 import { byNewest } from "../store/chatStore";
 import { useChatState } from "../state/AssistantProvider";
+import { useChatDay } from "../state/useChatDay";
+import { TabIcon } from "../chat/TabIcon";
 
-/** The header's clock: the person's chats, newest first, searchable by name; a click opens one in the panel. */
+/**
+ * The header's clock: the person's chats, newest first, each with the tab it was about and its day, searchable by name;
+ * a click opens one in the panel.
+ */
 export const YourChatsPopover: React.FC<{ activeId: string | null; onPick: (id: string) => void; buttonClass: string }> = ({
   activeId,
   onPick,
@@ -20,6 +25,7 @@ export const YourChatsPopover: React.FC<{ activeId: string | null; onPick: (id: 
   const { chats } = useChatState();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const day = useChatDay();
   const q = query.trim().toLowerCase();
   const list = chats
     .filter((c) => c.messages.length > 0 && (!q || c.title.toLowerCase().includes(q)))
@@ -64,12 +70,15 @@ export const YourChatsPopover: React.FC<{ activeId: string | null; onPick: (id: 
                 onPick(chat.id);
                 setOpen(false);
               }}
+              aria-current={chat.id === activeId || undefined}
               className={cn(
-                "flex h-10 shrink-0 items-center rounded-control px-2.5 text-left text-body outline-none hover:bg-subtle focus-visible:bg-subtle",
+                "flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-body outline-none hover:bg-subtle focus-visible:bg-subtle",
                 chat.id === activeId ? "bg-accent-muted text-accent-text" : "text-primary",
               )}
             >
-              <span className="truncate">{chat.title}</span>
+              <TabIcon origin={chat.origin} active={chat.id === activeId} />
+              <span className="min-w-0 flex-1 truncate">{chat.title}</span>
+              <span className={cn("shrink-0 text-hint text-tertiary", chat.id === activeId && "font-medium")}>{day(chat.updatedAt)}</span>
             </button>
           ))}
         </div>

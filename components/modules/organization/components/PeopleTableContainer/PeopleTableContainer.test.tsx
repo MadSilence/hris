@@ -81,7 +81,7 @@ jest.mock("@/components/ui/SavedViews", () => ({
       <button type="button" onClick={() => props.onSave("Mine")}>save</button>
     </div>
   ),
-  ShareViewPopover: ({ children }: { children: React.ReactNode }) => <div data-test="share">{children}</div>,
+  ShareViewButton: ({ children }: { children: React.ReactNode }) => <div data-test="share">{children}</div>,
   ShareViewPill: ({ name }: { name: string }) => <span data-test="share-view">{name}</span>,
   ShareFilterChips: () => null,
 }));

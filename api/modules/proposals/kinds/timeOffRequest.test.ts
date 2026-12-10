@@ -8,6 +8,7 @@ const previewDuration = jest.fn();
 const listOverlaps = jest.fn();
 const listRequests = jest.fn();
 const create = jest.fn();
+const previewApprovers = jest.fn();
 const listByUserId = jest.fn();
 const getUser = jest.fn();
 jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
@@ -16,6 +17,7 @@ jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
     listOverlaps: (...a: unknown[]) => listOverlaps(...a),
     listByUserId: (...a: unknown[]) => listRequests(...a),
     create: (...a: unknown[]) => create(...a),
+    previewApprovers: (...a: unknown[]) => previewApprovers(...a),
   },
 }));
 jest.mock("@/api/modules/timeOff/employeeTimeOffBalances/services", () => ({
@@ -109,6 +111,27 @@ describe("propose_time_off_request", () => {
       endDate: "2026-07-17",
       reason: "Summer",
       startPart: TimeOffDayPart.SecondHalf,
+    });
+  });
+
+  it("says whom the sent request went to, and only leaves the name out when that cannot be read", async () => {
+    create.mockResolvedValue({ id: "new", coverageWarningDays: [] });
+    previewApprovers.mockResolvedValue({ deciders: [{ userId: "s", name: "Sarah Wilson", avatarUrl: null }] });
+    expect(await timeOffRequestKind.apply(args)).toEqual({ id: "new", coverageWarningDays: [], approverName: "Sarah Wilson" });
+    previewApprovers.mockRejectedValue(new Error("down"));
+    expect(await timeOffRequestKind.apply(args)).toMatchObject({ id: "new", approverName: null });
+  });
+
+  it("opens the draft in the request window with its own values", async () => {
+    getUser.mockResolvedValue(partialMock<User>({ id: "ann", firstName: "Ann", lastName: "Lee" }));
+    expect(await timeOffRequestKind.edit?.({ ...args, endPart: TimeOffDayPart.FirstHalf })).toEqual({
+      kind: "timeOffRequest",
+      personId: "ann",
+      personName: "Ann Lee",
+      assignmentId: "assignment",
+      startDate: "2026-07-13",
+      endDate: "2026-07-17",
+      endPart: TimeOffDayPart.FirstHalf,
     });
   });
 });

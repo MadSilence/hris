@@ -50,6 +50,7 @@ export function buildEditableFields(
     const dateOps: BulkOperation[] = ["SET", "CLEAR"];
     out.push({ key: "sys:hire_date", label: t("bulkEdit.fields.hireDate"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
     out.push({ key: "sys:probation_end", label: t("bulkEdit.fields.probationEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
+    out.push({ key: "sys:contract_end", label: t("bulkEdit.fields.contractEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
     out.push({ key: "sys:termination_date", label: t("bulkEdit.fields.terminationDate"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
     out.push({
       key: "sys:employment_type",

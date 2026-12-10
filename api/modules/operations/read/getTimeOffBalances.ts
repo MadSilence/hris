@@ -25,6 +25,7 @@ export const getTimeOffBalances: Operation<{ personId: string }> = {
         assignmentId: b.assignmentId,
         policyId: b.policyId,
         policyName: name(b.policyId),
+        policyColor: name.color(b.policyId),
         periodStart: b.periodStart,
         periodEnd: b.periodEnd,
         current: b.currentBalance,

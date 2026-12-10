@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AttachedFile, ChatContext, ChatOrigin } from "../model/types";
-import { askNoddo, previewEnabled, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
+import { askNoddo, limitLiftsAt, previewEnabled, type LimitReached, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
 import { useAssistant, useChatState } from "./AssistantProvider";
 
 /** The preview's sample answers, from the catalogue; null outside development. */
@@ -42,24 +42,53 @@ const usePreviewWords = (): PreviewWords | null => {
 const useLiveWords = (): LiveWords => {
   const t = useTranslations("assistant.live");
   return React.useMemo(
-    () => ({ working: (topic) => t(`working.${topic}`), stopped: (why) => t(`stopped.${why}`) }),
+    () => ({
+      working: (topic) => t(`working.${topic}`),
+      done: (topic) => t(`done.${topic}`),
+      stopped: (why) => t(`stopped.${why}`),
+      unreadable: (name, why) => t(`unreadable.${why}`, { name }),
+      aboutFiles: (names) => t("aboutFiles", { names }),
+    }),
     [t],
   );
 };
 
+/** One thing noddo did or is doing for the answer: the current one nods, the done ones are ticked. */
+export type WorkingStep = { line: string; done: string; finished: boolean };
+
 /**
  * One conversation: send, stop, try again. The chat is created on the first question, with the tab it was asked on;
  * `onCreated` tells the caller its id. While noddo works, `working` is what it is doing now.
+ *
+ * A question refused for a limit is not part of the chat: it leaves the thread, its words go back to the field through
+ * `onLimited`, and `limit` is the note the caller shows above the field until the limit lifts or an answer comes.
  */
-export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCreated: (id: string) => void) => {
+export const useChatSession = (
+  chatId: string | null,
+  origin: ChatOrigin,
+  onCreated: (id: string) => void,
+  onLimited?: (text: string, files: AttachedFile[]) => void,
+) => {
   const { store } = useAssistant();
   const { chats } = useChatState();
   const chat = chats.find((c) => c.id === chatId) ?? null;
   const preview = usePreviewWords();
   const live = useLiveWords();
-  const [working, setWorking] = React.useState<string | null>(null);
+  const [working, setWorking] = React.useState<WorkingStep[]>([]);
   const [busy, setBusy] = React.useState(false);
+  const [limit, setLimit] = React.useState<LimitReached | null>(null);
   const abort = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => {
+    const at = limit ? limitLiftsAt(limit) : null;
+    if (at === null) return;
+    // A timer longer than 2^31 ms fires at once; a month away is checked again a day later.
+    const timer = setTimeout(
+      () => (Date.now() >= at ? setLimit(null) : setLimit((l) => (l ? { ...l } : l))),
+      Math.min(at - Date.now(), 86_400_000),
+    );
+    return () => clearTimeout(timer);
+  }, [limit]);
 
   // Leaving stops the answer. React's development remount runs this cleanup and the setup again at once, so the stop
   // waits a tick and is dropped if the hook came back: otherwise a question asked on mount loses its answer.
@@ -76,20 +105,36 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
   }, []);
 
   const run = React.useCallback(
-    async (id: string, text: string, files: AttachedFile[], context: ChatContext | null) => {
+    async (id: string, text: string, files: AttachedFile[], context: ChatContext | null, askedId?: string) => {
       if (!store) return;
       const controller = new AbortController();
       abort.current = controller;
       setBusy(true);
-      setWorking(null);
+      setWorking([]);
       const current = store.getState().chats.find((c) => c.id === id);
       const history = current?.messages ?? [];
       const input = { text, files, context, history, signal: controller.signal, conversationId: current?.serverId ?? null };
       try {
         for await (const event of askNoddo(input, preview, live)) {
-          if (event.type === "working") setWorking(event.line);
-          else if (event.type === "conversation") store.link(id, event.id);
-          else store.append(id, { role: "noddo", blocks: event.blocks, question: text });
+          if (event.type === "working") {
+            const next = event;
+            setWorking((steps) =>
+              steps.at(-1)?.line === next.line
+                ? steps
+                : [...steps.map((step) => ({ ...step, finished: true })), { line: next.line, done: next.done, finished: false }],
+            );
+          } else if (event.type === "conversation") store.link(id, event.id);
+          else {
+            const reached = event.blocks.find((b) => b.kind === "limit");
+            const rest = event.blocks.filter((b) => b.kind !== "limit");
+            setLimit(reached?.kind === "limit" ? { code: reached.code, params: reached.params } : null);
+            if (rest.length > 0) store.append(id, { role: "noddo", blocks: rest, question: text });
+            else if (askedId) {
+              store.removeMessage(id, askedId);
+              if (store.getState().chats.find((c) => c.id === id)?.messages.length === 0) store.remove(id);
+              onLimited?.(text, files);
+            }
+          }
         }
       } catch (error) {
         // Stop keeps what was written; any other failure is the calm error line, the question kept.
@@ -99,10 +144,10 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
       } finally {
         if (abort.current === controller) abort.current = null;
         setBusy(false);
-        setWorking(null);
+        setWorking([]);
       }
     },
-    [store, preview, live],
+    [store, preview, live, onLimited],
   );
 
   const send = React.useCallback(
@@ -113,8 +158,10 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
         id = store.create(startedOn ?? origin).id;
         onCreated(id);
       }
-      store.append(id, { role: "me", text: text.trim(), files: files.length > 0 ? files : undefined });
-      void run(id, text.trim(), files, context);
+      // A file's text rides with the question only: the chat kept in the browser holds its name, not its content.
+      const kept = files.map(({ text: _text, ...file }) => file);
+      const asked = store.append(id, { role: "me", text: text.trim(), files: kept.length > 0 ? kept : undefined });
+      void run(id, text.trim(), files, context, asked.id);
     },
     [store, busy, chatId, origin, onCreated, run],
   );
@@ -133,5 +180,5 @@ export const useChatSession = (chatId: string | null, origin: ChatOrigin, onCrea
     [store, chat, busy, run],
   );
 
-  return { chat, send, stop, retry, busy, working };
+  return { chat, send, stop, retry, busy, working, limit };
 };

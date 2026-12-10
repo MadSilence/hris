@@ -3,7 +3,7 @@ import { proposing } from "./proposing";
 
 export const proposeTimeOffDecision = proposing(timeOffDecisionKind, {
   description:
-    "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Apply. requestId from list_requests_awaiting_me.",
+    "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Approve or Decline. requestId from list_requests_awaiting_me.",
   inputSchema: {
     type: "object",
     properties: {

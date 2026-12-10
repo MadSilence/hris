@@ -14,23 +14,13 @@
     }
   },
   "toolbar": {
-    "chips": {
-      "ALL": "All",
-      "ACTIVE": "Active",
-      "PAUSED": "Paused",
-      "DRAFT": "Drafts"
-    },
-    "startsWhen": "Starts when",
-    "startsWhenPicked": "Starts when: {trigger}",
-    "startsWhenAny": "Anything",
     "kinds": {
       "ALL": "All",
       "AGENT": "Agents",
       "FLOW": "Flows"
     },
-    "status": "Status",
-    "statusPicked": "Status: {status}",
-    "statusAny": "Any status"
+    "archived": "Archived",
+    "backFromArchived": "Back to agents and flows"
   },
   "when": {
     "today": "today, {time}",
@@ -39,14 +29,8 @@
     "Yesterday": "Yesterday, {time}"
   },
   "card": {
-    "lastRun": "Last run {when} · {runs, plural, one {# run} other {# runs}}{waiting, plural, =0 {} other { · # waiting}}",
-    "notRunYet": "No runs yet{waiting, plural, =0 {} other { · # waiting}}",
     "lastRunFailed": "Last run failed on {date}",
     "seeWhy": "See why",
-    "draft": "Edited {days, plural, =0 {today} =1 {yesterday} other {# days ago}} · not turned on yet",
-    "draftUndated": "Not turned on yet",
-    "archived": "Archived {date}{hasName, select, yes { by {name}} other {}} · {runs, plural, one {# run} other {# runs}}",
-    "owner": "Owner",
     "noOwner": "No owner",
     "actions": "Actions for {name}",
     "someone": "Someone",
@@ -58,14 +42,25 @@
     "failedOn": "· failed on {date}",
     "pausedSince": "· since {date}",
     "pausedLine": "Doesn’t run while it’s paused.",
-    "nothingYet": "Nothing yet"
+    "nothingYet": "Nothing yet",
+    "pausedLabel": "Paused",
+    "draftLabel": "Draft",
+    "draftEdited": "· edited {days, plural, =0 {today} =1 {yesterday} other {# days ago}}",
+    "draftLine": "Not turned on yet.",
+    "archivedLabel": "Archived",
+    "archivedLine": "{hasName, select, yes {Archived by {name}. Its history stays.} other {Its history stays.}}",
+    "runsLine": "{runs, plural, one {# run} other {# runs}}{waiting, plural, =0 {} other { · # waiting}}",
+    "noRunsLine": "No runs yet{waiting, plural, =0 {} other { · # waiting}}",
+    "ownerTooltip": "{name} <muted>· Owner</muted>",
+    "kindAgent": "Agent",
+    "kindFlow": "Flow"
   },
   "menu": {
     "edit": "Edit",
     "duplicate": "Duplicate",
-    "turnOff": "Turn off",
+    "turnOff": "Pause",
     "turnOn": "Turn on",
-    "runHistory": "Run history",
+    "runHistory": "History",
     "changeOwner": "Change owner",
     "archive": "Archive",
     "delete": "Delete",
@@ -80,11 +75,10 @@
   },
   "archive": {
     "title": "Archive {name}?",
-    "stops": "It stops right away and moves to Archived.{waiting, plural, =0 {} one { # request waiting on a manager stays as it is, but no more steps run for it.} other { # requests waiting on a manager stay as they are, but no more steps run for them.}}",
-    "history": "Its run history stays. You can unarchive it later.",
     "confirm": "Archive",
     "busy": "Archiving…",
-    "error": "We couldn't archive it. Try again."
+    "error": "We couldn't archive it. Try again.",
+    "description": "It stops right away and moves to Archived.{waiting, plural, =0 {} one { # request waiting on a manager stays as it is, but no more steps run for it.} other { # requests waiting on a manager stay as they are, but no more steps run for them.}} Its history stays. You can unarchive it later."
   },
   "delete": {
     "title": "Delete {name}?",
@@ -149,7 +143,7 @@
     "example": "When someone's probation ends in 14 days, remind their manager to book a review",
     "exampleLong": "When someone's probation ends in 14 days, remind their manager to book a review and tell the people team",
     "hintPage": "You check every step before it turns on.",
-    "hintDialog": "noddo AI drafts the steps. You check them before turning it on.",
+    "hintDialog": "noddo AI drafts it. You check it before turning it on.",
     "submit": "Draft with AI",
     "busy": "Drafting…"
   },
@@ -170,6 +164,7 @@
       "manager-first-day": "Task for their manager",
       "onboarding-done": "Tell their manager",
       "probation-review": "Approval from their manager",
+      "contract-ending": "Task for their manager",
       "department-move": "Tell their manager and the department head",
       "monthly-details": "Remind everyone to check their details",
       "work-anniversary": "Tell their manager",
@@ -181,17 +176,10 @@
       "last-day-equipment": "Task to collect the equipment"
     },
     "templatesError": "We couldn't load the templates",
-    "fromScratch": "Start from scratch"
+    "fromScratch": "Start from scratch",
+    "search": "Search templates"
   },
   "activity": {
-    "filters": "Filters",
-    "filtersCount": "Filters {count}",
-    "allAutomations": "All automations",
-    "automationLabel": "Automation:",
-    "clearAutomation": "Show every automation",
-    "searchAutomations": "Search",
-    "noAutomationMatches": "No automation matches",
-    "openInEditor": "Open in editor",
     "chips": {
       "ALL": "All",
       "FAILED": "Needs attention",
@@ -200,7 +188,7 @@
     },
     "columns": {
       "person": "Person",
-      "automation": "Automation",
+      "automation": "Agent or flow",
       "when": "When",
       "status": "Status"
     },
@@ -213,13 +201,7 @@
     },
     "empty": {
       "title": "Nothing has run yet",
-      "description": "Runs show up here once an automation is on.",
-      "action": "Go to Agents & flows"
-    },
-    "noResults": {
-      "title": "No runs match",
-      "hint": "Try another name or clear the filters.",
-      "clear": "Clear filters"
+      "description": "When an agent or a flow runs, you'll see it here."
     },
     "zero": {
       "FAILED": "Nothing needs attention",
@@ -228,9 +210,19 @@
     },
     "error": {
       "title": "We couldn't load the activity",
-      "description": "Your automations keep running."
+      "description": "Agents and flows keep running. Try again in a moment."
     },
-    "closeRun": "Close the run"
+    "closeRun": "Close the run",
+    "kinds": {
+      "AGENT": "Agents",
+      "FLOW": "Flows"
+    },
+    "kindsLabel": "Agents or flows",
+    "clearOne": "Show every agent and flow",
+    "zeroLine": {
+      "FAILED": "Every run went through."
+    },
+    "showAll": "Show all"
   },
   "agentPage": {
     "back": "Agents & flows",
@@ -249,5 +241,10 @@
     "turnedOn": "Turned on by you · {when}",
     "notFoundTitle": "This agent isn’t here",
     "notFoundLine": "It may have been made in another browser. Agents are kept on this device until noddo is connected."
+  },
+  "mineEmpty": {
+    "title": "You have no agents or flows yet",
+    "description": "Make one, or look at what runs for the company.",
+    "create": "Create"
   }
 }

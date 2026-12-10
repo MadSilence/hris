@@ -79,6 +79,8 @@ export type FilterDTO = {
   op:
     | "eq" | "neq" | "contains" | "starts_with"
     | "in" | "has_any"
+    // A department or a team: the unit or any unit under it.
+    | "in_subtree"
     // Negations.
     | "not_in" | "not_has_any"
     | "before" | "after" | "between"
@@ -184,6 +186,8 @@ export type UsersSearchItemDTO = {
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;
+  /** `sys:contract_end` — the last day of a fixed-term contract; absent for an open-ended one. */
+  contractEnd?: string | null;
   terminationDate?: string | null;
   /** `sys:date_of_birth` — HR-only. */
   dateOfBirth?: string | null;
@@ -191,6 +195,8 @@ export type UsersSearchItemDTO = {
   preferredName?: string | null;
   /** `sys:pronouns` — SHE / HE / THEY. */
   pronouns?: string | null;
+  /** `sys:gender` — WOMAN / MAN (`models/user/gender`); absent when not stated or not for this reader. */
+  gender?: string | null;
   lastLoginAt?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;

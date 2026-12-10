@@ -466,6 +466,7 @@ describe("approvals for somebody else", () => {
       ["AUTOMATION_APPROVAL_APPROVE", "Your approval of Send the laptop wasn't applied", "/tasks"],
       ["HUB_PAGE_UNPUBLISH", "Send the laptop wasn't unpublished", "/hub/manage/pages"],
       ["HUB_REMIND", "The reminder about Send the laptop wasn't sent", "/hub/manage/pages/x1/agreed"],
+      ["USER_MANAGER_CHANGE", "Send the laptop's new manager wasn't set", "/organization/chart?person=x1"],
     ])("%s", (kind, title, href) => {
       const view = presentNotification(
         notification({ type: "HELD_ACTION_FAILED", params: { kind, targetId: "x1", targetName: "Send the laptop", failureCode: "nope" } }),

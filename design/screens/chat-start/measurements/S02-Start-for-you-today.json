@@ -1,0 +1,321 @@
+{
+ "title": "4 · Never empty: “For you today” made from things everyone has — your time off, who’s out, your Inbox. Works from day one",
+ "els": [
+  {
+   "sel": "div.cl > div.gr > svg.i32.spk",
+   "x": 944,
+   "y": 234,
+   "w": 32,
+   "h": 32,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.cl > div.gr > h1",
+   "x": 988,
+   "y": 230,
+   "w": 317,
+   "h": 40,
+   "text": "Good afternoon, Kate",
+   "font": "Inter Tight 32px/40px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.cl > div.aib.tall",
+   "x": 765,
+   "y": 298,
+   "w": 720,
+   "h": 124,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "20px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+   "padding": "16px 10px 10px 18px"
+  },
+  {
+   "sel": "div.aib.tall > div.ta > span.plc",
+   "x": 784,
+   "y": 316,
+   "w": 228,
+   "h": 19,
+   "text": "How can noddo help you today?",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.ib40",
+   "x": 776,
+   "y": 371,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 786,
+   "y": 381,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.ib40",
+   "x": 1384,
+   "y": 371,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1394,
+   "y": 381,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.send",
+   "x": 1434,
+   "y": 371,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1444,
+   "y": 381,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  },
+  {
+   "sel": "div.cl > div.fyh",
+   "x": 765,
+   "y": 462,
+   "w": 720,
+   "h": 16,
+   "text": "For you today",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.cl > div.fyg > div.fyc",
+   "x": 765,
+   "y": 488,
+   "w": 232,
+   "h": 164,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.k5i",
+   "x": 782,
+   "y": 505,
+   "w": 24,
+   "h": 24,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.fyc > span.k5i > svg.i14",
+   "x": 787,
+   "y": 510,
+   "w": 14,
+   "h": 14,
+   "icon": "Calendar03Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > b",
+   "x": 782,
+   "y": 541,
+   "w": 198,
+   "h": 20,
+   "text": "14.5 days of annual leave",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > p",
+   "x": 782,
+   "y": 567,
+   "w": 198,
+   "h": 36,
+   "text": "Days you can still take this year.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.lk",
+   "x": 782,
+   "y": 615,
+   "w": 198,
+   "h": 20,
+   "text": "Request time off",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.fyc > span.lk > svg.i14",
+   "x": 888,
+   "y": 618,
+   "w": 14,
+   "h": 14,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.cl > div.fyg > div.fyc",
+   "x": 1009,
+   "y": 488,
+   "w": 232,
+   "h": 164,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.k5i",
+   "x": 1026,
+   "y": 505,
+   "w": 24,
+   "h": 24,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.fyc > span.k5i > svg.i14",
+   "x": 1031,
+   "y": 510,
+   "w": 14,
+   "h": 14,
+   "icon": "UserGroupIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > b",
+   "x": 1026,
+   "y": 541,
+   "w": 198,
+   "h": 20,
+   "text": "3 people are out this week",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > p",
+   "x": 1026,
+   "y": 567,
+   "w": 198,
+   "h": 36,
+   "text": "Anna, Emma and Lucy from Design.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.lk",
+   "x": 1026,
+   "y": 615,
+   "w": 198,
+   "h": 20,
+   "text": "See who",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.fyc > span.lk > svg.i14",
+   "x": 1084,
+   "y": 618,
+   "w": 14,
+   "h": 14,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.cl > div.fyg > div.fyc",
+   "x": 1253,
+   "y": 488,
+   "w": 232,
+   "h": 164,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.k5i",
+   "x": 1270,
+   "y": 505,
+   "w": 24,
+   "h": 24,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.fyc > span.k5i > svg.i14",
+   "x": 1275,
+   "y": 510,
+   "w": 14,
+   "h": 14,
+   "icon": "InboxIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > b",
+   "x": 1270,
+   "y": 541,
+   "w": 198,
+   "h": 20,
+   "text": "2 things wait for you",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > p",
+   "x": 1270,
+   "y": 567,
+   "w": 198,
+   "h": 36,
+   "text": "A time off request and a document to sign.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.fyg > div.fyc > span.lk",
+   "x": 1270,
+   "y": 615,
+   "w": 198,
+   "h": 20,
+   "text": "Open Inbox",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.fyc > span.lk > svg.i14",
+   "x": 1345,
+   "y": 618,
+   "w": 14,
+   "h": 14,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  }
+ ]
+}

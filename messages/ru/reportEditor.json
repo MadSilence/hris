@@ -1,0 +1,220 @@
+{
+  "start": {
+    "title": "Новый отчёт",
+    "templates": "Начать с шаблона",
+    "all": "Все",
+    "fromScratch": "Начать с нуля",
+    "templatesError": "Шаблоны не загрузились",
+    "close": "Закрыть"
+  },
+  "header": {
+    "untitled": "Отчёт без названия",
+    "draft": "Черновик",
+    "save": "Сохранить отчёт",
+    "saving": "Сохраняем…",
+    "rename": "Переименовать «{name}»",
+    "nameLabel": "Название отчёта",
+    "close": "Закрыть"
+  },
+  "tools": {
+    "label": "Инструменты",
+    "settings": "Настройки",
+    "close": "Закрыть настройки"
+  },
+  "settings": {
+    "whatToCount": "Что считать",
+    "pick": "Выберите, что считать",
+    "countedAs": "Как считать",
+    "splitBy": "Разбить по",
+    "thenBy": "Затем по",
+    "addSecondSplit": "Добавить второе разбиение",
+    "removeSecondSplit": "Убрать второе разбиение",
+    "people": "Люди",
+    "everyone": "Все",
+    "somePeople": "Только некоторые",
+    "when": "Когда",
+    "oneDay": "Один день",
+    "aPeriod": "Период",
+    "date": "Дата",
+    "period": "Период",
+    "compareWith": "Сравнить с",
+    "chart": "График",
+    "chartHint": "Только графики, которые подходят к этим числам.",
+    "nothing": "Ничего"
+  },
+  "groups": {
+    "PEOPLE": "Люди",
+    "HIRING": "Найм",
+    "LEAVING": "Уходы",
+    "TIME_OFF": "Отсутствия",
+    "ATTENDANCE": "Учёт времени",
+    "LIFECYCLE": "Жизненный цикл",
+    "PAY": "Оплата",
+    "YOUR_FIELDS": "Ваши поля",
+    "WHERE": "Где",
+    "JOB": "Должность",
+    "PERSON": "Человек",
+    "TIME": "Время"
+  },
+  "measures": {
+    "headcount": "Численность",
+    "avg_tenure": "Средний стаж",
+    "median_tenure": "Медианный стаж",
+    "span_of_control": "Подчинённых на руководителя",
+    "transfers": "Смены должности и команды",
+    "promotions": "Повышения",
+    "hires": "Наймы",
+    "rehires": "Повторные наймы",
+    "retention_rate": "Новички, которые остались",
+    "early_leavers": "Ранние уходы",
+    "leavers": "Уволившиеся",
+    "turnover_rate": "Текучесть",
+    "regrettable_turnover_rate": "Нежелательная текучесть",
+    "absence_days": "Дни отсутствия",
+    "absence_hours": "Часы отсутствия",
+    "absence_rate": "Доля отсутствий",
+    "sick_days": "Дни болезни",
+    "sick_spells": "Случаи болезни",
+    "open_balance": "Неиспользованный отпуск",
+    "hours": "Отработанные часы",
+    "avg_hours_per_person": "Часов на человека в среднем",
+    "overtime_hours": "Переработка, часы",
+    "cost": "Стоимость рабочего времени",
+    "processes_started": "Начатые процессы",
+    "processes_completed": "Завершённые процессы",
+    "on_time_rate": "Завершено в срок",
+    "avg_days_to_complete": "Дней до завершения",
+    "overdue_tasks": "Просроченные задачи",
+    "monthly_salary": "Фонд оплаты",
+    "avg_monthly_salary": "Средняя зарплата",
+    "median_monthly_salary": "Медианная зарплата",
+    "salary_changes": "Повышения зарплаты",
+    "people_raised": "Получили повышение",
+    "pay_gap": "Разрыв в оплате женщин и мужчин"
+  },
+  "aggregates": {
+    "avg": "Среднее",
+    "sum": "Сумма",
+    "median": "Медиана",
+    "min": "Наименьшее",
+    "max": "Наибольшее"
+  },
+  "fieldMeasure": "{field}, {aggregate}",
+  "fields": {
+    "department": "Отдел",
+    "team": "Команда",
+    "office": "Офис",
+    "country": "Страна",
+    "legalEntity": "Юрлицо",
+    "manager": "Руководитель",
+    "jobTitle": "Должность",
+    "level": "Уровень",
+    "employmentType": "Тип занятости",
+    "status": "Статус",
+    "tenure": "Стаж",
+    "age": "Возраст",
+    "gender": "Пол",
+    "eachPerson": "Каждый человек",
+    "reasonForLeaving": "Причина ухода",
+    "regrettable": "Нежелательный уход или нет"
+  },
+  "time": {
+    "MONTH": "Месяц",
+    "QUARTER": "Квартал",
+    "YEAR": "Год"
+  },
+  "days": {
+    "TODAY": "Сегодня",
+    "END_OF_LAST_MONTH": "Конец прошлого месяца",
+    "END_OF_LAST_QUARTER": "Конец прошлого квартала",
+    "END_OF_LAST_YEAR": "Конец прошлого года",
+    "DATE": "Другая дата"
+  },
+  "periods": {
+    "LAST_30_DAYS": "Последние 30 дней",
+    "LAST_12_MONTHS": "Последние 12 месяцев",
+    "THIS_YEAR": "Этот год",
+    "LAST_YEAR": "Прошлый год",
+    "LAST_QUARTER": "Прошлый квартал",
+    "RANGE": "Другой период"
+  },
+  "compare": {
+    "NONE": "Ничем",
+    "MONTH": "Месяцем раньше",
+    "QUARTER": "Кварталом раньше",
+    "YEAR": "Годом раньше",
+    "DATE": "Другая дата"
+  },
+  "charts": {
+    "NUMBER": "Число",
+    "BARS": "Полосы",
+    "COLUMNS": "Столбцы",
+    "LINE": "Линия",
+    "MULTI_LINE": "Несколько линий",
+    "STACKED_BARS": "Полосы с частями",
+    "TWO_SIDED_BARS": "Двусторонние столбцы",
+    "DONUT": "Кольцо",
+    "HEAT_MAP": "Тепловая карта",
+    "TABLE": "Таблица"
+  },
+  "chartChanged": "График сменился на «{chart}»",
+  "sentence": {
+    "empty": "Показать <gap>что считать</gap>.",
+    "full": "Показать <m>{what}</m>{split, select, none {} other { по <m>{split}</m>}}{then, select, none {} other {, затем по <m>{then}</m>}} для <m>{people}</m>, <m>{when}</m>{compare, select, none {} other {, в сравнении с <m>{compare}</m>}}.",
+    "everyone": "всех",
+    "somePeople": "некоторых",
+    "today": "на сегодня",
+    "asOf": "на {date}",
+    "periods": {
+      "LAST_30_DAYS": "за последние 30 дней",
+      "LAST_12_MONTHS": "за последние 12 месяцев",
+      "THIS_YEAR": "за этот год",
+      "LAST_YEAR": "за прошлый год",
+      "LAST_QUARTER": "за прошлый квартал",
+      "RANGE": "с {from} по {to}"
+    },
+    "compare": {
+      "MONTH": "месяцем раньше",
+      "QUARTER": "кварталом раньше",
+      "YEAR": "годом раньше",
+      "DATE": "{date}"
+    }
+  },
+  "autoName": {
+    "name": "{what}, {when}",
+    "today": "сегодня",
+    "onDate": "{date}",
+    "periods": {
+      "LAST_30_DAYS": "последние 30 дней",
+      "LAST_12_MONTHS": "последние 12 месяцев",
+      "THIS_YEAR": "этот год",
+      "LAST_YEAR": "прошлый год",
+      "LAST_QUARTER": "прошлый квартал",
+      "RANGE": "{from} – {to}"
+    }
+  },
+  "scratch": {
+    "title": "Выберите, что считать",
+    "line": "Выберите это слева.",
+    "shows": "Отчёт появится здесь."
+  },
+  "leave": {
+    "title": "Сохранить изменения?",
+    "line": "Вы изменили «{name}». Сохраните изменения, прежде чем уйти.",
+    "keep": "Продолжить",
+    "save": "Сохранить и выйти"
+  },
+  "saved": "Отчёт сохранён",
+  "saveFailed": "Не удалось сохранить отчёт. Ваши изменения на месте",
+  "tryAgain": "Повторить",
+  "templates": {
+    "needsTitle": "Этому шаблону нужно поле «{field}»",
+    "needsLine": "{company} пока не использует «{field}». Выберите другое разбиение.",
+    "leftOut": "«{field}» не учтено. {company} пока его не использует."
+  },
+  "error": {
+    "title": "Отчёт не загрузился",
+    "line": "Ничего не потеряно. Попробуйте ещё раз чуть позже.",
+    "retry": "Повторить"
+  }
+}

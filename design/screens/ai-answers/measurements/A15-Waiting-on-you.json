@@ -1,0 +1,502 @@
+{
+ "title": "19 · Waiting on you: who, leave and days, dates; hovering a request shows it can be opened — a click opens the request in a window over the page",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1201,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1211,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1251,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1281,
+   "y": 17,
+   "w": 297,
+   "h": 22,
+   "text": "Waiting on you",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1582,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1590,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1622,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1630,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1662,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1670,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1476,
+   "y": 76,
+   "w": 210,
+   "h": 40,
+   "text": "What do I need to approve?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 136,
+   "w": 393,
+   "h": 20,
+   "text": "Three time off requests wait for you.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1293,
+   "y": 168,
+   "w": 393,
+   "h": 180,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2 > div.wrow.hov",
+   "x": 1299,
+   "y": 180,
+   "w": 381,
+   "h": 52,
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "10px",
+   "padding": "0px 10px",
+   "gap": "12px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow.hov > span.av.t-plum",
+   "x": 1309,
+   "y": 190,
+   "w": 32,
+   "h": 32,
+   "text": "OW",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.wrow.hov > span.nm > b",
+   "x": 1353,
+   "y": 187,
+   "w": 207,
+   "h": 20,
+   "text": "Olivia White",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.wrow.hov > span.nm > span",
+   "x": 1353,
+   "y": 207,
+   "w": 207,
+   "h": 18,
+   "text": "Annual leave · 5 days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span > span.pm.m-ocean",
+   "x": 1353,
+   "y": 208,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(217, 232, 255)",
+   "radius": "50%",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow.hov > span.d",
+   "x": 1572,
+   "y": 196,
+   "w": 62,
+   "h": 20,
+   "text": "14–18 Dec",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.wrow.hov > span.chev > svg.i16",
+   "x": 1654,
+   "y": 198,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow > span.av.t-teal",
+   "x": 1309,
+   "y": 242,
+   "w": 32,
+   "h": 32,
+   "text": "TC",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(10, 76, 81) (--tag-teal-text)",
+   "bg": "rgb(226, 237, 238) (--tag-teal-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.wrow > span.nm > b",
+   "x": 1353,
+   "y": 239,
+   "w": 240,
+   "h": 20,
+   "text": "Tom Clark",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.wrow > span.nm > span",
+   "x": 1353,
+   "y": 259,
+   "w": 240,
+   "h": 18,
+   "text": "Personal day · 1 day",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span > span.pm.m-bronze",
+   "x": 1353,
+   "y": 260,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(252, 231, 191)",
+   "radius": "50%",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow > span.d",
+   "x": 1605,
+   "y": 248,
+   "w": 65,
+   "h": 20,
+   "text": "Fri, 18 Dec",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow > span.av.t-bronze",
+   "x": 1309,
+   "y": 294,
+   "w": 32,
+   "h": 32,
+   "text": "JH",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(88, 60, 12) (--tag-bronze-text)",
+   "bg": "rgb(239, 234, 226) (--tag-bronze-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.wrow > span.nm > b",
+   "x": 1353,
+   "y": 291,
+   "w": 238,
+   "h": 20,
+   "text": "Jack Hill",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.wrow > span.nm > span",
+   "x": 1353,
+   "y": 311,
+   "w": 238,
+   "h": 18,
+   "text": "Annual leave · 3 days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span > span.pm.m-ocean",
+   "x": 1353,
+   "y": 312,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(217, 232, 255)",
+   "radius": "50%",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.wrow > span.d",
+   "x": 1603,
+   "y": 300,
+   "w": 67,
+   "h": 20,
+   "text": "28–30 Dec",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1293,
+   "y": 366,
+   "w": 130,
+   "h": 32,
+   "text": "Open in Inbox",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1396,
+   "y": 374,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1561,
+   "y": 414,
+   "w": 125,
+   "h": 40,
+   "text": "Anything else?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 470,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 477,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 474,
+   "w": 393,
+   "h": 20,
+   "text": "Nothing else waits for you.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1247,
+   "y": 1008,
+   "w": 447,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1262,
+   "y": 1017,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1380,
+   "y": 1023,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1262,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1292,
+   "y": 1057,
+   "w": 238,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1550,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1560,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1600,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1610,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1650,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1660,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

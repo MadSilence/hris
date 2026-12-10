@@ -3,17 +3,21 @@
 // Every export is an explicit `async function`: Next refuses anything else in a "use server" file.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { hrisApiProposalsService, type ProposalStatus } from "@/api/modules/proposals";
+import { hrisApiProposalsService, type ApplyInput, type ProposalStatus } from "@/api/modules/proposals";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
  * Applies a proposal the assistant prepared, as the person. STALE comes back as a success whose status says so — the
  * card asks again rather than showing an error; a refused write is the ordinary error envelope.
  */
-export async function applyProposalAction(id: string): Promise<ActionResult<{ status: ProposalStatus }>> {
+export async function applyProposalAction(
+  id: string,
+  input: ApplyInput = {},
+): Promise<ActionResult<{ status: ProposalStatus; sentTo: string | null }>> {
   try {
-    const proposal = await hrisApiProposalsService.apply(id);
-    return { status: ActionStatus.SUCCESS, data: { status: proposal.status } };
+    const proposal = await hrisApiProposalsService.apply(id, input);
+    const approver = (proposal.result as { approverName?: unknown } | null)?.approverName;
+    return { status: ActionStatus.SUCCESS, data: { status: proposal.status, sentTo: typeof approver === "string" ? approver : null } };
   } catch (error) {
     return toActionError(error, "applyProposalAction");
   }

@@ -11,8 +11,12 @@ import { ApiError, UnauthorizedError } from "@/components/clients/exceptions";
 import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
 import { withHealthData } from "@/api/modules/operations/healthScope";
 import { modelClient } from "./client";
-import { SYSTEM_PROMPT, turnContext, type AskedOn } from "./prompt";
+import { SYSTEM_PROMPT, attachedFile, turnContext, type AskedOn } from "./prompt";
+import { blocksFor, partialOf, SHOW_TOOL, SHOW_TOOL_NAME, type ShowInput, type ToolRun } from "./answerBlocks";
+import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { withTurn } from "./turnScope";
+import { replayable, withoutThinking } from "./history";
 import { assistantTurns, type ModelUsage, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
 
 /** Why an answer ended before the model finished it — the panel says each in its own words. */
@@ -26,20 +30,26 @@ export type StopReason =
   | "unavailable";
 
 /** A card the assistant prepared; nothing happens until the person applies it. */
-export type ProposalEvent = { id: string; tool: string; summary: unknown };
+export type ProposalEvent = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
 
 /** What the browser reads, one JSON object a line. */
 export type ChatEvent =
   | { type: "conversation"; id: string }
   | { type: "working"; tool: string }
   | { type: "text"; text: string }
+  | { type: "blocks"; blocks: DataBlock[] }
+  /** What the answer could not check, in one plain line under it. */
+  | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEvent }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
   | { type: "done" };
 
-export type TurnInput = { conversationId: string | null; question: string; askedOn: AskedOn };
+/** A file the person attached, as text the browser could read from it. */
+export type AttachedText = { name: string; text: string };
+
+export type TurnInput = { conversationId: string | null; question: string; askedOn: AskedOn; files?: AttachedText[] };
 
 type Emit = (event: ChatEvent) => void;
 
@@ -48,18 +58,24 @@ export const MAX_PROPOSALS = 10;
 
 const tokens = (value: unknown): number => Math.ceil(JSON.stringify(value ?? "").length / 4);
 
-/** The registry as the model reads it, the last tool marked so the whole frozen prefix is cached with it. */
+/** The registry as the model reads it, then `show`; the last tool marked so the whole frozen prefix is cached with it. */
 const panelTools = (): Tool[] => {
-  const ops = operationsFor("panel");
-  return ops.map((op, index) => ({
+  const ops: Tool[] = operationsFor("panel").map((op) => ({
     name: op.name,
     description: op.description,
     input_schema: op.inputSchema as Tool["input_schema"],
     // A long input streams as it is written; every input is checked against its schema before it runs.
     eager_input_streaming: true,
-    ...(index === ops.length - 1 ? { cache_control: { type: "ephemeral" as const } } : {}),
   }));
+  return [...ops, { ...SHOW_TOOL, cache_control: { type: "ephemeral" as const } }];
 };
+
+const textOf = (content: ContentBlock[]): string =>
+  content
+    .filter((b) => b.type === "text")
+    .map((b) => (b as { text: string }).text)
+    .join("")
+    .trim();
 
 const SYSTEM = [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }];
 
@@ -78,10 +94,11 @@ const resultText = (value: unknown, limit: number): string => {
 };
 
 /** A proposal a propose tool stored: the card the panel draws. */
-const proposalIn = (value: unknown): { id: string; summary: unknown } | null => {
+const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: ProposalEdit } | null => {
   if (typeof value !== "object" || value === null || !("proposal" in value)) return null;
-  const p = (value as { proposal?: { id?: unknown; summary?: unknown } }).proposal;
-  return p && typeof p.id === "string" ? { id: p.id, summary: p.summary ?? null } : null;
+  const p = (value as { proposal?: { id?: unknown; summary?: unknown; edit?: ProposalEdit } }).proposal;
+  if (!p || typeof p.id !== "string") return null;
+  return { id: p.id, summary: p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}) };
 };
 
 const refusedBy = (error: unknown): { code: string; params?: string[] } | null =>
@@ -98,7 +115,15 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
     start = await assistantTurns.open({
       conversationId: input.conversationId,
       question: input.question,
-      append: [{ role: "user", content: [{ type: "text", text: input.question }] }],
+      append: [
+        {
+          role: "user",
+          content: [
+            ...(input.files ?? []).map((f) => ({ type: "text", text: attachedFile(f.name, f.text) })),
+            { type: "text", text: input.question },
+          ],
+        },
+      ],
     });
   } catch (error) {
     const refused = refusedBy(error);
@@ -112,13 +137,15 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
   const client = modelClient(start.provider, start.models.small);
   const tools = panelTools();
   const model = start.models.chat;
-  const messages: MessageParam[] = start.history.map((m) => ({ role: m.role, content: m.content }) as MessageParam);
+  const messages: MessageParam[] = replayable(start.history).map((m) => ({ role: m.role, content: m.content }) as MessageParam);
   // Stored by the next call's reservation, or by the finish when there is none.
   let unstored: StoredMessage[] = [{ role: "system", content: turnContext(start.context, input.askedOn) }];
   messages.push(...(unstored as MessageParam[]));
   const seen = new Set<string>();
   const proposing = new Set(operationsFor("panel").filter((o) => o.kind === "propose").map((o) => o.name));
   let proposals = 0;
+  const runs: ToolRun[] = [];
+  const blockContext = { personId: start.context.personId, today: start.context.today };
   const state: { outcome: TurnOutcome; stop: StopReason | null } = { outcome: "DONE", stop: null };
   const end = (why: StopReason, how: TurnOutcome = "STOPPED") => {
     state.stop = why;
@@ -160,19 +187,35 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       }
 
       let message: Anthropic.Message;
-      try {
+      const ask = () => {
         const stream = client.messages.stream(request, { signal });
-        stream.on("text", (delta) => emit({ type: "text", text: delta }));
         stream.on("streamEvent", (event) => {
-          if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+          if (
+            event.type === "content_block_start" &&
+            event.content_block.type === "tool_use" &&
+            event.content_block.name !== SHOW_TOOL_NAME
+          ) {
             emit({ type: "working", tool: event.content_block.name });
           }
         });
-        message = await stream.finalMessage();
+        return stream.finalMessage();
+      };
+      try {
+        try {
+          message = await ask();
+        } catch (error) {
+          // Reasoning written under an earlier prompt or tool list is refused after a release; asked once more without it.
+          const bare = error instanceof Anthropic.BadRequestError ? withoutThinking(messages) : null;
+          if (!bare?.changed) throw error;
+          messages.splice(0, messages.length, ...bare.messages);
+          message = await ask();
+        }
       } catch (error) {
         // The provider refused the call before answering: nothing was billed. A broken stream may have been, and stays
         // reserved until the finish counts it.
         if (error instanceof Anthropic.APIError && typeof error.status === "number") {
+          // A 400 is ours — a conversation the provider will refuse on every try — not the provider being busy.
+          console.error(`assistant: the provider refused the call, ${error.status}: ${error.message}`);
           await assistantTurns.settle(start.turnId, {
             model,
             usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
@@ -201,13 +244,20 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       }
       // A tool call cut off mid-input is never run: its input may be a truncated half.
       if (message.stop_reason === "max_tokens" || message.stop_reason === "model_context_window_exceeded") {
+        // What was written before the cut is kept, with the line that says it was cut.
+        const written = textOf(message.content);
+        if (written) emit({ type: "text", text: written });
         end("cutOff");
         unstored = [...unstored, ...unanswered(message.content, "Not run: the answer was cut off.")];
         break;
       }
+      const calls = message.content.filter((b): b is ToolUseBlock => b.type === "tool_use");
+      // Words written before reading more are the model thinking aloud, not the answer; only the last words are.
+      const final = message.stop_reason !== "tool_use" || calls.every((c) => c.name === SHOW_TOOL_NAME);
+      const said = textOf(message.content);
+      if (final && said) emit({ type: "text", text: said });
       if (message.stop_reason !== "tool_use") break;
 
-      const calls = message.content.filter((b): b is ToolUseBlock => b.type === "tool_use");
       const results: ToolResultBlockParam[] = [];
       for (const call of calls) {
         const key = `${call.name}:${JSON.stringify(call.input)}`;
@@ -217,6 +267,19 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           continue;
         }
         seen.add(key);
+        if (call.name === SHOW_TOOL_NAME) {
+          let shown: DataBlock[] = [];
+          try {
+            shown = blocksFor(call.input as ShowInput, runs, blockContext);
+          } catch {
+            // A malformed pick shows nothing; the sentence still stands.
+          }
+          if (shown.length > 0) emit({ type: "blocks", blocks: shown });
+          const partial = partialOf(call.input as ShowInput);
+          if (partial) emit({ type: "partial", text: partial });
+          results.push({ type: "tool_result", tool_use_id: call.id, content: "Shown." });
+          continue;
+        }
         if (proposing.has(call.name) && proposals >= MAX_PROPOSALS) {
           results.push({ type: "tool_result", tool_use_id: call.id, content: `Not run: one answer may leave at most ${MAX_PROPOSALS} cards. Say what is left and stop.`, is_error: true });
           continue;
@@ -236,10 +299,15 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           const value = await withTurn(turn, () =>
             withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input)),
           );
+          runs.push({ name: call.name, input: call.input, value });
           const proposal = proposalIn(value);
           if (proposal) {
             proposals++;
-            emit({ type: "proposal", proposal: { ...proposal, tool: call.name } });
+            const decision = (call.input as { decision?: unknown } | null)?.decision;
+            emit({
+              type: "proposal",
+              proposal: { ...proposal, tool: call.name, ...(decision === "APPROVE" || decision === "REJECT" ? { decision } : {}) },
+            });
           }
           results.push({
             type: "tool_result",
@@ -256,7 +324,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       const answer: StoredMessage = { role: "user", content: results };
       messages.push(answer as MessageParam);
       unstored = [answer];
-      if (state.stop) break;
+      if (state.stop || final) break;
     }
   } catch (error) {
     if (signal.aborted || (error instanceof Error && error.name === "AbortError") || error instanceof Anthropic.APIUserAbortError) {

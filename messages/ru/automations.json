@@ -96,6 +96,7 @@
   "dateField": {
     "HIRE_DATE": "Дата найма",
     "PROBATION_END": "Конец испытательного срока",
+    "CONTRACT_END": "Окончание договора",
     "LAST_WORKING_DAY": "Последний рабочий день",
     "DATE_OF_BIRTH": "Дата рождения",
     "ATTRIBUTE": "Поле с датой",
@@ -104,6 +105,7 @@
   "changeableField": {
     "hireDate": "Дата найма",
     "probationEnd": "Конец испытательного срока",
+    "contractEnd": "Окончание договора",
     "firstName": "Имя",
     "lastName": "Фамилия",
     "email": "Email",

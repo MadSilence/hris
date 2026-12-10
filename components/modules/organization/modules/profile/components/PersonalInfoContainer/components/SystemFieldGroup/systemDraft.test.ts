@@ -51,6 +51,21 @@ describe("systemDraft", () => {
     expect(systemPatchOf(user, draft)).toEqual({ lastName: "King" });
   });
 
+  it("sends gender as a code and not stated as empty; an emptied contract end as null", () => {
+    const user = person({
+      gender: "WOMAN",
+      contractEnd: "2027-03-31",
+      fieldAccess: { ...EDIT_ALL, "sys:gender": "EDIT", "sys:contract_end": "EDIT" },
+    });
+    expect(systemDraftOf(user).gender).toBe("WOMAN");
+    const draft = { ...systemDraftOf(user), gender: NONE_VALUE, contractEnd: "" };
+    expect(changedSystemFields(user, draft).sort()).toEqual(["sys:contract_end", "sys:gender"]);
+    expect(systemPatchOf(user, draft)).toEqual({ gender: "", contractEnd: null });
+
+    const viewer = person({ gender: "WOMAN", fieldAccess: { ...EDIT_ALL, "sys:gender": "VIEW" } });
+    expect(systemPatchOf(viewer, { ...systemDraftOf(viewer), gender: "MAN" })).toEqual({});
+  });
+
   it("sends the date of birth to an editor who holds it, and never to one who does not", () => {
     const user = person({ dateOfBirth: "1990-04-12" });
     expect(systemDraftOf(user).dateOfBirth).toBe("1990-04-12");

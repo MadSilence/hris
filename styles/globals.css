@@ -51,16 +51,6 @@
 @media (min-width: 1360px) { :root { --ai-panel-width: 400px; } }
 @media (min-width: 1600px) { :root { --ai-panel-width: 480px; } }
 
-/* Salary's pay-period grid; beside the panel its columns pull in so all five still fit. */
-:root {
-  --salary-pay-period-grid: minmax(260px, 320px) repeat(4, 190px) 60px minmax(0, 1fr);
-  --salary-pay-period-min: 1080px;
-}
-[data-ai-panel="open"] {
-  --salary-pay-period-grid: minmax(250px, 320px) repeat(4, 150px) 44px minmax(0, 1fr);
-  --salary-pay-period-min: 894px;
-}
-
 /*
  * Four tag colours beyond the package's eight — Lilac, Orange, Mustard, Olive — for time off policies. An owner
  * exception, so here and not in `noddo/tokens.css`. The light triplets are the designers'; the dark ones are ours:
@@ -391,6 +381,11 @@
   --radius-simple-dialog: 24px;
   /* A Tasks column. */
   --radius-task-column: 14px;
+  /* A report card and the numbers plaque. */
+  --radius-report: 24px;
+  /* The org chart's floating tools on its canvas (zoom, minimap, "Show the chart by") and its Edit mode bar. */
+  --radius-canvas-tool: 12px;
+  --radius-canvas-bar: 14px;
 
   /* Depth: level 0 … level 4 */
   --shadow-card: var(--shadow-0);
@@ -398,6 +393,9 @@
   --shadow-popover: var(--shadow-2);
   --shadow-dialog: var(--shadow-3);
   --shadow-drag: var(--shadow-4);
+  /* A picked card on a canvas: a soft glow in the company colour, no hard ring. */
+  --shadow-picked: 0 0 18px 2px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 8px 32px color-mix(in srgb, var(--accent) 16%, transparent);
   /* The field focus halo: a ring of the muted accent around the accent border. */
   --shadow-focus: 0 0 0 3px var(--accent-muted);
   /* Home's widget card: no border, a neutral soft shadow (the system's level 0 has a border). */
@@ -417,6 +415,8 @@
      floating bar and date popover. */
   --shadow-segment: 0 1px 2px rgba(11, 11, 12, 0.08);
   --shadow-bar: 0 1px 2px rgba(11, 11, 12, 0.06), 0 4px 12px rgba(11, 11, 12, 0.06);
+  /* A report card and the numbers plaque over Reports: softer than Home's widget. */
+  --shadow-report: 0 1px 2px rgba(11, 11, 12, 0.05), 0 8px 24px rgba(11, 11, 12, 0.06);
 
   /* Type. The sizes repeat tokens.json's `typography`; the families are set in the base layer. */
   --font-sans: var(--font-text);
@@ -637,6 +637,35 @@
   --text-account-section: 16px;
   --text-account-section--line-height: 24px;
   --text-account-section--font-weight: 600;
+  /* Reports: a card's name, a section on Overview, the big numbers, a chart's total and its small print. */
+  --text-report-title: 18px;
+  --text-report-title--line-height: 24px;
+  --text-report-title--letter-spacing: -0.01em;
+  --text-report-title--font-weight: 600;
+  --text-report-section: 22px;
+  --text-report-section--line-height: 28px;
+  --text-report-section--letter-spacing: -0.01em;
+  --text-report-section--font-weight: 600;
+  --text-report-hero: 80px;
+  --text-report-hero--line-height: 80px;
+  --text-report-hero--letter-spacing: -0.03em;
+  --text-report-hero--font-weight: 500;
+  --text-report-hero-m: 56px;
+  --text-report-hero-m--line-height: 56px;
+  --text-report-hero-m--letter-spacing: -0.03em;
+  --text-report-hero-m--font-weight: 500;
+  --text-report-plaque: 36px;
+  --text-report-plaque--line-height: 40px;
+  --text-report-plaque--letter-spacing: -0.03em;
+  --text-report-plaque--font-weight: 500;
+  --text-report-state: 16px;
+  --text-report-state--line-height: 22px;
+  --text-report-state--font-weight: 600;
+  --text-chart-total: 16px;
+  --text-chart-total--line-height: 20px;
+  --text-chart-total--font-weight: 600;
+  --text-chart-small: 11px;
+  --text-chart-small--line-height: 16px;
 
   /* Motion */
   --ease-standard: var(--ease-standard);
@@ -689,7 +718,14 @@
   .text-hub-stat,
   .text-hub-celebration,
   .text-hub-cover,
-  .text-hub-hero {
+  .text-hub-hero,
+  .text-report-title,
+  .text-report-section,
+  .text-report-hero,
+  .text-report-hero-m,
+  .text-report-plaque,
+  .text-report-state,
+  .text-chart-total {
     font-family: var(--font-heading);
   }
 
@@ -699,6 +735,11 @@
   .text-hero-l,
   .text-hero-xl,
   .text-hero-xxl,
+  .text-report-hero,
+  .text-report-hero-m,
+  .text-report-plaque,
+  .text-chart-total,
+  .text-chart-small,
   table {
     font-variant-numeric: tabular-nums;
   }
@@ -1435,4 +1476,25 @@ body:has(.fr-welcome) { overflow-x: hidden; }
   .fr-greeting span { white-space: nowrap; }
   .fr-intro-lead { margin-top: 28px; font-size: 17px; line-height: 26px; }
   .fr-intro-start { margin-top: 32px; width: auto; height: 48px; padding: 0 32px; }
+}
+
+/*
+ * A drawing canvas (the org chart): a dot every 16 world units. The page sets `--dot-step` and `--dot-x`/`--dot-y` from
+ * its zoom and pan, so the dots move with the drawing; the top fades from the card surface so the page header does not
+ * end on a hard edge.
+ */
+.dot-canvas {
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.2px);
+  background-size: var(--dot-step, 16px) var(--dot-step, 16px);
+  background-position: var(--dot-x, 0) var(--dot-y, 0);
+}
+.dot-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 72px;
+  background: linear-gradient(var(--surface-card), transparent);
+  pointer-events: none;
+  z-index: 1;
 }

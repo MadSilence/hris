@@ -1,6 +1,9 @@
 import { hrisApiReportsService } from "@/api/modules/reports/services";
+import { UnauthorizedError } from "@/components/clients/exceptions";
+import { toActionError } from "@/lib/errors/withActionError";
 import type {
   ReportBucket,
+  ReportDataset,
   ReportDefinition,
   ReportMeasureValue,
   ReportResult,
@@ -154,6 +157,31 @@ export const runReport: Operation<ReportArgs> = {
   handler: async (args) => {
     const built = reportDefinitionOf(args);
     if ("problem" in built) return invalid(built.problem);
-    return reportView(await hrisApiReportsService.run({ ...built.definition, limit: ROW_CEILING }));
+    try {
+      return reportView(await hrisApiReportsService.run({ ...built.definition, limit: ROW_CEILING }));
+    } catch (error) {
+      if (error instanceof UnauthorizedError) throw error;
+      const refusal = await toActionError(error, "operation run_report");
+      if (!refusal.code || !MEASURE_REFUSALS.has(refusal.code)) throw error;
+      const message = refusal.errorMessage ?? "The report was refused.";
+      return { error: { code: refusal.code, message: `${message} ${await measuresSentence(built.definition.dataset ?? "PEOPLE")}` } };
+    }
   },
+};
+
+/** Refusals of a measure — unknown to the dataset, or of the wrong kind for the shape. */
+const MEASURE_REFUSALS = new Set(["RP00002", "RP00005"]);
+
+/**
+ * The dataset's measures beside the refusal: without them a model guesses another name and is refused again, three
+ * times over, rather than calling list_report_fields.
+ */
+export const measuresSentence = async (dataset: ReportDataset): Promise<string> => {
+  try {
+    const catalogue = await hrisApiReportsService.datasets(dataset);
+    const list = catalogue.measures.map((m) => `${m.id} (${m.kind.toLowerCase()})`).join(", ");
+    return `The measures of ${dataset} are: ${list}. A FLOW report takes flow measures only.`;
+  } catch {
+    return "Call list_report_fields for the measures this dataset has.";
+  }
 };

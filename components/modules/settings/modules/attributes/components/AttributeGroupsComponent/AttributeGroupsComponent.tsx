@@ -507,7 +507,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
 
           <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" }}>
             {activeGroup ? (
-              <div className="rounded-control bg-subtle px-3 py-2.5 text-body font-semibold text-secondary shadow-popover">
+              <div className="rounded-control bg-subtle px-3 py-2.5 text-body font-semibold text-secondary rotate-[-1.5deg] shadow-drag">
                 <span className="flex items-center gap-2">
                   <Icon icon={DragDropVerticalIcon} size="sm" className="text-disabled" />
                   {activeGroup.name}
@@ -517,7 +517,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
                 </span>
               </div>
             ) : activeAttribute ? (
-              <div className="flex items-center gap-2 rounded-control border border-divider bg-card px-3 py-2 text-body font-medium text-primary shadow-popover">
+              <div className="flex items-center gap-2 rounded-control border border-divider bg-card px-3 py-2 text-body font-medium text-primary rotate-[-1.5deg] shadow-drag">
                 <Icon icon={DragDropVerticalIcon} size="sm" className="text-disabled" />
                 {activeAttribute.name}
               </div>

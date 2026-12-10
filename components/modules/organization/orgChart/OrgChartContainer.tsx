@@ -1,188 +1,1038 @@
 "use client";
 
-import { CanvasMessage } from "@/components/ui/Canvas";
-
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { SidebarRightIcon } from "@hugeicons/core-free-icons";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowDown01Icon,
+  Building03Icon,
+  DragDropVerticalIcon,
+  Download04Icon,
+  FitToScreenIcon,
+  Image02Icon,
+  PencilEdit02Icon,
+  UserGroupIcon,
+} from "@hugeicons/core-free-icons";
+
+import { Button } from "@/components/desact/button";
+import { ChoiceMenu } from "@/components/desact/choice-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/desact/dropdown-menu";
 import { Icon } from "@/components/desact/icon";
+import { Skeleton } from "@/components/desact/skeleton";
+import { PermissionGate } from "@/components/auth/PermissionGate";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { useAppFrame } from "@/components/layout/AppFrame/AppFrameContext";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import {
+  CanvasBar,
+  CanvasMinimap,
+  CanvasToolButton,
+  CanvasToolRail,
+  CanvasToolRailDivider,
+  CanvasZoom,
+} from "@/components/ui/Canvas";
+import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
+import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showError } from "@/lib/errors/errorToast";
+import { cn } from "@/lib/cn";
+import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
+import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 
-import { useOrgChart } from "@/components/modules/organization/orgChart/hooks/useOrgChart/useOrgChart";
-import { useSetManager } from "@/components/modules/organization/orgChart/hooks/useSetManager";
-import { useInsertManagerAbove } from "@/components/modules/organization/orgChart/hooks/useInsertManagerAbove";
-import { buildOrgForest, type OrgTreeNode } from "@/components/modules/organization/orgChart/utils/buildOrgTree";
-import { UserDetailPanel } from "@/components/modules/organization/orgChart/components/UserDetailPanel/UserDetailPanel";
-import { useAccess } from "@/components/auth/useAccess";
-import { canAccess } from "@/models/access";
-import { Illustration } from "@/components/illustrations";
-import dynamic from "next/dynamic";
+import {
+  ORG_CHART_QK,
+  useOrgChart,
+} from "@/components/modules/organization/orgChart/hooks/useOrgChart";
+import { useOrgChartUnits } from "@/components/modules/organization/orgChart/hooks/useOrgChartUnits";
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  useCanvasView,
+} from "@/components/modules/organization/orgChart/hooks/useCanvasView";
+import {
+  boundsOf,
+  branchOf,
+  layoutForest,
+  pathTo,
+  type Box,
+  type Layout,
+  type LayoutTree,
+  type Size,
+} from "@/components/modules/organization/orgChart/layout/orgLayout";
+import {
+  buildOrgForest,
+  canBeManagerOf,
+  descendantsOf,
+} from "@/components/modules/organization/orgChart/utils/buildOrgTree";
+import {
+  CARD_H,
+  CARD_W,
+  PICKED_W,
+  personCardSize,
+} from "@/components/modules/organization/orgChart/utils/cardSize";
+import {
+  drawChartImage,
+  saveBlob,
+  type ImageCard,
+} from "@/components/modules/organization/orgChart/utils/chartImage";
+import {
+  CHART_VIEW_PARAM,
+  chartViewHref,
+  parseChartView,
+  unitPeopleHref,
+  type ChartBy,
+} from "@/components/modules/organization/orgChart/utils/chartView";
+import { openingView } from "@/components/modules/organization/orgChart/utils/openingView";
+import {
+  PersonCard,
+  personName,
+  teamOf,
+} from "@/components/modules/organization/orgChart/components/PersonCard";
+import { PersonFace } from "@/components/modules/organization/orgChart/components/CardParts";
+import {
+  UNIT_PEOPLE_SHOWN,
+  UnitCard,
+  type UnitFace,
+} from "@/components/modules/organization/orgChart/components/UnitCard";
 
-// The chart carries xyflow: loaded apart, so the page around it is not held back by it.
-const OrgChartCanvas = dynamic(
-  () => import("@/components/modules/organization/orgChart/components/OrgChartCanvas").then((m) => m.OrgChartCanvas),
-  { ssr: false },
-);
+const UNIT_TYPE: Record<ChartBy, OrgChartUnitType | null> = {
+  people: null,
+  departments: "DEPARTMENT",
+  teams: "TEAM",
+};
+const COMPANY_ID = "company";
+/** The root's top this far below the canvas's top when the chart opens. */
+const OPEN_TOP = 88;
+/** Room kept around what a fit shows. */
+const FIT_PADDING = 40;
+/** A skeleton only for a wait the reader would notice. */
+const SKELETON_DELAY_MS = 300;
+/** A press that moves less than this is a click, not a drag. */
+const DRAG_THRESHOLD = 4;
+/** Cards this far outside the screen are still drawn, so a pan does not show them arriving. */
+const CULL_MARGIN = 240;
+/** Until the open card has been measured. */
+const PICKED_ESTIMATE = 420;
+
+type Picked = { id: string; changing: boolean } | null;
+
+type Drag = {
+  id: string;
+  /** The pointer's offset from the card's top left, in world units. */
+  dx: number;
+  dy: number;
+  x: number;
+  y: number;
+  targetId: string | null;
+  allowed: boolean;
+};
+
+const intersects = (a: Box, b: Box) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 export default function OrgChartContainer() {
+  useAppFrame("full");
   const t = useTranslations("organization");
-  const { data: users = [], isLoading, error } = useOrgChart();
-  const setManager = useSetManager();
-  const insertManagerAbove = useInsertManagerAbove();
-  const { access } = useAccess();
-  const canReparent = canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" });
-
-  const forest = useMemo(() => buildOrgForest(users), [users]);
-
-  const descendants = useMemo(() => {
-    const map = new Map<string, Set<string>>();
-    const collect = (node: OrgTreeNode): Set<string> => {
-      const set = new Set<string>();
-      for (const child of node.children) {
-        set.add(child.user.id);
-        for (const d of collect(child)) set.add(d);
-      }
-      map.set(node.user.id, set);
-      return set;
-    };
-    forest.roots.forEach(collect);
-    return map;
-  }, [forest]);
-
-  const canDrop = useCallback(
-    (userId: string, targetId: string) => {
-      if (userId === targetId) return false;
-      if (descendants.get(userId)?.has(targetId)) return false;
-      const currentManagerId = forest.byId.get(userId)?.managerId ?? null;
-      return currentManagerId !== targetId;
-    },
-    [descendants, forest],
+  const queryClient = useQueryClient();
+  const { userId: meId } = useCurrentUser();
+  const { company } = useCompanyData();
+  const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const chartBy = parseChartView(searchParams.get(CHART_VIEW_PARAM));
+  const setChartBy = useCallback(
+    (next: ChartBy) => router.replace(chartViewHref(pathname, searchParams, next), { scroll: false }),
+    [router, pathname, searchParams],
   );
 
-  const handleReparent = useCallback(
-    (userId: string, targetId: string) => {
-      if (!canDrop(userId, targetId)) return;
-      setManager.mutate({ userId, managerId: targetId });
-    },
-    [canDrop, setManager],
-  );
+  const { data: users, isLoading, error, refetch } = useOrgChart();
+  const units = useOrgChartUnits(UNIT_TYPE[chartBy]);
+  const forest = useMemo(() => buildOrgForest(users ?? []), [users]);
 
-  // `?person=<id>` — "View in org chart" on a profile opens the chart with that person picked and centred.
-  const focusId = useSearchParams().get("person");
-  const [selectedId, setSelectedId] = useState<string | null>(focusId);
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [recenterNonce, setRecenterNonce] = useState(0);
-
-  const toggleCollapse = useCallback((id: string) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
-  const handleCanvasSelect = useCallback((id: string | null) => {
-    setSelectedId(id);
-    if (id) setPanelOpen(true);
-  }, []);
-
-  const handlePanelSelect = useCallback((id: string) => {
-    setSelectedId(id);
-    setPanelOpen(true);
-    setRecenterNonce((n) => n + 1);
-  }, []);
-
-  // Centre once, when the chart has the person; after that the reader steers.
-  const focused = useRef(false);
+  const view = useCanvasView();
+  const viewRef = useRef(view);
   useEffect(() => {
-    if (focused.current || !focusId || !forest.byId.has(focusId)) return;
-    focused.current = true;
-    // A frame later, so the canvas's own fit-to-view on its first render does not undo the centring.
-    requestAnimationFrame(() => setRecenterNonce((n) => n + 1));
-  }, [focusId, forest]);
+    viewRef.current = view;
+  });
+  const [canvasEl, setCanvasEl] = useState<HTMLDivElement | null>(null);
+  const measureCanvas = view.ref;
+  const canvasRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      measureCanvas(el);
+      setCanvasEl(el);
+    },
+    [measureCanvas],
+  );
 
-  const selectedUser = selectedId ? forest.byId.get(selectedId) ?? null : null;
-  const manager =
-    selectedUser?.managerId ? forest.byId.get(selectedUser.managerId) ?? null : null;
-  const reports = selectedUser ? forest.reportsById.get(selectedUser.id) ?? [] : [];
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [picked, setPicked] = useState<Picked>(null);
+  const [pickedHeight, setPickedHeight] = useState(PICKED_ESTIMATE);
+  const [editing, setEditing] = useState(false);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  /** What the next layout should bring into view: a branch just opened, a person, or everything. */
+  const [pending, setPending] = useState<{
+    kind: "branch" | "centre" | "all" | "open";
+    id?: string;
+  } | null>(null);
+
+  // ---- The trees -------------------------------------------------------------------------------------------------
+
+  const unitList: OrgChartUnit[] = useMemo(
+    () => (chartBy === "people" ? [] : (units.data ?? [])),
+    [chartBy, units.data],
+  );
+  const unitsById = useMemo(() => new Map(unitList.map((u) => [u.id, u])), [unitList]);
+
+  const trees: LayoutTree[] = useMemo(() => {
+    if (chartBy === "people") {
+      const toTree = (n: (typeof forest.trees)[number]): LayoutTree => ({
+        id: n.id,
+        children: n.children.map(toTree),
+      });
+      return forest.trees.map(toTree);
+    }
+    const kids = new Map<string | null, OrgChartUnit[]>();
+    for (const u of unitList) {
+      const parent = u.parentId && unitsById.has(u.parentId) ? u.parentId : null;
+      kids.set(parent, [...(kids.get(parent) ?? []), u]);
+    }
+    const toTree = (u: OrgChartUnit): LayoutTree => ({
+      id: u.id,
+      children: (kids.get(u.id) ?? []).map(toTree),
+    });
+    return [{ id: COMPANY_ID, children: (kids.get(null) ?? []).map(toTree) }];
+  }, [chartBy, forest, unitList, unitsById]);
+
+  const group = useMemo(
+    () => (chartBy === "people" ? forest.noManager.map((u) => u.id) : []),
+    [chartBy, forest],
+  );
+  const topId = trees[0]?.id ?? null;
+
+  const allWithChildren = useMemo(() => {
+    const out: string[] = [];
+    const walk = (n: LayoutTree) => {
+      if (n.children.length) out.push(n.id);
+      n.children.forEach(walk);
+    };
+    trees.forEach(walk);
+    return out;
+  }, [trees]);
+
+  const nodes = useMemo(() => {
+    const out = new Map<string, LayoutTree>();
+    const walk = (n: LayoutTree) => {
+      out.set(n.id, n);
+      n.children.forEach(walk);
+    };
+    trees.forEach(walk);
+    return out;
+  }, [trees]);
+
+  const collapsed = useMemo(
+    () => new Set(allWithChildren.filter((id) => !open.has(id))),
+    [allWithChildren, open],
+  );
+
+  const pickedId = picked?.id ?? null;
+  const size = useCallback(
+    (id: string): Size => {
+      if (id === pickedId) return { w: PICKED_W, h: pickedHeight };
+      if (chartBy !== "people") return { w: CARD_W, h: CARD_H };
+      const u = forest.byId.get(id);
+      return u ? personCardSize(personName(u)) : { w: CARD_W, h: CARD_H };
+    },
+    [chartBy, forest, pickedId, pickedHeight],
+  );
+
+  const layout: Layout = useMemo(
+    () => layoutForest({ trees, group, size, collapsed }),
+    [trees, group, size, collapsed],
+  );
+
+  // ---- Opening: the top person and their first level, at 100 % ----------------------------------------------------
+
+  const ready = chartBy === "people" ? Boolean(users) : Boolean(units.data);
+  const opened = useRef<string | null>(null);
+  const focusId = searchParams.get("person");
+
+  useEffect(() => {
+    if (!ready || !topId || opened.current === chartBy) return;
+    opened.current = chartBy;
+    const target = chartBy === "people" && focusId && forest.byId.has(focusId) ? focusId : null;
+    setOpen(new Set([topId, ...(target ? pathTo(trees, target).slice(0, -1) : [])]));
+    if (target) {
+      setPicked({ id: target, changing: false });
+      setPending({ kind: "centre", id: target });
+    } else {
+      setPicked(null);
+      setPending({ kind: "open" });
+    }
+  }, [ready, topId, chartBy, focusId, forest, trees]);
+
+  // Brings into view what the last action asked for, once the layout has it.
+  useLayoutEffect(() => {
+    if (!pending || view.size.w === 0) return;
+    const boxes = layout.boxes;
+    if (pending.kind === "open") {
+      const top = topId ? boxes.get(topId) : undefined;
+      if (!top) return;
+      const opening = openingView(boundsOf([...boxes.values()]), top.y, view.size, {
+        top: OPEN_TOP,
+        padding: FIT_PADDING,
+      });
+      if (!opening) return;
+      view.setView(opening);
+    } else if (pending.kind === "all") {
+      view.fit(layout.bounds, { padding: FIT_PADDING });
+    } else if (pending.id) {
+      const box = boxes.get(pending.id);
+      if (!box) return;
+      if (pending.kind === "centre") view.centre(box);
+      else {
+        const branch = branchOf(trees, pending.id)
+          .map((id) => boxes.get(id))
+          .filter((b): b is Box => Boolean(b));
+        const area = boundsOf(branch);
+        const inView =
+          intersects(area, view.visible) &&
+          area.x >= view.visible.x &&
+          area.y >= view.visible.y &&
+          area.x + area.w <= view.visible.x + view.visible.w &&
+          area.y + area.h <= view.visible.y + view.visible.h;
+        if (!inView) view.fit(area, { padding: FIT_PADDING, noZoomIn: true });
+      }
+    }
+    setPending(null);
+  }, [pending, layout, view, topId, trees]);
+
+  // ---- Actions ---------------------------------------------------------------------------------------------------
+
+  const toggle = useCallback(
+    (id: string) => {
+      const next = new Set(open);
+      if (next.has(id)) next.delete(id);
+      else {
+        next.add(id);
+        setPending({ kind: "branch", id });
+      }
+      setOpen(next);
+    },
+    [open],
+  );
+
+  const pick = useCallback((id: string | null) => {
+    setPicked(id ? { id, changing: false } : null);
+    setPickedHeight(PICKED_ESTIMATE);
+  }, []);
+
+  const findMe = useCallback(() => {
+    if (!meId || !forest.byId.has(meId)) return;
+    setOpen((prev) => new Set([...prev, ...pathTo(trees, meId).slice(0, -1)]));
+    pick(meId);
+    setPending({ kind: "centre", id: meId });
+  }, [meId, forest, trees, pick]);
+
+  const fitAll = useCallback(() => {
+    setOpen(new Set(allWithChildren));
+    pick(null);
+    setPending({ kind: "all" });
+  }, [allWithChildren, pick]);
+
+  const changeManager = useCallback(
+    async (userId: string, managerId: string) => {
+      const held = await holdWithUndo({
+        kind: "USER_MANAGER_CHANGE",
+        targetId: userId,
+        payload: { managerId },
+        message: t("orgChart.managerChanged"),
+        invalidate: () => queryClient.invalidateQueries({ queryKey: [ORG_CHART_QK] }),
+      });
+      if (held) {
+        setOpen((prev) => new Set([...prev, ...pathTo(trees, managerId), managerId]));
+        setPicked({ id: userId, changing: false });
+        setPending({ kind: "centre", id: userId });
+      }
+    },
+    [queryClient, t, trees],
+  );
+
+  const canEdit = useMemo(() => (users ?? []).some((u) => u.canChangeManager), [users]);
+  useEffect(() => {
+    if (!canEdit || chartBy !== "people") setEditing(false);
+  }, [canEdit, chartBy]);
+
+  // Esc closes the open card; inside the manager search it only leaves the search (the field stops it).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (drag) setDrag(null);
+      else if (picked) pick(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [picked, drag, pick]);
+
+  // ---- Pan, zoom, drag ---------------------------------------------------------------------------------------------
+
+  // The wheel must be able to refuse the page's own scroll, which React's passive listener cannot.
+  useEffect(() => {
+    if (!canvasEl) return;
+    const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest("[data-canvas-scroll]")) return;
+      e.preventDefault();
+      const v = viewRef.current;
+      const r = canvasEl.getBoundingClientRect();
+      if (e.ctrlKey || e.metaKey)
+        v.zoomTo(v.view.k * Math.exp(-e.deltaY * 0.0025), {
+          x: e.clientX - r.left,
+          y: e.clientY - r.top,
+        });
+      else v.panBy(-e.deltaX, -e.deltaY);
+    };
+    canvasEl.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvasEl.removeEventListener("wheel", onWheel);
+  }, [canvasEl]);
+
+  const press = useRef<{
+    x: number;
+    y: number;
+    moved: boolean;
+    cardId: string | null;
+    pointer: number;
+  } | null>(null);
+
+  const toWorld = (clientX: number, clientY: number) => {
+    const r = canvasEl?.getBoundingClientRect();
+    const v = view.view;
+    return { x: (clientX - (r?.left ?? 0) - v.x) / v.k, y: (clientY - (r?.top ?? 0) - v.y) / v.k };
+  };
+
+  const cardAt = (x: number, y: number, except: string): string | null => {
+    for (const [id, b] of layout.boxes) {
+      if (id !== except && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return id;
+    }
+    return null;
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("[data-canvas-control], [data-canvas-card], input, a, nav, [role=listbox]"))
+      return;
+    const card = target.closest<HTMLElement>("[data-card-id]");
+    press.current = {
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+      cardId: card?.dataset.cardId ?? null,
+      pointer: e.pointerId,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (!p.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    if (!p.moved) {
+      p.moved = true;
+      e.currentTarget.setPointerCapture(p.pointer);
+      const movable =
+        p.cardId && editing && chartBy === "people" && forest.byId.get(p.cardId)?.canChangeManager;
+      if (movable && p.cardId) {
+        const box = layout.boxes.get(p.cardId)!;
+        const w = toWorld(p.x, p.y);
+        setDrag({
+          id: p.cardId,
+          dx: w.x - box.x,
+          dy: w.y - box.y,
+          x: box.x,
+          y: box.y,
+          targetId: null,
+          allowed: true,
+        });
+        if (pickedId === p.cardId) pick(null);
+        return;
+      }
+    }
+    if (drag) {
+      const w = toWorld(e.clientX, e.clientY);
+      const over = cardAt(w.x, w.y, drag.id);
+      const allowed =
+        over === null || (!forest.byId.has(over) ? false : canBeManagerOf(forest, drag.id, over));
+      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, allowed });
+    } else {
+      view.panBy(e.movementX, e.movementY);
+    }
+  };
+
+  const onPointerUp = () => {
+    const p = press.current;
+    press.current = null;
+    if (drag) {
+      const { id, targetId, allowed } = drag;
+      setDrag(null);
+      if (targetId && allowed) void changeManager(id, targetId);
+      return;
+    }
+    if (p && !p.moved && !p.cardId) pick(null);
+  };
+
+  // ---- The open card's height, as it really is ---------------------------------------------------------------------
+
+  const pickedObserver = useRef<ResizeObserver | null>(null);
+  const pickedRef = useCallback((el: HTMLDivElement | null) => {
+    pickedObserver.current?.disconnect();
+    if (!el) return;
+    const read = () =>
+      setPickedHeight((h) => (Math.abs(h - el.offsetHeight) > 0.5 ? el.offsetHeight : h));
+    read();
+    if (typeof ResizeObserver !== "undefined") {
+      pickedObserver.current = new ResizeObserver(read);
+      pickedObserver.current.observe(el);
+    }
+  }, []);
+
+  // ---- What the cards show ------------------------------------------------------------------------------------------
+
+  const unitFace = useCallback(
+    (id: string): UnitFace => {
+      if (id === COMPANY_ID) {
+        return {
+          kind: "company",
+          name: company?.name ?? "",
+          count: users?.length ?? 0,
+          lead: null,
+          leadHidden: false,
+        };
+      }
+      const u = unitsById.get(id)!;
+      return {
+        kind: chartBy === "teams" ? "team" : "department",
+        name: u.name,
+        count: u.totalPeople,
+        lead: u.lead ? { name: u.lead.name, avatarUrl: u.lead.avatarUrl } : null,
+        leadHidden: u.leadHidden,
+      };
+    },
+    [chartBy, company, unitsById, users],
+  );
+
+  const candidates = useMemo(() => {
+    if (!picked?.changing) return [];
+    const below = descendantsOf(forest, picked.id);
+    return [...forest.byId.values()]
+      .filter((u) => u.id !== picked.id && !below.has(u.id))
+      .sort((a, b) => personName(a).localeCompare(personName(b)));
+  }, [forest, picked]);
+
+  const accentPath = useMemo(
+    () => new Set(pickedId ? pathTo(trees, pickedId) : []),
+    [pickedId, trees],
+  );
+
+  // ---- Download what's on screen -------------------------------------------------------------------------------------
+
+  const download = async () => {
+    try {
+      const cards: ImageCard[] = [];
+      for (const [id, box] of layout.boxes) {
+        if (!intersects(box, view.visible)) continue;
+        if (chartBy === "people") {
+          const u = forest.byId.get(id);
+          if (!u) continue;
+          cards.push({
+            box,
+            title: personName(u),
+            lines: [u.jobName ?? "", [u.department?.name, teamOf(u)].filter(Boolean).join(" · ")],
+            accent: id === pickedId,
+          });
+        } else {
+          const f = unitFace(id);
+          cards.push({ box, title: f.name, lines: [f.lead?.name ?? ""], accent: id === pickedId });
+        }
+      }
+      const blob = await drawChartImage({
+        area: view.visible,
+        zoom: view.view.k,
+        cards,
+        connectors: layout.connectors.map((c) => ({
+          d: c.d,
+          accent: accentPath.has(c.from) && accentPath.has(c.to),
+        })),
+        group: layout.group,
+        groupLabel: layout.group
+          ? t("orgChart.noManagerGroup", { count: layout.group.count })
+          : null,
+      });
+      saveBlob(blob, `${company?.name ? `${company.name} · ` : ""}${t("orgChart.canvas")}.png`);
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  // ---- States --------------------------------------------------------------------------------------------------------
+
+  const [slow, setSlow] = useState(false);
+  const waiting = chartBy === "people" ? isLoading : units.isLoading;
+  useEffect(() => {
+    if (!waiting) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), SKELETON_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+
+  const failure = chartBy === "people" ? error : units.error;
+  const me = meId ? forest.byId.get(meId) : undefined;
+  const onlyYou = chartBy === "people" && users !== undefined && users.length <= 1;
+
+  const actions = (
+    <>
+      {ready && !onlyYou ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              aria-label={t("orgChart.download.button")}
+            >
+              <Icon icon={Download04Icon} size="sm" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel>{t("orgChart.download.label")}</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => void download()}>
+              <Icon icon={Image02Icon} size="sm" />
+              {t("orgChart.download.png")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+      <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+        <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
+          {t("addPerson.title")}
+        </Button>
+      </PermissionGate>
+    </>
+  );
+
+  const k = view.view.k;
+  const fitsOnScreen =
+    layout.bounds.x >= view.visible.x &&
+    layout.bounds.y >= view.visible.y &&
+    layout.bounds.x + layout.bounds.w <= view.visible.x + view.visible.w &&
+    layout.bounds.y + layout.bounds.h <= view.visible.y + view.visible.h;
+  const cull = {
+    x: view.visible.x - CULL_MARGIN,
+    y: view.visible.y - CULL_MARGIN,
+    w: view.visible.w + 2 * CULL_MARGIN,
+    h: view.visible.h + 2 * CULL_MARGIN,
+  };
+
+  const chartByIcon =
+    chartBy === "people"
+      ? UserGroupIcon
+      : chartBy === "departments"
+        ? Building03Icon
+        : UserGroupIcon;
 
   return (
-    <div className="flex h-[76dvh] overflow-hidden rounded-popover border border-divider">
-      <div className="relative min-w-0 flex-1 bg-subtle/40">
-        {isLoading ? (
-          <CanvasMessage>{t("orgChart.loading")}</CanvasMessage>
-        ) : error ? (
-          <CanvasMessage tone="error">{t("orgChart.loadFailed")}</CanvasMessage>
-        ) : forest.roots.length === 0 ? (
-          <CanvasMessage>
-            <Illustration scene="team-and-org" className="mb-4" />
-            <span>{t("orgChart.empty")}</span>
-          </CanvasMessage>
-        ) : (
-          <OrgChartCanvas
-            roots={forest.roots}
-            collapsed={collapsed}
-            selectedId={selectedId}
-            onSelect={handleCanvasSelect}
-            onToggleCollapse={toggleCollapse}
-            recenterSignal={recenterNonce}
-            canReparent={canReparent}
-            canDrop={canDrop}
-            onReparent={handleReparent}
-          />
+    <OrganizationFrame bleed actions={actions}>
+      <div
+        ref={canvasRef}
+        aria-label={t("orgChart.canvas")}
+        role="application"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          press.current = null;
+          setDrag(null);
+        }}
+        className={cn(
+          "dot-canvas relative mt-4 min-h-0 flex-1 touch-none overflow-hidden select-none",
+          drag ? (drag.allowed ? "cursor-grabbing" : "cursor-not-allowed") : "cursor-default",
         )}
-
-        {!panelOpen && !isLoading && !error && forest.roots.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setPanelOpen(true)}
-            aria-label={t("orgChart.showPanel")}
-            title={t("orgChart.showPanel")}
-            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-control border border-divider bg-card text-tertiary shadow-card transition-colors hover:text-primary"
-          >
-            <Icon icon={SidebarRightIcon} size="sm" />
-          </button>
-        )}
-
-        {canReparent && !isLoading && !error && forest.roots.length > 0 && (
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-control border border-divider bg-card/90 px-3 py-1.5 text-hint text-tertiary shadow-card">
-            {t("orgChart.dragHint")}
+        style={
+          {
+            "--dot-step": `${16 * k}px`,
+            "--dot-x": `${view.view.x}px`,
+            "--dot-y": `${view.view.y}px`,
+          } as React.CSSProperties
+        }
+      >
+        {failure ? (
+          <div className="absolute inset-0 z-10 flex items-center justify-center">
+            <ErrorState
+              error={failure}
+              title={t("orgChart.errorTitle")}
+              message={t("states.errorHint")}
+              onRetry={() => void (chartBy === "people" ? refetch() : units.refetch())}
+            />
           </div>
-        )}
-      </div>
+        ) : waiting ? (
+          slow ? (
+            <ChartSkeleton label={t("orgChart.loading")} />
+          ) : null
+        ) : onlyYou ? (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6">
+            {me ? (
+              <div className="w-60">
+                <PersonCard user={me} isYou look="default" grip={false} />
+              </div>
+            ) : null}
+            <div className="flex max-w-90 flex-col items-center gap-1 text-center">
+              <h2 className="text-section-title text-primary">{t("orgChart.onlyYou.title")}</h2>
+              <p className="text-body text-secondary">{t("orgChart.onlyYou.hint")}</p>
+            </div>
+            <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+              <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
+                {t("addPerson.title")}
+              </Button>
+            </PermissionGate>
+          </div>
+        ) : (
+          <>
+            <div
+              className={cn(
+                "absolute top-0 left-0 origin-top-left",
+                view.animated && !drag && "transition-transform duration-300 ease-out",
+              )}
+              style={{ transform: `translate(${view.view.x}px, ${view.view.y}px) scale(${k})` }}
+            >
+              <svg
+                aria-hidden
+                className="absolute top-0 left-0 overflow-visible"
+                width={1}
+                height={1}
+              >
+                {layout.connectors.map((c) => (
+                  <path
+                    key={`${c.from}-${c.to}`}
+                    d={c.d}
+                    fill="none"
+                    strokeWidth={1.5}
+                    className="stroke-strong"
+                  />
+                ))}
+                {layout.connectors
+                  .filter((c) => accentPath.has(c.from) && accentPath.has(c.to))
+                  .map((c) => (
+                    <path
+                      key={`a-${c.from}-${c.to}`}
+                      d={c.d}
+                      fill="none"
+                      strokeWidth={2}
+                      className="stroke-accent"
+                    />
+                  ))}
+              </svg>
 
-      {panelOpen && (
-        <div className="w-[360px] flex-none overflow-hidden border-l border-divider bg-card">
-          {selectedUser ? (
-            <UserDetailPanel
-              key={selectedUser.id}
-              user={selectedUser}
-              manager={manager}
-              reports={reports}
-              onSelect={handlePanelSelect}
-              onCollapse={() => setPanelOpen(false)}
-              canEditManager={canReparent}
-              isSavingManager={setManager.isPending || insertManagerAbove.isPending}
-              onChangeManager={(managerId) =>
-                setManager.mutate({ userId: selectedUser.id, managerId })
-              }
-              onInsertManagerAbove={(managerId) =>
-                insertManagerAbove.mutate({ userId: selectedUser.id, managerId })
+              {layout.group ? (
+                <div
+                  className="absolute rounded-card border border-dashed border-strong"
+                  style={{
+                    left: layout.group.x,
+                    top: layout.group.y,
+                    width: layout.group.w,
+                    height: layout.group.h,
+                  }}
+                >
+                  <span className="absolute top-2.5 left-3 text-hint font-semibold text-secondary">
+                    {t("orgChart.noManagerGroup", { count: layout.group.count })}
+                  </span>
+                </div>
+              ) : null}
+
+              {[...layout.boxes].map(([id, box]) => {
+                if (id !== pickedId && !intersects(box, cull)) return null;
+                const isPicked = id === pickedId;
+                const folded = collapsed.has(id);
+                const node = nodes.get(id);
+                const count = node?.children.length ?? 0;
+                const fold = count > 0 ? { count, folded, onToggle: () => toggle(id) } : undefined;
+                const look = isPicked
+                  ? "picked"
+                  : drag?.id === id
+                    ? "ghost"
+                    : drag?.targetId === id && drag.allowed
+                      ? "target"
+                      : "default";
+
+                if (chartBy !== "people") {
+                  const face = unitFace(id);
+                  const unit = unitsById.get(id);
+                  const childUnits = (node?.children ?? []).map(
+                    (c) => unitsById.get(c.id)?.name ?? "",
+                  );
+                  return (
+                    <div
+                      key={id}
+                      ref={isPicked ? pickedRef : undefined}
+                      data-card-id={id}
+                      className="absolute"
+                      style={{
+                        left: box.x,
+                        top: box.y,
+                        width: box.w,
+                        height: isPicked ? undefined : box.h,
+                      }}
+                    >
+                      <UnitCard
+                        unit={face}
+                        look={look}
+                        fold={fold}
+                        onPick={() => pick(id)}
+                        picked={
+                          isPicked
+                            ? {
+                                partOf: unit?.parentId
+                                  ? (unitsById.get(unit.parentId)?.name ?? null)
+                                  : id === COMPANY_ID
+                                    ? null
+                                    : (company?.name ?? null),
+                                inside: childUnits,
+                                people: (unit?.people ?? [])
+                                  .map((pid) => forest.byId.get(pid))
+                                  .filter((u): u is OrgChartUser => Boolean(u))
+                                  .sort((a, b) => personName(a).localeCompare(personName(b)))
+                                  .slice(0, UNIT_PEOPLE_SHOWN)
+                                  .map((u) => ({
+                                    id: u.id,
+                                    name: personName(u),
+                                    avatarUrl: u.avatarUrl,
+                                  })),
+                                peopleHref: unit
+                                  ? unitPeopleHref(
+                                      chartBy === "teams" ? "sys:team" : "sys:department",
+                                      id,
+                                    )
+                                  : null,
+                                onClose: () => pick(null),
+                              }
+                            : undefined
+                        }
+                      />
+                    </div>
+                  );
+                }
+
+                const user = forest.byId.get(id);
+                if (!user) return null;
+                return (
+                  <div
+                    key={id}
+                    ref={isPicked ? pickedRef : undefined}
+                    data-card-id={id}
+                    className={cn(
+                      "absolute",
+                      editing && user.canChangeManager && !isPicked && "cursor-grab",
+                    )}
+                    style={{
+                      left: box.x,
+                      top: box.y,
+                      width: box.w,
+                      height: isPicked ? undefined : box.h,
+                    }}
+                  >
+                    <PersonCard
+                      user={user}
+                      isYou={id === meId}
+                      look={look}
+                      grip={editing && user.canChangeManager}
+                      fold={fold}
+                      onPick={() => pick(id)}
+                      picked={
+                        isPicked
+                          ? {
+                              mode: picked?.changing ? "change" : "default",
+                              manager: user.managerId
+                                ? (forest.byId.get(user.managerId) ?? null)
+                                : null,
+                              reportsCount: forest.reportsById.get(id)?.length ?? 0,
+                              candidates,
+                              onClose: () => pick(null),
+                              onStartChange: () => setPicked({ id, changing: true }),
+                              onCancelChange: () => setPicked({ id, changing: false }),
+                              onChoose: (managerId) => {
+                                setPicked({ id, changing: false });
+                                void changeManager(id, managerId);
+                              },
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
+                );
+              })}
+
+              {drag && forest.byId.get(drag.id) ? (
+                <div
+                  className="pointer-events-none absolute z-20"
+                  style={{
+                    left: drag.x,
+                    top: drag.y,
+                    width: layout.boxes.get(drag.id)?.w,
+                    height: layout.boxes.get(drag.id)?.h,
+                  }}
+                >
+                  <PersonCard
+                    user={forest.byId.get(drag.id)!}
+                    isYou={drag.id === meId}
+                    look="dragging"
+                    grip
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            <CanvasToolRail label={t("orgChart.rail.label")} className="absolute top-6 left-6 z-10">
+              {me && chartBy === "people" ? (
+                <CanvasToolButton
+                  label={t("orgChart.rail.findMe")}
+                  hint={t("orgChart.rail.findMeHint")}
+                  onClick={findMe}
+                >
+                  <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
+                </CanvasToolButton>
+              ) : null}
+              <CanvasToolButton
+                label={t("orgChart.rail.fit")}
+                hint={t("orgChart.rail.fitHint")}
+                onClick={fitAll}
+              >
+                <Icon icon={FitToScreenIcon} size="md" />
+              </CanvasToolButton>
+              {canEdit && chartBy === "people" ? (
+                <>
+                  <CanvasToolRailDivider />
+                  <CanvasToolButton
+                    label={t("orgChart.rail.edit")}
+                    hint={t("orgChart.rail.editHint")}
+                    pressed={editing}
+                    onClick={() => setEditing((v) => !v)}
+                  >
+                    <Icon icon={PencilEdit02Icon} size="md" />
+                  </CanvasToolButton>
+                </>
+              ) : null}
+            </CanvasToolRail>
+
+            {editing ? (
+              <CanvasBar
+                className="absolute top-6 left-1/2 z-10 -translate-x-1/2"
+                icon={<Icon icon={DragDropVerticalIcon} size="sm" />}
+                title={t("orgChart.edit.title")}
+                line={t("orgChart.edit.hint")}
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-canvas-control
+                    onClick={() => setEditing(false)}
+                  >
+                    {t("orgChart.edit.done")}
+                  </Button>
+                }
+              />
+            ) : null}
+
+            {!fitsOnScreen && layout.boxes.size > 0 ? (
+              <CanvasMinimap
+                label={t("orgChart.minimap")}
+                className="absolute right-6 bottom-19 z-10"
+                bounds={layout.bounds}
+                blocks={[...layout.boxes.values()]}
+                view={view.visible}
+                onCentre={(x, y) =>
+                  view.setView({ x: view.size.w / 2 - x * k, y: view.size.h / 2 - y * k, k })
+                }
+              />
+            ) : null}
+
+            <CanvasZoom
+              className="absolute right-6 bottom-6 z-10"
+              value={t("orgChart.zoom.value", { value: Math.round(k * 100) })}
+              zoomOutLabel={t("orgChart.zoom.out")}
+              zoomInLabel={t("orgChart.zoom.in")}
+              onZoomOut={() => view.zoomStep(-1)}
+              onZoomIn={() => view.zoomStep(1)}
+              canZoomOut={k > MIN_ZOOM + 1e-6}
+              canZoomIn={k < MAX_ZOOM - 1e-6}
+            />
+          </>
+        )}
+
+        {!failure && !onlyYou ? (
+          <div className="absolute top-6 right-6 z-10">
+            <ChoiceMenu<ChartBy>
+              label={t("orgChart.chartBy.label")}
+              align="end"
+              value={chartBy}
+              onChange={(v) => {
+                setChartBy(v);
+                pick(null);
+              }}
+              options={[
+                { value: "people", label: t("orgChart.chartBy.people") },
+                { value: "departments", label: t("orgChart.chartBy.departments") },
+                { value: "teams", label: t("orgChart.chartBy.teams") },
+              ]}
+              trigger={
+                <button
+                  type="button"
+                  data-canvas-control
+                  className="flex h-10 items-center gap-2 rounded-canvas-tool border border-divider bg-card px-3 text-body font-medium text-primary shadow-raised hover:bg-subtle"
+                >
+                  <Icon icon={chartByIcon} size="sm" className="text-secondary" />
+                  {t(`orgChart.chartBy.${chartBy}`)}
+                  <Icon icon={ArrowDown01Icon} size="sm" className="size-3.5 text-tertiary" />
+                </button>
               }
             />
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-              <p className="text-body font-medium text-secondary">{t("orgChart.noSelection.title")}</p>
-              <p className="text-body text-tertiary">
-                {t("orgChart.noSelection.description")}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+          </div>
+        ) : null}
+      </div>
+      <AddPersonModal open={addPersonOpen} onCloseAction={() => setAddPersonOpen(false)} />
+    </OrganizationFrame>
   );
 }
 
+/** Four cards where the chart will be, shimmering. */
+function ChartSkeleton({ label }: { label: string }) {
+  const card = (
+    <div className="flex h-30 w-60 flex-col gap-3 rounded-card border border-divider bg-card p-4">
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="size-8 rounded-pill" />
+        <Skeleton className="h-3.5 w-28" />
+      </div>
+      <Skeleton className="h-3 w-36" />
+      <Skeleton className="h-3 w-24" />
+    </div>
+  );
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className="absolute inset-x-0 top-22 flex flex-col items-center gap-16"
+    >
+      {card}
+      <div className="flex gap-6">
+        {card}
+        {card}
+        {card}
+      </div>
+    </div>
+  );
+}

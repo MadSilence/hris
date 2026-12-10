@@ -331,6 +331,11 @@
     "ownLabel": "Your pronouns",
     "ownPlaceholder": "e.g. ze/zir"
   },
+  "gender": {
+    "woman": "Woman",
+    "man": "Man",
+    "notStated": "Not stated"
+  },
   "savedViews": {
     "everyone": "Everyone",
     "saveAsView": "Save as a view",
@@ -339,14 +344,6 @@
     "name": "Name",
     "more": "{count} more",
     "actions": "Actions for {name}"
-  },
-  "shareView": {
-    "button": "Share",
-    "title": "Share this view",
-    "access": "People see only what they have access to.",
-    "copy": "Copy link",
-    "copied": "Link copied",
-    "copyFailed": "Couldn’t copy the link: the browser didn’t allow it. The address bar holds the same link."
   },
   "grouping": {
     "group": "Group",

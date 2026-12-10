@@ -62,7 +62,7 @@ export type WordsDeps = {
   dayOfMonth: (month: number, day: number) => string;
 };
 
-const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
+const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
 type PersonDate = (typeof PERSON_DATES)[number];
 const isPersonDate = (v: string | null | undefined): v is PersonDate =>
   (PERSON_DATES as readonly string[]).includes(v ?? "");
@@ -181,7 +181,7 @@ export const automationWords = (d: WordsDeps) => {
       } as Record<string, string>
     )[field ?? ""];
     if (type) return names.assignable(type, value) ?? value;
-    if (field === "hireDate" || field === "probationEnd") return d.date(value);
+    if (field === "hireDate" || field === "probationEnd" || field === "contractEnd") return d.date(value);
     if (field === "manager") return t("words.aPerson");
     return value;
   };

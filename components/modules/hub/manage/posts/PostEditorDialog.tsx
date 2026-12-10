@@ -60,7 +60,7 @@ export const filterChipLabel = (filter: FilterDTO, fields: FieldDTO[] | undefine
 const AudienceChip: React.FC<{ label: string; onOpen: () => void; onRemove: () => void }> = ({ label, onOpen, onRemove }) => {
   const t = useTranslations("hub");
   return (
-    <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-pill border border-inverse bg-inverse pr-1.5 pl-3 text-label text-on-inverse">
+    <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-pill border border-accent-muted bg-accent-muted pr-1.5 pl-3 text-label text-accent-text">
       <button type="button" onClick={onOpen} className="min-w-0 truncate">
         {label}
       </button>
@@ -68,7 +68,7 @@ const AudienceChip: React.FC<{ label: string; onOpen: () => void; onRemove: () =
         type="button"
         aria-label={t("post.removeFilter", { filter: label })}
         onClick={onRemove}
-        className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill hover:bg-inverse/80"
+        className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill hover:bg-accent-subtle"
       >
         <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
       </button>

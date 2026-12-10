@@ -43,8 +43,8 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/ho
 jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/LeaveMonthGrid", () => ({ LeaveDays: () => null }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
-  DeclineLeaveDialog: ({ target }: { target: { firstName?: string } | null }) =>
-    target ? <div data-test="decline">{`decline ${target.firstName}`}</div> : null,
+  DeclineLeaveDialog: ({ target }: { target: { firstName?: string; startPart?: string | null; endPart?: string | null } | null }) =>
+    target ? <div data-test="decline">{`decline ${target.firstName} ${target.startPart ?? "-"} ${target.endPart ?? "-"}`}</div> : null,
 }));
 jest.mock("@/components/modules/timeOff/CancelLeaveRequestDialog", () => ({
   CancelLeaveRequestDialog: ({ request }: { request: unknown }) => (request ? <div data-test="cancel-confirm" /> : null),
@@ -151,6 +151,25 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.queryByRole("button", { name: "Ask to cancel" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel time off" }));
     await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", cancellationReason: null }));
+  });
+
+  it("hands the halves of the first and last day to the decline window", () => {
+    mockContext = context({
+      awaitingYou: true,
+      request: { ...context().request, startPart: "SECOND_HALF" as never, endPart: "FIRST_HALF" as never },
+    });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    expect(screen.getByTestId("decline")).toHaveTextContent("decline Rūta SECOND_HALF FIRST_HALF");
+  });
+
+  it("keeps the minus when other waiting requests already took the balance below zero", () => {
+    mockContext = context({
+      awaitingYou: true,
+      balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 0, pendingBalance: 7, availableBalance: -7 }),
+    });
+    open();
+    expect(screen.getByText("Rūta has −2 days left")).toBeInTheDocument();
   });
 
   it("turns the balance row red and the button into Approve anyway when the balance is short", () => {

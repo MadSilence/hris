@@ -20,6 +20,14 @@ export type AudienceValueSource =
 
 export type AudienceFieldGroup = "Org" | "System" | "Custom";
 
+export type AudienceFieldOptions = {
+  /**
+   * Offer "including sub-units" on departments and teams — on unless the consumer cannot read it. A report filters a
+   * past date against the units as they stood, so it has no tree to walk.
+   */
+  subUnits?: boolean;
+};
+
 export type AudienceField = {
   key: string;
   label: string;
@@ -37,18 +45,36 @@ const NEGATIVE_OPERATORS: ReadonlySet<AudienceOperator> = new Set<AudienceOperat
 
 export const isNegativeOperator = (op: AudienceOperator): boolean => NEGATIVE_OPERATORS.has(op);
 
+/** Operators whose operand is a list of values rather than one. */
+const LIST_OPERATORS: ReadonlySet<AudienceOperator> = new Set<AudienceOperator>([
+  "in",
+  "has_any",
+  "not_in",
+  "not_has_any",
+  "in_subtree",
+]);
+
+export const isListOperator = (op: AudienceOperator | null): boolean => op !== null && LIST_OPERATORS.has(op);
+
+/** The references whose units nest, so "including sub-units" means something. */
+const NESTED_SOURCES: ReadonlySet<string> = new Set(["departments", "teams"]);
+
 // Operators allowed for a catalogue field, aligned 1:1 with what the backend segment engine
 // (UserRepositoryImpl.appendAttrPredicate / appendSegmentPredicates) actually resolves.
-export function operatorsForField(field: FieldDTO): AudienceOperator[] {
+export function operatorsForField(field: FieldDTO, options: AudienceFieldOptions = {}): AudienceOperator[] {
   // References: FK columns — eq, neq, in, not_in; membership tables — all six including has_any.
   // Offered by cardinality: `has_any` on a single-valued field would only be a second name for `in`.
   if (isReferenceField(field)) {
     // No multi people-picker yet, so manager stays on the single-value operators.
     if (field.valueSource === "people") return ["eq", "neq"];
 
-    return field.cardinality === "MANY"
-      ? ["eq", "in", "has_any", "not_has_any"]
-      : ["eq", "neq", "in", "not_in"];
+    const ops: AudienceOperator[] =
+      field.cardinality === "MANY"
+        ? ["eq", "in", "has_any", "not_has_any"]
+        : ["eq", "neq", "in", "not_in"];
+    return options.subUnits !== false && NESTED_SOURCES.has(field.valueSource ?? "")
+      ? [...ops, "in_subtree"]
+      : ops;
   }
 
   if (!field.isSystem) {
@@ -168,6 +194,7 @@ const groupOf = (field: FieldDTO): AudienceFieldGroup => {
 export function buildAudienceFields(
   fields: FieldDTO[] | undefined,
   canViewResource?: (resource: ResourceCode) => boolean,
+  options: AudienceFieldOptions = {},
 ): AudienceField[] {
   return (fields ?? [])
     // Filtering scans the whole company, so the caller needs COMPANY-scope visibility. Identity
@@ -186,7 +213,7 @@ export function buildAudienceFields(
     .map((field) => ({
       key: field.id,
       label: field.label ?? field.key,
-      operators: operatorsForField(field),
+      operators: operatorsForField(field, options),
       valueSource: valueSourceForField(field),
       group: groupOf(field),
     }));

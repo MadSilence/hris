@@ -56,7 +56,7 @@ import {
   urlStateToPayload,
   type TableStateDefaults,
 } from "@/components/modules/organization/components/PeopleViews/utils/tableUrlState";
-import { ShareFilterChips, ShareViewPill, ShareViewPopover, ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
+import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
 import { availableGroupings, type PeopleGrouping } from "@/components/ui/Grouping";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { showError } from "@/lib/errors/errorToast";
@@ -438,10 +438,14 @@ const PeopleTableContainer: React.FC = () => {
 
   const actions = (
     <>
-      <ShareViewPopover href={() => `${pathname}${urlQuery ? `?${urlQuery}` : ""}`} description={t("views.shareKeeps")}>
+      <ShareViewButton
+        href={() => `${pathname}${urlQuery ? `?${urlQuery}` : ""}`}
+        name={activeName}
+        description={t("views.shareKeeps")}
+      >
         {activeName ? <ShareViewPill name={activeName} /> : null}
         <ShareFilterChips fields={fieldsData} filters={filters} />
-      </ShareViewPopover>
+      </ShareViewButton>
       <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

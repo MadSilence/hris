@@ -204,6 +204,7 @@ export const ChatsColumn: React.FC<{
       </button>
 
       <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5">
+        {spoken.length === 0 && <p className="mt-5 px-2 text-label font-normal text-tertiary">{t("noChatsYet")}</p>}
         {pinned.length > 0 && (
           <section>
             <PartLabel label={t("pinned")} open={isOpen("pinned")} onToggle={() => toggle("pinned")} />

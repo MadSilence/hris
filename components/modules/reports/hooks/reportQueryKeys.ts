@@ -18,6 +18,7 @@ export const reportQueryKeys = {
   report: (id: string) => ["REPORTS", "REPORT", id] as const,
   datasets: (dataset?: ReportDataset) => ["REPORTS", "DATASETS", dataset ?? "DEFAULT"] as const,
   templates: ["REPORTS", "TEMPLATES"] as const,
+  overview: ["REPORTS", "OVERVIEW"] as const,
   runs: ["REPORTS", "RUN"] as const,
   run: (definition: ReportDefinition, cursor?: string | null) =>
     ["REPORTS", "RUN", "UNSAVED", definition, cursor ?? null] as const,

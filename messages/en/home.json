@@ -75,12 +75,16 @@
       "description": "Onboarding, offboarding and preboarding in progress"
     },
     "automations": {
-      "title": "Automations",
+      "title": "Agents & flows",
       "description": "What noddo did this week, and what needs a fix"
     },
     "expiringDocuments": {
       "title": "Expiring documents",
       "description": "Documents that run out soon, and those that already have"
+    },
+    "report": {
+      "title": "Report",
+      "description": "Any report from Reports, on your home"
     }
   },
   "sizes": {
@@ -97,7 +101,7 @@
     "checkConnection": "Check your connection.",
     "tryAgain": "Try again",
     "undo": "Undo",
-    "couldNotLoad": "{thing, select, requests {Couldn’t load requests} timeOff {Couldn’t load time off} whosOut {Couldn’t load who’s out} celebrations {Couldn’t load celebrations} tasks {Couldn’t load tasks} processes {Couldn’t load processes} automations {Couldn’t load automations} other {Couldn’t load}}"
+    "couldNotLoad": "{thing, select, requests {Couldn’t load requests} timeOff {Couldn’t load time off} whosOut {Couldn’t load who’s out} celebrations {Couldn’t load celebrations} tasks {Couldn’t load tasks} processes {Couldn’t load processes} automations {Couldn’t load agents and flows} other {Couldn’t load}}"
   },
   "edit": {
     "title": "Edit home",
@@ -329,9 +333,9 @@
     "ranFine": "Ran fine",
     "failedLabel": "Failed",
     "skipped": "Skipped",
-    "emptyTitle": "No automations yet",
-    "emptyLine": "Let noddo handle the routine.",
-    "create": "Create automation",
+    "emptyTitle": "No agents or flows yet",
+    "emptyLine": "Tell noddo what should happen. We’ll draft it.",
+    "create": "Create",
     "failureLine": "{name}: {reason}"
   },
   "expiringDocuments": {
@@ -355,5 +359,50 @@
     "overdue": "Overdue",
     "sign": "Sign",
     "from": "From {name}"
+  },
+  "reportWidget": {
+    "reports": "Reports",
+    "open": "Open {name}",
+    "more": "+{count} more",
+    "peopleWord": "{count, plural, one {person} other {people}}",
+    "pair": "{value} {word}",
+    "noDataTitle": "Nothing to show yet",
+    "noDataLine": "Nobody is in this report yet.",
+    "failed": "Couldn’t load the report",
+    "goneTitle": "Report not available",
+    "goneLine": "It was deleted or is no longer shared with you.",
+    "remove": "Remove widget",
+    "menu": {
+      "add": "Add to Home",
+      "remove": "Remove from Home"
+    },
+    "sizes": {
+      "S": "Small",
+      "M": "Medium",
+      "L": "Large"
+    },
+    "dialog": {
+      "title": "Add to Home",
+      "line": "{name} · pick a size",
+      "hint": "You can move it or change its size on Home later.",
+      "cancel": "Cancel",
+      "add": "Add to Home",
+      "sizes": "Sizes"
+    },
+    "toasts": {
+      "added": "Added to Home",
+      "openHome": "Open Home",
+      "removed": "Removed from Home",
+      "failed": "Home could not be saved. Try again."
+    },
+    "picker": {
+      "label": "Report",
+      "search": "Search reports",
+      "placeholder": "Choose a report",
+      "none": "No reports match",
+      "pinned": "Pinned",
+      "mine": "Mine",
+      "shared": "Shared with me"
+    }
   }
 }

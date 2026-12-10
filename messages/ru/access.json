@@ -198,6 +198,7 @@
       "in": "Любое из",
       "not_in": "Ни одно из",
       "has_any": "Есть любое из",
+      "in_subtree": "Любое из, включая вложенные",
       "not_has_any": "Нет ни одного из",
       "before": "До",
       "after": "После",
@@ -215,6 +216,7 @@
       "in": "—",
       "not_in": "не",
       "has_any": "есть",
+      "in_subtree": "—",
       "not_has_any": "нет ни одного из",
       "before": "до",
       "after": "после",
@@ -251,13 +253,15 @@
       "and": "и",
       "addCondition": "Добавить условие",
       "range": "{from} – {to}",
-      "typedValues": "Значения через запятую"
+      "typedValues": "Значения через запятую",
+      "subUnitsShort": "+ вложенные"
     },
     "filter": {
       "button": "Фильтр",
       "clearAll": "Очистить всё",
       "more": "Ещё {count}",
-      "removeChip": "Убрать фильтр: {field}"
+      "removeChip": "Убрать фильтр: {field}",
+      "withSubUnits": "включая вложенные"
     },
     "peoplePicker": {
       "columns": {
@@ -376,9 +380,11 @@
     "dateOfBirth": "Дата рождения",
     "preferredName": "Предпочитаемое имя",
     "pronouns": "Местоимения",
+    "gender": "Пол",
     "hireDate": "Дата приёма",
     "employmentType": "Тип занятости",
     "probationEnd": "Окончание испытательного срока",
+    "contractEnd": "Окончание договора",
     "terminationDate": "Дата увольнения",
     "job": "Должность",
     "level": "Уровень должности",

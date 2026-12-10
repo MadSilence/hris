@@ -1,0 +1,239 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import {
+  AiMagicIcon,
+  Alert02Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  PencilEdit02Icon,
+  Sent02Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
+import { Button } from "@/components/desact/button";
+import { Input } from "@/components/desact/input";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { cn } from "@/lib/cn";
+import { applyProposalAction, dismissProposalAction } from "../../actions";
+import type { AnswerBlock, ChangeVerb } from "../../model/types";
+import { AnswerCard } from "./AnswerCard";
+
+const DraftRequestWindow = dynamic(() => import("./DraftRequestWindow").then((m) => m.DraftRequestWindow), { ssr: false });
+
+type ChangeBlock = Extract<AnswerBlock, { kind: "change" }>;
+
+const profileHref = (personId: string) => `/organization/people/${encodeURIComponent(personId)}`;
+
+/** A proposal lives this long on the server; after it, the card says so instead of offering a button that fails. */
+const DRAFT_LIFE_MS = 30 * 60 * 1000;
+
+const hhmm = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+const MAIN_ICON: Record<ChangeVerb, Parameters<typeof Icon>[0]["icon"]> = {
+  send: Sent02Icon,
+  approve: Tick02Icon,
+  decline: Cancel01Icon,
+  save: Tick02Icon,
+  apply: Tick02Icon,
+};
+
+const useExpired = (createdAt: string, live: boolean) => {
+  const deadline = Date.parse(createdAt) + DRAFT_LIFE_MS;
+  const [expired, setExpired] = React.useState(() => live && Date.now() >= deadline);
+  React.useEffect(() => {
+    if (!live || expired) return;
+    const timer = setTimeout(() => setExpired(true), Math.max(0, deadline - Date.now()));
+    return () => clearTimeout(timer);
+  }, [live, expired, deadline]);
+  return expired;
+};
+
+/**
+ * A change noddo drafted: what it does, row by row, and the button that does it. Nothing happens before that button;
+ * after it the card becomes the one line that records what was done. A proposal that went stale is said as such,
+ * not as an error: the world moved since the card was made, and asking again makes a fresh one.
+ */
+export const ActionCard: React.FC<{
+  block: ChangeBlock;
+  createdAt: string;
+  onChange: (block: AnswerBlock) => void;
+  onAskAgain: () => void;
+  onNavigate?: () => void;
+}> = ({ block, createdAt, onChange, onAskAgain, onNavigate }) => {
+  const t = useTranslations("assistant.answers.card");
+  const tDraft = useTranslations("assistant.draft");
+  const [busy, setBusy] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
+  const [comment, setComment] = React.useState(block.edit?.kind === "comment" ? block.edit.text : "");
+  const verb: ChangeVerb = block.verb ?? "apply";
+  const expired = useExpired(createdAt, block.state === "draft" || block.state === "failed");
+
+  const run = async (dismiss: boolean) => {
+    if (!block.proposalId) {
+      onChange({ ...block, state: dismiss ? "dismissed" : "applied", appliedAt: hhmm() });
+      return;
+    }
+    setBusy(true);
+    const result = dismiss
+      ? await dismissProposalAction(block.proposalId)
+      : await applyProposalAction(block.proposalId, block.edit?.kind === "comment" ? { comment } : {});
+    setBusy(false);
+    if (result.status !== ActionStatus.SUCCESS) {
+      onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });
+      return;
+    }
+    const status = result.data?.status;
+    const sentTo = result.data && "sentTo" in result.data && typeof result.data.sentTo === "string" ? result.data.sentTo : null;
+    if (status === "APPLIED") onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo });
+    else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
+    else onChange({ ...block, state: "failed", failure: tDraft("stale") });
+  };
+
+  // Sent through the request window instead: the draft is withdrawn so its own button cannot file it a second time.
+  const sentFromWindow = (approverName: string | null) => {
+    if (block.proposalId) void dismissProposalAction(block.proposalId);
+    onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo: approverName });
+  };
+
+  if (block.state === "applied") {
+    const done =
+      verb === "send" && block.sentTo
+        ? t("sentTo", { name: block.sentTo })
+        : block.title
+          ? `${t(`done.${verb}`)} · ${block.title}`
+          : t(`done.${verb}`);
+    return (
+      <p className="flex items-center gap-2 text-body">
+        <Icon icon={CheckmarkCircle02Icon} size="md" className="shrink-0 text-success" />
+        <span className="font-medium text-primary">{done}</span>
+        {block.appliedAt && <span className="text-tertiary">· {block.appliedAt}</span>}
+      </p>
+    );
+  }
+  if (block.state === "dismissed") return <p className="text-body text-secondary">{t("dismissed")}</p>;
+
+  const mainSecondary = verb === "decline";
+  return (
+    <div className="flex w-full flex-col gap-2.5">
+      <AnswerCard className={cn("px-4.5 pt-4 pb-3.5", expired && "opacity-60")}>
+        <span className="flex items-center gap-1.5 text-hint text-tertiary">
+          <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
+          {t(`label.${verb}`)}
+        </span>
+        {block.title && <p className="mt-3.5 text-card-title text-primary">{block.title}</p>}
+        <dl className="mt-2.5 flex flex-col">
+          {block.changes.map((change, i) => (
+            <div key={`${change.name}-${i}`} className="flex min-h-8.5 items-center gap-3 text-label font-normal">
+              <dt className="w-26 shrink-0 text-tertiary">{change.name}</dt>
+              <dd className="flex min-w-0 flex-wrap items-center gap-1.5 text-primary">
+                {change.from ? (
+                  <>
+                    <span className="text-tertiary">{change.from}</span>
+                    <span aria-hidden className="text-tertiary">
+                      →
+                    </span>
+                    <span className="font-semibold">{change.to}</span>
+                  </>
+                ) : (
+                  <span>{change.to}</span>
+                )}
+              </dd>
+            </div>
+          ))}
+          {block.from && (
+            <div className="flex min-h-8.5 items-center gap-3 text-label font-normal">
+              <dt className="w-26 shrink-0 text-tertiary">{t("from")}</dt>
+              <dd className="text-primary">{block.from}</dd>
+            </div>
+          )}
+        </dl>
+        {(block.warnings ?? []).map((warning, i) => (
+          <p key={i} className="mt-2.5 flex items-start gap-2 text-label font-normal text-status-pending-text">
+            <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0" />
+            {warning}
+          </p>
+        ))}
+        {block.state === "failed" && !expired && (
+          <p className="mt-2.5 flex items-start gap-2 text-label font-normal text-secondary">
+            <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0 text-tertiary" />
+            {t("failed", { reason: block.failure ?? tDraft("stale") })}
+          </p>
+        )}
+        {expired && (
+          <p className="mt-2.5 flex items-start gap-2 text-label font-normal text-secondary">
+            <Icon icon={Clock01Icon} size="sm" className="mt-px shrink-0 text-tertiary" />
+            {t("expired")}
+          </p>
+        )}
+        {!expired && block.edit?.kind === "comment" && (
+          <Input
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            disabled={busy}
+            maxLength={1000}
+            placeholder={t("comment")}
+            aria-label={t("comment")}
+            className="mt-4 h-10"
+          />
+        )}
+        {!expired && (
+          <div className={cn("flex items-center justify-between gap-2", block.edit?.kind === "comment" ? "mt-3" : "mt-4")}>
+            <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void run(true)}>
+              {t("dismiss")}
+            </Button>
+            <span className="flex items-center gap-2">
+              {block.edit?.kind === "timeOffRequest" && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  className="gap-1.5"
+                  onClick={() => setEditing(true)}
+                >
+                  <Icon icon={PencilEdit02Icon} size="sm" />
+                  {t("edit")}
+                </Button>
+              )}
+              {block.edit?.kind === "profile" && (
+                <Button asChild variant="secondary" size="sm" className="gap-1.5">
+                  <Link href={profileHref(block.edit.personId)} onClick={onNavigate}>
+                    <Icon icon={PencilEdit02Icon} size="sm" />
+                    {t("edit")}
+                  </Link>
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant={mainSecondary ? "secondary" : "primary"}
+                size="sm"
+                loading={busy}
+                className="gap-1.5"
+                onClick={() => void run(false)}
+              >
+                <Icon icon={MAIN_ICON[verb]} size="sm" />
+                {block.state === "failed" ? t("tryAgain") : t(`button.${verb}`)}
+              </Button>
+            </span>
+          </div>
+        )}
+      </AnswerCard>
+      {editing && block.edit?.kind === "timeOffRequest" && (
+        <DraftRequestWindow draft={block.edit} onSent={sentFromWindow} onClose={() => setEditing(false)} />
+      )}
+      {expired && (
+        <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={onAskAgain}>
+          {t("askAgain")}
+        </Button>
+      )}
+    </div>
+  );
+};

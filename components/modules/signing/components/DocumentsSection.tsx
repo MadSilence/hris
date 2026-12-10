@@ -72,7 +72,8 @@ import { DocumentName, FileTypeTile, SortHeader, ViewLabel, VisibilityCell, isRo
 import { useQueryClient } from "@tanstack/react-query";
 import PageTitle from "@/components/layout/PageTitle";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
-import { useAskAboutSelection, useAssistant } from "@/components/modules/assistant";
+import { useAskAboutSelection } from "@/components/modules/assistant";
+import { useFittedTable, type ColumnFit, type TableColumn } from "@/components/ui/FittedColumns";
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
@@ -81,25 +82,22 @@ const DAY = 86_400_000;
 const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
 
 /*
- * The name takes the rest and cuts with …; every other column is as wide as drawn, gap included. Beside noddo's panel
- * the columns pull in and the name may go down to 200 before the table scrolls sideways.
+ * Every column fits its content (`FittedColumns`): the name and the people as People's Name and Manager, the dates
+ * and statuses short; the checkbox and the row's hover actions keep their own width.
  */
-const W = {
-  check: "w-10",
-  person: "w-[216px] panel-open:w-[176px]",
-  category: "w-[136px] panel-open:w-[120px]",
-  expires: "w-[156px] panel-open:w-[128px]",
-  visibility: "w-32 panel-open:w-28",
-  uploaded: "w-[120px] panel-open:w-[108px]",
-  actions: "w-24 panel-open:w-20",
-  action: "w-[200px]",
-  due: "w-[136px]",
-  status: "w-[168px]",
-} as const;
-/** The same widths in px, for the table's least width: the name never under 240, sideways scroll past it. */
-const PX = { person: 216, category: 136, expires: 156, visibility: 128, uploaded: 120, actions: 96, action: 200, due: 136, status: 168, waitingFor: 232, requestStatus: 128 } as const;
-const PX_BESIDE_PANEL = { person: 176, category: 120, expires: 128, visibility: 112, uploaded: 108, actions: 80 } as const;
-const NAME_MIN_BESIDE_PANEL = 200;
+const NAME_FIT: ColumnFit = { cap: 320, least: 196, guess: 260 };
+const PERSON_FIT: ColumnFit = { cap: 240, least: 128, guess: 180 };
+const DATE_FIT: ColumnFit = { cap: 140, least: 100, guess: 120 };
+const STATUS_FIT: ColumnFit = { cap: 140, least: 90, guess: 120 };
+const OTHER_FIT: ColumnFit = { cap: 240, least: 100, guess: 140 };
+const CHECK = 40;
+const QUICK_ACTIONS = 96;
+const COLUMNS: Record<View, TableColumn[]> = {
+  all: [CHECK, NAME_FIT, PERSON_FIT, OTHER_FIT, DATE_FIT, OTHER_FIT, DATE_FIT, QUICK_ACTIONS],
+  expiring: [NAME_FIT, PERSON_FIT, OTHER_FIT, DATE_FIT, DATE_FIT, OTHER_FIT],
+  signing: [NAME_FIT, PERSON_FIT, PERSON_FIT, DATE_FIT, STATUS_FIT],
+  requests: [NAME_FIT, PERSON_FIT, PERSON_FIT, DATE_FIT, STATUS_FIT],
+};
 
 /** A person in a cell: their photo or initials, and the name. */
 function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
@@ -144,7 +142,6 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const [sending, setSending] = React.useState<SectionDocumentRow | null>(null);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const askAboutSelected = useAskAboutSelection("documents", selected.size);
-  const { open: besidePanel } = useAssistant();
   const invalidate = useInvalidateSigning();
   const queryClient = useQueryClient();
   const isDemo = useIsDemo();
@@ -174,14 +171,14 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const onePersonRole = [onePerson?.jobName, onePerson?.departmentName].filter(Boolean).join(" · ");
 
   const sortBy = (by: SectionSort) => setSort((s) => ({ by, asc: s.by === by ? !s.asc : by !== "UPLOADED" }));
-  const head = (by: SectionSort, label: string, className?: string, sticky?: ReturnType<typeof stickyColumn>) => (
-    <TableHead className={className} {...sticky}>
+  const head = (by: SectionSort, label: string, column: number, sticky?: ReturnType<typeof stickyColumn>) => (
+    <TableHead style={fit.head(column)} {...sticky}>
       <SortHeader label={label} active={sort.by === by} ascending={sort.asc} onClick={() => sortBy(by)} />
     </TableHead>
   );
   /** A header drawn as sorted, for a list the backend always orders one way (Expires ↑, Due ↑). */
-  const fixedHead = (label: string, className?: string) => (
-    <TableHead className={className}>
+  const fixedHead = (label: string, column: number) => (
+    <TableHead style={fit.head(column)}>
       <span className="inline-flex items-center gap-1 text-primary">
         {label}
         <Icon icon={ArrowUp01Icon} size="sm" className="size-3.5" />
@@ -219,6 +216,16 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
     <ErrorState error={error} title={t("section.error")} message={t("section.errorBody")} onRetry={retry} />
   );
 
+  // One table is drawn at a time: the view's. Its least width is the sum of its columns' least widths.
+  const viewData = { all: documents.data, expiring: expiring.data, signing: signings.data, requests: requests.data }[view];
+  const fit = useFittedTable(COLUMNS[view], viewData, [view, viewData, selected]);
+  const nameAt = view === "all" ? 1 : 0;
+  const frame = {
+    scrollRef: fit.frameRef,
+    nameMin: fit.least[nameAt],
+    fixedWidths: fit.least.slice(nameAt + 1),
+  };
+
   const body = (() => {
     if (view === "all") {
       if (documents.isError) return failed(documents.error, () => void documents.refetch());
@@ -241,30 +248,23 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               }]}
             />
           )}
-          <DataTable
-            checkbox
-            fixedWidths={(() => {
-              const px = besidePanel ? PX_BESIDE_PANEL : PX;
-              return [px.person, px.category, px.expires, px.visibility, px.uploaded, px.actions];
-            })()}
-            nameMin={besidePanel ? NAME_MIN_BESIDE_PANEL : undefined}
-          >
+          <DataTable checkbox {...frame}>
             <TableHeader>
               <TableRow>
-                <TableHead className={W.check} {...stickyColumn("check")}>
+                <TableHead className="w-10" style={fit.head(0)} {...stickyColumn("check")}>
                   <Checkbox
                     aria-label={tOrg("documents.table.selectAll")}
                     checked={ids.length > 0 && picked.length === ids.length ? true : picked.length > 0 ? "indeterminate" : false}
                     onCheckedChange={() => setSelected(picked.length === ids.length ? new Set() : new Set(ids))}
                   />
                 </TableHead>
-                {head("NAME", t("section.cols.name"), undefined, stickyColumn("name"))}
-                {head("PERSON", t("section.cols.person"), W.person)}
-                {head("CATEGORY", t("section.cols.category"), W.category)}
-                {head("EXPIRES", t("section.cols.expires"), W.expires)}
-                <TableHead className={W.visibility}>{t("section.cols.whoCanSee")}</TableHead>
-                {head("UPLOADED", t("section.cols.uploaded"), W.uploaded)}
-                <TableHead className={W.actions} />
+                {head("NAME", t("section.cols.name"), 1, stickyColumn("name"))}
+                {head("PERSON", t("section.cols.person"), 2)}
+                {head("CATEGORY", t("section.cols.category"), 3)}
+                {head("EXPIRES", t("section.cols.expires"), 4)}
+                <TableHead style={fit.head(5)}>{t("section.cols.whoCanSee")}</TableHead>
+                {head("UPLOADED", t("section.cols.uploaded"), 6)}
+                <TableHead style={fit.head(7)} />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -282,7 +282,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     }
                   }}
                 >
-                  <TableCell className={W.check} data-row-control {...stickyColumn("check")}>
+                  <TableCell className="w-10" data-row-control {...stickyColumn("check")}>
                     <Checkbox
                       aria-label={tOrg("documents.table.select", { name: r.document.name })}
                       checked={selected.has(r.document.id)}
@@ -337,15 +337,15 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       const rows = expiring.data ?? [];
       if (!expiring.isLoading && rows.length === 0) return empty("documents", t("section.empty.expiring"), t("section.empty.expiringBody"));
       return (
-        <DataTable fixedWidths={[PX.person, PX.category, PX.expires, PX.uploaded, PX.action]}>
+        <DataTable {...frame}>
           <TableHeader>
             <TableRow>
-              <TableHead {...stickyColumn("name")}>{t("section.cols.name")}</TableHead>
-              <TableHead className={W.person}>{t("section.cols.person")}</TableHead>
-              <TableHead className={W.category}>{t("section.cols.category")}</TableHead>
-              {fixedHead(t("section.cols.expires"), W.expires)}
-              <TableHead className={W.uploaded}>{t("section.cols.uploaded")}</TableHead>
-              <TableHead className={W.action} />
+              <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("section.cols.name")}</TableHead>
+              <TableHead style={fit.head(1)}>{t("section.cols.person")}</TableHead>
+              <TableHead style={fit.head(2)}>{t("section.cols.category")}</TableHead>
+              {fixedHead(t("section.cols.expires"), 3)}
+              <TableHead style={fit.head(4)}>{t("section.cols.uploaded")}</TableHead>
+              <TableHead style={fit.head(5)} />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -406,14 +406,14 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         ));
       }
       return (
-        <DataTable fixedWidths={[PX.person, PX.waitingFor, PX.due, PX.status]}>
+        <DataTable {...frame}>
           <TableHeader>
             <TableRow>
-              <TableHead {...stickyColumn("name")}>{t("section.cols.document")}</TableHead>
-              <TableHead className={W.person}>{t("section.cols.about")}</TableHead>
-              <TableHead className="w-[232px]">{t("section.cols.waitingFor")}</TableHead>
-              {fixedHead(t("section.cols.due"), W.due)}
-              <TableHead className={W.status}>{t("section.cols.status")}</TableHead>
+              <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("section.cols.document")}</TableHead>
+              <TableHead style={fit.head(1)}>{t("section.cols.about")}</TableHead>
+              <TableHead style={fit.head(2)}>{t("section.cols.waitingFor")}</TableHead>
+              {fixedHead(t("section.cols.due"), 3)}
+              <TableHead style={fit.head(4)}>{t("section.cols.status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -489,14 +489,14 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       ));
     }
     return (
-      <DataTable fixedWidths={[PX.person, PX.person, PX.due, PX.requestStatus]}>
+      <DataTable {...frame}>
         <TableHeader>
           <TableRow>
-            <TableHead {...stickyColumn("name")}>{t("section.cols.what")}</TableHead>
-            <TableHead className={W.person}>{t("section.cols.whoUploads")}</TableHead>
-            <TableHead className={W.person}>{t("section.cols.askedBy")}</TableHead>
-            {fixedHead(t("section.cols.due"), W.due)}
-            <TableHead className="w-32">{t("section.cols.status")}</TableHead>
+            <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("section.cols.what")}</TableHead>
+            <TableHead style={fit.head(1)}>{t("section.cols.whoUploads")}</TableHead>
+            <TableHead style={fit.head(2)}>{t("section.cols.askedBy")}</TableHead>
+            {fixedHead(t("section.cols.due"), 3)}
+            <TableHead style={fit.head(4)}>{t("section.cols.status")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

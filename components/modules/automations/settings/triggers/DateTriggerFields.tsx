@@ -14,7 +14,7 @@ import { errorFor } from "../parts/problems";
 import { fixedRunDate } from "./fixedRunDate";
 import type { TriggerPartProps } from "./triggerPartProps";
 
-const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
+const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
 type PersonDate = (typeof PERSON_DATES)[number];
 const isPersonDate = (v: string): v is PersonDate => (PERSON_DATES as readonly string[]).includes(v);
 

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -18,24 +19,33 @@ import {
   PlayIcon,
   Sent02Icon,
   SquareLock02Icon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
   UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { Skeleton } from "@/components/desact/skeleton";
-import { NodRing } from "@/components/desact/nod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
-import { cn } from "@/lib/cn";
 import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
+import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
-import { applyProposalAction, dismissProposalAction } from "../actions";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { Markdown, plainOfMarkdown } from "./Markdown";
+import {
+  ActionCard,
+  ChoiceButtons,
+  DataBlockView,
+  LimitNote,
+  PageCard,
+  PEOPLE_SHOWN,
+  PartialLine,
+  WorkingSteps,
+  useAnswerWords,
+  type WorkingStepView,
+} from "./answers";
+
+const HelpArticleDialog = dynamic(() => import("./HelpArticleDialog").then((m) => m.HelpArticleDialog), { ssr: false });
 
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
@@ -62,21 +72,18 @@ const NoddoMark: React.FC = () => (
   </span>
 );
 
-/** What noddo is doing right now, the ring beside it, skeleton lines under it. */
-export const WorkingView: React.FC<{ line: string | null }> = ({ line }) => (
-  <div className="flex gap-2.5" aria-live="polite">
-    <NoddoMark />
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-1">
-      <span className="flex items-center gap-2.5 text-body text-secondary">
-        <NodRing size="sm" label="" />
-        {line}
-      </span>
-      <Skeleton className="h-3 w-11/12" />
-      <Skeleton className="h-3 w-4/5" />
-      <Skeleton className="h-3 w-3/5" />
+/** What noddo is doing right now, step by step. */
+export const WorkingView: React.FC<{ steps: WorkingStepView[] }> = ({ steps }) => {
+  const t = useTranslations("assistant.live.working");
+  return (
+    <div className="flex gap-2.5">
+      <NoddoMark />
+      <div className="min-w-0 flex-1 pt-1">
+        <WorkingSteps steps={steps} fallback={t("other")} />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** A person as a row: photo, name, the policy dot and what, and when. */
 const PersonRow: React.FC<{ person: AnswerPerson }> = ({ person }) => (
@@ -222,98 +229,17 @@ const DraftCard: React.FC<{
   );
 };
 
-type ChangeBlock = Extract<AnswerBlock, { kind: "change" }>;
-
-/**
- * Apply and Dismiss of a change the server holds as a proposal. A proposal that went stale is said as such, not as an
- * error: the world moved since the card was made, and asking again makes a fresh one.
- */
-const useProposal = (block: ChangeBlock, onChange: (block: AnswerBlock) => void) => {
-  const t = useTranslations("assistant.draft");
-  const [busy, setBusy] = React.useState(false);
-  const run = async (dismiss: boolean) => {
-    if (!block.proposalId) {
-      onChange({ ...block, state: dismiss ? "dismissed" : "applied" });
-      return;
-    }
-    setBusy(true);
-    const result = await (dismiss ? dismissProposalAction : applyProposalAction)(block.proposalId);
-    setBusy(false);
-    if (result.status !== ActionStatus.SUCCESS) {
-      onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });
-      return;
-    }
-    const status = result.data?.status;
-    if (status === "APPLIED") onChange({ ...block, state: "applied" });
-    else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
-    else onChange({ ...block, state: "failed", failure: t("stale") });
-  };
-  return { busy, apply: () => void run(false), dismiss: () => void run(true) };
-};
-
-/** A change drafted for the selected rows: who, from what, to what; Apply. */
-const ChangeCard: React.FC<{ block: ChangeBlock; onChange: (block: AnswerBlock) => void }> = ({ block, onChange }) => {
-  const t = useTranslations("assistant.draft");
-  const { busy, apply, dismiss } = useProposal(block, onChange);
-  const applied = block.state === "applied";
-  const settled = block.state !== "draft";
-  return (
-    <div className={cn("flex flex-col gap-2.5 rounded-card border border-divider px-4 py-3.5", settled ? "bg-canvas" : "bg-card shadow-card")}>
-      {applied ? (
-        <span className="flex items-center gap-1.5 text-hint text-status-approved-text">
-          <Icon icon={CheckmarkCircle02Icon} size="sm" className="size-3.5 text-success" />
-          {t("applied", { time: hhmm() })}
-        </span>
-      ) : block.state === "dismissed" ? (
-        <span className="text-hint text-secondary">{t("dismissed")}</span>
-      ) : block.state === "failed" ? (
-        <QuietLine icon={AlertCircleIcon} text={block.failure ?? t("stale")} />
-      ) : (
-        <DraftedLabel text={t("applyLabel")} />
-      )}
-      <ul className="flex flex-col">
-        {block.changes.map((change) => (
-          <li key={change.name} className="flex items-center gap-2 border-b border-divider py-1.5 text-body last:border-b-0">
-            <span className="min-w-0 flex-1 truncate font-medium text-primary">{change.name}</span>
-            <span className="text-secondary">{change.from}</span>
-            <span aria-hidden className="text-tertiary">→</span>
-            <span className="text-primary">{change.to}</span>
-          </li>
-        ))}
-      </ul>
-      {block.from && <span className="text-label font-normal text-secondary">{t("from", { date: block.from })}</span>}
-      {!settled && (
-        <div className="flex justify-end gap-2">
-          {block.proposalId && (
-            <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={dismiss}>
-              {t("dismiss")}
-            </Button>
-          )}
-          <Button type="button" size="sm" disabled={busy} onClick={apply}>
-            {t("apply")}
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-};
-
-/** Copy · Ask again · Good answer · Bad answer, under an answer. */
+/** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
 const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ text, onAskAgain }) => {
   const t = useTranslations("assistant.message");
-  const [rated, setRated] = React.useState<"good" | "bad" | null>(null);
-  const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void, on = false) => (
+  const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void) => (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           aria-label={label}
-          aria-pressed={on || undefined}
           onClick={onClick}
-          className={cn(
-            "flex size-8 items-center justify-center rounded-control outline-none hover:bg-mist focus-visible:shadow-focus",
-            on ? "text-accent-text" : "text-tertiary hover:text-primary",
-          )}
+          className="flex size-8 items-center justify-center rounded-control text-tertiary outline-none hover:bg-mist hover:text-primary focus-visible:shadow-focus"
         >
           <Icon icon={icon} size="sm" />
         </button>
@@ -327,8 +253,6 @@ const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ tex
         void navigator.clipboard?.writeText(text).then(() => toast(t("copied")));
       })}
       {action(t("askAgain"), ArrowReloadHorizontalIcon, onAskAgain)}
-      {action(t("good"), ThumbsUpIcon, () => setRated(rated === "good" ? null : "good"), rated === "good")}
-      {action(t("bad"), ThumbsDownIcon, () => setRated(rated === "bad" ? null : "bad"), rated === "bad")}
     </div>
   );
 };
@@ -350,30 +274,70 @@ type NoddoMessageProps = {
   onNavigate?: () => void;
 };
 
-/** One answer: its blocks in order, then the four small actions when there is something to act on. */
+/** The one link an answer carries: the place its first block lives, unless that block already leads there. */
+const placeOf = (blocks: AnswerBlock[]): Place | null => {
+  if (blocks.some((b) => b.kind === "data" && b.block.kind === "page")) return null;
+  for (const b of blocks) {
+    if (b.kind !== "data" || !("place" in b.block) || !b.block.place) continue;
+    if (b.block.place.kind === "people") continue;
+    // Its "Show all" row already leads there.
+    if (b.block.kind === "people" && b.block.total > PEOPLE_SHOWN) continue;
+    return b.block.place;
+  }
+  return null;
+};
+
+/**
+ * One answer: the words, the facts drawn from the data, the one link to where they live, any card, then Copy · Ask
+ * again when there is something to copy.
+ */
 export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChange, onRetry, onSay, onNavigate }) => {
   const t = useTranslations("assistant");
+  const words = useAnswerWords();
+  const [help, setHelp] = React.useState<string | null>(null);
+  const data = message.blocks.flatMap((b) => (b.kind === "data" ? [b.block] : []));
   const plain = message.blocks
-    .map((b) => (b.kind === "text" ? b.text : b.kind === "people" ? b.people.map((p) => p.name).join(", ") : ""))
+    .map((b) =>
+      b.kind === "text"
+        ? plainOfMarkdown(b.text)
+        : b.kind === "data"
+          ? words.plainOf(b.block)
+          : b.kind === "people"
+            ? b.people.map((p) => p.name).join(", ")
+            : b.kind === "partial"
+              ? b.text
+              : "",
+    )
     .filter(Boolean)
-    .join("\n");
-  const answered = message.blocks.some((b) => b.kind === "text" || b.kind === "people");
+    .join("\n\n");
+  const answered = message.blocks.some((b) => b.kind === "text" || b.kind === "people" || b.kind === "data" || b.kind === "partial");
+  const place = placeOf(message.blocks);
+  const lastData = data.length ? message.blocks.findLastIndex((b) => b.kind === "data") : -1;
+
+  const dataView = (block: DataBlock, i: number) => {
+    if (block.kind === "page") return <PageCard key={i} block={block} onNavigate={onNavigate} />;
+    if (block.kind === "choices") return <ChoiceButtons key={i} block={block} onChoose={onSay} />;
+    return <DataBlockView key={i} block={block} onHelp={setHelp} onNavigate={onNavigate} />;
+  };
 
   return (
     <div className="flex gap-2.5">
       <NoddoMark />
-      <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3 pt-1">
         {message.blocks.map((block, i) => {
           switch (block.kind) {
             case "text":
+              return <Markdown key={i} text={block.text} onHelp={setHelp} onNavigate={onNavigate} className="w-full" />;
+            case "data":
               return (
-                <p key={i} className="text-body whitespace-pre-wrap text-primary">
-                  {block.text}
-                </p>
+                <React.Fragment key={i}>
+                  {dataView(block.block, i)}
+                  {i === lastData && place && <PlaceLink label={words.place(place)} href={place.href} onNavigate={onNavigate} />}
+                </React.Fragment>
               );
             case "people":
               return (
-                <ul key={i} className="-mt-1 flex flex-col">
+                <ul key={i} className="-mt-1 flex w-full flex-col">
                   {block.people.map((person) => (
                     <PersonRow key={person.name} person={person} />
                   ))}
@@ -386,7 +350,16 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
             case "draft":
               return <DraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} />;
             case "change":
-              return <ChangeCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} />;
+              return (
+                <ActionCard
+                  key={i}
+                  block={block}
+                  createdAt={message.at}
+                  onChange={(next) => onBlockChange(i, next)}
+                  onAskAgain={onRetry}
+                  onNavigate={onNavigate}
+                />
+              );
             case "agent":
               return (
                 <AgentDraftCard
@@ -406,6 +379,11 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
                   {block.link && <PlaceLink label={block.link.label} href={block.link.href} onNavigate={onNavigate} />}
                 </React.Fragment>
               );
+            case "partial":
+              return <PartialLine key={i} text={block.text} />;
+            case "limit":
+              // A chat kept in the browser can still hold a refusal as an answer; it reads the same there.
+              return <LimitNote key={i} limit={{ code: block.code, params: block.params }} />;
             case "error":
               return (
                 <div key={i} className="flex flex-col items-start gap-2">
@@ -426,6 +404,7 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
         })}
         {answered && <AnswerActions text={plain} onAskAgain={onRetry} />}
       </div>
+      {help && <HelpArticleDialog slug={help} onClose={() => setHelp(null)} onHelp={setHelp} />}
     </div>
   );
 };

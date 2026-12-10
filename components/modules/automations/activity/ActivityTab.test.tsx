@@ -12,7 +12,6 @@ let runsState: { isLoading: boolean; error: Error | null } = { isLoading: false,
 const queries: Omit<RunQuery, "cursor">[] = [];
 
 jest.mock("@/components/modules/automations/hooks", () => ({
-  useAutomations: () => ({ data: [] }),
   useAutomation: () => ({ data: { id: "a1", name: "Long time off approval" } }),
   useAutomationRuns: (query: Omit<RunQuery, "cursor">) => {
     queries.push(query);
@@ -28,7 +27,6 @@ jest.mock("@/components/modules/automations/hooks", () => ({
 }));
 
 jest.mock("./seams", () => ({
-  ConditionBuilder: () => <div>condition builder</div>,
   RunStatusBadge: ({ status }: { status: string }) => <span>{status}</span>,
   RunWindow: ({ runId }: { runId: string }) => <div>run window {runId}</div>,
   useFieldChangeLine: () => (r: { about?: Record<string, unknown> | null }) =>
@@ -54,7 +52,7 @@ const run = (id: string, over: Partial<AutomationRun> = {}): AutomationRun =>
 const counts = { all: 1284, failed: 2, waiting: 5, scheduled: 0, done: 0, inProgress: 0, skipped: 0, cancelled: 0, next7Days: 14 };
 
 const renderTab = (props: Partial<React.ComponentProps<typeof ActivityTab>> = {}) => {
-  const handlers = { onAutomationChange: jest.fn(), onRunChange: jest.fn(), onGoToAutomations: jest.fn() };
+  const handlers = { onAutomationChange: jest.fn(), onRunChange: jest.fn() };
   render(<ActivityTab automationId={null} runId={null} canManage {...handlers} {...props} />);
   return handlers;
 };
@@ -74,7 +72,9 @@ describe("Activity", () => {
     expect(screen.getByRole("button", { name: "Needs attention 2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Waiting 5" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next 7 days 14" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Automation" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Agent or flow" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Agents" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
     expect(screen.getAllByText("Vacation, 12 days")).toHaveLength(2);
     expect(screen.getByText("Plus 12 runs you can't see.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open in editor" })).not.toBeInTheDocument();
@@ -98,20 +98,26 @@ describe("Activity", () => {
     expect(push).toHaveBeenLastCalledWith("/automations/a1?run=r2");
   });
 
-  it("one automation — the pill, Open in editor, no Automation column", () => {
+  it("history of one — its removable chip, no Agent or flow column, no Agents · Flows", () => {
     const { onAutomationChange } = renderTab({ automationId: "a1" });
 
     expect(screen.getByText("Long time off approval")).toBeInTheDocument();
-    expect(screen.queryByRole("columnheader", { name: "Automation" })).not.toBeInTheDocument();
-    // With one automation picked the chips still follow the search and the Filters — Run history is the list that
-    // counts its whole history.
+    expect(screen.queryByRole("columnheader", { name: "Agent or flow" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Agents" })).not.toBeInTheDocument();
     expect(queries[queries.length - 1]).toEqual(expect.objectContaining({ automationId: "a1", countsFollowSearch: true }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Open in editor" }));
-    expect(push).toHaveBeenLastCalledWith("/automations/a1");
-
-    fireEvent.click(screen.getByRole("button", { name: "Show every automation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show every agent and flow" }));
     expect(onAutomationChange).toHaveBeenCalledWith(null);
+  });
+
+  it("Agents alone leaves nothing, since only flows run, and Show all brings the runs back", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(screen.getByText("No agents match")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(screen.getAllByTestId("run-row")).toHaveLength(2);
   });
 
   it("the deep link of See why: the failures, and the newest one open beside the table", () => {
@@ -128,19 +134,23 @@ describe("Activity", () => {
     expect(screen.getByText("run window r2")).toBeInTheDocument();
   });
 
-  it("says when a chip has nothing", () => {
+  it("says when a chip has nothing, with the way back to all", () => {
     slice = { ...slice, content: [], outsideScope: 0 };
     renderTab({ initialChip: "FAILED" });
 
     expect(screen.getByText("Nothing needs attention")).toBeInTheDocument();
+    expect(screen.getByText("Every run went through.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(queries[queries.length - 1]).toEqual(expect.objectContaining({ chip: "ALL" }));
   });
 
-  it("says when nothing has run yet, with the way back", () => {
+  it("says when nothing has run yet, with no toolbar", () => {
     slice = { ...slice, content: [], outsideScope: 0, counts: { ...counts, all: 0 } };
-    const { onGoToAutomations } = renderTab();
+    renderTab();
 
-    fireEvent.click(screen.getByRole("button", { name: "Go to Agents & flows" }));
-    expect(onGoToAutomations).toHaveBeenCalled();
+    expect(screen.getByText("Nothing has run yet")).toBeInTheDocument();
+    expect(screen.getByText("When an agent or a flow runs, you'll see it here.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("says when the activity did not load", () => {

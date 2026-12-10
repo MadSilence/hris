@@ -1,0 +1,200 @@
+[
+ [
+  "header",
+  "OC01-OpensFirstLevel",
+  ".k-top",
+  "Title + Download (icon only) + Add person, on white"
+ ],
+ [
+  "tabs",
+  "OC01-OpensFirstLevel",
+  ".orgtabs",
+  "People | Org chart \u2014 the pill-track tabs (Org chart picked)"
+ ],
+ [
+  "chart-by",
+  "OC01-OpensFirstLevel",
+  ".arr",
+  "Show the chart by \u2014 button at the top right of the canvas"
+ ],
+ [
+  "chart-by-menu",
+  "OC23-ChartBy",
+  ".oc-menu",
+  "Show the chart by \u2014 menu: People, Departments, Teams (picked = tick)"
+ ],
+ [
+  "download-menu",
+  "OC22-Download",
+  ".k-top .oc-menu",
+  "Download what\u2019s on screen \u2014 Image (PNG), PDF"
+ ],
+ [
+  "rail",
+  "OC01-OpensFirstLevel",
+  ".rail",
+  "Tool rail: Find me (your avatar), Fit to screen, | Edit reporting lines"
+ ],
+ [
+  "rail-tooltip",
+  "OC33-EditMode",
+  ".rtip",
+  "Tool tooltip (title + line)"
+ ],
+ [
+  "zoom",
+  "OC01-OpensFirstLevel",
+  ".zoom",
+  "Zoom: \u2212 100% + (as the Automations editor)"
+ ],
+ [
+  "minimap",
+  "OC32-ZoomedIn",
+  ".mmap",
+  "Minimap above the zoom when zoomed in; accent frame = what is on screen"
+ ],
+ [
+  "node",
+  "OC01-OpensFirstLevel",
+  ".nd",
+  "Person card 240\u00d7120: avatar 32 + name, job title, department \u00b7 team with icons, fold pill"
+ ],
+ [
+  "node-status",
+  "OC05-BranchOpen",
+  ".nd:has(.stp)",
+  "Person card with a status pill (Joining)"
+ ],
+ [
+  "node-you",
+  "OC07-FindMe",
+  ".nd:has(.you)",
+  "Your own card: \u201cYou\u201d tag"
+ ],
+ [
+  "node-long",
+  "OC18-LongNames",
+  ".nd:has(.ocn.two)",
+  "Long name: two lines then \u2026; card 142 high; icons stay"
+ ],
+ [
+  "fold",
+  "OC01-OpensFirstLevel",
+  ".fold",
+  "Fold pill under a manager: count + chevron (closed) / chevron up (open)"
+ ],
+ [
+  "person-open",
+  "OC03-PersonPicked",
+  ".nd.exp",
+  "Picked person: the card opens in place (360) \u2014 rows, Change, Open profile; accent glow"
+ ],
+ [
+  "person-open-viewonly",
+  "OC21-ViewOnly",
+  ".nd.exp",
+  "Picked person for someone who can\u2019t edit \u2014 no Change"
+ ],
+ [
+  "change-empty",
+  "OC34-ChangeManagerEmpty",
+  ".nd.exp",
+  "Change manager, nothing typed: A\u2013Z list, current manager ticked"
+ ],
+ [
+  "change-typed",
+  "OC09-ChangeManager",
+  ".nd.exp",
+  "Change manager, typed \u201cJ\u201d: list narrows, scrolls"
+ ],
+ [
+  "edit-bar",
+  "OC33-EditMode",
+  ".ebar",
+  "Edit mode bar: Editing reporting lines \u00b7 line \u00b7 Done"
+ ],
+ [
+  "node-grip",
+  "OC33-EditMode",
+  ".nd:has(.grip)",
+  "Card in edit mode \u2014 grip on the right"
+ ],
+ [
+  "drag",
+  "OC11-Drag",
+  ".nd.drag",
+  "Dragged card \u2014 level 4 shadow, tilted \u22121.5\u00b0"
+ ],
+ [
+  "drop-target",
+  "OC11-Drag",
+  ".nd.drop",
+  "Drop target \u2014 dashed accent-ring + accent-subtle"
+ ],
+ [
+  "ghost",
+  "OC11-Drag",
+  ".nd.ghost",
+  "Where the dragged card was \u2014 dashed outline"
+ ],
+ [
+  "toast",
+  "OC12-Dropped",
+  ".oc-toast",
+  "Toast \u201cManager changed\u201d \u2014 white, bottom left, green tick"
+ ],
+ [
+  "no-manager",
+  "OC13-NoManager",
+  ".oc-grp",
+  "People with no manager \u2014 dashed group with \u201cNo manager \u00b7 2\u201d"
+ ],
+ [
+  "skeleton",
+  "OC14-Loading",
+  ".sk",
+  "Loading card"
+ ],
+ [
+  "only-you",
+  "OC15-OnlyYou",
+  ".oc-empty",
+  "Only you: title, line, Add person"
+ ],
+ [
+  "error",
+  "OC16-Error",
+  ".oc-empty",
+  "Couldn\u2019t load \u2014 on white, something-broke"
+ ],
+ [
+  "dept-node",
+  "OC24-Departments",
+  ".nd:nth-of-type(2)",
+  "Department card: icon tile + name, lead, \u201cDepartment \u00b7 n people\u201d"
+ ],
+ [
+  "company-node",
+  "OC24-Departments",
+  ".nd:has(.ocn)",
+  "Company card (root)"
+ ],
+ [
+  "dept-open",
+  "OC25-DepartmentPicked",
+  ".pc-card.usel",
+  "Picked department: lead, part of, inside, first 5 people, See all, Open in People"
+ ],
+ [
+  "team-node",
+  "OC26-Teams",
+  ".nd:nth-of-type(3)",
+  "Team card"
+ ],
+ [
+  "ai-panel",
+  "OC19-AIPanel",
+  "aside.ap",
+  "AI panel open \u2014 the canvas viewport is narrower, nothing else moves"
+ ]
+]

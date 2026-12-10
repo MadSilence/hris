@@ -147,3 +147,23 @@ describe("home's arrangement", () => {
     expect(holesBeforeLast(ROLE_DEFAULTS.EMPLOYEE)).toBe(0);
   });
 });
+
+describe("a widget of several of a kind (a report on Home)", () => {
+  const REPORT = { ...w("report-headcount"), instance: true };
+
+  it("is never added to a home by itself", () => {
+    const placed = arrangeHome([...ALL, REPORT], [{ id: "my-time-off", hidden: false, size: "M", col: 1, row: 1 }], "EMPLOYEE");
+    expect(placed.map((p) => p.widget.id)).not.toContain("report-headcount");
+  });
+
+  it("stands where the person put it", () => {
+    const stored = [{ id: "report-headcount", hidden: false, size: "L" as const, col: 1, row: 1 }];
+    expect(shape(arrangeHome([...ALL, REPORT], stored, "EMPLOYEE"))).toContain("report-headcount:L");
+  });
+
+  it("is forgotten, not kept hidden, once taken off", () => {
+    const stored = [{ id: "report-headcount", hidden: false, size: "M" as const, col: 1, row: 1 }];
+    const placed = removeWidget(arrangeHome([...ALL, REPORT], stored, "EMPLOYEE"), "report-headcount");
+    expect(toPlacements(placed, [...ALL, REPORT], stored).map((p) => p.id)).not.toContain("report-headcount");
+  });
+});

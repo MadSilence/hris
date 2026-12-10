@@ -7,7 +7,8 @@ import type { FilterDTO } from "@/models/user/fields";
  */
 export type ReportDataset = "PEOPLE" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "REVIEWS" | "SALARY";
 
-export type ReportShape = "TABLE" | "AGGREGATE" | "SERIES" | "FLOW";
+/** `CHANGES`: who changed which of the `columns` fields in a range — before, after, on which day. */
+export type ReportShape = "TABLE" | "AGGREGATE" | "SERIES" | "FLOW" | "CHANGES";
 
 /** Continuous values made into a dimension. The bands are fixed lists in Java, not configuration. */
 export type ReportBucket = "MONTH" | "QUARTER" | "YEAR" | "TENURE_BANDS" | "AGE_BANDS" | "NUMBER_RANGES";
@@ -24,7 +25,13 @@ export type ReportRelativeDate =
   | "END_OF_LAST_YEAR"
   | "START_OF_THIS_YEAR"
   | "SAME_DATE_LAST_YEAR"
-  | "SAME_DATE_LAST_MONTH";
+  | "SAME_DATE_LAST_MONTH"
+  | "SAME_DATE_LAST_QUARTER"
+  | "START_OF_THIS_MONTH"
+  | "START_OF_THIS_QUARTER"
+  | "START_OF_LAST_MONTH"
+  | "START_OF_LAST_QUARTER"
+  | "START_OF_LAST_YEAR";
 
 /** Who the report is about: the People table's filters. */
 export type ReportPopulation = {
@@ -45,16 +52,22 @@ export type ReportMeasure = {
   field?: string | null;
 };
 
-/** A date, fixed (`YYYY-MM-DD`) or relative; exactly one of the two. */
+/**
+ * A date, fixed (`YYYY-MM-DD`) or relative; exactly one of the two. `offset` moves it by an ISO period — `-P29D`,
+ * `+P8W` — so "the last 30 days" is `TODAY` with `-P29D`.
+ */
 export type ReportDateRef = {
   date?: string | null;
   relative?: ReportRelativeDate | null;
+  offset?: string | null;
 };
 
 export type ReportRange = {
   from?: ReportDateRef | null;
   to?: ReportDateRef | null;
   step?: ReportStep | null;
+  /** A rolling window: each step counts the `window` ending on it (a year's turnover, month by month). */
+  window?: ReportStep | null;
 };
 
 /** `compareTo`: a second date the same report is run on, shown beside it. */

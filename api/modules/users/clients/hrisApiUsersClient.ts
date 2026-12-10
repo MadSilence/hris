@@ -5,6 +5,7 @@ import { userMapper } from "@/api/modules/users/mappers/userMapper";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { User } from "@/models/user/User";
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
+import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 import { CreateResponse } from "@/api/models/misc";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
 
@@ -123,12 +124,16 @@ export type UpdateUserPayload = {
   preferredName?: string;
   /** SHE / HE / THEY; an empty string clears it ("not said"). */
   pronouns?: string;
+  /** WOMAN / MAN; an empty string clears it ("not stated"). */
+  gender?: string;
+  /** The last day of a fixed-term contract; emptied by naming it in `clear`. */
+  contractEnd?: string;
   /** The version the profile was opened at. */
   version?: number;
 };
 
-/** The references `PATCH /users/{id}` can empty — by name, because a null value means "leave it alone". */
-export type PatchUserClearable = "managerId" | "jobId" | "officeId" | "legalEntityId";
+/** The values `PATCH /users/{id}` can empty — by name, because a null value means "leave it alone". */
+export type PatchUserClearable = "managerId" | "jobId" | "officeId" | "legalEntityId" | "contractEnd";
 
 /**
  * `PATCH /users/{id}` — everything the profile edits, in one request and one transaction. Omitted means
@@ -316,16 +321,12 @@ export class HrisApiUsersClient {
     return hrisApiClient.get<OrgChartUser[]>(`${this.BASE_PATH}/org-chart`);
   }
 
-  async setManager(userId: string, managerId: string | null): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${userId}/manager`, { managerId });
+  async orgChartUnits(type: OrgChartUnitType): Promise<OrgChartUnit[]> {
+    return hrisApiClient.get<OrgChartUnit[]>(`${this.BASE_PATH}/org-chart/units?type=${type}`);
   }
 
-  /**
-   * Puts `managerId` between the person and their current manager — both reporting lines change in
-   * one transaction on the server, so this is one call and not two `setManager`s.
-   */
-  async insertManagerAbove(userId: string, managerId: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${userId}/manager/insert-above`, { managerId });
+  async setManager(userId: string, managerId: string | null): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/${userId}/manager`, { managerId });
   }
 }
 

@@ -1,5 +1,6 @@
 import {
   buildAudienceFields,
+  isListOperator,
   isNegativeOperator,
   operatorsForField,
 } from "./fieldCatalog";
@@ -87,7 +88,27 @@ describe("operatorsForField", () => {
       operatorsForField(
         reference({ id: "sys:team", valueSource: "teams", cardinality: "MANY" }),
       ),
-    ).toEqual(["eq", "in", "has_any", "not_has_any"]);
+    ).toEqual(["eq", "in", "has_any", "not_has_any", "in_subtree"]);
+  });
+
+  it("offers including sub-units on the units that nest, and only there", () => {
+    expect(operatorsForField(reference({ id: "sys:department", valueSource: "departments" }))).toEqual([
+      "eq",
+      "neq",
+      "in",
+      "not_in",
+      "in_subtree",
+    ]);
+    expect(operatorsForField(reference({ id: "sys:office", valueSource: "offices" }))).not.toContain("in_subtree");
+    expect(
+      operatorsForField(reference({ id: "sys:calendar", valueSource: "calendars", cardinality: "MANY" })),
+    ).not.toContain("in_subtree");
+  });
+
+  it("leaves sub-units out where the consumer cannot read them", () => {
+    expect(
+      operatorsForField(reference({ id: "sys:department", valueSource: "departments" }), { subUnits: false }),
+    ).not.toContain("in_subtree");
   });
 
   it("keeps manager on single-value operators — there is no multi people-picker", () => {
@@ -132,6 +153,17 @@ describe("isNegativeOperator", () => {
     expect(isNegativeOperator("in")).toBe(false);
     expect(isNegativeOperator("has_any")).toBe(false);
     expect(isNegativeOperator("between")).toBe(false);
+    expect(isNegativeOperator("in_subtree")).toBe(false);
+  });
+});
+
+describe("isListOperator", () => {
+  it("takes a list for the set operators and including sub-units", () => {
+    for (const op of ["in", "has_any", "not_in", "not_has_any", "in_subtree"] as const) {
+      expect(isListOperator(op)).toBe(true);
+    }
+    expect(isListOperator("eq")).toBe(false);
+    expect(isListOperator(null)).toBe(false);
   });
 });
 

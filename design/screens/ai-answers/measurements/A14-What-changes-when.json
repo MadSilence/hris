@@ -1,0 +1,415 @@
+{
+ "title": "18 · What changes when: from → to, from which date and who changed it; one in effect, one scheduled",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1201,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1211,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1251,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1281,
+   "y": 17,
+   "w": 297,
+   "h": 22,
+   "text": "What changes when",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1582,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1590,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1622,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1630,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1662,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1670,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1457,
+   "y": 76,
+   "w": 229,
+   "h": 40,
+   "text": "Why did my manager change?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 136,
+   "w": 393,
+   "h": 40,
+   "text": "Your manager changed on 1 December, when Design and People were reorganized. Your team changes on 1 January.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1293,
+   "y": 188,
+   "w": 393,
+   "h": 172,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.chg2 > span.rail > i",
+   "x": 1310,
+   "y": 213,
+   "w": 10,
+   "h": 10,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.chg2 > span.rail > em",
+   "x": 1314,
+   "y": 227,
+   "w": 2,
+   "h": 39,
+   "bg": "rgb(234, 234, 236) (--gray-100)"
+  },
+  {
+   "sel": "div.chg2 > span > b",
+   "x": 1335,
+   "y": 208,
+   "w": 169,
+   "h": 20,
+   "text": "Manager",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "span > b > span.tag2.now",
+   "x": 1400,
+   "y": 208,
+   "w": 36,
+   "h": 20,
+   "text": "Now",
+   "font": "Inter 11px/20px 600",
+   "color": "rgb(19, 92, 58) (--status-approved-text)",
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.chg2 > span > span.ft",
+   "x": 1335,
+   "y": 230,
+   "w": 169,
+   "h": 16,
+   "text": "→ Sarah Wilson",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)"
+  },
+  {
+   "sel": "span > span.ft > s",
+   "x": 1335,
+   "y": 230,
+   "w": 69,
+   "h": 16,
+   "text": "Mark Davis",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.chg2 > span > div.by",
+   "x": 1335,
+   "y": 250,
+   "w": 169,
+   "h": 16,
+   "text": "From Tue, 1 Dec",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.chg2 > span.rail > i.soon",
+   "x": 1310,
+   "y": 287,
+   "w": 10,
+   "h": 10,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "2px solid rgb(110, 22, 48) (--accent)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.chg2 > span > b",
+   "x": 1335,
+   "y": 282,
+   "w": 126,
+   "h": 20,
+   "text": "Team",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "span > b > span.tag2.soon",
+   "x": 1378,
+   "y": 282,
+   "w": 69,
+   "h": 20,
+   "text": "Scheduled",
+   "font": "Inter 11px/20px 600",
+   "color": "rgb(11, 82, 87) (--status-scheduled-text)",
+   "bg": "rgb(227, 243, 243) (--status-scheduled-bg)",
+   "radius": "6px",
+   "padding": "0px 6px"
+  },
+  {
+   "sel": "div.chg2 > span > span.ft",
+   "x": 1335,
+   "y": 304,
+   "w": 126,
+   "h": 16,
+   "text": "→ Web app",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)"
+  },
+  {
+   "sel": "span > span.ft > s",
+   "x": 1335,
+   "y": 304,
+   "w": 51,
+   "h": 16,
+   "text": "Platform",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.chg2 > span > div.by",
+   "x": 1335,
+   "y": 324,
+   "w": 126,
+   "h": 16,
+   "text": "From Fri, 1 Jan",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1293,
+   "y": 378,
+   "w": 143,
+   "h": 32,
+   "text": "Open my profile",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1409,
+   "y": 386,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1247,
+   "y": 1008,
+   "w": 447,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1262,
+   "y": 1017,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1380,
+   "y": 1023,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1262,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1292,
+   "y": 1057,
+   "w": 238,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1550,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1560,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1600,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1610,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1650,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1660,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

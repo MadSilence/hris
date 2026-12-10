@@ -8,6 +8,8 @@ import type { CreateResponse } from "@/api/models/misc";
 import type {
   ReportCreateRequest,
   ReportDTO,
+  ReportOverviewChoiceRequest,
+  ReportOverviewDTO,
   ReportPublishedDTO,
   ReportPublishRequest,
   ReportShareDTO,
@@ -60,11 +62,20 @@ export async function unshareReportAction(input: { id: string; shareId: string }
   return run("unshareReportAction", () => hrisApiReportsService.unshare(input.id, input.shareId));
 }
 
-/** The token in the answer is shown once — only its hash is kept. */
 export async function publishReportAction(input: { id: string; body: ReportPublishRequest }): Promise<ActionResult<ReportPublishedDTO>> {
   return run("publishReportAction", () => hrisApiReportsService.publish(input.id, input.body));
 }
 
 export async function revokeReportPublicationAction(publicationId: string): Promise<ActionResult<void>> {
   return run("revokeReportPublicationAction", () => hrisApiReportsService.revokePublication(publicationId));
+}
+
+/** A ready report saved as the caller's own report — the way it is shared or published, having no id of its own. */
+export async function copyReadyReportAction(key: string): Promise<ActionResult<ReportDTO>> {
+  return run("copyReadyReportAction", () => hrisApiReportsService.copyTemplate(key));
+}
+
+/** The four numbers on Overview, in order; an empty list goes back to the default. Answers with them counted. */
+export async function chooseOverviewNumbersAction(input: ReportOverviewChoiceRequest): Promise<ActionResult<ReportOverviewDTO>> {
+  return run("chooseOverviewNumbersAction", () => hrisApiReportsService.chooseOverview(input));
 }

@@ -32,6 +32,8 @@ export type UserDTO = {
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;
+  /** `sys:contract_end` — the last day of a fixed-term contract; absent for an open-ended one. */
+  contractEnd?: string | null;
   terminationDate?: string | null;
   /** `sys:date_of_birth` — HR-only; absent when the reader may not see it. */
   dateOfBirth?: string | null;
@@ -39,6 +41,8 @@ export type UserDTO = {
   preferredName?: string | null;
   /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent when not said or not for this reader. */
   pronouns?: string | null;
+  /** `sys:gender` — WOMAN / MAN (`models/user/gender`); absent when not stated or not for this reader. */
+  gender?: string | null;
   lastLoginAt: string;
   avatarUrl: string | null;
   createdAt: string;

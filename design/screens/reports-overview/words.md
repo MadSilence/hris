@@ -1,0 +1,697 @@
+# reports-overview — every string on the frames
+
+Taken from the boards, frame by frame, in reading order. It includes the sample data (people's names, numbers, report names) so that nothing on a frame is left unexplained; the interface words proper are in `spec.md` → Words. English, sentence case; the code translates them.
+
+## RP01-Overview
+_1 · Overview_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+
+## RP02-OverviewPanel
+_2 · Overview, with the AI panel open: two cards in a row stay, captions go under the numbers_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Who in Design is out next week?
+- Three people in Design are out next week, 7–11 Dec.
+- AL
+- Anna Lee
+- Annual leave
+- Mon 7 – Fri 11 Dec
+- EB
+- Emma Brown
+- from Tue 8 Dec · back 4 Jan
+- LG
+- Lucy Green
+- Personal day
+- Wed 9 Dec
+- Open in Calendar
+- About: Reports
+- Ask, search or tell noddo what to do
+
+## RP03-OverviewScrolled
+_3 · Overview while scrolling: chips and the category name stay in place_
+
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- All 12 reports
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+
+## RP26-OverviewWholePage
+_26 · The whole Overview page: the numbers, what you pinned, then seven categories with their first four reports_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Who leaves, how many and why.
+- All 8 reports
+- Turnover rate
+- Turnover is down to 4.4% · rolling 12 months
+- Leavers by reason
+- Most people who left chose to · last 12 months
+- Share
+- Voluntary
+- End of contract
+- Involuntary
+- Turnover rate by department
+- Sales loses people the fastest · rolling 12 months
+- How long leavers stayed
+- Four leavers stayed under a year · last 12 months
+- How much people are away, and how much leave is piling up.
+- Absence rate by month
+- Absence peaks in August · last 12 months
+- Unused leave by department
+- Engineering holds the most unused leave · today
+- 412 days
+- 251 days
+- 148 days
+- 96 days
+- Absence days by month
+- August had the most days away · all leave types, last 12 months
+- No time off in the last 6 months
+- 8 people · today
+- Name
+- Team
+- Last time off
+- CH
+- Chris Hall
+- 2 May
+- EB
+- Emma Brown
+- 18 Apr
+- MC
+- Mark Cooper
+- 3 Apr
+- LG
+- Lucy Green
+- 20 Mar
+- BK
+- Ben King
+- 6 Mar
+- Hours worked and what they cost.
+- All 5 reports
+- Hours by week
+- The team worked 6,940 hours last week · last 8 weeks
+- Overtime by department
+- Operations has the most overtime · last 30 days
+- Hours by department
+- Engineering logged a third of all hours · last 30 days
+- Average hours per person by week
+- People work about 38.6 hours a week · last 8 weeks
+- Onboarding and offboarding: how they run for people who join and leave.
+- Onboardings running now
+- 3 onboardings · today
+- Template
+- Tasks done
+- DM
+- Daniel Moore
+- Engineer onboarding
+- 1 of 11
+- JS
+- Jack Scott
+- Sales onboarding
+- 9 of 14
+- NW
+- Nina Ward
+- General onboarding
+- 4 of 14
+- Finished on time
+- Most processes end on time · last 12 months
+- finished on time
+- 38 of 45 processes
+- Dec 2025
+- Nov 2026
+- Days to complete by template
+- Onboarding takes 12 days on average · last 12 months
+- 15 days
+- 12 days
+- 9 days
+- Offboarding
+- 6 days
+- Overdue tasks by manager
+- 9 tasks are overdue · today
+- Peter Clark
+- John Smith
+- What the company pays, and how pay changes. Each currency on its own.
+- Payroll by month
+- Payroll grew 10% in a year · EUR, last 12 months
+- Payroll by department
+- Engineering is 41% of payroll · EUR, November 2026
+- €186k
+- €98k
+- €61k
+- €52k
+- €34k
+- Median salary by level
+- A lead earns almost three times a junior · EUR, today
+- Lead
+- Senior
+- Middle
+- Junior
+- Pay raises by month
+- Most raises came in August · last 12 months
+
+## RP28-NumbersMenu
+_28 · The sliders button on the numbers: choose which four numbers stay on top_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Numbers on top
+- Four fit here. Untick one to add another.
+- Hires and leavers
+- Turnover
+- Absence rate
+- People away today
+- Average tenure
+
+## RP29-OverviewOwnPage
+_29 · Overview as your own page: the numbers and what you pinned (no Templates tab for now)_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- Your own page: the reports you pinned. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- Turnover rate
+- Turnover is down to 4.4% · rolling 12 months
+
+## RP19-Loading
+_19 · Loading: the page frame shows at once, cards fill in_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Who works here today, and how the company is built.
+- All 12 reports
+
+## RP20-CardFailed
+_20 · One report failed: its card says so, the rest work_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- This report did not load
+- The other reports are fine.
+- Try again
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+
+## RP21-NoAccess
+_21 · No access to Reports_
+
+- Reports
+- You do not have access to Reports
+- Ask an admin for access.
+- Go to Home
+
+## RP18-SearchNothingFound
+_18 · Search with nothing found_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- payroll by cost centre
+- No reports match “payroll by cost centre”
+- Try another word, or make this report yourself.
+- Clear search
+
+## RP22-LongNames
+_22 · A very long report name and long labels_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount by department, office and legal entity for the board meeting in December, with last year beside it
+- Headcount by department · today
+- Live
+- Customer success and account management
+- Engineering
+- Sales
+- Shared with 3 teams
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+
+## RP94-Small1280
+_94 · Small screen (MacBook Air 13, 1280 × 832) · Overview: the same layout as with the AI panel open — two cards in a row, captions under the numbers, chips scroll sideways_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires

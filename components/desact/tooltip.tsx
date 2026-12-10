@@ -4,6 +4,7 @@ import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
 import { cn } from "@/lib/cn";
+import { WINDOW_EDGE } from "./popover";
 
 /*
  * A tooltip: an explanation only. Light — the one exception to the dark overlay surfaces. `title` adds a first line.
@@ -40,6 +41,7 @@ function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimiti
 function TooltipContent({
   className,
   sideOffset = 8,
+  collisionPadding = WINDOW_EDGE,
   title,
   children,
   ...props
@@ -53,6 +55,7 @@ function TooltipContent({
         data-slot="tooltip-content"
         data-motion="menu"
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           "z-50 w-fit max-w-[240px] origin-(--radix-tooltip-content-transform-origin) break-words",
           "rounded-popover border border-divider bg-overlay px-3 py-2 text-hint text-secondary shadow-popover",

@@ -42,13 +42,16 @@ const what = (item: Celebration, t: HomeT) =>
 
 /** Confetti in the corner, only when someone celebrates today. Decoration, hidden from readers. */
 const Confetti: React.FC = () => (
-  <svg viewBox="0 0 200 110" fill="none" aria-hidden className="pointer-events-none absolute -top-1 -right-2 h-[88px] w-[160px]">
-    <circle cx="150" cy="30" r="11" fill="none" stroke="var(--accent)" strokeWidth="5" />
-    <circle cx="186" cy="74" r="4.5" fill="none" stroke="var(--ink)" strokeWidth="3" />
-    <circle cx="108" cy="16" r="4" fill="var(--confetti-2)" />
-    <rect x="170" y="8" width="12" height="4.5" rx="2.25" fill="var(--confetti-2)" transform="rotate(-30 176 10)" />
-    <path d="M160 92l5 8h-10z" fill="var(--confetti-light)" />
-  </svg>
+  // A clip of its own, the card's shape: the pieces never land on the band, whatever the card around them does.
+  <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-widget">
+    <svg viewBox="0 0 200 110" fill="none" className="absolute -top-1 -right-2 h-[88px] w-[160px]">
+      <circle cx="150" cy="30" r="11" fill="none" stroke="var(--accent)" strokeWidth="5" />
+      <circle cx="186" cy="74" r="4.5" fill="none" stroke="var(--ink)" strokeWidth="3" />
+      <circle cx="108" cy="16" r="4" fill="var(--confetti-2)" />
+      <rect x="170" y="8" width="12" height="4.5" rx="2.25" fill="var(--confetti-2)" transform="rotate(-30 176 10)" />
+      <path d="M160 92l5 8h-10z" fill="var(--confetti-light)" />
+    </svg>
+  </span>
 );
 
 /** Whether today's people show as faces and a count rather than by name: Small and Medium name up to two, Large up to three. */

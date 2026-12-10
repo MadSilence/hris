@@ -41,16 +41,19 @@ import { AmountText, PayPeriodsDialog } from "../payPeriods/PayPeriodsDialog";
 import { usePayPeriodReport, useSalariesReport } from "../hooks/useSalaryPage";
 import { TotalsByCurrencyDialog } from "./TotalsByCurrencyDialog";
 import {
+  DATE_FIT,
+  MONEY_FIT,
   NumberCell,
+  OPEN_TRACK,
+  OTHER_FIT,
+  PERSON_FIT,
   OpenToggle,
-  PAY_PERIOD_GRID,
-  PAY_PERIOD_MIN,
   PersonCell,
-  SALARIES_GRID,
-  SALARIES_MIN,
+  SALARY_COLUMNS,
   SalaryGrid,
   SalaryGroupSection,
   SalarySkeletonRow,
+  TOTAL_COLUMNS,
   profileTab,
 } from "./SalaryTable";
 import { availableSalaryGroupings, groupSalaryRows, type SalaryGrouping } from "./salaryGrouping";
@@ -315,13 +318,12 @@ function PayPeriodTab({
     },
   });
   const columns = [
-    { key: "person", label: t("page.person"), icon: UserIcon },
-    { key: "toBePaid", label: t("page.toBePaid"), icon: Wallet01Icon, align: "end" as const },
-    { key: "salary", label: t("page.salary"), icon: Coins01Icon, align: "end" as const },
-    { key: "takenOff", label: t("page.takenOff"), icon: MinusSignCircleIcon, align: "end" as const },
-    { key: "added", label: t("page.added"), icon: PlusSignCircleIcon, align: "end" as const },
-    { key: "open", label: "" },
-    { key: "rest", label: "" },
+    { key: "person", label: t("page.person"), icon: UserIcon, fit: PERSON_FIT },
+    { key: "toBePaid", label: t("page.toBePaid"), icon: Wallet01Icon, align: "end" as const, fit: MONEY_FIT },
+    { key: "salary", label: t("page.salary"), icon: Coins01Icon, align: "end" as const, fit: MONEY_FIT },
+    { key: "takenOff", label: t("page.takenOff"), icon: MinusSignCircleIcon, align: "end" as const, fit: MONEY_FIT },
+    { key: "added", label: t("page.added"), icon: PlusSignCircleIcon, align: "end" as const, fit: MONEY_FIT },
+    { key: "open", label: "", fit: OPEN_TRACK },
   ];
 
   const row = (r: SalaryPayPeriodRowDTO) => {
@@ -329,7 +331,7 @@ function PayPeriodTab({
     const open = opened === key;
     const m = (amount: number, signed = false) => money({ amount, currency: r.currency }, { signed });
     const body = (
-      <div data-grid-row="body" role="row" className="group/row" style={{ gridTemplateColumns: PAY_PERIOD_GRID }}>
+      <div data-grid-row="body" role="row" className="group/row" style={{ gridTemplateColumns: SALARY_COLUMNS }}>
         <PersonCell person={r.person} link />
         <NumberCell className="font-semibold text-primary">{m(r.toBePaid)}</NumberCell>
         <NumberCell className="text-secondary">{m(r.salary)}</NumberCell>
@@ -340,7 +342,6 @@ function PayPeriodTab({
           <AmountText amount={r.added} text={r.added === 0 ? null : m(r.added, true)} />
         </span>
         <OpenToggle open={open} label={t("page.openRow", { name: r.person.fullName })} onClick={() => setOpened(open ? null : key)} />
-        <span />
       </div>
     );
     if (!open) return <div key={key}>{body}</div>;
@@ -379,7 +380,6 @@ function PayPeriodTab({
       <AmountText key="t" amount={-Math.abs(total.takenOff)} text={total.takenOff === 0 ? null : m(-Math.abs(total.takenOff), true)} />,
       <AmountText key="a" amount={total.added} text={total.added === 0 ? null : m(total.added, true)} />,
       <span key="o" />,
-      <span key="r" />,
     ];
   };
 
@@ -391,15 +391,14 @@ function PayPeriodTab({
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
         <SalaryGrid
           columns={columns}
-          template={PAY_PERIOD_GRID}
-          minWidth={PAY_PERIOD_MIN}
+          measureKey={data}
           overlay={state.overlay}
           label={t("page.tabs.payPeriod")}
           footer={
             data && totals.length > 0 ? (
               <PinnedTotal
                 className="-mx-3"
-                gridTemplate={PAY_PERIOD_GRID}
+                gridTemplate={TOTAL_COLUMNS}
                 rows={shownTotals.map((total) => ({
                   key: total.currency,
                   label: t("page.total", { currency: total.currency }),
@@ -416,7 +415,7 @@ function PayPeriodTab({
           }
         >
           {state.loading
-            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={PAY_PERIOD_GRID} cells={4} />)
+            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} cells={4} />)
             : groups
               ? groups.map((g) => (
                   <SalaryGroupSection
@@ -493,12 +492,11 @@ function SalariesTab({
   });
   const year = view.unit === "YEAR";
   const columns = [
-    { key: "person", label: t("page.person"), icon: UserIcon },
-    { key: "salary", label: t("page.salary"), icon: Coins01Icon },
-    { key: "raise", label: t("page.lastRaise"), icon: ChartIncreaseIcon },
-    { key: "since", label: t("page.since"), icon: Calendar03Icon },
-    { key: "next", label: t("page.nextChange"), icon: CalendarClockIcon },
-    { key: "rest", label: "" },
+    { key: "person", label: t("page.person"), icon: UserIcon, fit: PERSON_FIT },
+    { key: "salary", label: t("page.salary"), icon: Coins01Icon, fit: MONEY_FIT },
+    { key: "raise", label: t("page.lastRaise"), icon: ChartIncreaseIcon, fit: OTHER_FIT },
+    { key: "since", label: t("page.since"), icon: Calendar03Icon, fit: DATE_FIT },
+    { key: "next", label: t("page.nextChange"), icon: CalendarClockIcon, fit: OTHER_FIT },
   ];
   // Year is a month × 12; an hourly person stays "€30 an hour" in both.
   const scaled = (amount: number, currency: string, basis: "MONTH" | "HOUR") =>
@@ -513,7 +511,7 @@ function SalariesTab({
       data-grid-row="body"
       role="row"
       className="group/row cursor-pointer outline-none focus-visible:shadow-focus"
-      style={{ gridTemplateColumns: SALARIES_GRID }}
+      style={{ gridTemplateColumns: SALARY_COLUMNS }}
     >
       <PersonCell person={r.person} />
       <NumberCell start className="font-semibold text-primary">{scaled(r.current.amount, r.current.currency, r.current.basis)}</NumberCell>
@@ -537,7 +535,6 @@ function SalariesTab({
           ? t("page.nextOn", { amount: scaled(r.next.amount, r.next.currency, r.current.basis), date: formatDate(r.next.effectiveFrom) })
           : t("none")}
       </NumberCell>
-      <span />
     </Link>
   );
 
@@ -553,15 +550,14 @@ function SalariesTab({
       <div className="mt-4 -mx-(--edge) flex min-h-0 flex-1 flex-col [--edge:var(--page-padding-narrow)] xl:[--edge:var(--page-padding)]">
         <SalaryGrid
           columns={columns}
-          template={SALARIES_GRID}
-          minWidth={SALARIES_MIN}
+          measureKey={data}
           overlay={state.overlay}
           label={t("page.tabs.salaries")}
           footer={
             data && totals.length > 0 ? (
               <PinnedTotal
                 className="-mx-3"
-                gridTemplate={SALARIES_GRID}
+                gridTemplate={TOTAL_COLUMNS}
                 rows={shownTotals.map((total) => ({
                   key: total.currency,
                   label: t("page.total", { currency: total.currency }),
@@ -573,7 +569,6 @@ function SalariesTab({
                     <span key="r" />,
                     <span key="d" />,
                     <span key="n" />,
-                    <span key="x" />,
                   ],
                 }))}
                 footer={
@@ -586,7 +581,7 @@ function SalariesTab({
           }
         >
           {state.loading
-            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} template={SALARIES_GRID} cells={4} start />)
+            ? Array.from({ length: 12 }).map((_, i) => <SalarySkeletonRow key={i} index={i} cells={4} start />)
             : groups
               ? groups.map((g) => (
                   <SalaryGroupSection

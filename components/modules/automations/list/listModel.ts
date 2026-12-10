@@ -1,35 +1,14 @@
-import type { AutomationSummary, TriggerSpec } from "@/models/automations";
-
-/** The status chips of the list: single choice. */
-export type StatusChip = "ALL" | "ACTIVE" | "PAUSED" | "DRAFT";
-export const STATUS_CHIPS: StatusChip[] = ["ALL", "ACTIVE", "PAUSED", "DRAFT"];
-
-/**
- * What a trigger is, as a key of the `automations` catalogue's `trigger` words: an event trigger is its event, a
- * date trigger on a picked date is `FIXED_DATE`. The "Starts when" filter groups by it.
- */
-export type TriggerKey =
-  | Exclude<TriggerSpec["type"], "EVENT">
-  | NonNullable<TriggerSpec["event"]>
-  | "FIXED_DATE";
-
-export const triggerKey = (trigger: TriggerSpec | null | undefined): TriggerKey | null => {
-  if (!trigger) return null;
-  if (trigger.type === "EVENT") return trigger.event ?? null;
-  if (trigger.type === "DATE_OFFSET" && trigger.field === "FIXED") return "FIXED_DATE";
-  return trigger.type;
-};
+import type { AutomationSummary } from "@/models/automations";
 
 /** The kind chips: an agent is a flow with an AI step; everything the server keeps today is a flow. */
 export type KindChip = "ALL" | "AGENT" | "FLOW";
 export const KIND_CHIPS: KindChip[] = ["ALL", "AGENT", "FLOW"];
 
-export type ListFilters = { q: string; kind: KindChip; chip: StatusChip; startsWhen: TriggerKey | null };
+export type ListFilters = { q: string; kind: KindChip };
 
-export const EMPTY_FILTERS: ListFilters = { q: "", kind: "ALL", chip: "ALL", startsWhen: null };
+export const EMPTY_FILTERS: ListFilters = { q: "", kind: "ALL" };
 
-export const isFiltered = (filters: ListFilters) =>
-  filters.q.trim() !== "" || filters.kind !== "ALL" || filters.chip !== "ALL" || filters.startsWhen !== null;
+export const isFiltered = (filters: ListFilters) => filters.q.trim() !== "" || filters.kind !== "ALL";
 
 /** Mine is what the reader owns; Company is everything they may see. */
 export type ListScope = "mine" | "company";
@@ -46,8 +25,6 @@ export const filterAutomations = (
   const q = filters.q.trim().toLowerCase();
   const kept = automations.filter((automation) => {
     if (filters.kind === "AGENT") return false;
-    if (filters.chip !== "ALL" && automation.status !== filters.chip) return false;
-    if (filters.startsWhen && triggerKey(automation.trigger) !== filters.startsWhen) return false;
     if (!q) return true;
     return [automation.name, automation.description ?? "", automation.owner?.name ?? ""].some((text) =>
       text.toLowerCase().includes(q),
@@ -56,16 +33,6 @@ export const filterAutomations = (
   if (!firstId) return kept;
   const first = kept.find((automation) => automation.id === firstId);
   return first ? [first, ...kept.filter((automation) => automation.id !== firstId)] : kept;
-};
-
-/** The triggers the automations on the list start from — the "Starts when" menu offers only those. */
-export const triggerKeysOf = (automations: AutomationSummary[]): TriggerKey[] => {
-  const keys = new Set<TriggerKey>();
-  automations.forEach((automation) => {
-    const key = triggerKey(automation.trigger);
-    if (key) keys.add(key);
-  });
-  return [...keys];
 };
 
 export type MenuItem =

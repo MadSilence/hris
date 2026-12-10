@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import {
+  chooseOverviewNumbersAction,
+  copyReadyReportAction,
   createReportAction,
   deleteReportAction,
   duplicateReportAction,
@@ -71,6 +73,25 @@ export const useDuplicateReport = () => {
   return useMutation({
     mutationFn: async (id: string) => unwrap(await duplicateReportAction(id)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.list }),
+  });
+};
+
+/** A ready report saved as the caller's own — the copy Share and publishing work on. */
+export const useCopyReadyReport = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (key: string) => unwrap(await copyReadyReportAction(key)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.list }),
+  });
+};
+
+/** The answer carries the new four already counted, so it replaces the plaque's read. */
+export const useChooseOverviewNumbers = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Parameters<typeof chooseOverviewNumbersAction>[0]) =>
+      unwrap(await chooseOverviewNumbersAction(input)),
+    onSuccess: (overview) => queryClient.setQueryData(reportQueryKeys.overview, overview),
   });
 };
 

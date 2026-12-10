@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Delete02Icon, MoreHorizontalIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/desact/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription } from "@/components/desact/dialog";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -27,12 +35,16 @@ export function AllChangesDialog({
   userId,
   canEdit,
   onChangeSalary,
+  onEditScheduled,
+  onCancelScheduled,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userId: string;
   canEdit: boolean;
   onChangeSalary: () => void;
+  onEditScheduled: () => void;
+  onCancelScheduled: () => void;
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
@@ -83,7 +95,14 @@ export function AllChangesDialog({
         ) : (
           <ScrollFade className="-mx-2 flex max-h-[min(440px,calc(100vh-22rem))] flex-col">
             {data.items.map((item, i) => (
-              <ChangeRow key={item.id} item={item} last={i === data.items.length - 1} money={money} formatDate={formatDate} />
+              <ChangeRow
+                key={item.id}
+                item={item}
+                last={i === data.items.length - 1}
+                money={money}
+                formatDate={formatDate}
+                menu={canEdit && item.scheduled ? <ScheduledMenu onEdit={onEditScheduled} onCancel={onCancelScheduled} /> : null}
+              />
             ))}
           </ScrollFade>
         )}
@@ -97,11 +116,13 @@ function ChangeRow({
   last,
   money,
   formatDate,
+  menu,
 }: {
   item: SalaryChangeItemDTO;
   last: boolean;
   money: ReturnType<typeof useMoney>["money"];
   formatDate: ReturnType<typeof useSalaryDate>;
+  menu: ReactNode;
 }) {
   const t = useTranslations("salary");
   const { percent } = useMoney();
@@ -145,7 +166,33 @@ function ChangeRow({
             <TruncatedText text={item.createdBy.fullName} className="text-body text-secondary" />
           </>
         ) : null}
+        {menu}
       </span>
     </div>
+  );
+}
+
+/** The scheduled change's Edit · Cancel, as on the panel's chip. */
+function ScheduledMenu({ onEdit, onCancel }: { onEdit: () => void; onCancel: () => void }) {
+  const t = useTranslations("salary");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t("panel.scheduledMenu")}
+        className="-my-1 flex size-7 shrink-0 items-center justify-center rounded-control text-tertiary outline-none hover:bg-card hover:text-primary focus-visible:shadow-focus"
+      >
+        <Icon icon={MoreHorizontalIcon} size="sm" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={4}>
+        <DropdownMenuItem onSelect={onEdit}>
+          <Icon icon={PencilEdit02Icon} size="sm" />
+          {t("panel.editScheduled")}
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={onCancel}>
+          <Icon icon={Delete02Icon} size="sm" />
+          {t("panel.cancelScheduled")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -1,0 +1,704 @@
+{
+ "title": "15 · Panel at 400 (window 1440): the same blocks, a little narrower — dates and facts still fit on one line",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1011,
+   "y": 410,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1021,
+   "y": 442,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1061,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1091,
+   "y": 17,
+   "w": 217,
+   "h": 22,
+   "text": "Who in Design is off next week?",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1312,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1320,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1352,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1360,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1392,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1400,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1176,
+   "y": 76,
+   "w": 240,
+   "h": 40,
+   "text": "Who in Design is off next week?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1065,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1072,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1103,
+   "y": 136,
+   "w": 313,
+   "h": 40,
+   "text": "in Design are off next week, 7–11 Dec.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.bd > p > b",
+   "x": 1103,
+   "y": 137,
+   "w": 89,
+   "h": 17,
+   "text": "Three people",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1103,
+   "y": 188,
+   "w": 313,
+   "h": 168,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.av.t-plum",
+   "x": 1119,
+   "y": 208,
+   "w": 32,
+   "h": 32,
+   "text": "AL",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.prow > span.nm > b",
+   "x": 1163,
+   "y": 204,
+   "w": 160,
+   "h": 20,
+   "text": "Anna Lee",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.prow > span.nm > span.pol",
+   "x": 1163,
+   "y": 226,
+   "w": 160,
+   "h": 18,
+   "text": "Annual leave",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span.pol > span.pm.m-ocean",
+   "x": 1163,
+   "y": 227,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(217, 232, 255)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.dr",
+   "x": 1347,
+   "y": 215,
+   "w": 53,
+   "h": 18,
+   "text": "7–11 Dec",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.av.t-teal",
+   "x": 1119,
+   "y": 256,
+   "w": 32,
+   "h": 32,
+   "text": "EB",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(10, 76, 81) (--tag-teal-text)",
+   "bg": "rgb(226, 237, 238) (--tag-teal-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.prow > span.nm > b",
+   "x": 1163,
+   "y": 252,
+   "w": 129,
+   "h": 20,
+   "text": "Emma Brown",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.prow > span.nm > span.pol",
+   "x": 1163,
+   "y": 274,
+   "w": 129,
+   "h": 18,
+   "text": "Annual leave",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span.pol > span.pm.m-ocean",
+   "x": 1163,
+   "y": 275,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(217, 232, 255)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.dr",
+   "x": 1316,
+   "y": 263,
+   "w": 84,
+   "h": 18,
+   "text": "8 Dec – 3 Jan",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.av.t-bronze",
+   "x": 1119,
+   "y": 304,
+   "w": 32,
+   "h": 32,
+   "text": "LG",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(88, 60, 12) (--tag-bronze-text)",
+   "bg": "rgb(239, 234, 226) (--tag-bronze-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.prow > span.nm > b",
+   "x": 1163,
+   "y": 300,
+   "w": 141,
+   "h": 20,
+   "text": "Lucy Green",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.prow > span.nm > span.pol",
+   "x": 1163,
+   "y": 322,
+   "w": 141,
+   "h": 18,
+   "text": "Personal day",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--gray-700)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.nm > span.pol > span.pm.m-bronze",
+   "x": 1163,
+   "y": 323,
+   "w": 16,
+   "h": 16,
+   "bg": "rgb(252, 231, 191)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.prow > span.dr",
+   "x": 1328,
+   "y": 311,
+   "w": 72,
+   "h": 18,
+   "text": "Wed, 9 Dec",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1103,
+   "y": 374,
+   "w": 152,
+   "h": 32,
+   "text": "Open in Calendar",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1228,
+   "y": 382,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1219,
+   "y": 422,
+   "w": 197,
+   "h": 40,
+   "text": "Who is Emma’s manager?",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1065,
+   "y": 478,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1072,
+   "y": 485,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1103,
+   "y": 482,
+   "w": 313,
+   "h": 20,
+   "text": "reports to .",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.bd > p > a",
+   "x": 1103,
+   "y": 483,
+   "w": 88,
+   "h": 17,
+   "text": "Emma Brown",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.bd > p > b",
+   "x": 1263,
+   "y": 483,
+   "w": 75,
+   "h": 17,
+   "text": "Peter Clark",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2",
+   "x": 1103,
+   "y": 514,
+   "w": 313,
+   "h": 193,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "12px 16px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > div.pc-top > span.av.t-ocean",
+   "x": 1119,
+   "y": 526,
+   "w": 44,
+   "h": 44,
+   "text": "PC",
+   "font": "Inter 15px/18px 600",
+   "color": "rgb(107, 107, 112) (--gray-600)",
+   "bg": "rgb(228, 235, 242) (--tag-ocean-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.pc-top > div > b",
+   "x": 1175,
+   "y": 529,
+   "w": 95,
+   "h": 20,
+   "text": "Peter Clark",
+   "font": "Inter 15px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.pc-top > div > span",
+   "x": 1175,
+   "y": 549,
+   "w": 95,
+   "h": 18,
+   "text": "Head of Design",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dt",
+   "x": 1119,
+   "y": 586,
+   "w": 96,
+   "h": 18,
+   "text": "Manager",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dd",
+   "x": 1227,
+   "y": 586,
+   "w": 173,
+   "h": 18,
+   "text": "John Smith",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "dl.facts > dd > span.av.t-teal",
+   "x": 1227,
+   "y": 586,
+   "w": 18,
+   "h": 18,
+   "text": "JS",
+   "font": "Inter 8px/18px 600",
+   "color": "rgb(10, 76, 81) (--tag-teal-text)",
+   "bg": "rgb(226, 237, 238) (--tag-teal-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dt",
+   "x": 1119,
+   "y": 612,
+   "w": 96,
+   "h": 18,
+   "text": "Team",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dd",
+   "x": 1227,
+   "y": 612,
+   "w": 173,
+   "h": 18,
+   "text": "Design",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dt",
+   "x": 1119,
+   "y": 638,
+   "w": 96,
+   "h": 18,
+   "text": "Local time",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dd",
+   "x": 1227,
+   "y": 638,
+   "w": 173,
+   "h": 18,
+   "text": "14:32 · Vilnius",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dt",
+   "x": 1119,
+   "y": 664,
+   "w": 96,
+   "h": 18,
+   "text": "Email",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2 > dl.facts > dd",
+   "x": 1227,
+   "y": 664,
+   "w": 173,
+   "h": 18,
+   "text": "peter.clark@acme.com",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > button.lnk",
+   "x": 1103,
+   "y": 725,
+   "w": 121,
+   "h": 32,
+   "text": "Open profile",
+   "font": "Inter 13px/normal 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.bd > button.lnk > svg.i16",
+   "x": 1197,
+   "y": 733,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRight02Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1103,
+   "y": 767,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1111,
+   "y": 775,
+   "w": 16,
+   "h": 16,
+   "icon": "Copy01Icon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.bd > div.acts.on > button",
+   "x": 1137,
+   "y": 767,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.acts.on > button > svg.i16",
+   "x": 1145,
+   "y": 775,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowReloadHorizontalIcon",
+   "color": "rgb(142, 142, 147)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1057,
+   "y": 796,
+   "w": 367,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1072,
+   "y": 805,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1190,
+   "y": 811,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1072,
+   "y": 845,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1102,
+   "y": 845,
+   "w": 163,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1275,
+   "y": 835,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1285,
+   "y": 845,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1325,
+   "y": 835,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1335,
+   "y": 845,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1375,
+   "y": 835,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1385,
+   "y": 845,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { EMPTY_FILTERS, filterAutomations, isPausedOwner, menuFor, pauseFixFor, triggerKey, triggerKeysOf } from "./listModel";
+import { EMPTY_FILTERS, filterAutomations, isPausedOwner, menuFor, pauseFixFor } from "./listModel";
 import { summary } from "./testSummary";
 
 describe("the ⋯ menu per status", () => {
@@ -60,13 +60,9 @@ describe("the filters", () => {
     summary({ id: "d", name: "Laptop order", status: "ACTIVE", trigger: { type: "DATE_OFFSET", field: "FIXED" } }),
   ];
 
-  it("keeps one status for a chip", () => {
-    expect(filterAutomations(list, { ...EMPTY_FILTERS, chip: "DRAFT" }).map((a) => a.id)).toEqual(["c"]);
-    expect(filterAutomations(list, { ...EMPTY_FILTERS, chip: "ACTIVE" }).map((a) => a.id)).toEqual(["a", "d"]);
-  });
-
-  it("keeps what starts the same way for Starts when", () => {
-    expect(filterAutomations(list, { ...EMPTY_FILTERS, startsWhen: "TIME_OFF_REQUESTED" }).map((a) => a.id)).toEqual(["b", "c"]);
+  it("keeps no flow for Agents: the server keeps flows only", () => {
+    expect(filterAutomations(list, { ...EMPTY_FILTERS, kind: "AGENT" })).toEqual([]);
+    expect(filterAutomations(list, { ...EMPTY_FILTERS, kind: "FLOW" })).toHaveLength(4);
   });
 
   it("searches the name, case aside", () => {
@@ -75,12 +71,5 @@ describe("the filters", () => {
 
   it("puts a fresh duplicate first", () => {
     expect(filterAutomations(list, EMPTY_FILTERS, "c").map((a) => a.id)).toEqual(["c", "a", "b", "d"]);
-  });
-
-  it("names a trigger by its event, or as a picked date", () => {
-    expect(triggerKey({ type: "EVENT", event: "PROCESS_COMPLETED" })).toBe("PROCESS_COMPLETED");
-    expect(triggerKey({ type: "DATE_OFFSET", field: "FIXED" })).toBe("FIXED_DATE");
-    expect(triggerKey({ type: "DATE_OFFSET", field: "HIRE_DATE" })).toBe("DATE_OFFSET");
-    expect(triggerKeysOf(list)).toEqual(["PERSON_HIRED", "TIME_OFF_REQUESTED", "FIXED_DATE"]);
   });
 });

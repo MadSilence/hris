@@ -194,6 +194,7 @@
     "in": "is any of",
     "not_in": "is none of",
     "has_any": "has any of",
+    "in_subtree": "is any of, including sub-units",
     "not_has_any": "has none of",
     "before": "is before",
     "after": "is after",
@@ -319,6 +320,7 @@
     "fields": {
       "hireDate": "Hire date",
       "probationEnd": "End of probation",
+      "contractEnd": "End of contract",
       "terminationDate": "Termination date",
       "dateOfBirth": "Date of birth",
       "manager": "Manager",
@@ -495,6 +497,7 @@
     "dateNoun": {
       "HIRE_DATE": "the hire date",
       "PROBATION_END": "the end of probation",
+      "CONTRACT_END": "the end of the contract",
       "LAST_WORKING_DAY": "the last working day",
       "DATE_OF_BIRTH": "their birthday"
     },

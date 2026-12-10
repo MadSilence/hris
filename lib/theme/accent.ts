@@ -245,6 +245,49 @@ export const isRedAccent = (stored: string | null | undefined): boolean => {
 /** Appearance's quiet line: the picked colour sits within 25° of the colour noddo uses for approvals. */
 export const isCloseToApproved = (stored: string | null | undefined): boolean => within(stored, APPROVED);
 
+// ── a company colour close to a chart colour ─────
+
+/** The categorical chart set after the accent (slot 1), as tokens.css writes `--chart-2` … `--chart-6`. */
+export const CHART_SLOTS = ["#2F63C4", "#C77D0A", "#0B978A", "#7B55C7", "#C2527A"] as const;
+
+/**
+ * The palette validator's normal-vision floor, in OKLab ΔE ×100: two colours nearer than this are one colour to a
+ * reader with full colour vision, and no legend or label makes up for it.
+ */
+export const CHART_SLOT_FLOOR = 15;
+
+const oklabOf = (hex: string): [number, number, number] => {
+  const { l, c, h } = oklchOf(hex);
+  const rad = (h * Math.PI) / 180;
+  return [l, c * Math.cos(rad), c * Math.sin(rad)];
+};
+
+/** OKLab ΔE ×100 between two colours. */
+export const oklabDistance = (a: string, b: string): number => {
+  const [l1, a1, b1] = oklabOf(a);
+  const [l2, a2, b2] = oklabOf(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2) * 100;
+};
+
+/**
+ * Slots 2–6 for this accent: a slot under the floor from the accent is skipped and the next takes its place, so
+ * the order never repeats a colour; the places left at the end are the grey of "Other". Comparing with every slot,
+ * not only the neighbour, because a donut or a stacked bar puts any two side by side.
+ */
+export const chartSlotsFor = (accent: string): string[] => {
+  const kept = CHART_SLOTS.filter((slot) => oklabDistance(accent, slot) >= CHART_SLOT_FLOOR);
+  return CHART_SLOTS.map((_, i) => kept[i] ?? "var(--chart-other)");
+};
+
+const CHART_SLOT_PROPERTIES = ["--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+
+/** The chart properties to override for this accent; empty when the package's set stands as it is. */
+const chartSlotProperties = (accent: string): Record<string, string> => {
+  const slots = chartSlotsFor(accent);
+  if (slots.every((slot, i) => slot === CHART_SLOTS[i])) return {};
+  return Object.fromEntries(CHART_SLOT_PROPERTIES.map((name, i) => [name, slots[i]]));
+};
+
 // ── putting it on an element ────────────────────────────────────────────────────────────────────────────
 
 export type AccentAttributes = {
@@ -262,17 +305,20 @@ export type AccentAttributes = {
 export const accentAttributes = (stored: string | null | undefined): AccentAttributes => {
   const accent = resolveAccent(stored);
   const tone: Pick<AccentAttributes, "data-accent-tone"> = isRedAccent(stored) ? { "data-accent-tone": "red" } : {};
+  const charts = chartSlotProperties(accentHex(stored));
+  const withCharts = (properties: Record<string, string>): Pick<AccentAttributes, "style"> =>
+    Object.keys(properties).length + Object.keys(charts).length === 0 ? {} : { style: { ...properties, ...charts } };
   if (accent.kind === "preset") {
     return PACKAGE_PRESETS.has(accent.preset)
-      ? { "data-accent": accent.preset, ...tone }
-      : { "data-accent": accent.preset, ...tone, style: deriveAccentInputs(ACCENT_PRESETS[accent.preset]).properties };
+      ? { "data-accent": accent.preset, ...tone, ...withCharts({}) }
+      : { "data-accent": accent.preset, ...tone, ...withCharts(deriveAccentInputs(ACCENT_PRESETS[accent.preset]).properties) };
   }
-  return { ...tone, style: deriveAccentInputs(accent.hex).properties };
+  return { ...tone, ...withCharts(deriveAccentInputs(accent.hex).properties) };
 };
 
 const ACCENT_INPUTS = [
   "--accent-base", "--accent-on-light", "--accent-text-light", "--accent-fill-dark", "--accent-on-dark", "--accent-text-dark",
-  "--sidebar-dark-bg",
+  "--sidebar-dark-bg", ...CHART_SLOT_PROPERTIES,
 ];
 
 /** Repaints the live page after a save, without asking the server to render the route again. */

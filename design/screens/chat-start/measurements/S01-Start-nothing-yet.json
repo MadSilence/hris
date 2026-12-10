@@ -1,0 +1,301 @@
+{
+ "title": "1 · Nothing yet: four things noddo can do, each with a real example — a click puts the example into the box",
+ "els": [
+  {
+   "sel": "div.cl > div.gr > svg.i32.spk",
+   "x": 944,
+   "y": 254,
+   "w": 32,
+   "h": 32,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.cl > div.gr > h1",
+   "x": 988,
+   "y": 250,
+   "w": 317,
+   "h": 40,
+   "text": "Good afternoon, Kate",
+   "font": "Inter Tight 32px/40px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.cl > div.aib.tall",
+   "x": 765,
+   "y": 318,
+   "w": 720,
+   "h": 124,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "20px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+   "padding": "16px 10px 10px 18px"
+  },
+  {
+   "sel": "div.aib.tall > div.ta > span.plc",
+   "x": 784,
+   "y": 336,
+   "w": 228,
+   "h": 19,
+   "text": "How can noddo help you today?",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.ib40",
+   "x": 776,
+   "y": 391,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 786,
+   "y": 401,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.ib40",
+   "x": 1384,
+   "y": 391,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1394,
+   "y": 401,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.tall > div.row2 > button.send",
+   "x": 1434,
+   "y": 391,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1444,
+   "y": 401,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  },
+  {
+   "sel": "div.cl > div.e1g > div.e1c",
+   "x": 765,
+   "y": 482,
+   "w": 354,
+   "h": 74,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.e1g > div.e1c > span.tl",
+   "x": 782,
+   "y": 499,
+   "w": 40,
+   "h": 40,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.e1c > span.tl > svg.i20",
+   "x": 792,
+   "y": 509,
+   "w": 20,
+   "h": 20,
+   "icon": "UserSearchIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.e1c > span > b",
+   "x": 836,
+   "y": 499,
+   "w": 199,
+   "h": 20,
+   "text": "Find anyone",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.e1c > span > span.x",
+   "x": 836,
+   "y": 521,
+   "w": 199,
+   "h": 18,
+   "text": "Who in Design is out next week?",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.cl > div.e1g > div.e1c",
+   "x": 1131,
+   "y": 482,
+   "w": 354,
+   "h": 74,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.e1g > div.e1c > span.tl",
+   "x": 1148,
+   "y": 499,
+   "w": 40,
+   "h": 40,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.e1c > span.tl > svg.i20",
+   "x": 1158,
+   "y": 509,
+   "w": 20,
+   "h": 20,
+   "icon": "Calendar03Icon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.e1c > span > b",
+   "x": 1202,
+   "y": 499,
+   "w": 183,
+   "h": 20,
+   "text": "Get it done",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.e1c > span > span.x",
+   "x": 1202,
+   "y": 521,
+   "w": 183,
+   "h": 18,
+   "text": "Request 3 days off in January",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.cl > div.e1g > div.e1c",
+   "x": 765,
+   "y": 568,
+   "w": 354,
+   "h": 74,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.e1g > div.e1c > span.tl",
+   "x": 782,
+   "y": 585,
+   "w": 40,
+   "h": 40,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.e1c > span.tl > svg.i20",
+   "x": 792,
+   "y": 595,
+   "w": 20,
+   "h": 20,
+   "icon": "ChartHistogramIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.e1c > span > b",
+   "x": 836,
+   "y": 585,
+   "w": 196,
+   "h": 20,
+   "text": "Build a report",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.e1c > span > span.x",
+   "x": 836,
+   "y": 607,
+   "w": 196,
+   "h": 18,
+   "text": "Headcount by team, as of today",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.cl > div.e1g > div.e1c",
+   "x": 1131,
+   "y": 568,
+   "w": 354,
+   "h": 74,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(234, 234, 236) (--gray-100)",
+   "radius": "16px",
+   "padding": "16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.e1g > div.e1c > span.tl",
+   "x": 1148,
+   "y": 585,
+   "w": 40,
+   "h": 40,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.e1c > span.tl > svg.i20",
+   "x": 1158,
+   "y": 595,
+   "w": 20,
+   "h": 20,
+   "icon": "FlashIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.e1c > span > b",
+   "x": 1202,
+   "y": 585,
+   "w": 246,
+   "h": 20,
+   "text": "Make an agent",
+   "font": "Inter 14px/20px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.e1c > span > span.x",
+   "x": 1202,
+   "y": 607,
+   "w": 246,
+   "h": 18,
+   "text": "Tell me when someone’s probation ends",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  }
+ ]
+}

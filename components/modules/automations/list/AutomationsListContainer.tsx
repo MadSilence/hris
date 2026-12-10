@@ -2,18 +2,18 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AiMagicIcon, GridViewIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, Archive02Icon, Cancel01Icon, FlashIcon, GridViewIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
-import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
@@ -41,6 +41,7 @@ import type { LocalAgent } from "@/components/modules/assistant";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { ChangeOwnerDialog } from "./dialogs/ChangeOwnerDialog";
 import { ListConfirmDialog } from "./dialogs/ListConfirmDialog";
+import { useCount } from "./format";
 import {
   automationsHref,
   EMPTY_FILTERS,
@@ -48,12 +49,8 @@ import {
   inScope,
   isFiltered,
   KIND_CHIPS,
-  STATUS_CHIPS,
   type ListScope,
-  type StatusChip,
-  triggerKeysOf,
   type ListFilters,
-  type TriggerKey,
 } from "./listModel";
 
 type ConfirmKind = "duplicate" | "archive" | "delete" | "changeOwner" | "makeMeOwner";
@@ -77,7 +74,9 @@ export const AutomationsListContainer: React.FC<{
   scope?: ListScope;
   /** The reader's agents, shown on Mine. */
   agents?: LocalAgent[];
-}> = ({ canManage, onOpenNew, scope = "company", agents = [] }) => {
+  /** Mine is empty but the company has some: the short empty state that points at them, not the first-run page. */
+  companyHasSome?: boolean;
+}> = ({ canManage, onOpenNew, scope = "company", agents = [], companyHasSome = false }) => {
   const t = useTranslations("automationsList");
   const tShared = useTranslations("automations");
   const tCommon = useTranslations("common");
@@ -113,12 +112,9 @@ export const AutomationsListContainer: React.FC<{
     return listedAgents.filter(
       (agent) =>
         filters.kind !== "FLOW" &&
-        filters.startsWhen === null &&
-        (filters.chip === "ALL" || (filters.chip === "ACTIVE" ? agent.status === "on" : filters.chip === "PAUSED" && agent.status === "paused")) &&
         (!q || [agent.name, agent.watches, agent.tellsWhen].some((text) => text.toLowerCase().includes(q))),
     );
   }, [listedAgents, filters]);
-  const triggerKeys = React.useMemo(() => triggerKeysOf(automations), [automations]);
 
   const open = (kind: ConfirmKind, automation: AutomationSummary) => {
     setConfirmError(null);
@@ -262,48 +258,62 @@ export const AutomationsListContainer: React.FC<{
       />
   );
 
+  const nothingHere = !showArchived && automations.length === 0 && listedAgents.length === 0;
+
+  // Mine is empty while the company has some: no search row, a short invitation, the way to the company's.
+  if (nothingHere && scope === "mine" && companyHasSome && canManage) {
+    return (
+      <EmptyState
+        scene="automations"
+        title={t("mineEmpty.title")}
+        description={t("mineEmpty.description")}
+        action={
+          <Button glyph="add" type="button" onClick={() => onOpenNew(false)}>
+            {t("mineEmpty.create")}
+          </Button>
+        }
+      />
+    );
+  }
+
   // Nothing at all: no toolbar, because there is nothing to search. With something archived the toolbar stays, so the
   // archive can still be reached.
-  if (!showArchived && automations.length === 0 && listedAgents.length === 0 && !(archivedCount.data ?? 0)) return empty;
+  if (nothingHere && !(archivedCount.data ?? 0)) return empty;
 
-  const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL" && filters.chip === "ALL" && filters.startsWhen === null;
+  const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL";
 
   return (
     <div className="flex flex-col gap-5">
       <ListToolbar
         search={{ value: filters.q, onChange: (q) => setFilters((current) => ({ ...current, q })) }}
         filter={
-          <div className="flex items-center gap-2">
-            {!showArchived &&
-              KIND_CHIPS.map((kind) => (
+          showArchived ? undefined : (
+            <div className="flex items-center gap-2">
+              {KIND_CHIPS.map((kind) => (
                 <FilterChip
                   key={kind}
-                  noCheck={kind === "ALL"}
+                  noCheck
                   selected={filters.kind === kind}
                   onClick={() => setFilters((current) => ({ ...current, kind }))}
                 >
-                  {kind === "AGENT" && <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />}
+                  {kind === "AGENT" && <Icon icon={AiMagicIcon} size="sm" className="size-3.5" />}
+                  {kind === "FLOW" && <Icon icon={FlashIcon} size="sm" className="size-3.5" />}
                   {t(`toolbar.kinds.${kind}`)}
                 </FilterChip>
               ))}
-            {!showArchived && (
-              <StatusFilter value={filters.chip} onChange={(chip) => setFilters((current) => ({ ...current, chip }))} />
-            )}
-            <StartsWhenFilter
-              keys={triggerKeys}
-              value={filters.startsWhen}
-              onChange={(startsWhen) => setFilters((current) => ({ ...current, startsWhen }))}
-            />
-          </div>
+            </div>
+          )
         }
-        archived={{
-          count: archivedCount.data ?? 0,
-          showing: showArchived,
-          onChange: (next) => {
-            setShowArchived(next);
-            setFilters((current) => ({ ...current, chip: "ALL" }));
-          },
-        }}
+        secondary={
+          <ArchivedLink
+            count={archivedCount.data ?? 0}
+            showing={showArchived}
+            onChange={(next) => {
+              setShowArchived(next);
+              setFilters(EMPTY_FILTERS);
+            }}
+          />
+        }
       />
 
       {shown.length === 0 && shownAgents.length === 0 ? (
@@ -344,7 +354,7 @@ export const AutomationsListContainer: React.FC<{
           ))}
           {shown.map((automation) => (
             <li key={automation.id}>
-              <AutomationCard automation={automation} canManage={canManage} onAction={onAction} />
+              <AutomationCard automation={automation} canManage={canManage} showOwner={scope === "company"} onAction={onAction} />
             </li>
           ))}
         </ul>
@@ -363,20 +373,16 @@ export const AutomationsListContainer: React.FC<{
         <p>{t("duplicate.description")}</p>
       </ListConfirmDialog>
 
-      <ListConfirmDialog
-        open={confirm?.kind === "archive"}
-        tone="archive"
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "archive"}
         title={t("archive.title", { name: confirm?.automation.name ?? "" })}
+        description={t("archive.description", { waiting: confirm?.automation.waiting ?? 0 })}
         confirmLabel={t("archive.confirm")}
-        busyLabel={t("archive.busy")}
-        busy={archive.isPending}
-        error={confirmError}
-        onConfirm={() => confirm && void confirmArchive(confirm.automation)}
-        onCancel={close}
-      >
-        <p>{t("archive.stops", { waiting: confirm?.automation.waiting ?? 0 })}</p>
-        <p>{t("archive.history")}</p>
-      </ListConfirmDialog>
+        isLoading={archive.isPending}
+        errorMessage={confirmError}
+        onConfirmAction={() => (confirm ? confirmArchive(confirm.automation) : undefined)}
+        onCancelAction={close}
+      />
 
       <ListConfirmDialog
         open={confirm?.kind === "delete"}
@@ -441,33 +447,6 @@ export const AutomationsListContainer: React.FC<{
   );
 };
 
-/** "Starts when": a menu of the triggers the listed automations start from, single choice. */
-const StartsWhenFilter: React.FC<{
-  keys: TriggerKey[];
-  value: TriggerKey | null;
-  onChange: (value: TriggerKey | null) => void;
-}> = ({ keys, value, onChange }) => {
-  const t = useTranslations("automationsList");
-  const tShared = useTranslations("automations");
-  return (
-    <ChoiceMenu
-      label={t("toolbar.startsWhen")}
-      options={[
-        { value: null, label: t("toolbar.startsWhenAny") },
-        ...keys.map((key) => ({ value: key as TriggerKey | null, label: tShared(`trigger.${key}`) })),
-      ]}
-      value={value}
-      onChange={onChange}
-      className="w-auto min-w-[210px]"
-      trigger={
-        <FilterChip withArrow selected={value !== null}>
-          {value ? t("toolbar.startsWhenPicked", { trigger: tShared(`trigger.${value}`) }) : t("toolbar.startsWhen")}
-        </FilterChip>
-      }
-    />
-  );
-};
-
 /** The toolbar's shapes, then six cards in the grid's shape. */
 const ListSkeleton: React.FC = () => (
   <div className="flex flex-col gap-5" aria-busy="true">
@@ -497,21 +476,49 @@ const ListSkeleton: React.FC = () => (
   </div>
 );
 
-/** Status: a menu, single choice, beside the kind chips. */
-const StatusFilter: React.FC<{ value: StatusChip; onChange: (value: StatusChip) => void }> = ({ value, onChange }) => {
+/**
+ * The way into the archive at the toolbar's right end: a quiet link with the count; while the archive shows, the
+ * accent-muted pill whose × leads back. Absent when nothing is archived, since the view would be empty.
+ */
+const ArchivedLink: React.FC<{ count: number; showing: boolean; onChange: (showing: boolean) => void }> = ({
+  count,
+  showing,
+  onChange,
+}) => {
   const t = useTranslations("automationsList");
+  const format = useCount();
+  // Unarchiving the last one while the archive shows would leave an empty view with the way back gone.
+  React.useEffect(() => {
+    if (count === 0 && showing) onChange(false);
+  }, [count, showing, onChange]);
+
+  if (count === 0) return null;
+  if (showing) {
+    return (
+      <button
+        type="button"
+        aria-pressed
+        aria-label={t("toolbar.backFromArchived")}
+        onClick={() => onChange(false)}
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill border border-accent-muted bg-accent-muted px-3 text-label text-accent-text focus-visible:shadow-focus focus-visible:outline-none"
+      >
+        <Icon icon={Archive02Icon} size="sm" />
+        {t("toolbar.archived")}
+        <span className="font-normal tabular-nums">{format(count)}</span>
+        <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
+      </button>
+    );
+  }
   return (
-    <ChoiceMenu
-      label={t("toolbar.status")}
-      options={STATUS_CHIPS.map((chip) => ({ value: chip, label: chip === "ALL" ? t("toolbar.statusAny") : t(`toolbar.chips.${chip}`) }))}
-      value={value}
-      onChange={onChange}
-      className="w-auto min-w-[180px]"
-      trigger={
-        <FilterChip withArrow selected={value !== "ALL"}>
-          {value === "ALL" ? t("toolbar.status") : t("toolbar.statusPicked", { status: t(`toolbar.chips.${value}`) })}
-        </FilterChip>
-      }
-    />
+    <button
+      type="button"
+      aria-pressed={false}
+      onClick={() => onChange(true)}
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 text-label text-secondary hover:text-primary focus-visible:shadow-focus focus-visible:outline-none"
+    >
+      <Icon icon={Archive02Icon} size="sm" />
+      {t("toolbar.archived")}
+      <span className="font-normal text-tertiary tabular-nums">{format(count)}</span>
+    </button>
   );
 };

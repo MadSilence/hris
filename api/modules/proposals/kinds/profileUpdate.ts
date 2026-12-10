@@ -9,7 +9,16 @@ import type { ProposalKind } from "./proposalKind";
 
 export type ProfileUpdateArgs = { personId: string; changes: { field: string; value: string }[] };
 
-type SystemKey = "firstName" | "lastName" | "hireDate" | "probationEnd" | "dateOfBirth" | "preferredName" | "pronouns";
+type SystemKey =
+  | "firstName"
+  | "lastName"
+  | "hireDate"
+  | "probationEnd"
+  | "contractEnd"
+  | "dateOfBirth"
+  | "preferredName"
+  | "pronouns"
+  | "gender";
 
 /**
  * The system fields a profile edit writes as plain values. The email is left out: changing one's own asks "confirm it
@@ -20,9 +29,11 @@ const SYSTEM: Record<string, SystemKey> = {
   "sys:last_name": "lastName",
   "sys:hire_date": "hireDate",
   "sys:probation_end": "probationEnd",
+  "sys:contract_end": "contractEnd",
   "sys:date_of_birth": "dateOfBirth",
   "sys:preferred_name": "preferredName",
   "sys:pronouns": "pronouns",
+  "sys:gender": "gender",
 };
 
 const MANAGER = "sys:manager";
@@ -99,7 +110,9 @@ const payloadOf = (changes: ProfileUpdateArgs["changes"], fields: FieldDTO[]): P
   const attributes: Record<string, unknown> = {};
   for (const { field, value } of changes) {
     const key = SYSTEM[field];
-    if (key) payload[key] = value;
+    // A date cannot be emptied by an empty string: the contract end is named in `clear`, as a reference is.
+    if (key === "contractEnd" && value === "") payload.clear = [...(payload.clear ?? []), "contractEnd"];
+    else if (key) payload[key] = value;
     else if (field === MANAGER) {
       if (value === "") payload.clear = [...(payload.clear ?? []), "managerId"];
       else payload.managerId = value;
@@ -129,4 +142,6 @@ export const profileUpdateKind: ProposalKind<ProfileUpdateArgs> = {
   },
   apply: async ({ personId, changes }) =>
     hrisApiUsersService.patchUser(personId, payloadOf(changes, await hrisApiUsersService.getFields())),
+  // The profile edits field by field in place, so Edit opens it rather than a form filled with the draft.
+  edit: async ({ personId }) => ({ kind: "profile", personId }),
 };

@@ -4,6 +4,17 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-10** — **Reports and the Org chart built** (each spec's "Built" says what differs; not walked yet,
+  pictures owed; questions back in `QUESTIONS.md` Q-76). New shared pieces: `components/ui/ShareDialog` (the
+  product's one Share window — saved views and the calendar use it now), `components/ui/GuestPage` (the company bar
+  and "Made with" footer of the signing and public link pages), `components/ui/Canvas/CanvasTools` (the tool rail,
+  zoom card and minimap), the report charts in `components/modules/reports/charts`. Every drag ghost we draw is tilted
+  −1.5° at level 4. A company colour close to a chart colour skips that slot. The 404's second button is Search.
+- **2026-12-10** — **Your Reports and Org chart rounds taken in** (`screens/reports-*`, `home-widget-report`,
+  `org-chart`; each spec's "Decided with the owners" is what changed after the owners' read). **Chart colours are set
+  B and a picked chip is accent-muted, never Ink** — both now in SPEC §§ 13.4 and 15 and the tokens, and in the code
+  (`FilterChip`, Edit home's widget chips, the inbox's category chips). The Salary-page Convert waits for the owners
+  (`salary-page-convert` back to draft).
 - **2026-12-09** — **Email rings in a company's own colour** (Q-28 closed): drawn by the web app at
   `/email/rings/own/…` with the presets' geometry and tints; on Light the nodding ring is the company colour, not a
   logo's colours. **People no longer offers Two-step login as a column** — it stays a filter and a profile value.

@@ -187,7 +187,7 @@ or everyone matching the table's filter (up to 1,000).
 |---|---|
 | `{{firstName}}`, `{{lastName}}`, `{{fullName}}` | The person's name |
 | `{{email}}` | Their email |
-| `{{startDate}}`, `{{lastWorkingDay}}`, `{{probationEnd}}`, `{{dateOfBirth}}` | Dates, written out in the company's language ("9 June 2026") |
+| `{{startDate}}`, `{{lastWorkingDay}}`, `{{probationEnd}}`, `{{contractEnd}}`, `{{dateOfBirth}}` | Dates, written out in the company's language ("9 June 2026") |
 | `{{employmentType}}` | Full time, part time … |
 | `{{jobTitle}}`, `{{department}}`, `{{office}}`, `{{legalEntity}}` | Their position and placement |
 | `{{managerName}}` | Their line manager |

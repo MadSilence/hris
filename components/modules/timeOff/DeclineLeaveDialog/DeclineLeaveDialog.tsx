@@ -20,7 +20,7 @@ export type DeclineTarget = {
   requestId: string;
   startDate: string;
   endDate: string;
-  /** The halves of the first and last day, so the window writes "11 Dec, morning". */
+  /** The halves of the first and last day, so the window writes "11 Dec, first half". */
   startPart?: TimeOffDayPart | null;
   endPart?: TimeOffDayPart | null;
   /** The policy as the reader sees it; absent, "Time off". */

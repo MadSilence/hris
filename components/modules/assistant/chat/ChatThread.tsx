@@ -9,10 +9,12 @@ import type { AnswerBlock, Chat } from "../model/types";
 import { useAssistant } from "../state/AssistantProvider";
 import { MeBubble, MoveLine, NoddoMessage, WorkingView } from "./MessageViews";
 import { usePageName } from "./contextWords";
+import type { WorkingStepView } from "./answers";
 
 type ChatThreadProps = {
   chat: Chat;
-  working: string | null;
+  /** What noddo is doing for the answer under way, step by step. */
+  working: WorkingStepView[];
   busy: boolean;
   onRetry: (messageId: string) => void;
   onSay: (text: string) => void;
@@ -55,7 +57,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({ chat, working, busy, onR
   return (
     <div className={cn("relative min-h-0 flex-1", className)}>
       <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto">
-        <div className="flex flex-col gap-5 px-5 pt-4 pb-6">
+        <div className="@container/thread flex flex-col gap-5 px-5 pt-4 pb-6">
           {chat.messages.map((message) => {
             if (message.role === "me") return <MeBubble key={message.id} text={message.text} files={message.files} />;
             if (message.role === "move") return <MoveLine key={message.id} page={pageName(message.page)} />;
@@ -70,7 +72,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({ chat, working, busy, onR
               />
             );
           })}
-          {busy && <WorkingView line={working} />}
+          {busy && <WorkingView steps={working} />}
         </div>
       </div>
       {!atBottom && (

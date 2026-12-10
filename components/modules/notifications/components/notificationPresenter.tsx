@@ -131,6 +131,7 @@ const HELD_KINDS = new Set([
   "TASK_COMPLETE",
   "HUB_PAGE_UNPUBLISH",
   "HUB_REMIND",
+  "USER_MANAGER_CHANGE",
 ]);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
@@ -147,6 +148,8 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
       return "/hub/manage/pages";
     case "HUB_REMIND":
       return `/hub/manage/pages/${targetId}/agreed`;
+    case "USER_MANAGER_CHANGE":
+      return `/organization/chart?person=${encodeURIComponent(targetId)}`;
     default:
       return null;
   }

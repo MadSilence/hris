@@ -13,6 +13,7 @@ export { listPeopleFields } from "./listPeopleFields";
 export { listRequestsAwaitingMe } from "./listRequestsAwaitingMe";
 export { listTimeOffPolicies } from "./listTimeOffPolicies";
 export { listTimeOffRequests } from "./listTimeOffRequests";
+export { listWhosOut } from "./listWhosOut";
 export { searchPeople } from "./searchPeople";
 export { readHelpArticle } from "./readHelpArticle";
 export { searchHelp } from "./searchHelp";

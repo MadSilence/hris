@@ -1,0 +1,561 @@
+import type { Tool } from "@anthropic-ai/sdk/resources/messages";
+import { parseFilter } from "@/api/modules/operations/read/searchPeople";
+import { NOT_VISIBLE } from "@/api/modules/operations/operation";
+import { WITHHELD } from "@/api/modules/operations/healthScope";
+import type {
+  ChangeRow,
+  DataBlock,
+  HolidayRow,
+  PageKey,
+  PageView,
+  PeopleRow,
+  Place,
+  TaskRow,
+  TeamRow,
+  WaitingRow,
+} from "@/components/modules/assistant/model/blocks";
+
+/**
+ * The answer's blocks. The model only picks — which results, which rows, which page, which choices — through the
+ * `show` tool; every fact drawn is read from what the tools returned in this turn, so a number or a date on screen is
+ * never one the model wrote.
+ */
+export const SHOW_TOOL_NAME = "show";
+
+const SOURCES = [
+  "search_people",
+  "get_person",
+  "list_time_off_requests",
+  "list_whos_out",
+  "list_requests_awaiting_me",
+  "get_time_off_balances",
+  "list_public_holidays",
+  "run_report",
+  "search_help",
+  "read_help_article",
+  "get_scheduled_changes",
+  "list_my_tasks",
+  "list_org_units",
+] as const;
+type Source = (typeof SOURCES)[number];
+
+const PARTIAL_MAX = 200;
+
+const PAGES = ["people", "orgChart", "calendar", "myTimeOff", "tasks", "inbox", "reports", "documents", "agents", "hub"] as const;
+const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear"] as const;
+
+export const SHOW_TOOL: Tool = {
+  name: SHOW_TOOL_NAME,
+  description:
+    "Shows the answer's facts to the person as the app's own blocks, drawn from what your tools returned in this answer. " +
+    "Call it once, together with your final sentence. blocks: up to three results to draw, each by the tool that returned " +
+    "it, with ids to show only some rows (a person, request, task, unit or article id, or a holiday's date) and, for " +
+    "run_report, the chart to draw. page: a place in noddo to offer with a Go button, for \"take me to\" questions. " +
+    "choices: two or three short answers the person can press when you need to ask back. " +
+    "partial: one plain sentence on what could not be checked and why, in the person's words, shown under the answer.",
+  input_schema: {
+    type: "object",
+    properties: {
+      blocks: {
+        type: "array",
+        maxItems: 3,
+        items: {
+          type: "object",
+          properties: {
+            source: { type: "string", enum: [...SOURCES] },
+            ids: { type: "array", items: { type: "string", maxLength: 64 }, maxItems: 25 },
+            chart: { type: "string", enum: ["bar", "line", "donut"] },
+          },
+          required: ["source"],
+          additionalProperties: false,
+        },
+      },
+      page: {
+        type: "object",
+        properties: { page: { type: "string", enum: [...PAGES] }, view: { type: "string", enum: [...VIEWS] } },
+        required: ["page"],
+        additionalProperties: false,
+      },
+      choices: { type: "array", items: { type: "string", maxLength: 60 }, minItems: 2, maxItems: 3 },
+      choicesArePeople: { type: "boolean" },
+      partial: { type: "string", maxLength: PARTIAL_MAX },
+    },
+    additionalProperties: false,
+  },
+};
+
+export type ShowInput = {
+  blocks?: { source: Source; ids?: string[]; chart?: "bar" | "line" | "donut" }[];
+  page?: { page: PageKey; view?: PageView };
+  choices?: string[];
+  choicesArePeople?: boolean;
+  partial?: string;
+};
+
+/** The model's one line on what it could not check; anything longer is cut, never a paragraph under the answer. */
+export const partialOf = (show: ShowInput | null | undefined): string | null => {
+  const text = typeof show?.partial === "string" ? show.partial.replace(/\s+/g, " ").trim() : "";
+  return text ? text.slice(0, PARTIAL_MAX) : null;
+};
+
+/** One tool call of this turn and what it returned. */
+export type ToolRun = { name: string; input: unknown; value: unknown };
+
+export type BlockContext = { personId: string | null; today: string | null };
+
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (typeof v === "object" && v !== null ? (v as Obj) : {});
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const str = (v: unknown): string | null => (typeof v === "string" && v !== NOT_VISIBLE && v !== WITHHELD ? v : null);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const refName = (v: unknown): string | null => str(v) ?? str(obj(v).name);
+const failed = (v: unknown) => "error" in obj(v);
+
+const PEOPLE = "/organization/people";
+const profileHref = (id: string) => `${PEOPLE}/${encodeURIComponent(id)}`;
+
+const peopleHref = (filters: unknown): string => {
+  const parsed = arr(filters).map((f) => (typeof f === "string" ? parseFilter(f) : null)).filter(Boolean);
+  return parsed.length ? `${PEOPLE}?f=${encodeURIComponent(JSON.stringify(parsed))}` : PEOPLE;
+};
+
+/** Every result of one tool in this turn, the latest last; a refusal draws nothing. */
+const resultsOf = (runs: ToolRun[], name: string) => runs.filter((r) => r.name === name && !failed(r.value));
+
+const picked = <T>(rows: T[], idOf: (row: T) => (string | null | undefined)[], ids?: string[]) => {
+  if (!ids || ids.length === 0) return rows;
+  const wanted = new Set(ids);
+  return rows.filter((row) => idOf(row).some((id) => id != null && wanted.has(id)));
+};
+
+const uniqueBy = <T>(rows: T[], key: (row: T) => string) => {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const k = key(row);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+};
+
+/** Names the turn has seen, by person id, so a request's row says whose it is. */
+const knownNames = (runs: ToolRun[]): Map<string, string> => {
+  const names = new Map<string, string>();
+  for (const r of resultsOf(runs, "search_people")) {
+    for (const p of arr(obj(r.value).people)) {
+      const id = str(obj(p).id);
+      const name = str(obj(p).name);
+      if (id && name) names.set(id, name);
+    }
+  }
+  for (const r of resultsOf(runs, "get_person")) {
+    const id = str(obj(r.value).id);
+    const name = str(obj(r.value).name);
+    if (id && name) names.set(id, name);
+  }
+  return names;
+};
+
+const peopleFromSearch = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "search_people").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const rows: PeopleRow[] = picked(arr(value.people).map(obj), (p) => [str(p.id)], ids)
+    .map((p) => ({
+      id: str(p.id),
+      name: str(p.name) ?? "",
+      line: refName(p["sys:job"]),
+      value: refName(p["sys:department"]) ? { kind: "text" as const, text: refName(p["sys:department"]) as string } : null,
+      leftOn: p["sys:status"] === "ARCHIVED" ? str(p["sys:termination_date"]) : null,
+    }))
+    .filter((p) => p.name);
+  if (rows.length === 0) return null;
+  const total = ids?.length ? rows.length : (num(value.total) ?? rows.length);
+  return { kind: "people", rows, total, hidden: 0, place: { kind: "people", href: peopleHref(obj(last.input).filters) } };
+};
+
+const peopleFromRequests = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const names = knownNames(runs);
+  const all = resultsOf(runs, "list_time_off_requests").flatMap((r) => arr(obj(r.value).items).map(obj));
+  const rows = uniqueBy(picked(all, (q) => [str(q.id), str(q.personId)], ids), (q) => String(q.id));
+  if (rows.length === 0) return null;
+  let hidden = 0;
+  const people: PeopleRow[] = [];
+  for (const q of rows) {
+    const policy = str(q.policyName);
+    if (!policy) {
+      hidden++;
+      continue;
+    }
+    const personId = str(q.personId);
+    const name = (personId && names.get(personId)) ?? policy;
+    people.push({
+      id: personId,
+      name,
+      line: name === policy ? null : policy,
+      dot: str(q.policyColor),
+      value: str(q.startDate) ? { kind: "dates", start: q.startDate as string, end: str(q.endDate) } : null,
+    });
+  }
+  return { kind: "people", rows: people, total: people.length, hidden, place: { kind: "calendar", href: "/calendar" } };
+};
+
+/** Who is away across the company: one row per absence, the total beside it, "Show all" opening the same week. */
+const peopleFromWhosOut = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_whos_out").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const rows = picked(arr(value.items).map(obj), (a) => [str(a.personId)], ids);
+  const people: PeopleRow[] = [];
+  for (const a of rows) {
+    const name = str(a.personName);
+    if (!name) continue;
+    const policy = str(a.policyName);
+    people.push({
+      id: str(a.personId),
+      name,
+      line: policy,
+      dot: policy ? str(a.policyColor) : null,
+      value: str(a.startDate) ? { kind: "dates", start: a.startDate as string, end: str(a.endDate) } : null,
+    });
+  }
+  if (people.length === 0) return null;
+  const total = ids?.length ? people.length : (num(value.total) ?? people.length);
+  return { kind: "people", rows: people, total, hidden: 0, place: { kind: "calendar", href: str(value.calendarHref) ?? "/calendar" } };
+};
+
+const personBlocks = (runs: ToolRun[], ids?: string[]): DataBlock[] => {
+  const all = resultsOf(runs, "get_person").map((r) => obj(r.value));
+  const rows = uniqueBy(picked(all, (p) => [str(p.id)], ids), (p) => String(p.id)).slice(0, 3);
+  return rows.map((p) => {
+    const fields = obj(p.fields);
+    const id = String(p.id);
+    const teams = arr(fields["sys:team"]).map((t) => str(t)).filter(Boolean);
+    const status = str(p.status);
+    const termination = str(fields["sys:termination_date"]);
+    const hire = str(fields["sys:hire_date"]);
+    const left = status === "ARCHIVED";
+    const personStatus =
+      termination && left
+        ? { kind: "left" as const, date: termination }
+        : termination
+          ? { kind: "lastDay" as const, date: termination }
+          : hire && status === "PROSPECTIVE"
+            ? { kind: "starts" as const, date: hire }
+            : null;
+    const hidden = Object.values(fields).some((v) => v === NOT_VISIBLE) || p.email === NOT_VISIBLE;
+    return {
+      kind: "person",
+      id,
+      name: str(p.name) ?? "",
+      avatarUrl: str(p.avatarUrl),
+      job: refName(fields["sys:job"]),
+      status: personStatus,
+      manager: refName(fields["sys:manager"]),
+      team: teams[0] ?? refName(fields["sys:department"]),
+      email: left ? null : str(p.email),
+      hidden,
+      place: { kind: "profile", href: profileHref(id) },
+    };
+  });
+};
+
+const waitingBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_requests_awaiting_me").at(-1);
+  if (!last) return null;
+  const rows: WaitingRow[] = picked(arr(obj(last.value).items).map(obj), (q) => [str(q.id), str(q.personId)], ids)
+    .filter((q) => str(q.id) && str(q.startDate))
+    .map((q) => ({
+      requestId: String(q.id),
+      name: str(q.personName) ?? "",
+      policy: str(q.policyName) ?? "",
+      dot: str(q.policyColor),
+      days: num(q.amount) ?? 0,
+      start: String(q.startDate),
+      end: str(q.endDate) ?? String(q.startDate),
+    }));
+  if (rows.length === 0) return null;
+  const total = ids?.length ? rows.length : (num(obj(last.value).total) ?? rows.length);
+  return { kind: "waiting", rows, total, place: { kind: "inbox", href: "/inbox" } };
+};
+
+const balanceBlock = (runs: ToolRun[], ctx: BlockContext): DataBlock | null => {
+  const last = resultsOf(runs, "get_time_off_balances").at(-1);
+  if (!last) return null;
+  const items = arr(obj(last.value).items).map(obj);
+  if (items.length === 0) return null;
+  const shown = items.filter((b) => str(b.policyName));
+  const personId = str(obj(last.input).personId);
+  const mine = personId !== null && personId === ctx.personId;
+  const name = personId ? knownNames(runs).get(personId) : null;
+  const pendingRow = shown.find((b) => (num(b.pending) ?? 0) > 0);
+  const place: Place | null = personId
+    ? { kind: mine ? "myTimeOff" : "theirTimeOff", href: `${profileHref(personId)}/time-off`, name: name ?? null }
+    : null;
+  return {
+    kind: "balance",
+    rows: shown.map((b) => ({
+      name: String(b.policyName),
+      dot: str(b.policyColor),
+      until: str(b.periodEnd),
+      left: num(b.current) ?? 0,
+    })),
+    pending: pendingRow ? { days: num(pendingRow.pending) ?? 0, policy: String(pendingRow.policyName) } : null,
+    hidden: items.length - shown.length,
+    place: mine || name ? place : null,
+  };
+};
+
+/** Only the days still ahead: a list of holidays answers "what is left". */
+const datesBlock = (runs: ToolRun[], ctx: BlockContext, ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_public_holidays").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const items = arr(value.items ?? obj(value.holidays).items).map(obj);
+  const today = ctx.today ?? "";
+  const rows: HolidayRow[] = picked(items, (h) => [str(h.date)], ids)
+    .filter((h) => str(h.date) && String(h.endDate ?? h.date) >= today)
+    .map((h) => ({
+      date: String(h.date),
+      endDate: str(h.endDate),
+      name: str(h.name) ?? "",
+      halfDay: typeof h.dayPart === "string" && h.dayPart !== "FULL_DAY",
+      calendar: str(h.calendarName),
+    }));
+  const unique = uniqueBy(rows, (h) => `${h.date}|${h.name}`);
+  if (unique.length === 0) return null;
+  return { kind: "dates", rows: unique, place: { kind: "calendar", href: "/calendar" } };
+};
+
+const helpBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const read = resultsOf(runs, "read_help_article").map((r) => obj(r.value));
+  const found = resultsOf(runs, "search_help").flatMap((r) => arr(obj(r.value).results).map(obj));
+  const rows = uniqueBy(picked([...read, ...found], (a) => [str(a.slug)], ids), (a) => String(a.slug))
+    .filter((a) => str(a.slug) && str(a.title))
+    .slice(0, 3)
+    .map((a) => ({ slug: String(a.slug), title: String(a.title), summary: str(a.summary) ?? "" }));
+  return rows.length ? { kind: "help", rows } : null;
+};
+
+const changesBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "get_scheduled_changes").at(-1);
+  if (!last) return null;
+  const rows: ChangeRow[] = picked(arr(obj(last.value).items).map(obj), (c) => [str(c.id)], ids)
+    .filter((c) => str(c.effectiveAt))
+    .map((c) => ({
+      kind: String(c.kind),
+      labelKey: String(c.what ?? ""),
+      fieldId: str(c.fieldId),
+      value: str(c.value),
+      subject: str(c.subject),
+      effectiveAt: String(c.effectiveAt),
+    }));
+  if (rows.length === 0) return null;
+  const personId = str(obj(last.input).personId);
+  return { kind: "changes", rows, place: personId ? { kind: "profile", href: profileHref(personId) } : null };
+};
+
+const tasksBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_my_tasks").at(-1);
+  if (!last) return null;
+  const rows: TaskRow[] = picked(arr(obj(last.value).items).map(obj), (t) => [str(t.id)], ids)
+    .filter((t) => str(t.title))
+    .map((t) => ({ title: String(t.title), about: refName(t.about), due: str(t.dueDate), late: t.dueReached === true }));
+  if (rows.length === 0) return null;
+  const total = ids?.length ? rows.length : (num(obj(last.value).total) ?? rows.length);
+  return { kind: "tasks", rows, total, place: { kind: "tasks", href: "/tasks" } };
+};
+
+/** Units under their parents, a sub-unit indented; a parent outside the list puts its unit at the top level. */
+const teamsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_org_units").at(-1);
+  const kind = obj(last?.input).kind;
+  if (!last || (kind !== "department" && kind !== "team")) return null;
+  const units = picked(arr(obj(last.value).items).map(obj), (u) => [str(u.id)], ids).filter((u) => str(u.name));
+  if (units.length === 0) return null;
+  const inList = new Set(units.map((u) => String(u.id)));
+  const children = new Map<string, Obj[]>();
+  const roots: Obj[] = [];
+  for (const u of units) {
+    const parent = str(u.parentId);
+    if (parent && inList.has(parent)) children.set(parent, [...(children.get(parent) ?? []), u]);
+    else roots.push(u);
+  }
+  const rows: TeamRow[] = [];
+  const walk = (u: Obj, depth: number) => {
+    rows.push({ name: String(u.name), head: str(u.head), size: num(u.people), depth: Math.min(depth, 2) });
+    for (const c of children.get(String(u.id)) ?? []) walk(c, depth + 1);
+  };
+  roots.forEach((u) => walk(u, 0));
+  const view = kind === "team" ? "teams" : "departments";
+  return { kind: "teams", rows, place: { kind: "orgChart", href: `/organization/chart?view=${view}` } };
+};
+
+type ReportCell = string | number | null;
+
+/** A report as a number, a table or a chart — whichever its shape is, or the chart the model asked for. */
+const reportBlock = (runs: ToolRun[], ctx: BlockContext, chart?: "bar" | "line" | "donut"): DataBlock | null => {
+  const last = resultsOf(runs, "run_report").at(-1);
+  if (!last) return null;
+  const r = obj(last.value);
+  const columns = arr(r.columns).map(obj);
+  const measures = columns.filter((c) => c.kind === "MEASURE");
+  const dimensions = columns.filter((c) => c.kind !== "MEASURE");
+  const rows = arr(r.rows).map(obj);
+  const place: Place = { kind: "report", href: "/reports" };
+  const valueOf = (row: Obj, key: unknown): number | null => num(obj(row.values)[String(key)]);
+  const asOf = str(r.asOf) ?? (r.timeMode === "RANGE" ? null : ctx.today);
+
+  if (dimensions.length === 0) {
+    const source = r.totals ? obj(r.totals) : (rows[0] ?? {});
+    const figures = measures
+      .map((m) => ({ value: valueOf(source, m.key), label: str(m.label) ?? "" }))
+      .filter((f): f is { value: number; label: string } => f.value !== null)
+      .slice(0, 3);
+    if (figures.length === 0) return null;
+    return { kind: "number", figures, asOf, from: str(r.from), to: str(r.to), place };
+  }
+
+  const labelOf = (row: Obj) =>
+    arr(row.group)
+      .map((g) => str(obj(g).label) ?? str(obj(g).value) ?? "")
+      .join(" · ");
+  const shape = chart ?? (r.shape === "SERIES" ? "line" : null);
+  if (shape && measures[0]) {
+    const points = rows
+      .map((row) => ({ label: labelOf(row), value: valueOf(row, measures[0].key) }))
+      .filter((p): p is { label: string; value: number } => p.value !== null);
+    if (points.length === 0) return null;
+    const title = str(measures[0].label) ?? "";
+    if (shape === "line") return { kind: "chart", chart: "line", title, points, place };
+    const limit = shape === "donut" ? 2 : 5;
+    const sorted = shape === "donut" ? [...points].sort((a, b) => b.value - a.value) : points;
+    const top = sorted.length > limit + 1 ? sorted.slice(0, limit) : sorted;
+    const other = sorted.length > top.length ? sorted.slice(top.length).reduce((s, p) => s + p.value, 0) : null;
+    return { kind: "chart", chart: shape, title, points: top, other, place: { kind: "reports", href: "/reports" } };
+  }
+
+  const cell = (row: Obj, c: Obj, i: number): ReportCell =>
+    c.kind === "MEASURE" ? valueOf(row, c.key) : (str(obj(arr(row.group)[i]).label) ?? str(obj(arr(row.group)[i]).value));
+  const tableColumns = [...dimensions, ...measures];
+  const dimIndex = (c: Obj) => dimensions.indexOf(c);
+  return {
+    kind: "table",
+    columns: tableColumns.map((c) => ({ label: str(c.label) ?? "", numeric: c.kind === "MEASURE" })),
+    rows: rows.map((row) => tableColumns.map((c) => cell(row, c, dimIndex(c)))),
+    totals: r.totals ? tableColumns.map((c) => (c.kind === "MEASURE" ? valueOf(obj(r.totals), c.key) : null)) : null,
+    totalRows: num(r.totalRows) ?? rows.length,
+    place,
+  };
+};
+
+const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext): string => {
+  const year = (ctx.today ?? "").slice(0, 4);
+  const span = (field: string) =>
+    `${PEOPLE}?f=${encodeURIComponent(JSON.stringify([{ field, op: "between", value: `${year}-01-01`, valueTo: `${year}-12-31` }]))}`;
+  switch (page) {
+    case "people":
+      if (view === "joinedThisYear" && year) return span("sys:hire_date");
+      if (view === "leftThisYear" && year) return span("sys:termination_date");
+      return PEOPLE;
+    case "orgChart":
+      return view === "byTeam" ? "/organization/chart?view=teams" : view === "byDepartment" ? "/organization/chart?view=departments" : "/organization/chart";
+    case "calendar":
+      return "/calendar";
+    case "myTimeOff":
+      return ctx.personId ? `${profileHref(ctx.personId)}/time-off` : PEOPLE;
+    case "tasks":
+      return "/tasks";
+    case "inbox":
+      return "/inbox";
+    case "reports":
+      return "/reports";
+    case "documents":
+      return "/documents";
+    case "agents":
+      return "/automations";
+    case "hub":
+      return "/hub";
+  }
+};
+
+/** Views each page can open with; anything else opens the page as it is, never with a view it does not have. */
+const PAGE_VIEWS: Partial<Record<PageKey, readonly PageView[]>> = {
+  people: ["joinedThisYear", "leftThisYear"],
+  orgChart: ["byTeam", "byDepartment"],
+};
+
+export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): DataBlock[] => {
+  const out: DataBlock[] = [];
+  for (const b of show.blocks ?? []) {
+    switch (b.source) {
+      case "search_people": {
+        const block = peopleFromSearch(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "get_person":
+        out.push(...personBlocks(runs, b.ids));
+        break;
+      case "list_time_off_requests": {
+        const block = peopleFromRequests(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_whos_out": {
+        const block = peopleFromWhosOut(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_requests_awaiting_me": {
+        const block = waitingBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "get_time_off_balances": {
+        const block = balanceBlock(runs, ctx);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_public_holidays": {
+        const block = datesBlock(runs, ctx, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "run_report": {
+        const block = reportBlock(runs, ctx, b.chart);
+        if (block) out.push(block);
+        break;
+      }
+      case "search_help":
+      case "read_help_article": {
+        const block = helpBlock(runs, b.ids);
+        if (block && !out.some((x) => x.kind === "help")) out.push(block);
+        break;
+      }
+      case "get_scheduled_changes": {
+        const block = changesBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_my_tasks": {
+        const block = tasksBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_org_units": {
+        const block = teamsBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+    }
+  }
+  const blocks = out.slice(0, 4);
+  if (show.page && PAGES.includes(show.page.page)) {
+    const view = show.page.view && PAGE_VIEWS[show.page.page]?.includes(show.page.view) ? show.page.view : null;
+    blocks.push({ kind: "page", page: show.page.page, view, href: pageHref(show.page.page, view ?? undefined, ctx) });
+  }
+  const choices = (show.choices ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 3);
+  if (choices.length >= 2) blocks.push({ kind: "choices", choices: choices.map((label) => ({ label, person: show.choicesArePeople === true })) });
+  return blocks;
+};

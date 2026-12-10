@@ -11,6 +11,8 @@ export type TimeOffRequestDuration = {
    * what the request takes from it and what it has before. Empty or absent inside one period.
    */
   periods?: TimeOffRequestPeriodPart[];
+  /** No balance period holds the first day: the request would be refused as it stands. */
+  noBalance?: boolean;
 };
 
 /** One balance period's share of a request split across the boundary. */

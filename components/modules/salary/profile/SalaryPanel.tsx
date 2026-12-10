@@ -20,8 +20,11 @@ import { OnTopCard } from "./OnTopCard";
 export type SalaryUnit = "MONTH" | "YEAR" | "HOUR";
 
 /** Which units the switch offers, in its order: Hour only with hourly data, first for an hourly person. */
-export const unitsFor = (overview: Pick<SalaryOverviewDTO, "current" | "hourly">, own: boolean): SalaryUnit[] => {
-  const hourly = overview.current?.basis === "HOUR";
+export const unitsFor = (
+  overview: Pick<SalaryOverviewDTO, "current" | "hourly"> & Partial<Pick<SalaryOverviewDTO, "scheduled">>,
+  own: boolean,
+): SalaryUnit[] => {
+  const hourly = (overview.current ?? overview.scheduled)?.basis === "HOUR";
   if (own && !hourly) return ["MONTH", "YEAR"];
   if (hourly) return ["HOUR", "MONTH", "YEAR"];
   return overview.hourly ? ["MONTH", "YEAR", "HOUR"] : ["MONTH", "YEAR"];

@@ -3,7 +3,7 @@ import { proposing } from "./proposing";
 
 export const proposeTimeOffRequest = proposing(timeOffRequestKind, {
   description:
-    "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Apply. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
+    "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
   inputSchema: {
     type: "object",
     properties: {

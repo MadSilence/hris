@@ -11,7 +11,7 @@ import { useGlobalSearch } from "@/components/modules/search/hooks";
 import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { cn } from "@/lib/cn";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
-import { AttachButton, FileChip, MicButton, useAssistant, useVoice, type AttachedFile } from "@/components/modules/assistant";
+import { AttachButton, FileChip, MicButton, VoiceControls, useAssistant, useVoice, type AttachedFile } from "@/components/modules/assistant";
 
 /** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
@@ -25,8 +25,8 @@ const initialsOf = (name: string) =>
  * The box next to the greeting: ask, search or tell noddo what to do. Focused, it takes the whole greeting row and
  * grows upward; the greeting fades meanwhile (`onOpenChange`), and what it finds opens under it. The greeting row must
  * be `relative`. People are quick search's, Do is Home's own actions, *Ask noddo* opens the Chat screen with the
- * question. Open, it takes a file and a voice like every AI field. `/` focuses it from anywhere on Home; Esc closes it
- * and keeps the text.
+ * question. Open, it is the AI box every AI field shares — "+" bottom left, the microphone beside Send, no spark inside.
+ * `/` focuses it from anywhere on Home; Esc closes it and keeps the text.
  */
 export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: boolean) => void; className?: string }> = ({
   onEditHome,
@@ -201,15 +201,14 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     <div ref={root} className={cn("h-14 w-[520px] max-w-full shrink-0", !open && "relative", className)}>
       <div
         className={cn(
-          "absolute bottom-0 z-20 flex flex-col rounded-ai-box bg-card",
+          "absolute bottom-0 z-20 flex flex-col bg-card",
           open
-            ? "inset-x-0 gap-2.5 pt-3 pr-2 pb-2 pl-[18px] shadow-ai-box-open"
-            : "right-0 h-14 w-full flex-row items-center gap-3 py-0 pr-2 pl-[18px] shadow-ai-box",
+            ? "inset-x-0 gap-2.5 rounded-panel border border-accent-ring pt-4 pr-2.5 pb-2.5 pl-[18px] shadow-popover"
+            : "right-0 h-14 w-full flex-row items-center gap-3 rounded-ai-box py-0 pr-2 pl-[18px] shadow-ai-box",
         )}
       >
         {!open && <Icon icon={SparklesIcon} size="md" className="shrink-0 text-accent" />}
         <div className={cn("flex min-w-0 items-start gap-3", open ? "w-full pt-0.5" : "flex-1")}>
-          {open && <Icon icon={SparklesIcon} size="md" className="mt-1 size-[18px] shrink-0 text-accent" />}
           <textarea
             ref={area}
             rows={1}
@@ -241,16 +240,24 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
                 ))}
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-2">
-              {requestTimeOff && chip(t("ai.chips.requestTimeOff"), () => { close(); requestTimeOff(); })}
-              {chip(t("ai.chips.whosOutFriday"), () => setText(t("ai.chips.whosOutFriday")))}
-              {chip(t("ai.chips.myBalance"), () => setText(t("ai.chips.myBalance")))}
-              <span className="ml-auto flex items-center">
-                <AttachButton
-                  onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
-                />
-                <MicButton supported={voice.supported} onClick={voice.listening ? voice.keep : voice.start} />
-                <span className="ml-2">{send}</span>
+            <div className="-ml-2 flex items-center gap-2">
+              <AttachButton
+                onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
+              />
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                {requestTimeOff && chip(t("ai.chips.requestTimeOff"), () => { close(); requestTimeOff(); })}
+                {chip(t("ai.chips.whosOutFriday"), () => setText(t("ai.chips.whosOutFriday")))}
+                {chip(t("ai.chips.myBalance"), () => setText(t("ai.chips.myBalance")))}
+              </span>
+              <span className="flex shrink-0 items-center">
+                {voice.listening ? (
+                  <VoiceControls voice={voice} />
+                ) : (
+                  <>
+                    <MicButton supported={voice.supported} onClick={voice.start} />
+                    <span className="ml-2">{send}</span>
+                  </>
+                )}
               </span>
             </div>
           </>

@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
+import { WINDOW_EDGE } from "./popover";
 import { Icon } from "./icon";
 import { fieldClasses } from "./input";
 
@@ -48,7 +49,13 @@ function SelectTrigger({
   );
 }
 
-function SelectContent({ className, children, position = "popper", ...props }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+function SelectContent({
+  className,
+  children,
+  position = "popper",
+  collisionPadding = WINDOW_EDGE,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -62,6 +69,7 @@ function SelectContent({ className, children, position = "popper", ...props }: R
           className,
         )}
         position={position}
+        collisionPadding={collisionPadding}
         {...props}
       >
         <SelectPrimitive.Viewport

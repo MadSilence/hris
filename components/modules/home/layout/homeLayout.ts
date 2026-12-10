@@ -18,6 +18,11 @@ export type ArrangeableWidget = {
   defaultSize: HomeWidgetSize;
   /** Cannot be removed (Waiting on you): shown even where an arrangement saved before had it hidden. */
   locked?: boolean;
+  /**
+   * One of several of a kind (a report on Home): it stands only where the person put it — never added to a home by
+   * itself, and forgotten, not kept hidden, once taken off.
+   */
+  instance?: boolean;
 };
 
 /**
@@ -169,7 +174,7 @@ export const arrangeHome = <W extends ArrangeableWidget>(
     if (!placement.hidden && placement.col && placement.row) withCells.push({ widget, size, col: placement.col, row: placement.row });
     else without.push({ widget, size });
   }
-  const fresh = available.filter((w) => !named.has(w.id)).map((widget) => ({ widget, size: widget.defaultSize }));
+  const fresh = available.filter((w) => !named.has(w.id) && !w.instance).map((widget) => ({ widget, size: widget.defaultSize }));
 
   if (withCells.length === 0) return pack([...inOrder, ...fresh]);
 
@@ -192,7 +197,7 @@ export const toPlacements = <W extends ArrangeableWidget>(
   const availableIds = new Set(available.map((w) => w.id));
   return [
     ...inReadingOrder(placed).map((entry) => ({ id: entry.widget.id, hidden: false, size: entry.size, col: entry.col, row: entry.row })),
-    ...available.filter((w) => !shown.has(w.id)).map((w) => ({ id: w.id, hidden: true, size: null })),
+    ...available.filter((w) => !shown.has(w.id) && !w.instance).map((w) => ({ id: w.id, hidden: true, size: null })),
     ...(stored ?? []).filter((placement) => !availableIds.has(placement.id)),
   ];
 };

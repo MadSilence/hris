@@ -68,6 +68,15 @@ export class UsersRoutes {
     const data = await hrisApiUsersService.orgChart();
     return Response.json(data);
   }
+
+  /** `?type=DEPARTMENT|TEAM` — the chart's units view; anything else is answered before Java is asked. */
+  async orgChartUnits(req: Request) {
+    const type = new URL(req.url).searchParams.get("type");
+    if (type !== "DEPARTMENT" && type !== "TEAM") {
+      return Response.json({ code: "BAD_REQUEST", message: "type must be DEPARTMENT or TEAM" }, { status: 400 });
+    }
+    return Response.json(await hrisApiUsersService.orgChartUnits(type));
+  }
 }
 
 export const usersRoutes = new UsersRoutes();

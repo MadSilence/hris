@@ -91,13 +91,42 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       }),
     };
   },
-  apply: ({ assignmentId, startDate, endDate, startPart, endPart, reason }) =>
-    hrisTimeOffRequestsService.create({
+  apply: async ({ assignmentId, startDate, endDate, startPart, endPart, reason }) => {
+    const created = await hrisTimeOffRequestsService.create({
       assignmentId,
       startDate,
       endDate,
       reason: reason ?? null,
       ...(startPart ? { startPart } : {}),
       ...(endPart ? { endPart } : {}),
-    }),
+    });
+    return { ...created, approverName: await firstApprover(assignmentId) };
+  },
+  edit: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, reason }) => {
+    const person = await hrisApiUsersService.getUser(personId);
+    return {
+      kind: "timeOffRequest",
+      personId,
+      personName: displayName(person) || null,
+      assignmentId,
+      startDate,
+      endDate,
+      ...(startPart ? { startPart } : {}),
+      ...(endPart ? { endPart } : {}),
+      ...(reason ? { reason } : {}),
+    };
+  },
+};
+
+/**
+ * Who the request went to, the way the request window names them. The request is already filed when this is asked, so
+ * a lookup that fails only leaves the record line without a name.
+ */
+const firstApprover = async (assignmentId: string): Promise<string | null> => {
+  try {
+    const preview = await hrisTimeOffRequestsService.previewApprovers(assignmentId);
+    return preview.deciders[0]?.name ?? null;
+  } catch {
+    return null;
+  }
 };

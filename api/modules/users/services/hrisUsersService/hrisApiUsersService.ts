@@ -12,6 +12,7 @@ import {
 import { CreateResponse } from "@/api/models/misc";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
+import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
 import type { GroupOptionDTO, PeopleGroupingParam } from "@/api/modules/users/dto";
 
@@ -155,12 +156,12 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.orgChart();
   }
 
-  async setManager(userId: string, managerId: string | null): Promise<void> {
-    return hrisApiUsersClient.setManager(userId, managerId);
+  async orgChartUnits(type: OrgChartUnitType): Promise<OrgChartUnit[]> {
+    return hrisApiUsersClient.orgChartUnits(type);
   }
 
-  async insertManagerAbove(userId: string, managerId: string): Promise<void> {
-    return hrisApiUsersClient.insertManagerAbove(userId, managerId);
+  async setManager(userId: string, managerId: string | null): Promise<void> {
+    return hrisApiUsersClient.setManager(userId, managerId);
   }
 }
 

@@ -1,0 +1,627 @@
+# reports-card — every string on the frames
+
+Taken from the boards, frame by frame, in reading order. It includes the sample data (people's names, numbers, report names) so that nothing on a frame is left unexplained; the interface words proper are in `spec.md` → Words. English, sentence case; the code translates them.
+
+## RP43-CardAnatomy
+_43 · Report card — the base design: what is on it, and two ways to name it_
+
+- Report card — the base design
+- One card for every report: on Overview, in a category, in Mine and in Shared with me. A click anywhere on the card opens the report. Two in
+- Headcount by department
+- A third of us are engineers · today
+- Live
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- legend, when the chart needs one
+- Shared with the People team
+- Title
+- The report’s name: what is counted and how it is split — “Headcount by department”. Up to two lines, then “…”.
+- What the numbers show
+- One short sentence, then the period: “A third of us are engineers · today”. One line. When there is nothing to say, only the period.
+- Pin
+- Only on a pinned report.
+- Live or a date
+- “Live” — today’s numbers, counted again each time the page opens. A date tag — the numbers of that day, they do not change.
+- Menu
+- Pin to the top (or Unpin), Save a copy, Share, Download.
+- Chart
+- One of the ten chart types, 200 high. The main value in the accent, the rest grey. Numbers are written on the chart. When the parts add up t
+- Legend
+- Right under the chart, on the left — it belongs to the chart and moves with it. Only when the chart needs one. A scale (Less – More) sits un
+- Who sees it
+- The bottom line of the card is kept for sharing and nothing else. Right: who sees it — one line, never a list of names, every case is below.
+- 8 · Who sees it — every case, always one line
+- One name when there is one; a count when there are more. The names show on hover and in Share. A click on the line opens Share.
+- Nobody else
+- Only you
+- One team, role or person
+- Several of one kind
+- Shared with 5 teams
+- Teams, roles and people mixed
+- Shared with 8 teams and people
+- A public link is on
+- Public link · ends 12 Dec
+- A public link and people inside
+- Public link · shared with 5 teams
+- Someone shared it with you
+- Shared by Anna Lee
+- AL
+- People team
+- On hover: the names, A–Z, up to ten, then “and 4 more”.
+- How the card is named — decided 9 Dec
+- A report that comes with noddo
+- Title: the name of the report. Under it: what the numbers show, then the period.
+- Your own report
+- Title: the name you gave it. Under it: what is counted. The date tag says which day.
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+
+## RP31-ChartTypesInCard
+_31 · Chart types · all ten as they look in a card_
+
+- Chart types
+- Every chart a report can be, as it looks in a card. noddo picks the chart from the data; a person can change it to another one that fits.
+- 1 · Number
+- Approved
+- One number, with what it is compared to.
+- Headcount
+- We are 180 people · today
+- Live
+- people today
+- +22 vs a year ago
+- August 2026
+- Dec 2025
+- Nov 2026
+- 2 · Bars
+- Names side by side: departments, offices, managers. Sorted from the biggest.
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- 3 · Columns
+- Groups that have an order: tenure, age, rating, weeks.
+- People by tenure
+- Half of us joined in the last two years · today
+- 4 · Line
+- One number over time, with the same period a year earlier.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- A year earlier
+- a year earlier
+- 5 · Several lines
+- Up to four groups over time. Each line is named at its end, no legend to look up.
+- Headcount by office and month
+- Remote grew the fastest · last 12 months
+- 6 · Stacked bars
+- Names split by a second thing: department by employment type. A card shows the five biggest and folds the rest into “Other”; it never scroll
+- Headcount by department and employment type
+- Most contractors are in Engineering · today
+- Engineering · Contractor
+- People
+- Of Engineering
+- Full-time
+- Part-time
+- Contractor
+- 7 · Two-sided bars
+- Two opposite numbers over time: joined above the line, left below it.
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- 8 · Donut
+- Parts of a whole — only when there are two or three parts. With more, noddo draws bars. Hovering a part shows its numbers.
+- Leavers by reason
+- Most people who left chose to · last 12 months
+- Share
+- Voluntary
+- End of contract
+- Involuntary
+- 9 · Heat map
+- Two things at once, when the pattern matters more than each number: department by month.
+- Absence rate by department and month
+- Absence peaks in August, most of all in Sales · last 12 months, %
+- Dec
+- Jan
+- Feb
+- Mar
+- Apr
+- May
+- Jun
+- Jul
+- Aug
+- Sep
+- Oct
+- Nov
+- Less More
+- 10 · Table
+- A list of people, or numbers that are better read than drawn. Every report also has its table.
+- New in Engineering
+- 6 people joined since October 2023 · start date from 1 Oct 2023
+- Name
+- Job title
+- Start date
+- AL
+- Anna Lee
+- Product designer
+- 12 Mar 2024
+- DM
+- Daniel Moore
+- Frontend engineer
+- 6 Jan 2025
+- EB
+- Emma Brown
+- QA engineer
+- 21 Oct 2023
+- JS
+- Jack Scott
+- Backend engineer
+- 14 Aug 2025
+- MC
+- Mark Cooper
+- 27 Nov 2023
+- NW
+- Nina Ward
+- 1 Apr 2024
+
+## RP48-ChartColours
+_48 · Chart colours — B is chosen (9 Dec). A is the old set, kept here to compare_
+
+- Chart colours
+- Used only when a chart shows several groups at once (donut, stacked bars, several lines). Colour 1 is always the company’s own accent. One g
+- A · Today (the design system)
+- Bronze, Teal and Cocoa are dark and low in colour — on a chart they read as brownish grey.
+- 1 · Accent
+- #6E1630
+- 2 · Ocean
+- #1C5C94
+- 3 · Bronze
+- #7A5410
+- 4 · Plum
+- #5E2B78
+- 5 · Teal
+- #0E6A70
+- 6 · Cocoa
+- #6B3E2E
+- Leavers by reason
+- Most people who left chose to · last 12 months
+- Live
+- People
+- Share
+- Voluntary
+- End of contract
+- Involuntary
+- Headcount by department and employment type
+- Most contractors are in Engineering · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- Full-time
+- Part-time
+- Contractor
+- Headcount by office and month
+- Remote grew the fastest · last 12 months
+- Headcount by department and office
+- Six groups at once · today
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Riga
+- Berlin
+- B · Cleaner — CHOSEN 9 Dec
+- The same accent first, then clear blue, amber, teal, violet, rose. Checked for colour-blind readers and for contrast on white.
+- 2 · Blue
+- #2F63C4
+- 3 · Amber
+- #C77D0A
+- 4 · Teal
+- #0B978A
+- 5 · Violet
+- #7B55C7
+- 6 · Rose
+- #C2527A
+
+## RP06-CardMenu
+_6 · The “…” menu on a report card_
+
+- Reports
+- New report
+- Overview
+- Mine
+- Shared with me
+- Search reports
+- Headcount
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 5 left voluntarily
+- Turnover · 12 months
+- −1.2 pt
+- Absence rate · 30 days
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- Acme UAB
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Pin to the top
+- Save a copy
+- Share
+- Download
+
+## RP74-NoDataYet
+_74 · A report with no data yet — the card: never zeros; one line says why; a button when something can be added_
+
+- A report with no data yet
+- What a ready report shows before the company has anything to count.
+- The card stays a card
+- Its name, its period, Live and the menu stay where they are. Only the chart’s place changes. Never zeros: a zero looks like a real result.
+- One line says why
+- In plain words, what is missing: “Nobody has logged hours in this period.”
+- A button, when something can be added
+- It opens the place where the data is entered — Attendance, People, Salary, Lifecycle. One button at most.
+- No button, when nothing is missing
+- “Nobody left in this period” is an answer, not a gap. Also no button for a person who may not open that place.
+- Hours by department
+- Last 30 days
+- Live
+- Nothing to show yet
+- Nobody has logged hours in this period.
+- Open Attendance
+- People by gender
+- Today
+- Gender is not filled in for anyone yet.
+- Open People
+- Payroll by department
+- November 2026
+- Salaries are not filled in yet.
+- Open Salary
+- Days to complete by template
+- Last 12 months
+- No onboarding or offboarding has been finished yet.
+- Open Lifecycle
+- Leavers by reason
+- Nobody left in this period.
+- Absence days by category
+- This year
+- Nobody was away in this period.
+
+## RP56-ReadyReportsList
+_56 · Ready reports — the list and its order: 51 reports, the first four of each category go on Overview_
+
+- Ready reports — the list and its order
+- 51 reports in seven categories, in the order they will be shown. The numbers are made up.
+- How to read it
+- The cards stand in the order they will have inside the category.
+- The first four of each category, marked “On Overview”, are the ones shown on the Overview page; “All N reports” opens the rest.
+- “Yes” — you approved it.
+- Changed since the last take
+- Time off: “Sick days by month” became “Absence days by month” with a list to pick the leave type.
+- “Requests awaiting a decision” is out.
+- “Leave liability” is renamed “Cost of unused leave by legal entity”.
+- Onboarding: started and completed is now a two-sided chart; “running now” shows only tasks done.
+- The codes changed with the new order.
+- Decided on 10 Dec
+- The order is Ulia’s: People by age and Managers by direct reports moved up; Hiring 3 and 4, Attendance 4 and 5 swapped; Time off and Pay reo
+- Leaving 4 is “How long leavers stayed”: Overview already has turnover by department, so it adds a new angle.
+- Cost of unused leave stays. Bradford factor is out. Reviews come with the Reviews feature.
+- “Onboarding and offboarding” is named “Lifecycle”, as the section in the sidebar.
+- People · 12
+- From the whole to the parts: how many we are, where, who we are, how we are built — then the housekeeping lists.
+- P1
+- Yes
+- On Overview
+- Headcount by month
+- Can be counted today
+- Line
+- P2
+- Headcount by department
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Bars
+- P3
+- People by tenure
+- Columns
+- P4
+- People by age
+- P5
+- Managers by number of direct reports
+- P6
+- Headcount by office
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- P7
+- Headcount by legal entity
+- Acme Sp. z o.o.
+- Acme UAB
+- P8
+- People by country
+- Lithuania
+- Poland
+- Estonia
+- Other · 6
+- To ask Petya
+- P9
+- People by gender
+- Men
+- Women
+- Not said
+- Donut
+- P10
+- People by employment type
+- Full-time
+- Part-time
+- Contractor
+- P11
+- Job and team changes
+- Anna Lee
+- Job title · 1 Dec
+- Ben King
+- Manager · 1 Dec
+- Daniel Moore
+- Department · 24 Nov
+- and 6 more
+- Table
+- P12
+- Profiles with something missing
+- No manager
+- No office
+- No level
+- No birth date
+- Hiring · 6
+- How many join, do they stay, then where they join and who is still on probation.
+- H1
+- Hires and leavers by month
+- Two-sided bars
+- H2
+- New hires still here after a year
+- 43 of 47 people
+- hired in 2025
+- Number
+- H3
+- Hires by department
+- this year
+- H4
+- Early leavers
+- left within 90 days
+- 4% of new hires
+- H5
+- Hires by month, this year and last
+- H6
+- On probation, ending in 30 days
+- Jack Scott
+- 14 Dec
+- 6 Jan
+- Nina Ward
+- 9 Jan
+- Leaving · 8
+- How many leave and why, where it hurts, then the detail and the contracts about to end.
+- L1
+- Turnover rate
+- rolling 12 months
+- L2
+- Leavers by reason
+- Voluntary
+- End of contract
+- Involuntary
+- L3
+- Turnover rate by department
+- L4
+- How long leavers stayed
+- L5
+- Leavers by department
+- L6
+- Regrettable leavers
+- Regrettable
+- Not regrettable
+- L7
+- Where the change in turnover came from
+- +3.0 pt
+- +1.0 pt
+- +0.4 pt
+- Finance
+- L8
+- Contracts ending in 60 days
+- 31 Dec 2026
+- 15 Jan 2027
+- Mark Cooper
+- 31 Jan 2027
+- Time off · 8
+- How much we are away, on what, who will be away, how much leave is piling up — then the detail.
+- T1
+- Absence rate by month
+- T2
+- Unused leave by department
+- 412 d
+- 251 d
+- 148 d
+- 96 d
+- T3
+- Absence days by month
+- with a list to pick the leave type: Vacation, Sick leave…
+- T4
+- No time off in the last 6 months
+- Chris Hall
+- last: 2 May
+- Emma Brown
+- last: 18 Apr
+- last: 3 Apr
+- and 5 more
+- T5
+- Absence days by category
+- days on the card, the share beside them in the table
+- Vacation
+- Parental leave
+- Sick leave
+- Unpaid leave
+- T6
+- People away, next 8 weeks
+- T7
+- Absence rate by department and month
+- Apr
+- May
+- Jun
+- Jul
+- Aug
+- Sep
+- Less More
+- Heat map
+- T8
+- Cost of unused leave by legal entity
+- what the company owes for days not taken
+- unused days
+- PLN 214,400 · € 31,700
+- Attendance · 5
+- Every card says its period in the second line (here: the last 8 weeks, or the last 30 days).
+- A1
+- Hours by week
+- last 8 weeks
+- A2
+- Overtime by department
+- last 30 days
+- A3
+- Hours by department
+- A4
+- Average hours per person by week
+- A5
+- Attendance cost by legal entity
+- PLN 1.4m
+- € 186k
+- Lifecycle · 6
+- What is running now and whether it ends on time, then how long it takes and where it gets stuck.
+- O1
+- Onboardings running now
+- 9 of 14 tasks
+- 4 of 14 tasks
+- 1 of 11 tasks
+- O2
+- Finished on time
+- 38 of 45 processes
+- last 12 months
+- O3
+- Days to complete by template
+- Engineer onboarding
+- 15 days
+- Sales onboarding
+- 12 days
+- General onboarding
+- 9 days
+- Offboarding
+- 6 days
+- O4
+- Overdue tasks by manager
+- Peter Clark
+- John Smith
+- O5
+- Processes started and completed by month
+- started above the line, completed below it
+- O6
+- Overdue tasks by who does them
+- Managers
+- IT
+- HR
+- The newcomer
+- Pay · 6
+- Only for people who may see salaries; each currency on its own; groups under five stay hidden.
+- $1
+- Payroll by month
+- $2
+- Payroll by department
+- €186k
+- €98k
+- €61k
+- €52k
+- $3
+- Median salary by level
+- Lead
+- €6.8k
+- Senior
+- €5.2k
+- Middle
+- €3.8k
+- Junior
+- €2.4k
+- $4
+- Pay raises by month
+- $5
+- No raise in 18 months
+- since Feb 2025
+- Grace White
+- since Jan 2025
+- Lucy Green
+- since Nov 2024
+- and 9 more
+- $6
+- Pay gap between women and men
+- median, same level
+- was 5.1% a year ago

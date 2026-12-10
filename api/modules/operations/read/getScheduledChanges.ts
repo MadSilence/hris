@@ -21,6 +21,9 @@ export const getScheduledChanges: Operation<{ personId: string }> = {
         kind: c.kind,
         what: c.labelKey,
         effectiveAt: c.effectiveAt,
+        fieldId: c.fieldId,
+        value: c.value?.name ?? null,
+        subject: c.subject,
         scheduledBy: c.scheduledBy?.name ?? null,
       })),
     );

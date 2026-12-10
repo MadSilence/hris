@@ -1,0 +1,733 @@
+{
+ "title": "1 · Leave request: dates, days, balance before → after, approver; with a warning — below zero, someone else off. Nothing is sent until “Send request”",
+ "els": [
+  {
+   "sel": "div.eh-tab",
+   "x": 1201,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(246, 241, 243)",
+   "border": "1px solid rgb(235, 221, 226) | 0 | 1px solid rgb(235, 221, 226) | 1px solid rgb(235, 221, 226)",
+   "radius": "40px 0px 0px 40px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1211,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "icon": "ArrowRightIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > svg.i20.spk",
+   "x": 1251,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aph.p4 > b.ttl",
+   "x": 1281,
+   "y": 17,
+   "w": 297,
+   "h": 22,
+   "text": "Book 21–23 Dec off",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1582,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1590,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "HistoryIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1622,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1630,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "BubbleChatAddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib",
+   "x": 1662,
+   "y": 10,
+   "w": 36,
+   "h": 36,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.aph.p4 > button.ib > svg.i20",
+   "x": 1670,
+   "y": 18,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUpRightIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1449,
+   "y": 76,
+   "w": 237,
+   "h": 40,
+   "text": "Book me 21 to 23 December off",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 132,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 139,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 136,
+   "w": 393,
+   "h": 40,
+   "text": "Here’s your request. Nothing is sent until you press Send request.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2.ac",
+   "x": 1293,
+   "y": 188,
+   "w": 393,
+   "h": 276,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "16px 18px 14px"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2.ac > div.ac-dl",
+   "x": 1311,
+   "y": 204,
+   "w": 357,
+   "h": 16,
+   "text": "Drafted by AI — review before sending",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-dl > svg.i14",
+   "x": 1311,
+   "y": 205,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2.ac > div.ac-t",
+   "x": 1311,
+   "y": 234,
+   "w": 357,
+   "h": 22,
+   "text": "Annual leave request",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 274,
+   "w": 104,
+   "h": 18,
+   "text": "Dates",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 274,
+   "w": 241,
+   "h": 18,
+   "text": "Mon, 21 Dec – Wed, 23 Dec",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 308,
+   "w": 104,
+   "h": 18,
+   "text": "Days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 308,
+   "w": 241,
+   "h": 18,
+   "text": "3 days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 342,
+   "w": 104,
+   "h": 18,
+   "text": "Balance",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 342,
+   "w": 241,
+   "h": 18,
+   "text": "→",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.ac-r > span.v > s",
+   "x": 1427,
+   "y": 342,
+   "w": 49,
+   "h": 18,
+   "text": "24 days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.ac-r > span.v > span.to",
+   "x": 1496,
+   "y": 342,
+   "w": 47,
+   "h": 18,
+   "text": "21 days",
+   "font": "Inter 13px/18px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 376,
+   "w": 104,
+   "h": 18,
+   "text": "Approver",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 375,
+   "w": 241,
+   "h": 20,
+   "text": "Sarah Wilson",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.ac-r > span.v > span.av.t-ocean",
+   "x": 1427,
+   "y": 375,
+   "w": 20,
+   "h": 20,
+   "text": "SW",
+   "font": "Inter 9px/18px 600",
+   "color": "rgb(20, 66, 107) (--tag-ocean-text)",
+   "bg": "rgb(228, 235, 242) (--tag-ocean-bg)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.sec.sm",
+   "x": 1311,
+   "y": 418,
+   "w": 70,
+   "h": 32,
+   "text": "Dismiss",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.sec.sm",
+   "x": 1466,
+   "y": 418,
+   "w": 68,
+   "h": 32,
+   "text": "Edit",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ac-f > button.btn.sec.sm > svg.i16",
+   "x": 1477,
+   "y": 426,
+   "w": 16,
+   "h": 16,
+   "icon": "PencilEdit02Icon",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.pri.sm",
+   "x": 1541,
+   "y": 418,
+   "w": 127,
+   "h": 32,
+   "text": "Send request",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(255, 255, 255) (--white)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "border": "1px solid rgb(110, 22, 48) (--accent)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ac-f > button.btn.pri.sm > svg.i16",
+   "x": 1552,
+   "y": 426,
+   "w": 16,
+   "h": 16,
+   "icon": "Sent02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  },
+  {
+   "sel": "div.msgs.p4 > div.me-msg",
+   "x": 1523,
+   "y": 490,
+   "w": 163,
+   "h": 40,
+   "text": "And 28 Dec to 8 Jan",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(243, 243, 245) (--mist)",
+   "radius": "16px 16px 4px",
+   "padding": "10px 14px"
+  },
+  {
+   "sel": "div.msgs.p4 > div.ai-msg > span.ai-av",
+   "x": 1255,
+   "y": 546,
+   "w": 28,
+   "h": 28,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "9999px"
+  },
+  {
+   "sel": "div.ai-msg > span.ai-av > svg.i14",
+   "x": 1262,
+   "y": 553,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > p",
+   "x": 1293,
+   "y": 550,
+   "w": 393,
+   "h": 20,
+   "text": "Here’s the request, with two things to check first.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.ai-msg > div.bd > div.blk.dc.d2.ac",
+   "x": 1293,
+   "y": 582,
+   "w": 393,
+   "h": 316,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px, rgba(11, 11, 12, 0.03) 0px 0px 0px 1px",
+   "padding": "16px 18px 14px"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2.ac > div.ac-dl",
+   "x": 1311,
+   "y": 598,
+   "w": 357,
+   "h": 16,
+   "text": "Drafted by AI — review before sending",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-dl > svg.i14",
+   "x": 1311,
+   "y": 599,
+   "w": 14,
+   "h": 14,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.bd > div.blk.dc.d2.ac > div.ac-t",
+   "x": 1311,
+   "y": 628,
+   "w": 357,
+   "h": 22,
+   "text": "Annual leave request",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 668,
+   "w": 104,
+   "h": 18,
+   "text": "Dates",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 668,
+   "w": 241,
+   "h": 18,
+   "text": "Mon, 28 Dec – Fri, 8 Jan",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 702,
+   "w": 104,
+   "h": 18,
+   "text": "Days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 702,
+   "w": 241,
+   "h": 18,
+   "text": "9 days · 1 Jan is a holiday",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.k",
+   "x": 1311,
+   "y": 736,
+   "w": 104,
+   "h": 18,
+   "text": "Balance",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-r > span.v",
+   "x": 1427,
+   "y": 736,
+   "w": 241,
+   "h": 18,
+   "text": "→",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "gap": "0px 4px"
+  },
+  {
+   "sel": "div.ac-r > span.v > s",
+   "x": 1427,
+   "y": 736,
+   "w": 41,
+   "h": 18,
+   "text": "4 days",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.ac-r > span.v > span.to",
+   "x": 1489,
+   "y": 736,
+   "w": 50,
+   "h": 18,
+   "text": "−5 days",
+   "font": "Inter 13px/18px 600",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-w > svg.i16",
+   "x": 1311,
+   "y": 773,
+   "w": 16,
+   "h": 16,
+   "icon": "Alert02Icon",
+   "color": "rgb(122, 72, 0) (--status-pending-text)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-w > span",
+   "x": 1335,
+   "y": 772,
+   "w": 333,
+   "h": 36,
+   "text": "This takes you 5 days below zero. Your policy allows up to 2.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(122, 72, 0) (--status-pending-text)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-w > svg.i16",
+   "x": 1311,
+   "y": 819,
+   "w": 16,
+   "h": 16,
+   "icon": "Alert02Icon",
+   "color": "rgb(122, 72, 0) (--status-pending-text)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-w > span",
+   "x": 1335,
+   "y": 818,
+   "w": 265,
+   "h": 18,
+   "text": "Anna Lee from Design is off 28–31 Dec too.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(122, 72, 0) (--status-pending-text)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.sec.sm",
+   "x": 1311,
+   "y": 852,
+   "w": 70,
+   "h": 32,
+   "text": "Dismiss",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.sec.sm",
+   "x": 1466,
+   "y": 852,
+   "w": 68,
+   "h": 32,
+   "text": "Edit",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(11, 11, 12) (--ink)",
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ac-f > button.btn.sec.sm > svg.i16",
+   "x": 1477,
+   "y": 860,
+   "w": 16,
+   "h": 16,
+   "icon": "PencilEdit02Icon",
+   "color": "rgb(11, 11, 12) (--ink)"
+  },
+  {
+   "sel": "div.blk.dc.d2.ac > div.ac-f > button.btn.pri.sm",
+   "x": 1541,
+   "y": 852,
+   "w": 127,
+   "h": 32,
+   "text": "Send request",
+   "font": "Inter 13px/20px 500",
+   "color": "rgb(255, 255, 255) (--white)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "border": "1px solid rgb(110, 22, 48) (--accent)",
+   "radius": "8px",
+   "padding": "0px 10px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ac-f > button.btn.pri.sm > svg.i16",
+   "x": 1552,
+   "y": 860,
+   "w": 16,
+   "h": 16,
+   "icon": "Sent02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  },
+  {
+   "sel": "div.apf > div.aib.p4",
+   "x": 1247,
+   "y": 1008,
+   "w": 447,
+   "h": 88,
+   "bg": "rgb(255, 255, 255) (--white)",
+   "border": "1px solid rgb(218, 218, 223) (--gray-200)",
+   "radius": "18px",
+   "padding": "8px 8px 8px 14px"
+  },
+  {
+   "sel": "div.aib.p4 > div.row1 > span.ctx",
+   "x": 1262,
+   "y": 1017,
+   "w": 136,
+   "h": 24,
+   "text": "About: People · 20",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "6px",
+   "padding": "0px 6px 0px 8px",
+   "gap": "4px"
+  },
+  {
+   "sel": "span.ctx > span.x > svg.i12",
+   "x": 1380,
+   "y": 1023,
+   "w": 12,
+   "h": 12,
+   "icon": "CancelIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > svg.i20.spk",
+   "x": 1262,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > span.plc",
+   "x": 1292,
+   "y": 1057,
+   "w": 238,
+   "h": 20,
+   "text": "Ask, search or tell noddo what to do",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--gray-400)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1550,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1560,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "AddIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.ib40",
+   "x": 1600,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.ib40 > svg.i20",
+   "x": 1610,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "MicIcon",
+   "color": "rgb(107, 107, 112) (--gray-600)"
+  },
+  {
+   "sel": "div.aib.p4 > div.row2 > button.send",
+   "x": 1650,
+   "y": 1047,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.row2 > button.send > svg.i20",
+   "x": 1660,
+   "y": 1057,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowUp02Icon",
+   "color": "rgb(255, 255, 255) (--white)"
+  }
+ ]
+}

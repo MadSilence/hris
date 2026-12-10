@@ -18,13 +18,15 @@ type Props = {
   onDecided?: () => void | Promise<unknown>;
   /** A refusal of Approve, which has no window of its own to show it in. */
   onError?: (message: string) => void;
+  /** Approving takes the balance below zero: the main button says "Approve anyway". */
+  short?: boolean;
 };
 
 /**
  * An administrator deciding instead of the approver waited on. Shown only where the backend said the reader may
  * (`canDecideAnyway`); the backend checks again and journals it as an override.
  */
-export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError }) => {
+export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, short = false }) => {
   const t = useTranslations("timeOff");
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
@@ -52,7 +54,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
           {tLeave("full.decline")}
         </Button>
         <Button type="button" variant="approve" loading={decide.isPending && !declineOpen} onClick={() => void approve()}>
-          {tLeave("full.approve")}
+          {short ? tLeave("full.approveAnyway") : tLeave("full.approve")}
         </Button>
       </span>
 

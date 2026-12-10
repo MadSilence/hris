@@ -32,3 +32,25 @@ export type ProposalPreview = {
   blocked?: string;
   fingerprint: string;
 };
+
+/**
+ * How a drafted card can be changed before it is applied: the request opened in the request window with the draft's
+ * values, the person's profile, or the comment a decision carries — typed into the card itself.
+ */
+export type ProposalEdit =
+  | {
+      kind: "timeOffRequest";
+      personId: string;
+      personName: string | null;
+      assignmentId: string;
+      startDate: string;
+      endDate: string;
+      startPart?: string;
+      endPart?: string;
+      reason?: string;
+    }
+  | { kind: "profile"; personId: string }
+  | { kind: "comment"; text: string };
+
+/** What the person adds at Apply, beside the stored arguments. */
+export type ApplyInput = { comment?: string };

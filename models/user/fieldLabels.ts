@@ -5,6 +5,7 @@ import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
 import { USER_STATUS_KEYS } from "@/models/user/status";
 import { formatTwoStep } from "@/models/user/twoStep";
 import { formatPronouns } from "@/models/user/pronouns";
+import { formatGender } from "@/models/user/gender";
 
 type AccessT = ReturnType<typeof useTranslations<"access">>;
 type CommonT = ReturnType<typeof useTranslations<"common">>;
@@ -25,9 +26,11 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:date_of_birth": "systemFields.dateOfBirth",
   "sys:preferred_name": "systemFields.preferredName",
   "sys:pronouns": "systemFields.pronouns",
+  "sys:gender": "systemFields.gender",
   "sys:hire_date": "systemFields.hireDate",
   "sys:employment_type": "systemFields.employmentType",
   "sys:probation_end": "systemFields.probationEnd",
+  "sys:contract_end": "systemFields.contractEnd",
   "sys:termination_date": "systemFields.terminationDate",
   "sys:job": "systemFields.job",
   "sys:level": "systemFields.level",
@@ -69,6 +72,9 @@ const localizeOptions = (
   }
   if (field.id === "sys:pronouns") {
     return field.options.map((o) => ({ ...o, label: formatPronouns(tCommon, o.value) }));
+  }
+  if (field.id === "sys:gender") {
+    return field.options.map((o) => ({ ...o, label: formatGender(tCommon, o.value) }));
   }
   if (field.id === "sys:employment_type") {
     return field.options.map((o) => {

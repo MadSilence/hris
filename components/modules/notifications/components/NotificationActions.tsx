@@ -121,14 +121,6 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
     return (
       <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
         <Button type="button"
-          variant="approve"
-          size="sm"
-          disabled={busy}
-          onClick={() => run(() => decideCancellation.mutateAsync({ requestId: source.id, userId, decision: "CONFIRM" }))}
-        >
-          {t("actions.approveCancellation")}
-        </Button>
-        <Button type="button"
           size="sm"
           variant="secondary"
           disabled={busy}
@@ -136,6 +128,14 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
         >
           <Icon icon={Cancel01Icon} size="sm" />
           {t("actions.decline")}
+        </Button>
+        <Button type="button"
+          variant="approve"
+          size="sm"
+          disabled={busy}
+          onClick={() => run(() => decideCancellation.mutateAsync({ requestId: source.id, userId, decision: "CONFIRM" }))}
+        >
+          {t("actions.approveCancellation")}
         </Button>
       </div>
     );
@@ -154,12 +154,12 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
     <div className="mt-3" onClick={(e) => e.stopPropagation()}>
       {short && <ShortBalanceWarning className="mb-2" />}
       <div className="flex items-center gap-2">
-        <Button type="button" variant="approve" size="sm" onClick={() => run(() => approve.mutateAsync({ requestId: source.id }))} disabled={busy}>
-          {short ? t("actions.approveAnyway") : t("actions.approve")}
-        </Button>
         <Button type="button" size="sm" variant="secondary" onClick={() => setDeclining(true)} disabled={busy}>
           <Icon icon={Cancel01Icon} size="sm" />
           {t("actions.decline")}
+        </Button>
+        <Button type="button" variant="approve" size="sm" onClick={() => run(() => approve.mutateAsync({ requestId: source.id }))} disabled={busy}>
+          {short ? t("actions.approveAnyway") : t("actions.approve")}
         </Button>
       </div>
       <DeclineLeaveDialog

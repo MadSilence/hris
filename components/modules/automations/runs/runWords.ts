@@ -51,7 +51,7 @@ export const runDay = (run: AutomationRun): string | null =>
   run.status === "SCHEDULED" && run.nextDate ? run.nextDate : run.finishedAt ?? run.createdAt;
 
 const USER_STATUSES = { PROSPECTIVE: "prospective", ACTIVE: "active", ARCHIVED: "archived" } as const;
-const DATE_FIELDS = new Set(["hireDate", "probationEnd"]);
+const DATE_FIELDS = new Set(["hireDate", "probationEnd", "contractEnd"]);
 
 /**
  * A field-change run's second line: "Last name: Novak" — the field by its name, the value as a reader says

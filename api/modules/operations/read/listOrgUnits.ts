@@ -3,7 +3,8 @@ import { jobsService } from "@/api/modules/jobs/services/jobsService";
 import { legalEntityService } from "@/api/modules/legalEntity/services";
 import { officeService } from "@/api/modules/office/services";
 import { hrisTeamsService } from "@/api/modules/teams/services";
-import { cut, type Operation } from "../operation";
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import { cut, NOT_VISIBLE, type Operation } from "../operation";
 
 const KINDS = ["department", "team", "office", "legal_entity", "job"] as const;
 type Kind = (typeof KINDS)[number];
@@ -35,6 +36,29 @@ export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
     const all = (await load[kind]()).map((u) => ({ id: u.id, name: u.name }));
     const q = query?.trim().toLowerCase();
     const found = q ? all.filter((u) => u.name.toLowerCase().includes(q)) : all;
-    return cut(found);
+    return cut(await withShape(kind, found));
   },
+};
+
+type Unit = { id: string; name: string };
+
+/**
+ * Departments and teams as the org chart draws them — the unit above, the head, how many people — when the reader may
+ * read the chart; the bare names otherwise, since the lookup is still the answer.
+ */
+const withShape = async (kind: Kind, units: Unit[]) => {
+  if (kind !== "department" && kind !== "team") return units;
+  const chart = await hrisApiUsersService.orgChartUnits(kind === "department" ? "DEPARTMENT" : "TEAM").catch(() => null);
+  if (!chart) return units;
+  const byId = new Map(chart.map((u) => [u.id, u]));
+  return units.map((unit) => {
+    const shape = byId.get(unit.id);
+    if (!shape) return unit;
+    return {
+      ...unit,
+      parentId: shape.parentId,
+      head: shape.leadHidden ? NOT_VISIBLE : (shape.lead?.name ?? null),
+      people: shape.totalPeople,
+    };
+  });
 };

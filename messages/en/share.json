@@ -1,0 +1,68 @@
+{
+  "button": "Share",
+  "title": "Share “{name}”",
+  "titleView": "Share this view",
+  "field": "Add people, teams or roles",
+  "memberCount": "{count, plural, one {# person} other {# people}}",
+  "noOne": "No one by that name",
+  "you": "You",
+  "owner": "Owner",
+  "roles": {
+    "VIEW": "Can view",
+    "EDIT": "Can edit"
+  },
+  "roleMenu": "Access for {name}",
+  "remove": "Remove",
+  "removed": "{name} removed",
+  "kinds": {
+    "PERSON": "Person",
+    "TEAM": "Team",
+    "DEPARTMENT": "Department",
+    "ROLE": "Role"
+  },
+  "access": "Everyone sees it with their own access.",
+  "viewLink": "Link to this view",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "copyFailed": "Couldn’t copy the link: the browser didn’t allow it. The address bar holds the same link.",
+  "preview": {
+    "title": "Not everyone will see everything",
+    "hidden": "{count, plural, one {# person} other {# people}} will not see {field}",
+    "noAccess": "{count, plural, one {# person} other {# people}} cannot open reports at all"
+  },
+  "publicLink": {
+    "off": "Public link",
+    "offHint": "For someone outside {company}. Totals only, no names.",
+    "offHintNames": "For someone outside {company}. This report shows people’s names.",
+    "create": "Create link",
+    "on": "Public link is on",
+    "onHint": "Works until {date} · {count, plural, one {# view} other {# views}}",
+    "menu": "Public link actions",
+    "changeEnd": "Change the end date",
+    "endDate": "The link’s end date",
+    "turnOff": "Turn off link",
+    "turnedOff": "Public link turned off",
+    "unavailable": "Couldn’t read the link. Turn it off and create a new one."
+  },
+  "confirmNames": {
+    "title": "Create a link with names?",
+    "body": "{count, plural, one {Anyone with the link will see the name of this person.} other {Anyone with the link will see the names of these # people.}}",
+    "confirm": "Create link with names"
+  },
+  "confirmSensitive": {
+    "title": "Create a link with pay or private fields?",
+    "body": "Anyone with the link will see {fields}.",
+    "pay": "Anyone with the link will see pay figures.",
+    "confirm": "Create link with these fields"
+  },
+  "publicPage": {
+    "asOf": "Numbers as of {date}",
+    "until": "Link works until {date}",
+    "smallGroups": "Groups of fewer than 5 people are not shown.",
+    "madeWith": "Made with",
+    "expiredTitle": "This link has expired",
+    "expiredBody": "Ask the person who sent it for a new link.",
+    "deadTitle": "This link doesn’t work",
+    "deadBody": "It may be out of date or turned off. Ask the person who sent it for a new link."
+  }
+}

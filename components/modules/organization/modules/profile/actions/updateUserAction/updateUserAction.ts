@@ -28,7 +28,8 @@ export async function updateUserAction(
  * "clear" in a partial patch, so a cleared reference is named in `clear` instead.
  */
 function toPatchPayload(submission: UpdateUserActionInput): PatchUserPayload {
-  const { userId: _userId, managerId, jobId, officeId, legalEntityId, attributes, ...fields } = submission;
+  const { userId: _userId, managerId, jobId, officeId, legalEntityId, contractEnd, attributes, ...fields } =
+    submission;
 
   const payload: PatchUserPayload = { ...fields };
   const clear: PatchUserClearable[] = [];
@@ -42,6 +43,7 @@ function toPatchPayload(submission: UpdateUserActionInput): PatchUserPayload {
   reference("jobId", jobId);
   reference("officeId", officeId);
   reference("legalEntityId", legalEntityId);
+  reference("contractEnd", contractEnd);
 
   if (clear.length > 0) payload.clear = clear;
   if (attributes && Object.keys(attributes).length > 0) payload.attributes = attributes;
@@ -62,6 +64,10 @@ export type UpdateUserActionInput = {
   preferredName?: string;
   /** SHE / HE / THEY; `""` clears it. */
   pronouns?: string;
+  /** WOMAN / MAN; `""` clears it ("not stated"). */
+  gender?: string;
+  /** `undefined` = untouched, `null` = clear: a fixed-term contract made open-ended. */
+  contractEnd?: string | null;
   /** `undefined` = untouched, `null` = clear. Same convention for every association below. */
   managerId?: string | null;
   jobId?: string | null;

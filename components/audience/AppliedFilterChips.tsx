@@ -43,6 +43,7 @@ export const AppliedFilterChip: React.FC<{
       </span>
       {icon}
       <span className="max-w-48 truncate font-medium text-primary">{value}</span>
+      {filter.op === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
       <button
         type="button"
         onClick={onRemove}

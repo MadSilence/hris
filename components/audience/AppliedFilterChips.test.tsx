@@ -55,4 +55,17 @@ describe("AppliedFilterChips", () => {
     render(<AppliedFilterChips fields={fields} value={[{ field: "sys:a", op: "neq", value: "X" }]} onChange={jest.fn()} onShowAll={jest.fn()} />);
     expect(screen.getByText("Field A is not")).toBeInTheDocument();
   });
+
+  it("says when a unit's condition takes in the units under it", () => {
+    render(
+      <AppliedFilterChips
+        fields={fields}
+        value={[{ field: "sys:a", op: "in_subtree", values: ["Engineering"] }]}
+        onChange={jest.fn()}
+        onShowAll={jest.fn()}
+      />,
+    );
+    expect(screen.getByText("Field A is")).toBeInTheDocument();
+    expect(screen.getByText("including sub-units")).toBeInTheDocument();
+  });
 });

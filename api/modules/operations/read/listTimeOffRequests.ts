@@ -1,13 +1,14 @@
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
 import type { TimeOffRequest } from "@/models/timeOff/TimeOffRequest";
 import { cut, type Operation } from "../operation";
-import { policyNames } from "./names";
+import { policyNames, type PolicyNames } from "./names";
 
-export const requestView = (r: TimeOffRequest, name: (id: string) => string) => ({
+export const requestView = (r: TimeOffRequest, name: PolicyNames) => ({
   id: r.id,
   personId: r.userId,
   policyId: r.policyId,
   policyName: name(r.policyId),
+  policyColor: name.color(r.policyId),
   status: r.status,
   startDate: r.startDate,
   endDate: r.endDate,

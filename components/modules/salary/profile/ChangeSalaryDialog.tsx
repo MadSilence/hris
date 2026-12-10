@@ -126,7 +126,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const dirty =
     amount !== initial.amount || currency !== initial.currency || from !== initial.from || reason !== initial.reason || note !== initial.note;
   // Edit keeps its own row; a new change ahead with another already scheduled replaces it, and says so first.
-  const replacing = mode.kind === "new" && ahead && scheduled !== null;
+  const replacing = mode.kind !== "edit" && ahead && scheduled !== null;
   const busy = create.isPending || update.isPending;
 
   const errors = {

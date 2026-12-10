@@ -35,6 +35,7 @@
     "titleFor": "Request time off for {name}",
     "editTitle": "Edit dates",
     "countFailed": "We couldn’t count the days",
+    "noBalance": "No balance covers these dates for this policy.",
     "split": {
       "fromYear": "{count, plural, one {{amount} of them comes from {year}} other {{amount} of them come from {year}}}",
       "fromYearShort": "{count, plural, one {{amount} of them comes from {year}, which is {missing} short} other {{amount} of them come from {year}, which is {missing} short}}",

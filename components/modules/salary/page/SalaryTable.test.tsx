@@ -2,12 +2,12 @@ import * as React from "react";
 import { render, screen, within } from "@testing-library/react";
 import { SalaryGrid } from "./SalaryTable";
 
-const columns = [{ key: "name", label: "Person" }];
+const columns = [{ key: "name", label: "Person", fit: 200 }];
 
 describe("SalaryGrid", () => {
   it("keeps the totals inside the table's scroller, so they slide sideways with the columns", () => {
     render(
-      <SalaryGrid columns={columns} template="1fr" minWidth="900px" label="Pay period" footer={<span>Total EUR</span>}>
+      <SalaryGrid columns={columns} label="Pay period" footer={<span>Total EUR</span>}>
         <div role="row">Anna</div>
       </SalaryGrid>,
     );
@@ -16,7 +16,7 @@ describe("SalaryGrid", () => {
   });
 
   it("shows no totals over a state", () => {
-    render(<SalaryGrid columns={columns} template="1fr" minWidth="900px" label="Pay period" overlay={<p>Nothing here</p>} footer={<span>Total EUR</span>} />);
+    render(<SalaryGrid columns={columns} label="Pay period" overlay={<p>Nothing here</p>} footer={<span>Total EUR</span>} />);
 
     expect(screen.queryByText("Total EUR")).not.toBeInTheDocument();
   });

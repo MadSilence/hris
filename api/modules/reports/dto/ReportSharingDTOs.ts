@@ -32,6 +32,10 @@ export type ReportShareDTO = {
   granteeName: string | null;
   permission: ReportSharePermission;
   createdAt: string;
+  /** A person's job title; null for a group. */
+  subtitle?: string | null;
+  /** For a team, department or role: how many people the share reaches today; null for a person. */
+  memberCount?: number | null;
 };
 
 /** How many recipients may see a field of the report on nobody — it is left out of their result. */
@@ -59,9 +63,11 @@ export type ReportPublishRequest = {
   time?: ReportTime | null;
   /** A second, explicit yes to publishing a list of named people. */
   confirmPeople?: boolean | null;
+  /** A second, explicit yes to publishing money or a sensitive field. */
+  confirmSensitive?: boolean | null;
 };
 
-/** `token` is shown once — only its hash is kept. `path` is the backend's `/public/reports/{token}`. */
+/** `token` is worked out again from the publication's id, so the link can be copied at any time. `path` is `/public/reports/{token}`. */
 export type ReportPublishedDTO = {
   id: string;
   token: string;
@@ -83,6 +89,9 @@ export type ReportPublicationDTO = {
   createdAt: string;
   publishedBy: string | null;
   state: ReportPublicationState;
+  /** The link's token, rebuilt from the id: "Copy link" works after a reload. Always sent by the server. */
+  token?: string | null;
+  path?: string | null;
 };
 
 /** What a public link shows: the snapshot while it is live, its state otherwise. */
@@ -93,4 +102,9 @@ export type ReportPublicDTO = {
   publishedAt: string | null;
   expiresAt: string | null;
   result: ReportResult | null;
+};
+
+/** `PATCH /reports/publications/{id}` — a link's new end date (`YYYY-MM-DD`, it ends as that day ends, UTC), 90 days at most. */
+export type ReportPublicationEndRequest = {
+  expiresAt: string;
 };

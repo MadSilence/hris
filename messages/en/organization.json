@@ -56,6 +56,8 @@
       "lastName": "Last name",
       "hireDate": "Hire date",
       "probationEnd": "Probation end",
+      "contractEnd": "Contract end",
+      "gender": "Gender",
       "dateOfBirth": "Date of birth",
       "preferredName": "Preferred name",
       "pronouns": "Pronouns",
@@ -668,6 +670,7 @@
       "status": "Status",
       "hireDate": "Hire date",
       "probationEnd": "Probation end",
+      "contractEnd": "Contract end",
       "terminationDate": "Termination date",
       "employmentType": "Employment type",
       "role": "Role",
@@ -752,43 +755,84 @@
     }
   },
   "orgChart": {
-    "loading": "Loading org chart…",
-    "loadFailed": "Failed to load the org chart.",
-    "empty": "No people to display yet.",
-    "showPanel": "Show panel",
-    "dragHint": "Drag a person onto another to change their manager.",
-    "noSelection": {
-      "title": "No one selected",
-      "description": "Click a person on the chart to see their details."
+    "canvas": "Org chart",
+    "loading": "Loading the org chart",
+    "errorTitle": "We couldn’t load the org chart",
+    "download": {
+      "button": "Download",
+      "label": "Download what’s on screen",
+      "png": "Image (PNG)"
     },
-    "status": {
-      "active": "Active",
-      "suspended": "Suspended"
-    },
-    "node": {
-      "reports": "{count, plural, one {<b>#</b> report} other {<b>#</b> reports}}",
-      "expand": "{count, plural, one {Expand # report} other {Expand # reports}}",
-      "collapse": "Collapse"
-    },
-    "panel": {
-      "department": "Department",
-      "office": "Office",
-      "legalEntity": "Legal entity",
-      "hide": "Hide panel",
-      "contacts": "Contacts",
-      "openProfile": "Open full profile",
-      "manager": "Manager",
-      "topOfOrganisation": "Top of the organisation.",
-      "changeManager": "Change manager…",
-      "setManager": "Set a manager…",
-      "removeManager": "Remove manager",
-      "insertAboveUnder": "The person you pick will take {name}'s place under {manager}, and {name} will report to them.",
-      "insertAboveTop": "The person you pick will become the top of this branch, and {name} will report to them.",
-      "addManagerAbove": "Add manager above",
-      "directReports": "Direct reports ({count})",
-      "noDirectReports": "No direct reports.",
-      "organization": "Organization",
+    "chartBy": {
+      "label": "Show the chart by",
+      "people": "People",
+      "departments": "Departments",
       "teams": "Teams"
+    },
+    "rail": {
+      "label": "Chart tools",
+      "findMe": "Find me",
+      "findMeHint": "Go to your card.",
+      "fit": "Fit to screen",
+      "fitHint": "See the whole company at once.",
+      "edit": "Edit reporting lines",
+      "editHint": "Drag people to change who they report to."
+    },
+    "zoom": {
+      "out": "Zoom out",
+      "in": "Zoom in",
+      "value": "{value}%"
+    },
+    "minimap": "Where you are on the chart",
+    "you": "You",
+    "node": {
+      "expand": "{count, plural, one {Expand # report} other {Expand # reports}}",
+      "collapse": "Collapse",
+      "drag": "Drag {name} onto their new manager"
+    },
+    "card": {
+      "department": "Department",
+      "team": "Team",
+      "manager": "Manager",
+      "reports": "Reports",
+      "location": "Location",
+      "startDate": "Start date",
+      "reportsCount": "{count, plural, =0 {No one} one {# person} other {# people}}",
+      "noManager": "No manager",
+      "change": "Change",
+      "openProfile": "Open profile",
+      "close": "Close"
+    },
+    "change": {
+      "label": "Who does {name} report to?",
+      "placeholder": "Search people",
+      "cancel": "Cancel",
+      "nobody": "No one matches"
+    },
+    "managerChanged": "Manager changed",
+    "edit": {
+      "title": "Editing reporting lines",
+      "hint": "Drag a person onto their new manager.",
+      "done": "Done"
+    },
+    "noManagerGroup": "No manager · {count}",
+    "onlyYou": {
+      "title": "No one else here yet",
+      "hint": "Add people and set their managers — the chart draws itself."
+    },
+    "company": {
+      "kind": "Company · {count, plural, one {# person} other {# people}}"
+    },
+    "unit": {
+      "department": "Department · {count, plural, one {# person} other {# people}}",
+      "team": "Team · {count, plural, one {# person} other {# people}}",
+      "noLead": "No lead",
+      "lead": "Lead",
+      "partOf": "Part of",
+      "inside": "Inside",
+      "people": "People",
+      "seeAll": "See all {count}",
+      "openInPeople": "Open in People"
     }
   },
   "page": {

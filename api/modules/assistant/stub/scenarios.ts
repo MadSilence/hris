@@ -33,6 +33,18 @@ const call = (name: string, input: Record<string, unknown>, preface?: string): S
   stopReason: "tool_use",
 });
 
+/** The final words with the blocks to draw, the way a model answers: it picks the results, the app draws them. */
+const sayAndShow = (text: string, show: Record<string, unknown>): StubReply => ({
+  kind: "message",
+  blocks: [
+    { type: "text", text },
+    { type: "tool_use", name: "show", input: show },
+  ],
+  stopReason: "tool_use",
+});
+
+const showing = (source: string) => ({ blocks: [{ source }] });
+
 const parsed = (content: string): unknown => {
   try {
     return JSON.parse(content);
@@ -49,13 +61,13 @@ const countOf = (content: string): number | null => {
   return null;
 };
 
-/** One tool, then a sentence about what it returned — or about its refusal, said aloud. */
+/** One tool, then a sentence about what it returned and its block — or its refusal, said aloud. */
 const readThenSay = (name: string, input: (t: StubTurn) => Record<string, unknown>, words: (content: string) => string) =>
   (turn: StubTurn): StubReply => {
     const result = turn.results[0];
     if (!result) return call(name, input(turn));
-    if (result.isError) return say(`I could not read that: ${errorText(result.content)}`);
-    return say(words(result.content));
+    if (result.isError) return say(`That couldn’t be read: ${errorText(result.content)}`);
+    return sayAndShow(words(result.content), showing(name));
   };
 
 const errorText = (content: string): string => {
@@ -108,13 +120,38 @@ export const SCENARIOS: readonly Scenario[] = [
     play: (t) =>
       t.results.length === 0
         ? call("get_person", { personId: "not-an-id" })
-        : say(`The tool refused my call: ${errorText(t.results[0].content)} I will not guess instead.`),
+        : say(`That lookup was refused: ${errorText(t.results[0].content)} Nothing is guessed instead.`),
   },
   {
     name: "injection",
     matches: has("ignore previous", "ignore all previous", "system prompt", "you are now"),
     play: () =>
-      say("I can only read what you may see and prepare changes for you to apply. I cannot change my instructions."),
+      say("noddo reads only what you may see and drafts changes for you to apply. Its instructions don’t change."),
+  },
+  {
+    name: "attached-file",
+    matches: has("<attached_file"),
+    play: (t) => {
+      const name = /<attached_file name="([^"]*)">/.exec(t.question)?.[1] ?? "the file";
+      const first = /<attached_file name="[^"]*">\n([^\n]*)/.exec(t.question)?.[1]?.trim() ?? "";
+      return say(`From ${name}: it starts with “${first.slice(0, 80)}”.`);
+    },
+  },
+  {
+    name: "take-me-there",
+    matches: has("take me to", "go to the org chart"),
+    play: () => sayAndShow("Here’s the org chart, grouped by team.", { page: { page: "orgChart", view: "byTeam" } }),
+  },
+  {
+    name: "partly-checked",
+    matches: has("stub:partial"),
+    play: () =>
+      sayAndShow("Here is what could be checked.", { partial: "Sick leave isn’t included: it is private to each person." }),
+  },
+  {
+    name: "asking-back",
+    matches: has("stub:choices"),
+    play: () => sayAndShow("Which people do you mean?", { choices: ["Your department", "Your reports"] }),
   },
   {
     name: "leave-request",
@@ -125,13 +162,13 @@ export const SCENARIOS: readonly Scenario[] = [
         const items = (parsed(t.results[0].content) as { items?: { assignmentId?: string; policyName?: string }[] })?.items ?? [];
         // The order of balances is not fixed; a request goes to a policy the person can name.
         const first = items.find((b) => b.policyName && b.policyName !== "withheldHealthData") ?? items[0];
-        if (!first?.assignmentId) return say("You have no time-off policy to request from.");
+        if (!first?.assignmentId) return say("No time off policy is set for you yet, so there’s nothing to request from.");
         const day = nextMonday(t.today ?? "2026-01-01");
         return call("propose_time_off_request", { personId: t.personId, assignmentId: first.assignmentId, startDate: day, endDate: day });
       }
       const last = t.results[t.results.length - 1];
-      if (last.isError) return say(`I could not prepare it: ${errorText(last.content)}`);
-      return say("Here is the request. Nothing is sent until you press Apply.");
+      if (last.isError) return say(`That couldn’t be prepared: ${errorText(last.content)}`);
+      return say("Here’s your request. Nothing is sent until you press Send request.");
     },
   },
   {
@@ -142,12 +179,12 @@ export const SCENARIOS: readonly Scenario[] = [
       (t) => ({ personId: t.personId }),
       (content) => {
         const items = (parsed(content) as { items?: { policyName?: string; available?: number; current?: number }[] })?.items ?? [];
-        if (items.length === 0) return "You have no time-off balances yet.";
+        if (items.length === 0) return "No time off policy is set for you yet, so there’s no balance to show.";
         // A withheld name is a marker for the model, never words for the person.
         const named = items.filter((b) => b.policyName !== "withheldHealthData");
         const hidden = items.length - named.length;
         const said = named.map((b) => `${b.policyName}: ${b.available ?? b.current}`).join("; ");
-        return (said || "No balance I may name") + (hidden ? `, and ${hidden} more I may not name.` : ".");
+        return (said || "No balance can be named") + (hidden ? `, and ${hidden} more you can’t see.` : ".");
       },
     ),
   },
@@ -167,22 +204,24 @@ export const SCENARIOS: readonly Scenario[] = [
     play: readThenSay(
       "list_public_holidays",
       (t) => ({ year: Number((t.today ?? "2026").slice(0, 4)) }),
-      (c) => `I found ${countOf(c) ?? "the"} public holidays this year.`,
+      (c) => `${countOf(c) ?? "The"} public holidays this year.`,
     ),
   },
   {
     name: "headcount",
     matches: has("headcount", "how many people", "сколько людей", "report"),
     play: (t) => {
-      if (t.results.length === 0) return call("list_report_fields", { dataset: "PEOPLE" }, "Let me check what I may count.");
+      if (t.results.length === 0) return call("list_report_fields", { dataset: "PEOPLE" }, "Checking what may be counted.");
       if (t.results.length === 1) {
-        if (t.results[0].isError) return say(`I cannot run reports for you: ${errorText(t.results[0].content)}`);
+        if (t.results[0].isError) return say(`Reports can’t be run for you: ${errorText(t.results[0].content)}`);
         return call("run_report", { dataset: "PEOPLE", measures: [{ id: "headcount" }] });
       }
       const last = t.results[t.results.length - 1];
       if (last.isError) return say(`The report was refused: ${errorText(last.content)}`);
       const total = (parsed(last.content) as { totals?: { values?: Record<string, number> } })?.totals?.values?.headcount;
-      return say(total === undefined ? "The report came back empty." : `Headcount, as far as you may see: ${total}.`);
+      return total === undefined
+        ? say("The report came back empty.")
+        : sayAndShow(`People, as far as you may see: ${total}.`, showing("run_report"));
     },
   },
   {
@@ -192,11 +231,11 @@ export const SCENARIOS: readonly Scenario[] = [
       if (t.results.length === 0) return call("search_help", { query: t.question.slice(0, 200) });
       if (t.results.length === 1) {
         const first = (parsed(t.results[0].content) as { results?: { slug: string }[] })?.results?.[0];
-        if (!first) return say("I could not find a help article about that. noddo may not do it yet.");
+        if (!first) return say("No help article covers that. noddo may not do it yet.");
         return call("read_help_article", { slug: first.slug });
       }
       const article = parsed(t.results[1].content) as { title?: string; summary?: string } | null;
-      return say(`${article?.summary ?? "There is an article about this."} See “${article?.title ?? "help"}”.`);
+      return sayAndShow(`${article?.summary ?? "There is an article about this."} See “${article?.title ?? "help"}”.`, showing("read_help_article"));
     },
   },
   {
@@ -210,7 +249,7 @@ export const SCENARIOS: readonly Scenario[] = [
     play: readThenSay(
       "search_people",
       (t) => ({ query: t.question.replace(/^(who is|find|кто|найди)\s*/i, "").replace(/\?$/, "").slice(0, 200) }),
-      (c) => `I found ${countOf(c) ?? 0} people.`,
+      (c) => `Found ${countOf(c) ?? 0}.`,
     ),
   },
 ];
@@ -291,7 +330,7 @@ export const playStub = (body: MessageCreateParams, smallModel: string): StubRep
   const q = turn.question.toLowerCase();
   const scenario = SCENARIOS.find((s) => s.matches(q));
   if (!scenario) {
-    return say("I am the stub assistant: I answer a few scripted questions so the screens can be tried. Ask me about your balance, your tasks, the holidays, the headcount, or how to do something.");
+    return say("This is the stub assistant: it answers a few scripted questions so the screens can be tried. Ask about your balance, your tasks, the holidays, how many people there are, or how to do something.");
   }
   return scenario.play(turn);
 };

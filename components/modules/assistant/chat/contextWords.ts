@@ -35,9 +35,10 @@ export const useContextLabel = () => {
 
 type IdeaSet = "people" | "selection" | "calendar" | "documents" | "agents" | "salary" | "home" | "other";
 
-const IDEAS_BY_ORIGIN: Partial<Record<ChatOrigin, IdeaSet>> = {
+/** Null where no ideas are drawn for the page yet: none beat ideas that belong to another page. */
+const IDEAS_BY_ORIGIN: Partial<Record<ChatOrigin, IdeaSet | null>> = {
   people: "people",
-  profile: "people",
+  profile: null,
   calendar: "calendar",
   attendance: "calendar",
   documents: "documents",
@@ -50,7 +51,8 @@ const IDEAS_BY_ORIGIN: Partial<Record<ChatOrigin, IdeaSet>> = {
 export const useIdeas = () => {
   const t = useTranslations("assistant.ideas");
   return (context: ChatContext | null, origin: ChatOrigin): string[] => {
-    const set: IdeaSet = context?.kind === "selection" ? "selection" : IDEAS_BY_ORIGIN[origin] ?? "other";
+    const set = context?.kind === "selection" ? "selection" : origin in IDEAS_BY_ORIGIN ? IDEAS_BY_ORIGIN[origin] : "other";
+    if (!set) return [];
     return [t(`${set}.one`), t(`${set}.two`), t(`${set}.three`)];
   };
 };

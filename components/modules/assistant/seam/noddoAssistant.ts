@@ -1,7 +1,9 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AnswerBlock, AttachedFile, ChatContext, ChatMessage } from "../model/types";
+import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { DataBlock } from "../model/blocks";
+import type { ProposalEdit } from "@/api/modules/proposals/dto";
 
 /**
  * The one place an answer comes from: the web server's loop, which asks the model as the person and streams the
@@ -19,7 +21,7 @@ export type AskInput = {
 };
 
 export type TurnEvent =
-  | { type: "working"; line: string }
+  | { type: "working"; line: string; done: string }
   | { type: "answer"; blocks: AnswerBlock[] }
   | { type: "conversation"; id: string };
 
@@ -32,7 +34,13 @@ export type WorkingTopic = "people" | "timeOff" | "tasks" | "holidays" | "report
 /** The words the live answer is framed in, from the catalogue. */
 export type LiveWords = {
   working: (topic: WorkingTopic) => string;
+  /** The same step once it is done: "Checked time off". */
+  done: (topic: WorkingTopic) => string;
   stopped: (why: StopWhy) => string;
+  /** A file noddo could not read, said in one calm line. */
+  unreadable: (name: string, why: NonNullable<AttachedFile["unreadable"]>) => string;
+  /** The question sent when the person attached a file and wrote nothing. */
+  aboutFiles: (names: string) => string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -43,6 +51,7 @@ const TOPICS: Record<string, WorkingTopic> = {
   get_scheduled_changes: "people",
   get_time_off_balances: "timeOff",
   list_time_off_requests: "timeOff",
+  list_whos_out: "timeOff",
   list_requests_awaiting_me: "timeOff",
   check_time_off: "timeOff",
   list_time_off_policies: "timeOff",
@@ -63,15 +72,35 @@ type ServerEvent =
   | { type: "conversation"; id: string }
   | { type: "working"; tool: string }
   | { type: "text"; text: string }
-  | { type: "proposal"; proposal: { id: string; tool: string; summary: unknown } }
+  | { type: "blocks"; blocks: DataBlock[] }
+  | { type: "partial"; text: string }
+  | { type: "proposal"; proposal: ProposalEventIn }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
   | { type: "done" };
 
+const verbOf = (tool: string, decision?: "APPROVE" | "REJECT"): ChangeVerb =>
+  tool === "propose_time_off_request"
+    ? "send"
+    : tool === "propose_time_off_decision"
+      ? decision === "REJECT"
+        ? "decline"
+        : "approve"
+      : tool === "propose_report"
+        ? "save"
+        : "apply";
+
+type ProposalEventIn = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
+
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
-const proposalBlock = (p: { id: string; summary: unknown }): AnswerBlock => {
-  const s = (p.summary ?? {}) as { changes?: { name?: string; from?: string; to?: string }[]; from?: string };
+const proposalBlock = (p: ProposalEventIn): AnswerBlock => {
+  const s = (p.summary ?? {}) as {
+    title?: string;
+    changes?: { name?: string; from?: string; to?: string }[];
+    from?: string;
+    warnings?: string[];
+  };
   return {
     kind: "change",
     id: p.id,
@@ -79,14 +108,38 @@ const proposalBlock = (p: { id: string; summary: unknown }): AnswerBlock => {
     state: "draft",
     from: s.from ?? "",
     changes: (s.changes ?? []).map((c) => ({ name: c.name ?? "", from: c.from ?? "", to: c.to ?? "" })),
+    title: s.title ?? undefined,
+    warnings: Array.isArray(s.warnings) ? s.warnings.filter((w) => typeof w === "string") : [],
+    verb: verbOf(p.tool, p.decision),
+    ...(p.edit ? { edit: p.edit } : {}),
   };
 };
 
 /** The refusals that mean "no assistant here" rather than "not this question". */
 const NOT_HERE = new Set(["AST00002"]);
 
+/** The refusals that are a limit with a day it lifts: said as when the person can ask again. */
+export const LIMIT_CODES = new Set(["AST00004", "AST00005", "AST00006", "AST00007", "AST00015", "AST00016"]);
+
+/** A limit reached: the refusal's code and its values, as the note above the field says them. */
+export type LimitReached = { code: string; params?: string[] };
+
+/**
+ * When a limit lifts, as the server said it: the start of the company's next day, or of the next monthly pool. The
+ * hourly window and a trial's pool carry none.
+ */
+export const limitLiftsAt = ({ code, params }: LimitReached): number | null => {
+  const at = code === "AST00005" ? params?.[1] : code === "AST00006" || code === "AST00007" ? params?.[0] : undefined;
+  const ms = at ? Date.parse(at) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+};
+
 const refusalBlock = (code: string, params?: string[]): AnswerBlock =>
-  NOT_HERE.has(code) ? { kind: "notConnected" } : { kind: "cannotDo", text: messageForCode(code, undefined, params) };
+  NOT_HERE.has(code)
+    ? { kind: "notConnected" }
+    : LIMIT_CODES.has(code)
+      ? { kind: "limit", code, params }
+      : { kind: "cannotDo", text: messageForCode(code, undefined, params) };
 
 /** Reads the server's lines as they come; a line split across chunks waits for its end. */
 async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<ServerEvent> {
@@ -122,12 +175,22 @@ const askedOn = (context: ChatContext | null) =>
  * when the server stopped early, the reason in a line of its own.
  */
 export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerator<TurnEvent> {
+  const readable = input.files.filter((f) => !f.unreadable && f.text);
+  const unread: AnswerBlock[] = input.files
+    .filter((f) => f.unreadable || !f.text)
+    .map((f) => ({ kind: "cannotDo", text: words.unreadable(f.name, f.unreadable ?? "type") }));
+  const question = input.text.trim() || words.aboutFiles(input.files.map((f) => f.name).join(", "));
   let response: Response;
   try {
     response = await internalApiClient.fetch("/assistant/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ conversationId: input.conversationId, question: input.text, askedOn: askedOn(input.context) }),
+      body: JSON.stringify({
+        conversationId: input.conversationId,
+        question,
+        askedOn: askedOn(input.context),
+        files: readable.map((f) => ({ name: f.name, text: f.text })),
+      }),
       signal: input.signal,
     });
   } catch (error) {
@@ -139,7 +202,9 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
   }
   if (!response.body) throw new Error("The answer had no body");
   let text = "";
+  const data: AnswerBlock[] = [];
   const cards: AnswerBlock[] = [];
+  const partial: AnswerBlock[] = [];
   const notes: AnswerBlock[] = [];
   let failed = false;
   for await (const event of lines(response.body)) {
@@ -147,11 +212,20 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "conversation":
         yield { type: "conversation", id: event.id };
         break;
-      case "working":
-        yield { type: "working", line: words.working(topicOf(event.tool)) };
+      case "working": {
+        const topic = topicOf(event.tool);
+        yield { type: "working", line: words.working(topic), done: words.done(topic) };
         break;
+      }
       case "text":
-        text += event.text;
+        // Each final piece of words is a paragraph of its own.
+        text = text ? `${text}\n\n${event.text}` : event.text;
+        break;
+      case "blocks":
+        data.push(...event.blocks.map((block) => ({ kind: "data" as const, block })));
+        break;
+      case "partial":
+        partial.push({ kind: "partial", text: event.text });
         break;
       case "proposal":
         cards.push(proposalBlock(event.proposal));
@@ -169,7 +243,14 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  const blocks: AnswerBlock[] = [...(text.trim() ? [{ kind: "text" as const, text: text.trim() }] : []), ...cards, ...notes];
+  const blocks: AnswerBlock[] = [
+    ...unread,
+    ...(text.trim() ? [{ kind: "text" as const, text: text.trim() }] : []),
+    ...data,
+    ...cards,
+    ...partial,
+    ...notes,
+  ];
   yield { type: "answer", blocks: failed && blocks.length === 0 ? [{ kind: "error" }] : blocks.length > 0 ? blocks : [{ kind: "error" }] };
 }
 
@@ -271,7 +352,7 @@ export async function* askNoddo(input: AskInput, preview: PreviewWords | null, l
     yield* askLive(input, live);
     return;
   }
-  yield { type: "working", line: preview.working };
+  yield { type: "working", line: preview.working, done: preview.working };
   await wait(1200, input.signal);
   yield { type: "answer", blocks: previewAnswer(input, preview) };
 }

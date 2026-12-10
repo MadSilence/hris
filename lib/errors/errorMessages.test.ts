@@ -67,22 +67,38 @@ describe("counts in an error", () => {
 });
 
 describe("dates and decimals in an error", () => {
-  const params = ["2026-12-31", "30.00", "31.00", "2027-01-01", "25.00", "2.50"];
+  it("say the short period and the shortfall in one plain line", () => {
+    expect(messageForCode("TORQ00047", undefined, ["year", "2027", "15"], "en")).toBe(
+      "Not enough days in 2027 — this request is 15 days short.",
+    );
+  });
 
-  it("are written as the reader reads them, not as the backend stores them", () => {
-    const text = messageForCode("TORQ00047", undefined, params, "en");
-    expect(text).toContain("ending 31 Dec 2026 has 30 left");
-    expect(text).toContain("takes 31 of it");
-    expect(text).toContain("from 1 Jan 2027 has 25 left and the request takes 2.5");
-    expect(text).not.toMatch(/2026-12-31|30\.00/);
+  it("name a period that is not a year by its first day, and keep a half", () => {
+    const text = messageForCode("TORQ00047", undefined, ["date", "2027-03-01", "2.5"], "en");
+    expect(text).toBe("Not enough days in the period from 1 Mar 2027 — this request is 2.5 days short.");
   });
 
   it("in Russian, with its own month and decimal comma", () => {
     setBrowserCatalogue(messagesFor("ru"));
-    const text = messageForCode("TORQ00047", undefined, params, "ru");
+    const text = messageForCode("TORQ00047", undefined, ["date", "2027-03-01", "2.5"], "ru");
     setBrowserCatalogue(messagesFor("en"));
-    expect(text).toMatch(/до 31 дек\.? 2026/);
-    expect(text).toContain("берёт 2,5");
+    expect(text).toMatch(/с 1 мар\.? 2027/);
+    expect(text).toContain("2,5 дня");
+  });
+
+  it("write a date as the reader reads it", () => {
+    expect(messageForCode("TORQ00046", undefined, ["2026-12-31"], "en")).toContain("after 31 Dec 2026");
+  });
+});
+
+describe("money in an error", () => {
+  it("is written as everywhere, not as the backend stores it", () => {
+    const text = messageForCode("SAL00008", undefined, ["1234.00 EUR", "2026-12-10"], "en");
+    expect(text).toContain("A change of €1,234 is already scheduled from 10 Dec 2026");
+  });
+
+  it("keeps cents only when there are some", () => {
+    expect(messageForCode("SAL00008", undefined, ["24.25 USD", "2026-12-10"], "en")).toContain("$24.25");
   });
 });
 

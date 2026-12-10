@@ -32,7 +32,7 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
     const who = ctx.requesterName ?? "a colleague";
     const what = ctx.leaveTypeName ? ctx.leaveTypeName.toLowerCase() : "time off";
     const nextAmount = request.nextPeriodAmount ?? 0;
-    const unit = ctx.workingDays ? "working days" : "days";
+    const unit = `${ctx.workingDays ? "working day" : "day"}${request.requestedAmount === 1 ? "" : "s"}`;
     const changes: ProposalChange[] = [
       { name: "Dates", from: "", to: `${range(request.startDate, request.endDate)} (${request.requestedAmount} ${unit})` },
       { name: "Status", from: status(request.status), to: decision === "APPROVE" ? "Approved" : "Rejected" },
@@ -61,4 +61,7 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
     decision === "APPROVE"
       ? hrisTimeOffRequestsService.approve(requestId)
       : hrisTimeOffRequestsService.reject(requestId, comment ? { comment } : {}),
+  // Approving takes no comment on the approve endpoint, so only a rejection offers the field.
+  edit: async ({ decision, comment }) => (decision === "REJECT" ? { kind: "comment", text: comment ?? "" } : null),
+  takesComment: true,
 };

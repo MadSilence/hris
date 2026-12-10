@@ -1,0 +1,673 @@
+# reports-category — every string on the frames
+
+Taken from the boards, frame by frame, in reading order. It includes the sample data (people's names, numbers, report names) so that nothing on a frame is left unexplained; the interface words proper are in `spec.md` → Words. English, sentence case; the code translates them.
+
+## RP04-Category
+_4 · A whole category, opened from “All 12 reports”_
+
+- People
+- 12 reports
+- Search in People
+- New report
+- Who works here today, and how the company is built. These reports come with noddo and stay up to date.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Managers by number of direct reports
+- A manager leads 6 people on average · today
+- Headcount by office
+- Vilnius is the biggest office · today
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Headcount by legal entity
+- Two legal entities, one much bigger · today
+- Acme Sp. z o.o.
+- Acme UAB
+- People by country
+- Four in ten of us work in Lithuania · today
+- Lithuania
+- Poland
+- Estonia
+- Other · 6
+- People by gender
+- Men and women are almost even · today
+- Share
+- Men
+- Women
+- Not stated
+- People by employment type
+- Eight in ten of us work full-time · today
+- Full-time
+- Part-time
+- Contractor
+- Job and team changes
+- 9 changes · last 30 days
+- Name
+- What changed
+- From
+- AL
+- Anna Lee
+- Job title
+- 1 Dec
+- BK
+- Ben King
+- Manager
+- DM
+- Daniel Moore
+- Department
+- 24 Nov
+- EB
+- Emma Brown
+- Level
+- 17 Nov
+- GW
+- Grace White
+- Office
+- 10 Nov
+- Profiles with something missing
+- 28 profiles have a gap · today
+- No manager
+- No office
+- No level
+- No birth date
+
+## RP05-CategoryPanel
+_5 · A whole category, with the AI panel open_
+
+- People
+- 12 reports
+- Search in People
+- New report
+- Who works here today, and how the company is built. These reports come with noddo and stay up to date.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Managers by number of direct reports
+- A manager leads 6 people on average · today
+- Headcount by office
+- Vilnius is the biggest office · today
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Headcount by legal entity
+- Two legal entities, one much bigger · today
+- Acme Sp. z o.o.
+- Acme UAB
+- People by country
+- Four in ten of us work in Lithuania · today
+- Lithuania
+- Poland
+- Estonia
+- Other · 6
+- People by gender
+- Men and women are almost even · today
+- Share
+- Men
+- Women
+- Not stated
+- People by employment type
+- Eight in ten of us work full-time · today
+- Full-time
+- Part-time
+- Contractor
+- Job and team changes
+- 9 changes · last 30 days
+- Name
+- What changed
+- From
+- AL
+- Anna Lee
+- Job title
+- 1 Dec
+- BK
+- Ben King
+- Manager
+- DM
+- Daniel Moore
+- Department
+- 24 Nov
+- EB
+- Emma Brown
+- Level
+- 17 Nov
+- GW
+- Grace White
+- Office
+- 10 Nov
+- Profiles with something missing
+- 28 profiles have a gap · today
+- No manager
+- No office
+- No level
+- No birth date
+- Who in Design is out next week?
+- Three people in Design are out next week, 7–11 Dec.
+- Annual leave
+- Mon 7 – Fri 11 Dec
+- from Tue 8 Dec · back 4 Jan
+- LG
+- Lucy Green
+- Personal day
+- Wed 9 Dec
+- Open in Calendar
+- About: Reports
+- Ask, search or tell noddo what to do
+
+## RP27-PeopleWholePage
+_27 · The whole category page · People, 12 reports_
+
+- People
+- 12 reports
+- Search in People
+- New report
+- Who works here today, and how the company is built. These reports come with noddo and stay up to date.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Managers by number of direct reports
+- A manager leads 6 people on average · today
+- Headcount by office
+- Vilnius is the biggest office · today
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Headcount by legal entity
+- Two legal entities, one much bigger · today
+- Acme Sp. z o.o.
+- Acme UAB
+- People by country
+- Four in ten of us work in Lithuania · today
+- Lithuania
+- Poland
+- Estonia
+- Other · 6
+- People by gender
+- Men and women are almost even · today
+- Share
+- Men
+- Women
+- Not stated
+- People by employment type
+- Eight in ten of us work full-time · today
+- Full-time
+- Part-time
+- Contractor
+- Job and team changes
+- 9 changes · last 30 days
+- Name
+- What changed
+- From
+- AL
+- Anna Lee
+- Job title
+- 1 Dec
+- BK
+- Ben King
+- Manager
+- DM
+- Daniel Moore
+- Department
+- 24 Nov
+- EB
+- Emma Brown
+- Level
+- 17 Nov
+- GW
+- Grace White
+- Office
+- 10 Nov
+- Profiles with something missing
+- 28 profiles have a gap · today
+- No manager
+- No office
+- No level
+- No birth date
+
+## RP78-HiringWholePage
+_78 · The whole category page · Hiring, 6 reports_
+
+- Hiring
+- 6 reports
+- Search in Hiring
+- New report
+- Who joins, and whether they stay. These reports come with noddo and stay up to date.
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- Live
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- Hires by month, this year and last
+- 47 people joined, 15 more than a year earlier · last 12 months
+- a year earlier
+- On probation, ending in 30 days
+- 3 probations end soon · today
+- Name
+- Manager
+- Probation ends
+- JS
+- Jack Scott
+- Peter Clark
+- 14 Dec
+- DM
+- Daniel Moore
+- Chris Hall
+- 6 Jan
+- NW
+- Nina Ward
+- Emma Brown
+- 8 Jan
+
+## RP79-LeavingWholePage
+_79 · The whole category page · Leaving, 8 reports_
+
+- Leaving
+- 8 reports
+- Search in Leaving
+- New report
+- Who leaves, how many and why. These reports come with noddo and stay up to date.
+- Turnover rate
+- Turnover is down to 4.4% · rolling 12 months
+- Live
+- Leavers by reason
+- Most people who left chose to · last 12 months
+- People
+- Share
+- Voluntary
+- End of contract
+- Involuntary
+- Turnover rate by department
+- Sales loses people the fastest · rolling 12 months
+- Sales
+- Operations
+- Customer success
+- Engineering
+- Finance
+- How long leavers stayed
+- Four leavers stayed under a year · last 12 months
+- Leavers by department
+- Sales lost five people · last 12 months
+- Regrettable leavers
+- Five of the 14 leavers were a loss · last 12 months
+- Regrettable
+- Not regrettable
+- Where the change in turnover came from
+- Most of the drop came from Engineering · vs a year ago
+- −0.7 pt
+- −0.4 pt
+- −0.3 pt
+- +0.2 pt
+- Contracts ending in 60 days
+- 3 contracts end soon · today
+- Name
+- Contract
+- Ends
+- JS
+- Jack Scott
+- Fixed-term
+- 31 Dec 2026
+- NW
+- Nina Ward
+- 15 Jan 2027
+- MC
+- Mark Cooper
+- Contractor
+- 31 Jan 2027
+
+## RP80-TimeOffWholePage
+_80 · The whole category page · Time off, 8 reports_
+
+- Time off
+- 8 reports
+- Search in Time off
+- New report
+- How much people are away, and how much leave is piling up. These reports come with noddo and stay up to date.
+- Absence rate by month
+- Absence peaks in August · last 12 months
+- Live
+- Unused leave by department
+- Engineering holds the most unused leave · today
+- Engineering
+- 412 days
+- Sales
+- 251 days
+- Operations
+- 148 days
+- Finance
+- 96 days
+- Absence days by month
+- August had the most days away · all leave types, last 12 months
+- No time off in the last 6 months
+- 8 people · today
+- Name
+- Team
+- Last time off
+- CH
+- Chris Hall
+- 2 May
+- EB
+- Emma Brown
+- 18 Apr
+- MC
+- Mark Cooper
+- 3 Apr
+- LG
+- Lucy Green
+- 20 Mar
+- BK
+- Ben King
+- 6 Mar
+- Absence days by category
+- Vacation is most of all absence · this year
+- Vacation
+- Parental leave
+- Sick leave
+- Unpaid leave
+- People away, next 8 weeks
+- 44 people are away in the last week of December · by week
+- Absence rate by department and month
+- Absence peaks in August, most of all in Sales · last 12 months, %
+- Dec
+- Jan
+- Feb
+- Mar
+- Apr
+- May
+- Jun
+- Jul
+- Aug
+- Sep
+- Oct
+- Nov
+- Customer success
+- Less More
+- Cost of unused leave by legal entity
+- The company owes 1,086 days of leave · today
+- unused days
+- each currency on its own
+- Acme Sp. z o.o.
+- PLN 561,600
+- Acme UAB
+
+## RP81-AttendanceWholePage
+_81 · The whole category page · Attendance, 5 reports_
+
+- Attendance
+- 5 reports
+- Search in Attendance
+- New report
+- Hours worked and what they cost. These reports come with noddo and stay up to date.
+- Hours by week
+- The team worked 6,940 hours last week · last 8 weeks
+- Live
+- Overtime by department
+- Operations has the most overtime · last 30 days
+- Operations
+- Customer success
+- Engineering
+- Sales
+- Hours by department
+- Engineering logged a third of all hours · last 30 days
+- Finance
+- Average hours per person by week
+- People work about 38.6 hours a week · last 8 weeks
+- Attendance cost by legal entity
+- Each currency is counted on its own · last 30 days
+- Acme Sp. z o.o.
+- PLN 1,412,000
+- Acme UAB
+
+## RP82-LifecycleWholePage
+_82 · The whole category page · Lifecycle, 6 reports_
+
+- Lifecycle
+- 6 reports
+- Search in Lifecycle
+- New report
+- Onboarding and offboarding: how they run for people who join and leave. These reports come with noddo and stay up to date.
+- Onboardings running now
+- 3 onboardings · today
+- Live
+- Name
+- Template
+- Tasks done
+- DM
+- Daniel Moore
+- Engineer onboarding
+- 1 of 11
+- JS
+- Jack Scott
+- Sales onboarding
+- 9 of 14
+- NW
+- Nina Ward
+- General onboarding
+- 4 of 14
+- Finished on time
+- Most processes end on time · last 12 months
+- finished on time
+- 38 of 45 processes
+- Dec 2025
+- Nov 2026
+- Days to complete by template
+- Onboarding takes 12 days on average · last 12 months
+- 15 days
+- 12 days
+- 9 days
+- Offboarding
+- 6 days
+- Overdue tasks by manager
+- 9 tasks are overdue · today
+- Peter Clark
+- Emma Brown
+- John Smith
+- Processes started and completed by month
+- November started the most processes · last 12 months
+- started
+- completed
+- Overdue tasks by who does them
+- Managers hold most overdue tasks · today
+- Managers
+- IT
+- People team
+- The newcomer
+
+## RP83-PayWholePage
+_83 · The whole category page · Pay, 6 reports_
+
+- Pay
+- 6 reports
+- Search in Pay
+- New report
+- What the company pays, and how pay changes. Each currency on its own. These reports come with noddo and stay up to date.
+- Payroll by month
+- Payroll grew 10% in a year · EUR, last 12 months
+- Live
+- Payroll by department
+- Engineering is 41% of payroll · EUR, November 2026
+- Engineering
+- €186k
+- Sales
+- €98k
+- Customer success
+- €61k
+- Operations
+- €52k
+- Finance
+- €34k
+- Median salary by level
+- A lead earns almost three times a junior · EUR, today
+- Lead
+- Senior
+- Middle
+- Junior
+- Pay raises by month
+- Most raises came in August · last 12 months
+- No raise in 18 months
+- 12 people · today
+- Name
+- Team
+- Last raise
+- BK
+- Ben King
+- Feb 2025
+- GW
+- Grace White
+- Jan 2025
+- LG
+- Lucy Green
+- Nov 2024
+- MC
+- Mark Cooper
+- Oct 2024
+- CH
+- Chris Hall
+- Sep 2024
+- Pay gap between women and men
+- Women earn 4.2% less at the same level · EUR, today
+- median, same level
+- was 5.1% a year ago
+- Dec 2025
+- Nov 2026
+
+## RP95-Small1280
+_95 · Small screen · a category page_
+
+- People
+- 12 reports
+- Search in People
+- New report
+- Who works here today, and how the company is built. These reports come with noddo and stay up to date.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- Sales
+- Customer success
+- Operations
+- Finance
+- Other · 3
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Managers by number of direct reports
+- A manager leads 6 people on average · today
+- Headcount by office
+- Vilnius is the biggest office · today
+- Vilnius
+- Warsaw
+- Remote
+- Tallinn
+- Headcount by legal entity
+- Two legal entities, one much bigger · today
+- Acme Sp. z o.o.
+- Acme UAB
+- People by country
+- Four in ten of us work in Lithuania · today
+- Lithuania
+- Poland
+- Estonia
+- Other · 6
+- People by gender
+- Men and women are almost even · today
+- Share
+- Men
+- Women
+- Not stated
+- People by employment type
+- Eight in ten of us work full-time · today
+- Full-time
+- Part-time
+- Contractor
+- Job and team changes
+- 9 changes · last 30 days
+- Name
+- What changed
+- From
+- AL
+- Anna Lee
+- Job title
+- 1 Dec
+- BK
+- Ben King
+- Manager
+- DM
+- Daniel Moore
+- Department
+- 24 Nov
+- EB
+- Emma Brown
+- Level
+- 17 Nov
+- GW
+- Grace White
+- Office
+- 10 Nov
+- Profiles with something missing
+- 28 profiles have a gap · today
+- No manager
+- No office
+- No level
+- No birth date

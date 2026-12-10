@@ -8,7 +8,8 @@ export type HeldActionKind =
   | "AUTOMATION_APPROVAL_APPROVE"
   | "TASK_COMPLETE"
   | "HUB_PAGE_UNPUBLISH"
-  | "HUB_REMIND";
+  | "HUB_REMIND"
+  | "USER_MANAGER_CHANGE";
 
 /**
  * `POST /held-actions`. `targetId` is the id the direct endpoint takes in its path; `payload` is exactly the body it

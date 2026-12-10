@@ -17,12 +17,12 @@ type FilterChipProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria
   /** A number after the word, already formatted. A chip with a count has no check. */
   count?: React.ReactNode;
   noCheck?: boolean;
-  /** `accent`: picked in the accent's subtle tint. `ink`, the default, turns Ink. */
-  tone?: "ink" | "accent";
+  /** `accent`: picked in the accent's subtle tint, no check. `muted`, the default: the accent's muted fill with a check — a picked chip is never black. */
+  tone?: "muted" | "accent";
 };
 
 export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
-  ({ selected = false, withArrow = false, count, noCheck = false, tone = "ink", className, children, type = "button", ...props }, ref) => (
+  ({ selected = false, withArrow = false, count, noCheck = false, tone = "muted", className, children, type = "button", ...props }, ref) => (
     <button
       ref={ref}
       type={type}
@@ -34,17 +34,17 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
         selected
           ? tone === "accent"
             ? "border-accent-ring bg-accent-subtle text-accent-text"
-            : "border-inverse bg-inverse text-on-inverse hover:bg-inverse/90"
+            : "border-accent-muted bg-accent-muted text-accent-text"
           : cn("border-field bg-card hover:border-strong hover:bg-subtle", tone === "accent" ? "text-secondary" : "text-primary"),
         "disabled:pointer-events-none disabled:border-field disabled:bg-subtle disabled:text-disabled",
         className,
       )}
       {...props}
     >
-      {selected && tone === "ink" && !withArrow && count === undefined && !noCheck && <Icon icon={Tick02Icon} size="sm" className="size-3.5" />}
+      {selected && tone === "muted" && !withArrow && count === undefined && !noCheck && <Icon icon={Tick02Icon} size="sm" className="size-3.5" />}
       {children}
       {count !== undefined && (
-        <span data-slot="filter-chip-count" className={cn("font-normal", selected && tone === "ink" ? "text-field" : "text-tertiary")}>
+        <span data-slot="filter-chip-count" className={cn("font-normal", selected && tone === "muted" ? "text-accent-text" : "text-tertiary")}>
           {count}
         </span>
       )}

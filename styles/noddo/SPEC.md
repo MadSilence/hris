@@ -445,7 +445,7 @@ MUST NOT remove focus without a replacement. Every flow works by keyboard alone,
 |---|---|---|
 | Status | pill 24 px, 14 px icon + 12/16 600 label on the status soft bg | read-only, one per object |
 | Tag | soft square, radius 6, 24 px, 6 px colour dot + 12/16 500 label, tag palette | teams, locations, skills; max 3 visible then "+n" |
-| Filter | white pill 32 px with border and arrow; selected = Ink fill + check | above tables and lists |
+| Filter | white pill 32 px with border and arrow; selected = `--accent-muted` fill and border, `--accent-text` label + check — never Ink | above tables and lists, category chips |
 | Person (input) | Mist pill with 22 px avatar left and × | people and values inside fields |
 | Counter | small pill with a number, accent fill | navigation, tabs |
 
@@ -544,14 +544,15 @@ Steps are rings: empty gray ring = ahead, accent ring = current, accent ring wit
 ## 15. Data visualisation
 
 - MUST: one chart answers one question; the title states the takeaway, the subtitle the unit and period.
-- Categorical: up to 6 colours — series 1 is the workspace accent (`--chart-1`), then the fixed order Ocean `#1C5C94`, Bronze `#7A5410`, Plum `#5E2B78`, Teal `#0E6A70`, Cocoa `#6B3E2E` (`--chart-2…6`). More than 6: fold the rest into "Other" in gray. SHOULD keep to 4 series; label lines directly instead of a legend when possible.
+- Categorical: up to 6 colours — series 1 is the workspace accent (`--chart-1`), then the fixed order Blue `#2F63C4`, Amber `#C77D0A`, Teal `#0B978A`, Violet `#7B55C7`, Rose `#C2527A` (`--chart-2…6`), never cycled. More than 6: fold the rest into "Other" in gray. Blue is the same hex as the diverging plus; the two never meet in one chart. SHOULD keep to 4 series; label lines directly instead of a legend when possible.
 - Context in gray, the highlighted value in the accent.
 - Sequential (heatmaps, absence calendars): 5 steps of the accent at 15/30/50/75/100% (`--chart-seq-1…5`).
 - Diverging: blue `#2F63C4` (plus) — gray `#DADADF` — terracotta `#C25423` (minus). Never green vs. red.
 - Status colours are never a data scale.
-- Utility: gridlines `#EAEAEC` hairlines, axis labels `#6B6B70`, tooltip = white card with level-2 shadow.
+- Utility: gridlines `#EAEAEC` hairlines, axis labels `#6B6B70`, tooltip = white card with level-2 shadow, the name bold, then label → value rows. Every chart has one.
+- Text on a chart (values, line-end names, legends) is in text ink, never in the series colour; the dot or line carries the identity.
 - Bars start at zero; horizontal bars for names, vertical for time; no chart borders, no 3D, no pies over 3 slices. Tabular figures.
-- MUST NOT show people data for groups under 5 people.
+- A figure for a group under 5 people is hidden only where hiding protects someone: anonymous answers, and a reader who may not see the individual people. Hidden = an em dash, the count stays, the reason in a tooltip. Anything published outside the company hides every group under 5.
 
 ---
 

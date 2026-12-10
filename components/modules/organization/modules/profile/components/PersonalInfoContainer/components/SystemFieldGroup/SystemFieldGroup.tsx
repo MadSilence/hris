@@ -41,6 +41,7 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { TwoStepBadge } from "@/components/ui/StatusBadge";
 import { formatPronouns } from "@/models/user/pronouns";
 import { PronounsField } from "@/components/ui/PronounsField";
+import { GENDERS, formatGender } from "@/models/user/gender";
 
 /**
  * System fields that already live somewhere better on this page: the header shows the name badge
@@ -154,6 +155,27 @@ export const SystemFieldGroup: React.FC<Props> = ({
             value={d.probationEnd}
             ariaLabel={t("profile.system.probationEnd")}
             onChange={(value) => set({ probationEnd: value })}
+          />
+        );
+      case "sys:contract_end":
+        return (
+          <DatePicker
+            value={d.contractEnd}
+            ariaLabel={t("profile.system.contractEnd")}
+            onChange={(value) => set({ contractEnd: value })}
+          />
+        );
+      case "sys:gender":
+        return (
+          <SearchableSelect
+            aria-label={t("profile.system.gender")}
+            options={[
+              { value: NONE, label: tCommon("gender.notStated") },
+              ...GENDERS.map((g) => ({ value: g, label: formatGender(tCommon, g) })),
+            ]}
+            value={d.gender}
+            onChange={(v) => set({ gender: v ?? NONE })}
+            clearable={false}
           />
         );
       case "sys:date_of_birth":
@@ -365,6 +387,8 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
       return <>{formatEmploymentType(t, user.employmentType) ?? <NotSet />}</>;
     case "sys:probation_end":
       return <>{formatDate(user.probationEnd, formatDisplayDate) ?? <NotSet />}</>;
+    case "sys:contract_end":
+      return <>{formatDate(user.contractEnd, formatDisplayDate) ?? <NotSet />}</>;
     case "sys:termination_date":
       return <>{formatDate(user.terminationDate, formatDisplayDate) ?? <NotSet />}</>;
     // The whole date, year included, to whoever may see the field.
@@ -375,6 +399,9 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
       return <>{user.preferredName || <NotSet />}</>;
     case "sys:pronouns":
       return <>{user.pronouns ? formatPronouns(tCommon, user.pronouns) : <NotSet />}</>;
+    // Empty is the person's gender not being stated, a value of its own in every report.
+    case "sys:gender":
+      return user.gender ? <>{formatGender(tCommon, user.gender)}</> : <span className="text-tertiary">{tCommon("gender.notStated")}</span>;
     case "sys:job":
       return <>{user.jobName || <NotSet />}</>;
     // Not in FIELDS_WITH_AN_EDITOR on purpose: the grade follows the position, so it changes by

@@ -7,6 +7,9 @@ import {
   PACKAGE_PRESETS,
   accentAttributes,
   applyAccent,
+  CHART_SLOT_FLOOR,
+  CHART_SLOTS,
+  chartSlotsFor,
   contrast,
   deriveAccentInputs,
   hueDistance,
@@ -14,6 +17,7 @@ import {
   isCloseToApproved,
   isRedAccent,
   mix,
+  oklabDistance,
   resolveAccent,
   type AccentPreset,
 } from "@/lib/theme/accent";
@@ -131,5 +135,43 @@ describe("a company colour close to a status colour", () => {
   it("finds none of the nine close to Approved, and a custom green that is", () => {
     expect(ACCENT_GRID.filter((preset) => isCloseToApproved(preset))).toEqual([]);
     expect(isCloseToApproved("#047857")).toBe(true);
+  });
+});
+
+describe("a company colour close to a chart colour", () => {
+  const [BLUE, AMBER, TEAL, VIOLET, ROSE] = CHART_SLOTS;
+
+  it("carries the slots tokens.css writes", () => {
+    const written = TOKENS.match(/--chart-2: (#\w+); --chart-3: (#\w+); --chart-4: (#\w+); --chart-5: (#\w+); --chart-6: (#\w+);/);
+    expect(written?.slice(1).map((hex) => hex.toUpperCase())).toEqual([...CHART_SLOTS]);
+  });
+
+  it("keeps the set as it is when no slot is under the floor — and every slot of the set clears it from its neighbour", () => {
+    expect(chartSlotsFor(ACCENT_PRESETS.wine)).toEqual([...CHART_SLOTS]);
+    expect(chartSlotsFor(ACCENT_PRESETS.black)).toEqual([...CHART_SLOTS]);
+    CHART_SLOTS.slice(1).forEach((slot, i) => expect(oklabDistance(CHART_SLOTS[i], slot)).toBeGreaterThanOrEqual(CHART_SLOT_FLOOR));
+  });
+
+  it("skips a slot under the floor and moves the next up, without repeating a colour", () => {
+    // Ocean sits on Blue and near Violet.
+    expect(chartSlotsFor(ACCENT_PRESETS.ocean)).toEqual([AMBER, TEAL, ROSE, "var(--chart-other)", "var(--chart-other)"]);
+    expect(chartSlotsFor(ACCENT_PRESETS.basil)).toEqual([BLUE, AMBER, VIOLET, ROSE, "var(--chart-other)"]);
+    expect(chartSlotsFor(ACCENT_PRESETS.cherry)).toEqual([BLUE, AMBER, TEAL, VIOLET, "var(--chart-other)"]);
+  });
+
+  it("skips the slot that is the accent itself", () => {
+    expect(chartSlotsFor("#c77d0a")[0]).toBe(BLUE);
+    expect(chartSlotsFor("#c77d0a")).not.toContain(AMBER);
+  });
+
+  it("puts the moved slots beside the accent, and applyAccent takes them off again", () => {
+    expect(accentAttributes("ocean").style?.["--chart-2"]).toBe(AMBER);
+    expect(accentAttributes("wine").style).toBeUndefined();
+
+    const element = document.createElement("html");
+    applyAccent(element, "#2f63c4");
+    expect(element.style.getPropertyValue("--chart-2")).toBe(AMBER);
+    applyAccent(element, "wine");
+    expect(element.style.getPropertyValue("--chart-2")).toBe("");
   });
 });

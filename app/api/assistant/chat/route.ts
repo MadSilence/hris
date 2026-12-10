@@ -7,13 +7,27 @@ export const dynamic = "force-dynamic";
 /** Five minutes: a turn that outlives its token would end mid-answer with the person signed out. */
 const MIN_TOKEN_SECONDS = 300;
 
+/** What the browser may attach to one question: Java keeps a message under 256k characters. */
+const MAX_FILES = 3;
+const MAX_FILE_CHARS = 60_000;
+
+const filesOf = (value: unknown): TurnInput["files"] | null => {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > MAX_FILES) return null;
+  const files = value.map((f) => (typeof f === "object" && f !== null ? (f as Record<string, unknown>) : {}));
+  if (files.some((f) => typeof f.name !== "string" || typeof f.text !== "string" || f.text.length > MAX_FILE_CHARS)) return null;
+  return files.map((f) => ({ name: (f.name as string).slice(0, 200), text: f.text as string }));
+};
+
 const inputOf = (body: unknown): TurnInput | null => {
   if (typeof body !== "object" || body === null) return null;
   const b = body as Record<string, unknown>;
   if (typeof b.question !== "string" || b.question.trim().length === 0) return null;
   if (b.conversationId !== undefined && b.conversationId !== null && typeof b.conversationId !== "string") return null;
   const askedOn = typeof b.askedOn === "object" && b.askedOn !== null ? (b.askedOn as TurnInput["askedOn"]) : null;
-  return { conversationId: (b.conversationId as string | null | undefined) ?? null, question: b.question.trim(), askedOn };
+  const files = filesOf(b.files);
+  if (!files) return null;
+  return { conversationId: (b.conversationId as string | null | undefined) ?? null, question: b.question.trim(), askedOn, files };
 };
 
 /**

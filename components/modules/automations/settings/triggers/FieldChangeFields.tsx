@@ -18,6 +18,7 @@ import type { TriggerPartProps } from "./triggerPartProps";
 const SYSTEM_FIELDS = [
   "hireDate",
   "probationEnd",
+  "contractEnd",
   "firstName",
   "lastName",
   "email",
@@ -169,7 +170,7 @@ const ChangeValue: React.FC<{
     );
   }
   if (field === "manager") return <ManagerValue value={value} onChange={onChange} any={any} />;
-  if (field === "hireDate" || field === "probationEnd") {
+  if (field === "hireDate" || field === "probationEnd" || field === "contractEnd") {
     return <DatePicker value={value ?? ""} onChange={(v) => onChange(v || null)} placeholder={any} ariaLabel={aria} />;
   }
   // A typed value; empty is any — said in the field while it is empty, the one place this window does that.

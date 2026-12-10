@@ -1,0 +1,380 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Copy01Icon, Link01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import { InlineAlert } from "@/components/desact/alert";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/desact/dropdown-menu";
+import { DatePicker } from "@/components/ui/DatePicker";
+import {
+  ShareConfirm,
+  ShareDialog,
+  ShareGranteeField,
+  ShareGranteeList,
+  ShareLinkRow,
+  type ShareCandidate,
+  type ShareGrantee,
+  type ShareRole,
+} from "@/components/ui/ShareDialog";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
+import { searchService } from "@/components/modules/search/services";
+import {
+  useChangeReportPublicationEnd,
+  usePublishReport,
+  useReport,
+  useReportDataset,
+  useReportPublications,
+  useReportSharePreview,
+  useReportShares,
+  useRestoreReportPublication,
+  useRevokeReportPublication,
+  useSavedReportRun,
+  useShareReport,
+  useUnshareReport,
+  useUpdateReportShare,
+} from "@/components/modules/reports/hooks";
+import type { ReportGrantee, ReportShareDTO } from "@/api/modules/reports/dto";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { dateToISO, useDateFormatter } from "@/lib/date";
+import {
+  candidatesOf,
+  fieldsOfDefinition,
+  GRANTEE_SEARCH_KINDS,
+  lastDayOfLink,
+  liveLinkOf,
+  measuresPay,
+  publicReportUrl,
+  sensitiveFieldsOf,
+} from "./reportShareLink";
+
+/** The engine's ceiling for a link's life. */
+const MAX_LINK_DAYS = 90;
+
+const SEARCH_LIMIT = 5;
+
+const searchGrantees = async (q: string): Promise<ShareCandidate[]> =>
+  candidatesOf(await searchService.search({ q, kinds: GRANTEE_SEARCH_KINDS, limit: SEARCH_LIMIT }));
+
+const granteeOf = (share: ReportShareDTO): ReportGrantee => ({
+  granteeType: share.granteeType,
+  granteeId: share.granteeId,
+  permission: share.permission,
+});
+
+const daysFromToday = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return dateToISO(d);
+};
+
+type Props = {
+  reportId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/**
+ * Share a report: its owner grants people, teams, departments and roles inside the company, and — with
+ * `REPORTS.REPORT` MANAGE — makes one public link to a frozen snapshot. Every change applies at once; Remove and Turn
+ * off are taken back from their toast.
+ */
+export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChange }) => {
+  const t = useTranslations("share");
+  const report = useReport(open ? reportId : null);
+  const isOwner = report.data?.level === "OWNER";
+  const canPublish = useCanAccess("REPORTS.REPORT", "MANAGE");
+  const shares = useReportShares(open && isOwner ? reportId : null);
+  const [confirming, setConfirming] = React.useState(false);
+
+  const share = useShareReport();
+  const update = useUpdateReportShare();
+  const unshare = useUnshareReport();
+
+  const grantees: ReportGrantee[] = React.useMemo(() => (shares.data ?? []).map(granteeOf), [shares.data]);
+  const preview = useReportSharePreview(reportId, { grantees }, open && isOwner);
+
+  const add = (candidate: ShareCandidate) =>
+    share.mutate(
+      { id: reportId, body: { grantees: [{ granteeType: candidate.kind, granteeId: candidate.id, permission: "VIEW" }] } },
+      { onError: showError },
+    );
+
+  const shareOf = (row: ShareGrantee) => shares.data?.find((s) => s.id === row.key);
+
+  const changeRole = (row: ShareGrantee, permission: ShareRole) =>
+    update.mutate({ id: reportId, shareId: row.key, body: { permission } }, { onError: showError });
+
+  const remove = (row: ShareGrantee) => {
+    const removed = shareOf(row);
+    if (!removed) return;
+    unshare.mutate(
+      { id: reportId, shareId: removed.id },
+      {
+        onError: showError,
+        onSuccess: () =>
+          showUndoToast({
+            message: t("removed", { name: row.name }),
+            onUndo: () => share.mutateAsync({ id: reportId, body: { grantees: [granteeOf(removed)] } }),
+          }),
+      },
+    );
+  };
+
+  const rows: ShareGrantee[] = [
+    {
+      key: "owner",
+      kind: "PERSON",
+      name: report.data?.ownerName ?? "",
+      role: "OWNER",
+      you: true,
+    },
+    ...(shares.data ?? []).map((s) => ({
+      key: s.id,
+      kind: s.granteeType,
+      name: s.granteeName ?? "",
+      subtitle: s.subtitle ?? (s.memberCount != null ? t("memberCount", { count: s.memberCount }) : null),
+      role: s.permission,
+    })),
+  ];
+
+  const taken = (candidate: ShareCandidate) =>
+    (candidate.kind === "PERSON" && candidate.id === report.data?.ownerUserId) ||
+    grantees.some((g) => g.granteeType === candidate.kind && g.granteeId === candidate.id);
+
+  const link = (
+    <ReportPublicLink
+      reportId={reportId}
+      enabled={open}
+      canPublish={canPublish}
+      onConfirm={() => setConfirming(true)}
+      confirming={confirming}
+      onConfirmDone={() => setConfirming(false)}
+    />
+  );
+
+  return (
+    <ShareDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setConfirming(false);
+        onOpenChange(next);
+      }}
+      title={t("title", { name: report.data?.name ?? "" })}
+      people={
+        isOwner ? (
+          <>
+            <ShareGranteeField searchKey="REPORT" search={searchGrantees} taken={taken} onPick={add} />
+            <ShareGranteeList
+              grantees={rows}
+              loading={shares.isLoading}
+              onRoleChange={changeRole}
+              onRemove={remove}
+            />
+            <SharePreviewNote preview={preview.data} />
+          </>
+        ) : undefined
+      }
+      link={link}
+      confirm={confirming ? link : undefined}
+    />
+  );
+};
+
+/** Who of the people reached will not see which field — the engine's own count, before anyone opens the report. */
+const SharePreviewNote: React.FC<{ preview: ReturnType<typeof useReportSharePreview>["data"] }> = ({ preview }) => {
+  const t = useTranslations("share");
+  if (!preview || (preview.hiddenFields.length === 0 && preview.noAccessCount === 0)) return null;
+  return (
+    <InlineAlert tone="info" title={t("preview.title")} className="mt-2">
+      <ul className="flex flex-col text-secondary">
+        {preview.noAccessCount > 0 ? <li>{t("preview.noAccess", { count: preview.noAccessCount })}</li> : null}
+        {preview.hiddenFields.map((f) => (
+          <li key={f.fieldId}>{t("preview.hidden", { count: f.peopleCount, field: f.label })}</li>
+        ))}
+      </ul>
+    </InlineAlert>
+  );
+};
+
+/**
+ * The public link's row, and the second yes it asks before a link with names, money or sensitive fields. One component
+ * renders both, so the question and the row share what they know about the report.
+ */
+const ReportPublicLink: React.FC<{
+  reportId: string;
+  enabled: boolean;
+  canPublish: boolean;
+  confirming: boolean;
+  onConfirm: () => void;
+  onConfirmDone: () => void;
+}> = ({ reportId, enabled, canPublish, confirming, onConfirm, onConfirmDone }) => {
+  const t = useTranslations("share");
+  const formatDate = useDateFormatter();
+  const company = useOptionalCompanyData()?.company?.name ?? "";
+  const report = useReport(enabled ? reportId : null);
+  const definition = report.data?.definition;
+  const publications = useReportPublications(reportId, enabled && Boolean(report.data));
+  const dataset = useReportDataset(definition?.dataset ?? undefined, enabled && canPublish && Boolean(definition));
+  const names = definition?.shape === "TABLE" || definition?.shape === "CHANGES";
+  const people = useSavedReportRun(reportId, {}, enabled && canPublish && names);
+  const publish = usePublishReport();
+  const revoke = useRevokeReportPublication();
+  const restore = useRestoreReportPublication();
+  const changeEnd = useChangeReportPublicationEnd();
+  const [pickingEnd, setPickingEnd] = React.useState(false);
+
+  const live = liveLinkOf(publications.data);
+  const fields = fieldsOfDefinition(definition);
+  const sensitive = sensitiveFieldsOf(fields, dataset.data?.fields);
+  const pay = measuresPay(definition);
+  const needsYes = names || sensitive.length > 0 || pay;
+
+  // The yeses travel only from the question: a click that skipped it says no to both.
+  const create = (confirmed: boolean) =>
+    publish.mutate(
+      {
+        id: reportId,
+        body: {
+          fields,
+          confirmPeople: confirmed && names ? true : null,
+          confirmSensitive: confirmed && (sensitive.length > 0 || pay) ? true : null,
+        },
+      },
+      {
+        onSuccess: () => onConfirmDone(),
+        onError: (error) => {
+          onConfirmDone();
+          showError(error);
+        },
+      },
+    );
+
+  const copy = async () => {
+    const token = live?.token ?? null;
+    if (!token) {
+      showError(new Error(t("publicLink.unavailable")));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(publicReportUrl(window.location.origin, token));
+      showSuccess(t("copied"));
+    } catch {
+      showError(new Error(t("copyFailed")));
+    }
+  };
+
+  const turnOff = () => {
+    if (!live) return;
+    const id = live.id;
+    revoke.mutate(id, {
+      onError: showError,
+      onSuccess: () => showUndoToast({ message: t("publicLink.turnedOff"), onUndo: () => restore.mutateAsync(id) }),
+    });
+  };
+
+  if (confirming) {
+    const count = people.data?.total ?? people.data?.rows.length ?? 0;
+    return (
+      <ShareConfirm
+        title={names ? t("confirmNames.title") : t("confirmSensitive.title")}
+        confirmLabel={names ? t("confirmNames.confirm") : t("confirmSensitive.confirm")}
+        busy={publish.isPending}
+        onCancel={onConfirmDone}
+        onConfirm={() => create(true)}
+      >
+        {names ? <p>{t("confirmNames.body", { count })}</p> : null}
+        {sensitive.length > 0 ? (
+          <p>{t("confirmSensitive.body", { fields: sensitive.map((f) => f.label).join(", ") })}</p>
+        ) : null}
+        {pay && sensitive.length === 0 ? <p>{t("confirmSensitive.pay")}</p> : null}
+      </ShareConfirm>
+    );
+  }
+
+  if (live) {
+    const until = lastDayOfLink(live.expiresAt);
+    return (
+      <ShareLinkRow
+        icon={Link01Icon}
+        active
+        title={t("publicLink.on")}
+        hint={t("publicLink.onHint", { date: formatDate(until, { style: "medium" }), count: live.viewCount })}
+        actions={
+          <>
+            <Button type="button" variant="secondary" size="sm" onClick={() => void copy()}>
+              <Icon icon={Copy01Icon} size="sm" />
+              {t("copy")}
+            </Button>
+            {canPublish ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("publicLink.menu")}>
+                    <Icon icon={MoreHorizontalIcon} size="sm" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-48">
+                  <DropdownMenuItem onSelect={() => setPickingEnd(true)}>{t("publicLink.changeEnd")}</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={turnOff}>
+                    {t("publicLink.turnOff")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </>
+        }
+      >
+        {pickingEnd ? (
+          <div className="pl-11">
+            <DatePicker
+              value={until}
+              clearable={false}
+              min={daysFromToday(1)}
+              max={daysFromToday(MAX_LINK_DAYS)}
+              ariaLabel={t("publicLink.endDate")}
+              className="w-56"
+              onChange={(next) => {
+                if (!next || next === until) return;
+                changeEnd.mutate(
+                  { publicationId: live.id, body: { expiresAt: next } },
+                  { onError: showError, onSuccess: () => setPickingEnd(false) },
+                );
+              }}
+            />
+          </div>
+        ) : null}
+      </ShareLinkRow>
+    );
+  }
+
+  if (!canPublish) return null;
+  return (
+    <ShareLinkRow
+      icon={Link01Icon}
+      title={t("publicLink.off")}
+      hint={names ? t("publicLink.offHintNames", { company }) : t("publicLink.offHint", { company })}
+      actions={
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          loading={publish.isPending}
+          disabled={!report.data || dataset.isLoading}
+          onClick={() => (needsYes ? onConfirm() : create(false))}
+        >
+          {t("publicLink.create")}
+        </Button>
+      }
+    />
+  );
+};

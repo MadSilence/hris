@@ -24,7 +24,7 @@ const tabOf = (value: string | null, canManage: boolean): Tab =>
   value === "activity" || value === "templates" ? value : value === "company" && canManage ? "company" : "mine";
 
 /**
- * Sidebar → Agents & flows: the header, the tabs Mine · Company · Templates | Activity, and the tab. The address
+ * Sidebar → Agents & flows: the header, the tabs Mine · Company · Templates, then Activity apart, and the tab. The address
  * carries the tab and Activity's deep link — `?tab=activity&automation=<id>&run=<id>` (`&chip=FAILED&why=1` from a
  * card's "See why").
  *
@@ -75,7 +75,7 @@ export const AutomationsPage: React.FC = () => {
           <p className="text-body text-tertiary">{t("page.description")}</p>
           {!canManage ? <p className="mt-2 text-body text-tertiary">{t("page.viewOnly")}</p> : null}
         </div>
-        {canManage && tab !== "activity" ? (
+        {canManage ? (
           <Button glyph="add" type="button" onClick={() => openNew(false)}>
             {t("page.add")}
           </Button>
@@ -92,32 +92,40 @@ export const AutomationsPage: React.FC = () => {
           )
         }
       >
-        <TabsList aria-label={t("page.tabs.label")}>
-          <TabsTrigger value="mine">
-            {t("page.tabs.mine")}
-            <span className="text-tertiary tabular-nums">{mineCount}</span>
-          </TabsTrigger>
-          {canManage ? (
-            <TabsTrigger value="company">
-              {t("page.tabs.company")}
-              <span className="text-tertiary tabular-nums">{companyCount}</span>
+        <div className="flex items-center gap-4">
+          <TabsList aria-label={t("page.tabs.label")}>
+            <TabsTrigger value="mine">
+              {t("page.tabs.mine")}
+              <span className="text-tertiary tabular-nums">{mineCount}</span>
             </TabsTrigger>
-          ) : null}
-          <TabsTrigger value="templates">{t("page.tabs.templates")}</TabsTrigger>
-          <span aria-hidden className="mx-1 h-5 w-px self-center bg-divider" />
-          {/* Activity is another kind of page: plain text with its icon, no pill. */}
-          <TabsTrigger
-            value="activity"
-            className="gap-1.5 data-[state=active]:bg-transparent data-[state=active]:text-accent-text data-[state=active]:shadow-none"
-          >
-            <Icon icon={Activity01Icon} size="sm" />
-            {t("page.tabs.activity")}
-          </TabsTrigger>
-        </TabsList>
+            {canManage ? (
+              <TabsTrigger value="company">
+                {t("page.tabs.company")}
+                <span className="text-tertiary tabular-nums">{companyCount}</span>
+              </TabsTrigger>
+            ) : null}
+            <TabsTrigger value="templates">{t("page.tabs.templates")}</TabsTrigger>
+          </TabsList>
+          <span aria-hidden className="h-6 w-px shrink-0 bg-divider" />
+          {/* Activity is another kind of page, so it sits outside the track: plain text with its icon, the pill only when open. */}
+          <TabsList aria-label={t("page.tabs.activity")} className="bg-transparent p-0">
+            <TabsTrigger value="activity" className="h-8 gap-1.5 text-secondary">
+              <Icon icon={Activity01Icon} size="sm" />
+              {t("page.tabs.activity")}
+            </TabsTrigger>
+          </TabsList>
+        </div>
       </Tabs>
 
       {tab === "mine" || tab === "company" ? (
-        <AutomationsListContainer key={tab} scope={tab} agents={agents} canManage={canManage} onOpenNew={openNew} />
+        <AutomationsListContainer
+          key={tab}
+          scope={tab}
+          agents={agents}
+          canManage={canManage}
+          onOpenNew={openNew}
+          companyHasSome={companyCount > 0}
+        />
       ) : tab === "templates" ? (
         <TemplatesTab />
       ) : (
@@ -132,7 +140,6 @@ export const AutomationsPage: React.FC = () => {
           canManage={canManage}
           onAutomationChange={(id) => setParams({ automation: id, run: null, why: null, chip: null })}
           onRunChange={(id) => setParams({ run: id, why: null })}
-          onGoToAutomations={() => setParams({ tab: null, automation: null, run: null, chip: null, why: null })}
         />
       )}
 

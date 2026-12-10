@@ -7,6 +7,7 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
   dateFields: [
     { value: "HIRE_DATE", label: null },
     { value: "PROBATION_END", label: null },
+    { value: "CONTRACT_END", label: null },
     { value: "LAST_WORKING_DAY", label: null },
     { value: "DATE_OF_BIRTH", label: null },
   ],

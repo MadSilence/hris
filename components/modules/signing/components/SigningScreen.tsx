@@ -33,6 +33,7 @@ import { CodeBoxes } from "./CodeBoxes";
 import { PdfViewer } from "@/components/ui/PdfViewer";
 import { StepList, type StepListPerson } from "@/components/ui/StepList";
 import { SignatureInput, type SignatureValue } from "./SignatureInput";
+import { CompanyBand, GuestFooter, type GuestBrand } from "@/components/ui/GuestPage";
 
 type Step = "read" | "code" | "signature" | "signed" | "declining" | "declined";
 
@@ -52,7 +53,7 @@ const browserToken = (): string => {
 };
 
 /** The company's own look on a guest's or a joiner's page: its name and its logo. */
-export type SigningBrand = { companyName: string | null; logoUrl?: string | null };
+export type SigningBrand = GuestBrand;
 
 /**
  * The signing screen. Sign shows the code step at once while the code goes by email; the signature signs after the
@@ -543,24 +544,7 @@ function TopBar({ backHref, title, sub, action }: { backHref: string | null; tit
   );
 }
 
-/** The company's band on its own pages: its colour, logo and name; on a guest's page "Signing as …" on the right. */
-export function CompanyBand({ brand, trailing, compact }: { brand: SigningBrand; trailing?: string | null; compact?: boolean }) {
-  const name = brand.companyName ?? "";
-  return (
-    <div className={cn("flex shrink-0 items-center gap-2.5 bg-accent text-on-accent", compact ? "h-[52px] px-4" : "h-16 px-8")}>
-      <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-control bg-card text-label text-accent-text">
-        {brand.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the company's own logo, any size
-          <img src={brand.logoUrl} alt="" className="size-full object-contain" />
-        ) : (
-          name.slice(0, 1).toUpperCase()
-        )}
-      </span>
-      <span className="min-w-0 flex-1 truncate text-card-title">{name}</span>
-      {trailing && <span className="shrink-0 truncate text-label font-normal opacity-80">{trailing}</span>}
-    </div>
-  );
-}
+export { CompanyBand };
 
 /** "‹ Back" over a step's title. */
 function BackLink({ label, onClick, href }: { label: string; onClick?: () => void; href?: string }) {
@@ -658,14 +642,8 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex min-h-full flex-1 flex-col items-center justify-center gap-3 p-8 text-center">{children}</div>;
 }
 
-/** "Signing powered by noddo" (PRODUCT-RULES, pages in the company's brand): one line, centred, the wordmark an image. */
+/** "Signing powered by noddo" at the foot of a page in the company's brand. */
 export function PoweredBy() {
   const t = useTranslations("signing");
-  return (
-    <footer className="flex h-11 shrink-0 items-center justify-center gap-[5px] text-hint text-tertiary">
-      <span>{t("footer")}</span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the wordmark is an image, never typed */}
-      <img src="/email/noddo-ink.png" alt="noddo" height={15} className="relative -top-px h-[15px] w-auto opacity-70" />
-    </footer>
-  );
+  return <GuestFooter label={t("footer")} />;
 }

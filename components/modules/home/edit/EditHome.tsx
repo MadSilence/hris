@@ -34,6 +34,7 @@ import { useSaveHomeSettings } from "@/components/modules/home/hooks";
 import { WidgetCell, WidgetGrid } from "@/components/modules/home/components/WidgetGrid";
 import { HomeBand } from "@/components/modules/home/components/HomeHeader";
 import { ScrollFade } from "@/components/ui/ScrollFade";
+import { ReportCatalogRow } from "@/components/modules/home/widgets/report";
 
 type Placed = PlacedWidget<HomeWidgetDefinition>;
 
@@ -249,9 +250,15 @@ export const EditHome: React.FC<{
   headerDefault?: HomeHeaderStyle;
   role: HomeRole;
   stored: HomeWidgetPlacement[];
+  /** The Report row, for a reader who may see reports: one more widget For me, added once per report. */
+  reports?: boolean;
   onClose: () => void;
-}> = ({ available, start, header: startHeader, headerDefault = "COLOUR", role, stored, onClose }) => {
+}> = ({ available: given, start, header: startHeader, headerDefault = "COLOUR", role, stored, reports = false, onClose }) => {
   const t = useTranslations("home");
+  // Reports put on the page in this session: known to the page, its drag and its save, never listed as rows.
+  const [added, setAdded] = useState<HomeWidgetDefinition[]>([]);
+  const available = useMemo(() => [...given.filter((w) => !added.some((a) => a.id === w.id)), ...added], [given, added]);
+  const catalogue = useMemo(() => available.filter((w) => !w.instance), [available]);
   const save = useSaveHomeSettings();
   const [placed, setPlaced] = useState<Placed[]>(start);
   const [header, setHeaderState] = useState<HomeHeaderStyle>(startHeader);
@@ -425,12 +432,28 @@ export const EditHome: React.FC<{
   const term = search.trim().toLocaleLowerCase();
   const matches = (w: HomeWidgetDefinition) =>
     !term || t(w.titleKey).toLocaleLowerCase().includes(term) || t(w.descriptionKey).toLocaleLowerCase().includes(term);
-  const found = available.filter(matches);
+  const found = catalogue.filter(matches);
+  const reportFound =
+    reports && (!term || [t("widgets.report.title"), t("widgets.report.description")].some((text) => text.toLocaleLowerCase().includes(term)));
   const counts = useMemo(
-    () => Object.fromEntries(HOME_CATEGORIES.map((c) => [c, available.filter((w) => w.category === c).length])) as Record<HomeCategory, number>,
-    [available],
+    () =>
+      Object.fromEntries(
+        HOME_CATEGORIES.map((c) => [c, catalogue.filter((w) => w.category === c).length + (reports && c === "FOR_ME" ? 1 : 0)]),
+      ) as Record<HomeCategory, number>,
+    [catalogue, reports],
   );
-  const listed = term ? found : category === "ALL" ? available : available.filter((w) => w.category === category);
+  const listed = term ? found : category === "ALL" ? catalogue : catalogue.filter((w) => w.category === category);
+  const reportRow = (
+    <ReportCatalogRow
+      key="report"
+      preview={(widget, size) => <ScaledWidget widget={widget} size={size} />}
+      addButton={(label, onClick) => <AddButton label={label} onClick={onClick} />}
+      onAdd={(widget, size) => {
+        setAdded((current) => [...current.filter((w) => w.id !== widget.id), widget]);
+        add(widget, size);
+      }}
+    />
+  );
 
   const row = (widget: HomeWidgetDefinition) => (
     <CatalogRow
@@ -458,7 +481,7 @@ export const EditHome: React.FC<{
       onClick={onClick}
       className={cn(
         "inline-flex h-8 items-center gap-1.5 rounded-pill px-3 text-label leading-5",
-        picked ? "bg-inverse text-on-inverse" : "bg-mist text-secondary hover:text-primary",
+        picked ? "bg-accent-muted text-accent-text" : "bg-mist text-secondary hover:text-primary",
       )}
     >
       {label}
@@ -576,7 +599,7 @@ export const EditHome: React.FC<{
       >
         <div
           style={{ width: pixelsOf(drag.size, column).w, height: pixelsOf(drag.size, column).h, zoom }}
-          className={cn("rotate-2 rounded-widget shadow-drag", drag.from === "page" && "outline-[3px] outline-accent outline-solid")}
+          className={cn("rotate-[-1.5deg] rounded-widget shadow-drag", drag.from === "page" && "outline-[3px] outline-accent outline-solid")}
         >
           <Inert widget={draggedWidget} size={drag.size} />
         </div>
@@ -673,14 +696,16 @@ export const EditHome: React.FC<{
         <PanelSearch value={search} onChange={setSearch} label={t("edit.search")} clearLabel={t("edit.clearSearch")} />
         {!term && (
           <div className="flex flex-wrap gap-2">
-            {chip("ALL", t("edit.all"), available.length, category === "ALL", () => setCategory("ALL"))}
+            {chip("ALL", t("edit.all"), catalogue.length + (reports ? 1 : 0), category === "ALL", () => setCategory("ALL"))}
             {HOME_CATEGORIES.map((c) => chip(c, t(HOME_CATEGORY_LABEL_KEYS[c]), counts[c], category === c, () => setCategory(c)))}
           </div>
         )}
         {!term && <p className="text-hint leading-5 text-tertiary">{t("edit.hint")}</p>}
-        {term && found.length > 0 && <p className="text-label font-semibold text-secondary">{t("edit.found", { count: found.length })}</p>}
+        {term && (found.length > 0 || reportFound) && (
+          <p className="text-label font-semibold text-secondary">{t("edit.found", { count: found.length + (reportFound ? 1 : 0) })}</p>
+        )}
         <ScrollFade className="flex min-h-0 flex-1 flex-col">
-          {term && found.length === 0 ? (
+          {term && found.length === 0 && !reportFound ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
               <Illustration scene="no-results-s" size="s" />
               <p className="text-card-title text-primary">{t("edit.noResultsTitle", { text: search.trim() })}</p>
@@ -690,11 +715,17 @@ export const EditHome: React.FC<{
             HOME_CATEGORIES.map((c) => (
               <section key={c} className="flex flex-col">
                 <h3 className="pt-3 text-hint font-semibold text-tertiary">{t(HOME_CATEGORY_LABEL_KEYS[c])}</h3>
-                <ul className="flex flex-col divide-y divide-divider">{available.filter((w) => w.category === c).map(row)}</ul>
+                <ul className="flex flex-col divide-y divide-divider">
+                  {catalogue.filter((w) => w.category === c).map(row)}
+                  {reports && c === "FOR_ME" ? reportRow : null}
+                </ul>
               </section>
             ))
           ) : (
-            <ul className="flex flex-col divide-y divide-divider">{listed.map(row)}</ul>
+            <ul className="flex flex-col divide-y divide-divider">
+              {listed.map(row)}
+              {reportFound && (term || category === "FOR_ME") ? reportRow : null}
+            </ul>
           )}
         </ScrollFade>
       </aside>

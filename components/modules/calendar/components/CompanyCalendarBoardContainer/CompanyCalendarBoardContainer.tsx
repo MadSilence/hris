@@ -29,8 +29,15 @@ import {
   CompanyCalendarToolbar,
   usePersonField,
 } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar";
-import { ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
-import { CompanyCalendarShare } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarShare";
+import {
+  ShareFilterChip,
+  ShareFilterChips,
+  ShareViewButton,
+  ShareViewPill,
+  ViewsRow,
+  shareChipClass,
+  type ViewPill,
+} from "@/components/ui/SavedViews";
 import { CompanyCalendarExport } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport";
 import {
   BoardRequestTimeOff,
@@ -45,7 +52,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { isoToDate, useWeekStartsOn } from "@/lib/date";
+import { isoToDate, useShortDates, useWeekStartsOn } from "@/lib/date";
 import type { CalendarView } from "@/models/calendarView";
 import type { CompanyCalendarAbsence, CompanyCalendarGrouping, CompanyCalendarUser } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
@@ -77,6 +84,7 @@ const teamFilter = (teamIds: string[]): FilterDTO[] => [{ field: "sys:team", op:
 export const CompanyCalendarBoardContainer: FC = () => {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
+  const shortDates = useShortDates();
   const searchParams = useSearchParams();
   // The address is read once, on load; from then on the board writes it.
   const [initial] = useState(() => parseCalendarUrl(searchParams ?? new URLSearchParams()));
@@ -456,16 +464,24 @@ export const CompanyCalendarBoardContainer: FC = () => {
           <p className="text-body text-secondary">{t("page.description")}</p>
         </div>
         <span className="flex-1" />
-        <CompanyCalendarShare
+        <ShareViewButton
           href={() => `${window.location.pathname}${calendarUrlQuery(urlState)}`}
-          viewName={activeName}
-          fields={fields}
-          filters={filters}
-          personField={personField}
-          person={person}
-          scale={scale}
-          from={visible.first}
-        />
+          name={activeName}
+          description={t("share.keeps")}
+        >
+          {activeName ? <ShareViewPill name={activeName} /> : null}
+          <ShareFilterChips fields={fields} filters={filters} />
+          {person ? (
+            <ShareFilterChip filter={{ field: "person", op: "eq", value: person }} field={personField} dto={null} />
+          ) : null}
+          <span className={shareChipClass}>
+            {t.rich("share.period", {
+              scale,
+              date: shortDates.date(visible.first, { hideYear: true }),
+              b: (text) => <b className="font-medium text-primary">{text}</b>,
+            })}
+          </span>
+        </ShareViewButton>
         <CompanyCalendarExport from={visible.first} to={exportTo} q={q} filters={filters} />
       </section>
 

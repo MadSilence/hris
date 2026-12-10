@@ -46,10 +46,10 @@ export const COMPANY_LOGIN_ROUTE = "/company-login";
 export const LEAVE_FOR_ROOT_ROUTE = "/leave-for-root";
 
 /**
- * A company's pages for somebody with no session: the login, and pages opened from an email or a QR code, where the
+ * A company's pages for somebody with no session: the login, and pages opened from an email, a QR code or a public link, where the
  * token is the credential (`/m` is short because every character is a pixel of the code).
  */
-const COMPANY_PUBLIC_PATHS = ["/invite", "/preboarding", "/confirm-email", "/m", "/unsubscribe", "/link-expired", "/sign"];
+const COMPANY_PUBLIC_PATHS = ["/invite", "/preboarding", "/confirm-email", "/m", "/unsubscribe", "/link-expired", "/sign", "/report-link"];
 
 /** Where the app opens, and where signing in goes when nothing asked for somewhere else. */
 export const APP_HOME = "/dashboard";

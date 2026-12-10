@@ -355,7 +355,7 @@
       "message": "{task}{hasPerson, select, yes { — для: {person}} other {}} всё ещё ждёт вашего ответа."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} other {Ваш ответ не применён}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} USER_MANAGER_CHANGE {Руководитель не изменён: {target}} other {Ваш ответ не применён}}",
       "noReason": "Его не удалось применить."
     },
     "datedRoleFailed": {

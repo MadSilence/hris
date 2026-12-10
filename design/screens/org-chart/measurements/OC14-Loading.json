@@ -1,0 +1,588 @@
+{
+ "title": "OC14 · Loading",
+ "els": [
+  {
+   "sel": "main.k-main",
+   "x": 240,
+   "y": 0,
+   "w": 1470,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "div.k-top > div.dsh > h1",
+   "x": 272,
+   "y": 30,
+   "w": 143,
+   "h": 32,
+   "text": "Organization",
+   "font": "Inter Tight 24px/32px 600",
+   "ls": "-0.48px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.k-top > span > button.btn.sec.ico",
+   "x": 1494,
+   "y": 28,
+   "w": 40,
+   "h": 36,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "gap": "8px"
+  },
+  {
+   "sel": "span > button.btn.sec.ico > svg.i16",
+   "x": 1506,
+   "y": 38,
+   "w": 16,
+   "h": 16,
+   "icon": "DownloadIcon",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.k-top > button.btn.pri",
+   "x": 1546,
+   "y": 28,
+   "w": 132,
+   "h": 36,
+   "text": "Add person",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.k-top > button.btn.pri > svg.i16",
+   "x": 1561,
+   "y": 38,
+   "w": 16,
+   "h": 16,
+   "icon": "PlusSignIcon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.oc-tabs > span.orgtabs",
+   "x": 272,
+   "y": 78,
+   "w": 213,
+   "h": 36,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "4px",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.oc-tabs > span.orgtabs > span",
+   "x": 276,
+   "y": 82,
+   "w": 92,
+   "h": 28,
+   "text": "People",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.orgtabs > span > svg.i16",
+   "x": 288,
+   "y": 88,
+   "w": 16,
+   "h": 16,
+   "icon": "UserGroupIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-tabs > span.orgtabs > span.on",
+   "x": 372,
+   "y": 82,
+   "w": 109,
+   "h": 28,
+   "text": "Org chart",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "color(srgb 0.914706 0.862941 0.878235) (--accent-muted)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "sel": "span.orgtabs > span.on > svg.i16",
+   "x": 384,
+   "y": 88,
+   "w": 16,
+   "h": 16,
+   "icon": "GitBranchIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.oc-cv",
+   "x": 240,
+   "y": 130,
+   "w": 1470,
+   "h": 982
+  },
+  {
+   "sel": "main.k-main > div.oc-cv::before",
+   "pseudo": true,
+   "box": "left 0px top 0px right 0px bottom 0px · 1470px×982px",
+   "bgimg": "radial-gradient(rgb(218, 218, 223) 1px, rgba(0, 0, 0, 0) 1px)"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > svg.ln",
+   "x": 327,
+   "y": 218,
+   "w": 10,
+   "h": 10,
+   "icon": "custom",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "stroke": "1.5"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 855,
+   "y": 218,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 872,
+   "y": 235,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 900,
+   "y": 241,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 872,
+   "y": 261,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 872,
+   "y": 281,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 327,
+   "y": 402,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 344,
+   "y": 419,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 372,
+   "y": 425,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 344,
+   "y": 445,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 344,
+   "y": 465,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 591,
+   "y": 402,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 608,
+   "y": 419,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 636,
+   "y": 425,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 608,
+   "y": 445,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 608,
+   "y": 465,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 855,
+   "y": 402,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 872,
+   "y": 419,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 900,
+   "y": 425,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 872,
+   "y": 445,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 872,
+   "y": 465,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 1119,
+   "y": 402,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 1136,
+   "y": 419,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 1164,
+   "y": 425,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 1136,
+   "y": 445,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 1136,
+   "y": 465,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-cv > div.oc-w > div.sk",
+   "x": 1383,
+   "y": 402,
+   "w": 240,
+   "h": 120,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "16px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 1400,
+   "y": 419,
+   "w": 20,
+   "h": 20,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.sk > div > i",
+   "x": 1428,
+   "y": 425,
+   "w": 93,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 1400,
+   "y": 445,
+   "w": 144,
+   "h": 14,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.oc-w > div.sk > i",
+   "x": 1400,
+   "y": 465,
+   "w": 103,
+   "h": 8,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px"
+  },
+  {
+   "sel": "main.k-main > div.oc-cv > div.arr",
+   "x": 1568,
+   "y": 154,
+   "w": 118,
+   "h": 40,
+   "text": "People",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "12px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.oc-cv > div.arr > svg.i16",
+   "x": 1581,
+   "y": 166,
+   "w": 16,
+   "h": 16,
+   "icon": "UserGroupIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-cv > div.arr > svg.i14",
+   "x": 1659,
+   "y": 167,
+   "w": 14,
+   "h": 14,
+   "icon": "ArrowDownIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.oc-cv > nav.rail",
+   "x": 264,
+   "y": 154,
+   "w": 52,
+   "h": 159,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px",
+   "padding": "6px",
+   "gap": "8px"
+  },
+  {
+   "sel": "nav.rail > b > span.av.t-ocean",
+   "x": 277,
+   "y": 167,
+   "w": 28,
+   "h": 28,
+   "text": "LN",
+   "font": "Inter 10px/20px 600",
+   "color": "rgb(20, 66, 107) (--tag-ocean-text)",
+   "bg": "rgb(228, 235, 242) (--tag-ocean-bg)",
+   "radius": "999px",
+   "grid": "28px"
+  },
+  {
+   "sel": "nav.rail > b > svg.i20",
+   "x": 281,
+   "y": 219,
+   "w": 20,
+   "h": 20,
+   "icon": "ArrowExpandIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-cv > nav.rail > span.rsep",
+   "x": 275,
+   "y": 257,
+   "w": 30,
+   "h": 1,
+   "bg": "rgb(234, 234, 236) (--border-divider)"
+  },
+  {
+   "sel": "nav.rail > b > svg.i20",
+   "x": 281,
+   "y": 276,
+   "w": 20,
+   "h": 20,
+   "icon": "PencilEdit02Icon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "main.k-main > div.oc-cv > div.zoom",
+   "x": 1556,
+   "y": 1046,
+   "w": 130,
+   "h": 42,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "12px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+   "padding": "4px",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.zoom > b > svg.i16",
+   "x": 1569,
+   "y": 1059,
+   "w": 16,
+   "h": 16,
+   "icon": "MinusSignIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.oc-cv > div.zoom > span",
+   "x": 1597,
+   "y": 1051,
+   "w": 48,
+   "h": 32,
+   "text": "100%",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.zoom > b > svg.i16",
+   "x": 1657,
+   "y": 1059,
+   "w": 16,
+   "h": 16,
+   "icon": "PlusSignIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | 0 | 1px solid rgb(234, 234, 236) (--border-divider) | 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

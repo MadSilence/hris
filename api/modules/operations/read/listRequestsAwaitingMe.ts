@@ -1,5 +1,7 @@
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
-import { cut, type Operation } from "../operation";
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import { displayName } from "@/models/user/personName";
+import { cut, LIST_LIMIT, NOT_VISIBLE, type Operation } from "../operation";
 import { policyNames } from "./names";
 import { requestView } from "./listTimeOffRequests";
 
@@ -12,6 +14,13 @@ export const listRequestsAwaitingMe: Operation = {
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const [requests, name] = await Promise.all([hrisTimeOffRequestsService.listAwaitingMe(), policyNames()]);
-    return cut(requests.map((r) => requestView(r, name)));
+    // A request names its person by id only; whoever decides a request may see who asked.
+    const ids = [...new Set(requests.slice(0, LIST_LIMIT).map((r) => r.userId))];
+    const people = new Map(
+      await Promise.all(
+        ids.map(async (id) => [id, await hrisApiUsersService.getUser(id).then(displayName, () => NOT_VISIBLE)] as const),
+      ),
+    );
+    return cut(requests.map((r) => ({ ...requestView(r, name), personName: people.get(r.userId) ?? NOT_VISIBLE })));
   },
 };

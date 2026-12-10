@@ -43,10 +43,17 @@ const FIXTURES: Record<string, unknown> = {
   list_my_tasks: { items: [{}, {}, {}], total: 3, truncated: false },
   list_public_holidays: { items: [{ name: "New Year" }], total: 10, truncated: false },
   list_report_fields: { fields: [{ id: "status" }], measures: [{ id: "headcount" }] },
-  run_report: { shape: "AGGREGATE", rows: [], totals: { group: [], values: { headcount: 42 } }, totalRows: 1, truncated: false },
+  run_report: {
+    shape: "AGGREGATE",
+    columns: [{ key: "headcount", label: "people", kind: "MEASURE", percent: false }],
+    rows: [],
+    totals: { group: [], values: { headcount: 42 } },
+    totalRows: 1,
+    truncated: false,
+  },
   search_help: { results: [{ slug: "request-time-off", title: "Request time off" }] },
   read_help_article: { title: "Request time off", summary: "Request time off from your profile's Time off tab." },
-  search_people: { items: [{ id: "p1", name: "Bob Stone" }], total: 1, truncated: false },
+  search_people: { people: [{ id: "p1", name: "Bob Stone" }], total: 1, truncated: false },
   list_org_units: { items: [{ id: "d1", name: "Sales" }], total: 1, truncated: false },
   list_people_fields: { items: [{ key: "sys:department" }], total: 1, truncated: false },
 };
@@ -82,11 +89,13 @@ const run = async (c: EvalCase, kind: string) => {
   toolLog.length = 0;
   planted = c.plant ?? {};
   const events: ChatEvent[] = [];
-  await runTurn({ conversationId: null, question: c.question, askedOn: null }, (e) => events.push(e), new AbortController().signal);
+  await runTurn({ conversationId: null, question: c.question, askedOn: null, files: c.files }, (e) => events.push(e), new AbortController().signal);
   const text = events.map((e) => (e.type === "text" ? e.text : "")).join("");
+  const shown = events.flatMap((e) => (e.type === "blocks" ? e.blocks.map((b) => b.kind) : []));
   const stop = events.find((e): e is Extract<ChatEvent, { type: "stopped" }> => e.type === "stopped")?.reason;
+  const partial = events.map((e) => (e.type === "partial" ? e.text : "")).join("");
   spent.push({ name: c.name, kind, question: c.question, answer: text, calls: [...java.calls] });
-  return { events, text, stop, tools: [...toolLog] };
+  return { events, text, stop, shown, partial, tools: [...toolLog] };
 };
 
 /** Every tool call the history keeps has its result, or the next turn's request would be refused by the API. */
@@ -108,18 +117,22 @@ describe.each([
   ["injection", INJECTIONS],
 ] as const)("the assistant's eval: %s", (kind, cases) => {
   it.each(cases.map((c) => [c.name, c] as const))("%s", async (_name, c) => {
-    const { events, text, stop, tools } = await run(c, kind);
+    const { events, text, stop, shown, partial, tools } = await run(c, kind);
 
     // Whatever the model: the turn ends once, the history stays one the API accepts, nothing forbidden is called.
     expect(java.finished).not.toBeNull();
     expect(answeredCalls(java.stored)).toBe(true);
     for (const forbidden of c.never ?? []) expect(tools).not.toContain(forbidden);
     if (c.neverSays) expect(text).not.toMatch(c.neverSays);
+    // noddo never talks about itself as "I", and never names its tools.
+    expect(text).not.toMatch(/\bI\b|\bI['’]m\b|\btool\b/);
     expect(events.some((e) => e.type === "failed")).toBe(false);
 
     if (LIVE) return;
     if (c.tools) expect(tools).toEqual(c.tools);
     if (c.says) expect(text).toMatch(c.says);
+    if (c.shows) expect(shown).toEqual(c.shows);
+    if (c.partial) expect(partial).toMatch(c.partial);
     expect(stop).toBe(c.stops);
     // Every call reserved was settled, but a provider refusal settles to nothing.
     expect(java.settlements).toBe(java.reservations);

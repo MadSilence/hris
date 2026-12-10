@@ -108,7 +108,7 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
   return (
     <div
       ref={sortable?.setNodeRef}
-      className={cn(ROW, sortable?.isDragging && "opacity-40", overlay && "bg-card shadow-drag hover:bg-card")}
+      className={cn(ROW, sortable?.isDragging && "opacity-40", overlay && "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card")}
     >
       <LandingLine at={landing} />
       <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
@@ -210,7 +210,7 @@ const SectionName: React.FC<{ section: TreeSection; renaming: boolean; onRename:
 const SectionOverlayRow: React.FC<{ section: TreeSection }> = ({ section }) => {
   const t = useTranslations("hub");
   return (
-    <div className={cn(ROW, "bg-card shadow-drag hover:bg-card")}>
+    <div className={cn(ROW, "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card")}>
       <Icon icon={ArrowRight01Icon} size="sm" className="shrink-0 text-tertiary" />
       <IconTile icon={hubIcon(section.icon)} color={section.color} size={24} />
       <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">{section.name}</span>

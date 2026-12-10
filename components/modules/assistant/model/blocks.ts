@@ -1,0 +1,111 @@
+/**
+ * The facts of an answer, drawn by the app from what a tool returned — never from the model's words. The server builds
+ * them (`api/modules/assistant/answerBlocks.ts`) and the panel draws and words them; dates travel as `yyyy-MM-dd` and
+ * every word around them is the catalogue's, so a block reads in the reader's language whatever the model wrote.
+ */
+
+/** Where a block's link button goes, and which words it carries. */
+export type PlaceKind =
+  | "calendar"
+  | "profile"
+  | "report"
+  | "reports"
+  | "myTimeOff"
+  | "theirTimeOff"
+  | "organization"
+  | "inbox"
+  | "tasks"
+  | "orgChart"
+  | "people";
+
+export type Place = { kind: PlaceKind; href: string; name?: string | null };
+
+/** A short value on the right of a row: a range of days or a word from the data. */
+export type RowValue = { kind: "dates"; start: string; end?: string | null } | { kind: "text"; text: string };
+
+export type PeopleRow = {
+  id?: string | null;
+  name: string;
+  avatarUrl?: string | null;
+  /** The line under the name: a job title, a policy. */
+  line?: string | null;
+  /** A policy's colour, for the dot beside `line`. */
+  dot?: string | null;
+  value?: RowValue | null;
+  /** The day someone who left left. */
+  leftOn?: string | null;
+};
+
+export type PersonStatus = { kind: "left" | "lastDay" | "starts"; date: string };
+
+export type BalanceRow = { name: string; dot?: string | null; until?: string | null; left: number };
+
+export type ChartPoint = { label: string; value: number };
+
+export type HolidayRow = { date: string; endDate?: string | null; name: string; halfDay?: boolean; calendar?: string | null };
+
+export type WaitingRow = {
+  requestId: string;
+  name: string;
+  policy: string;
+  dot?: string | null;
+  days: number;
+  start: string;
+  end: string;
+};
+
+export type TaskRow = { title: string; about?: string | null; due?: string | null; late?: boolean };
+
+export type TeamRow = { name: string; head?: string | null; size?: number | null; depth: number };
+
+/** A scheduled change as the profile lists it; worded by the profile's own words for it. Never who scheduled it. */
+export type ChangeRow = {
+  kind: string;
+  labelKey: string;
+  fieldId: string | null;
+  value: string | null;
+  subject: string | null;
+  effectiveAt: string;
+};
+
+export type HelpRow = { slug: string; title: string; summary: string };
+
+/** A page "take me there" opens, with the view it is set to. */
+export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks" | "inbox" | "reports" | "documents" | "agents" | "hub";
+export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear";
+
+export type DataBlock =
+  | { kind: "people"; rows: PeopleRow[]; total: number; hidden: number; place?: Place | null }
+  | {
+      kind: "person";
+      id: string;
+      name: string;
+      avatarUrl?: string | null;
+      job?: string | null;
+      status?: PersonStatus | null;
+      manager?: string | null;
+      team?: string | null;
+      email?: string | null;
+      /** Some of the profile is withheld from the reader. */
+      hidden: boolean;
+      place?: Place | null;
+    }
+  | { kind: "number"; figures: { value: number; label: string }[]; asOf?: string | null; from?: string | null; to?: string | null; place?: Place | null }
+  | { kind: "balance"; rows: BalanceRow[]; pending?: { days: number; policy: string } | null; hidden: number; place?: Place | null }
+  | {
+      kind: "table";
+      columns: { label: string; numeric: boolean }[];
+      rows: (string | number | null)[][];
+      totals?: (string | number | null)[] | null;
+      totalRows: number;
+      place?: Place | null;
+    }
+  | { kind: "chart"; chart: "bar" | "line" | "donut"; title: string; points: ChartPoint[]; other?: number | null; place?: Place | null }
+  | { kind: "dates"; rows: HolidayRow[]; place?: Place | null }
+  | { kind: "help"; rows: HelpRow[] }
+  | { kind: "changes"; rows: ChangeRow[]; place?: Place | null }
+  | { kind: "waiting"; rows: WaitingRow[]; total: number; place?: Place | null }
+  | { kind: "tasks"; rows: TaskRow[]; total: number; place?: Place | null }
+  | { kind: "teams"; rows: TeamRow[]; place?: Place | null }
+  | { kind: "page"; page: PageKey; view?: PageView | null; href: string }
+  | { kind: "choices"; choices: { label: string; person: boolean }[] };

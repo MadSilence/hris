@@ -9,6 +9,7 @@ import {
   CheckListIcon,
   Clock01Icon,
   Money03Icon,
+  Analytics01Icon,
   FlashIcon,
   Home01Icon,
   InboxIcon,
@@ -38,7 +39,7 @@ import { useUnreadNotificationsCount } from "@/components/modules/notifications/
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useWelcome } from "@/components/modules/firstRun/hooks";
-import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
+import { OpenSearchFromLink, QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
@@ -125,6 +126,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE", group: "company" },
     // Everyone's pay: the salary right, reaching past oneself — one's own salary is on one's profile.
     { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
+    { label: t("menu.reports"), href: "/reports", icon: Analytics01Icon, resources: ["REPORTS.REPORT"], group: "company" },
     // The company hub: everybody reads it; what each person sees is each item's audience.
     { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon, group: "company" },
     // Everyone's documents only for those whose view of people's documents reaches past
@@ -251,6 +253,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       {/* The trail every back link returns along; `useSearchParams` needs its own Suspense boundary. */}
       <React.Suspense fallback={null}>
         <NavigationTrail/>
+        <OpenSearchFromLink onOpen={openSearch}/>
       </React.Suspense>
 
       {/* Toasts sit at the content's bottom-left, never over the sidebar. */}

@@ -140,21 +140,75 @@ export type ReportExportRequest = {
   format: ExportFormat;
 };
 
+export type ReadyReportCategory = "PEOPLE" | "HIRING" | "LEAVING" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "PAY";
+
+export type ReadyReportChart = "LINE" | "BAR" | "COLUMN" | "DONUT" | "TABLE" | "NUMBER" | "TWO_SIDED_BAR" | "HEATMAP";
+
 /**
- * `GET /reports/templates` — a report template made concrete for this company: its definition with this
- * company's fields, ready for `POST /reports/run`, or why it cannot work here. Applying one is
- * `POST /templates/{key}/apply`, as for every template.
+ * `GET /reports/templates` — a ready report made concrete for this company: its definition with this company's
+ * fields, ready for `POST /reports/run`. Sharing or publishing one goes through a saved copy,
+ * `POST /reports/templates/{key}/copy`.
  */
 export type ReportTemplateDTO = {
+  /** Stable: pins and Home keep it. */
   key: string;
   version: number;
   ref: string;
+  /** The designers' code, P1 … $6. */
+  code: string;
+  category: ReadyReportCategory;
+  /** Its place in its category, from 1. */
+  order: number;
+  /** One of the first four of its category: they stand on Overview. */
+  overview: boolean;
+  chart: ReadyReportChart;
+  /** False: the engine cannot count it; the page does not list it. */
+  available: boolean;
   title: string;
   summary: string;
   name: string;
-  description: string | null;
-  /** Null when the template cannot work in this company. */
-  definition: ReportDefinition | null;
+  description?: string | null;
+  /** Null when not available. */
+  definition?: ReportDefinition | null;
   /** The template's fields this company does not have. */
-  dropped: string[];
+  dropped?: string[] | null;
+  /** This company has not entered what the report needs: the "no data yet" card, never zeros. */
+  noData: boolean;
+  /** Where that data is entered (`PROFILES`, `OFFICES`, `TIME_OFF_POLICIES` …); null when it fills by itself. */
+  fillAt?: string | null;
+};
+
+export type ReportOverviewNumber =
+  | "HEADCOUNT"
+  | "HIRES_AND_LEAVERS"
+  | "TURNOVER"
+  | "ABSENCE_RATE"
+  | "PEOPLE_AWAY_TODAY"
+  | "AVERAGE_TENURE";
+
+/** One number on Overview; `unavailable` is `NO_ACCESS` when the reader may not count it, and then has no values. */
+export type ReportOverviewFigure = {
+  id: ReportOverviewNumber;
+  /** By measure key: `headcount`; `hires` and `leavers`; `turnover_rate`; `absence_rate`; `people_away`; `avg_tenure`. */
+  values?: Record<string, unknown> | null;
+  from?: string | null;
+  to?: string | null;
+  unavailable?: "NO_ACCESS" | null;
+  /** The same measures on the same date a year earlier; null where history does not reach or a rate had no base. */
+  previous?: Record<string, unknown> | null;
+  /** The ready report (`report.<slug>`) the number opens; null when there is none the reader can open. */
+  report?: string | null;
+};
+
+/** `GET /reports/overview` — the reader's four numbers, counted once a day. */
+export type ReportOverviewDTO = {
+  choice: ReportOverviewNumber[];
+  offered: ReportOverviewNumber[];
+  numbers: ReportOverviewFigure[];
+  countedOn: string;
+};
+
+/** `PATCH /reports/overview` — four different numbers, in order. */
+export type ReportOverviewChoiceRequest = {
+  choice: ReportOverviewNumber[];
 };

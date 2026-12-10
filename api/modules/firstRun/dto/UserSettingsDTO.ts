@@ -29,6 +29,10 @@ export type UserSettingsDTO = {
   hiddenColumns?: Record<string, string[]>;
   /** The page hints this person closed, by id — on every device. Changed one id at a time, never through the update. */
   dismissedHints: string[];
+  /** Reports pinned on Reports' Overview, in order: ready reports' keys or saved reports' ids. */
+  reportPins?: string[];
+  /** The four numbers on Reports' Overview, in order — the default four unless chosen. */
+  reportNumbers?: string[];
 };
 
 export type UpdateUserSettingsRequest = {
@@ -47,4 +51,8 @@ export type UpdateUserSettingsRequest = {
   digestHour?: number;
   /** Merged by table: the tables named are replaced, the rest kept. */
   hiddenColumns?: Record<string, string[]>;
+  /** The whole list of pins, in order, at most 24; an empty list unpins everything. */
+  reportPins?: string[];
+  /** Four different numbers, in order; an empty list goes back to the default. */
+  reportNumbers?: string[];
 };

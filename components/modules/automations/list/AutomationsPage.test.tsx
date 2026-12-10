@@ -91,7 +91,7 @@ describe("the Agents & flows page", () => {
     expect(activityProps[0]).toEqual(
       expect.objectContaining({ automationId: "a1", runId: "r1", initialChip: "FAILED", openLatest: true }),
     );
-    expect(screen.queryByRole("button", { name: "Create" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create" })).toBeInTheDocument();
   });
 
   it("writes an opened run into the address, keeping the rest", () => {

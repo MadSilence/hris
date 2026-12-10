@@ -4,11 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Archive02Icon,
-  CancelCircleIcon,
   Clock01Icon,
   Copy01Icon,
   Delete02Icon,
   PencilEdit02Icon,
+  PauseIcon,
   PowerIcon,
   UserIcon,
   UserSwitchIcon,
@@ -33,7 +33,7 @@ import { formatShortDate, useCompanyDateStyle, useDisplayLanguage } from "@/lib/
 import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
-import { KindMark } from "@/components/modules/assistant";
+import { KindLine } from "./KindLine";
 import { daysBetween, useWhen } from "./format";
 
 export type CardAction = MenuItem | PauseFix | "seeWhy";
@@ -41,7 +41,7 @@ export type CardAction = MenuItem | PauseFix | "seeWhy";
 const MENU_ICONS: Record<MenuItem, IconSvgElement> = {
   edit: PencilEdit02Icon,
   duplicate: Copy01Icon,
-  turnOff: PowerIcon,
+  turnOff: PauseIcon,
   turnOn: PowerIcon,
   runHistory: Clock01Icon,
   changeOwner: UserSwitchIcon,
@@ -59,13 +59,14 @@ const PAUSE_FIX_ICONS: Record<PauseFix, IconSvgElement> = {
 /**
  * One flow on the list, in the card Agents & flows shares with agents. The card opens the automation; the ⋯ menu, the
  * pause button and "See why" sit above that link. A viewer (`canManage` false) sees no ⋯, no pause button and no
- * "See why".
+ * "See why". `showOwner`, on Company only: on Mine every card is the reader's own.
  */
 export const AutomationCard: React.FC<{
   automation: AutomationSummary;
   canManage: boolean;
+  showOwner?: boolean;
   onAction: (action: CardAction, automation: AutomationSummary) => void;
-}> = ({ automation, canManage, onAction }) => {
+}> = ({ automation, canManage, showOwner = false, onAction }) => {
   const t = useTranslations("automationsList");
   const tShared = useTranslations("automations");
   const words = useAutomationWords();
@@ -103,14 +104,14 @@ export const AutomationCard: React.FC<{
           </TooltipTrigger>
           <TooltipContent>{automation.name}</TooltipContent>
         </Tooltip>
-        <KindMark agent={false} className="col-start-2 row-start-2 justify-self-start" />
+        <KindLine agent={false} className="col-start-2 row-start-2 justify-self-start" />
         <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
           <AutomationStatusBadge status={automation.status} size="sm" />
         </span>
         <span className="col-start-4 row-start-1 -ml-2 flex shrink-0 items-center">
           {menu.length > 0 ? (
             <span className="relative z-10">
-              <RowActionsMenu label={t("card.actions", { name: automation.name })} stopPropagation>
+              <RowActionsMenu label={t("card.actions", { name: automation.name })} stopPropagation className="min-w-[184px]">
                 {menu.map((item) =>
                   item === "delete" ? (
                     <RowActionDestructive
@@ -141,43 +142,66 @@ export const AutomationCard: React.FC<{
         ) : (
           <span className="flex-1" />
         )}
-        <OwnerAvatar automation={automation} />
+        {showOwner ? <OwnerAvatar automation={automation} /> : null}
       </div>
 
       {/* The last thing it did, or why it does nothing now. */}
-      <div className="mt-auto flex flex-col gap-1.5 rounded-popover bg-canvas px-3.5 py-3">
+      <div className="mt-auto flex flex-col gap-1 rounded-popover bg-canvas px-3.5 py-3">
         <LastLabel automation={automation} />
-        {automation.status === "PAUSED" && automation.pause ? <PauseSentence automation={automation} viewerId={viewer?.id} /> : null}
+        {automation.status === "PAUSED" && automation.pause ? (
+          <PauseSentence automation={automation} viewerId={viewer?.id} />
+        ) : automation.status === "PAUSED" ? (
+          <p className="line-clamp-2 text-body text-primary">{t("card.pausedLine")}</p>
+        ) : (
+          <LastLine automation={automation} canManage={canManage} onSeeWhy={() => onAction("seeWhy", automation)} />
+        )}
         {fix ? (
           <Button type="button" variant="secondary" size="sm" className="relative z-10 mt-1 w-fit" onClick={() => onAction(fix, automation)}>
             <Icon icon={PAUSE_FIX_ICONS[fix]} size="sm" />
             {tShared(`pause.${fix}`)}
           </Button>
-        ) : automation.status !== "PAUSED" ? (
-          <CardFooter automation={automation} canManage={canManage} onSeeWhy={() => onAction("seeWhy", automation)} />
         ) : null}
       </div>
     </article>
   );
 };
 
-/** "Last run · Today, 10:12", "Last run · failed on 4 Dec", "Last run · since 12 Nov". */
+/** The box's first line, label and day on one line: "Last run · Wed, 2 Dec", "Draft · edited 2 days ago". */
 const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {
   const t = useTranslations("automationsList");
   const language = useDisplayLanguage();
+  const dateStyle = useCompanyDateStyle();
   const when = useWhen();
-  const at =
-    automation.status === "PAUSED" && automation.pause?.at
-      ? t("card.pausedSince", { date: formatShortDate(automation.pause.at, { language }) })
-      : automation.lastRun?.failed
+  const failed = automation.status === "ACTIVE" && Boolean(automation.lastRun?.failed);
+  let label: string;
+  let at: string | null = null;
+  switch (automation.status) {
+    case "ARCHIVED":
+      label = t("card.archivedLabel");
+      at = automation.archivedAt ? t("card.when", { when: formatShortDate(automation.archivedAt, { language, dateStyle }) }) : null;
+      break;
+    case "DRAFT":
+      label = t("card.draftLabel");
+      at = automation.updatedAt
+        ? t("card.draftEdited", { days: Math.max(0, daysBetween(new Date(automation.updatedAt), new Date())) })
+        : null;
+      break;
+    case "PAUSED":
+      label = t("card.pausedLabel");
+      at = automation.pause?.at ? t("card.pausedSince", { date: formatShortDate(automation.pause.at, { language }) }) : null;
+      break;
+    default:
+      label = t("card.lastRunLabel");
+      at = failed && automation.lastRun
         ? t("card.failedOn", { date: formatShortDate(automation.lastRun.at, { language }) })
         : automation.lastRun?.at
-          ? t("card.when", { when: when(automation.lastRun.at, false, new Date(), true) })
+          ? t("card.when", { when: when(automation.lastRun.at, true, new Date(), true) })
           : null;
+  }
   return (
-    <span className="flex items-center gap-1 text-hint font-medium text-tertiary">
-      {t("card.lastRunLabel")}
-      {at ? <span className={cn("font-normal", automation.lastRun?.failed && automation.status !== "PAUSED" && "text-status-declined-text")}>{at}</span> : null}
+    <span className="flex min-w-0 items-center gap-1 text-hint">
+      <span className="shrink-0 font-medium text-secondary">{label}</span>
+      {at ? <span className={cn("truncate", failed ? "text-status-declined-text" : "text-tertiary")}>{at}</span> : null}
     </span>
   );
 };
@@ -195,62 +219,44 @@ const PauseSentence: React.FC<{ automation: AutomationSummary; viewerId?: string
       : pause.reason === "TARGET_GONE"
         ? t("pause.TARGET_GONE")
         : t(`pause.${pause.reason}`, { name: automation.owner?.name ?? pause.by?.name ?? someone });
-  return <p className="line-clamp-2 text-label font-normal text-secondary">{text}</p>;
+  return <p className="line-clamp-2 text-body text-primary">{text}</p>;
 };
 
-const CardFooter: React.FC<{ automation: AutomationSummary; canManage: boolean; onSeeWhy: () => void }> = ({
+/** The box's second line: who archived it, that a draft is not on, or how often it ran — with "See why" on a failure. */
+const LastLine: React.FC<{ automation: AutomationSummary; canManage: boolean; onSeeWhy: () => void }> = ({
   automation,
   canManage,
   onSeeWhy,
 }) => {
   const t = useTranslations("automationsList");
-  const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
-  const when = useWhen();
-
-  let text: React.ReactNode;
   if (automation.status === "ARCHIVED") {
-    text = t("card.archived", {
-      // Always with its year: a `today` in another year makes the short date keep it.
-      date: formatShortDate(automation.archivedAt, { language, dateStyle, today: new Date(0) }),
-      hasName: automation.archivedBy?.name ? "yes" : "no",
-      name: automation.archivedBy?.name ?? "",
-      runs: automation.runs,
-    });
-  } else if (automation.status === "DRAFT") {
-    text = automation.updatedAt
-      ? t("card.draft", { days: Math.max(0, daysBetween(new Date(automation.updatedAt), new Date())) })
-      : t("card.draftUndated");
-  } else if (automation.lastRun?.failed) {
-    return (
-      <p className="flex min-w-0 items-center gap-1.5 text-hint text-status-declined-text">
-        <Icon icon={CancelCircleIcon} size="sm" className="shrink-0 text-status-declined-fill" />
-        <span className="truncate">{t("card.lastRunFailed", { date: formatShortDate(automation.lastRun.at, { language }) })}</span>
-        {canManage ? <span aria-hidden>·</span> : null}
-        {canManage ? (
+    const name = automation.archivedBy?.name ?? "";
+    return <p className="line-clamp-2 text-body text-primary">{t("card.archivedLine", { hasName: name ? "yes" : "no", name })}</p>;
+  }
+  if (automation.status === "DRAFT") return <p className="line-clamp-2 text-body text-primary">{t("card.draftLine")}</p>;
+  const runs = automation.lastRun?.at
+    ? t("card.runsLine", { runs: automation.runs, waiting: automation.waiting })
+    : t("card.noRunsLine", { waiting: automation.waiting });
+  return (
+    <p className="flex min-w-0 items-center gap-1.5 text-body text-primary">
+      <span className="truncate">{runs}</span>
+      {automation.lastRun?.failed && canManage ? (
+        <>
+          <span aria-hidden className="text-tertiary">·</span>
           <button
             type="button"
             onClick={onSeeWhy}
-            className="relative z-10 shrink-0 text-hint text-status-declined-text underline underline-offset-2 hover:no-underline"
+            className="relative z-10 shrink-0 text-status-declined-text underline underline-offset-2 hover:no-underline"
           >
             {t("card.seeWhy")}
           </button>
-        ) : null}
-      </p>
-    );
-  } else if (automation.lastRun?.at) {
-    // "Last run today, 09:00 CET": the time with its zone, in the company's format.
-    text = t("card.lastRun", {
-      when: when(automation.lastRun.at, false, new Date(), true),
-      runs: automation.runs,
-      waiting: automation.waiting,
-    });
-  } else {
-    text = t("card.notRunYet", { waiting: automation.waiting });
-  }
-  return <p className="line-clamp-2 text-label font-normal text-secondary">{text}</p>;
+        </>
+      ) : null}
+    </p>
+  );
 };
 
+/** The owner's face at the end of the trigger line; the tooltip names them. */
 const OwnerAvatar: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {
   const t = useTranslations("automationsList");
   const name = automation.owner?.name ?? null;
@@ -265,7 +271,11 @@ const OwnerAvatar: React.FC<{ automation: AutomationSummary }> = ({ automation }
           <PersonAvatar name={name} size={24} />
         </span>
       </TooltipTrigger>
-      <TooltipContent title={name ?? t("card.noOwner")}>{name ? t("card.owner") : null}</TooltipContent>
+      <TooltipContent className="border-inverse bg-inverse text-on-inverse">
+        {name
+          ? t.rich("card.ownerTooltip", { name, muted: (chunks) => <span className="text-strong">{chunks}</span> })
+          : t("card.noOwner")}
+      </TooltipContent>
     </Tooltip>
   );
 };

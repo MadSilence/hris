@@ -7,11 +7,13 @@ import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
+import { useMeasuredColumns } from "@/components/ui/FittedColumns";
 import { cn } from "@/lib/cn";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { sortKeyForColumn } from "@/components/modules/organization/components/PeopleTable/peopleSort";
 import {
+  CHECK_TRACK,
   columnIcon,
   gridMinWidth,
   gridTemplate,
@@ -21,13 +23,15 @@ import {
   PeopleCell,
   profileHref,
 } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
-import { useAssistant } from "@/components/modules/assistant";
 
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
 type Row = UsersSearchItemDTO;
 
 export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
+
+/** Every row reads the grid's columns from the table, so the titles and the rows always agree. */
+const COLUMNS = "var(--people-columns)";
 
 /**
  * The People table: one CSS grid per row (`peopleColumns.ts`), drawn by `.people-grid` in `globals.css`. The titles
@@ -45,6 +49,8 @@ export const PeopleGrid: React.FC<{
   scrollRef?: React.RefObject<HTMLDivElement | null>;
   /** Instead of rows: a state centred in the free area under the column titles. */
   overlay?: React.ReactNode;
+  /** The rows' data: a new one measures the columns afresh; the same one only lets them grow. */
+  measureKey?: unknown;
   children?: React.ReactNode;
 }> = ({
   visibleColumns,
@@ -56,6 +62,7 @@ export const PeopleGrid: React.FC<{
   headerDisabled,
   scrollRef,
   overlay,
+  measureKey,
   children,
 }) => {
   const t = useTranslations("organization");
@@ -80,9 +87,8 @@ export const PeopleGrid: React.FC<{
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
-  // Beside noddo's panel the columns pull in before the table starts to scroll sideways.
-  const { open: compact } = useAssistant();
-  const template = gridTemplate(ids, compact);
+  const widths = useMeasuredColumns(ownRef, [{ id: "", fixed: CHECK_TRACK.css }, ...ids.map((id) => ({ id }))], measureKey, children);
+  const template = gridTemplate(ids, widths);
   // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
@@ -96,12 +102,13 @@ export const PeopleGrid: React.FC<{
       role="table"
       aria-label={t("layout.people.title")}
       className="people-grid scroll-thumb @container relative flex min-h-0 flex-1 flex-col overflow-auto"
+      style={{ "--people-columns": template } as React.CSSProperties}
     >
       <div
         className="flex min-h-full flex-col"
-        style={{ minWidth: `calc(${gridMinWidth(ids, compact)}px + 2 * var(--edge))` }}
+        style={{ minWidth: `calc(${gridMinWidth(ids)}px + 2 * var(--edge))` }}
       >
-        <div role="row" data-grid-row="head" style={{ gridTemplateColumns: template }}>
+        <div role="row" data-grid-row="head" style={{ gridTemplateColumns: COLUMNS }}>
           <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
             <Checkbox
               checked={headerChecked}
@@ -168,7 +175,6 @@ export const PeopleRow = React.forwardRef<
   const router = useRouter();
   const ids = visibleColumns.map((c) => c.id);
   const nameFirst = ids[0] === NAME_COLUMN;
-  const { open: compact } = useAssistant();
   return (
     <div
       ref={ref}
@@ -176,7 +182,7 @@ export const PeopleRow = React.forwardRef<
       data-grid-row="body"
       data-selected={checked || undefined}
       className="group/row cursor-pointer"
-      style={{ gridTemplateColumns: gridTemplate(ids, compact) }}
+      style={{ gridTemplateColumns: COLUMNS }}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a,button,[role=checkbox]")) return;
         router.push(profileHref(row.id));
@@ -211,9 +217,8 @@ const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 /** A row while the list loads: the checkbox, a circle and a bar in Name and Manager, a pill in Status, a bar elsewhere. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
-  const { open: compact } = useAssistant();
   return (
-    <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: gridTemplate(ids, compact) }}>
+    <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: COLUMNS }}>
       <span className="flex items-center justify-center">
         <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
       </span>
@@ -302,6 +307,7 @@ export default function PeopleTable({
       headerDisabled={pageIds.length === 0}
       scrollRef={scrollRef}
       overlay={isLoading ? undefined : overlay}
+      measureKey={data}
     >
       {isLoading ? (
         Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)

@@ -550,6 +550,8 @@ const DecisionCard: React.FC<{
                 requestId: card.request.id,
                 startDate: card.request.startDate,
                 endDate: card.request.endDate,
+                startPart: card.request.startPart,
+                endPart: card.request.endPart,
                 policyName,
                 firstName: context.data?.requesterName?.split(" ")[0] ?? null,
               }

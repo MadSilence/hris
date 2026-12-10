@@ -223,6 +223,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               requestId: declined.id,
               startDate: declined.startDate,
               endDate: declined.endDate,
+              startPart: declined.startPart,
+              endPart: declined.endPart,
               policyName: policyMap.get(declined.policyId)?.name ?? null,
               policyColor: policyMap.get(declined.policyId)?.color ?? null,
               firstName: person ? givenName(person) || null : null,

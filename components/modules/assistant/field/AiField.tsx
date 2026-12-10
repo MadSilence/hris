@@ -2,33 +2,54 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AddIcon, AiMagicIcon, ArrowUp02Icon, CancelIcon, Mic01Icon, Pdf01Icon, File01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { AddIcon, ArrowUp02Icon, CancelIcon, Mic01Icon, Pdf01Icon, File01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { cn } from "@/lib/cn";
 import type { AttachedFile } from "../model/types";
-import { useVoice } from "./useVoice";
+import { readAttachment } from "../chat/attachments";
+import { useVoice, VOICE_BAR_COUNT } from "./useVoice";
 
-/** Grid rows by number: the chip row, the text, the buttons. */
-const ROW: Record<number, string> = { 1: "row-start-1", 2: "row-start-2", 3: "row-start-3" };
-
-/** Six lines of 20 px, then the text scrolls inside. */
-const MAX_TEXT_HEIGHT = 120;
+/** Six lines, then the text scrolls inside: 20 px lines in the compact box, 22 px in the big one. */
+const MAX_TEXT_HEIGHT = { compact: 120, big: 132 } as const;
 
 /** The field's text and files, held by the screen that owns the field (it also takes files dropped on it). */
 export const useAiFieldState = () => {
   const [text, setText] = React.useState("");
+  return useControlledAiFieldState(text, setText, true);
+};
+
+/**
+ * The same, with the text held by the caller. `clearText` decides whether sending empties the text too — a drafting
+ * box keeps it for the caller to clear once the draft has come back.
+ */
+export const useControlledAiFieldState = (text: string, setText: (text: string) => void, clearText = false) => {
   const [files, setFiles] = React.useState<AttachedFile[]>([]);
+  const area = React.useRef<HTMLTextAreaElement>(null);
   const addFiles = React.useCallback((list: FileList | File[]) => {
-    const next = Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }));
-    if (next.length > 0) setFiles((current) => [...current, ...next]);
+    const picked = Array.from(list);
+    if (picked.length > 0) void Promise.all(picked.map(readAttachment)).then((next) => setFiles((current) => [...current, ...next]));
   }, []);
   const clear = React.useCallback(() => {
-    setText("");
+    if (clearText) setText("");
     setFiles([]);
-  }, []);
-  return { text, setText, files, setFiles, addFiles, clear };
+  }, [clearText, setText]);
+  /** Puts words into the box without sending them, and the reader after them. */
+  const fill = React.useCallback(
+    (words: string) => {
+      setText(words);
+      requestAnimationFrame(() => {
+        const el = area.current;
+        if (!el) return;
+        el.focus();
+        el.setSelectionRange(words.length, words.length);
+      });
+    },
+    [setText],
+  );
+  return { text, setText, files, setFiles, addFiles, clear, fill, area };
 };
 
 export type AiFieldState = ReturnType<typeof useAiFieldState>;
@@ -118,120 +139,182 @@ export const FileChip: React.FC<{ file: AttachedFile; onRemove?: () => void }> =
   );
 };
 
+export type AiFieldSize = "big" | "compact";
+
 type AiFieldProps = {
   state: AiFieldState;
   onSend: (text: string, files: AttachedFile[]) => void;
-  /** noddo is working: Send becomes Stop, in the accent colour. */
+  /** noddo is working: Send becomes Stop, in the accent colour; "Draft with AI" turns into its busy words. */
   busy?: boolean;
   onStop?: () => void;
   chip?: { label: string; onDismiss?: () => void } | null;
   placeholder?: string;
-  /** `tall` is the Chat start's field (720 × 124, radius 20). */
-  variant?: "standard" | "tall";
+  /** `big` is a page's own box (Chat start, Agents & flows, New agent or flow); `compact` sits under a chat. */
+  size?: AiFieldSize;
+  /** A quiet line right after "+", in the big box only. */
+  hint?: string;
+  /**
+   * The main button drafts instead of sending ("Draft with AI"): Enter is a new line and ⌘/Ctrl + Enter drafts, as
+   * a description is written over several lines.
+   */
+  draft?: { label: string; busyLabel: string };
+  /** The textarea's name when no visible label points at it. */
+  label?: string;
+  id?: string;
+  invalid?: boolean;
+  describedBy?: string;
   autoFocus?: boolean;
   className?: string;
 };
 
 /**
- * The one field wherever AI takes input — the panel, the Chat screen, New agent or flow, the empty Agents & flows:
- * the context chip, the text (up to six lines; Shift + Enter for a new line), "+" for a file, the microphone, Send.
- * Short text sits in the buttons' row; longer text takes the full width above it.
+ * The one box wherever AI takes input — the panel, the Chat screen, Chat start, Agents & flows, the editor's AI
+ * window: white, a hairline, the level-2 shadow; the border lights up in the company colour on hover, focus and while
+ * there is text — never a grey fill. "+" sits bottom left, the microphone beside the main button, which is last.
+ * No spark inside: the spark belongs to whatever holds the box.
  */
-export const AiField: React.FC<AiFieldProps> = ({ state, onSend, busy = false, onStop, chip, placeholder, variant = "standard", autoFocus, className }) => {
+export const AiField: React.FC<AiFieldProps> = ({
+  state,
+  onSend,
+  busy = false,
+  onStop,
+  chip,
+  placeholder,
+  size = "compact",
+  hint,
+  draft,
+  label,
+  id,
+  invalid = false,
+  describedBy,
+  autoFocus,
+  className,
+}) => {
   const t = useTranslations("assistant.field");
   const locale = useLocale();
-  const area = React.useRef<HTMLTextAreaElement>(null);
-  const { text, setText, files, setFiles, addFiles, clear } = state;
+  const { text, setText, files, setFiles, addFiles, clear, area } = state;
   const voice = useVoice(text, setText, locale);
-  const [tall, setTall] = React.useState(false);
+  const big = size === "big";
 
-  // The text grows with what is typed, up to six lines; past one line it moves above the buttons.
+  // The text grows with what is typed, up to six lines.
   React.useLayoutEffect(() => {
     const el = area.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, MAX_TEXT_HEIGHT)}px`;
-    setTall(el.scrollHeight > 24 || text.includes("\n"));
-  }, [text]);
+    el.style.height = `${Math.min(el.scrollHeight, MAX_TEXT_HEIGHT[size])}px`;
+  }, [text, size, area]);
 
   React.useEffect(() => {
     if (autoFocus) area.current?.focus();
-  }, [autoFocus]);
+  }, [autoFocus, area]);
 
   const send = () => {
-    if (busy || voice.listening || (!text.trim() && files.length === 0)) return;
+    if (busy || voice.listening) return;
+    // Never a greyed-out button: with nothing to send it puts the reader in the box.
+    if (!text.trim() && (Boolean(draft) || files.length === 0)) {
+      area.current?.focus();
+      return;
+    }
     onSend(text, files);
     clear();
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    const modified = event.metaKey || event.ctrlKey;
+    if (draft ? modified : !event.shiftKey) {
       event.preventDefault();
       send();
     }
   };
 
-  const expanded = tall || voice.listening;
-  const hasTop = Boolean(chip) || files.length > 0;
-  const textRow = hasTop ? 2 : 1;
-  const bottomRow = expanded ? textRow + 1 : textRow;
+  const chips = (Boolean(chip) || files.length > 0) && (
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-2", big ? "pb-2" : "col-span-3 pt-px pb-1.5")}>
+      {chip && <ContextChip label={chip.label} onDismiss={chip.onDismiss} />}
+      {files.map((file, i) => (
+        <FileChip key={`${file.name}-${i}`} file={file} onRemove={() => setFiles(files.filter((_, j) => j !== i))} />
+      ))}
+    </div>
+  );
+
+  const textarea = (
+    <textarea
+      ref={area}
+      id={id}
+      rows={1}
+      value={text}
+      aria-label={label ?? t("label")}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      placeholder={placeholder ?? t("placeholder")}
+      onChange={(event) => setText(event.target.value)}
+      onKeyDown={onKeyDown}
+      readOnly={voice.listening || (busy && Boolean(draft))}
+      className={cn(
+        "min-w-0 resize-none bg-transparent text-primary outline-none placeholder:text-disabled",
+        big ? "min-h-14 w-full pr-2 text-status-line" : "self-center py-2.5 text-body placeholder:truncate",
+      )}
+    />
+  );
+
+  const main = draft ? (
+    <Button type="button" size="sm" onClick={send} loading={busy} className="ml-2">
+      {busy ? draft.busyLabel : draft.label}
+    </Button>
+  ) : busy ? (
+    <SendButton label={t("stop")} icon={StopIcon} onClick={() => onStop?.()} />
+  ) : (
+    <SendButton label={t("send")} icon={ArrowUp02Icon} onClick={send} />
+  );
+
+  const right = (
+    <div className="flex shrink-0 items-center" onClick={(event) => event.stopPropagation()}>
+      {voice.listening ? (
+        <VoiceControls voice={voice} />
+      ) : (
+        <>
+          <MicButton supported={voice.supported} onClick={voice.start} />
+          {main}
+        </>
+      )}
+    </div>
+  );
+
+  const attach = (
+    <span className="flex shrink-0" onClick={(event) => event.stopPropagation()}>
+      <AttachButton onFiles={addFiles} />
+    </span>
+  );
 
   return (
     <div
       className={cn(
-        "grid min-w-0 cursor-text items-end gap-x-2 border bg-card py-2 pr-2 pl-3.5",
-        variant === "tall" ? "min-h-[124px] rounded-panel" : "rounded-ai-box",
-        voice.listening || text ? "border-accent-ring" : "border-field",
-        "focus-within:border-accent-ring",
-        "grid-cols-[auto_minmax(0,1fr)_auto]",
+        "min-w-0 cursor-text rounded-panel border bg-card shadow-popover transition-colors duration-(--duration-hover)",
+        invalid ? "border-danger" : cn("hover:border-accent-ring focus-within:border-accent-ring", voice.listening || text ? "border-accent-ring" : "border-divider"),
+        big ? "flex flex-col pt-4 pr-2.5 pb-2.5 pl-[18px]" : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-1.5 py-2 pr-2 pl-3.5",
         className,
       )}
       onClick={() => area.current?.focus()}
     >
-      {hasTop && (
-        <div className="col-span-3 row-start-1 flex min-w-0 flex-wrap items-center gap-2 pt-px pb-1.5">
-          {chip && <ContextChip label={chip.label} onDismiss={chip.onDismiss} />}
-          {files.map((file, i) => (
-            <FileChip key={`${file.name}-${i}`} file={file} onRemove={() => setFiles(files.filter((_, j) => j !== i))} />
-          ))}
-        </div>
+      {big ? (
+        <>
+          {chips}
+          {textarea}
+          <div className="-ml-2 flex min-w-0 items-center gap-1">
+            {attach}
+            {hint && <span className="min-w-0 truncate text-hint text-tertiary">{hint}</span>}
+            <span className="flex-1" />
+            {right}
+          </div>
+        </>
+      ) : (
+        <>
+          {chips}
+          <span className="-ml-1.5 flex">{attach}</span>
+          {textarea}
+          {right}
+        </>
       )}
-      <Icon icon={AiMagicIcon} size="md" className={cn("col-start-1 mb-2.5 text-accent", ROW[bottomRow])} />
-      <textarea
-        ref={area}
-        rows={1}
-        value={text}
-        aria-label={t("label")}
-        placeholder={placeholder ?? t("placeholder")}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={onKeyDown}
-        readOnly={voice.listening}
-        className={cn(
-          "min-w-0 resize-none self-center bg-transparent text-body text-primary outline-none placeholder:text-disabled",
-          ROW[textRow],
-          expanded ? "col-span-3 col-start-1 pt-1 pr-1.5 pb-1.5" : "col-start-2 py-2.5",
-          "placeholder:truncate",
-        )}
-      />
-      <div className={cn("col-start-3 flex items-center", ROW[bottomRow])} onClick={(event) => event.stopPropagation()}>
-        {voice.listening ? (
-          <>
-            <VoiceLevel />
-            <FieldButton label={t("dropVoice")} icon={CancelIcon} onClick={voice.drop} />
-            <SendButton label={t("keepVoice")} icon={Tick02Icon} onClick={voice.keep} />
-          </>
-        ) : (
-          <>
-            <AttachButton onFiles={addFiles} />
-            <MicButton supported={voice.supported} onClick={voice.start} />
-            {busy ? (
-              <SendButton label={t("stop")} icon={StopIcon} onClick={() => onStop?.()} />
-            ) : (
-              <SendButton label={t("send")} icon={ArrowUp02Icon} onClick={send} />
-            )}
-          </>
-        )}
-      </div>
     </div>
   );
 };
@@ -247,16 +330,28 @@ const SendButton: React.FC<{ label: string; icon: Parameters<typeof Icon>[0]["ic
   </button>
 );
 
-/** While listening: the accent dot and a row of bars in the accent ring colour. */
-const VOICE_BARS = [
-  "h-[6px]", "h-[10px]", "h-[16px]", "h-[22px]", "h-[14px]", "h-[8px]", "h-[18px]", "h-[24px]",
-  "h-[12px]", "h-[6px]", "h-[10px]", "h-[20px]", "h-[14px]", "h-[8px]", "h-[4px]", "h-[4px]",
-];
-const VoiceLevel: React.FC = () => (
-  <span aria-hidden className="mr-2 flex items-center gap-[3px]">
+/** Bar heights by loudness: silence stays a low flat row, a full voice reaches the top. */
+const BAR_HEIGHTS = ["h-[4px]", "h-[6px]", "h-[9px]", "h-[12px]", "h-[15px]", "h-[18px]", "h-[21px]", "h-[24px]"];
+const barHeight = (level: number) => BAR_HEIGHTS[Math.min(BAR_HEIGHTS.length - 1, Math.round(level * (BAR_HEIGHTS.length - 1)))];
+
+/** While listening: the accent dot and the live level, newest on the right, the older ones moving left. */
+const VoiceLevel: React.FC<{ levels: number[] }> = ({ levels }) => (
+  <span aria-hidden className="mr-2 flex h-6 items-center gap-[3px]">
     <span className="mr-2 size-2.5 rounded-pill bg-accent shadow-focus" />
-    {VOICE_BARS.map((height, i) => (
-      <i key={i} className={cn("block w-[3px] rounded-glyph bg-accent-ring", height)} />
+    {levels.slice(-VOICE_BAR_COUNT).map((level, i) => (
+      <i key={i} className={cn("block w-[3px] rounded-glyph bg-accent-ring transition-[height] duration-(--duration-hover)", barHeight(level))} />
     ))}
   </span>
 );
+
+/** Dictating, in place of the microphone and the main button: the live level, × to drop the words, ✓ to keep them. */
+export const VoiceControls: React.FC<{ voice: Pick<ReturnType<typeof useVoice>, "levels" | "drop" | "keep"> }> = ({ voice }) => {
+  const t = useTranslations("assistant.field");
+  return (
+    <>
+      <VoiceLevel levels={voice.levels} />
+      <FieldButton label={t("dropVoice")} icon={CancelIcon} onClick={voice.drop} />
+      <SendButton label={t("keepVoice")} icon={Tick02Icon} onClick={voice.keep} />
+    </>
+  );
+};

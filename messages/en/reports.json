@@ -1,0 +1,446 @@
+{
+  "page": {
+    "title": "Reports",
+    "newReport": "New report",
+    "noAccess": "You do not have access to Reports",
+    "noAccessLine": "Ask an admin for access.",
+    "goHome": "Go to Home"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "mine": "Mine {count}",
+    "shared": "Shared with me {count}"
+  },
+  "search": {
+    "label": "Search reports",
+    "noneTitle": "No reports match “{query}”",
+    "noneLine": "Try another word, or make this report yourself.",
+    "clear": "Clear search"
+  },
+  "overview": {
+    "chipsLabel": "Report categories",
+    "all": "All {count} reports"
+  },
+  "category": {
+    "back": "Back",
+    "count": "{count, plural, one {# report} other {# reports}}",
+    "search": "Search in {category}",
+    "line": "{line} These reports come with noddo and stay up to date."
+  },
+  "categories": {
+    "PINNED": {
+      "name": "Pinned",
+      "line": "The reports you keep on top. Pin any report from its menu."
+    },
+    "PEOPLE": {
+      "name": "People",
+      "line": "Who works here today, and how the company is built."
+    },
+    "HIRING": {
+      "name": "Hiring",
+      "line": "Who joins, and whether they stay."
+    },
+    "LEAVING": {
+      "name": "Leaving",
+      "line": "Who leaves, how many and why."
+    },
+    "TIME_OFF": {
+      "name": "Time off",
+      "line": "How much people are away, and how much leave is piling up."
+    },
+    "ATTENDANCE": {
+      "name": "Attendance",
+      "line": "Hours worked and what they cost."
+    },
+    "LIFECYCLE": {
+      "name": "Lifecycle",
+      "line": "Onboarding and offboarding: how they run for people who join and leave."
+    },
+    "PAY": {
+      "name": "Pay",
+      "line": "What the company pays, and how pay changes. Each currency on its own."
+    }
+  },
+  "numbers": {
+    "title": "Numbers on top",
+    "today": "Today, {date}",
+    "slash": " / {value}",
+    "change": {
+      "count": "{delta} vs a year ago",
+      "points": "{delta} pt vs a year ago",
+      "pair": "{first} / {second} vs a year ago"
+    },
+    "labels": {
+      "HEADCOUNT": "Headcount",
+      "HIRES_AND_LEAVERS": "Hires / leavers, Q{quarter}",
+      "TURNOVER": "Turnover, 12 months",
+      "ABSENCE_RATE": "Absence rate, 30 days",
+      "PEOPLE_AWAY_TODAY": "People away today",
+      "AVERAGE_TENURE": "Average tenure, years"
+    },
+    "menu": {
+      "title": "Numbers on top",
+      "line": "Four fit here. Untick one to add another.",
+      "items": {
+        "HEADCOUNT": "Headcount",
+        "HIRES_AND_LEAVERS": "Hires and leavers",
+        "TURNOVER": "Turnover",
+        "ABSENCE_RATE": "Absence rate",
+        "PEOPLE_AWAY_TODAY": "People away today",
+        "AVERAGE_TENURE": "Average tenure"
+      }
+    }
+  },
+  "period": {
+    "today": "Today",
+    "onDate": "On {date}",
+    "lastDays": "Last {count} days",
+    "lastWeeks": "Last {count} weeks",
+    "lastMonths": "Last {count} months",
+    "thisYear": "This year",
+    "inline": {
+      "today": "today",
+      "lastDays": "last {count} days",
+      "lastWeeks": "last {count} weeks",
+      "lastMonths": "last {count} months",
+      "thisYear": "this year"
+    },
+    "withCurrency": "{currency}, {period}",
+    "withFinding": "{finding} · {period}"
+  },
+  "card": {
+    "open": "Open {name}",
+    "live": "Live",
+    "pinned": "Pinned",
+    "menuLabel": "Actions for {name}",
+    "pin": "Pin to the top",
+    "unpin": "Unpin",
+    "saveCopy": "Save a copy",
+    "share": "Share",
+    "download": "Download",
+    "excel": "Excel",
+    "csv": "CSV",
+    "picture": "Picture",
+    "pinnedToast": "Report pinned",
+    "copySaved": "Copy saved to your reports",
+    "failed": {
+      "title": "This report did not load",
+      "line": "The other reports are fine.",
+      "retry": "Try again"
+    },
+    "noData": {
+      "title": "Nothing to show yet",
+      "reasons": {
+        "hours": "Nobody has logged hours in this period.",
+        "gender": "Gender is not filled in for anyone yet.",
+        "salaries": "Salaries are not filled in yet.",
+        "lifecycle": "No onboarding or offboarding has been finished yet.",
+        "leavers": "Nobody left in this period.",
+        "away": "Nobody was away in this period.",
+        "nothing": "Nobody's profile has what this report counts yet."
+      },
+      "open": {
+        "ATTENDANCE": "Open Attendance",
+        "PEOPLE": "Open People",
+        "SALARY": "Open Salary",
+        "LIFECYCLE": "Open Lifecycle"
+      }
+    },
+    "sharing": {
+      "onlyYou": "Only you",
+      "withOne": "Shared with {name}",
+      "withTeams": "Shared with {count, plural, one {# team} other {# teams}}",
+      "withPeople": "Shared with {count, plural, one {# person} other {# people}}",
+      "withMixed": "Shared with {count} teams and people",
+      "youCanEdit": "You can edit",
+      "youCanView": "You can view",
+      "publicLink": "Public link",
+      "publicLinkEnds": "Public link · ends {date}",
+      "publicLinkAnd": "Public link · {who}",
+      "sharedBy": "Shared by {name}",
+      "views": "{count, plural, one {# view} other {# views}}",
+      "andMore": "and {count} more"
+    },
+    "delete": "Delete"
+  },
+  "chart": {
+    "less": "Less",
+    "more": "More",
+    "other": "Other · {count}",
+    "pair": "{first} · {second}",
+    "ofGroup": "Of {group}",
+    "yearEarlier": "a year earlier",
+    "yearEarlierTitle": "A year earlier",
+    "joined": "joined",
+    "left": "left",
+    "people": "People",
+    "share": "Share",
+    "name": "Name",
+    "changeYearAgo": "{delta} vs a year ago",
+    "changeSince": "{delta} since {date}",
+    "blank": "Not filled in"
+  },
+  "window": {
+    "close": "Close",
+    "edit": "Edit",
+    "saveCopy": "Save a copy",
+    "sharedByView": "Shared by {name} · You can view",
+    "youCanView": "You can view",
+    "changesCount": "{count, plural, one {# change} other {# changes}}",
+    "pictureFailed": "This browser could not make the picture. Download Excel or CSV instead.",
+    "quick": {
+      "splitBy": "Split by",
+      "date": "Date",
+      "period": "Period",
+      "currency": "Currency",
+      "in": "In",
+      "currencyOption": "{code} · {name}",
+      "dates": {
+        "TODAY": "Today",
+        "END_OF_LAST_MONTH": "End of last month",
+        "END_OF_LAST_QUARTER": "End of last quarter",
+        "END_OF_LAST_YEAR": "End of last year",
+        "SAME_DATE_LAST_YEAR": "A year ago",
+        "PICK": "Pick a date"
+      },
+      "ranges": {
+        "SAVED": "As saved",
+        "LAST_30_DAYS": "Last 30 days",
+        "LAST_3_MONTHS": "Last 3 months",
+        "LAST_12_MONTHS": "Last 12 months",
+        "THIS_YEAR": "This year"
+      },
+      "changed": "You changed the view. The report itself stays as it was.",
+      "reset": "Reset",
+      "saveCopy": "Save a copy"
+    },
+    "notes": {
+      "narrowed": "Narrowed to the {count, plural, one {# person} other {# people}} whose {field} you can see.",
+      "narrowedDataset": "Narrowed to the {count, plural, one {# person} other {# people}} whose {dataset, select, TIME_OFF {time off} ATTENDANCE {hours} LIFECYCLE {processes} REVIEWS {reviews} SALARY {pay} other {records}} you can see.",
+      "leftOut": "{field} is left out. You don’t have access to it.",
+      "noHistory": "{field} has no history before {date}. Earlier dates show it as unknown."
+    },
+    "states": {
+      "noDataTitle": "Nothing to show yet",
+      "errorTitle": "This report did not load",
+      "errorLine": "Nothing is lost. Try again in a moment.",
+      "retry": "Try again",
+      "nobodyTitle": "Nobody matches this view",
+      "nobodyLine": "Try another split or date.",
+      "tooBigTitle": "This report is too big to count",
+      "tooBigLine": "Pick fewer people or a shorter period.",
+      "editReport": "Edit report"
+    },
+    "footer": {
+      "access": "You see the people you have access to."
+    },
+    "definition": {
+      "link": "How it is counted",
+      "label": "How it is counted",
+      "same": "Counted the same way in every report.",
+      "measures": {
+        "headcount": {
+          "what": "How many people work here on that day.",
+          "how": "Everyone who has started and not yet left by that day. Contractors count too."
+        },
+        "avg_tenure": {
+          "what": "How long people have been here, on average.",
+          "how": "Everyone’s time here added up and divided by the number of people."
+        },
+        "median_tenure": {
+          "what": "Half of people have been here longer than this, half shorter.",
+          "how": "The middle value of everyone’s time here. Unlike the average, a few people who have been here for many years don’t push it up."
+        },
+        "span_of_control": {
+          "what": "How many people report to each manager.",
+          "how": "Only people whose manager is that person. Their teams’ teams are not counted."
+        },
+        "transfers": {
+          "what": "People who moved inside the company.",
+          "how": "A new department, team, job title, manager or office in this period. Joining or leaving is not a change."
+        },
+        "promotions": {
+          "what": "People who moved up a level.",
+          "how": "A move to a higher level in this period. A new job title on the same level doesn’t count."
+        },
+        "hires": {
+          "what": "People who joined.",
+          "how": "Everyone whose first day was in this period. Someone who comes back counts again."
+        },
+        "rehires": {
+          "what": "People who came back.",
+          "how": "People who joined in this period and had worked here before."
+        },
+        "retention_rate": {
+          "what": "How many new people stayed for a year.",
+          "how": "Of the people who joined in this period, the share still here a year after their first day."
+        },
+        "early_leavers": {
+          "what": "People who left soon after they joined.",
+          "how": "People who left within 90 days of their first day, or before their trial period ended."
+        },
+        "leavers": {
+          "what": "People who left.",
+          "how": "Everyone whose last day was in this period, for any reason."
+        },
+        "turnover_rate": {
+          "what": "How many people left in a year, as a share of the team.",
+          "how": "People who left in the last 12 months, divided by how many people we had on average in those months."
+        },
+        "regrettable_turnover_rate": {
+          "what": "The same, only for people we wish had stayed.",
+          "how": "Regrettable leavers in the last 12 months, divided by how many people we had on average in those months."
+        },
+        "absence_days": {
+          "what": "Work days people were away.",
+          "how": "Approved time off in this period, in work days. Weekends and public holidays don’t count."
+        },
+        "absence_hours": {
+          "what": "The same, in hours.",
+          "how": "Approved time off in this period, in each person’s working hours."
+        },
+        "absence_rate": {
+          "what": "How much of the working time people were away.",
+          "how": "Days away, divided by the days people were meant to work in this period."
+        },
+        "sick_days": {
+          "what": "Work days people were off sick.",
+          "how": "Approved sick leave in this period, in work days."
+        },
+        "sick_spells": {
+          "what": "How many times people were off sick.",
+          "how": "Sick days in a row count as one time, however many days it lasted."
+        },
+        "open_balance": {
+          "what": "Paid days off people still have.",
+          "how": "What is left of each person’s paid leave on that day."
+        },
+        "hours": {
+          "what": "Hours people logged.",
+          "how": "Approved hours in this period, without breaks."
+        },
+        "avg_hours_per_person": {
+          "what": "Hours worked by one person, on average.",
+          "how": "Hours worked, divided by the people who logged time."
+        },
+        "overtime_hours": {
+          "what": "Hours worked beyond the plan.",
+          "how": "Hours over each person’s planned hours, by the overtime rule in Settings."
+        },
+        "cost": {
+          "what": "What the logged hours cost.",
+          "how": "Hours worked × the person’s pay for an hour. Overtime uses its own rate."
+        },
+        "processes_started": {
+          "what": "Onboardings and offboardings that began.",
+          "how": "Processes that started in this period."
+        },
+        "processes_completed": {
+          "what": "Onboardings and offboardings that ended.",
+          "how": "Processes whose last task was done in this period."
+        },
+        "on_time_rate": {
+          "what": "How many processes ended by their due date.",
+          "how": "Processes done on time, divided by all processes done in this period."
+        },
+        "avg_days_to_complete": {
+          "what": "How long a process takes.",
+          "how": "Days from the start to the last task done."
+        },
+        "overdue_tasks": {
+          "what": "Tasks that are late.",
+          "how": "Open tasks whose due date has passed."
+        },
+        "monthly_salary": {
+          "what": "What we pay in salaries in a month.",
+          "how": "Everyone’s monthly salary and regular extras, added up. One-off bonuses are not in it."
+        },
+        "avg_monthly_salary": {
+          "what": "The average monthly salary.",
+          "how": "All monthly salaries added up and divided by the number of people."
+        },
+        "median_monthly_salary": {
+          "what": "Half of people earn more than this, half earn less.",
+          "how": "The middle value of everyone’s monthly salary. Unlike the average, a few very high salaries don’t push it up."
+        },
+        "pay_gap": {
+          "what": "How much less women earn than men at the same level, as a share of men’s pay. Indicative, not a pay-transparency report.",
+          "how": "Within each level and currency, the median monthly salary of women against men; the levels are weighed by their people. People with no level, gender or salary are left out."
+        },
+        "salary_changes": {
+          "what": "Salaries that went up.",
+          "how": "Salary increases that started in this period."
+        },
+        "count": {
+          "what": "How many people have this field filled in.",
+          "how": "People whose field is not empty on that day."
+        },
+        "sum": {
+          "what": "The field’s values, put together the way you chose.",
+          "how": "Only people who have a value count. An empty field is left out, not counted as zero."
+        },
+        "avg": {
+          "what": "The field’s values, put together the way you chose.",
+          "how": "Only people who have a value count. An empty field is left out, not counted as zero."
+        },
+        "median": {
+          "what": "The field’s values, put together the way you chose.",
+          "how": "Only people who have a value count. An empty field is left out, not counted as zero."
+        },
+        "min": {
+          "what": "The field’s values, put together the way you chose.",
+          "how": "Only people who have a value count. An empty field is left out, not counted as zero."
+        },
+        "max": {
+          "what": "The field’s values, put together the way you chose.",
+          "how": "Only people who have a value count. An empty field is left out, not counted as zero."
+        }
+      }
+    },
+    "table": {
+      "comparedWith": "Compared with",
+      "then": "{measure} then",
+      "change": "Change",
+      "average": "Average",
+      "highest": "Highest month",
+      "lowest": "Lowest month",
+      "valueAt": "{value} · {period}",
+      "total": "Total",
+      "net": "Net",
+      "vsYearAgo": "Vs a year ago",
+      "vsDate": "Vs {date}",
+      "totalOf": "Total · {count, plural, one {# group} other {# groups}}",
+      "changeWhat": "What changed",
+      "changeWas": "Was",
+      "changeNow": "Now",
+      "changeFrom": "From"
+    },
+    "people": {
+      "back": "Back",
+      "title": "{count, plural, one {# person} other {# people}} in {group}",
+      "titleNoGroup": "{count, plural, one {# person} other {# people}}",
+      "openInPeople": "Open in People",
+      "name": "Name",
+      "jobTitle": "Job title",
+      "office": "Office",
+      "startDate": "Start date",
+      "truncated": "Showing {shown} of {total} people.",
+      "truncatedOpen": "Showing {shown} of {total} people. Open in People to see them all."
+    }
+  },
+  "mine": {
+    "emptyTitle": "No reports of your own yet",
+    "emptyLine": "Save a copy of any report.",
+    "emptyLineNew": "Save a copy of any report.\nOr make a new one.",
+    "delete": {
+      "title": "Delete “{name}”?",
+      "line": "People it is shared with lose it too. This can’t be undone.",
+      "confirm": "Delete report",
+      "done": "Report deleted"
+    }
+  },
+  "shared": {
+    "emptyTitle": "Nothing shared with you yet",
+    "emptyLine": "Reports shared with you show up here."
+  }
+}

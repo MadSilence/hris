@@ -103,6 +103,15 @@ function SalaryTabBody({
           setAllChanges(false);
           setChangeMode({ kind: "new" });
         }}
+        onEditScheduled={() => {
+          if (!overview.scheduled) return;
+          setAllChanges(false);
+          setChangeMode({ kind: "edit", change: overview.scheduled });
+        }}
+        onCancelScheduled={() => {
+          setAllChanges(false);
+          setCancelling(true);
+        }}
       />
       <PayPeriodsDialog open={payPeriods} onOpenChange={setPayPeriods} userId={userId} firstName={firstName} />
       {overview.scheduled ? (
@@ -110,11 +119,15 @@ function SalaryTabBody({
           isOpen={cancelling}
           destructive
           title={t("cancelScheduled.title")}
-          description={t("cancelScheduled.description", {
-            name: firstName,
-            amount: overview.current ? money({ amount: overview.current.amount, currency: overview.current.currency }) : "",
-            date: formatDate(overview.scheduled.effectiveFrom),
-          })}
+          description={
+            overview.current
+              ? t("cancelScheduled.description", {
+                  name: firstName,
+                  amount: money({ amount: overview.current.amount, currency: overview.current.currency }),
+                  date: formatDate(overview.scheduled.effectiveFrom),
+                })
+              : t("cancelScheduled.descriptionFirst", { name: firstName, date: formatDate(overview.scheduled.effectiveFrom) })
+          }
           confirmLabel={t("cancelScheduled.confirm")}
           isLoading={deleteChange.isPending}
           errorMessage={deleteChange.error?.message ?? null}
@@ -160,8 +173,8 @@ function SalaryTabBody({
     </>
   );
 
-  // No salary yet — the payroll illustration and, for whoever may, Add salary.
-  if (!overview.current) {
+  // No salary yet — the payroll illustration and, for whoever may, Add salary. A first salary dated ahead is a salary.
+  if (!overview.current && !overview.scheduled) {
     return (
       <>
         <EmptyState
@@ -177,7 +190,7 @@ function SalaryTabBody({
     );
   }
 
-  const hourly = overview.current.basis === "HOUR";
+  const hourly = (overview.current ?? overview.scheduled)?.basis === "HOUR";
   // Somebody not counted against attendance keeps the card too: their salary and what is paid with it.
   const periods = own ? [] : overview.currentPeriod ?? [];
   const history = (

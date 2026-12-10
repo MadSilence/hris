@@ -70,7 +70,7 @@
   --sidebar-bg: var(--gray-50); --sidebar-border: var(--gray-100); --sidebar-text: var(--gray-700); --sidebar-icon: var(--gray-600); --sidebar-item-hover: var(--gray-100);
   --sidebar-wordmark: var(--gray-600); --sidebar-focus: var(--accent);
   --chart-grid: var(--gray-100); --chart-axis: var(--gray-600); --chart-other: var(--gray-400);
-  --chart-2: #1C5C94; --chart-3: #7A5410; --chart-4: #5E2B78; --chart-5: #0E6A70; --chart-6: #6B3E2E;
+  --chart-2: #2F63C4; --chart-3: #C77D0A; --chart-4: #0B978A; --chart-5: #7B55C7; --chart-6: #C2527A;
   --chart-positive: #2F63C4; --chart-neutral: #DADADF; --chart-negative: #C25423;
 
   /* shadows — neutral Ink, never tinted */

@@ -117,7 +117,13 @@ export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; us
 export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
   const done = history.filter((p) => !p.scheduled);
   const last = done[done.length - 1];
-  if (!last) return [];
+  if (!last) {
+    // A first salary dated ahead: the chart is its dashed step alone.
+    const first = history.find((p) => p.scheduled);
+    return first
+      ? [{ date: first.effectiveFrom, amount: first.amount, currency: first.currency, percent: null, scheduled: true }]
+      : [];
+  }
   let from = done.length - 1;
   while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
   const scheduled = history.find((p) => p.scheduled && p.currency === last.currency && p.basis === last.basis);

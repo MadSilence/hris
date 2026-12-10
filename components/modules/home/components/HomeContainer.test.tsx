@@ -9,6 +9,8 @@ import type { HomeWidgetPlacement } from "@/models/home";
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import { partialMock } from "@/test/types";
 
+// Saving a pin is a server action; these views never save one.
+jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: jest.fn(), useCanAccess: jest.fn() }));
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: jest.fn() }));

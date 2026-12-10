@@ -2,29 +2,26 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { FilterHorizontalIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, Cancel01Icon, FlashIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { useAutomation, useAutomationRuns, useAutomations } from "@/components/modules/automations/hooks";
-import { ConditionBuilder, RunStatusBadge, RunWindow, useFieldChangeLine } from "./seams";
-import { AutomationIcon, PersonAvatar } from "@/components/modules/automations/shared";
+import { useAutomation, useAutomationRuns } from "@/components/modules/automations/hooks";
+import { RunStatusBadge, RunWindow, useFieldChangeLine } from "./seams";
+import { PersonAvatar } from "@/components/modules/automations/shared";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
-import type { Segment } from "@/models/segment/Segment";
 import { formatShortDate, formatShortRange, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { automationsHref } from "../list/listModel";
 import { useCount, useWhen } from "../list/format";
-import { AutomationPill } from "./AutomationPill";
 
 /** The chips of Activity: All · Needs attention (failed) · Waiting · Next 7 days. */
 export type ActivityChip = Extract<RunChip, "ALL" | "FAILED" | "WAITING" | "NEXT_7_DAYS">;
@@ -48,9 +45,14 @@ export const runMoment = (run: AutomationRun): string | null =>
     ? run.nextDate ?? run.triggerDate ?? run.createdAt
     : run.finishedAt ?? run.createdAt;
 
+/** Agents · Flows at the toolbar's right end: none picked shows both. */
+type Kind = "AGENT" | "FLOW";
+const KINDS: Kind[] = ["AGENT", "FLOW"];
+
 /**
- * Activity: every run in the company, or one automation's. A row opens the run in the editor; a run named in the
- * address (`?run=`, "See why" on a card) opens beside the table.
+ * Activity: every run of every agent and flow, or one's history (`automationId`, from a card's History, shown as a
+ * removable chip). A row opens the run in the editor; a run named in the address (`?run=`, "See why" on a card) opens
+ * beside the table.
  */
 export const ActivityTab: React.FC<{
   automationId: string | null;
@@ -61,27 +63,29 @@ export const ActivityTab: React.FC<{
   canManage: boolean;
   onAutomationChange: (automationId: string | null) => void;
   onRunChange: (runId: string | null) => void;
-  onGoToAutomations: () => void;
-}> = ({ automationId, runId, initialChip = "ALL", openLatest = false, canManage, onAutomationChange, onRunChange, onGoToAutomations }) => {
+}> = ({ automationId, runId, initialChip = "ALL", openLatest = false, canManage, onAutomationChange, onRunChange }) => {
   const t = useTranslations("automationsList");
-  const router = useRouter();
+  const tCommon = useTranslations("common");
   const count = useCount();
 
   const [chip, setChip] = React.useState<ActivityChip>(initialChip);
+  const [kinds, setKinds] = React.useState<Kind[]>([]);
   const [search, setSearch] = React.useState("");
-  const [segment, setSegment] = React.useState<Segment | null>(null);
   const q = useDebouncedValue(search, 300);
 
-  const automations = useAutomations(false);
   const picked = useAutomation(automationId);
-  const runs = useAutomationRuns({ automationId, chip, q: q.trim() || null, segment, size: PAGE_SIZE, countsFollowSearch: true });
+  const runs = useAutomationRuns({ automationId, chip, q: q.trim() || null, size: PAGE_SIZE, countsFollowSearch: true });
 
   const pages = runs.data?.pages ?? [];
-  const rows = pages.flatMap((page) => page.content);
+  // Every run the server keeps is a flow's: agents do not run there yet, so Agents alone leaves nothing.
+  const agentsOnly = kinds.length === 1 && kinds[0] === "AGENT";
+  const rows = React.useMemo(
+    () => (agentsOnly ? [] : (runs.data?.pages ?? []).flatMap((page) => page.content)),
+    [agentsOnly, runs.data],
+  );
   const counts = pages[0]?.counts ?? null;
   const outsideScope = pages[pages.length - 1]?.outsideScope ?? 0;
-  const filterCount = segment?.filters.length ?? 0;
-  const searching = q.trim() !== "" || filterCount > 0;
+  const searching = q.trim() !== "";
 
   // "See why": the newest failure opens by itself, once.
   const opened = React.useRef(false);
@@ -91,62 +95,76 @@ export const ActivityTab: React.FC<{
     onRunChange(rows[0].id);
   }, [openLatest, runId, rows, onRunChange]);
 
-  const clearFilters = () => {
-    setSearch("");
-    setSegment(null);
+  const showAll = () => {
+    setChip("ALL");
+    setKinds([]);
   };
+
+  // Nothing has ever run: no toolbar, there is nothing to search or count.
+  if (!runs.isLoading && !runs.error && !automationId && !searching && chip === "ALL" && counts?.all === 0) {
+    return <EmptyState scene="automations" title={t("activity.empty.title")} description={t("activity.empty.description")} />;
+  }
 
   const toolbar = (
     // Wraps rather than overlaps: beside an open run the column is narrow.
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <SearchBox value={search} onChange={setSearch} />
-        <Popover>
-          <PopoverTrigger asChild>
-            <FilterChip selected={filterCount > 0} withArrow={false} noCheck>
-              <Icon icon={FilterHorizontalIcon} size="sm" className="size-3.5" />
-              {filterCount > 0 ? t("activity.filtersCount", { count: filterCount }) : t("activity.filters")}
+        {automationId ? (
+          <span className="inline-flex h-8 max-w-[360px] shrink-0 items-center gap-1.5 rounded-pill border border-accent-muted bg-accent-muted pr-2 pl-3 text-label text-accent-text">
+            <span className="truncate">{picked.data?.name ?? ""}</span>
+            <button
+              type="button"
+              aria-label={t("activity.clearOne")}
+              className="inline-flex shrink-0 items-center rounded-pill focus-visible:shadow-focus focus-visible:outline-none"
+              onClick={() => onAutomationChange(null)}
+            >
+              <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
+            </button>
+          </span>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2" role="group">
+          {ACTIVITY_CHIPS.map((entry) => (
+            <FilterChip
+              key={entry.chip}
+              selected={chip === entry.chip}
+              onClick={() => setChip(entry.chip)}
+              count={
+                counts ? (
+                  <span className="tabular-nums">{count(counts[entry.count])}</span>
+                ) : (
+                  <Skeleton className="inline-block h-3 w-5 rounded-pill align-middle" />
+                )
+              }
+            >
+              {t(`activity.chips.${entry.chip}`)}
             </FilterChip>
-          </PopoverTrigger>
-          <PopoverContent align="start" className="w-[560px] max-w-[calc(100vw-2rem)]">
-            <ConditionBuilder value={segment} onChange={setSegment} />
-          </PopoverContent>
-        </Popover>
-        <AutomationPill
-          automations={automations.data ?? []}
-          value={automationId}
-          pickedName={picked.data?.name ?? null}
-          onChange={onAutomationChange}
-        />
+          ))}
+        </div>
       </div>
-      {automationId ? (
-        <Button type="button" variant="secondary" onClick={() => router.push(automationsHref.open(automationId))}>
-          <Icon icon={PencilEdit02Icon} size="sm" />
-          {t("activity.openInEditor")}
-        </Button>
-      ) : null}
+      {/* One agent or flow is already one kind. */}
+      {automationId ? null : (
+        <div className="flex items-center gap-2" role="group" aria-label={t("activity.kindsLabel")}>
+          {KINDS.map((kind) => (
+            <FilterChip
+              key={kind}
+              noCheck
+              selected={kinds.includes(kind)}
+              onClick={() => setKinds((current) => (current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind]))}
+            >
+              <Icon icon={kind === "AGENT" ? AiMagicIcon : FlashIcon} size="sm" className="size-3.5" />
+              {t(`activity.kinds.${kind}`)}
+            </FilterChip>
+          ))}
+        </div>
+      )}
     </div>
   );
 
-  const chips = (
-    <div className="flex flex-wrap items-center gap-1.5" role="group">
-      {ACTIVITY_CHIPS.map((entry) => (
-        <FilterChip
-          key={entry.chip}
-          selected={chip === entry.chip}
-          onClick={() => setChip(entry.chip)}
-          count={
-            counts ? (
-              <span className="tabular-nums">{count(counts[entry.count])}</span>
-            ) : (
-              <Skeleton className="inline-block h-3 w-5 rounded-pill align-middle" />
-            )
-          }
-        >
-          {t(`activity.chips.${entry.chip}`)}
-        </FilterChip>
-      ))}
-    </div>
+  const showAllButton = (
+    <Button type="button" variant="secondary" onClick={showAll}>
+      {t("activity.showAll")}
+    </Button>
   );
 
   let body: React.ReactNode;
@@ -162,35 +180,21 @@ export const ActivityTab: React.FC<{
       />
     );
   } else if (rows.length === 0 && searching) {
+    // The field's own × clears the search.
+    body = <NoResults title={tCommon("emptyState.nothingCalled", { query: q.trim() })} />;
+  } else if (rows.length === 0 && agentsOnly) {
+    body = <NoResults scene="no-match-s" title={t("noResults.title", { kind: "AGENT" })} hint="" action={showAllButton} />;
+  } else if (rows.length === 0 && chip !== "ALL") {
     body = (
       <NoResults
-        scene={filterCount > 0 ? "no-match-s" : "no-results-s"}
-        title={t("activity.noResults.title")}
-        hint={t("activity.noResults.hint")}
-        action={
-          <Button type="button" variant="secondary" size="sm" onClick={clearFilters}>
-            {t("activity.noResults.clear")}
-          </Button>
-        }
+        scene="no-match-s"
+        title={t(`activity.zero.${chip}`)}
+        hint={chip === "FAILED" ? t("activity.zeroLine.FAILED") : ""}
+        action={showAllButton}
       />
     );
-  } else if (rows.length === 0 && chip !== "ALL") {
-    body = <EmptyState scene="all-caught-up" title={t(`activity.zero.${chip}`)} description="" compact />;
   } else if (rows.length === 0) {
-    body = (
-      <EmptyState
-        scene="automations"
-        title={t("activity.empty.title")}
-        description={t("activity.empty.description")}
-        // Centred in the space under the chips: the page has no height of its own to fill.
-        className="min-h-[calc(100cqh-20rem)] py-0"
-        action={
-          <Button type="button" variant="secondary" onClick={onGoToAutomations}>
-            {t("activity.empty.action")}
-          </Button>
-        }
-      />
-    );
+    body = <EmptyState scene="automations" title={t("activity.empty.title")} description={t("activity.empty.description")} />;
   } else {
     body = (
       <RunsTable
@@ -209,7 +213,6 @@ export const ActivityTab: React.FC<{
     <div className="flex min-h-0 gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         {toolbar}
-        {chips}
         {body}
       </div>
       {runId ? (
@@ -221,10 +224,13 @@ export const ActivityTab: React.FC<{
   );
 };
 
-const HEAD = "h-auto py-2 text-hint font-medium text-tertiary";
-const CELL = "h-auto p-3 align-top";
+const HEAD = "h-9 py-0 text-hint font-medium text-tertiary";
+const CELL = "h-[60px] py-0";
 
-/** The endless table: Person · Automation · When · Status · See why; a single automation's own list drops Automation. */
+/**
+ * The endless table: Person · Agent or flow · When · Status, with See why at the row's end; one agent or flow's history
+ * drops its column. Widths follow the content and are never equal: the names give up room first and cut with "…".
+ */
 const RunsTable: React.FC<{
   oneAutomation: boolean;
   rows: AutomationRun[];
@@ -251,31 +257,28 @@ const RunsTable: React.FC<{
     return () => observer.disconnect();
   }, [hasMore, loadingMore, onLoadMore]);
 
-  const widths = oneAutomation ? ["w-[40%]", "w-[20%]", "w-[20%]", "w-[20%]"] : ["w-[26%]", "w-[30%]", "w-[16%]", "w-[16%]", "w-[12%]"];
-  const columns = oneAutomation ? 4 : 5;
+  const widths = oneAutomation ? ["w-[50%]", "w-[20%]", "w-[30%]"] : ["w-[35%]", "w-[30%]", "w-[14%]", "w-[21%]"];
+  const columns = oneAutomation ? 3 : 4;
   const open = (run: AutomationRun) => router.push(automationsHref.run(run.ruleId, run.id));
 
   return (
     <div className="flex flex-col">
-      <div className="overflow-hidden rounded-t-card border border-b-0 border-divider bg-card">
+      <div>
         <Table className="table-fixed">
-          <TableHeader className="sticky top-0 z-10 bg-card">
-            <TableRow>
+          <TableHeader className="sticky top-0 z-10 bg-page">
+            <TableRow className="border-divider">
               <TableHead className={cn(widths[0], HEAD)}>{t("activity.columns.person")}</TableHead>
               {!oneAutomation && (
                 <TableHead className={cn(widths[1], HEAD)}>{t("activity.columns.automation")}</TableHead>
               )}
               <TableHead className={cn(widths[oneAutomation ? 1 : 2], HEAD)}>{t("activity.columns.when")}</TableHead>
               <TableHead className={cn(widths[oneAutomation ? 2 : 3], HEAD)}>{t("activity.columns.status")}</TableHead>
-              <TableHead className={cn(widths[oneAutomation ? 3 : 4], HEAD)}>
-                <span className="sr-only">{t("activity.seeWhy")}</span>
-              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading
               ? [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                  <TableRow key={i} className="h-[60px]">
+                  <TableRow key={i} className="h-[60px] border-divider">
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Skeleton className="size-7 rounded-pill" />
@@ -287,7 +290,7 @@ const RunsTable: React.FC<{
                     </TableCell>
                     {Array.from({ length: columns - 1 }, (_, c) => (
                       <TableCell key={c}>
-                        <Skeleton className="h-4 w-20" />
+                        <Skeleton className="h-4 w-20 rounded-control" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -300,7 +303,7 @@ const RunsTable: React.FC<{
                       data-test="run-row"
                       tabIndex={0}
                       aria-selected={run.id === selectedRunId}
-                      className={cn("cursor-pointer", run.id === selectedRunId && "bg-accent-subtle")}
+                      className={cn("cursor-pointer border-divider", run.id === selectedRunId && "bg-accent-subtle")}
                       onClick={() => open(run)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter") open(run);
@@ -324,29 +327,30 @@ const RunsTable: React.FC<{
                       {!oneAutomation && (
                         <TableCell className={CELL}>
                           <span className="flex min-w-0 items-center gap-2 text-body text-primary">
-                            <AutomationIcon icon={run.ruleIcon} size={16} className="text-tertiary" />
+                            {/* Every run the server keeps is a flow's. */}
+                            <Icon icon={FlashIcon} size="sm" className="shrink-0 text-tertiary" />
                             <span className="truncate" title={run.ruleName ?? undefined}>{run.ruleName}</span>
                           </span>
                         </TableCell>
                       )}
                       <TableCell className={cn(CELL, "text-body text-primary tabular-nums")}>{when(runMoment(run), true)}</TableCell>
                       <TableCell className={CELL}>
-                        <RunStatusBadge status={run.status} />
-                      </TableCell>
-                      <TableCell className={CELL}>
-                        {run.status === "FAILED" ? (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              open(run);
-                            }}
-                          >
-                            {t("activity.seeWhy")}
-                          </Button>
-                        ) : null}
+                        <div className="flex items-center justify-between gap-3">
+                          <RunStatusBadge status={run.status} />
+                          {run.status === "FAILED" ? (
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                open(run);
+                              }}
+                            >
+                              {t("activity.seeWhy")}
+                            </Button>
+                          ) : null}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

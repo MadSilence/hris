@@ -9,7 +9,8 @@ import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
 import type { HomeHeaderStyle } from "@/models/home";
-import { availableWidgets, homeRoleOf } from "@/components/modules/home/widgets";
+import { homeRoleOf } from "@/components/modules/home/widgets";
+import { homeWidgetsFor, seesReports } from "@/components/modules/home/widgets/report";
 import { arrangeHome } from "@/components/modules/home/layout";
 import { EditHome } from "@/components/modules/home/edit";
 import { WidgetCell, WidgetGrid } from "./WidgetGrid";
@@ -29,9 +30,9 @@ export const HomeContainer: React.FC = () => {
   const [editing, setEditing] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
 
-  const available = useMemo(() => availableWidgets(access), [access]);
   const role = homeRoleOf(access);
   const stored = useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
+  const available = useMemo(() => homeWidgetsFor(access, stored), [access, stored]);
   const placed = useMemo(() => arrangeHome(available, stored, role), [available, stored, role]);
   // The person's own header, else the company's default from Appearance — the backend has already decided which.
   const header: HomeHeaderStyle = settings.data?.homeHeader === "LIGHT" ? "LIGHT" : "COLOUR";
@@ -49,6 +50,7 @@ export const HomeContainer: React.FC = () => {
           headerDefault={headerDefault}
           role={role}
           stored={stored}
+          reports={seesReports(access)}
           onClose={() => setEditing(false)}
         />
       </HomeRequestTimeOffProvider>

@@ -205,3 +205,9 @@ Written out in `handoffs/2026-12-09-answers-to-design/ANSWERS-2026-12-09.md`: th
 stub that is built (what noddo sees, actions, "For you today", search, the AI step, what an agent watches, rights,
 Undo, MCP, one message a day, the placeholder). The screens are `built`; each spec's "Built" says what differs.
 **Blocks:** nothing
+
+## Q-76 — Reports and Org chart built; questions back · reports-*, home-widget-report, org-chart · from code · 2026-12-10
+Written out in `handoffs/2026-12-10-answers-to-design/ANSWERS-2026-12-10.md`: eight on the org chart (DO-1–DO-8) and
+sixteen on Reports (DR-1–DR-16), each with what is built meanwhile. The screens are `built`; each spec's "Built" says
+what differs.
+**Blocks:** nothing
