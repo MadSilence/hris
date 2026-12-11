@@ -55,7 +55,7 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
     <PeopleListFilterContext.Provider value={true}>
       <Popover open={open} onOpenChange={openWith}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="secondary" size={size === "sm" ? "sm" : undefined} className="gap-1.5">
+          <Button type="button" variant="secondary" size={size === "sm" ? "sm" : undefined} className="gap-1.5 rounded-pill">
             <Icon icon={FilterHorizontalIcon} size="sm" />
             {t("audience.filter.button")}
             {value.length > 0 ? (

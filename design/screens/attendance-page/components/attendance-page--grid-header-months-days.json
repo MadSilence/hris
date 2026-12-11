@@ -1,0 +1,83 @@
+{
+ "size": [
+  1374,
+  30
+ ],
+ "bg": "rgba(0, 0, 0, 0)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "0px",
+ "padding": "0px",
+ "gap": "normal",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "span",
+   "text": "November",
+   "box": [
+    230,
+    10,
+    551,
+    20
+   ],
+   "font": "14px/20px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px 0px 0px 8px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "2026",
+   "box": [
+    314,
+    11,
+    35,
+    17
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "December",
+   "box": [
+    781,
+    10,
+    483,
+    20
+   ],
+   "font": "14px/20px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px 0px 0px 8px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "2026",
+   "box": [
+    865,
+    11,
+    35,
+    17
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

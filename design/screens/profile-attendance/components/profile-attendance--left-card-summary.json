@@ -1,0 +1,253 @@
+{
+ "size": [
+  340,
+  283
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "1px solid rgb(234, 234, 236)",
+ "radius": "16px",
+ "padding": "20px",
+ "gap": "16px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "button.btn.pri.q-reqw",
+   "text": "Log hours",
+   "box": [
+    21,
+    21,
+    298,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    124,
+    31,
+    16,
+    16
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    132,
+    34,
+    0,
+    11
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    127,
+    39,
+    11,
+    0
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    21,
+    77,
+    298,
+    60
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.q-lab",
+   "text": "Logged this period",
+   "box": [
+    21,
+    77,
+    298,
+    16
+   ],
+   "font": "12px/16px 500",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.sc-n",
+   "text": "40:00",
+   "box": [
+    21,
+    97,
+    298,
+    40
+   ],
+   "font": "34px/40px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "small",
+   "text": "of 144:00",
+   "box": [
+    123,
+    114,
+    63,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.sc-bar",
+   "text": "",
+   "box": [
+    21,
+    153,
+    298,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    21,
+    153,
+    83,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.sc-l",
+   "text": "13 days with no hours",
+   "box": [
+    21,
+    175,
+    298,
+    20
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "10px"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    21,
+    177,
+    16,
+    16
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px dashed color(srgb 0.687059 0.569412 0.4)",
+   "radius": "5px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.sc-ws",
+   "text": "Mon–Fri · 8:00 a day",
+   "box": [
+    21,
+    211,
+    298,
+    51
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(234, 234, 236)",
+   "radius": "0px",
+   "padding": "12px 0px 0px",
+   "gap": "2px"
+  },
+  {
+   "el": "span",
+   "text": "Work schedule",
+   "box": [
+    21,
+    224,
+    298,
+    16
+   ],
+   "font": "12px/16px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

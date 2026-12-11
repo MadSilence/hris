@@ -1,6 +1,6 @@
 /**
- * Attendance as the backend sends it. Durations are **minutes**; money is from the rate snapshotted into each span,
- * absent for a reader who may not see the rate.
+ * Attendance as the backend sends it. Durations are **minutes**; money is priced at the hourly salary in force on each
+ * day, absent for a reader who may not see it — and never on the screens, which draw no money.
  */
 
 import type { FilterDTO } from "@/models/user/fields";
@@ -35,6 +35,10 @@ export type AttendanceTotals = {
   expectedMinutes: number;
   loggedMinutes: number;
   overtimeMinutes: number;
+  /** Past working days with no hours — counted only for a tracked person. */
+  missingDays?: number;
+  /** Whether the person's hours are tracked: a work schedule of their own is in force in the period. */
+  tracked?: boolean;
   /**
    * The amount owed, one per currency. Empty: nothing in the period carries a rate. Null: the reader may
    * not see the rate field, or the company prices no time — the screens then show nothing at all.
@@ -61,6 +65,10 @@ export type AttendanceLogDay = {
   entries: AttendanceEntry[];
   /** On leave: whether the leave is paid; null when not on leave (a pay period takes an unpaid day off). */
   paidLeave?: boolean | null;
+  /** A tracked person's day: a schedule of their own is in force on it. */
+  tracked?: boolean;
+  /** The leave's type, as the band says it; null when not on leave or when the reader may not see a private type. */
+  leaveName?: string | null;
 };
 
 export type AttendanceLog = {
@@ -92,11 +100,19 @@ export type AttendanceCapabilities = {
   canEditSchedule: boolean;
 };
 
+/** One From – To of a day; a break is the gap between two. */
+export type AttendancePiece = { startTime: string; endTime: string; description?: string | null };
+
+/**
+ * Every piece on every date, written or refused as a whole. With `pieces` the single span is ignored; a piece's own
+ * description wins over the shared one.
+ */
 export type AttendanceEntryWriteRequest = {
   dates: string[];
-  startTime: string;
-  endTime: string;
+  startTime?: string | null;
+  endTime?: string | null;
   description?: string | null;
+  pieces?: AttendancePiece[] | null;
 };
 
 export type AttendanceEntryUpdateRequest = {
@@ -117,13 +133,73 @@ export type AttendancePerson = {
   status: string | null;
 };
 
-export type AttendanceReportRow = { person: AttendancePerson; totals: AttendanceTotals };
+/** A row of the grid: the person, their numbers, every day of the period without its spans. No money. */
+export type AttendanceReportRow = {
+  person: AttendancePerson;
+  totals: AttendanceTotals;
+  days?: AttendanceLogDay[];
+  /** Somebody reminded them today — once a day at most. */
+  remindedToday?: boolean;
+  /** Their live teams, for grouping; someone in two is under each. */
+  teams?: { id: string; name: string }[];
+};
 
 export type AttendanceReportPage = {
   items: AttendanceReportRow[];
   nextCursor: string | null;
   /** How many people the whole report covers — on the first page only. */
   total: number | null;
+  /** How many of them have a missing day — the Missing hours tab's count, on the first page only. */
+  missingTotal?: number | null;
+};
+
+/** The company's pay period holding a date, with where its neighbours start. */
+export type AttendancePayPeriod = {
+  from: string;
+  to: string;
+  previousFrom: string;
+  nextFrom: string;
+  /** The company's today. */
+  today: string;
+};
+
+/** Remind one person (`userIds` of one) or everyone the question finds with a missing day. */
+export type AttendanceRemindRequest = AttendancePeriod & {
+  q?: string | null;
+  filters?: FilterDTO[] | null;
+  userIds?: string[] | null;
+};
+
+export type AttendanceRemindResult = { reminded: number; alreadyReminded: number; nothingMissing: number };
+
+/** Home's My time: the reader's own week. */
+export type AttendanceMyWeek = {
+  tracked: boolean;
+  from: string;
+  to: string;
+  loggedMinutes: number;
+  /** The whole week's norm. */
+  expectedMinutes: number;
+  /** Past and today's working days with no hours, oldest first. */
+  missingDays: string[];
+  today: string;
+};
+
+/** A saved lens on the Attendance page: its tab, filters and search — never a period. */
+export type AttendanceViewPayload = {
+  tab?: "hours" | "missing";
+  q?: string;
+  filters?: FilterDTO[];
+  group?: "none" | "team";
+};
+
+export type AttendanceView = {
+  id: string;
+  name: string;
+  payload: AttendanceViewPayload;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
 };
 
 /** The period the overview, the person page and the export are asked about. */
@@ -139,6 +215,8 @@ export type AttendanceReportRequest = AttendancePeriod & {
   filters?: FilterDTO[] | null;
   cursor?: string | null;
   limit?: number | null;
+  /** Only the people with a missing day. */
+  missingOnly?: boolean | null;
 };
 
 export type AttendanceExportRequest = AttendancePeriod & {

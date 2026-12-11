@@ -2,23 +2,24 @@
 
 import { useMemo } from "react";
 import { useUrlState } from "@/components/utils/useUrlState/useUrlState";
-import { dateToISO } from "@/lib/date";
-import type { AttendancePeriod } from "@/models/attendance";
 import type { FilterDTO } from "@/models/user/fields";
-import { monthOf, monthPeriod } from "@/components/modules/attendance/lib";
+
+export type AttendanceTab = "hours" | "missing";
+export type AttendanceGroup = "none" | "team";
 
 /**
- * What the Attendance overview is looking at — month or range, search, filters — held in the URL, so coming back from
- * a person lands on the same view and a link reproduces it. `month=yyyy-MM`, or `from` and `to`; neither means the
- * current month.
+ * What the Attendance page is looking at — tab, a day of the pay period, search, filters, grouping, the saved view —
+ * held in the URL, so coming back from a person lands on the same view and a link reproduces it. No `date` means the
+ * period holding the company's today.
  */
 export type AttendanceView = {
-  month: string;
-  range: { start: string; end: string } | null;
-  period: AttendancePeriod;
+  tab: AttendanceTab;
+  date: string | null;
   query: string;
   filters: FilterDTO[];
-  /** The query string that reproduces this view — carried to a person's page and back. */
+  group: AttendanceGroup;
+  view: string | null;
+  /** The query string that reproduces this view. */
   search: string;
 };
 
@@ -32,39 +33,38 @@ const readFilters = (raw: string | null): FilterDTO[] => {
   }
 };
 
-/** Reads the view from query params — the overview and the person page share it. */
-export const viewFromParams = (params: URLSearchParams, today: string): AttendanceView => {
-  const from = params.get("from");
-  const to = params.get("to");
-  const range = from && to && from <= to ? { start: from, end: to } : null;
-  const monthParam = params.get("month");
-  const month = monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : monthOf(range?.start ?? today);
-  const period: AttendancePeriod = range
-    ? { from: range.start, to: range.end, expectedUntil: null }
-    : monthPeriod(month, today);
+export const viewFromParams = (params: URLSearchParams): AttendanceView => {
+  const date = params.get("date");
   return {
-    month,
-    range,
-    period,
+    tab: params.get("tab") === "missing" ? "missing" : "hours",
+    date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
     query: params.get("q") ?? "",
     filters: readFilters(params.get("filters")),
+    group: params.get("group") === "team" ? "team" : "none",
+    view: params.get("view"),
     search: params.toString(),
   };
 };
 
 export const useAttendanceView = () => {
   const { params, setParams } = useUrlState();
-  // The browser's today. The company's is a zone away at most, and only at midnight.
-  const today = useMemo(() => dateToISO(new Date()), []);
-  const view = useMemo(() => viewFromParams(new URLSearchParams(params.toString()), today), [params, today]);
-
+  const view = useMemo(() => viewFromParams(new URLSearchParams(params.toString())), [params]);
   return {
     view,
-    today,
-    setMonth: (month: string) => setParams({ month, from: null, to: null }),
-    setRange: (range: { start: string; end: string } | null) =>
-      setParams(range ? { from: range.start, to: range.end, month: null } : { from: null, to: null }),
-    setQuery: (q: string) => setParams({ q }),
-    setFilters: (filters: FilterDTO[]) => setParams({ filters: filters.length ? JSON.stringify(filters) : null }),
+    setTab: (tab: AttendanceTab) => setParams({ tab: tab === "hours" ? null : tab }),
+    setDate: (date: string | null) => setParams({ date }),
+    setQuery: (q: string) => setParams({ q: q || null }),
+    setFilters: (filters: FilterDTO[], viewId: string | null) =>
+      setParams({ filters: filters.length ? JSON.stringify(filters) : null, view: viewId }),
+    setGroup: (group: AttendanceGroup) => setParams({ group: group === "none" ? null : group }),
+    /** A saved view replaces search, filters, grouping and tab at once. */
+    apply: (viewId: string | null, state: { q?: string; filters?: FilterDTO[]; group?: AttendanceGroup; tab?: AttendanceTab }) =>
+      setParams({
+        view: viewId,
+        q: state.q || null,
+        filters: state.filters?.length ? JSON.stringify(state.filters) : null,
+        group: state.group && state.group !== "none" ? state.group : null,
+        tab: state.tab && state.tab !== "hours" ? state.tab : null,
+      }),
   };
 };

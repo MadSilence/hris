@@ -1,0 +1,219 @@
+{
+ "size": [
+  1470,
+  882
+ ],
+ "bg": "rgba(0, 0, 0, 0)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "0px",
+ "padding": "0px",
+ "gap": "normal",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.ill",
+   "text": "",
+   "box": [
+    635,
+    346,
+    200,
+    125
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "svg",
+   "text": "  ",
+   "box": [
+    635,
+    346,
+    200,
+    125
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "metadata",
+   "text": "",
+   "box": [
+    -240,
+    -230,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "c2pa:manifest",
+   "text": "AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVt",
+   "box": [
+    -240,
+    -230,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "title",
+   "text": "Attendance: a clock with the accent ring marking twelve",
+   "box": [
+    -240,
+    -230,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    660,
+    459,
+    150,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "circle",
+   "text": "",
+   "box": [
+    697,
+    367,
+    77,
+    77
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    703,
+    406,
+    63,
+    32
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    735,
+    391,
+    12,
+    22
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "circle",
+   "text": "",
+   "box": [
+    731,
+    373,
+    8,
+    8
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "h3",
+   "text": "No missing hours",
+   "box": [
+    661,
+    487,
+    149,
+    26
+   ],
+   "font": "18px/26px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p",
+   "text": "Everyone has logged every working day so far.",
+   "box": [
+    580,
+    517,
+    310,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

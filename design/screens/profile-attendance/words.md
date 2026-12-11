@@ -1,0 +1,698 @@
+# Words — profile-attendance
+
+Every string in each frame, in reading order, exactly as drawn (English, sentence case, US spelling). The app sidebar is left out (existing chrome). Names, dates, hours and counts are sample data, not copy. Where this file and spec.md differ, the spec is right.
+
+## U01-Row
+_1 · The tab: the Attendance page’s row for this person, bigger; the squares stay empty and calm, a day shows its hours on hover, week hours under_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- · 8:00 logged
+- Wed, 18 Nov
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 13 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+
+## U05-Day
+_2 · A logged day clicked: its entries, and right under them “+ Add time” (accent, styled like Assign policy on Time off); Copy to other days below_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Logged
+- Add time
+- Copy to other days
+
+## U02-RowPick
+_3 · Three weeks picked: the form in the left card; “+ Add time” under From adds another piece of time_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 23 Nov – 9 Dec
+- 13 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- To
+- Add time
+- optional
+- Log 104 hours
+- Cancel
+
+## U02b-TwoPieces
+_3b · “+ Add time” pressed in the form: a second From – To appears under the first, with × to remove it; Add time again adds a third. The pieces add up (09:00–13:00 + 13:30–17:30 = 8:00 a day) — this is how a lunch break is logged_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 23 Nov – 9 Dec
+- 13 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- To
+- Add time
+- optional
+- Log 104 hours
+- Cancel
+
+## U06-Copy
+_4 · Copy to other days pressed: the day being copied is ringed, pick the days on the row as for Log hours (only days with no hours; weekends and days off are skipped), the card on the left says what is copied and where; the table stays as it is_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Copy a day
+- Copy to
+- 23 Nov – 9 Dec
+- 13 working days, picked on the right
+- Copy to 13 days
+- Cancel
+
+## U07-Logged
+_5 · Log pressed: the days fill in, the card goes back to the summary, a toast. After “Copy to 13 days” the same, with the toast “Copied to 13 days”_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Wed, 9 Dec
+- —
+- Tue, 8 Dec
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- 104 hours logged
+
+## U08-AddTime
+_6 · “+ Add time” on a logged day: a new From – To row (with ×) opens right under the entries, in the same card; “+ Add time” under it adds as many more as needed (no limit); Add 1:30 · Cancel_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Logged
+- From
+- To
+- Add time
+- optional
+- Add 1:30
+- Cancel
+
+## U09-EditEntry
+_7 · An entry clicked in the day’s card: edit its time and note, or delete it_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Edit entry
+- From
+- To
+- optional
+- Save
+- Cancel
+- Delete entry
+
+## U10-FormError
+_8 · Log pressed with the end before the start: the error sits under that field only; “+ Add time” stays under the row_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 23 Nov – 9 Dec
+- 13 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- To
+- Pick a time after 09:00
+- Add time
+- optional
+- Cancel
+
+## U11-ViewOnly
+_9 · Someone who may see the hours but not log them: no Log hours, no Change schedule; a clicked day shows its entries without buttons_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Logged this period
+- of 144:00
+- 13 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+
+## U12-Mixed
+_10 · Time off, a one-day holiday, overtime and a day with no hours in one period: time off is the white band, overtime the darker square; in the table an overtime day shows “+1:30” beside its hours_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Annual leave
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+
+## U13-Own
+_11 · Your own profile: the same tab, no “‹ Attendance” and no Change schedule; today is waiting to be logged_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+
+## U14-Loading
+_12 · Loading: the real frame and dates, grey bars where hours come_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Log hours
+- Logged this period
+- Work schedule
+
+## U15-Error
+_13 · Couldn’t load: one message in the centre of the tab, nothing else_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- We couldn’t load the hours
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## U16-Panel
+_14 · With the AI panel open: the header stays one line (facts as a short list), tabs a little tighter, the card on the left a little narrower; the days keep their width — fewer show, the row scrolls sideways_
+
+- OH
+- Oliver Hill
+- UX researcher
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver’s hours
+- Which days has Oliver not logged?
+- Three days in this period have no hours: Mon, 30 Nov, Tue, 1 Dec and Wed, 9 Dec. The rest is logged, 120:00 of 144:00.
+- About: Oliver Hill
+- Ask, search or tell noddo what to do
+
+## L02-TabForm
+_2 · The click opens that person’s Attendance tab with the day picked and Log hours open in the left card (with “+ Add time” under From)_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Wed, 9 Dec
+- 1 working day
+- Full day
+- Half day
+- 1 hour
+- From
+- To
+- Add time
+- optional
+- Log 8 hours
+- Cancel

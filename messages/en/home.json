@@ -85,6 +85,18 @@
     "report": {
       "title": "Report",
       "description": "Any report from Reports, on your home"
+    },
+    "myTime": {
+      "title": "My time",
+      "description": "Your hours this week and the days with none",
+      "myAttendance": "My attendance",
+      "ofWeek": "of {time} this week",
+      "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
+      "allLogged": "All hours logged",
+      "log": "Log hours",
+      "couldNotLoad": "Couldn’t load your time",
+      "notTrackedTitle": "Your hours aren’t counted",
+      "notTrackedLine": "Nothing is expected of you here."
     }
   },
   "sizes": {
@@ -205,7 +217,13 @@
     "wasUpdated": "was updated",
     "whatChanged": "What changed: {points}",
     "readAndAgree": "Read and agree",
-    "toSignFrom": "{hasSender, select, yes {from {sender} · to sign} other {to sign}}"
+    "toSignFrom": "{hasSender, select, yes {from {sender} · to sign} other {to sign}}",
+    "hours": {
+      "title": "Log your hours",
+      "reminder": "Reminder",
+      "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
+      "log": "Log hours"
+    }
   },
   "timeOff": {
     "link": "My time off",

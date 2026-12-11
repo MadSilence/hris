@@ -5,7 +5,10 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
   AttendanceCapabilities,
   AttendanceLog,
+  AttendanceMyWeek,
+  AttendancePayPeriod,
   AttendancePeriod,
+  AttendanceView,
   AttendanceReportPage,
   AttendanceReportRequest,
   WorkSchedule,
@@ -34,7 +37,10 @@ export const useAttendanceLog = (userId: string | null, period: AttendancePeriod
  * The overview: people over a period, a page at a time. The first page carries how many people the
  * whole report covers.
  */
-export const useAttendanceReport = (params: AttendancePeriod & { q: string; filters: FilterDTO[] }, enabled = true) => {
+export const useAttendanceReport = (
+  params: AttendancePeriod & { q: string; filters: FilterDTO[]; missingOnly?: boolean },
+  enabled = true,
+) => {
   const { internalApiClient } = useAppDataContext();
   return useInfiniteQuery<AttendanceReportPage>({
     queryKey: attendanceQueryKeys.report(params),
@@ -47,9 +53,47 @@ export const useAttendanceReport = (params: AttendancePeriod & { q: string; filt
       filters: params.filters.length ? params.filters : null,
       cursor: (pageParam as string | null) ?? null,
       limit: REPORT_PAGE,
+      missingOnly: params.missingOnly ?? null,
     } satisfies AttendanceReportRequest),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
+    enabled,
+  });
+};
+
+/**
+ * The company's pay period holding `date` (today when null) — every Attendance screen's window. The server knows where
+ * the company's periods start, so the screens step by asking again with `previousFrom` / `nextFrom`.
+ */
+export const usePayPeriod = (date: string | null) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<AttendancePayPeriod>({
+    queryKey: attendanceQueryKeys.payPeriod(date),
+    queryFn: () =>
+      internalApiClient.get<AttendancePayPeriod>(
+        `/attendance/period${date ? `?${new URLSearchParams({ date }).toString()}` : ""}`),
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+/** Home's My time: the reader's own week. */
+export const useMyAttendanceWeek = (enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<AttendanceMyWeek>({
+    queryKey: attendanceQueryKeys.myWeek,
+    queryFn: () => internalApiClient.get<AttendanceMyWeek>("/attendance/me/week"),
+    enabled,
+  });
+};
+
+/** The reader's saved views of the Attendance page, in their order. */
+export const useAttendanceViews = (enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<AttendanceView[]>({
+    queryKey: attendanceQueryKeys.views,
+    queryFn: () => internalApiClient.get<AttendanceView[]>("/attendance/views"),
+    staleTime: 60 * 1000,
     enabled,
   });
 };

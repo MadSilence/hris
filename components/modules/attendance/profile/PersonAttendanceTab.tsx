@@ -1,52 +1,65 @@
 "use client";
 
-import { FC, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Delete02Icon, InformationCircleIcon, MagicWand01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
-
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Card } from "@/components/desact/card";
-import { Label } from "@/components/desact/label";
-import { Textarea } from "@/components/desact/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
-import { TimePicker } from "@/components/ui/TimePicker";
-import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { FormError } from "@/components/feedback/FormError";
-import { FieldError } from "@/components/desact/field-error";
-import { UserCalendarContainer } from "@/components/modules/calendar/components/UserCalendarContainer/UserCalendarContainer";
-import { expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { dateToISO, useDateFormatter, useShortDates, useTimeFormatter } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { formatMinutes, type AttendanceEntry, type AttendanceLogDay } from "@/models/attendance";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { useDisplayLocale, isoToDate } from "@/lib/date";
+import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type WorkSchedule } from "@/models/attendance";
 import {
   AttendanceActionError,
   useAmendAttendance,
   useAttendanceCapabilities,
   useAttendanceLog,
+  useInvalidateAttendance,
   useLogAttendance,
-  useRemoveAttendance,
+  usePayPeriod,
+  useWorkSchedules,
 } from "@/components/modules/attendance/hooks";
-import { monthOf, monthPeriod, spanMinutes } from "@/components/modules/attendance/lib";
-import { Illustration } from "@/components/illustrations";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { minutesOfDay, withoutEntries, workingDaysIn } from "@/components/modules/attendance/lib";
+import { ChangeScheduleDialog, scheduleAfter, scheduleInForce } from "@/components/modules/attendance/schedule";
+import { AttendanceStrip } from "./AttendanceStrip";
+import { LoggedDays } from "./LoggedDays";
+import { BackToAttendance } from "./BackToAttendance";
+import {
+  AddTimeForm,
+  CopyFace,
+  DayFace,
+  EditFace,
+  LogFace,
+  SummaryFace,
+  hoursWords,
+  type Preset,
+} from "./AttendanceSideCard";
+import type { TimeRange } from "./TimeRanges";
 
-/** `initialMonth` (`YYYY-MM`) opens the tab on that month — a pay period's "Open attendance" passes its own. */
-type Props = { userId: string; initialMonth?: string };
-
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-type Draft = { from: string; to: string; description: string };
-
-const EMPTY: Draft = { from: "", to: "", description: "" };
 type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;
-const noSubscribe = () => () => {};
+
+type Props = {
+  userId: string;
+  /** A day of the period to open on (`?day=`) — a pay period's "Open attendance", the page, the widget. */
+  initialDay?: string;
+  /** With `initialDay`: open the form on that day (`?log=1`) — a day with no hours clicked on the page, Log hours. */
+  openLog?: boolean;
+};
+
+type Face =
+  | { kind: "summary" }
+  | { kind: "day"; date: string; adding: boolean }
+  | { kind: "log" }
+  | { kind: "copy"; source: string; targets: string[] }
+  | { kind: "edit"; entry: AttendanceEntry };
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * What the form says before a span is logged beyond a day's norm: a day with no norm (weekend, holiday, leave, outside
+ * What the form says before time is logged beyond a day's norm: a day with no norm (weekend, holiday, leave, outside
  * employment) makes every minute overtime. Nothing is refused — the person is told.
  */
 export const beyondNormNotice = (
@@ -83,410 +96,412 @@ export const beyondNormNotice = (
   return parts.length ? parts.join(" ") : null;
 };
 
-/** Hours as the calendar marks them. Inside the picked range the chip turns white, so it still reads on the band. */
-const HoursBadge: FC<{ minutes: number; onBand?: boolean }> = ({ minutes, onBand = false }) => (
-  <span className={`rounded-tag px-2 py-1 text-hint font-medium tabular-nums text-secondary ${onBand ? "bg-card" : "bg-mist/70"}`}>
-    {formatMinutes(minutes)}
-  </span>
-);
-
-/** A duration as a button or a total says it: "3 h", "1 h 30 m", "45 m". */
-export const formatDuration = (minutes: number, t: AttendanceTranslator): string => {
-  const whole = Math.max(0, Math.round(minutes));
-  const h = Math.floor(whole / 60);
-  const m = whole % 60;
-  if (h === 0) return t("log.duration.minutes", { m });
-  return m === 0 ? t("log.duration.hours", { h }) : t("log.duration.hoursMinutes", { h, m });
+const clock = (minutes: number) => {
+  const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 };
 
-/**
- * The person's Attendance tab: their month, the form, the picked days' entries. The person logs their own time, and a
- * holder of `PEOPLE.ATTENDANCE_FOR_OTHERS` may log it for them; otherwise the tab is read-only (`canLog` is the
- * server's answer). A span is `From`–`To` on one day, none overlapping; dragging across the calendar writes it to each
- * picked day, and the form says when that goes beyond a day's norm rather than skipping the day.
- */
-export const PersonAttendanceTab: FC<Props> = ({ userId, initialMonth }) => {
-  const formatDisplayDate = useDateFormatter();
-  const formatTime = useTimeFormatter();
-  const shortDates = useShortDates();
-  const t = useTranslations("attendance");
-  const tCommon = useTranslations("common");
-  const todayISO = useMemo(() => dateToISO(new Date()), []);
-  const [month, setMonth] = useState(initialMonth && MONTH.test(initialMonth) ? initialMonth : monthOf(todayISO));
-  // Today is picked when the tab opens; × in the panel's head clears the pick.
-  const [range, setRange] = useState<{ start: string; end: string } | null>({ start: todayISO, end: todayISO });
-  const [draft, setDraft] = useState<Draft>(EMPTY);
-  /** The last span logged — offered on the next picked day as placeholders, confirmed by Quick Fill. */
-  const [lastFilled, setLastFilled] = useState<Draft | null>(null);
-  const [editing, setEditing] = useState<AttendanceEntry | null>(null);
-  const [removing, setRemoving] = useState<AttendanceEntry | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [tried, setTried] = useState(false);
+/** Working weekdays (0 = Monday) and their minutes as a line: "Mon–Fri · 8:00 a day", or the week's total when they differ. */
+const weekLine = (working: (readonly [number, number])[], locale: string | undefined, t: AttendanceTranslator): string | null => {
+  if (working.length === 0) return null;
+  const name = (weekday: number) =>
+    new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 1 + weekday)).replace(/\.$/, "");
+  const contiguous = working.every(([weekday], i) => i === 0 || weekday === working[i - 1][0] + 1);
+  const label = contiguous && working.length > 1
+    ? `${name(working[0][0])}–${name(working[working.length - 1][0])}`
+    : working.map(([weekday]) => name(weekday)).join(", ");
+  return new Set(working.map(([, m]) => m)).size === 1
+    ? t("tab.summary.scheduleDaily", { days: label, time: formatMinutes(working[0][1]) })
+    : t("tab.summary.scheduleWeekly", { days: label, time: formatMinutes(working.reduce((n, [, m]) => n + m, 0)) });
+};
 
-  const period = useMemo(() => monthPeriod(month, todayISO), [month, todayISO]);
-  const log = useAttendanceLog(userId, period);
+/** The week a period's days describe — for a person with no schedule of their own, whose norm is the company's week. */
+const scheduleLine = (days: AttendanceLogDay[], locale: string | undefined, t: AttendanceTranslator): string | null => {
+  const byWeekday = new Map<number, number>();
+  for (const day of days) {
+    if (!day.employed || day.holiday || day.onLeave) continue;
+    const weekday = (isoToDate(day.date).getDay() + 6) % 7;
+    if (!byWeekday.has(weekday)) byWeekday.set(weekday, day.normMinutes);
+  }
+  return weekLine([...byWeekday.entries()].filter(([, m]) => m > 0).sort(([a], [b]) => a - b), locale, t);
+};
+
+const describeSchedule = (schedule: WorkSchedule, locale: string | undefined, t: AttendanceTranslator): string | null =>
+  weekLine(WEEKDAY_FIELDS.map((f, i) => [i, Math.round(Number(schedule[f.key]) * 60)] as const).filter(([, m]) => m > 0), locale, t);
+
+/**
+ * A person's Attendance tab — the one place for their hours. One card on the left that changes with what is being
+ * done (summary, a day, the form, copying, editing); the period's strip on the right, which does not; the logged days
+ * under them. The person logs their own time, and a holder of `PEOPLE.ATTENDANCE_FOR_OTHERS` may log it for them.
+ */
+export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = false }) => {
+  const t = useTranslations("attendance");
+  const locale = useDisplayLocale();
+  const { user: me } = useCurrentUser();
+  const [periodDate, setPeriodDate] = useState<string | null>(initialDay && ISO.test(initialDay) ? initialDay : null);
+  const period = usePayPeriod(periodDate);
+  const today = period.data?.today ?? null;
+  const periodWindow = period.data
+    ? { from: period.data.from, to: period.data.to, expectedUntil: today && today >= period.data.from && today <= period.data.to ? today : null }
+    : null;
+  const log = useAttendanceLog(userId, periodWindow);
   const capabilities = useAttendanceCapabilities(userId);
-  const logSpan = useLogAttendance();
+  const logTime = useLogAttendance();
   const amend = useAmendAttendance();
-  const remove = useRemoveAttendance();
+  const invalidate = useInvalidateAttendance();
 
   const canLog = Boolean(capabilities.data?.canLog);
-  const busy = logSpan.isPending || amend.isPending;
-  const onMonthChange = useCallback((next: string) => setMonth(next), []);
+  const own = me?.id === userId;
+  const canChangeSchedule = Boolean(capabilities.data?.canEditSchedule) && !own;
+  const schedules = useWorkSchedules(userId, Boolean(capabilities.data?.canViewSchedule));
+  const [held, setHeld] = useState<ReadonlySet<string>>(() => new Set());
+  const days = useMemo(() => withoutEntries(log.data?.days ?? [], held), [log.data, held]);
+  const byDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
 
-  const byDate = useMemo(
-    () => new Map((log.data?.days ?? []).map((day) => [day.date, day])),
-    [log.data],
-  );
-  const pickedDates = useMemo(() => (range ? expandSpanToDays(range.start, range.end) : []), [range]);
-  const pickedDays = pickedDates.map((iso) => byDate.get(iso)).filter((d): d is AttendanceLogDay => Boolean(d));
-  const pickedEntries = pickedDays.flatMap((day) => day.entries);
-  const single = pickedDates.length === 1;
+  const [face, setFace] = useState<Face>({ kind: "summary" });
+  const [picked, setPicked] = useState<string[]>([]);
+  const [ranges, setRanges] = useState<TimeRange[]>([]);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const drag = useRef<string | null>(null);
 
-  // Drawn in the browser only: `formatDisplayDate` follows the reader's format there and the defaults on the server.
-  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
-
-  const minutes = spanMinutes(draft.from, draft.to);
-  // The presets' span: the company's start of day, and the norm of the first picked day that has one (a weekend has
-  // none), else the company's eight hours.
   const workdayStart = log.data?.workdayStartMinutes ?? 540;
-  const dayNorm = pickedDays.find((day) => day.normMinutes > 0)?.normMinutes ?? 480;
-  const clock = (minutes: number) => {
-    const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
-    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const dayNorm = picked.map((d) => byDate.get(d)?.normMinutes ?? 0).find((m) => m > 0)
+    ?? days.find((d) => d.normMinutes > 0)?.normMinutes ?? 480;
+  const presets: Record<Preset, TimeRange> = {
+    fullDay: { from: clock(workdayStart), to: clock(workdayStart + dayNorm) },
+    halfDay: { from: clock(workdayStart), to: clock(workdayStart + Math.round(dayNorm / 2)) },
+    oneHour: { from: clock(workdayStart), to: clock(workdayStart + 60) },
   };
-  const presets = [
-    { key: "fullDay", from: clock(workdayStart), to: clock(workdayStart + dayNorm) },
-    { key: "halfDay", from: clock(workdayStart), to: clock(workdayStart + Math.round(dayNorm / 2)) },
-    { key: "oneHour", from: clock(workdayStart), to: clock(workdayStart + 60) },
-  ] as const;
-  // What the button promises: the span on every picked day (one day when amending).
-  const totalMinutes = minutes === null ? null : minutes * (editing ? 1 : pickedDates.length);
-  const suggestion = !editing && draft.from === "" && draft.to === "" && draft.description === "" ? lastFilled : null;
-  // Amending replaces the span's own minutes, so it must not be counted twice against the day.
-  const noticeDays = editing
-    ? pickedDays.map((day) => ({ ...day, loggedMinutes: day.loggedMinutes - editing.minutes }))
-    : pickedDays;
-  const notice = canLog ? beyondNormNotice(noticeDays, minutes, t) : null;
 
-  const pick = (start: string, end: string) => {
-    setRange({ start, end });
-    setEditing(null);
-    setDraft(EMPTY);
-    setFormError(null);
-    setTried(false);
-  };
+  const reset = useCallback(() => {
+    setFace({ kind: "summary" });
+    setPicked([]);
+    setRanges([]);
+    setNote("");
+    setError(null);
+  }, []);
+
+  const openForm = useCallback((dates: string[]) => {
+    setPicked(dates);
+    setRanges((current) => (current.length ? current : [{ from: clock(workdayStart), to: clock(workdayStart + dayNorm) }]));
+    setFace({ kind: "log" });
+    setError(null);
+  }, [workdayStart, dayNorm]);
+
+  // Opened with a day to log (the page, the widget, a reminder): the form on that day, once the period is read.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !openLog || !canLog || !log.data) return;
+    opened.current = true;
+    const day = initialDay && byDate.get(initialDay) ? initialDay : today;
+    if (day) openForm([day]);
+  }, [openLog, canLog, log.data, initialDay, today, byDate, openForm]);
 
   const refusal = (caught: unknown) =>
     caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
 
-  const clearPick = () => {
-    setRange(null);
-    setEditing(null);
-    setDraft(EMPTY);
-    setFormError(null);
-    setTried(false);
+  // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────
+  const onDayDown = (day: AttendanceLogDay) => {
+    if (face.kind === "copy") {
+      if (day.loggedMinutes > 0 || !day.employed || day.date === face.source) return;
+      const targets = face.targets.includes(day.date)
+        ? face.targets.filter((d) => d !== day.date)
+        : [...face.targets, day.date].sort();
+      setFace({ ...face, targets });
+      return;
+    }
+    if (day.loggedMinutes > 0) {
+      setPicked([]);
+      setFace({ kind: "day", date: day.date, adding: false });
+      setError(null);
+      return;
+    }
+    if (!canLog) return;
+    drag.current = day.date;
+    openForm([day.date]);
   };
+  const onDayEnter = (day: AttendanceLogDay) => {
+    if (!drag.current) return;
+    const range = workingDaysIn(days, drag.current, day.date);
+    setPicked(range.length ? range : [drag.current]);
+  };
+  const onDragEnd = useCallback(() => {
+    drag.current = null;
+  }, []);
 
-  const submit = async () => {
-    setTried(true);
-    if (minutes === null || pickedDates.length === 0) return;
-    setFormError(null);
+  // ── Writes ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  const pieces = (rows: TimeRange[]) => rows.map((r) => ({ startTime: r.from, endTime: r.to }));
+
+  const submitLog = async () => {
+    setError(null);
+    const perDay = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
     try {
-      if (editing) {
-        await amend.mutateAsync({
-          userId,
-          entryId: editing.id,
-          body: { startTime: draft.from, endTime: draft.to, description: draft.description },
-        });
-        showSuccess(t("log.updated"));
-      } else {
-        await logSpan.mutateAsync({
-          userId,
-          body: { dates: pickedDates, startTime: draft.from, endTime: draft.to, description: draft.description },
-        });
-        showSuccess(single ? t("log.logged") : t("log.loggedOnDays", { count: pickedDates.length }));
-        setLastFilled(draft);
-      }
-      setEditing(null);
-      setDraft(EMPTY);
-      setTried(false);
+      await logTime.mutateAsync({ userId, body: { dates: picked, description: note, pieces: pieces(ranges) } });
+      showSuccess(t("tab.toast.logged", { hours: hoursWords(perDay * picked.length, t) }));
+      reset();
     } catch (caught) {
-      setFormError(refusal(caught));
+      setError(refusal(caught));
     }
   };
 
-  const startEditing = (entry: AttendanceEntry) => {
-    setRange({ start: entry.workDate, end: entry.workDate });
-    setEditing(entry);
-    setDraft({ from: entry.startTime, to: entry.endTime, description: entry.description ?? "" });
-    setFormError(null);
-    setTried(false);
+  const submitAdd = async (date: string) => {
+    setError(null);
+    const minutes = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
+    try {
+      await logTime.mutateAsync({ userId, body: { dates: [date], description: note, pieces: pieces(ranges) } });
+      showSuccess(t("tab.toast.logged", { hours: hoursWords(minutes, t) }));
+      setFace({ kind: "day", date, adding: false });
+      setRanges([]);
+      setNote("");
+    } catch (caught) {
+      setError(refusal(caught));
+    }
   };
 
-  const rangeLabel = !inBrowser || !range ? null : shortDates.range(range.start, range.end, { weekday: true });
-  // The error goes under the field that is empty; a span that ends before it starts is said once, under both.
-  const fromMissing = tried && draft.from === "";
-  const toMissing = tried && draft.to === "";
-  const spanInvalid = tried && minutes === null && !fromMissing && !toMissing;
+  const submitCopy = async (source: string, targets: string[]) => {
+    setError(null);
+    const from = byDate.get(source);
+    if (!from) return;
+    try {
+      await logTime.mutateAsync({
+        userId,
+        body: {
+          dates: targets,
+          pieces: from.entries.map((e) => ({ startTime: e.startTime, endTime: e.endTime, description: e.description })),
+        },
+      });
+      showSuccess(t("tab.toast.copied", { count: targets.length }));
+      reset();
+    } catch (caught) {
+      setError(refusal(caught));
+    }
+  };
+
+  const submitEdit = async (entry: AttendanceEntry) => {
+    setError(null);
+    const range = ranges[0];
+    try {
+      await amend.mutateAsync({
+        userId,
+        entryId: entry.id,
+        body: { startTime: range.from, endTime: range.to, description: note },
+      });
+      showSuccess(t("log.updated"));
+      setFace({ kind: "day", date: entry.workDate, adding: false });
+      setRanges([]);
+      setNote("");
+    } catch (caught) {
+      setError(refusal(caught));
+    }
+  };
+
+  const deleteEntry = (entry: AttendanceEntry) => {
+    setFace({ kind: "day", date: entry.workDate, adding: false });
+    const release = () =>
+      setHeld((ids) => {
+        const next = new Set(ids);
+        next.delete(entry.id);
+        return next;
+      });
+    setHeld((ids) => new Set(ids).add(entry.id));
+    void holdWithUndo({
+      kind: "ATTENDANCE_ENTRY_DELETE",
+      targetId: entry.id,
+      payload: { userId },
+      message: t("tab.toast.deleted"),
+      invalidate,
+      onUndone: release,
+    }).then((ok) => {
+      if (!ok) release();
+    });
+  };
+
+  const inForce = today && schedules.data ? scheduleInForce(schedules.data, today) : null;
+  const next = today && schedules.data ? scheduleAfter(schedules.data, today) : null;
+
+  // ── The left card ──────────────────────────────────────────────────────────────────────────────────────────────
+  const totals = log.data?.totals;
+  const perDayMinutes = ranges.every((r) => minutesOfDay(r.from) !== null && minutesOfDay(r.to) !== null)
+    ? ranges.reduce((n, r) => n + Math.max(0, (minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0)
+    : null;
+  const pickedDays = picked.map((d) => byDate.get(d)).filter((d): d is AttendanceLogDay => Boolean(d));
+
+  let card;
+  if (face.kind === "log") {
+    card = (
+      <LogFace
+        dates={picked}
+        offDays={pickedDays.some((day) => day.normMinutes === 0)}
+        presets={presets}
+        ranges={ranges}
+        onRanges={setRanges}
+        note={note}
+        onNote={setNote}
+        notice={beyondNormNotice(pickedDays, perDayMinutes, t)}
+        error={error}
+        busy={logTime.isPending}
+        onSubmit={() => void submitLog()}
+        onCancel={reset}
+      />
+    );
+  } else if (face.kind === "day" && byDate.get(face.date)) {
+    const day = byDate.get(face.date)!;
+    card = (
+      <DayFace
+        day={day}
+        canLog={canLog}
+        onClose={reset}
+        onEdit={(entry) => {
+          setRanges([{ from: entry.startTime, to: entry.endTime }]);
+          setNote(entry.description ?? "");
+          setError(null);
+          setFace({ kind: "edit", entry });
+        }}
+        onAddTime={() => {
+          const last = day.entries[day.entries.length - 1];
+          setRanges([{ from: last?.endTime ?? clock(workdayStart), to: "" }]);
+          setNote("");
+          setError(null);
+          setFace({ ...face, adding: true });
+        }}
+        onCopy={() => {
+          setError(null);
+          setFace({ kind: "copy", source: day.date, targets: [] });
+        }}
+        adding={face.adding ? (
+          <AddTimeForm
+            ranges={ranges}
+            onRanges={setRanges}
+            note={note}
+            onNote={setNote}
+            error={error}
+            busy={logTime.isPending}
+            onSubmit={() => void submitAdd(day.date)}
+            onCancel={() => setFace({ ...face, adding: false })}
+          />
+        ) : undefined}
+      />
+    );
+  } else if (face.kind === "copy" && byDate.get(face.source)) {
+    card = (
+      <CopyFace
+        source={byDate.get(face.source)!}
+        targets={face.targets}
+        error={error}
+        busy={logTime.isPending}
+        onSubmit={() => void submitCopy(face.source, face.targets)}
+        onCancel={() => setFace({ kind: "day", date: face.source, adding: false })}
+      />
+    );
+  } else if (face.kind === "edit") {
+    const day = byDate.get(face.entry.workDate);
+    const range = ranges[0] ?? { from: face.entry.startTime, to: face.entry.endTime };
+    const editMinutes = (minutesOfDay(range.to) ?? 0) - (minutesOfDay(range.from) ?? 0);
+    card = (
+      <EditFace
+        entry={face.entry}
+        range={range}
+        onRange={(next) => setRanges([next])}
+        note={note}
+        onNote={setNote}
+        // Amending replaces the entry's own minutes, so they are not counted twice against the day.
+        notice={day ? beyondNormNotice([{ ...day, loggedMinutes: day.loggedMinutes - face.entry.minutes }], editMinutes > 0 ? editMinutes : null, t) : null}
+        error={error}
+        busy={amend.isPending}
+        onSave={() => void submitEdit(face.entry)}
+        onDelete={() => deleteEntry(face.entry)}
+        onCancel={() => setFace({ kind: "day", date: face.entry.workDate, adding: false })}
+      />
+    );
+  } else {
+    card = (
+      <SummaryFace
+        canLog={canLog}
+        loggedMinutes={totals?.loggedMinutes ?? 0}
+        expectedMinutes={totals?.expectedMinutes ?? 0}
+        missingDays={totals?.missingDays ?? 0}
+        overtimeMinutes={totals?.overtimeMinutes ?? 0}
+        schedule={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
+        nextSchedule={next ? { from: next.effectiveFrom, line: describeSchedule(next, locale, t) } : null}
+        loading={log.isLoading}
+        onLog={() => today && openForm([today])}
+      />
+    );
+  }
+
+  const ringed = new Set<string>();
+  if (face.kind === "day") ringed.add(face.date);
+  if (face.kind === "copy") ringed.add(face.source);
+  if (face.kind === "edit") ringed.add(face.entry.workDate);
+  const pickedSet = new Set(face.kind === "log" ? picked : face.kind === "copy" ? face.targets : []);
+
+  if (log.error || period.error) {
+    return (
+      <div className="flex min-h-80 items-center justify-center">
+        <ErrorState error={log.error ?? period.error} onRetry={() => void (period.error ? period.refetch() : log.refetch())} />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-6 xl:flex-row">
-        <div className={canLog ? "min-w-0 xl:flex-1" : "min-w-0 flex-1"}>
-          <UserCalendarContainer
-            userId={userId}
-            variant="compact"
-            // Approved only: pending leave has not taken the day yet.
-            timeOffStatuses={[TimeOffRequestStatus.Approved]}
-            selectedRange={range}
-            onSelectRange={pick}
-            onMonthChange={onMonthChange}
-            initialMonth={month}
-            toolbar="split"
-            renderDay={(day) => {
-              const logged = byDate.get(day.iso)?.loggedMinutes ?? 0;
-              const onBand = range !== null && day.iso >= range.start && day.iso <= range.end;
-              return logged > 0 ? <div className="flex justify-center pt-2"><HoursBadge minutes={logged} onBand={onBand}/></div> : null;
+    <div className="flex flex-col gap-8">
+      {!own && <BackToAttendance />}
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+        <div className="flex shrink-0 flex-col gap-2 xl:w-85">
+          {card}
+          {canChangeSchedule && face.kind === "summary" && (
+            <Button type="button" variant="ghost" size="sm" className="self-start text-accent-text" onClick={() => setScheduleOpen(true)}>
+              <Icon icon={PencilEdit02Icon} size="sm" />
+              {t("tab.summary.changeSchedule")}
+            </Button>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
+          {period.data && (
+            <AttendanceStrip
+              from={period.data.from}
+              to={period.data.to}
+              today={period.data.today}
+              days={days}
+              loading={log.isLoading}
+              picked={pickedSet}
+              ringed={ringed}
+              onPrevious={() => {
+                reset();
+                setPeriodDate(period.data!.previousFrom);
+              }}
+              onNext={() => {
+                reset();
+                setPeriodDate(period.data!.nextFrom);
+              }}
+              onDayDown={onDayDown}
+              onDayEnter={onDayEnter}
+              onDragEnd={onDragEnd}
+            />
+          )}
+          <LoggedDays
+            days={days}
+            onOpen={(day) => {
+              setPicked([]);
+              setError(null);
+              setFace({ kind: "day", date: day.date, adding: false });
             }}
-            footer={() => (
-              <div className="flex items-center justify-end gap-2 text-body text-tertiary">
-                <span>{t("log.total")}</span>
-                <HoursBadge minutes={log.data?.totals.loggedMinutes ?? 0}/>
-              </div>
-            )}
           />
         </div>
-
-        {canLog && (
-          <Card className="min-h-0 gap-4 self-stretch border-divider p-5 xl:w-80 xl:shrink-0">
-            <div className="space-y-1">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-card-title text-primary">{editing ? t("log.editTitle") : t("log.logTitle")}</h3>
-                {range && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="-mr-1.5 -mt-1"
-                    aria-label={tCommon("selection.clear")}
-                    title={tCommon("selection.clear")}
-                    onClick={clearPick}
-                  >
-                    <Icon icon={Cancel01Icon} size="sm" />
-                  </Button>
-                )}
-              </div>
-              {range && (
-                <p className="flex min-h-5 items-center gap-2 text-body text-secondary">
-                  {rangeLabel}
-                  {!single && (
-                    <span className="rounded-pill bg-mist px-2 text-hint font-semibold text-secondary">
-                      {tCommon("time.days", { count: pickedDates.length })}
-                    </span>
-                  )}
-                </p>
-              )}
-              {!range && <p className="text-hint text-tertiary">{t("log.pickHint")}</p>}
-            </div>
-
-            {range && (
-            <form
-              noValidate
-              className="flex flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void submit();
-              }}
-            >
-              {/* Presets: from the company's start of day, for the person's norm, half of it, or an hour. */}
-              {!editing && (
-                <div className="flex flex-wrap gap-1.5">
-                  {presets.map((preset) => (
-                    <Button
-                      key={preset.key}
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        setDraft((d) => ({ ...d, from: preset.from, to: preset.to }));
-                        setFormError(null);
-                      }}
-                    >
-                      {t(`log.presets.${preset.key}`)}
-                    </Button>
-                  ))}
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="attendance-from">{t("person.from")}</Label>
-                  <TimePicker
-                    id="attendance-from"
-                    value={draft.from}
-                    placeholder={suggestion?.from}
-                    onChange={(from) => setDraft((d) => ({ ...d, from }))}
-                  />
-                  <FieldError>{fromMissing ? t("log.fromRequired") : null}</FieldError>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="attendance-to">{t("person.to")}</Label>
-                  <TimePicker
-                    id="attendance-to"
-                    value={draft.to}
-                    placeholder={suggestion?.to}
-                    onChange={(to) => setDraft((d) => ({ ...d, to }))}
-                  />
-                  <FieldError>{toMissing ? t("log.toRequired") : null}</FieldError>
-                </div>
-              </div>
-              <FieldError>{spanInvalid ? t("log.invalidSpan") : null}</FieldError>
-
-              {minutes !== null && (
-                <p className="text-hint tabular-nums text-tertiary">
-                  {single || editing
-                    ? t("log.inTotal", { duration: formatDuration(minutes, t) })
-                    : t("log.perDay", { perDay: formatDuration(minutes, t), total: formatDuration(totalMinutes ?? 0, t) })}
-                </p>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="attendance-description">
-                  {t("log.note")}<OptionalMark />
-                </Label>
-                <Textarea
-                  id="attendance-description"
-                  rows={2}
-                  className="min-h-18"
-                  value={draft.description}
-                  placeholder={suggestion?.description || t("log.notePlaceholder")}
-                  onChange={(event) => setDraft((d) => ({ ...d, description: event.target.value }))}
-                />
-              </div>
-
-              {suggestion && (
-                <Button type="button" variant="secondary" size="sm" className="w-full" onClick={() => setDraft(suggestion)}>
-                  <Icon icon={MagicWand01Icon} size="sm" />
-                  {t("log.quickFill")}
-                </Button>
-              )}
-
-              {notice && (
-                <p className="flex items-start gap-2 rounded-control bg-status-pending-bg px-3 py-2 text-body text-status-pending-text" role="status">
-                  <Icon icon={InformationCircleIcon} size="sm" className="mt-0.5 shrink-0" />
-                  <span>{notice}</span>
-                </p>
-              )}
-
-              <FormError message={formError}/>
-
-              <div className="flex gap-2">
-                {editing && (
-                  <Button type="button" variant="secondary" className="flex-1" onClick={() => { setEditing(null); setDraft(EMPTY); setFormError(null); setTried(false); }}>
-                    {tCommon("actions.cancel")}
-                  </Button>
-                )}
-                <Button type="submit" className="flex-1" disabled={busy}>
-                  {editing ? tCommon("actions.saveChanges") : totalMinutes !== null ? t("log.logDuration", { duration: formatDuration(totalMinutes, t) }) : t("log.logTitle")}
-                </Button>
-              </div>
-            </form>
-            )}
-          </Card>
-        )}
       </div>
-
-      {!range ? null : log.error ? (
-        <ErrorState error={log.error} compact onRetry={() => void log.refetch()}/>
-      ) : (
-        <Table className="table-fixed">
-          <TableHeader>
-            <TableRow>
-              {!single && <TableHead className="w-36">{tCommon("fields.date")}</TableHead>}
-              <TableHead className="w-24">{t("person.from")}</TableHead>
-              <TableHead className="w-24">{t("person.to")}</TableHead>
-              <TableHead className="w-24">{t("person.hours")}</TableHead>
-              <TableHead>{t("log.note")}</TableHead>
-              {canLog && <TableHead className="w-12"/>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pickedEntries.length === 0 ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="py-6 text-center text-body text-tertiary">
-                  <div className="flex flex-col items-center gap-2">
-                    <Illustration scene="attendance-s" size="s" />
-                    {single ? t("log.emptyDay") : t("log.emptyDays")}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : pickedEntries.map((entry) => (
-              <TableRow key={entry.id} className={editing?.id === entry.id ? "bg-accent-subtle" : undefined}>
-                {!single && (
-                  <TableCell className="whitespace-nowrap">
-                    {inBrowser ? formatDisplayDate(entry.workDate, { style: "medium" }) : null}
-                  </TableCell>
-                )}
-                <TableCell className="tabular-nums">{formatTime.ofDay(entry.startTime)}</TableCell>
-                <TableCell className="tabular-nums">{formatTime.ofDay(entry.endTime)}</TableCell>
-                <TableCell className="tabular-nums">{formatMinutes(entry.minutes)}</TableCell>
-                <TableCell className="truncate" title={entry.description ?? undefined}>
-                  {entry.description ?? ""}
-                  {/* Somebody else wrote it; a writer since deleted is still somebody else, unnamed. */}
-                  {entry.loggedBy && entry.loggedBy.id !== entry.userId && (
-                    <span className="block truncate text-label font-normal text-tertiary">
-                      {t("log.loggedBy", { name: entry.loggedBy.fullName ?? t("log.loggedByUnknown") })}
-                    </span>
-                  )}
-                </TableCell>
-                {canLog && (
-                  <TableCell>
-                    <RowActionsMenu label={t("log.entryActions")}>
-                      <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => startEditing(entry)}>{tCommon("actions.edit")}</RowAction>
-                      <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setRemoving(entry)}>
-                        {tCommon("actions.delete")}
-                      </RowActionDestructive>
-                    </RowActionsMenu>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      {canChangeSchedule && today && (
+        <ChangeScheduleDialog
+          userId={userId}
+          firstName={log.data?.person.preferredName || log.data?.person.firstName || ""}
+          current={inForce}
+          currentLine={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
+          today={today}
+          open={scheduleOpen}
+          onOpenChange={setScheduleOpen}
+        />
       )}
-
-      <ConfirmActionModal
-        isOpen={removing !== null}
-        title={t("log.deleteTitle")}
-        description={removing
-          ? t("log.deleteDescription", {
-            span: `${formatTime.ofDay(removing.startTime)}–${formatTime.ofDay(removing.endTime)}`,
-            hasDescription: removing.description ? "yes" : "no",
-            description: removing.description ?? "",
-            date: inBrowser ? formatDisplayDate(removing.workDate, { style: "medium" }) : removing.workDate,
-          })
-          : ""}
-        confirmLabel={tCommon("actions.delete")}
-        destructive
-        isLoading={remove.isPending}
-        onCancelAction={() => setRemoving(null)}
-        onConfirmAction={async () => {
-          if (!removing) return;
-          try {
-            await remove.mutateAsync({ userId, entryId: removing.id });
-            if (editing?.id === removing.id) {
-              setEditing(null);
-              setDraft(EMPTY);
-            }
-            setRemoving(null);
-            showSuccess(t("log.deleted"));
-          } catch (caught) {
-            setRemoving(null);
-            setFormError(refusal(caught));
-          }
-        }}
-      />
     </div>
   );
 };

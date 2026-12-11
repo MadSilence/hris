@@ -13,6 +13,7 @@ import { ProcessesWidget } from "./ProcessesWidget";
 import { AutomationsWidget } from "./AutomationsWidget";
 import { ExpiringDocumentsWidget } from "./ExpiringDocumentsWidget";
 import { ToSignWidget } from "./ToSignWidget";
+import { MyTimeWidget } from "./MyTimeWidget";
 
 type HomeWidgetName = keyof Messages["home"]["widgets"];
 export type HomeWidgetTextKey = `widgets.${HomeWidgetName}.${"title" | "description"}`;
@@ -82,6 +83,17 @@ export const HOME_WIDGETS: HomeWidgetDefinition[] = [
     defaultSize: "S",
     isAvailable: can("PEOPLE.TIME_OFF", "VIEW"),
     Component: NextTimeOffWidget,
+  },
+  {
+    id: "my-time",
+    titleKey: "widgets.myTime.title",
+    descriptionKey: "widgets.myTime.description",
+    category: "FOR_ME",
+    sizes: ["S", "M", "L"],
+    defaultSize: "M",
+    // Logging one's own hours; whether they are counted at all is the widget's own read.
+    isAvailable: can("PEOPLE.ATTENDANCE", "EDIT"),
+    Component: MyTimeWidget,
   },
   {
     id: "to-sign",

@@ -1,0 +1,17 @@
+{
+ "position": [
+  264,
+  1042
+ ],
+ "size": [
+  138,
+  46
+ ],
+ "text": "Link copied",
+ "bg": "rgb(255, 255, 255)",
+ "border": "1px solid rgb(234, 234, 236)",
+ "radius": "10px",
+ "padding": "12px 16px",
+ "gap": "12px",
+ "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+}

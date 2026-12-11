@@ -11,6 +11,13 @@ export type WaitingDrift = {
   calendarName: string | null;
 };
 
+/** A reminder to log hours whose days still have none: the days left, oldest first. */
+export type WaitingHours = {
+  reminderId: string;
+  remindedOn: string;
+  days: string[];
+};
+
 /**
  * What waits on the signed-in person — one list, `GET /me/actions`. Home's *Waiting on you*, a profile's bar and the inbox's *Needs action* read it, so their
  * counts agree. `count` is everything in the lists.
@@ -22,5 +29,7 @@ export type WaitingOnMe = {
   /** Documents to sign that no task stands for — sent from a profile, not from a process or an automation. */
   envelopes: EnvelopeDTO[];
   drifts: WaitingDrift[];
+  /** The latest reminder to log hours while any of its days is still empty. */
+  hours?: WaitingHours | null;
   count: number;
 };

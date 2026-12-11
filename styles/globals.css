@@ -887,6 +887,32 @@
   border-color: color-mix(in srgb, var(--on-accent) 26%, transparent);
 }
 /*
+ * Attendance's day squares: drawn from the company accent, so every company colour reads — logged a light tint,
+ * overtime a stronger one; a day with no hours a dashed amber outline, filled on the Missing hours tab.
+ */
+@utility att-logged {
+  background-color: color-mix(in srgb, var(--accent) 13%, var(--surface-card));
+}
+@utility att-over {
+  background-color: color-mix(in srgb, var(--accent) 50%, var(--surface-card));
+}
+@utility att-missing {
+  background-color: var(--surface-card);
+  border: 1.5px dashed color-mix(in srgb, var(--status-pending-text) 60%, var(--surface-card));
+}
+@utility att-missing-filled {
+  background-color: var(--status-pending-bg);
+  border: 1px solid color-mix(in srgb, var(--status-pending-text) 60%, var(--surface-card));
+}
+@utility att-today {
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--accent);
+}
+@utility att-future {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-divider);
+}
+/*
  * A list's scrollbar as a thumb only, shown while the list moves (its script marks it with `data-scrolling`).
  * Chromium and Safari draw it from the `::-webkit-scrollbar` parts (setting `scrollbar-width` would make Chromium
  * ignore them); Firefox, which has none, keeps a thin bar of the same colour.

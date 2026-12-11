@@ -26,6 +26,7 @@ const notification = (over: Partial<Notification>): Notification => ({
 
 /** Every type the backend registry sends (`NotificationTypeRegistry`). A type missing here falls back to its code. */
 const REGISTERED_TYPES = [
+  "ATTENDANCE_HOURS_REMINDED",
   "TIMEOFF_APPROVAL_REQUESTED",
   "TIMEOFF_REQUEST_APPROVED",
   "TIMEOFF_REQUEST_REJECTED",

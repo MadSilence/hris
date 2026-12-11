@@ -6,7 +6,13 @@ import type {
   AttendanceEntryWriteRequest,
   AttendanceExportRequest,
   AttendanceLog,
+  AttendanceMyWeek,
+  AttendancePayPeriod,
   AttendancePeriod,
+  AttendanceRemindRequest,
+  AttendanceRemindResult,
+  AttendanceView,
+  AttendanceViewPayload,
   AttendanceReportPage,
   AttendanceReportRequest,
   WorkSchedule,
@@ -38,9 +44,12 @@ export class HrisApiAttendanceService {
   public async logEntries(userId: string, body: AttendanceEntryWriteRequest): Promise<AttendanceEntry[]> {
     return hrisApiAttendanceClient.logEntries(userId, {
       dates: body.dates,
-      startTime: body.startTime,
-      endTime: body.endTime,
+      startTime: body.startTime ?? null,
+      endTime: body.endTime ?? null,
       description: trimmed(body.description),
+      pieces: body.pieces?.length
+        ? body.pieces.map((p) => ({ startTime: p.startTime, endTime: p.endTime, description: trimmed(p.description) }))
+        : null,
     });
   }
 
@@ -63,6 +72,7 @@ export class HrisApiAttendanceService {
       filters: body.filters?.length ? body.filters : null,
       cursor: body.cursor ?? null,
       limit: body.limit ?? null,
+      missingOnly: body.missingOnly ?? null,
     });
   }
 
@@ -73,6 +83,43 @@ export class HrisApiAttendanceService {
       filters: body.filters?.length ? body.filters : null,
       format,
     });
+  }
+
+  public async payPeriod(date?: string | null): Promise<AttendancePayPeriod> {
+    return hrisApiAttendanceClient.payPeriod(date);
+  }
+
+  public async remind(body: AttendanceRemindRequest): Promise<AttendanceRemindResult> {
+    return hrisApiAttendanceClient.remind({
+      ...periodOf(body),
+      q: body.q ?? null,
+      filters: body.filters?.length ? body.filters : null,
+      userIds: body.userIds?.length ? body.userIds : null,
+    });
+  }
+
+  public async myWeek(): Promise<AttendanceMyWeek> {
+    return hrisApiAttendanceClient.myWeek();
+  }
+
+  public async views(): Promise<AttendanceView[]> {
+    return hrisApiAttendanceClient.views();
+  }
+
+  public async createView(body: { name: string; payload: AttendanceViewPayload }): Promise<AttendanceView> {
+    return hrisApiAttendanceClient.createView({ name: body.name, payload: body.payload });
+  }
+
+  public async updateView(id: string, body: { name: string; payload: AttendanceViewPayload }): Promise<AttendanceView> {
+    return hrisApiAttendanceClient.updateView(id, { name: body.name, payload: body.payload });
+  }
+
+  public async reorderViews(ids: string[]): Promise<AttendanceView[]> {
+    return hrisApiAttendanceClient.reorderViews(ids);
+  }
+
+  public async removeView(id: string): Promise<void> {
+    return hrisApiAttendanceClient.removeView(id);
   }
 
   public async workSchedules(userId: string): Promise<WorkSchedule[]> {

@@ -1,0 +1,254 @@
+# Words — attendance-change-schedule
+
+Every string in each frame, in reading order, exactly as drawn (English, sentence case, US spelling). The app sidebar is left out (existing chrome). Names, dates, hours and counts are sample data, not copy. Where this file and spec.md differ, the spec is right.
+
+## S01-Schedule
+_1 · Change schedule pressed: pick the working days, the hours a day and the date it starts from_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver works Mon–Fri, 8:00 a day now.
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Hours a day
+- Set hours for each day
+- From
+- Tue, 15 Dec 2026
+- Cancel
+- Save schedule
+
+## S02-PerDay
+_2 · “Set hours for each day”: a field per working day (for a short Friday and the like)_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver works Mon–Fri, 8:00 a day now.
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Same hours every day
+- From
+- Tue, 15 Dec 2026
+- Cancel
+- Save schedule
+
+## S03-NoDays
+_3 · Save pressed with no working day picked_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver works Mon–Fri, 8:00 a day now.
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Pick at least one working day
+- Hours a day
+- Set hours for each day
+- From
+- Tue, 15 Dec 2026
+- Cancel
+- Save schedule
+
+## S04-Saved
+_4 · Saved: a toast; the card shows today’s schedule and the one that starts on 15 Dec. A schedule is never edited — a change is always a new one from its date_
+
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Time off
+- Forms
+- Notes
+- 15 Nov – 14 Dec
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day Mon–Thu · 6:00 a day
+- Work schedule
+- From 15 Dec
+- Change schedule
+- Schedule saved

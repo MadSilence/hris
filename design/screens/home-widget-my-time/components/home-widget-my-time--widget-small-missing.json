@@ -1,0 +1,134 @@
+{
+ "size": [
+  254,
+  160
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "28px",
+ "padding": "24px",
+ "gap": "12px",
+ "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 8px 24px 0px",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    24,
+    206,
+    26
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "span",
+   "text": "My time",
+   "box": [
+    24,
+    24,
+    67,
+    26
+   ],
+   "font": "20px/26px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "My attendance",
+   "box": [
+    138,
+    27,
+    93,
+    20
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "2 days with no hours",
+   "box": [
+    24,
+    62,
+    206,
+    20
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(122, 72, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(122, 72, 0)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    24,
+    68,
+    8,
+    8
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(122, 72, 0)",
+   "bg": "rgb(152, 90, 0)",
+   "border": "0px none rgb(122, 72, 0)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    94,
+    206,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "Log hours",
+   "box": [
+    24,
+    106,
+    206,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  }
+ ]
+}

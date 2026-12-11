@@ -1,0 +1,192 @@
+"use client";
+
+import { useEffect, useState, type FC } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/desact/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Input } from "@/components/desact/input";
+import { Label } from "@/components/desact/label";
+import { FieldError } from "@/components/desact/field-error";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { FormError } from "@/components/feedback/FormError";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { cn } from "@/lib/cn";
+import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
+import { AttendanceActionError, useAddWorkSchedule } from "@/components/modules/attendance/hooks";
+import { parseDuration } from "@/components/modules/attendance/lib";
+
+/** The next schedule after a day, if one is set from a later date. */
+export const scheduleAfter = (schedules: WorkSchedule[], day: string): WorkSchedule | null =>
+  schedules.filter((s) => s.effectiveFrom > day).sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))[0] ?? null;
+
+type Props = {
+  userId: string;
+  firstName: string;
+  /** What the person works now — the window starts from it. */
+  current: WorkSchedule | null;
+  /** The sentence under the title: "Mon–Fri, 8:00 a day". */
+  currentLine: string | null;
+  /** The company's today: the default From is tomorrow. */
+  today: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+const ZERO = Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, 0])) as Record<WeekdayHoursKey, number>;
+
+const nextDay = (iso: string): string => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d + 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+/**
+ * Sets a person's new work schedule from a date: which days they work and how long. Never an edit — a new schedule from
+ * a date replaces the old one from that date, and the hours already counted stay as they were.
+ */
+export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, currentLine, today, open, onOpenChange }) => {
+  const t = useTranslations("attendance");
+  const tCommon = useTranslations("common");
+  const add = useAddWorkSchedule();
+
+  const start = current ?? { ...ZERO, mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8 };
+  const [days, setDays] = useState<Set<WeekdayHoursKey>>(new Set());
+  const [perDay, setPerDay] = useState(false);
+  const [same, setSame] = useState("8:00");
+  const [each, setEach] = useState<Record<WeekdayHoursKey, string>>({} as Record<WeekdayHoursKey, string>);
+  const [from, setFrom] = useState(nextDay(today));
+  const [tried, setTried] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const picked = new Set(WEEKDAY_FIELDS.filter((f) => Number(start[f.key]) > 0).map((f) => f.key));
+    const hours = WEEKDAY_FIELDS.map((f) => Number(start[f.key])).filter((h) => h > 0);
+    setDays(picked);
+    setPerDay(new Set(hours).size > 1);
+    setSame(formatMinutes((hours[0] ?? 8) * 60));
+    setEach(Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])) as Record<WeekdayHoursKey, string>);
+    setFrom(nextDay(today));
+    setTried(false);
+    setError(null);
+    // The window starts from what is in force each time it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const valid = (text: string) => {
+    const minutes = parseDuration(text);
+    return minutes !== null && minutes > 0 && minutes <= 24 * 60;
+  };
+  const toggle = (key: WeekdayHoursKey) =>
+    setDays((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  const save = async () => {
+    setTried(true);
+    if (days.size === 0 || !from) return;
+    if (perDay ? [...days].some((key) => !valid(each[key] ?? "")) : !valid(same)) return;
+    const body = { effectiveFrom: from } as WorkScheduleWriteRequest;
+    for (const field of WEEKDAY_FIELDS) {
+      const text = perDay ? each[field.key] : same;
+      body[field.key] = days.has(field.key) ? Math.round(((parseDuration(text ?? "") ?? 0) / 60) * 100) / 100 : 0;
+    }
+    setError(null);
+    try {
+      await add.mutateAsync({ userId, body });
+      showSuccess(t("changeSchedule.saved"));
+      onOpenChange(false);
+    } catch (caught) {
+      setError(caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught));
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-130">
+        <DialogHeader>
+          <DialogTitle>{t("changeSchedule.title")}</DialogTitle>
+          {currentLine && (
+            <DialogDescription>{t("changeSchedule.now", { name: firstName, schedule: currentLine })}</DialogDescription>
+          )}
+        </DialogHeader>
+        <form
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+        >
+          <div className="flex flex-col gap-2">
+            <Label>{t("changeSchedule.workingDays")}</Label>
+            <div className="flex gap-1.5">
+              {WEEKDAY_FIELDS.map((field) => (
+                <button
+                  key={field.key}
+                  type="button"
+                  aria-pressed={days.has(field.key)}
+                  className={cn(
+                    "h-9 flex-1 rounded-pill border text-label transition-colors",
+                    days.has(field.key)
+                      ? "border-accent-subtle bg-accent-subtle text-accent-text"
+                      : "border-field bg-card text-secondary hover:bg-subtle",
+                  )}
+                  onClick={() => toggle(field.key)}
+                >
+                  {tCommon(field.labelKey)}
+                </button>
+              ))}
+            </div>
+            <FieldError>{tried && days.size === 0 ? t("changeSchedule.pickDay") : null}</FieldError>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="schedule-hours">{t("changeSchedule.hoursADay")}</Label>
+            {perDay ? (
+              <div className="grid grid-cols-4 gap-3">
+                {WEEKDAY_FIELDS.filter((f) => days.has(f.key)).map((field) => (
+                  <div key={field.key} className="flex flex-col gap-1">
+                    <Label htmlFor={`schedule-${field.key}`} className="text-tertiary">{tCommon(field.labelKey)}</Label>
+                    <Input
+                      id={`schedule-${field.key}`}
+                      value={each[field.key] ?? ""}
+                      aria-invalid={tried && !valid(each[field.key] ?? "")}
+                      onChange={(event) => setEach((current) => ({ ...current, [field.key]: event.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <Input id="schedule-hours" className="w-28" value={same} aria-invalid={tried && !valid(same)} onChange={(event) => setSame(event.target.value)} />
+              </div>
+            )}
+            <FieldError>
+              {tried && (perDay ? [...days].some((key) => !valid(each[key] ?? "")) : !valid(same)) ? t("schedule.modal.hoursInvalid") : null}
+            </FieldError>
+            <Button type="button" variant="link" size="sm" className="self-start" onClick={() => setPerDay((v) => !v)}>
+              {perDay ? t("changeSchedule.sameHours") : t("changeSchedule.eachDay")}
+            </Button>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="schedule-from">{t("changeSchedule.from")}</Label>
+            <DatePicker id="schedule-from" value={from} onChange={setFrom} withWeekday />
+            <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>
+          </div>
+
+          <FormError message={error} />
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tCommon("actions.cancel")}</Button>
+            <Button type="submit" loading={add.isPending}>{t("changeSchedule.save")}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};

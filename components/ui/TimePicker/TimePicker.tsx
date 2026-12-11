@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
+import { useTimeFormatter } from "@/lib/date";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"));
 const MINUTES = Array.from({ length: 12 }, (_, step) => String(step * 5).padStart(2, "0"));
@@ -38,6 +39,7 @@ export const TimePicker: FC<Props> = ({
 }) => {
   const t = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const formatTime = useTimeFormatter();
 
   const [hour, minute] = /^\d{2}:\d{2}$/.test(value) ? value.split(":") : ["", ""];
 
@@ -71,7 +73,8 @@ export const TimePicker: FC<Props> = ({
         >
           <Icon icon={Clock01Icon} size="sm" className="shrink-0 text-tertiary" />
           <span className={cn("min-w-0 flex-1 truncate text-left tabular-nums", !value && "text-tertiary")}>
-            {value || placeholder}
+            {/* The value stays HH:mm; the field shows it on the company's clock, as every other time on the page. */}
+            {value ? formatTime.ofDay(value) || value : placeholder}
           </span>
         </button>
       </PopoverTrigger>

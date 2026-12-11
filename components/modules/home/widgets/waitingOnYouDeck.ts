@@ -3,6 +3,7 @@ import type { Task } from "@/models/lifecycle";
 import type { AutomationsWeekRun } from "@/models/home";
 import type { AgreementRow } from "@/models/hub";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
+import type { WaitingHours } from "@/models/notifications/WaitingOnMe";
 
 /**
  * One card of *Waiting on you*: leave, its cancellations and an automation's approval to **decide**; tasks and review
@@ -18,6 +19,8 @@ export type DeckCard =
   | { key: string; group: "DO"; kind: "AGREE"; agreement: AgreementRow }
   /** A document to sign that no task stands for — sent from a profile; signing opens its screen. */
   | { key: string; group: "DO"; kind: "SIGN"; envelope: EnvelopeDTO }
+  /** Somebody reminded the reader to log hours; it leaves once every day in it has hours. */
+  | { key: string; group: "DO"; kind: "HOURS"; hours: WaitingHours; userId: string }
   | { key: string; group: "READ"; kind: "FAILED_RUN"; run: AutomationsWeekRun };
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
@@ -29,6 +32,7 @@ export const cardKey = {
   run: (id: string) => `run:${id}`,
   agreement: (pageId: string) => `agree:${pageId}`,
   envelope: (id: string) => `sign:${id}`,
+  hours: (reminderId: string) => `hours:${reminderId}`,
 };
 
 /**
@@ -61,7 +65,9 @@ const dueOf = (card: DeckCard): string | null =>
       ? card.envelope.expiresAt?.slice(0, 10) ?? null
       : card.kind === "TASK" || card.kind === "REVIEW"
         ? card.task.dueDate
-        : null;
+        : card.kind === "HOURS"
+          ? card.hours.remindedOn
+          : null;
 
 /** Two lists already in due order, merged into one; on the same day the task comes first. */
 const mergeByDue = (tasks: DeckCard[], agreements: DeckCard[]): DeckCard[] => {
@@ -89,6 +95,9 @@ export const buildDeck = (input: {
   agreements?: AgreementRow[];
   /** Documents to sign that no task stands for (`/me/actions`, its `envelopes`). */
   envelopes?: EnvelopeDTO[];
+  /** A reminder to log hours (`/me/actions`, its `hours`), with the reader's id its tab is addressed by. */
+  hours?: WaitingHours | null;
+  userId?: string | null;
   skipped: readonly string[];
 }): DeckCard[] => {
   const decide: DeckCard[] = [
@@ -118,7 +127,10 @@ export const buildDeck = (input: {
   const signCards: DeckCard[] = [...(input.envelopes ?? [])]
     .map((envelope): DeckCard => ({ key: cardKey.envelope(envelope.id), group: "DO", kind: "SIGN", envelope }))
     .sort((a, b) => (dueOf(a) ?? "9999").localeCompare(dueOf(b) ?? "9999"));
-  const doing = mergeByDue(mergeByDue(taskCards, agreeCards), signCards);
+  const hoursCards: DeckCard[] = input.hours && input.userId && input.hours.days.length
+    ? [{ key: cardKey.hours(input.hours.reminderId), group: "DO", kind: "HOURS", hours: input.hours, userId: input.userId }]
+    : [];
+  const doing = mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards);
   const read = new Set(input.skipped.filter(isReadKey));
   const reading: DeckCard[] = input.failedRuns.filter((run) => !read.has(readKey(cardKey.run(run.id)))).map((run): DeckCard => ({ key: cardKey.run(run.id), group: "READ", kind: "FAILED_RUN", run }));
 

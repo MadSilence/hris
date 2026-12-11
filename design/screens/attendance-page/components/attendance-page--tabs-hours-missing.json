@@ -1,0 +1,66 @@
+{
+ "size": [
+  221,
+  36
+ ],
+ "bg": "rgb(243, 243, 245)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "999px",
+ "padding": "4px",
+ "gap": "4px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "span.on",
+   "text": "Hours",
+   "box": [
+    4,
+    4,
+    68,
+    28
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.914706 0.862941 0.878235)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "999px",
+   "padding": "0px 14px",
+   "gap": "6px"
+  },
+  {
+   "el": "span",
+   "text": "Missing hours",
+   "box": [
+    76,
+    4,
+    141,
+    28
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "999px",
+   "padding": "0px 14px",
+   "gap": "6px"
+  },
+  {
+   "el": "i",
+   "text": "4",
+   "box": [
+    194,
+    8,
+    9,
+    20
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

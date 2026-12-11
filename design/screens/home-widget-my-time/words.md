@@ -1,0 +1,234 @@
+# Words — home-widget-my-time
+
+Every string in each frame, in reading order, exactly as drawn (English, sentence case, US spelling). The app sidebar is left out (existing chrome). Names, dates, hours and counts are sample data, not copy. Where this file and spec.md differ, the spec is right.
+
+## W01-Home
+_1 · Home with My time: hours logged this week, days with no hours, Log hours_
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- ↑
+- Waiting on you
+- 1 of 3
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- ← Skip
+- Decline
+- Approve
+- Time off
+- My time off
+- 14.5
+- vacation days
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- My time
+- My attendance
+- of 40:00 this week
+- 2 days with no hours
+- Log hours
+- Who’s out
+- My team
+- Everyone
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- →
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- 4 open · 1 overdue · 6 done this week
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## W02-HomeAllLogged
+_2 · Same, nothing missing: “All hours logged”_
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- ↑
+- Waiting on you
+- 1 of 3
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- ← Skip
+- Decline
+- Approve
+- Time off
+- My time off
+- 14.5
+- vacation days
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- My time
+- My attendance
+- of 40:00 this week
+- All hours logged
+- Log hours
+- Who’s out
+- My team
+- Everyone
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- →
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- 4 open · 1 overdue · 6 done this week
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## W03-SizesStates
+_3 · My time: three sizes, with days missing and with everything logged; loading and error_
+
+- Days with no hours
+- My time
+- My attendance
+- 2 days with no hours
+- Log hours
+- Small
+- 254 × 160
+- of 40:00 this week
+- Medium
+- 254 × 344
+- Thu, 5 Nov
+- Fri, 6 Nov
+- Large
+- 532 × 344 · each day can be logged right here
+- All hours logged, and the states
+- All hours logged
+- Loading
+- over 2 s: skeleton
+- Couldn’t load your time
+- Check your connection.
+- Try again
+- Error
+- only this card

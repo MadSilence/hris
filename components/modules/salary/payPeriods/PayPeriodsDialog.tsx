@@ -188,7 +188,7 @@ export function PayPeriodsDialog({
                       total={money({ amount: p.toBePaid, currency: p.currency }, { cents: true })}
                       links={
                         p.tracksAttendance ? (
-                          <BreakdownLink href={`/organization/people/${userId}/attendance?month=${p.periodStart.slice(0, 7)}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
+                          <BreakdownLink href={`/organization/people/${userId}/attendance?day=${p.periodStart}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
                         ) : null
                       }
                     />

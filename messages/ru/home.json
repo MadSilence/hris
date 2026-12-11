@@ -85,6 +85,18 @@
     "report": {
       "title": "Отчёт",
       "description": "Любой отчёт из Отчётов — на вашей главной"
+    },
+    "myTime": {
+      "title": "Моё время",
+      "description": "Ваши часы за неделю и дни без часов",
+      "myAttendance": "Мой учёт времени",
+      "ofWeek": "из {time} за неделю",
+      "missing": "{count, plural, one {# день без часов} few {# дня без часов} many {# дней без часов} other {# дня без часов}}",
+      "allLogged": "Все часы записаны",
+      "log": "Записать часы",
+      "couldNotLoad": "Не удалось загрузить ваше время",
+      "notTrackedTitle": "Ваши часы не учитываются",
+      "notTrackedLine": "Здесь от вас ничего не ждут."
     }
   },
   "sizes": {
@@ -205,7 +217,13 @@
     "wasUpdated": "обновлена",
     "whatChanged": "Что изменилось: {points}",
     "readAndAgree": "Прочитать и согласиться",
-    "toSignFrom": "{hasSender, select, yes {от {sender} · на подпись} other {на подпись}}"
+    "toSignFrom": "{hasSender, select, yes {от {sender} · на подпись} other {на подпись}}",
+    "hours": {
+      "title": "Запишите часы",
+      "reminder": "Напоминание",
+      "missing": "{count, plural, one {# день без часов} few {# дня без часов} many {# дней без часов} other {# дня без часов}}",
+      "log": "Записать часы"
+    }
   },
   "timeOff": {
     "link": "Мои отсутствия",

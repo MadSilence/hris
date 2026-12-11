@@ -359,7 +359,7 @@ function PayPeriodTab({
             <>
               <BreakdownLink href={profileTab(r.person.id, "salary")}>{t("payPeriods.openSalary")}</BreakdownLink>
               {r.tracksAttendance ? (
-                <BreakdownLink href={`${profileTab(r.person.id, "attendance")}?month=${r.periodStart.slice(0, 7)}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
+                <BreakdownLink href={`${profileTab(r.person.id, "attendance")}?day=${r.periodStart}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
               ) : null}
             </>
           }

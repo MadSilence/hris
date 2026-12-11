@@ -1,7 +1,6 @@
 {
   "page": {
-    "title": "Attendance",
-    "description": "Time logged against what was expected, per person. Expected days leave out weekends, public holidays and approved leave; overtime is time beyond a day's norm, and every minute on a day without one."
+    "title": "Attendance"
   },
   "columns": {
     "name": "Name",
@@ -22,9 +21,7 @@
     "loadingMore": "Loading more…"
   },
   "period": {
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
-    "customRange": "Custom range"
+    "label": "Pay period"
   },
   "export": {
     "title": "Export attendance",
@@ -139,5 +136,118 @@
     "invalid": "Enter the length of a working day as 8:00 or 7.5, up to 24:00.",
     "saved": "Working day saved",
     "startsAt": "Workday starts at"
+  },
+  "tab": {
+    "hoursCount": "{count, plural, one {# hour} other {# hours}}",
+    "summary": {
+      "loggedThisPeriod": "Logged this period",
+      "of": "of {time}",
+      "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
+      "overtime": "+{time} overtime",
+      "schedule": "Work schedule",
+      "scheduleDaily": "{days} · {time} a day",
+      "scheduleWeekly": "{days} · {time} a week",
+      "nextSchedule": "From {date} · {schedule}",
+      "changeSchedule": "Change schedule"
+    },
+    "day": {
+      "logged": "{time} logged",
+      "copy": "Copy to other days"
+    },
+    "form": {
+      "addTime": "Add time",
+      "removeTime": "Remove this time",
+      "timeAfter": "Pick a time after {time}",
+      "workingDays": "{count, plural, one {# working day} other {# working days}}",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "log": "Log {hours}",
+      "add": "Add {time}"
+    },
+    "copy": {
+      "title": "Copy day",
+      "to": "To",
+      "picked": "{count, plural, =0 {Pick days on the strip} one {# day picked} other {# days picked}}",
+      "submit": "{count, plural, one {Copy to # day} other {Copy to # days}}"
+    },
+    "edit": {
+      "title": "Edit time",
+      "delete": "Delete this time"
+    },
+    "strip": {
+      "previous": "Previous period",
+      "next": "Next period"
+    },
+    "list": {
+      "title": "Logged days",
+      "day": "Day",
+      "hours": "Hours",
+      "note": "Note"
+    },
+    "toast": {
+      "logged": "{hours} logged",
+      "copied": "{count, plural, one {Copied to # day} other {Copied to # days}}",
+      "deleted": "Time deleted"
+    }
+  },
+  "grid": {
+    "holiday": "Public holiday",
+    "timeOff": "Time off",
+    "tip": {
+      "logged": "{time} logged",
+      "noHours": "No hours",
+      "nothing": "Nothing expected",
+      "loggedDay": "{day} · {time} logged",
+      "noHoursLog": "{day} · No hours · Log hours",
+      "noHoursDay": "{day} · No hours"
+    },
+    "person": "Person",
+    "noTeam": "No team",
+    "loadingMore": "Loading more…",
+    "missing": "{count, plural, other {# missing}}",
+    "weekOf": "{logged} of {norm}",
+    "nothingMissingTitle": "No missing hours",
+    "nothingMissingDescription": "Everyone has logged every working day so far."
+  },
+  "changeSchedule": {
+    "title": "Change schedule",
+    "now": "{name} works {schedule} now.",
+    "workingDays": "Working days",
+    "pickDay": "Pick at least one working day",
+    "hoursADay": "Hours a day",
+    "eachDay": "Set hours for each day",
+    "sameHours": "Same hours every day",
+    "from": "From",
+    "save": "Save schedule",
+    "saved": "Schedule saved"
+  },
+  "tabs": {
+    "hours": "Hours",
+    "missing": "Missing hours"
+  },
+  "views": {
+    "saved": "View saved"
+  },
+  "share": {
+    "keeps": "The link opens the page as you see it now:"
+  },
+  "group": {
+    "label": "Group",
+    "none": "No grouping",
+    "team": "Team"
+  },
+  "legend": {
+    "logged": "Logged",
+    "overtime": "Overtime",
+    "noHours": "No hours",
+    "timeOff": "Time off",
+    "today": "Today"
+  },
+  "remind": {
+    "remind": "Remind",
+    "remindAll": "Remind all",
+    "remindedToday": "Reminded today",
+    "sentOne": "Reminder sent to {name}",
+    "sentMany": "{count, plural, one {Reminder sent to # person} other {Reminders sent to # people}}",
+    "everyoneAlready": "Everyone reminded today"
   }
 }

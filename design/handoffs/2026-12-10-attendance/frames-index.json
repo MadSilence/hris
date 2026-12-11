@@ -1,0 +1,324 @@
+[
+[
+"attendance-page",
+"C01-Everyone",
+1710,
+1112,
+"1 · Hours · the pay period so far, saved views on top (as in the calendar and People)"
+],
+[
+"attendance-page",
+"C02-MidPeriod",
+1710,
+1112,
+"2 · Opened in the middle of the pay period (today is Mon, 30 Nov)"
+],
+[
+"attendance-page",
+"C03-Hover",
+1710,
+1112,
+"3 · Pointer on a day: the row lights up, the day shows its hours; a click on the row opens the person’s timesheet"
+],
+[
+"attendance-page",
+"C05-Grouped",
+1710,
+1112,
+"4 · Grouped by team (Group, as in the calendar)"
+],
+[
+"attendance-page",
+"C06-Filtered",
+1710,
+1112,
+"5 · A filter on: Filter is now a pill like its chips; “Save as a view” keeps it"
+],
+[
+"attendance-page",
+"C07-SaveView",
+1710,
+1112,
+"6 · Save as a view: the same small window as in the calendar and People"
+],
+[
+"attendance-page",
+"C08-ViewSaved",
+1710,
+1112,
+"7 · The view saved: it becomes a pill and is picked; only its author sees it"
+],
+[
+"attendance-page",
+"C09-Share",
+1710,
+1112,
+"8 · Share: the product’s one Share window — a link to the page as it is now"
+],
+[
+"attendance-page",
+"C11-NoResults",
+1710,
+1112,
+"10 · Search finds no one"
+],
+[
+"attendance-page",
+"C12-Edges",
+1710,
+1112,
+"11 · Edge cases: a very long name (…), joined on 23 Nov (earlier days not counted), a public holiday drawn like time off — “Holiday” on 2 days or more, 1 day as a plain outlined square with the name on hover (not counted), part-time with no Fridays"
+],
+[
+"attendance-page",
+"C13-Loading",
+1710,
+1112,
+"12 · Loading: the real header and days, grey bars where people and hours come"
+],
+[
+"attendance-page",
+"C14-Error",
+1710,
+1112,
+"13 · Couldn’t load"
+],
+[
+"attendance-page",
+"C15-NoAccess",
+1710,
+1112,
+"14 · Someone without the right opens the link: the product’s usual private page"
+],
+[
+"attendance-page",
+"C16-Missing",
+1710,
+1112,
+"15 · Missing hours: people with days with no hours in this pay period"
+],
+[
+"attendance-page",
+"C17-Reminded",
+1710,
+1112,
+"16 · Remind pressed for Oliver: a toast, and “Reminded today” in the button’s place (one reminder a day)"
+],
+[
+"attendance-page",
+"C18-RemindedAll",
+1710,
+1112,
+"17 · Remind all pressed"
+],
+[
+"attendance-page",
+"C19-MissingNone",
+1710,
+1112,
+"18 · Missing hours with nothing missing"
+],
+[
+"attendance-page",
+"C20-HoursPanel",
+1710,
+1112,
+"19 · Hours with the AI panel open (480): the header and toolbar stay one line; the days keep their width — fewer show, the grid scrolls sideways, the names stay pinned"
+],
+[
+"attendance-page",
+"C21-MissingPanel",
+1710,
+1112,
+"20 · Missing hours with the AI panel open: same rule — names pinned, days keep their width, totals and Remind stay in view"
+],
+[
+"attendance-page",
+"L01-PageHover",
+1710,
+1112,
+"1 · On the Attendance page (both tabs): a day with no hours can be clicked — the hint says “Log hours”. Only for people who may log for others"
+],
+[
+"profile-attendance",
+"U01-Row",
+1710,
+1112,
+"1 · The tab: the Attendance page’s row for this person, bigger; the squares stay empty and calm, a day shows its hours on hover, week hours under"
+],
+[
+"profile-attendance",
+"U05-Day",
+1710,
+1112,
+"2 · A logged day clicked: its entries, and right under them “+ Add time” (accent, styled like Assign policy on Time off); Copy to other days below"
+],
+[
+"profile-attendance",
+"U02-RowPick",
+1710,
+1112,
+"3 · Three weeks picked: the form in the left card; “+ Add time” under From adds another piece of time"
+],
+[
+"profile-attendance",
+"U02b-TwoPieces",
+1710,
+1112,
+"3b · “+ Add time” pressed in the form: a second From – To appears under the first, with × to remove it; Add time again adds a third. The pieces add up (09:00–13:00 + 13:30–17:30 = 8:00 a day) — this is how a lunch break is logged"
+],
+[
+"profile-attendance",
+"U06-Copy",
+1710,
+1112,
+"4 · Copy to other days pressed: the day being copied is ringed, pick the days on the row as for Log hours (only days with no hours; weekends and days off are skipped), the card on the left says what is copied and where; the table stays as it is"
+],
+[
+"profile-attendance",
+"U07-Logged",
+1710,
+1112,
+"5 · Log pressed: the days fill in, the card goes back to the summary, a toast. After “Copy to 13 days” the same, with the toast “Copied to 13 days”"
+],
+[
+"profile-attendance",
+"U08-AddTime",
+1710,
+1112,
+"6 · “+ Add time” on a logged day: a new From – To row (with ×) opens right under the entries, in the same card; “+ Add time” under it adds as many more as needed (no limit); Add 1:30 · Cancel"
+],
+[
+"profile-attendance",
+"U09-EditEntry",
+1710,
+1112,
+"7 · An entry clicked in the day’s card: edit its time and note, or delete it"
+],
+[
+"profile-attendance",
+"U10-FormError",
+1710,
+1112,
+"8 · Log pressed with the end before the start: the error sits under that field only; “+ Add time” stays under the row"
+],
+[
+"profile-attendance",
+"U11-ViewOnly",
+1710,
+1112,
+"9 · Someone who may see the hours but not log them: no Log hours, no Change schedule; a clicked day shows its entries without buttons"
+],
+[
+"profile-attendance",
+"U12-Mixed",
+1710,
+1112,
+"10 · Time off, a one-day holiday, overtime and a day with no hours in one period: time off is the white band, overtime the darker square; in the table an overtime day shows “+1:30” beside its hours"
+],
+[
+"profile-attendance",
+"U13-Own",
+1710,
+1112,
+"11 · Your own profile: the same tab, no “‹ Attendance” and no Change schedule; today is waiting to be logged"
+],
+[
+"profile-attendance",
+"U14-Loading",
+1710,
+1112,
+"12 · Loading: the real frame and dates, grey bars where hours come"
+],
+[
+"profile-attendance",
+"U15-Error",
+1710,
+1112,
+"13 · Couldn’t load: one message in the centre of the tab, nothing else"
+],
+[
+"profile-attendance",
+"U16-Panel",
+1710,
+1112,
+"14 · With the AI panel open: the header stays one line (facts as a short list), tabs a little tighter, the card on the left a little narrower; the days keep their width — fewer show, the row scrolls sideways"
+],
+[
+"profile-attendance",
+"L02-TabForm",
+1710,
+1112,
+"2 · The click opens that person’s Attendance tab with the day picked and Log hours open in the left card (with “+ Add time” under From)"
+],
+[
+"attendance-change-schedule",
+"S01-Schedule",
+1710,
+1112,
+"1 · Change schedule pressed: pick the working days, the hours a day and the date it starts from"
+],
+[
+"attendance-change-schedule",
+"S02-PerDay",
+1710,
+1112,
+"2 · “Set hours for each day”: a field per working day (for a short Friday and the like)"
+],
+[
+"attendance-change-schedule",
+"S03-NoDays",
+1710,
+1112,
+"3 · Save pressed with no working day picked"
+],
+[
+"attendance-change-schedule",
+"S04-Saved",
+1710,
+1112,
+"4 · Saved: a toast; the card shows today’s schedule and the one that starts on 15 Dec. A schedule is never edited — a change is always a new one from its date"
+],
+[
+"home-widget-my-time",
+"W01-Home",
+1710,
+1520,
+"1 · Home with My time: hours logged this week, days with no hours, Log hours"
+],
+[
+"home-widget-my-time",
+"W02-HomeAllLogged",
+1710,
+1520,
+"2 · Same, nothing missing: “All hours logged”"
+],
+[
+"home-widget-my-time",
+"W03-SizesStates",
+1710,
+1112,
+"3 · My time: three sizes, with days missing and with everything logged; loading and error"
+],
+[
+"attendance-reminder",
+"R01-Mail",
+1440,
+1000,
+"1 · The reminder email, laid out as the document emails: sender noddo, subject “Reminder: log your hours”, a default picture on top (not made from the dates), no other person named → Log hours"
+],
+[
+"attendance-reminder",
+"R02-MailMany",
+1440,
+1000,
+"2 · Same, many days: the email names the count and the dates from–to, not every day"
+],
+[
+"attendance-reminder",
+"R03-HomeCard",
+1710,
+1520,
+"3 · The same reminder inside noddo: a card in Waiting on you on Home, no person named → Log hours"
+]
+]

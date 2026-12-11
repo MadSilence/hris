@@ -7,6 +7,10 @@ import { hrisApiAttendanceService } from "@/api/modules/attendance/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type {
   AttendanceEntry,
+  AttendanceRemindRequest,
+  AttendanceRemindResult,
+  AttendanceView,
+  AttendanceViewPayload,
   AttendanceEntryUpdateRequest,
   AttendanceEntryWriteRequest,
   WorkSchedule,
@@ -56,5 +60,51 @@ export async function addWorkScheduleAction(input: AddWorkScheduleInput): Promis
     };
   } catch (error) {
     return toActionError(error, "addWorkScheduleAction");
+  }
+}
+
+/** Remind one person, or everyone the question finds with a missing day — at most once a day each. */
+export async function remindAttendanceAction(input: AttendanceRemindRequest): Promise<ActionResult<AttendanceRemindResult>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisApiAttendanceService.remind(input) };
+  } catch (error) {
+    return toActionError(error, "remindAttendanceAction");
+  }
+}
+
+export async function createAttendanceViewAction(
+  input: { name: string; payload: AttendanceViewPayload },
+): Promise<ActionResult<AttendanceView>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisApiAttendanceService.createView(input) };
+  } catch (error) {
+    return toActionError(error, "createAttendanceViewAction");
+  }
+}
+
+export async function updateAttendanceViewAction(
+  input: { id: string; name: string; payload: AttendanceViewPayload },
+): Promise<ActionResult<AttendanceView>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisApiAttendanceService.updateView(input.id, input) };
+  } catch (error) {
+    return toActionError(error, "updateAttendanceViewAction");
+  }
+}
+
+export async function reorderAttendanceViewsAction(ids: string[]): Promise<ActionResult<AttendanceView[]>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisApiAttendanceService.reorderViews(ids) };
+  } catch (error) {
+    return toActionError(error, "reorderAttendanceViewsAction");
+  }
+}
+
+export async function deleteAttendanceViewAction(id: string): Promise<ActionResult<null>> {
+  try {
+    await hrisApiAttendanceService.removeView(id);
+    return { status: ActionStatus.SUCCESS, data: null };
+  } catch (error) {
+    return toActionError(error, "deleteAttendanceViewAction");
   }
 }

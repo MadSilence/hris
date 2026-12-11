@@ -98,6 +98,9 @@ A length of time — logged, expected, a norm, overtime — is written **hours, 
 the helper is `formatMinutes` in `models/attendance`, and durations travel as minutes so nothing has to
 round. A field that takes a duration accepts `7:30` and `7.5` alike (`parseDuration`).
 
+A **clock time** is not a duration: on the 24-hour clock it has two-digit hours (`09:00`, "Pick a time after 09:00"),
+and a company on the 12-hour clock reads `9:00 AM` — `formatTime` / `formatTimeOfDay` in `lib/date.ts` decide.
+
 One quantity has one spelling (never `8` on one screen and `8.00` on another). Leave is counted in **days**, not durations, and keeps its own format (`formatDayAmount`).
 
 ## 7. A vocabulary is a plain select, data is a searchable one

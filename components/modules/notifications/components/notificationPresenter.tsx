@@ -2,7 +2,7 @@ import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatDisplayDate, formatShortDate, formatShortRange } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { Alert02Icon, Briefcase01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import type { Notification } from "@/models/notifications";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
@@ -132,6 +132,7 @@ const HELD_KINDS = new Set([
   "HUB_PAGE_UNPUBLISH",
   "HUB_REMIND",
   "USER_MANAGER_CHANGE",
+  "ATTENDANCE_ENTRY_DELETE",
 ]);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
@@ -1086,6 +1087,22 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
       };
     // A task written by hand with Add task, and a due date somebody moved.
+    case "ATTENDANCE_HOURS_REMINDED": {
+      const days = Array.isArray(p.days) ? p.days.map(String) : [];
+      const userId = str(p.userId);
+      const query = new URLSearchParams({ ...(days[0] ? { day: days[0] } : {}), log: "1" }).toString();
+      return {
+        title: t("presenter.hoursReminded.title"),
+        message: t("presenter.hoursReminded.message", {
+          count: days.length || Number(p.count) || 0,
+          days: days.length === 1
+            ? formatShortDate(days[0], { weekday: true, language })
+            : formatShortRange(str(p.from), str(p.to), { language }),
+        }),
+        icon: Clock01Icon,
+        href: userId ? `/organization/people/${userId}/attendance?${query}` : "/",
+      };
+    }
     case "TASK_ASSIGNED":
       return {
         title: t("presenter.taskAssigned.title"),

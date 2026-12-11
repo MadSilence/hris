@@ -1,0 +1,835 @@
+# Words — attendance-page
+
+Every string in each frame, in reading order, exactly as drawn (English, sentence case, US spelling). The app sidebar is left out (existing chrome). Names, dates, hours and counts are sample data, not copy. Where this file and spec.md differ, the spec is right.
+
+## C01-Everyone
+_1 · Hours · the pay period so far, saved views on top (as in the calendar and People)_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- AM
+- Anna Miller
+- of 144:00
+- AB
+- Anouk Bakker
+- DC
+- David Clark
+- 1 missing
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- OH
+- Oliver Hill
+- 3 missing
+- SL
+- Sofia Lind
+- of 120:00
+
+## C02-MidPeriod
+_2 · Opened in the middle of the pay period (today is Mon, 30 Nov)_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- AM
+- Anna Miller
+- of 80:00
+- AB
+- Anouk Bakker
+- DC
+- David Clark
+- 1 missing
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 40:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- 2 missing
+- MJ
+- Mary Johnson
+- OH
+- Oliver Hill
+- SL
+- Sofia Lind
+- of 64:00
+
+## C03-Hover
+_3 · Pointer on a day: the row lights up, the day shows its hours; a click on the row opens the person’s timesheet_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- AM
+- Anna Miller
+- of 144:00
+- AB
+- Anouk Bakker
+- DC
+- David Clark
+- 1 missing
+- EB
+- Emma Brown
+- · 9:30 logged · +1:30
+- Wed, 25 Nov
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- OH
+- Oliver Hill
+- 3 missing
+- SL
+- Sofia Lind
+- of 120:00
+
+## C05-Grouped
+_4 · Grouped by team (Group, as in the calendar)_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Team
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- KW
+- Kate Wilson
+- 2 missing
+- OH
+- Oliver Hill
+- 3 missing
+- Engineering
+- AM
+- Anna Miller
+- of 144:00
+- DC
+- David Clark
+- 1 missing
+- JT
+- John Taylor
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- People
+- EB
+- Emma Brown
+- MJ
+- Mary Johnson
+- Sales
+- AB
+- Anouk Bakker
+- SL
+- Sofia Lind
+- of 120:00
+
+## C06-Filtered
+_5 · A filter on: Filter is now a pill like its chips; “Save as a view” keeps it_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Team
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- KW
+- Kate Wilson
+- 2 missing
+- OH
+- Oliver Hill
+- 3 missing
+
+## C07-SaveView
+_6 · Save as a view: the same small window as in the calendar and People_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Save as a view
+- Filter
+- Team
+- Design
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- KW
+- Kate Wilson
+- 2 missing
+- OH
+- Oliver Hill
+- 3 missing
+- Name
+- Cancel
+- Save view
+
+## C08-ViewSaved
+_7 · The view saved: it becomes a pill and is picked; only its author sees it_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Save as a view
+- Filter
+- Team
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- KW
+- Kate Wilson
+- 2 missing
+- OH
+- Oliver Hill
+- 3 missing
+- View saved
+
+## C09-Share
+_8 · Share: the product’s one Share window — a link to the page as it is now_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Save as a view
+- Filter
+- Team
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- KW
+- Kate Wilson
+- 2 missing
+- OH
+- Oliver Hill
+- 3 missing
+- Share this view
+- The link opens the page as you see it now:
+- People see only what they have access to.
+- Copy link
+
+## C11-NoResults
+_10 · Search finds no one_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Olivia
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- No one found
+- Check the spelling or try another name.
+
+## C12-Edges
+_11 · Edge cases: a very long name (…), joined on 23 Nov (earlier days not counted), a public holiday drawn like time off — “Holiday” on 2 days or more, 1 day as a plain outlined square with the name on hover (not counted), part-time with no Fridays_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- AM
+- Anna Miller
+- of 144:00
+- AB
+- Anouk Bakker
+- Holiday
+- of 128:00
+- DC
+- Maximilian Alexander von Hohenberg-Lichtenstein
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- · Public holiday
+- Tue, 8 Dec
+- of 136:00
+- OH
+- Oliver Hill
+- 3 missing
+- SL
+- Sofia Lind
+- of 88:00
+- Joined 23 Nov
+
+## C13-Loading
+_12 · Loading: the real header and days, grey bars where people and hours come_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+
+## C14-Error
+_13 · Couldn’t load_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- We couldn’t load the list
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## C15-NoAccess
+_14 · Someone without the right opens the link: the product’s usual private page_
+
+- This page is private
+- Ask an admin for access.
+- Go to home
+- Go back
+
+## C16-Missing
+_15 · Missing hours: people with days with no hours in this pay period_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Today
+- November
+- December
+- Person
+- Remind all
+- OH
+- Oliver Hill
+- of 40:00
+- of 24:00
+- of 144:00
+- Remind
+- KW
+- Kate Wilson
+- Annual leave
+- of 104:00
+- MV
+- Marius Vaitkus
+- DC
+- David Clark
+
+## C17-Reminded
+_16 · Remind pressed for Oliver: a toast, and “Reminded today” in the button’s place (one reminder a day)_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Today
+- November
+- December
+- Person
+- Remind all
+- OH
+- Oliver Hill
+- of 40:00
+- of 24:00
+- of 144:00
+- Reminded today
+- KW
+- Kate Wilson
+- Annual leave
+- of 104:00
+- Remind
+- MV
+- Marius Vaitkus
+- DC
+- David Clark
+- Reminder sent to Oliver
+
+## C18-RemindedAll
+_17 · Remind all pressed_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Today
+- November
+- December
+- Person
+- Everyone reminded today
+- OH
+- Oliver Hill
+- of 40:00
+- of 24:00
+- of 144:00
+- Reminded today
+- KW
+- Kate Wilson
+- Annual leave
+- of 104:00
+- MV
+- Marius Vaitkus
+- DC
+- David Clark
+- Reminders sent to 4 people
+
+## C19-MissingNone
+_18 · Missing hours with nothing missing_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No missing hours
+- Everyone has logged every working day so far.
+
+## C20-HoursPanel
+_19 · Hours with the AI panel open (480): the header and toolbar stay one line; the days keep their width — fewer show, the grid scrolls sideways, the names stay pinned_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Today
+- November
+- December
+- Person
+- AM
+- Anna Miller
+- of 144:00
+- AB
+- Anouk Bakker
+- DC
+- David Clark
+- 1 missing
+- EB
+- Emma Brown
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- of 104:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- OH
+- Oliver Hill
+- 3 missing
+- SL
+- Sofia Lind
+- of 120:00
+- Days with no hours
+- Who has days with no hours this pay period?
+- Four people have days with no hours between 15 Nov and today.
+- Mon, 30 Nov · Tue, 1 Dec · Wed, 9 Dec
+- Thu, 3 Dec · Fri, 4 Dec
+- Thu, 26 Nov · Fri, 27 Nov
+- Tue, 24 Nov
+- Open Missing hours
+- About: Attendance
+- Ask, search or tell noddo what to do
+
+## C21-MissingPanel
+_20 · Missing hours with the AI panel open: same rule — names pinned, days keep their width, totals and Remind stay in view_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Today
+- November
+- December
+- Person
+- Remind all
+- OH
+- Oliver Hill
+- of 40:00
+- of 24:00
+- of 144:00
+- Remind
+- KW
+- Kate Wilson
+- Annual leave
+- of 104:00
+- MV
+- Marius Vaitkus
+- DC
+- David Clark
+- Days with no hours
+- Who has days with no hours this pay period?
+- Four people have days with no hours between 15 Nov and today.
+- Mon, 30 Nov · Tue, 1 Dec · Wed, 9 Dec
+- Thu, 3 Dec · Fri, 4 Dec
+- Thu, 26 Nov · Fri, 27 Nov
+- Tue, 24 Nov
+- Open Missing hours
+- About: Attendance
+- Ask, search or tell noddo what to do
+
+## L01-PageHover
+_1 · On the Attendance page (both tabs): a day with no hours can be clicked — the hint says “Log hours”. Only for people who may log for others_
+
+- Share
+- Export
+- Hours
+- Missing hours
+- Everyone
+- My team
+- Design
+- Part-time
+- Save as a view
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Today
+- November
+- December
+- Person
+- Remind all
+- OH
+- Oliver Hill
+- · No hours · Log hours
+- Wed, 9 Dec
+- of 40:00
+- of 24:00
+- of 144:00
+- Remind
+- KW
+- Kate Wilson
+- Annual leave
+- of 104:00
+- MV
+- Marius Vaitkus
+- DC
+- David Clark

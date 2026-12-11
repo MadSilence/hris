@@ -1,0 +1,542 @@
+{
+ "size": [
+  520,
+  416
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "24px",
+ "padding": "24px",
+ "gap": "20px",
+ "shadow": "rgba(11, 11, 12, 0.14) 0px 8px 32px 0px",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.dlg-t",
+   "text": "",
+   "box": [
+    24,
+    24,
+    472,
+    54
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    24,
+    440,
+    54
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "h2",
+   "text": "Change schedule",
+   "box": [
+    24,
+    24,
+    440,
+    30
+   ],
+   "font": "22px/30px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p",
+   "text": "Oliver works Mon–Fri, 8:00 a day now.",
+   "box": [
+    24,
+    58,
+    440,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.gh.ico.sm",
+   "text": "",
+   "box": [
+    464,
+    24,
+    32,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    472,
+    32,
+    16,
+    16
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    476,
+    36,
+    8,
+    8
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    98,
+    472,
+    62
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "label",
+   "text": "Working days",
+   "box": [
+    24,
+    98,
+    472,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.dch",
+   "text": "",
+   "box": [
+    24,
+    124,
+    472,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "span.on",
+   "text": "Mon",
+   "box": [
+    24,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294)",
+   "border": "1px solid color(srgb 0.965882 0.945176 0.951294)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.on",
+   "text": "Tue",
+   "box": [
+    93,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294)",
+   "border": "1px solid color(srgb 0.965882 0.945176 0.951294)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.on",
+   "text": "Wed",
+   "box": [
+    161,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294)",
+   "border": "1px solid color(srgb 0.965882 0.945176 0.951294)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.on",
+   "text": "Thu",
+   "box": [
+    230,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294)",
+   "border": "1px solid color(srgb 0.965882 0.945176 0.951294)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "Fri",
+   "box": [
+    298,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "Sat",
+   "box": [
+    367,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "Sun",
+   "box": [
+    435,
+    124,
+    61,
+    36
+   ],
+   "font": "13px/34px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    180,
+    472,
+    66
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "label",
+   "text": "Hours a day",
+   "box": [
+    24,
+    180,
+    472,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    206,
+    472,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "16px"
+  },
+  {
+   "el": "div.din",
+   "text": "6:00",
+   "box": [
+    24,
+    206,
+    120,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  },
+  {
+   "el": "span.dlk",
+   "text": "Set hours for each day",
+   "box": [
+    160,
+    217,
+    140,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    24,
+    266,
+    472,
+    66
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "label",
+   "text": "From",
+   "box": [
+    24,
+    266,
+    472,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.din",
+   "text": "Tue, 15 Dec 2026",
+   "box": [
+    24,
+    292,
+    220,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    37,
+    304,
+    16,
+    16
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "rect",
+   "text": "",
+   "box": [
+    39,
+    307,
+    12,
+    11
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    39,
+    306,
+    12,
+    5
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.dft",
+   "text": "",
+   "box": [
+    24,
+    356,
+    472,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.gh",
+   "text": "Cancel",
+   "box": [
+    284,
+    356,
+    76,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.pri",
+   "text": "Save schedule",
+   "box": [
+    368,
+    356,
+    128,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  }
+ ]
+}

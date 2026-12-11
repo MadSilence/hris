@@ -189,6 +189,24 @@ const signed = paper((x, y) => {
     <g transform="translate(${x + PAPER_W - 28 - 40 + 12} ${by + 10}) scale(0.6667)" stroke="${GREEN}" ${STROKE}>${ICONS.check}</g>`;
 });
 
+/**
+ * The attendance reminder's sheet: a timesheet — a title line, three rows of grey lines, the last two ending in a
+ * dashed pending pill with a clock. The drawn frame wrote "No hours" in the pill; a clock instead keeps one image for
+ * every language.
+ */
+const PENDING_TEXT = '#7A4800';
+const missingHours = paper((x, y) => {
+  const rows = [0, 1, 2].map((i) => {
+    const ry = y + 96 + i * 22;
+    const line = `<rect x="${x + 28}" y="${ry - 3}" width="${i === 0 ? 180 : 120}" height="6" rx="3" fill="${MIST}"/>`;
+    if (i === 0) return line;
+    const px = x + PAPER_W - 28 - 56;
+    return `${line}<rect x="${px}" y="${ry - 8}" width="56" height="16" rx="8" fill="${WHITE}" stroke="${mix(WHITE, PENDING_TEXT, 0.6)}" stroke-width="1" stroke-dasharray="3 2"/>
+      <g transform="translate(${px + 22} ${ry - 6}) scale(0.5)" stroke="${PENDING_TEXT}" ${STROKE}>${ICONS.clock}</g>`;
+  });
+  return rows.join('');
+});
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'rings'), { recursive: true });
 mkdirSync(join(out, 'icons'), { recursive: true });
@@ -229,5 +247,6 @@ for (const [key, accent] of Object.entries(PRESETS)) {
 }
 await png('paper/ask-neutral.png', ask(GRAPHITE), PAPER_W + PAD * 2, PAPER_H + PAD);
 await png('paper/signed.png', signed, PAPER_W + PAD * 2, PAPER_H + PAD);
+await png('paper/missing-hours.png', missingHours, PAPER_W + PAD * 2, PAPER_H + PAD);
 
 console.log(`Wrote ${out}`);

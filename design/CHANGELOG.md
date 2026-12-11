@@ -4,6 +4,13 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-11** — **Your Attendance round built** (each spec's "Built" says what differs; not walked yet, pictures
+  owed; questions back in Q-78). New shared pieces: `components/modules/attendance/grid/` (`DayRow` — the day squares
+  and the time-off band — `DayHeader`, `AttendanceGrid`), and the `att-*` colours in `styles/globals.css`.
+- **2026-12-10** — **Your Attendance round taken in** (`screens/attendance-page`, `profile-attendance`,
+  `attendance-change-schedule`, `attendance-reminder`, `home-widget-my-time`; each spec's "Decided with the owners" is
+  what changed after the owners' read; questions back in Q-77). **The Filter button is a pill** in the code now
+  (`rules/DESIGN_SYSTEM.md` § 7 until your next SPEC). Clock times: the rule is in `rules/FORMS_AND_FIELDS.md` § 6.
 - **2026-12-10** — **Reports and the Org chart built** (each spec's "Built" says what differs; not walked yet,
   pictures owed; questions back in `QUESTIONS.md` Q-76). New shared pieces: `components/ui/ShareDialog` (the
   product's one Share window — saved views and the calendar use it now), `components/ui/GuestPage` (the company bar

@@ -1,0 +1,134 @@
+{
+ "size": [
+  320,
+  180
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "1px solid rgb(234, 234, 236)",
+ "radius": "16px",
+ "padding": "16px",
+ "gap": "16px",
+ "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.svt",
+   "text": "Save as a view",
+   "box": [
+    17,
+    17,
+    286,
+    22
+   ],
+   "font": "15px/22px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.svf",
+   "text": "",
+   "box": [
+    17,
+    55,
+    286,
+    60
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "Name",
+   "box": [
+    17,
+    55,
+    286,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.c-fs.open",
+   "text": "Design",
+   "box": [
+    17,
+    79,
+    286,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(110, 22, 48)",
+   "radius": "8px",
+   "padding": "0px 10px 0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "div.sva",
+   "text": "",
+   "box": [
+    17,
+    131,
+    286,
+    32
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.gh.sm",
+   "text": "Cancel",
+   "box": [
+    137,
+    131,
+    69,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.pri.sm",
+   "text": "Save view",
+   "box": [
+    214,
+    131,
+    89,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  }
+ ]
+}

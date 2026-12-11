@@ -1,0 +1,253 @@
+{
+ "size": [
+  1374,
+  479
+ ],
+ "bg": "rgba(0, 0, 0, 0)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "0px",
+ "padding": "0px",
+ "gap": "24px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.c-x",
+   "text": "",
+   "box": [
+    0,
+    0,
+    1374,
+    479
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    0,
+    0,
+    1374,
+    479
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "230px 0px 0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    587,
+    230,
+    200,
+    131
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "svg",
+   "text": "  ",
+   "box": [
+    587,
+    230,
+    200,
+    125
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "metadata",
+   "text": "",
+   "box": [
+    -288,
+    -270,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "c2pa:manifest",
+   "text": "AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVt",
+   "box": [
+    -288,
+    -270,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "title",
+   "text": "Something went wrong: a ring broken into two arcs",
+   "box": [
+    -288,
+    -270,
+    0,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    612,
+    343,
+    150,
+    0
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    632,
+    245,
+    38,
+    77
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    704,
+    258,
+    39,
+    77
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    682,
+    267,
+    12,
+    43
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "h3",
+   "text": "We couldn’t load the hours",
+   "box": [
+    571,
+    377,
+    233,
+    26
+   ],
+   "font": "18px/26px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p",
+   "text": "Nothing is lost. Try again in a moment.",
+   "box": [
+    560,
+    407,
+    253,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.sec",
+   "text": "Try again",
+   "box": [
+    641,
+    443,
+    92,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  }
+ ]
+}

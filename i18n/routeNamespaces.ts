@@ -7,7 +7,7 @@ export const ROOT_NAMESPACES: readonly string[] = ["access","assistant","auth","
 export const AREA_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   "403": [],
   "(app)/@modal": ["hub"],
-  "(app)/attendance": ["attendance"],
+  "(app)/attendance": ["attendance","salary","share"],
   "(app)/automations": ["automations","automationsEditor","automationsList","automationsRuns","automationsSettings"],
   "(app)/calendar": ["share"],
   "(app)/chat": [],

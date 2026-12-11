@@ -355,7 +355,7 @@
       "message": "{task}{hasPerson, select, yes { — для: {person}} other {}} всё ещё ждёт вашего ответа."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} USER_MANAGER_CHANGE {Руководитель не изменён: {target}} other {Ваш ответ не применён}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} USER_MANAGER_CHANGE {Руководитель не изменён: {target}} ATTENDANCE_ENTRY_DELETE {Время не удалено: {target}} other {Ваш ответ не применён}}",
       "noReason": "Его не удалось применить."
     },
     "datedRoleFailed": {
@@ -534,6 +534,10 @@
     "trialExtended": {
       "title": "Пробный период продлён",
       "message": "{what, select, both {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} и {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}} days {Ещё {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}} other {Ещё {credits, plural, one {# кредит} few {# кредита} many {# кредитов} other {# кредита}}}} в пробном периоде.{hasUntil, select, yes { Теперь он заканчивается {until}.} other {}}"
+    },
+    "hoursReminded": {
+      "title": "Запишите часы",
+      "message": "{count, plural, one {Нет часов за {days}.} few {# дня без часов: {days}.} many {# дней без часов: {days}.} other {# дня без часов: {days}.}} Запишите их до закрытия периода."
     }
   },
   "unsubscribe": {

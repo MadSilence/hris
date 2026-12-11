@@ -355,7 +355,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -534,6 +534,10 @@
     "trialExtended": {
       "title": "Trial extended",
       "message": "{what, select, both {{days, plural, one {# more day} other {# more days}} and {credits, plural, one {# credit} other {# credits}}} days {{days, plural, one {# more day} other {# more days}}} other {{credits, plural, one {# more credit} other {# more credits}}}} in your trial.{hasUntil, select, yes { It now ends on {until}.} other {}}"
+    },
+    "hoursReminded": {
+      "title": "Log your hours",
+      "message": "{count, plural, one {You have no hours on {days}.} other {You have # days with no hours, {days}.}} Log them before the period closes."
     }
   },
   "unsubscribe": {

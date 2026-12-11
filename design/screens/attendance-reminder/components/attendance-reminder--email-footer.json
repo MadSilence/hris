@@ -1,0 +1,66 @@
+{
+ "size": [
+  509,
+  80
+ ],
+ "bg": "rgba(0, 0, 0, 0)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "0px",
+ "padding": "0px",
+ "gap": "4px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "img.wm",
+   "text": "",
+   "box": [
+    210,
+    0,
+    89,
+    26
+   ],
+   "font": "26px/30px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p",
+   "text": "Sent by noddo on behalf of Acme",
+   "box": [
+    144,
+    36,
+    221,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p.t",
+   "text": "Acme · 12 Main Street, Warsaw · You get this because Acme ke",
+   "box": [
+    0,
+    60,
+    509,
+    20
+   ],
+   "font": "13px/20px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

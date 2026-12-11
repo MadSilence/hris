@@ -65,7 +65,9 @@ export const problems = (text: string, ext: string): string[] => {
 const trackedFiles = (): string[] =>
   execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
     .split("\n")
-    .filter((f) => EXTENSIONS.has(path.extname(f)) && !SKIP.some((p) => f.startsWith(p)));
+    .filter((f) => EXTENSIONS.has(path.extname(f)) && !SKIP.some((p) => f.startsWith(p)))
+    // A file deleted and not yet committed is still listed; it has no comment left to check.
+    .filter((f) => fs.existsSync(path.join(ROOT, f)));
 
 describe("comments cite no document and tell no story", () => {
   it("finds nothing in the code", () => {

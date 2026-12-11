@@ -242,7 +242,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
         <div className="flex items-center gap-1.5">
           <Popover open={open} onOpenChange={openChange}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="secondary" className="gap-1.5">
+              <Button type="button" variant="secondary" className="gap-1.5 rounded-pill">
                 <Icon icon={FilterHorizontalIcon} size="sm" />
                 {t("audience.filter.button")}
                 {filterCount > 0 && (

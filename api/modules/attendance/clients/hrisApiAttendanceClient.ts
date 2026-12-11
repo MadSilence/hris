@@ -6,7 +6,13 @@ import type {
   AttendanceEntryWriteRequest,
   AttendanceExportRequest,
   AttendanceLog,
+  AttendanceMyWeek,
+  AttendancePayPeriod,
   AttendancePeriod,
+  AttendanceRemindRequest,
+  AttendanceRemindResult,
+  AttendanceView,
+  AttendanceViewPayload,
   AttendanceReportPage,
   AttendanceReportRequest,
   WorkSchedule,
@@ -46,6 +52,39 @@ export class HrisApiAttendanceClient {
   /** The file, unread — Java names it and the route streams it through. */
   public async exportReport(body: AttendanceExportRequest & { format: "csv" | "xlsx" }): Promise<Response> {
     return hrisApiClient.postForBinary("/attendance/export", body);
+  }
+
+  public async payPeriod(date?: string | null): Promise<AttendancePayPeriod> {
+    const query = date ? `?${new URLSearchParams({ date }).toString()}` : "";
+    return hrisApiClient.get<AttendancePayPeriod>(`/attendance/period${query}`);
+  }
+
+  public async remind(body: AttendanceRemindRequest): Promise<AttendanceRemindResult> {
+    return hrisApiClient.post<AttendanceRemindResult>("/attendance/reminders", body as unknown as Record<string, unknown>);
+  }
+
+  public async myWeek(): Promise<AttendanceMyWeek> {
+    return hrisApiClient.get<AttendanceMyWeek>("/me/attendance/week");
+  }
+
+  public async views(): Promise<AttendanceView[]> {
+    return hrisApiClient.get<AttendanceView[]>("/attendance-views");
+  }
+
+  public async createView(body: { name: string; payload: AttendanceViewPayload }): Promise<AttendanceView> {
+    return hrisApiClient.post<AttendanceView>("/attendance-views/create", body);
+  }
+
+  public async updateView(id: string, body: { name: string; payload: AttendanceViewPayload }): Promise<AttendanceView> {
+    return hrisApiClient.patch<AttendanceView, { name: string; payload: AttendanceViewPayload }>(`/attendance-views/${id}`, body);
+  }
+
+  public async reorderViews(ids: string[]): Promise<AttendanceView[]> {
+    return hrisApiClient.post<AttendanceView[]>("/attendance-views/reorder", { ids });
+  }
+
+  public async removeView(id: string): Promise<void> {
+    return hrisApiClient.post<void>(`/attendance-views/${id}/delete`);
   }
 
   public async workSchedules(userId: string): Promise<WorkSchedule[]> {

@@ -1,0 +1,729 @@
+{
+ "size": [
+  340,
+  584
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "1px solid rgb(234, 234, 236)",
+ "radius": "16px",
+ "padding": "20px",
+ "gap": "14px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.lf2",
+   "text": "",
+   "box": [
+    21,
+    21,
+    298,
+    542
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "20px"
+  },
+  {
+   "el": "div.lf2-t",
+   "text": "",
+   "box": [
+    21,
+    21,
+    298,
+    68
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    21,
+    21,
+    266,
+    68
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "2px"
+  },
+  {
+   "el": "span",
+   "text": "Log hours",
+   "box": [
+    21,
+    21,
+    266,
+    16
+   ],
+   "font": "12px/16px 500",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "b",
+   "text": "23 Nov – 9 Dec",
+   "box": [
+    21,
+    39,
+    266,
+    28
+   ],
+   "font": "20px/28px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "em",
+   "text": "13 working days",
+   "box": [
+    21,
+    69,
+    266,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.gh.ico.sm",
+   "text": "",
+   "box": [
+    287,
+    21,
+    32,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    295,
+    29,
+    16,
+    16
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    299,
+    33,
+    8,
+    8
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.lch",
+   "text": "",
+   "box": [
+    21,
+    109,
+    298,
+    32
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "span",
+   "text": "Full day",
+   "box": [
+    21,
+    109,
+    78,
+    32
+   ],
+   "font": "13px/30px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px 14px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "Half day",
+   "box": [
+    107,
+    109,
+    81,
+    32
+   ],
+   "font": "13px/30px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px 14px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "1 hour",
+   "box": [
+    196,
+    109,
+    67,
+    32
+   ],
+   "font": "13px/30px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "999px",
+   "padding": "0px 14px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.lf-two",
+   "text": "",
+   "box": [
+    21,
+    161,
+    298,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "12px"
+  },
+  {
+   "el": "div.lf-f",
+   "text": "",
+   "box": [
+    21,
+    161,
+    143,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "From",
+   "box": [
+    21,
+    161,
+    143,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.lf-in",
+   "text": "09:00",
+   "box": [
+    21,
+    185,
+    143,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.lf-f",
+   "text": "",
+   "box": [
+    176,
+    161,
+    143,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "To",
+   "box": [
+    176,
+    161,
+    143,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.lf-in",
+   "text": "13:00",
+   "box": [
+    176,
+    185,
+    143,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    21,
+    245,
+    298,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "div.lf-two",
+   "text": "",
+   "box": [
+    21,
+    245,
+    258,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "12px"
+  },
+  {
+   "el": "div.lf-f",
+   "text": "",
+   "box": [
+    21,
+    245,
+    123,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "From",
+   "box": [
+    21,
+    245,
+    123,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.lf-in",
+   "text": "13:30",
+   "box": [
+    21,
+    269,
+    123,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.lf-f",
+   "text": "",
+   "box": [
+    156,
+    245,
+    123,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "To",
+   "box": [
+    156,
+    245,
+    123,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.lf-in",
+   "text": "17:30",
+   "box": [
+    156,
+    269,
+    123,
+    40
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "0px 12px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.gh.ico.sm",
+   "text": "",
+   "box": [
+    287,
+    273,
+    32,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    295,
+    281,
+    16,
+    16
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    299,
+    285,
+    8,
+    8
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.gh.sm.qa-gh",
+   "text": "Add time",
+   "box": [
+    13,
+    323,
+    104,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    26,
+    331,
+    16,
+    16
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    34,
+    334,
+    0,
+    11
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    29,
+    339,
+    11,
+    0
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.lf-f",
+   "text": "",
+   "box": [
+    21,
+    375,
+    298,
+    88
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "6px"
+  },
+  {
+   "el": "label",
+   "text": "Note",
+   "box": [
+    21,
+    375,
+    298,
+    18
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "optional",
+   "box": [
+    54,
+    376,
+    49,
+    16
+   ],
+   "font": "13px/18px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.lf-in.ph",
+   "text": "",
+   "box": [
+    21,
+    399,
+    298,
+    64
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px solid rgb(218, 218, 223)",
+   "radius": "10px",
+   "padding": "10px 12px 0px",
+   "gap": "20px"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    21,
+    483,
+    298,
+    80
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.pri",
+   "text": "Log 104 hours",
+   "box": [
+    21,
+    483,
+    298,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(110, 22, 48)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "el": "button.btn.gh",
+   "text": "Cancel",
+   "box": [
+    21,
+    527,
+    298,
+    36
+   ],
+   "font": "14px/20px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  }
+ ]
+}

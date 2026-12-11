@@ -90,7 +90,7 @@ export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; us
     <SalaryCard
       title={t("period.current")}
       aside={<span className="text-label font-normal text-tertiary">{periodLabel(period)}</span>}
-      link={period.tracksAttendance ? <CardLink href={`/organization/people/${userId}/attendance?month=${period.periodStart.slice(0, 7)}`}>{t("period.attendance")}</CardLink> : null}
+      link={period.tracksAttendance ? <CardLink href={`/organization/people/${userId}/attendance?day=${period.periodStart}`}>{t("period.attendance")}</CardLink> : null}
     >
       <div className="flex flex-col gap-3">
         <ScrollFade className="max-h-66 rounded-task-column bg-subtle px-4 py-1.5">

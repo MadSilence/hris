@@ -1,0 +1,32 @@
+{
+ "size": [
+  234,
+  32
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "1px solid rgb(234, 234, 236)",
+ "radius": "8px",
+ "padding": "6px 10px",
+ "gap": "normal",
+ "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+ "font": "Inter 13px/18px 400",
+ "children": [
+  {
+   "el": "b",
+   "text": "Wed, 9 Dec",
+   "box": [
+    11,
+    8,
+    72,
+    16
+   ],
+   "font": "13px/18px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

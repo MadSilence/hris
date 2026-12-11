@@ -9,13 +9,15 @@ import {
 export default function AttendanceTabPage() {
   const params = useParams();
   const userId = params.id as string;
-  const month = useSearchParams().get("month") ?? undefined;
+  const search = useSearchParams();
+  const day = search.get("day") ?? undefined;
+  const openLog = search.get("log") === "1";
 
   return (
     <ProfileCapabilityGate userId={userId} resource="PEOPLE.ATTENDANCE">
       {/* The tab scrolls here rather than on the page, which the profile shell clips. */}
       <div className="h-full w-full overflow-y-auto pb-2">
-        <PersonAttendanceTab userId={userId} initialMonth={month}/>
+        <PersonAttendanceTab userId={userId} initialDay={day} openLog={openLog}/>
       </div>
     </ProfileCapabilityGate>
   );

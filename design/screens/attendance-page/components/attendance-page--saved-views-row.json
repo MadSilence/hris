@@ -1,0 +1,236 @@
+{
+ "size": [
+  1470,
+  56
+ ],
+ "bg": "rgba(0, 0, 0, 0)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "0px",
+ "padding": "24px 48px 0px",
+ "gap": "4px",
+ "shadow": "none",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "span.vt.on",
+   "text": "Everyone",
+   "box": [
+    48,
+    24,
+    106,
+    32
+   ],
+   "font": "13px/18px 600",
+   "color": "rgb(110, 22, 48)",
+   "bg": "color(srgb 0.965882 0.945176 0.951294)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "span.vn",
+   "text": "12",
+   "box": [
+    125,
+    31,
+    17,
+    18
+   ],
+   "font": "13px/18px 400",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.vt",
+   "text": "My team",
+   "box": [
+    158,
+    24,
+    92,
+    32
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "span.vn",
+   "text": "5",
+   "box": [
+    230,
+    31,
+    8,
+    18
+   ],
+   "font": "13px/18px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.vt",
+   "text": "Design",
+   "box": [
+    254,
+    24,
+    82,
+    32
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "span.vn",
+   "text": "3",
+   "box": [
+    316,
+    31,
+    8,
+    18
+   ],
+   "font": "13px/18px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.vt",
+   "text": "Part-time",
+   "box": [
+    340,
+    24,
+    96,
+    32
+   ],
+   "font": "13px/18px 500",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "999px",
+   "padding": "0px 12px",
+   "gap": "6px"
+  },
+  {
+   "el": "span.vn",
+   "text": "1",
+   "box": [
+    416,
+    31,
+    8,
+    18
+   ],
+   "font": "13px/18px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "",
+   "box": [
+    449,
+    30,
+    1,
+    20
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(234, 234, 236)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "button.btn.gh.sm",
+   "text": "Save as a view",
+   "box": [
+    462,
+    24,
+    142,
+    32
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 12px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    475,
+    32,
+    16,
+    16
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    483,
+    35,
+    0,
+    11
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    477,
+    40,
+    11,
+    0
+   ],
+   "font": "13px/20px 500",
+   "color": "rgb(110, 22, 48)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(110, 22, 48)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

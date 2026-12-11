@@ -211,3 +211,21 @@ Written out in `handoffs/2026-12-10-answers-to-design/ANSWERS-2026-12-10.md`: ei
 sixteen on Reports (DR-1–DR-16), each with what is built meanwhile. The screens are `built`; each spec's "Built" says
 what differs.
 **Blocks:** nothing
+
+## Q-77 — Everything open for Ulia on 10 Dec · attendance-*, profile-attendance, home-widget-my-time, reports-*, org-chart, several · from code · 2026-12-10
+Written out in `handoffs/2026-12-10-questions-to-design/QUESTIONS-2026-12-10.md` — one document for the day: the
+Attendance round taken in (what the owners decided on it, and AT-1 – AT-7: who is tracked, where the pay period's
+first day is set, "Logged by", the over-norm line, the reminder, the 12-hour clock, the package's old chart tokens),
+Q-76's Reports and Org chart questions gathered in, and nine from today's builds and walks (C-1 – C-9).
+**Blocks:** nothing — the Attendance screens are built around the defaults named there
+
+## Q-78 — Attendance built; three questions back · attendance-reminder, profile-attendance, home-widget-my-time · from code · 2026-12-11
+1. **The reminder email's picture has no words.** R01's sheet writes "No hours" in its pills; a word in a picture needs
+   one image per language, so the built picture puts a clock in each pending pill. Is a clock right, or would you rather
+   draw it another way that carries no text?
+2. **"‹ Attendance" sits at the top of the tab**, over the left card, not over the profile's header: the header belongs
+   to every profile tab. Fine there, or should every tab reached from a list get the back link over the header?
+3. **My time for a person whose hours are not counted.** Until the catalogue can tell, such a person who adds the
+   widget sees the empty state "Your hours aren't counted" · "Nothing is expected of you here." Do you want to draw it,
+   or is it enough that the widget will not be offered to them?
+**Blocks:** nothing — each is built with the default named

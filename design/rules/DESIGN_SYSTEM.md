@@ -214,6 +214,9 @@ package's own values.
 - **The decision bar** ("Waiting on you" above a profile's tabs) is its own component, not a Banner.
 - **Tabs are a segmented track, not an underline** (the designers' T1; `components/desact/tabs.tsx`, every
   tab row in the product). SPEC § 13.6 still draws the underline — for the next package version.
+- **The Filter button is a pill** (Ulia, product-wide): the toolbar's Filter — `audience/FilterPopover` and the
+  picker's own in `audience/PeoplePicker` — is `rounded-pill`, the radius of the chips it makes and the saved-view
+  pills, so they read as one group. The only button with that radius; Search, Group, Columns, Export, Share keep theirs.
 
 From the designers' rules of 25–30 Nov (`hris/design/handoffs/2026-11-30-fixes-and-rules/RULES-2026-11-30.md`, `DECISIONS.md` § "Design system and UI consistency"):
 

@@ -1,0 +1,457 @@
+{
+ "size": [
+  600,
+  539
+ ],
+ "bg": "rgb(255, 255, 255)",
+ "border": "0px none rgb(11, 11, 12)",
+ "radius": "20px",
+ "padding": "0px",
+ "gap": "normal",
+ "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px",
+ "font": "Inter 14px/20px 400",
+ "children": [
+  {
+   "el": "div.mband.m2",
+   "text": "",
+   "box": [
+    0,
+    0,
+    600,
+    264
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(74, 42, 96)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "32px 40px 0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span.mlogo",
+   "text": "Acme",
+   "box": [
+    40,
+    32,
+    520,
+    36
+   ],
+   "font": "18px/24px 600",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "10px"
+  },
+  {
+   "el": "span.lt",
+   "text": "",
+   "box": [
+    40,
+    32,
+    36,
+    36
+   ],
+   "font": "18px/24px 600",
+   "color": "rgb(74, 42, 96)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "0px none rgb(74, 42, 96)",
+   "radius": "8px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    47,
+    39,
+    22,
+    22
+   ],
+   "font": "18px/24px 600",
+   "color": "rgb(74, 42, 96)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(74, 42, 96)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    50,
+    45,
+    16,
+    9
+   ],
+   "font": "18px/24px 600",
+   "color": "rgb(74, 42, 96)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(74, 42, 96)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    54,
+    56,
+    8,
+    0
+   ],
+   "font": "18px/24px 600",
+   "color": "rgb(74, 42, 96)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(74, 42, 96)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.mpaper",
+   "text": "",
+   "box": [
+    130,
+    96,
+    340,
+    168
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(255, 255, 255)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "10px 10px 0px 0px",
+   "padding": "24px 28px 0px",
+   "gap": "0px"
+  },
+  {
+   "el": "i.l1",
+   "text": "",
+   "box": [
+    158,
+    120,
+    156,
+    8
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(218, 218, 223)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "3px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    158,
+    140,
+    284,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(234, 234, 236)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    158,
+    156,
+    96,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "3px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    386,
+    156,
+    56,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "3px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    158,
+    176,
+    284,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(234, 234, 236)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    158,
+    192,
+    84,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "3px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "No hours",
+   "box": [
+    368,
+    183,
+    74,
+    24
+   ],
+   "font": "12px/21px 500",
+   "color": "rgb(122, 72, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px dashed color(srgb 0.687059 0.569412 0.4)",
+   "radius": "999px",
+   "padding": "0px 10px",
+   "gap": "normal"
+  },
+  {
+   "el": "div",
+   "text": "",
+   "box": [
+    158,
+    212,
+    284,
+    36
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(234, 234, 236)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "i",
+   "text": "",
+   "box": [
+    158,
+    228,
+    110,
+    6
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgb(243, 243, 245)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "3px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "span",
+   "text": "No hours",
+   "box": [
+    368,
+    219,
+    74,
+    24
+   ],
+   "font": "12px/21px 500",
+   "color": "rgb(122, 72, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px dashed color(srgb 0.687059 0.569412 0.4)",
+   "radius": "999px",
+   "padding": "0px 10px",
+   "gap": "normal"
+  },
+  {
+   "el": "div.mbody",
+   "text": "",
+   "box": [
+    0,
+    264,
+    600,
+    275
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "32px 40px",
+   "gap": "20px"
+  },
+  {
+   "el": "h2.mh2",
+   "text": "A reminder to log your hours",
+   "box": [
+    40,
+    296,
+    520,
+    34
+   ],
+   "font": "28px/34px 600",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p",
+   "text": "have no hours yet: Thu, 5 Nov and Fri, 6 Nov.",
+   "box": [
+    40,
+    350,
+    520,
+    26
+   ],
+   "font": "16px/26px 400",
+   "color": "rgb(69, 69, 74)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(69, 69, 74)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "b",
+   "text": "2 days",
+   "box": [
+    40,
+    353,
+    52,
+    20
+   ],
+   "font": "16px/26px 700",
+   "color": "rgb(11, 11, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(11, 11, 12)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "a.btn.pri.mbtn",
+   "text": "Log hours",
+   "box": [
+    40,
+    396,
+    140,
+    48
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgb(74, 42, 96)",
+   "border": "1px solid rgba(0, 0, 0, 0)",
+   "radius": "8px",
+   "padding": "0px 24px",
+   "gap": "8px"
+  },
+  {
+   "el": "svg",
+   "text": "",
+   "box": [
+    139,
+    412,
+    16,
+    16
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "path",
+   "text": "",
+   "box": [
+    145,
+    416,
+    4,
+    8
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(255, 255, 255)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "hr",
+   "text": "",
+   "box": [
+    40,
+    464,
+    520,
+    1
+   ],
+   "font": "14px/20px 400",
+   "color": "rgb(128, 128, 128)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "1px solid rgb(234, 234, 236)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  },
+  {
+   "el": "p.msmall",
+   "text": "You get one reminder a day at most.",
+   "box": [
+    40,
+    485,
+    520,
+    22
+   ],
+   "font": "14px/22px 400",
+   "color": "rgb(107, 107, 112)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "0px none rgb(107, 107, 112)",
+   "radius": "0px",
+   "padding": "0px",
+   "gap": "normal"
+  }
+ ]
+}

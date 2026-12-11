@@ -1,10 +1,21 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import type { AttendanceEntry } from "@/models/attendance";
+import type {
+  AttendanceEntry,
+  AttendanceRemindRequest,
+  AttendanceRemindResult,
+  AttendanceView,
+  AttendanceViewPayload,
+} from "@/models/attendance";
 import {
+  createAttendanceViewAction,
+  deleteAttendanceViewAction,
+  remindAttendanceAction,
+  reorderAttendanceViewsAction,
+  updateAttendanceViewAction,
   amendAttendanceAction,
   logAttendanceAction,
   removeAttendanceAction,
@@ -13,6 +24,7 @@ import {
   type RemoveAttendanceInput,
 } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "./useAttendanceQueries";
+import { attendanceQueryKeys } from "./attendanceQueryKeys";
 
 /** Thrown with the action's envelope intact, so the form can show the refusal beside its inputs, field-bound ones under their field. */
 export class AttendanceActionError extends Error {
@@ -56,4 +68,38 @@ export const useRemoveAttendance = () => {
       void invalidate();
     },
   });
+};
+
+/** Remind and Remind all. The grid re-reads, so the rows say "Reminded today". */
+export const useRemindAttendance = () => {
+  const invalidate = useInvalidateAttendance();
+  return useMutation<AttendanceRemindResult, Error, AttendanceRemindRequest>({
+    mutationFn: async (input) => unwrap(await remindAttendanceAction(input)),
+    onSuccess: () => {
+      void invalidate();
+    },
+  });
+};
+
+export const useAttendanceViewMutations = () => {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.views });
+
+  const create = useMutation<AttendanceView, Error, { name: string; payload: AttendanceViewPayload }>({
+    mutationFn: async (input) => unwrap(await createAttendanceViewAction(input)),
+    onSuccess: () => void invalidate(),
+  });
+  const update = useMutation<AttendanceView, Error, { id: string; name: string; payload: AttendanceViewPayload }>({
+    mutationFn: async (input) => unwrap(await updateAttendanceViewAction(input)),
+    onSuccess: () => void invalidate(),
+  });
+  const remove = useMutation<null, Error, string>({
+    mutationFn: async (id) => unwrap(await deleteAttendanceViewAction(id)),
+    onSuccess: () => void invalidate(),
+  });
+  const reorder = useMutation<AttendanceView[], Error, string[]>({
+    mutationFn: async (ids) => unwrap(await reorderAttendanceViewsAction(ids)),
+    onSuccess: (views) => queryClient.setQueryData(attendanceQueryKeys.views, views),
+  });
+  return { create, update, remove, reorder };
 };

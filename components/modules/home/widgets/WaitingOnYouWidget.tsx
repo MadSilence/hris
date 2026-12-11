@@ -9,6 +9,7 @@ import {
   ArrowLeft02Icon,
   Calendar03Icon,
   CancelCircleIcon,
+  Clock01Icon,
   FileTextIcon,
   FlashIcon,
   SignatureIcon,
@@ -71,6 +72,7 @@ const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   REVIEW: StarIcon,
   AGREE: FileTextIcon,
   SIGN: SignatureIcon,
+  HOURS: Clock01Icon,
   FAILED_RUN: CancelCircleIcon,
 };
 
@@ -86,6 +88,7 @@ const useDeck = () => {
   const settings = useUserSettings();
   const canSeeAutomations = useCanAccess("SETTINGS.AUTOMATIONS", "VIEW");
   const waiting = useWaitingOnMe();
+  const me = useCurrentUser();
   const week = useAutomationsWeek(canSeeAutomations);
   const save = useSaveHomeSettings();
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -104,9 +107,11 @@ const useDeck = () => {
         failedRuns: week.data?.failedToday ?? [],
         agreements: waiting.data?.agreements ?? [],
         envelopes: waiting.data?.envelopes ?? [],
+        hours: waiting.data?.hours ?? null,
+        userId: me.userId,
         skipped,
       }).filter((card) => !answered.includes(card.key)),
-    [waiting.data, week.data, skipped, answered],
+    [waiting.data, week.data, skipped, answered, me.userId],
   );
 
   const keep = (next: string[]) => {
@@ -197,6 +202,8 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
       return `/hub/handbook/${card.agreement.pageId}`;
     case "SIGN":
       return `/documents/sign/${card.envelope.id}`;
+    case "HOURS":
+      return `/organization/people/${card.userId}/attendance?${new URLSearchParams({ day: card.hours.days[0], log: "1" }).toString()}`;
     case "TASK":
       // A signature waiting: Sign opens the signing screen, not the task list.
       if (card.task.kind === "SIGN" && card.task.envelopeId) return `/documents/sign/${card.task.envelopeId}`;
@@ -460,6 +467,22 @@ const DecisionCard: React.FC<{
     actions = (
       <Button asChild size="sm" tabIndex={tab}>
         <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.readAndAgree")}</Link>
+      </Button>
+    );
+  } else if (card.kind === "HOURS") {
+    // Nobody is named: not who pressed Remind, not who sent it.
+    const days = card.hours.days;
+    header = <CardHeader name={t("waitingOnYou.hours.title")} line={t("waitingOnYou.hours.reminder")} />;
+    when = dates.day(card.hours.remindedOn, { lowercase: true, hideYear: true });
+    main = t("waitingOnYou.hours.missing", { count: days.length });
+    under = (
+      <p className="mt-0.5 line-clamp-2 text-label font-normal text-tertiary">
+        {days.map((day) => dates.date(day, { weekday: true, hideYear: true })).join(", ")}
+      </p>
+    );
+    actions = (
+      <Button asChild size="sm" tabIndex={tab}>
+        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.hours.log")}</Link>
       </Button>
     );
   } else if (card.kind === "SIGN") {
@@ -745,7 +768,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         ? card.agreement.title
         : card.kind === "SIGN"
           ? card.envelope.title
-          : card.task.title;
+          : card.kind === "HOURS"
+            ? t("waitingOnYou.hours.title")
+            : card.task.title;
   // "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
   const type = leave ? typeWord(policyName, locale) : "";
   const line = leave
@@ -764,7 +789,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
       ? t("waitingOnYou.kinds.agree")
       : card.kind === "SIGN"
         ? t("waitingOnYou.kinds.sign")
-        : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
+        : card.kind === "HOURS"
+          ? t("waitingOnYou.hours.missing", { count: card.hours.days.length })
+          : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
   return (
     <li>
       <Link
