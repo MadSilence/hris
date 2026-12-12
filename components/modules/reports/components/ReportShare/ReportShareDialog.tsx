@@ -327,8 +327,11 @@ const ReportPublicLink: React.FC<{
   const restore = useRestoreReportPublication();
   const changeEnd = useChangeReportPublicationEnd();
   const [pickingEnd, setPickingEnd] = React.useState(false);
+  const { userId } = useCurrentUser();
 
   const live = liveLinkOf(publications.data);
+  // Closing what you opened stays possible after losing MANAGE; the server lets the publisher revoke their own.
+  const canTurnOff = canPublish || (live != null && live.publishedBy === userId);
   const fields = fieldsOfDefinition(definition);
   const sensitive = sensitiveFieldsOf(fields, dataset.data?.fields);
   const pay = measuresPay(definition);
@@ -389,7 +392,11 @@ const ReportPublicLink: React.FC<{
     const id = live.id;
     revoke.mutate(id, {
       onError: showError,
-      onSuccess: () => showUndoToast({ message: t("publicLink.turnedOff"), onUndo: () => restore.mutateAsync(id) }),
+      // Undo turns the link back on, which only MANAGE may do: a publisher without it gets no Undo that would fail.
+      onSuccess: () =>
+        canPublish
+          ? showUndoToast({ message: t("publicLink.turnedOff"), onUndo: () => restore.mutateAsync(id) })
+          : showSuccess(t("publicLink.turnedOff")),
     });
   };
 
@@ -426,7 +433,7 @@ const ReportPublicLink: React.FC<{
               <Icon icon={Copy01Icon} size="sm" />
               {t("copy")}
             </Button>
-            {canPublish ? (
+            {canTurnOff ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={t("publicLink.menu")}>
@@ -434,8 +441,14 @@ const ReportPublicLink: React.FC<{
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-48">
-                  <DropdownMenuItem onSelect={() => setPickingEnd(true)}>{t("publicLink.changeEnd")}</DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                  {canPublish ? (
+                    <>
+                      <DropdownMenuItem onSelect={() => setPickingEnd(true)}>
+                        {t("publicLink.changeEnd")}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  ) : null}
                   <DropdownMenuItem variant="destructive" onSelect={turnOff}>
                     {t("publicLink.turnOff")}
                   </DropdownMenuItem>

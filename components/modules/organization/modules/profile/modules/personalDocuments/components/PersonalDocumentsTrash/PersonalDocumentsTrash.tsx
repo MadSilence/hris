@@ -39,6 +39,16 @@ import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 
 const trashKey = (userId: string) => ["DOCUMENTS_TRASH", userId];
 
+/** The person's trashed documents; the container asks only to know whether there are any. */
+export const useDocumentTrash = (userId: string, enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<DocumentDTO[]>({
+    queryKey: trashKey(userId),
+    queryFn: () => internalApiClient.get<DocumentDTO[]>(`/documents/users/${userId}/trash`),
+    enabled,
+  });
+};
+
 const messageOf = (error: unknown): string | null =>
   error instanceof Error ? error.message : null;
 
@@ -58,14 +68,10 @@ export const PersonalDocumentsTrash: FC<{
   const t = useTranslations("organization");
   const shortDates = useShortDates();
   const tCommon = useTranslations("common");
-  const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
   const invalidateDocuments = useInvalidateDocumentsContentQuery();
 
-  const { data, isLoading, error } = useQuery<DocumentDTO[]>({
-    queryKey: trashKey(userId),
-    queryFn: () => internalApiClient.get<DocumentDTO[]>(`/documents/users/${userId}/trash`),
-  });
+  const { data, isLoading, error } = useDocumentTrash(userId);
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: trashKey(userId) });

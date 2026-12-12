@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
+import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NoResults } from "@/components/feedback/EmptyState";
@@ -145,7 +146,7 @@ export const NewAutomationDialog: React.FC<{
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {shown.map((template) => (
                 <li key={template.key} className="flex">
-                  <TemplateCard template={template} />
+                  <TemplateCard template={template} canUse />
                 </li>
               ))}
             </ul>
@@ -162,8 +163,11 @@ export const NewAutomationDialog: React.FC<{
   );
 };
 
-/** The Templates tab of Agents & flows: the same templates as the dialog, searched and by category, on the page. */
-export const TemplatesTab: React.FC = () => {
+/**
+ * The Templates tab of Agents & flows: the same templates as the dialog, searched and by category, on the page. A reader
+ * who may not create automations browses them; a card opens nothing they could save.
+ */
+export const TemplatesTab: React.FC<{ canUse?: boolean }> = ({ canUse = true }) => {
   const t = useTranslations("automationsList");
   const tCommon = useTranslations("common");
   const [category, setCategory] = React.useState<TemplateCategory | null>(null);
@@ -197,7 +201,7 @@ export const TemplatesTab: React.FC = () => {
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
           {shown.map((template) => (
             <li key={template.key} className="flex">
-              <TemplateCard template={template} />
+              <TemplateCard template={template} canUse={canUse} />
             </li>
           ))}
         </ul>
@@ -207,16 +211,14 @@ export const TemplatesTab: React.FC = () => {
 };
 
 /** A template: its category, its name, what starts it and what it does. */
-const TemplateCard: React.FC<{ template: AutomationTemplate }> = ({ template }) => {
+const TemplateCard: React.FC<{ template: AutomationTemplate; canUse: boolean }> = ({ template, canUse }) => {
   const t = useTranslations("automationsList");
   const words = useAutomationWords();
   const trigger = template.definition.trigger;
   const firstStep = template.definition.steps[0] ?? null;
-  return (
-    <Link
-      href={automationsHref.newFromTemplate(template.key)}
-      className="flex w-full flex-col gap-2.5 rounded-card border border-divider bg-card p-4 text-left no-underline shadow-card transition-colors duration-(--duration-hover) hover:border-strong hover:bg-subtle focus-visible:shadow-focus focus-visible:outline-none"
-    >
+  const card = "flex w-full flex-col gap-2.5 rounded-card border border-divider bg-card p-4 text-left no-underline shadow-card";
+  const content = (
+    <>
       <span className="text-hint text-tertiary">
         {isKnownCategory(template.category) ? t(`newDialog.categories.${template.category}`) : template.category}
       </span>
@@ -237,7 +239,17 @@ const TemplateCard: React.FC<{ template: AutomationTemplate }> = ({ template }) 
           </span>
         ) : null}
       </span>
+    </>
+  );
+  return canUse ? (
+    <Link
+      href={automationsHref.newFromTemplate(template.key)}
+      className={cn(card, "transition-colors duration-(--duration-hover) hover:border-strong hover:bg-subtle focus-visible:shadow-focus focus-visible:outline-none")}
+    >
+      {content}
     </Link>
+  ) : (
+    <div className={card}>{content}</div>
   );
 };
 

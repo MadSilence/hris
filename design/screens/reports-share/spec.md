@@ -130,4 +130,4 @@ None.
 ## Built
 - **Where to see it:** Share on a report card or window; the public page at `/report-link/<token>`. Code: `components/ui/ShareDialog/` (the product's one window), `components/modules/reports/components/ReportShare/`, `…/PublicReport/`. Saved views and the calendar use the same window.
 - **Differs from the design:** Create link only with `REPORTS.REPORT` MANAGE; the second yes covers names, money and sensitive fields. Remove and Turn off link are undone from their toast. The public page title is 24/32 (no 28/36 role). The sharing warning is a note line (DR-3). A saved view's window has no people (views are not granted to people) and its link row says "Link to this view".
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — Share on a ready report, on the demo company.

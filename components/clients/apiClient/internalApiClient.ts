@@ -1,5 +1,6 @@
 import {
   ApiErrorInit,
+  BackendUnavailableError,
   BadRequestError,
   ConflictError,
   NotEntitledError,
@@ -16,6 +17,16 @@ import {
  * a route that decodes the cookie locally answers "alive" for any cookie.
  */
 const SESSION_PROBE_PATH = "/api/me/access";
+
+/** A fetch that never got an answer rejects with the browser's own words ("Failed to fetch"), written for nobody. */
+const reach = async (url: string, init: RequestInit): Promise<Response> => {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new BackendUnavailableError(`Could not reach ${url}`);
+  }
+};
 let sessionProbe: Promise<boolean> | null = null;
 
 const REFRESH_PATH = "/api/auth/refresh";
@@ -95,10 +106,10 @@ export class InternalApiClient {
 
   public async fetch(path: string, init?: RequestInit): Promise<Response> {
     const url = this.basePath + this.apiPath + path;
-    let response = await fetch(url, { ...init, credentials: "same-origin" });
+    let response = await reach(url, { ...init, credentials: "same-origin" });
 
     if (response.status === 401 && (await this.shouldRetryAfterRefresh(path))) {
-      response = await fetch(url, { ...init, credentials: "same-origin" });
+      response = await reach(url, { ...init, credentials: "same-origin" });
     }
 
     await this.throwIfError(response, path, init?.method ?? "GET");
@@ -155,7 +166,7 @@ export class InternalApiClient {
     if (hasBody) headers["Content-Type"] = "application/json";
 
     const send = () =>
-      fetch(url, {
+      reach(url, {
         method,
         headers,
         body: hasBody ? JSON.stringify(body) : undefined,

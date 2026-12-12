@@ -216,7 +216,7 @@ export const AttendanceGrid: FC<Props> = ({
       ref={box}
       role="table"
       data-fade={fade}
-      className="group/grid -mb-(--page-padding-y) min-h-0 flex-1 overflow-auto pb-(--page-padding-y)"
+      className="group/grid @container -mb-(--page-padding-y) min-h-0 flex-1 overflow-auto pb-(--page-padding-y)"
     >
       <div className="w-fit min-w-full">
         <div role="row" className="sticky top-0 z-20 flex items-end border-b border-divider bg-card pb-2">
@@ -249,7 +249,8 @@ export const AttendanceGrid: FC<Props> = ({
         {isLoading ? (
           <SkeletonRows days={dates.length} column={column} />
         ) : nothing ? (
-          <div className="py-12">{empty}</div>
+          // Held to the visible width: centred on a grid wider than the box, the message is cut at its edge.
+          <div className="sticky left-0 w-[100cqw] py-12">{empty}</div>
         ) : (
           groups.map((group) => (
             <Fragment key={group.key}>

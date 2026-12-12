@@ -65,6 +65,13 @@ describe("chart data", () => {
     expect(data.series[0].values[3]).toEqual({ value: null, suppressed: true });
   });
 
+  it("hides Other when a group folded into it is hidden, rather than adding it as zero", () => {
+    const pivoted = pivot(headcountByDepartment(9), { axis: 0 });
+    const values = pivoted.series[0].values.map((v, i) => (i >= 6 ? { value: null, suppressed: true } : v));
+    const data = foldRows({ ...pivoted, series: [{ ...pivoted.series[0], values }] }, 6, "headcount");
+    expect(data.series[0].values[5]).toEqual({ value: null, suppressed: true });
+  });
+
   it("says a run with no rows has nothing to show", () => {
     expect(hasNoData(emptyResult())).toBe(true);
     expect(hasNoData(headcountByDepartment())).toBe(false);

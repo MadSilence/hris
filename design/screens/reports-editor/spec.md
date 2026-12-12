@@ -222,4 +222,4 @@ Q-R10 only (the engine keeps each period as a relative date) — it does not blo
 ## Built
 - **Where to see it:** New report on `/reports` and empty Mine; Edit in the report window. Code: `components/modules/reports/editor/`.
 - **Differs from the design:** Settings only — no noddo AI box or line (by decision). "Number of people with a value" is left out. Grouped lists are selects without a search inside. One day is hidden for flow and module measures. Save report is absent until there is something to save (DR-10); such a report closes without the leave question (DR-9).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — New report, the template picker, on the demo company.

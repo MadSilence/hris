@@ -391,12 +391,25 @@ describe("Share a report — the public link", () => {
     );
   });
 
-  it("lets a reader without MANAGE copy a live link but not change it", () => {
+  it("lets a reader without MANAGE copy someone else's live link but not change it", () => {
+    canManage = false;
+    state.publications = [{ ...livePublication, publishedBy: "someone-else" }];
+    renderDialog();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Turn off link" })).not.toBeInTheDocument();
+  });
+
+  it("lets the publisher turn their own link off after losing MANAGE, but not change its end", () => {
     canManage = false;
     state.publications = [livePublication];
     renderDialog();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Turn off link" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Change the end date" })).not.toBeInTheDocument();
+    state.revoke.mutate.mockImplementation((_id, options: { onSuccess: () => void }) => options.onSuccess());
+    fireEvent.click(screen.getByRole("menuitem", { name: "Turn off link" }));
+    expect(state.revoke.mutate).toHaveBeenCalledWith("p1", expect.anything());
+    expect(showUndoToast).not.toHaveBeenCalled();
+    expect(showSuccess).toHaveBeenCalledWith("Public link turned off");
   });
 });
 

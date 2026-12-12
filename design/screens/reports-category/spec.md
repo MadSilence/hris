@@ -90,4 +90,4 @@ None. Ten of the reports need data the product does not hold yet — that is a t
 ## Built
 - **Where to see it:** `/reports/category/<slug>`. Code: `components/modules/reports/page/ReportsCategoryPage.tsx`.
 - **Differs from the design:** Pay shows only to readers whose salary right reaches beyond themselves; otherwise its page is the no-access page (DR-2).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — the People category, on the demo company.

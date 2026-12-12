@@ -2,7 +2,7 @@ import {
   InternalApiClient,
   sessionNavigation,
 } from "@/components/clients/apiClient/internalApiClient";
-import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
 
 // jsdom refuses to touch window.location, so the redirect is observed on the wrapper the client calls.
 let assign: jest.SpyInstance;
@@ -44,6 +44,12 @@ describe("InternalApiClient", () => {
   it("returns parsed JSON on success", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { id: "42" }));
     await expect(client.get<{ id: string }>("/things")).resolves.toEqual({ id: "42" });
+  });
+
+  it("turns a request that got no answer into the unreachable-server error, not the browser's words", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(client.get("/x")).rejects.toBeInstanceOf(BackendUnavailableError);
+    await expect(client.fetch("/x")).rejects.toMatchObject({ code: "E00503" });
   });
 
   it("maps 404 and 403 to their own errors", async () => {

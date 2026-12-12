@@ -201,4 +201,4 @@ None — every state and word is on a board. Tasks: T-2 (currency conversion), T
 ## Built
 - **Where to see it:** A card's click, or `/reports/<key or id>` directly. Code: `components/modules/reports/window/`.
 - **Differs from the design:** Money stays in its own currency with a currency select; no Convert (DR-16). The people behind a number open from the table, not from the chart. The "what changed" report has the period select only, not "All changes". The total row reads "Total · N groups". The Number chart compares one date, not three. The window does not narrow for the AI panel yet. Picture is drawn in the browser; Safari may refuse it (DR-15).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — Headcount by month opened, on the demo company.

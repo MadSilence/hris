@@ -142,4 +142,4 @@ The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (
 ## Built
 - **Where to see it:** `/reports`. Code: `components/modules/reports/page/ReportsOverview.tsx`, `ReportNumbers.tsx`.
 - **Differs from the design:** The plaque's numbers come from the server, counted once a day; every caption is the change since the same date a year ago ("+22 vs a year ago", "−1.2 pt vs a year ago", hires and leavers as "+3 / −2 vs a year ago" rather than "5 left voluntarily"), and a number with no year-ago value has none. A number opens its ready report in the window; one with none to open is plain text. Pins and the chosen four are kept on the server. Section names do not stay sticky; the chips do. The search field's placeholder is the shared "Search".
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — Overview with its numbers and the People category, on the demo company.

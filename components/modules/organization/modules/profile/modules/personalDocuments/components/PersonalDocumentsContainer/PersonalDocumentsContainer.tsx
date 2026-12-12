@@ -63,6 +63,7 @@ import {
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
 import {
   PersonalDocumentsTrash,
+  useDocumentTrash,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/PersonalDocumentsTrash";
 import { Button } from "@/components/desact/button";
 import { Delete02Icon, Download01Icon, FolderAddIcon, FolderTransferIcon, HourglassIcon, StarIcon, Upload01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
@@ -180,8 +181,11 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const isFiltered = search.trim() !== "";
   const atRoot = breadcrumbs.length <= 1;
   // Blank is the person having nothing at all — every view empty, not just the one open. Then the toolbar goes and the
-  // empty state carries the two actions.
-  const isBlank = atRoot && !isFiltered && !isLoading && !error && folders.length === 0 && viewCounts.ALL === 0;
+  // empty state carries the two actions. Something in the trash is not nothing: the toolbar is the only way to it.
+  const trash = useDocumentTrash(userId, canManage);
+  const isBlank =
+    atRoot && !isFiltered && !isLoading && !error && folders.length === 0 && viewCounts.ALL === 0 &&
+    !(trash.data && trash.data.length > 0);
   const viewIsEmpty = atRoot && !isFiltered && documents.length === 0;
   const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns("documents", DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT);
   // The folder open now, for its tile in the trail.
@@ -633,7 +637,9 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   ) : (
                     <EmptyState
                       scene="documents"
-                      title={t("documents.container.looseEmptyTitle")}
+                      title={t(viewCounts.ALL === 0 && folders.length === 0
+                        ? "documents.container.blankTitle"
+                        : "documents.container.looseEmptyTitle")}
                       description={canEdit ? t("documents.container.emptyFolderDescription") : ""}
                     />
                   )

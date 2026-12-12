@@ -133,7 +133,7 @@ export const AutomationsPage: React.FC = () => {
           companyHasSome={companyCount > 0}
         />
       ) : tab === "templates" ? (
-        <TemplatesTab />
+        <TemplatesTab canUse={canManage} />
       ) : (
         <ActivityTab
           // A new chip from the address (a card's "See why") starts the tab afresh. The automation pill does not: keyed

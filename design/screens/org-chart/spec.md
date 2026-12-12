@@ -163,4 +163,4 @@ None blocking. Notes for the code side:
 ## Built
 - **Where to see it:** `/organization/chart`. Code: `components/modules/organization/orgChart/` (layout in `layout/orgLayout.ts`), the rail, zoom and minimap in `components/ui/Canvas/CanvasTools.tsx`.
 - **Differs from the design:** Our own canvas, not React Flow. Download offers Image (PNG) only, with initials in place of photos (a photo from another origin blocks the export). Find me is absent when the reader is not on the chart. The card shows the first team only (DO-1). Manager changed carries Undo. Departments and Teams count only people the reader may see. The view is in the address (`?view=departments|teams`, as the picked person is in `?person=`), and a unit's See all opens People on that unit including its sub-units. The new radii are tokens `--radius-canvas-tool` (12) and `--radius-canvas-bar` (14) (DO-7).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — the chart at its opening zoom, on the demo company.

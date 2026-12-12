@@ -145,4 +145,4 @@ Q-R11 (a widget type that carries a report id; sizes by chart type) — `QUESTIO
 ## Built
 - **Where to see it:** Home, after Add to Home from a report's menu, or Edit home › Report. Code: `components/modules/home/widgets/report/`.
 - **Differs from the design:** A click opens the report at its own address, over the Reports page. Several report widgets may stand together. The deleted-report state is built from the widget's empty state (DR-6). The Widgets panel's picked chip is accent-muted, not Ink.
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** owed — the demo's Home carries no report widget until one is added.

@@ -173,6 +173,12 @@ export const pivotPair = (result: ReportResult): ChartData => {
   };
 };
 
+/** A hidden group folded into "Other" hides the sum too: added as zero it would read as nobody, left out as too few. */
+const foldValues = (values: (ChartValue | undefined)[]): ChartValue =>
+  values.some((v) => v?.suppressed)
+    ? { value: null, suppressed: true }
+    : { value: values.reduce((sum, v) => sum + (v?.value ?? 0), 0), suppressed: false };
+
 /**
  * Names sorted from the biggest, the rest folded into "Other · {n}" — added up only for a measure whose parts add
  * up; a rate is cut to the biggest instead.
@@ -192,10 +198,7 @@ export const foldRows = (data: ChartData, limit: number, measureKey: string): Ch
   }
   const kept = order.slice(0, limit - 1);
   const rest = order.slice(limit - 1);
-  const other: ChartValue = {
-    value: rest.reduce((sum, o) => sum + (o.value.value ?? 0), 0),
-    suppressed: false,
-  };
+  const other = foldValues(rest.map((o) => o.value));
   return {
     ...data,
     categories: [...kept.map((o) => o.category), { key: "__other", label: "", folded: rest.length }],
@@ -223,7 +226,7 @@ export const foldStacked = (data: ChartData, limit: number): ChartData => {
       ...s,
       values: [
         ...kept.map((i) => s.values[i]),
-        { value: rest.reduce((sum, i) => sum + (s.values[i]?.value ?? 0), 0), suppressed: false },
+        foldValues(rest.map((i) => s.values[i])),
       ],
     })),
   };

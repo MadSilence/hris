@@ -156,4 +156,4 @@ same way the report window does (RP101–RP104).
 ## Built
 - **Where to see it:** Every card on `/reports`. Code: `components/modules/reports/card/`, the charts in `…/charts/` (one per type, sized card / window / widget; `chooseChart` picks the one the data fits).
 - **Differs from the design:** The card line shows the period (or a saved report's description); no computed finding yet. The skeleton shows only after 2 s. A ready report the engine marks unavailable is not listed. "No data yet" comes from the server's rule; cards whose fill-in place is departments, offices, legal entities or leave policies have no button yet (DR-14).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — the cards on the People category, on the demo company.

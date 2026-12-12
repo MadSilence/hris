@@ -254,7 +254,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     name: "who-is-out",
     matches: has("who is out", "who's out", "off this week", "кто в отпуске"),
-    play: readThenSay("list_org_units", () => ({ kind: "DEPARTMENT" }), () => "Open the calendar to see who is out."),
+    play: readThenSay("list_org_units", () => ({ kind: "department" }), () => "Open the calendar to see who is out."),
   },
   {
     // Draws first and writes after, the way a model sometimes does: the loop asks back for the lead sentence.

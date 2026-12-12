@@ -59,7 +59,7 @@ The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-at
 ## Built
 - **Where to see it:** Edit home › For me › My time. Code: `components/modules/home/widgets/MyTimeWidget.tsx`.
 - **Differs from the design:** Offered to whoever may log their own time; a person whose hours are not counted sees an empty state instead (Q-78). Log hours opens the tab on the first day with no hours, or today.
-- **Images of the real screen:** owed with the overlay check (`(claude)/development_plan/ATTENDANCE_ROUND_PLAN.md`).
+- **Images of the real screen:** in `built/`, each at 1710 and 1470, signed in as a tracked sample person with My time added: W01 (two days with no hours, beside the reminder card it raised), W02 (all hours logged — this person logged on two days of leave, so the week reads "40:00 of 24:00").
 
 ## Open questions
 None.

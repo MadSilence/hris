@@ -90,4 +90,4 @@ None.
 ## Built
 - **Where to see it:** The Mine and Shared with me tabs on `/reports`. Code: `components/modules/reports/page/SavedReportsTab.tsx`.
 - **Differs from the design:** Newest change first, with search; your own cards in Mine also have Delete (with its confirm).
-- **Images of the real screen:** owed after the walk (`(claude)/testing/REPORTS_AND_ORG_CHART_SMOKE_TESTS.md`).
+- **Images of the real screen:** `built/live-1710.png` — Mine, empty, on the demo company.

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { AutomationTemplate } from "@/models/automations";
-import { NewAutomationDialog } from "./NewAutomationDialog";
+import { NewAutomationDialog, TemplatesTab } from "./NewAutomationDialog";
 
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
@@ -85,5 +85,17 @@ describe("New automation", () => {
     expect(screen.getByText("We couldn’t load the templates")).toBeInTheDocument();
     expect(screen.getByLabelText("Describe what should happen")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start from scratch" })).toBeInTheDocument();
+  });
+});
+
+describe("The Templates tab", () => {
+  it("opens a template for whoever may create one, and only shows it to a reader", () => {
+    const { unmount } = render(<TemplatesTab />);
+    expect(screen.getByRole("link", { name: /Birthday/ })).toHaveAttribute("href", expect.stringContaining("birthday"));
+    unmount();
+
+    render(<TemplatesTab canUse={false} />);
+    expect(screen.getByText("Birthday")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

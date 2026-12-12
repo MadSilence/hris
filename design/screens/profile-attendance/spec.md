@@ -104,7 +104,7 @@ The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-at
 ## Built
 - **Where to see it:** a profile › Attendance; `?day=` opens the period holding a day, `&log=1` with the form open. Code: `components/modules/attendance/profile/`.
 - **Differs from the design:** "‹ Attendance" is the product's back link at the top of the tab, not over the header (Q-78). The edit card adds Delete (with Undo) under Save; "Logged by" and the over-norm line are kept, as the owners decided. The summary's schedule line is read from the schedule in force, and the next one is named under it.
-- **Images of the real screen:** `built/U01-1710.png` and `built/U01-1470.png`. The other states are owed with the overlay check (`(claude)/development_plan/ATTENDANCE_ROUND_PLAN.md`).
+- **Images of the real screen:** in `built/`, each at 1710 and 1470: U01, U05 (a logged day picked), U06 (copying to two days), U08 (Log hours), U09 (editing an entry: "Edit time", Save · Cancel, "Delete this time"), U13 (the person's own tab), U16 (beside the panel).
 
 ## Open questions
 None. Decided by Ulia on 10 Dec while packing (not drawn as frames): Log hours with nothing picked opens the form on today; deleting an entry has no confirm, the toast "Entry deleted" offers Undo (the product's `UndoCard`); no breaks are counted — From to To is what is logged.
