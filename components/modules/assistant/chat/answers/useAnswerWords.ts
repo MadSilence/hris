@@ -81,7 +81,7 @@ export const useAnswerWords = () => {
           for (const r of block.rows) lines.push(`${r.title} — ${r.summary}`);
           break;
         case "changes":
-          for (const r of block.rows) lines.push(`${change(r)} · ${t("changes.from", { date: dates.date(r.effectiveAt, { weekday: true }) })}`);
+          for (const r of block.rows) lines.push(`${[r.person, change(r)].filter(Boolean).join(" · ")} · ${t("changes.from", { date: dates.date(r.effectiveAt, { weekday: true }) })}`);
           break;
         case "waiting":
           for (const r of block.rows) lines.push(`${r.name} · ${t("waiting.what", { policy: r.policy, ...days(r.days) })} · ${dates.range(r.start, r.end)}`);

@@ -567,7 +567,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         onChange={(v) => setView(v)}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox value={q} onChange={setQ} aria-label={t("section.search")} className="w-[260px]" size="md" />
+        <SearchBox searchIn="documents" value={q} onChange={setQ} aria-label={t("section.search")} className="w-[260px]" size="md" />
         <FacetChip
           label={t("section.person")}
           selected={personIds}

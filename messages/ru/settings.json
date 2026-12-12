@@ -97,8 +97,7 @@
       "tabs": {
         "assigned": "Назначенные пользователи",
         "permissions": "Права",
-        "fieldAccess": "Доступ к полям",
-        "notifications": "Уведомления"
+        "fieldAccess": "Доступ к полям"
       }
     },
     "assigned": {
@@ -345,7 +344,8 @@
       "unassignNamed": "Снять назначение: {name}"
     },
     "assignmentRules": {
-      "removed": "{count, plural, one {# правило назначения будет удалено.} few {# правила назначения будут удалены.} many {# правил назначения будут удалены.} other {# правила назначения будут удалены.}}"
+      "removed": "{count, plural, one {# правило назначения будет удалено.} few {# правила назначения будут удалены.} many {# правил назначения будут удалены.} other {# правила назначения будут удалены.}}",
+      "flowsPaused": "{count, plural, one {Этот сценарий использует его и будет поставлен на паузу: {names}.} other {Эти сценарии используют его и будут поставлены на паузу: {names}.}}"
     },
     "detachedPeople": {
       "unnamed": "Сотрудник без имени",
@@ -663,7 +663,7 @@
       "impersonated": "от имени другого сотрудника",
       "sources": {
         "AssignmentJobRecovery": "восстановление назначений",
-        "AutomationEngine": "автоматизация",
+        "AutomationEngine": "сценарий",
         "CarryoverExpiryWarning": "напоминание о переносе остатка",
         "CompanyRetentionScheduler": "очистка компании",
         "CompanySetupRunner": "настройка компании",
@@ -777,7 +777,7 @@
       "timeOff": "Отсутствия",
       "publicHolidays": "Праздничные дни",
       "attendance": "Учёт времени",
-      "automations": "Автоматизации",
+      "automations": "Агенты и сценарии",
       "lifecycle": "Пребординг, онбординг и оффбординг",
       "approvals": "Согласования",
       "notifications": "Уведомления",

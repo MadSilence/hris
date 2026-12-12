@@ -20,8 +20,8 @@ On some lists you can select rows and press **Ask noddo** to ask about just thos
 
 ## What it can do
 
-- **Answer questions** about people, time off, public holidays, your tasks, reports and automations, and explain how noddo works from the help articles. Facts such as names, balances and numbers are shown as cards drawn from what noddo looked up, not written from memory.
-- **Prepare a change for you** — a time off request, approving or declining a request, an update to a profile, adding people to a team, department or other group, logging worked time, saving a report, drafting a task, or drafting an automation (created switched off). Each one comes as a card in your own language, which you check and then apply or dismiss.
+- **Answer questions** about people, time off, public holidays, your tasks, reports and agents and flows, and explain how noddo works from the help articles. Facts such as names, balances and numbers are shown as cards drawn from what noddo looked up, not written from memory.
+- **Prepare a change for you** — a time off request, approving or declining a request, an update to a profile, adding people to a team, department or other group, logging worked time, saving a report, drafting a task, or drafting a flow (created switched off). Each one comes as a card in your own language, which you check and then apply or dismiss.
 - **Read a file you attach**, if it is a text file. Other files are not read, and noddo says so.
 
 Your chats can be renamed, pinned, searched, sorted into folders and deleted. Under each answer are **Copy** and **Ask again**.

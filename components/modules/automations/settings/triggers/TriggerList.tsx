@@ -32,7 +32,7 @@ export const TriggerList: React.FC<TriggerListProps> = ({ catalog, current, onPi
 
   return (
     <div className="flex flex-col gap-3">
-      <SearchBox fullWidth value={query} onChange={setQuery} aria-label={t("triggerList.search")} />
+      <SearchBox searchIn="events" fullWidth value={query} onChange={setQuery} aria-label={t("triggerList.search")} />
       {groups.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-body text-secondary">
           <Illustration scene="no-results-s" size="s" />

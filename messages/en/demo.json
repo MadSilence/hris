@@ -53,7 +53,7 @@
         "ROLE": "Roles",
         "POLICY": "Time off policies",
         "PROCESS_TEMPLATE": "Onboarding templates",
-        "AUTOMATION": "Automations"
+        "AUTOMATION": "Agents & flows"
       },
       "keepAll": "Keep all",
       "deleteAll": "Delete all"
@@ -65,7 +65,7 @@
       "processes": "{count, plural, one {# onboarding or offboarding process} other {# onboarding and offboarding processes}}",
       "documents": "{count, plural, one {# document} other {# documents}}",
       "attendanceEntries": "{count, plural, one {# attendance entry} other {# attendance entries}}",
-      "automationRuns": "{count, plural, one {# automation run} other {# automation runs}}",
+      "automationRuns": "{count, plural, one {# flow run} other {# flow runs}}",
       "reviewCycles": "{count, plural, one {# review cycle} other {# review cycles}}",
       "journalLines": "The whole activity log ({count, plural, one {# line} other {# lines}})"
     },

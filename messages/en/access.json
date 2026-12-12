@@ -29,8 +29,8 @@
       "description": "The company's plan: take it live from the demo or the trial, and later pay for it. Manage only."
     },
     "settingsAutomations": {
-      "label": "Automation",
-      "description": "Read automation rules and their run log (View); create, publish, enable and pause them (Manage). A rule can only do what its author may do by hand."
+      "label": "Agents & flows",
+      "description": "Read flows and their run log (View); create, publish, turn on and pause them (Manage). A flow can only do what its author may do by hand."
     },
     "settingsIntegrations": {
       "label": "Integrations",
@@ -242,9 +242,8 @@
       "from": "From",
       "to": "To",
       "fieldGroups": {
-        "System": "Person",
-        "Org": "Organization",
-        "Custom": "Custom fields"
+        "mostUsed": "Most used",
+        "all": "All fields"
       },
       "field": "Field",
       "loadingFields": "Loading fields…",
@@ -311,7 +310,7 @@
         "willAssign": "{count, plural, one {# person} other {# people}} will be assigned.",
         "willAssignSkipped": "{count, plural, one {# person} other {# people}} will be assigned, {skipped} skipped.",
         "conflicts": "{count, plural, one {# person already has} other {# people already have}} a {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} from another live rule. That rule keeps it; this one does not overwrite it.",
-        "live": "This creates a live rule — everyone who matches now, and anyone who matches later. You can find it, change it or switch it off in Settings → Automation.",
+        "live": "This creates a live rule — everyone who matches now, and anyone who matches later. You can find it, change it or switch it off in Agents & flows.",
         "manual": "These people are assigned by hand, once. No rule takes a hand assignment away.",
         "nobodyToAssign": "Nobody here would be assigned — go back and pick people."
       },
@@ -338,6 +337,9 @@
         "invalidTarget": "cannot be assigned here",
         "handOverride": "set by hand to something else",
         "ruleConflict": "another rule sets this for them",
+        "leaveTypeTaken": "covered by another policy of this leave type",
+        "policyDraft": "policy still a draft",
+        "noHireDate": "no hire date for an anniversary policy",
         "domainError": "rejected by the system"
       },
       "one": "{name} was not added — {reason}.",

@@ -141,7 +141,7 @@ export function SalaryPageContainer() {
       ) : (
         <>
           <div className="mt-7 flex flex-none flex-wrap items-center gap-2">
-            <SearchBox size="md" fullWidth value={search} onChange={setSearch} className="w-65" aria-label={t("page.search")} />
+            <SearchBox searchIn="people" size="md" fullWidth value={search} onChange={setSearch} className="w-65" />
             <FilterPopover fields={fields.data ?? []} isLoadingFields={fields.isLoading} value={view.filters} onChange={setFilters} />
             <span className="flex-1" />
             {view.tab === "PAY_PERIOD" ? (

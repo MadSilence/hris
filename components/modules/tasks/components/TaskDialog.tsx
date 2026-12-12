@@ -8,6 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
+import { InlineAlert } from "@/components/desact/alert";
 import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -260,6 +261,9 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
           <p className={cn("text-task-body", late ? "text-status-pending-text" : "text-secondary")}>{dueLine}</p>
         )}
       </div>
+      {task.confidential && (
+        <InlineAlert tone="pending">{t("window.confidential")}</InlineAlert>
+      )}
       {task.description && (
         <DialogDescription className="text-task-body whitespace-pre-wrap text-primary">{task.description}</DialogDescription>
       )}

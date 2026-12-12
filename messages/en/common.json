@@ -184,6 +184,41 @@
   "searchableSelect": {
     "empty": "Nothing found"
   },
+  "searchBox": {
+    "placeholder": "Search in {thing}",
+    "in": {
+      "people": "people",
+      "peopleSection": "People",
+      "runs": "runs",
+      "steps": "steps",
+      "agentsAndFlows": "Agents & flows",
+      "templates": "templates",
+      "events": "events",
+      "pages": "pages",
+      "posts": "posts",
+      "news": "news",
+      "processes": "processes",
+      "notes": "notes",
+      "notifications": "notifications",
+      "documents": "documents",
+      "reports": "Reports",
+      "forms": "forms",
+      "reviews": "reviews",
+      "currencies": "currencies",
+      "fields": "fields",
+      "positions": "positions",
+      "levels": "levels",
+      "legalEntities": "legal entities",
+      "logs": "the log",
+      "offices": "offices",
+      "permissions": "permissions",
+      "roles": "roles",
+      "holidays": "holidays",
+      "calendars": "calendars",
+      "leaveTypes": "leave types",
+      "policies": "policies"
+    }
+  },
   "searchField": {
     "searchIn": "Search in",
     "noResults": "0 results",

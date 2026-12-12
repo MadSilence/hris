@@ -290,7 +290,7 @@ export const AutomationsListContainer: React.FC<{
   return (
     <div className="flex flex-col gap-5">
       <ListToolbar
-        search={{ value: filters.q, onChange: (q) => setFilters((current) => ({ ...current, q })), size: "md" }}
+        search={{ searchIn: "agentsAndFlows", value: filters.q, onChange: (q) => setFilters((current) => ({ ...current, q })), size: "md" }}
         filter={
           showArchived ? undefined : (
             <div className="flex items-center gap-2">

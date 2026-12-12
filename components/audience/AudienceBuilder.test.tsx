@@ -146,6 +146,37 @@ describe("AudienceBuilder — the field picker", () => {
 
     expect(screen.getByRole("combobox", { name: "Field" })).toHaveValue("Shirt size");
   });
+
+  it("opens with the usual fields first, then every field A–Z", () => {
+    const usual: FieldDTO[] = [
+      ...many,
+      { id: "sys:office", label: "Office", isSystem: true, configurable: false, type: "TEXT" } as FieldDTO,
+      { id: "sys:status", label: "Status", isSystem: true, configurable: false, type: "TEXT" } as FieldDTO,
+    ];
+    render(<AudienceBuilder fields={usual} value={[]} onChange={jest.fn()} />);
+    fireEvent.click(screen.getByRole("combobox", { name: "Field" }));
+
+    const mostUsed = screen.getByRole("group", { name: "Most used" });
+    const all = screen.getByRole("group", { name: "All fields" });
+    const names = (g: HTMLElement) => Array.from(g.querySelectorAll("[role=option]")).map((o) => o.textContent);
+    expect(names(mostUsed)).toEqual(["Status", "Office"]);
+    expect(names(all)).toEqual(["Email", "First name", "Shirt size"]);
+  });
+});
+
+describe("AudienceBuilder — a condition with no value", () => {
+  const manager: FieldDTO[] = [
+    { id: "sys:office", label: "Office", isSystem: true, configurable: false, type: "TEXT" } as FieldDTO,
+  ];
+
+  it("keeps an empty-check condition without a value and emits no value", () => {
+    const onChange = jest.fn();
+    render(<AudienceBuilder fields={manager} value={[{ field: "sys:office", op: "is_empty" }]} onChange={onChange} />);
+
+    expect(screen.queryByRole("textbox", { name: "Value" })).not.toBeInTheDocument();
+    // Complete without a value: the next condition can be added.
+    expect(screen.getByRole("button", { name: "Add a condition" })).toBeInTheDocument();
+  });
 });
 
 describe("AudienceBuilder — the filter design", () => {

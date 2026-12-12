@@ -1,4 +1,4 @@
-import { limitLiftsAt, previewEnabled } from "./noddoAssistant";
+import { askLive, limitLiftsAt, previewEnabled } from "./noddoAssistant";
 
 describe("the assistant's preview", () => {
   const env = process.env;
@@ -37,5 +37,84 @@ describe("when a limit lifts", () => {
     expect(limitLiftsAt({ code: "AST00004", params: ["20"] })).toBeNull();
     expect(limitLiftsAt({ code: "AST00016" })).toBeNull();
     expect(limitLiftsAt({ code: "AST00005", params: ["50"] })).toBeNull();
+  });
+});
+
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { fetch: jest.fn() } }));
+
+describe("a drafted agent in the live answer", () => {
+  // jsdom has no ReadableStream: a reader that hands over the lines once is all the answer reads.
+  const stream = (events: object[]) => {
+    let sent = false;
+    const chunk = Uint8Array.from(Buffer.from(events.map((e) => JSON.stringify(e)).join("\n") + "\n"));
+    return {
+      getReader: () => ({
+        read: async () => (sent ? { done: true, value: undefined } : ((sent = true), { done: false, value: chunk })),
+      }),
+    };
+  };
+
+  it("is drawn as its card under the product's own sentence", async () => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    const agent = { name: "Contract end alerts", watches: "Contract ends", tellsWhen: "Two weeks before", tellsIn: ["inbox"] };
+    internalApiClient.fetch.mockResolvedValue({
+      body: stream([{ type: "text", text: "Sure, I drafted it." }, { type: "agent", agent }, { type: "done" }]),
+    });
+    const words = {
+      working: () => "",
+      done: () => "",
+      stopped: () => "",
+      unreadable: () => "",
+      aboutFiles: () => "",
+      agentIntro: "Here’s an agent for that. Check it, then turn it on.",
+      flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
+    };
+    const events = [];
+    for await (const event of askLive(
+      { text: "tell me when a contract ends", files: [], context: null, history: [], signal: new AbortController().signal, conversationId: null },
+      words,
+    )) events.push(event);
+    const answer = events.find((e) => e.type === "answer");
+    expect(answer).toEqual({
+      type: "answer",
+      blocks: [
+        { kind: "text", text: words.agentIntro },
+        expect.objectContaining({ kind: "agent", state: "draft", version: 1, agent }),
+      ],
+    });
+  });
+
+  it("draws a drafted flow as its draft card, carrying the chat the editor goes on with", async () => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    const definition = { trigger: null, conditions: { filters: [], excludeUserIds: [] }, steps: [] };
+    internalApiClient.fetch.mockResolvedValue({
+      body: stream([
+        { type: "conversation", id: "conv-1" },
+        { type: "text", text: "Done." },
+        { type: "proposal", proposal: { id: "p1", tool: "draft_automation", summary: {}, flow: { name: "Welcome new joiners", definition } } },
+        { type: "done" },
+      ]),
+    });
+    const words = {
+      working: () => "",
+      done: () => "",
+      stopped: () => "",
+      unreadable: () => "",
+      aboutFiles: () => "",
+      agentIntro: "agent",
+      flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
+    };
+    const events = [];
+    for await (const event of askLive(
+      { text: "make a flow", files: [], context: null, history: [], signal: new AbortController().signal, conversationId: null },
+      words,
+    )) events.push(event);
+    expect(events.find((e) => e.type === "answer")).toEqual({
+      type: "answer",
+      blocks: [
+        { kind: "text", text: words.flowIntro },
+        expect.objectContaining({ kind: "flowDraft", proposalId: "p1", name: "Welcome new joiners", state: "draft", conversationId: "conv-1" }),
+      ],
+    });
   });
 });

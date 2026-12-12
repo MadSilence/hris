@@ -133,7 +133,12 @@ export const usePayLines = () => {
   );
 
   /** "1–30 Nov", the period as a heading or a row's name. */
-  const periodLabel = useCallback((p: { periodStart: string; periodEnd: string }) => span(p.periodStart, p.periodEnd), [span]);
+  // A period stands alone in a stepper or a list of periods, so one of another year names it; its lines do not.
+  const periodLabel = useCallback(
+    (p: { periodStart: string; periodEnd: string }) =>
+      formatShortRange(p.periodStart, p.periodEnd, { language, dateStyle }),
+    [language, dateStyle],
+  );
 
   return { lineWords, periodLabel, monthOf };
 };

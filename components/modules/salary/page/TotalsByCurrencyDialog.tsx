@@ -49,7 +49,7 @@ export function TotalsByCurrencyDialog({
       <DialogContent frame="simple" className="flex flex-col gap-4">
         <SalaryDialogHeader title={t("page.totalsTitle")} />
         <DialogDescription className="text-label font-normal text-tertiary">{subtitle}</DialogDescription>
-        <SearchBox value={query} onChange={setQuery} fullWidth size="md" aria-label={t("currency.search")} />
+        <SearchBox searchIn="currencies" value={query} onChange={setQuery} fullWidth size="md" aria-label={t("currency.search")} />
         <div role="table" className="flex min-h-0 flex-col">
           <div role="row" className="grid h-9 items-center border-b border-divider text-label font-normal text-tertiary" style={{ gridTemplateColumns: GRID }}>
             <span role="columnheader" className="px-2">{t("page.currency")}</span>

@@ -13,6 +13,8 @@ export type TimeOffRequestDuration = {
   periods?: TimeOffRequestPeriodPart[];
   /** No balance period holds the first day: the request would be refused as it stands. */
   noBalance?: boolean;
+  /** When the first day precedes the policy's first day for this person, that day — the refusal names it. */
+  appliesFrom?: string | null;
 };
 
 /** One balance period's share of a request split across the boundary. */

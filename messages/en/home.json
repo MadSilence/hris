@@ -190,10 +190,10 @@
     "taskDue": "{hasDate, select, yes {{isToday, select, yes {Due today} other {Due {date}}}} other {No due date}}",
     "taskOverdue": "Overdue · was due {date}",
     "kinds": {
-      "automation": "Automation approval",
+      "automation": "Flow approval",
       "task": "Task",
       "review": "Review",
-      "failedRun": "Failed automation",
+      "failedRun": "Failed flow",
       "agree": "A page to agree to",
       "sign": "A document to sign"
     },
@@ -210,7 +210,7 @@
     "signBy": "Sign by {date}",
     "sign": "Sign",
     "workingDays": "{count, plural, one {{amount} working day} other {{amount} working days}}",
-    "automation": "Automation",
+    "automation": "Flow",
     "didntRun": "didn’t run",
     "reviewDue": "{hasDate, select, yes {{count, plural, =0 {Due today} one {Due tomorrow} other {Due in # days}}} other {No due date}}",
     "managerSeesAfter": "Your manager sees it after you send",

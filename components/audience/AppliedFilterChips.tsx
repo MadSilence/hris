@@ -42,7 +42,7 @@ export const AppliedFilterChip: React.FC<{
         {plainIs ? null : ` ${t(`audience.operatorWords.${filter.op}`)}`}
       </span>
       {icon}
-      <span className="max-w-48 truncate font-medium text-primary">{value}</span>
+      {value ? <span className="max-w-48 truncate font-medium text-primary">{value}</span> : null}
       {filter.op === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
       <button
         type="button"

@@ -1,9 +1,13 @@
 import { hrisApiUserScheduledChangesClient } from "@/api/modules/users/modules/scheduledChanges/clients";
-import type { ScheduledChange } from "@/models/user/ScheduledChange";
+import type { CompanyScheduledChange, ScheduledChange } from "@/models/user/ScheduledChange";
 
 export class HrisUserScheduledChangesService {
   public async listByUserId(userId: string): Promise<ScheduledChange[]> {
     return hrisApiUserScheduledChangesClient.listByUserId(userId);
+  }
+
+  public async listCompany(from: string, to: string): Promise<CompanyScheduledChange[]> {
+    return hrisApiUserScheduledChangesClient.listCompany(from, to);
   }
 
   public async cancel(userId: string, changeId: string): Promise<void> {

@@ -8,7 +8,7 @@ const gone = (field: string | null): AutomationProblem => ({ stepId: "s2", field
 describe("what a step says when what it pointed to is gone", () => {
   it("says a form or a policy can come back by unarchiving", () => {
     expect(problemText(t, gone("formId"))).toBe("This form is archived or deleted. Pick another, or unarchive it.");
-    expect(problemText(t, gone("policyId"))).toBe("This policy is archived or deleted. Pick another, or unarchive it.");
+    expect(problemText(t, gone("policyId"))).toBe("This policy is a draft, archived or deleted. Pick another, or make this one active.");
   });
 
   it("says the rest neutrally, never that a field was removed", () => {

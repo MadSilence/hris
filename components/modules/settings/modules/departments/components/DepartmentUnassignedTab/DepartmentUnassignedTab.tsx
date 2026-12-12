@@ -77,7 +77,7 @@ export function DepartmentUnassignedTab({
         <p className="mb-3 text-body text-tertiary">
           {t("unassigned.count", { count: people.length })}
         </p>
-        <SearchBox value={query} onChange={setQuery}/>
+        <SearchBox searchIn="people" value={query} onChange={setQuery}/>
       </div>
 
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">

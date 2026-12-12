@@ -31,7 +31,13 @@ export type AssignmentSkipReason =
   /** A live rule left a value set by hand alone. */
   | "HAND_OVERRIDE"
   /** Another live rule already sets this single-valued field for the person. */
-  | "RULE_CONFLICT";
+  | "RULE_CONFLICT"
+  /** A time-off policy: the person holds one of this leave type already. */
+  | "LEAVE_TYPE_TAKEN"
+  /** A time-off policy that is still a draft. */
+  | "POLICY_DRAFT"
+  /** An anniversary time-off policy, for someone with no hire date. */
+  | "NO_HIRE_DATE";
 
 /** Whose decision an assignment record is: a person's, or a live rule's. */
 export type AssignmentOrigin = "HAND" | "RULE";

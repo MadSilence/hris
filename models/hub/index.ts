@@ -53,7 +53,8 @@ export type Post = {
 };
 
 // ── reading: the handbook ───────────────────────────────────────────────────────────────────────────
-export type HandbookPageRow = { id: string; title: string; icon: string | null; waiting: boolean };
+/** `draft`: a page never published, listed only to those who manage the hub. */
+export type HandbookPageRow = { id: string; title: string; icon: string | null; waiting: boolean; draft: boolean };
 
 export type HandbookSection = {
   id: string;

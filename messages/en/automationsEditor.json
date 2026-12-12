@@ -273,6 +273,7 @@
     "tryAgain": "Try again",
     "composerLabel": "Ask noddo AI for a change",
     "composerPlaceholder": "Ask for a change",
+    "openedFromChat": "Opened from Chat",
     "send": "Send"
   },
   "volumeDialog": {

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { headcountByDepartment, headcountToday } from "@/test/fixtures/reportResults";
 import { buildChart } from "../charts";
 import { ReportCard } from "./ReportCard";
@@ -66,15 +66,12 @@ describe("ReportCard", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("shows a skeleton only after two seconds of loading", () => {
-    jest.useFakeTimers();
-    const { container } = render(<ReportCard title="Headcount" line="Today" body={{ state: "loading" }} />);
-    expect(container.querySelector("[data-slot='skeleton']")).toBeNull();
-    act(() => {
-      jest.advanceTimersByTime(2000);
-    });
-    expect(container.querySelector("[data-slot='skeleton']")).not.toBeNull();
-    jest.useRealTimers();
+  it("shows its skeleton at once while loading, the title as soon as it is known", () => {
+    const { container, rerender } = render(<ReportCard title="" line="Today" body={{ state: "loading" }} />);
+    expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(5);
+    rerender(<ReportCard title="Headcount" line="Today" body={{ state: "loading" }} />);
+    expect(screen.getByText("Headcount")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-slot='skeleton']")).toHaveLength(10);
   });
 
   it("marks a pinned report and has a bottom line only when shared", () => {

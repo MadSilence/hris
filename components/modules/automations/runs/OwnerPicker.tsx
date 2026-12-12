@@ -43,7 +43,7 @@ export const OwnerPicker: React.FC<{ busy: boolean; onPick: (userId: string) => 
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[280px] p-0">
         <div className="border-b border-divider p-2">
-          <SearchBox value={query} onChange={setQuery} fullWidth />
+          <SearchBox searchIn="people" value={query} onChange={setQuery} fullWidth />
         </div>
         <div className="max-h-64 overflow-y-auto p-1" onScroll={onScroll}>
           {people.isLoading ? (

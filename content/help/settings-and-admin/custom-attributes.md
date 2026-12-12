@@ -36,7 +36,7 @@ A new field gets the same reach each role already has over people's fields. Tick
 
 ## Duplicating and deleting
 
-**Duplicate** copies the field's definition and options to the end of the same section, never anyone's values. **Delete** shows how many values and people it affects first. Deleting cannot be undone: every value goes with the field, and an automation that filters on it stops rather than reaching the wrong people.
+**Duplicate** copies the field's definition and options to the end of the same section, never anyone's values. **Delete** shows how many values and people it affects first. Deleting cannot be undone: every value goes with the field, and a flow that filters on it stops rather than reaching the wrong people.
 
 **Export attributes** downloads every section with its fields, types, rules and options.
 

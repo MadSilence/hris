@@ -5,10 +5,10 @@ summary: Assign a time off policy to one person, to a hand-picked group, or to e
 audience: [admin]
 routes: ["/settings/time/leave-type/*/policies/*", "/organization/people/*/time-off"]
 keywords: [assign policy, assignment, live rule, filter, effective date, end assignment, eligibility]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
-People can request time off only under a policy they have been given. A person can hold one active policy of each leave type. Only active policies can be assigned, not drafts or archived ones.
+People can request time off only under a policy they have been given. One rule holds however a policy is given — to one person, to a group or by a live rule: a person holds one active policy of each leave type, only active policies are given (not drafts or archived ones), and a policy that renews on the hire anniversary needs the person's hire date. One person is refused with the reason; in a group, the people it does not fit are skipped and the rest are assigned.
 
 ## One person, from their profile
 
@@ -20,16 +20,16 @@ Open the policy from [Leave types](/settings/time/leave-type), go to its **Assig
 
 **By hand.** Tick the people you want, using **Filter** and search to find them. Set **Effective from** and, if the assignment should end, **Effective to**. People picked by hand are assigned once, and no rule takes that away later. Up to 300 people can be picked at a time.
 
-**By filter.** Set filters such as department, office or legal entity, then tick **Select everyone who matches**. This creates a live rule: everyone who matches now gets the policy from today, and anyone who starts matching later gets it from the day they match. People who stop matching lose only what the rule gave them. You can find, change or switch off the rule later; see [Automations](/help/automations).
+**By filter.** Set filters such as department, office or legal entity, then tick **Select everyone who matches**. This creates a live rule: everyone who matches now gets the policy from today, and anyone who starts matching later gets it from the day they match. People who stop matching lose only what the rule gave them. You can find, change or switch off the rule later; see [Agents & flows](/help/automations).
 
-Press **Review** (it reads, for example, **Review 12 people**) to see how many people will be assigned and how many will be skipped, and why: for example, they already have it, have left the company, or another rule already gives them a policy. Then press **Add 12 people** or **Create live rule**. People who have left can be found but not assigned; people who have not started yet are assigned normally.
+Press **Review** (it reads, for example, **Review 12 people**) to see how many people will be assigned and how many will be skipped, and why: for example, they already have it, have another policy of the same leave type, have no hire date for an anniversary policy, or have left the company. Then press **Add 12 people** or **Create live rule**. People who have left can be found but not assigned; people who have not started yet are assigned normally.
 
 ## Warnings before you assign
 
 The window warns you when:
 
 - the policy's approval chain has nobody to sign for someone, for example a manager step for a person with no manager. The assignment works, but their requests are refused until somebody can approve them;
-- the policy renews on the hire anniversary and someone has no hire date. Set the hire date first; the assignment is refused until then.
+- the policy renews on the hire anniversary and someone has no hire date. Set the hire date first; until then they are skipped.
 
 ## Seeing and ending assignments
 

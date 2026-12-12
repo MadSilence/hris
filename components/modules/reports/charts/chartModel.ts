@@ -40,14 +40,16 @@ export type ChartSizeSpec = {
   tableRows: number;
   /** Heat-map rows. */
   heatRows: number;
+  /** A donut's parts before the rest folds into "Other" — as many as its table beside the ring has room for. */
+  donutParts: number;
 };
 
 /** A card and a widget never scroll: they show the biggest rows and fold the rest; the opened report lists more. */
 export const CHART_SIZES: Record<ChartSize, ChartSizeSpec> = {
-  card: { height: 200, rows: 6, stackRows: 5, lines: 4, tableRows: 6, heatRows: 6 },
+  card: { height: 200, rows: 6, stackRows: 5, lines: 4, tableRows: 6, heatRows: 6, donutParts: 6 },
   // The opened report draws the biggest eight and "Other"; its table under the chart lists every group.
-  window: { height: 360, rows: 9, stackRows: 12, lines: 4, tableRows: 20, heatRows: 14 },
-  widget: { height: 160, rows: 4, stackRows: 4, lines: 3, tableRows: 4, heatRows: 4 },
+  window: { height: 360, rows: 9, stackRows: 12, lines: 4, tableRows: 20, heatRows: 14, donutParts: 10 },
+  widget: { height: 160, rows: 4, stackRows: 4, lines: 3, tableRows: 4, heatRows: 4, donutParts: 4 },
 };
 
 export type ChartUnit = "number" | "percent" | "money";

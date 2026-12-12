@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { useMeasureLabel } from "../charts/useMeasureLabel";
 import {
   ChartFigure,
   isAdditive,
@@ -46,6 +47,7 @@ const nearYear = (a: string, b: string) => {
 const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: boolean): Table | null => {
   const t = useTranslations("reports.window.table");
   const tc = useTranslations("reports.chart");
+  const measureLabel = useMeasureLabel();
   const formatDate = useDateFormatter();
   const format = useNumberFormat();
   const category = useCategoryLabel();
@@ -89,7 +91,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
     const then = valueOf(row, first.key, currency, "compare");
     const change = now.value !== null && then.value !== null ? now.value - then.value : null;
     return {
-      headers: [t("comparedWith"), t("then", { measure: first.label }), t("change")],
+      headers: [t("comparedWith"), t("then", { measure: measureLabel(first) }), t("change")],
       rows: [
         {
           key: "compare",
@@ -222,7 +224,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
 
   const headers = [
     ...dims.map((d) => d.label),
-    ...measures.map((m) => m.label),
+    ...measures.map((m) => measureLabel(m)),
     ...(withShare ? [tc("share")] : []),
     ...(hasCompare ? [compareHeader] : []),
   ];
@@ -309,7 +311,7 @@ const Columns: React.FC<{ count: number }> = ({ count }) => {
   );
 };
 
-/** How a table's figures are written: the first measure's unit and currency, a share as a percent. */
+/** How a table's figures are written: the first measure's unit and currency, a share beside it as a whole percent. */
 const useWriters = (result: ReportResult) => {
   const format = useNumberFormat();
   const first = measureColumns(result)[0];
@@ -317,7 +319,7 @@ const useWriters = (result: ReportResult) => {
   const unit = currency ? ("money" as const) : first?.percent ? ("percent" as const) : ("number" as const);
   return {
     write: (n: number) => format.value(n, unit, currency ?? undefined),
-    writePercent: (n: number) => format.value(n, "percent"),
+    writePercent: (n: number) => format.wholePercent(n),
   };
 };
 

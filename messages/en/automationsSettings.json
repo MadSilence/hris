@@ -171,11 +171,6 @@
     "pickValue": "Pick a value",
     "noValues": "No values match",
     "remove": "Remove the condition",
-    "groups": {
-      "job": "Job",
-      "person": "Person",
-      "company": "Your company’s fields"
-    },
     "yes": "Yes",
     "no": "No",
     "aPerson": "A person",
@@ -419,7 +414,7 @@
     "generic": "Check this field.",
     "removed": "What this pointed to is gone. Pick another.",
     "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
-    "policyGone": "This policy is archived or deleted. Pick another, or unarchive it.",
+    "policyGone": "This policy is a draft, archived or deleted. Pick another, or make this one active.",
     "unknownField": "This uses a field that doesn’t exist: {fields}.",
     "unsupported": "A flow can’t do this. Pick something else.",
     "assignee": {

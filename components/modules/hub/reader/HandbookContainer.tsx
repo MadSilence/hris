@@ -2,15 +2,22 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { showError } from "@/lib/errors/errorToast";
+import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth";
 import type { HandbookSection } from "@/models/hub";
-import { useHandbook } from "../hooks";
-import { HubSearchBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
+import { createHubSectionAction } from "../actions";
+import { unwrapHub, useHandbook, useInvalidateHub } from "../hooks";
+import { nextFreeColor } from "../manage/pages";
+import { HUB_COLORS, HubSearchBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
+import { useNewPage } from "./HubHomeContainer";
 import BackLink from "@/components/layout/BackLink";
 
 /** A section's first pages: those waiting for the reader first, then the editor's order. */
@@ -19,35 +26,45 @@ export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T
   ...pages.filter((p) => !p.waiting),
 ];
 
-/** One section: its header, three pages and "{n} more" that opens in place. */
-const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) => {
+/** One section: its header, three pages and "{n} more" that opens in place; for who manages the hub, its drafts and New page. */
+const SectionCardView: React.FC<{ section: HandbookSection; manage: boolean; onNewPage: (sectionId: string) => void }> = ({
+  section,
+  manage,
+  onNewPage,
+}) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
   const pages = orderSectionPages(section.pages);
   const shown = open ? pages : pages.slice(0, 3);
   const waits = section.toAgree > 0;
   return (
-    <section id={`section-${section.id}`} className="flex scroll-mt-6 flex-col rounded-panel bg-subtle px-5.5 pt-5 pb-5.5">
-      <div className="flex items-start gap-3.5">
-        <IconTile icon={hubIcon(section.icon)} color={section.color} size={40} dot={waits} />
-        <div className="flex min-w-0 flex-col">
-          <h2 className="line-clamp-2 text-hub-card text-primary">{section.name}</h2>
-          <span className="text-hint text-tertiary">
-            {t("handbook.pages", { count: section.pageCount })}
-            {waits && <span className="font-medium text-accent">{t("handbook.toAgreeSuffix", { count: section.toAgree })}</span>}
-          </span>
-        </div>
-      </div>
-      <ul className="mt-4 flex flex-col gap-3 border-t border-divider pt-4">
+    <section id={`section-${section.id}`} className="flex scroll-mt-6 flex-col gap-1 rounded-panel bg-subtle p-4">
+      <SectionHead icon={hubIcon(section.icon)} color={section.color} dot={waits}>
+        <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
+        <span className="text-hint text-tertiary">
+          {pages.length === 0 && manage ? t("manage.pages.emptyTitle") : t("handbook.pages", { count: section.pageCount })}
+          {waits && <span className="font-medium text-accent">{t("handbook.toAgreeSuffix", { count: section.toAgree })}</span>}
+        </span>
+      </SectionHead>
+      <ul className="mt-1.5 flex flex-col gap-1">
         {shown.map((page) => (
           <li key={page.id}>
-            <Link href={`/hub/handbook/${page.id}`} className="flex h-5 items-center gap-2.5 rounded-control text-body text-primary no-underline hover:underline">
-              <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-tertiary" />
-              <TruncatedTitle title={page.title} className="min-w-0" />
+            <Link
+              href={page.draft ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}`}
+              className="flex h-8 items-center gap-2 rounded-control px-1.5 text-body text-primary no-underline hover:bg-card"
+            >
+              <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-disabled" />
+              <TruncatedTitle title={page.title || t("manage.untitled")} className="min-w-0 flex-1" />
+              {page.draft && <StatusBadge status="draft" label={t("manage.pageStatus.DRAFT")} />}
               {page.waiting && <span aria-label={t("handbook.waits")} className="size-1.5 shrink-0 rounded-pill bg-accent" />}
             </Link>
           </li>
         ))}
+        {manage && (
+          <li>
+            <NewPageRow onClick={() => onNewPage(section.id)} />
+          </li>
+        )}
       </ul>
       {pages.length > 3 && (
         <Button type="button" variant="link" className="mt-1 w-fit" onClick={() => setOpen((o) => !o)}>
@@ -58,13 +75,130 @@ const SectionCardView: React.FC<{ section: HandbookSection }> = ({ section }) =>
   );
 };
 
-/** The handbook: every section the reader can see, in the editor's order. */
+/** A card's header: the section's tile, then its name and count, over a hairline. */
+const SectionHead: React.FC<{ icon: Parameters<typeof IconTile>[0]["icon"]; color: string | null; dot?: boolean; children: React.ReactNode }> = ({
+  icon,
+  color,
+  dot,
+  children,
+}) => (
+  <div className="flex items-center gap-3 border-b border-divider pb-3">
+    <IconTile icon={icon} color={color} size={36} dot={dot} />
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+  </div>
+);
+
+/** "New page" at the end of a card: a row the size of a page's, in the accent. */
+const NewPageRow: React.FC<{ onClick: () => void }> = ({ onClick }) => {
+  const t = useTranslations("hub");
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-body font-medium text-accent hover:bg-card"
+    >
+      <Icon icon={PlusSignIcon} size="sm" />
+      {t("manage.newPage")}
+    </button>
+  );
+};
+
+/**
+ * "New section": a dashed card; while a section is being made, its card comes first — the name field, Enter saves
+ * it, Esc drops it — with the dashed card still beside it. Its New page saves the name and starts the first page.
+ */
+const NewSectionCard: React.FC<{
+  making: boolean;
+  onStart: () => void;
+  onDone: () => void;
+  onNewPage: (sectionId: string) => void;
+  usedColors: (string | null)[];
+}> = ({ making, onStart, onDone, onNewPage, usedColors }) => {
+  const t = useTranslations("hub");
+  const invalidate = useInvalidateHub();
+  const [name, setName] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  // The next free tag colour — never gray, which disappears on the Mist cards.
+  const color = nextFreeColor(usedColors, HUB_COLORS.filter((c) => c !== "gray"));
+
+  const save = async (): Promise<string | null> => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      onDone();
+      return null;
+    }
+    setBusy(true);
+    try {
+      const created = unwrapHub(await createHubSectionAction({ name: trimmed, icon: "book", color, audience: null }));
+      await invalidate();
+      setName("");
+      onDone();
+      return created.id;
+    } catch (error) {
+      showError(error);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const dashed = (
+    <button
+      type="button"
+      onClick={onStart}
+      className="flex min-h-30 items-center justify-center gap-2 self-stretch rounded-panel border border-dashed border-field p-4 text-body font-medium text-secondary hover:bg-subtle"
+    >
+      <Icon icon={PlusSignIcon} size="sm" />
+      {t("manage.pages.newSection")}
+    </button>
+  );
+  if (!making) return dashed;
+  return (
+    <>
+      <section className="flex flex-col gap-1 rounded-panel bg-subtle p-4">
+        <SectionHead icon={hubIcon("book")} color={color}>
+          <Input
+            autoFocus
+            value={name}
+            disabled={busy}
+            aria-label={t("manage.pages.sectionName")}
+            placeholder={t("manage.pages.sectionName")}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void save();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                setName("");
+                onDone();
+              }
+            }}
+          />
+        </SectionHead>
+        <div className="mt-1.5">
+          <NewPageRow
+            onClick={() =>
+              void save().then((id) => {
+                if (id) onNewPage(id);
+              })
+            }
+          />
+        </div>
+      </section>
+      {dashed}
+    </>
+  );
+};
+
+/** The handbook: every section the reader can see, in the editor's order; who manages the hub makes sections and pages here. */
 export const HandbookContainer: React.FC = () => {
   const t = useTranslations("hub");
   const company = useCompanyName();
   const handbook = useHandbook();
   const canEdit = useCanAccess("HUB.CONTENT", "EDIT");
-  const router = useRouter();
+  const newPage = useNewPage();
+  const [making, setMaking] = React.useState(false);
   const data = handbook.data;
 
   // `#section-{id}` scrolls to the section once the grid is there.
@@ -73,17 +207,37 @@ export const HandbookContainer: React.FC = () => {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [data]);
 
+  const lead = !data
+    ? null
+    : data.pageCount > 0
+      ? t("handbook.lead", { company, pages: data.pageCount, sections: data.sectionCount })
+      : data.sectionCount > 0
+        ? t("handbook.leadSections", { company, sections: data.sectionCount })
+        : t("handbook.leadEmpty", { company });
+  const empty = data !== undefined && data.sections.length === 0 && !making;
+
   return (
     <HubPage>
-      <BackLink parent={{ href: "/hub", label: t("home.title") }} />
-      <HubTitle className="mt-3">{t("handbook.title")}</HubTitle>
-      {data && (
-        <p className="mt-1.5 text-body text-secondary">
-          {t("handbook.lead", { company, pages: data.pageCount, sections: data.sectionCount })}
-        </p>
-      )}
-      <HubSearchBox className="mt-7 max-w-[860px]" placeholder={t("search.handbookPlaceholder")} pagesOnly />
-      <div className="mt-10 flex flex-1 flex-col">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col">
+          <BackLink parent={{ href: "/hub", label: t("home.title") }} />
+          <HubTitle className="mt-3">{t("handbook.title")}</HubTitle>
+          {lead && <p className="mt-1.5 text-body text-secondary">{lead}</p>}
+        </div>
+        {canEdit && (
+          <div className="flex shrink-0 items-center gap-2">
+            <Button type="button" variant="secondary" glyph="add" onClick={() => setMaking(true)}>
+              {t("manage.pages.newSection")}
+            </Button>
+            <Button type="button" glyph="add" loading={newPage.busy} onClick={() => void newPage.create()}>
+              {t("manage.newPage")}
+            </Button>
+            {newPage.dialog}
+          </div>
+        )}
+      </div>
+      {!empty && <HubSearchBox compact className="mt-6 max-w-[400px]" placeholder={t("search.handbookPlaceholder")} pagesOnly />}
+      <div className={cn("flex flex-1 flex-col", empty ? "mt-10" : "mt-6")}>
         {handbook.isLoading ? (
           <LoadingBlock
             skeleton={
@@ -96,27 +250,41 @@ export const HandbookContainer: React.FC = () => {
           />
         ) : handbook.isError || !data ? (
           <HubLoadError error={handbook.error} title={t("handbook.error")} onRetry={() => void handbook.refetch()} />
-        ) : data.sections.length === 0 ? (
-          // Employees get no button.
+        ) : empty ? (
+          // Who manages the hub has the making buttons in the header; employees get none.
           <HubState
-            scene="policies"
+            scene="documents"
             size="m"
             titleSize="section"
-            title={t("handbook.empty")}
-            line={t("handbook.emptyLine")}
+            title={canEdit ? t("handbook.emptyManage") : t("handbook.empty")}
+            line={canEdit ? t("handbook.emptyManageLine") : t("handbook.emptyLine")}
             action={
               canEdit ? (
-                <Button glyph="add" type="button" onClick={() => router.push("/hub/manage/pages")}>
-                  {t("handbook.addPage")}
+                <Button type="button" glyph="add" onClick={() => setMaking(true)}>
+                  {t("manage.pages.newSection")}
                 </Button>
               ) : undefined
             }
           />
         ) : (
-          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.sections.map((section) => (
-              <SectionCardView key={section.id} section={section} />
+              <SectionCardView
+                key={section.id}
+                section={section}
+                manage={canEdit}
+                onNewPage={(sectionId) => void newPage.create(sectionId)}
+              />
             ))}
+            {canEdit && (
+              <NewSectionCard
+                making={making}
+                onStart={() => setMaking(true)}
+                onDone={() => setMaking(false)}
+                onNewPage={(sectionId) => void newPage.create(sectionId)}
+                usedColors={data.sections.map((s) => s.color)}
+              />
+            )}
           </div>
         )}
       </div>

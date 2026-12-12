@@ -3,13 +3,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ReportSummaryDTO } from "@/api/modules/reports/dto";
-import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
-import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { matchesQuery } from "../ready";
 import { SavedReportCard } from "./readyCards";
 import { CardGrid } from "./ReportSection";
+import { NoReportsMatch } from "./NoReportsMatch";
 
 export type SavedTab = "mine" | "shared";
 
@@ -65,15 +65,7 @@ export const SavedReportsTab: React.FC<{
   }
   if (shown.length === 0) {
     return (
-      <NoResults
-        title={t("search.noneTitle", { query: query.trim() })}
-        hint={t("search.noneLine")}
-        action={
-          <Button type="button" variant="secondary" size="sm" onClick={onClearSearch}>
-            {t("search.clear")}
-          </Button>
-        }
-      />
+      <NoReportsMatch query={query} onClearSearch={onClearSearch} onNewReport={onNewReport} />
     );
   }
   return (

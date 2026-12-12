@@ -192,10 +192,10 @@
     "runLine": "{hasPerson, select, yes {О сотруднике {person}. } other {}}{reason}",
     "rowLine": "{cancel, select, yes {Отмена · } other {}}{days}{hasType, select, yes { · {type}} other {}} · {dates}",
     "kinds": {
-      "automation": "Одобрение автоматизации",
+      "automation": "Согласование для сценария",
       "task": "Задача",
       "review": "Ревью",
-      "failedRun": "Сбой автоматизации",
+      "failedRun": "Сбой сценария",
       "agree": "Страница для согласия",
       "sign": "Документ на подпись"
     },
@@ -210,8 +210,8 @@
     "signBy": "Подписать до {date}",
     "sign": "Подписать",
     "workingDays": "{count, plural, one {{amount} рабочий день} few {{amount} рабочих дня} many {{amount} рабочих дней} other {{amount} рабочего дня}}",
-    "automation": "Автоматизация",
-    "didntRun": "не сработала",
+    "automation": "Сценарий",
+    "didntRun": "не сработал",
     "reviewDue": "{hasDate, select, yes {{count, plural, =0 {Срок сегодня} one {Срок через # день} few {Срок через # дня} many {Срок через # дней} other {Срок через # дня}}} other {Без срока}}",
     "managerSeesAfter": "Руководитель увидит после отправки",
     "assignedBy": "Назначил(а) {name}",

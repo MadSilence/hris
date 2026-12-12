@@ -48,22 +48,6 @@ export type ReportCardProps = {
   className?: string;
 };
 
-/** The skeleton waits two seconds: a card that fills in sooner never flashes one. */
-const SKELETON_AFTER_MS = 2000;
-
-const useShownAfter = (ms: number, active: boolean) => {
-  const [shown, setShown] = React.useState(false);
-  React.useEffect(() => {
-    if (!active) {
-      setShown(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setShown(true), ms);
-    return () => window.clearTimeout(timer);
-  }, [ms, active]);
-  return shown;
-};
-
 /** A name of up to two lines, then "…" — and only then its whole text in the light tooltip. */
 const CardTitle: React.FC<{ text: string }> = ({ text }) => {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -209,7 +193,6 @@ export const ReportCard: React.FC<ReportCardProps> = ({
   className,
 }) => {
   const t = useTranslations("reports.card");
-  const skeleton = useShownAfter(SKELETON_AFTER_MS, body.state === "loading");
 
   if (body.state === "failed") {
     return (
@@ -251,7 +234,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
     >
       <div className="flex items-start justify-between gap-4">
         <span className="flex min-w-0 flex-col gap-0.5">
-          <CardTitle text={title} />
+          {title ? <CardTitle text={title} /> : <Skeleton aria-hidden className="my-1 h-4 w-[180px]" />}
           <span className="truncate text-hint text-tertiary">{line}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2.5">
@@ -263,7 +246,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
 
       <div className="flex min-h-0 flex-1 flex-col justify-center">
         {body.state === "loading" ? (
-          skeleton ? <CardSkeleton /> : null
+          <CardSkeleton />
         ) : body.state === "noData" ? (
           <div className="flex flex-col items-center text-center">
             <Illustration scene={body.scene} size="s" keepSmall />

@@ -125,7 +125,7 @@ export const RunHistoryWindow: React.FC<RunHistoryWindowProps> = ({ automationId
     <ToolWindow title={t("history.title")} width={320} placement="left" onClose={onClose}>
       {showToolbar && (
         <div className="flex shrink-0 flex-col gap-2.5 px-5 py-3">
-          <SearchBox value={query} onChange={setQuery} fullWidth />
+          <SearchBox searchIn="runs" value={query} onChange={setQuery} fullWidth />
           {runs.isLoading ? (
             <div className="flex flex-wrap gap-1.5" aria-hidden>
               {["w-16", "w-18", "w-20", "w-22", "w-16"].map((w, i) => (

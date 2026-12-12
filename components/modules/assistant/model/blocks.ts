@@ -66,6 +66,8 @@ export type ChangeRow = {
   value: string | null;
   subject: string | null;
   effectiveAt: string;
+  /** Whose change it is, when the answer is about more than one person. */
+  person?: string | null;
 };
 
 export type HelpRow = { slug: string; title: string; summary: string };

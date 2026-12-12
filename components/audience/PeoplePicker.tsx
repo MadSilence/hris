@@ -290,7 +290,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
           )}
         </div>
 
-        <SearchBox value={query} onChange={setQuery}/>
+        <SearchBox searchIn="people" value={query} onChange={setQuery}/>
       </div>
 
       {/* Fixed height so the modal keeps a constant size */}

@@ -14,6 +14,8 @@ import { modelClient } from "./client";
 import { SYSTEM_PROMPT, attachedFile, turnContext, type AskedOn } from "./prompt";
 import { blocksFor, partialOf, SHOW_TOOL, SHOW_TOOL_NAME, type ShowInput, type ToolRun } from "./answerBlocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import type { AgentCard } from "@/api/modules/operations/propose/draftAgent";
+import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { withTurn } from "./turnScope";
 import { replayable, withoutThinking } from "./history";
@@ -30,7 +32,15 @@ export type StopReason =
   | "unavailable";
 
 /** A card the assistant prepared; nothing happens until the person applies it. */
-export type ProposalEvent = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
+export type ProposalEvent = {
+  id: string;
+  tool: string;
+  summary: unknown;
+  decision?: "APPROVE" | "REJECT";
+  edit?: ProposalEdit;
+  /** A drafted flow, drawn as its draft card with a small map rather than as rows. */
+  flow?: FlowDraftCard;
+};
 
 /** What the browser reads, one JSON object a line. */
 export type ChatEvent =
@@ -41,6 +51,7 @@ export type ChatEvent =
   /** What the answer could not check, in one plain line under it. */
   | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEvent }
+  | { type: "agent"; agent: AgentCard }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -93,14 +104,23 @@ const resultText = (value: unknown, limit: number): string => {
   return `${text.slice(0, limit)}… [cut: the result was ${text.length} characters; ask for less]`;
 };
 
-type ProposalResult = { id?: unknown; summary?: unknown; card?: unknown; edit?: ProposalEdit };
+type ProposalResult = { id?: unknown; summary?: unknown; card?: unknown; edit?: ProposalEdit; flow?: FlowDraftCard };
 
 /** A proposal a propose tool stored: the card the panel draws, in keys the reader's language words. */
-const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: ProposalEdit } | null => {
+const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: ProposalEdit; flow?: FlowDraftCard } | null => {
   if (typeof value !== "object" || value === null || !("proposal" in value)) return null;
   const p = (value as { proposal?: ProposalResult }).proposal;
   if (!p || typeof p.id !== "string") return null;
-  return { id: p.id, summary: p.card ?? p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}) };
+  return { id: p.id, summary: p.card ?? p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}), ...(p.flow ? { flow: p.flow } : {}) };
+};
+
+/** An agent a draft tool returned: drawn as its card, stored nowhere until the person turns it on. */
+const agentIn = (value: unknown): AgentCard | null => {
+  if (typeof value !== "object" || value === null || !("agent" in value)) return null;
+  const a = (value as { agent?: Partial<AgentCard> }).agent;
+  return a && typeof a.name === "string" && typeof a.watches === "string" && typeof a.tellsWhen === "string" && Array.isArray(a.tellsIn)
+    ? { name: a.name, watches: a.watches, tellsWhen: a.tellsWhen, tellsIn: a.tellsIn }
+    : null;
 };
 
 /** A photo's address is for the drawn answer: the model has no use for it and every row would pay for it. */
@@ -115,7 +135,7 @@ const forModel = (raw: unknown): unknown => {
   const value = withoutFaces(raw);
   if (typeof value !== "object" || value === null || !("proposal" in value)) return value;
   const { proposal, ...rest } = value as { proposal: ProposalResult };
-  const { card: _card, edit: _edit, ...kept } = proposal ?? {};
+  const { card: _card, edit: _edit, flow: _flow, ...kept } = proposal ?? {};
   return { ...rest, proposal: kept };
 };
 
@@ -325,11 +345,17 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
             draftModel: start.models.draft,
             maxTokens: start.limits.maxTokens,
             question: input.question,
+            today: `${start.context.today} (${start.context.companyZone})`,
           };
           const value = await withTurn(turn, () =>
             withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input), start.context.personId),
           );
           runs.push({ name: call.name, input: call.input, value });
+          const agent = agentIn(value);
+          if (agent) {
+            proposals++;
+            emit({ type: "agent", agent });
+          }
           const proposal = proposalIn(value);
           if (proposal) {
             proposals++;

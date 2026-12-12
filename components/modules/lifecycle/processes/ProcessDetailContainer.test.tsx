@@ -37,6 +37,7 @@ const process = (over: Partial<Process> = {}): Process => ({
   archivedAt: null,
   createdAt: "2026-10-01T10:00:00Z",
   linkActive: false,
+  confidential: false,
   ...over,
 });
 

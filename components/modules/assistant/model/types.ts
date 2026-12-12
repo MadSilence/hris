@@ -7,6 +7,7 @@
 import type { DataBlock } from "./blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
+import type { AutomationDefinition } from "@/models/automations";
 
 export type ChatOrigin =
   | "chat"
@@ -114,6 +115,20 @@ export type AnswerBlock =
       /** Once on: the agent it became. */
       agentId?: string;
     }
+  /** A flow drafted from what the person said; it is created, switched off, only by Open in editor. */
+  | {
+      kind: "flowDraft";
+      id: string;
+      proposalId: string;
+      name: string;
+      definition: AutomationDefinition;
+      /** `opened`: created and opened in its editor; whether it is on is read from the flow itself. */
+      state: "draft" | "dismissed" | "opened" | "failed";
+      /** The chat it was drafted in, which the editor's noddo AI goes on with. */
+      conversationId?: string | null;
+      automationId?: string;
+      failure?: string;
+    }
   /** What an agent would say right now; nothing was sent to anyone. */
   | { kind: "testRun"; agentName: string; text: string; people: AnswerPerson[] }
   /** The person may not see what was asked; never shows or hints at it. */
@@ -158,7 +173,7 @@ export type ChatFolder = { id: string; name: string };
 /** What the field's chip says noddo is looking at. */
 export type ChatContext =
   | { kind: "page"; origin: ChatOrigin; page: string; count?: number | null }
-  | { kind: "selection"; origin: ChatOrigin; count: number; noun: SelectionNoun }
+  | { kind: "selection"; origin: ChatOrigin; count: number; noun: SelectionNoun; ids?: string[] }
   | { kind: "named"; origin: ChatOrigin; name: string };
 
 /** The noun of a list that has a selection bar — "3 people selected", "2 documents selected". */

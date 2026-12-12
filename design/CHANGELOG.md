@@ -4,6 +4,17 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-12** — **Your fixes of 11 Dec and the owners' answers, in the code** (walked by the assistant; pictures in each spec's `built/`). **`SearchBox` names
+  what it searches** — every list's placeholder is "Search in {thing}", Russian «Поиск: {thing}»
+  (`rules/ACTIONS_AND_MENUS.md`). **The field menu of every condition builder is Most used, a hairline, All fields A–Z**
+  (`people-filter-fields` built); the shared `Combobox` can draw a hairline between groups. "Is empty" / "Is not empty"
+  in every filter. `attendance-log-hours-usability` built — Replace them is held for Undo (its "Built" says how).
+  Reports: donut up to ten parts with a grey Other (colours past six repeat — Q-79), Number alone, the category
+  header, "People · Share" with whole per cents; the org chart opens at 100 %. Agents & flows' Draft with AI answers
+  with the agent card. **`ai-draft-cards` is built for flows** (the card with the tiny map, Open in editor, "Opened from
+  Chat", On after Turn on); reports wait on the owners' question, Lifecycle templates on their package; the editor does not yet replay the chat above "Opened from Chat" (a question for the owners). **The report
+  editor has noddo AI** (RP62, RP47, RP25, RP23's field — `reports-editor` "Built" says what differs). The report
+  table's headcount column reads "People" in either language.
 - **2026-12-11** — **Attendance, round of 11 Dec, in the code** (`attendance-tab-round2`, `attendance-holidays`; not
   walked yet). **The day square's hover lift** (3 px, level-1 shadow, 100 ms) is in the code as `att-lift` and in
   `rules/DESIGN_SYSTEM.md` § 7 until your next SPEC; so is **a 10/12 500 role** (`text-micro`) for the day header's

@@ -59,7 +59,7 @@ export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
           {asked ? (
             <DetachedPeopleNotice impact={impact} isLoading={impactLoading} isError={impactError} kind="office" />
           ) : null}
-          <AssignmentRulesNotice count={impact?.assignmentRuleCount} />
+          <AssignmentRulesNotice count={impact?.assignmentRuleCount} automations={impact?.automations} />
         </AlertDialogHeader>
         <AlertDialogFooter>
           {/* No onClick on Cancel: AlertDialogCancel already closes the dialog, which fires

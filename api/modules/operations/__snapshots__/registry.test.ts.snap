@@ -188,6 +188,40 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_whos_out",
   },
   {
+    "description": "Says how staffed a team is between two dates: how many of its members you may see, and for each day how many are away (approved leave) and how many more have leave still pending, with how many are left. Also lists the absences with the person's name, the policy and the dates. teamId from list_org_units. The window is at most 31 days.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "The first day of the window, YYYY-MM-DD.",
+          "format": "date",
+          "type": "string",
+        },
+        "teamId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "to": {
+          "description": "The last day of the window, YYYY-MM-DD.",
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "teamId",
+        "from",
+        "to",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_team_staffing",
+  },
+  {
     "description": "Lists the time-off requests waiting for your decision.",
     "doors": [
       "panel",
@@ -309,6 +343,99 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_scheduled_changes",
   },
   {
+    "description": "Lists the changes scheduled across the company that take effect between two dates, soonest first: who it is for, what changes (a termination, an invitation, a start, an office, team, department, job or role starting or ending) and the day it takes effect. Only people and changes you may act on are listed. For one person's changes use get_scheduled_changes. The window is at most 366 days.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "The first day of the window, YYYY-MM-DD — usually today.",
+          "format": "date",
+          "type": "string",
+        },
+        "to": {
+          "description": "The last day of the window, YYYY-MM-DD.",
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "from",
+        "to",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_scheduled_changes",
+  },
+  {
+    "description": "Lists a person's documents in any folder, newest first: each with its name, category, folder, when it was uploaded, whether the person can see it, and its expiry date and state (VALID, EXPIRING or EXPIRED) when it has one.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_person_documents",
+  },
+  {
+    "description": "Lists documents that are expiring soon or have already expired, soonest first — across everyone whose documents you may see, or for one person. Each item has the person, the document's name and category, its expiry date, its state (EXPIRING or EXPIRED) and the day a replacement was asked for, if one was.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "description": "Only this person's documents.",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_expiring_documents",
+  },
+  {
+    "description": "Lists a person's performance reviews, with their name, the most recent cycle first: each with the cycle's name, its status, when it was shared with the person and acknowledged, and the final rating with its label. A rating you may not see yet is null.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_person_reviews",
+  },
+  {
     "description": "Lists your open tasks: what each asks, whom it is about, and when it is due.",
     "doors": [
       "panel",
@@ -356,7 +483,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_public_holidays",
   },
   {
-    "description": "Lists what you may build an automation from: its triggers, the date fields, date attributes and changeable fields a trigger can watch, the events, the actions, what an action can assign, the recipients, roles, process templates and review forms.",
+    "description": "Lists what you may build a flow from: its triggers, the date fields, date attributes and changeable fields a trigger can watch, the events, the actions, what an action can assign, the recipients, roles, process templates and review forms.",
     "doors": [
       "panel",
       "mcp",
@@ -368,6 +495,43 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "read",
     "name": "get_automation_catalog",
+  },
+  {
+    "description": "Lists runs of flows (automations), newest first — all of them, one flow's, or the runs about one person — optionally only those with a status: FAILED, WAITING, SCHEDULED, DONE, or NEXT_7_DAYS for what runs in the coming week. Each run has the flow's name, the person it is about, its status, the reason it failed or was skipped, and its dates. Without personId the answer also counts runs by status, and how many runs are about people you may not see.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "automationId": {
+          "description": "Only this flow's runs.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "personId": {
+          "description": "Only the runs about this person; ignores status.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "status": {
+          "description": "Only runs in this state; ALL by default.",
+          "enum": [
+            "ALL",
+            "FAILED",
+            "WAITING",
+            "SCHEDULED",
+            "DONE",
+            "NEXT_7_DAYS",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_automation_runs",
   },
   {
     "description": "Lists the fields and measures of a report dataset you may use: which fields can group a report, which can be measured, where each field's history starts, whether it narrows the report to the people you may see it on, and whether each measure is a stock (a value on a date) or a flow (events in a range). Call it before run_report. PEOPLE when no dataset is given.",
@@ -645,7 +809,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "read_help_article",
   },
   {
-    "description": "Drafts an automation (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Apply, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
+    "description": "Drafts a flow (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Apply, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
     "doors": [
       "panel",
     ],
@@ -656,6 +820,49 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "draft_automation",
+  },
+  {
+    "description": "Drafts an agent: it watches something for the person and tells them when it happens ("tell me when someone's contract is about to end"). Use it when the person wants to be told; use draft_automation when they want something done (tasks, messages to others). Shown as a card; nothing runs until the person turns it on. Write the fields in the person's language, short: name (a few words), watches (what it looks at), tellsWhen (the moment it speaks up), tellsIn (where — inbox unless they named email or chat).",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "type": "string",
+        },
+        "tellsIn": {
+          "items": {
+            "enum": [
+              "inbox",
+              "email",
+              "chat",
+            ],
+            "type": "string",
+          },
+          "maxItems": 3,
+          "type": "array",
+        },
+        "tellsWhen": {
+          "maxLength": 200,
+          "type": "string",
+        },
+        "watches": {
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+        "watches",
+        "tellsWhen",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_agent",
   },
   {
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",

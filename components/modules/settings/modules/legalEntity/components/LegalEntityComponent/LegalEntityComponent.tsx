@@ -156,7 +156,7 @@ export const LegalEntityComponent: React.FC<Props> = ({
     <>
       <div className="py-6">
         <ListToolbar
-          search={{ value: query, onChange: setQuery }}
+          search={{ searchIn: "legalEntities", value: query, onChange: setQuery }}
           archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
           secondary={
             <PermissionGate resource="ORG.LEGAL_ENTITY" action="EDIT">

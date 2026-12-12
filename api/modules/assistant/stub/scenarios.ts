@@ -82,6 +82,12 @@ const nextMonday = (today: string): string => {
   return d.toISOString().slice(0, 10);
 };
 
+const plusDays = (iso: string, n: number): string => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
 const has = (...words: string[]) => (q: string) => words.some((w) => q.includes(w));
 
 export const SCENARIOS: readonly Scenario[] = [
@@ -136,6 +142,47 @@ export const SCENARIOS: readonly Scenario[] = [
       const first = /<attached_file name="[^"]*">\n([^\n]*)/.exec(t.question)?.[1]?.trim() ?? "";
       return say(`From ${name}: it starts with “${first.slice(0, 80)}”.`);
     },
+  },
+  {
+    name: "agent",
+    matches: has("tell me when", "let me know when", "notify me when", "alert me when", "сообщай", "напомни мне, когда"),
+    play: (t) =>
+      t.results.length === 0
+        ? call("draft_agent", {
+            name: "Contract end alerts",
+            watches: "Contract end dates, everyone",
+            tellsWhen: "Two weeks before someone's contract ends",
+            tellsIn: ["inbox"],
+          })
+        : say("Here’s an agent for that. Check it, then turn it on."),
+  },
+  {
+    // The drafter's stub hands back an empty flow: enough to walk the draft card and Open in editor.
+    name: "flow",
+    matches: has("make a flow", "create a flow", "draft a flow", "сделай сценарий", "создай сценарий"),
+    play: (t) => {
+      const drafted = t.results.find((r) => r.name === "draft_automation");
+      if (!drafted) return call("draft_automation", {});
+      if (drafted.isError) return say(`That couldn’t be drafted: ${errorText(drafted.content)}`);
+      return say("Here’s a draft.");
+    },
+  },
+  {
+    name: "expiring-documents",
+    matches: has("expire soon", "expiring soon", "documents expire", "истекают"),
+    play: readThenSay("list_expiring_documents", () => ({}), (c) => `**${countOf(c) ?? 0} documents** expire soon or have expired.`),
+  },
+  {
+    name: "changes-coming",
+    matches: has("change coming", "changes coming", "scheduled change", "запланирован"),
+    play: readThenSay(
+      "list_scheduled_changes",
+      (t) => {
+        const today = t.today ?? new Date().toISOString().slice(0, 10);
+        return { from: today, to: plusDays(today, 30) };
+      },
+      (c) => `**${countOf(c) ?? 0} changes** are scheduled in the next 30 days.`,
+    ),
   },
   {
     name: "take-me-there",
@@ -340,8 +387,32 @@ const draftReply = (turn: StubTurn): StubReply => {
     JSON.stringify({
       outcome: "cantDo",
       name: "Draft from the stub",
-      message: "The stub assistant cannot draft automations. Here is the definition as it was.",
+      message: "The stub assistant cannot draft flows. Here is the definition as it was.",
       definitionJson: current ?? JSON.stringify({ trigger: null, conditions: { filters: [], excludeUserIds: [] }, steps: [] }),
+    }),
+  );
+};
+
+/**
+ * The report drafter's stub: the report in the editor, or People, split by the first of department, office or team
+ * the request names — enough to see a draft land on the report and be undone.
+ */
+const reportDraftReply = (turn: StubTurn): StubReply => {
+  const current = /The current report:\n(\{[\s\S]*?\})\n\nThe request:/.exec(turn.question)?.[1];
+  const request = (/<request>([\s\S]*)<\/request>/.exec(turn.question)?.[1] ?? "").toLowerCase();
+  const split = (["department", "office", "team"] as const).find((f) => request.includes(f));
+  const was = current ? (parsed(current) as { dataset?: string; measures?: { id: string; field?: string }[] } | null) : null;
+  const report = {
+    dataset: was?.dataset ?? "PEOPLE",
+    measures: was?.measures?.length ? was.measures.map((m) => ({ id: m.id, ...(m.field ? { field: m.field } : {}) })) : [{ id: "headcount" }],
+    ...(split ? { groupBy: [{ field: `sys:${split}` }] } : {}),
+  };
+  return say(
+    JSON.stringify({
+      outcome: "draft",
+      name: split ? `People by ${split}` : "People",
+      message: split ? `Here’s a draft: people by ${split}, from the stub.` : "Here’s a draft from the stub: the number of people.",
+      reportJson: JSON.stringify(report),
     }),
   );
 };
@@ -353,7 +424,11 @@ export const playStub = (body: MessageCreateParams, smallModel: string): StubRep
     const asked = /<question>([\s\S]*)<\/question>/.exec(turn.question)?.[1] ?? turn.question;
     return say(titleFor(asked));
   }
-  if (body.output_config?.format) return draftReply(turn);
+  const format = body.output_config?.format;
+  if (format) {
+    const properties = format.type === "json_schema" ? (format.schema as { properties?: Record<string, unknown> }).properties : undefined;
+    return properties && "reportJson" in properties ? reportDraftReply(turn) : draftReply(turn);
+  }
   const q = turn.question.toLowerCase();
   const scenario = SCENARIOS.find((s) => s.matches(q));
   if (!scenario) {

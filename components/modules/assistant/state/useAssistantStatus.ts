@@ -45,7 +45,15 @@ const noSubscription = () => () => {};
  * development preview always has it. Until the server answers it is absent, so nothing flashes in and out; the last
  * answer this browser had for the same person stands in meanwhile, so the menu does not jump on every load.
  */
-export const useAssistantShown = (): boolean => {
+export const useAssistantShown = (): boolean => useAssistantPresence() === "shown";
+
+/**
+ * Known to have no assistant: acting as somebody else, or the server said so. Not while the answer is awaited or the
+ * question failed, so a page that leaves on it never leaves a person who has one.
+ */
+export const useAssistantAbsent = (): boolean => useAssistantPresence() === "absent";
+
+const useAssistantPresence = (): "shown" | "absent" | "unknown" => {
   const preview = previewEnabled();
   const { userId, impersonating } = useCurrentUser();
   // Read only after hydration: the server's first render knows no stored answer.
@@ -62,8 +70,9 @@ export const useAssistantShown = (): boolean => {
   useEffect(() => {
     if (userId && !impersonating && answered !== undefined) writeStored({ userId, available: answered });
   }, [userId, impersonating, answered]);
-  if (preview) return true;
+  if (preview) return "shown";
   // Acting as somebody else never asks their assistant, whatever was stored for them.
-  if (impersonating) return false;
-  return (answered ?? stored) === true;
+  if (impersonating) return "absent";
+  if (answered === false) return "absent";
+  return (answered ?? stored) === true ? "shown" : "unknown";
 };

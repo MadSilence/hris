@@ -414,7 +414,7 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
     // Fixed top region (search + column header) stays put; only the list below scrolls.
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <SearchBox value={query} onChange={setQuery}/>
+        <SearchBox searchIn="fields" value={query} onChange={setQuery}/>
 
         <div className="flex items-center gap-2">
           {/* Nothing to expand: hidden, not greyed (NEVER-DISABLED). */}

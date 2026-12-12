@@ -34,3 +34,6 @@ export type ScheduledChange = {
   /** What a change that is not a field is about — a task's title. */
   subject: string | null;
 };
+
+/** A change coming for somebody, in the company-wide list: whom it is for, and the change as their profile shows it. */
+export type CompanyScheduledChange = { person: { id: string; name: string }; change: ScheduledChange };

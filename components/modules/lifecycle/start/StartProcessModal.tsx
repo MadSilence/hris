@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { InlineAlert } from "@/components/desact/alert";
 import { Alert02Icon, Cancel01Icon, PencilEdit02Icon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
@@ -213,6 +214,7 @@ export function StartProcessModal({ open, type, userId, fullName, lineManager, o
             </>
           ) : preview && (
             <>
+              {preview.confidential && <InlineAlert tone="pending">{t("start.confidential")}</InlineAlert>}
               <p className="text-body">
                 {t.rich("start.summary", {
                   template: preview.templateName,

@@ -208,6 +208,8 @@ export type Task = {
   canMoveDue?: boolean;
   /** DONE: who did it. */
   completedBy?: Ref | null;
+  /** Part of an offboarding whose termination is not announced yet. */
+  confidential?: boolean;
 };
 
 /** A person in a filter menu — Assignee or Person — with how many of the listed tasks are theirs. */
@@ -349,6 +351,8 @@ export type StartPreview = {
   manager: Ref | null;
   managerProblem: AssigneeProblem | null;
   tasks: PlannedTask[];
+  /** An offboarding on a termination still held in confidence: whoever is given a task learns of it. */
+  confidential: boolean;
 };
 
 export type ProcessSummary = {
@@ -386,6 +390,8 @@ export type Process = {
   archivedAt: string | null;
   createdAt: string;
   linkActive: boolean;
+  /** Prepared for a termination not announced yet: seen only by its assignees and those who may terminate. */
+  confidential: boolean;
 };
 
 export type ProcessDeleteImpact = {

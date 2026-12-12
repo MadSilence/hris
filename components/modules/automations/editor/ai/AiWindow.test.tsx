@@ -31,4 +31,10 @@ describe("AiWindow", () => {
     rerender(<AiWindow turns={[turn(2)]} onSubmit={jest.fn()} onUndo={jest.fn()} />);
     expect(screen.getByRole("button", { name: /undo/i })).toBeTruthy();
   });
+
+  it("opened from a draft card, goes on under Opened from Chat instead of the intro", () => {
+    render(<AiWindow turns={[]} fromChat onSubmit={jest.fn()} onUndo={jest.fn()} />);
+    expect(screen.getByText("Opened from Chat")).toBeTruthy();
+    expect(screen.queryByText("Describe a change, noddo drafts it.")).toBeNull();
+  });
 });

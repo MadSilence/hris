@@ -56,12 +56,44 @@ const LIST_OPERATORS: ReadonlySet<AudienceOperator> = new Set<AudienceOperator>(
 
 export const isListOperator = (op: AudienceOperator | null): boolean => op !== null && LIST_OPERATORS.has(op);
 
+/** Operators that ask a question of their own and take no value: "Manager is empty". */
+const VALUELESS_OPERATORS: ReadonlySet<AudienceOperator> = new Set<AudienceOperator>(["is_empty", "is_not_empty"]);
+
+export const isValuelessOperator = (op: AudienceOperator | null): boolean => op !== null && VALUELESS_OPERATORS.has(op);
+
+/** Fields every person has, so "is empty" would always be no one; and the two-step state, which is never blank. */
+const NEVER_EMPTY: ReadonlySet<string> = new Set([
+  "sys:first_name",
+  "sys:last_name",
+  "sys:email",
+  "sys:status",
+  "sys:created_at",
+  "sys:updated_at",
+  "sys:person",
+  "sys:two_step",
+]);
+
+/** The fields the People filter offers first, in this order, before all the others A–Z. */
+export const MOST_USED_FIELDS: readonly string[] = ["sys:department", "sys:team", "sys:manager", "sys:status", "sys:office"];
+
+/** A field list split as the field menu shows it: the usual fields first in their own order, then the rest A–Z. */
+export const fieldsByUse = <T extends { key: string; label: string }>(fields: T[]): { mostUsed: T[]; rest: T[] } => {
+  const mostUsed = MOST_USED_FIELDS.flatMap((key) => fields.filter((f) => f.key === key));
+  const rest = fields.filter((f) => !MOST_USED_FIELDS.includes(f.key)).sort((a, b) => a.label.localeCompare(b.label));
+  return { mostUsed, rest };
+};
+
 /** The references whose units nest, so "including sub-units" means something. */
 const NESTED_SOURCES: ReadonlySet<string> = new Set(["departments", "teams"]);
 
 // Operators allowed for a catalogue field, aligned 1:1 with what the backend segment engine
 // (UserRepositoryImpl.appendAttrPredicate / appendSegmentPredicates) actually resolves.
 export function operatorsForField(field: FieldDTO, options: AudienceFieldOptions = {}): AudienceOperator[] {
+  const ops = valueOperatorsForField(field, options);
+  return NEVER_EMPTY.has(field.id) ? ops : [...ops, "is_empty", "is_not_empty"];
+}
+
+function valueOperatorsForField(field: FieldDTO, options: AudienceFieldOptions): AudienceOperator[] {
   // References: FK columns — eq, neq, in, not_in; membership tables — all six including has_any.
   // Offered by cardinality: `has_any` on a single-valued field would only be a second name for `in`.
   if (isReferenceField(field)) {

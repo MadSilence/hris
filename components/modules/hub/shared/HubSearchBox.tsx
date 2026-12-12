@@ -15,7 +15,13 @@ type Row = { key: string; group: "pages" | "news"; label: string; detail?: strin
  * The hub's search: **Pages** and **News** from the hub's search over what the reader may see. A plain search —
  * AI on these pages is the panel's, reached by the tab like everywhere. `pagesOnly` searches handbook pages alone.
  */
-export const HubSearchBox: React.FC<{ placeholder: string; pagesOnly?: boolean; className?: string }> = ({ placeholder, pagesOnly = false, className }) => {
+export const HubSearchBox: React.FC<{
+  placeholder: string;
+  pagesOnly?: boolean;
+  /** The field-sized box of a list page, not the hub home's hero search. */
+  compact?: boolean;
+  className?: string;
+}> = ({ placeholder, pagesOnly = false, compact = false, className }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -85,7 +91,12 @@ export const HubSearchBox: React.FC<{ placeholder: string; pagesOnly?: boolean; 
 
   return (
     <div ref={root} className={cn("relative", className)}>
-      <div className="flex h-11 items-center gap-2.5 rounded-control border border-strong bg-card px-3.5 hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
+      <div
+        className={cn(
+          "flex items-center rounded-control border bg-card hover:bg-subtle focus-within:border-accent focus-within:shadow-focus",
+          compact ? "h-9 gap-2 border-field px-3" : "h-11 gap-2.5 border-strong px-3.5",
+        )}
+      >
         <Icon icon={Search01Icon} size="sm" className="shrink-0 text-tertiary" />
         <input
           value={text}

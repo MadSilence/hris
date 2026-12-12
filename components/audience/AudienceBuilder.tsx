@@ -17,8 +17,10 @@ import {
   AudienceField,
   AudienceOperator,
   buildAudienceFields,
+  fieldsByUse,
   isListOperator,
   isNegativeOperator,
+  isValuelessOperator,
 } from "@/components/audience/fieldCatalog";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { carryOperand } from "@/components/audience/carryOperand";
@@ -71,6 +73,7 @@ const isRangeOp = (op: AudienceOperator) => op === "between";
 
 const rowComplete = (r: Row): boolean => {
   if (!r.key || !r.op) return false;
+  if (isValuelessOperator(r.op)) return true;
   if (isMultiOp(r.op)) return r.values.length > 0;
   if (isRangeOp(r.op)) return r.value.trim().length > 0 && r.valueTo.trim().length > 0;
   return r.value.trim().length > 0;
@@ -82,6 +85,7 @@ const toFilter = (r: Row): FilterDTO => {
   const base: FilterDTO = isNegativeOperator(op)
     ? { field: r.key, op, includeEmpty: r.includeEmpty }
     : { field: r.key, op };
+  if (isValuelessOperator(op)) return base;
   if (isMultiOp(op)) return { ...base, values: r.values };
   if (isRangeOp(op)) return { ...base, value: r.value, valueTo: r.valueTo };
   return { ...base, value: r.value };
@@ -318,6 +322,7 @@ const ValueCell: React.FC<{
     dto?.type ?? null,
   );
   const op = row.op as AudienceOperator;
+  if (isValuelessOperator(op)) return null;
   const booleans = [
     { id: "true", label: tCommon("values.yes") },
     { id: "false", label: tCommon("values.no") },
@@ -473,9 +478,10 @@ const PickedPersonField: React.FC<{ id: string; onValue: (v: string) => void }> 
 
 // ---- the field of a condition: searchable and grouped ------------------
 
-const FIELD_GROUP_ORDER: AudienceField["group"][] = ["System", "Org", "Custom"];
-
-/** Fifty-odd fields do not fit a plain list: the shared combobox, the field its own search, the fields in their groups. */
+/**
+ * Fifty-odd fields do not fit a plain list: the shared combobox, the field its own search, the usual fields first and
+ * then every other A–Z.
+ */
 const FieldPicker: React.FC<{
   fields: AudienceField[];
   value: string;
@@ -485,13 +491,11 @@ const FieldPicker: React.FC<{
   onOpenChange: (open: boolean) => void;
 }> = ({ fields, value, onChange, loading, open, onOpenChange }) => {
   const t = useTranslations("access");
-  // Alphabetical inside each group: the catalogue's own order is the registry's, which nobody reads by.
-  const options = FIELD_GROUP_ORDER.flatMap((g) =>
-    fields
-      .filter((f) => f.group === g)
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map((f) => ({ value: f.key, label: f.label, keywords: f.key, group: t(`audience.builder.fieldGroups.${g}`) })),
-  );
+  const { mostUsed, rest } = fieldsByUse(fields);
+  const options = [
+    ...mostUsed.map((f) => ({ value: f.key, label: f.label, keywords: f.key, group: t("audience.builder.fieldGroups.mostUsed") })),
+    ...rest.map((f) => ({ value: f.key, label: f.label, keywords: f.key, group: t("audience.builder.fieldGroups.all") })),
+  ];
 
   // The field is the search — no search row inside the list.
   return (
@@ -503,6 +507,7 @@ const FieldPicker: React.FC<{
         if (key) onChange(key);
       }}
       clearable={false}
+      groupDividers
       aria-label={t("audience.builder.field")}
       placeholder={loading ? t("audience.builder.loadingFields") : t("audience.builder.selectField")}
       emptyLabel={fields.length === 0 ? t("audience.builder.noFields") : undefined}

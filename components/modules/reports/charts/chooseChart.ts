@@ -104,8 +104,7 @@ const natural = (
 
 /**
  * The chart a report is drawn as. A table of people is always a table; otherwise the hint wins when the data fits
- * it — a donut only for two or three parts, several lines only up to the size's limit — and the data's own choice
- * when it does not.
+ * it — a donut from two parts, several lines only up to the size's limit — and the data's own choice when it does not.
  */
 export const chooseChart = (
   definition: ReportDefinition | null | undefined,
@@ -132,8 +131,7 @@ export const chooseChart = (
       return one ? hint : fallback;
     case "DONUT": {
       if (!one || kinds[0] !== "NAMES") return fallback;
-      const parts = result.rows.length;
-      return parts >= 2 && parts <= 3 ? "DONUT" : "BARS";
+      return result.rows.length >= 2 ? "DONUT" : "BARS";
     }
     case "LINE":
       return one && kinds[0] === "TIME" ? "LINE" : fallback;

@@ -145,7 +145,7 @@ describe("StepFields", () => {
     expect(seen.step).toMatchObject({ relation: null, assignableId: "c-pl" });
   });
 
-  it("Grant a time-off policy: policies A–Z, no group that changes with each person", () => {
+  it("Grant a time-off policy: active policies A–Z, no draft, no group that changes with each person", () => {
     const seen = renderStep({ id: "s1", type: "GRANT_TIME_OFF_POLICY" });
     const policy = screen.getByLabelText("Policy");
     expect(within(policy).getAllByRole("option").map((o) => o.textContent)).toEqual(["-", "Parental leave", "Vacation"]);

@@ -92,8 +92,18 @@ describe("DeleteOfficeModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
   });
 
+  it("names the flows the delete pauses", () => {
+    renderModal({
+      impact: { name: "Berlin Office", peopleCount: 0, people: [], assignmentRuleCount: 0, automations: ["Welcome to Berlin"] },
+    });
+
+    expect(
+      screen.getByText("This flow acts on it and will be paused: Welcome to Berlin."),
+    ).toBeInTheDocument();
+  });
+
   it("says how many assignment rules go with the office, and nothing when there are none", () => {
-    const impact = { name: "Berlin Office", peopleCount: 0, people: [], assignmentRuleCount: 2 };
+    const impact = { name: "Berlin Office", peopleCount: 0, people: [], assignmentRuleCount: 2, automations: [] };
     const { rerender, props } = renderModal({ impact });
 
     expect(screen.getByText("2 assignment rules will be removed.")).toBeInTheDocument();

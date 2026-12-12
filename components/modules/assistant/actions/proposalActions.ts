@@ -13,11 +13,19 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 export async function applyProposalAction(
   id: string,
   input: ApplyInput = {},
-): Promise<ActionResult<{ status: ProposalStatus; sentTo: string | null }>> {
+): Promise<ActionResult<{ status: ProposalStatus; sentTo: string | null; automationId: string | null }>> {
   try {
     const proposal = await hrisApiProposalsService.apply(id, input);
-    const approver = (proposal.result as { approverName?: unknown } | null)?.approverName;
-    return { status: ActionStatus.SUCCESS, data: { status: proposal.status, sentTo: typeof approver === "string" ? approver : null } };
+    const result = proposal.result as { approverName?: unknown; automationId?: unknown } | null;
+    return {
+      status: ActionStatus.SUCCESS,
+      data: {
+        status: proposal.status,
+        sentTo: typeof result?.approverName === "string" ? result.approverName : null,
+        // A drafted flow, created switched off: the draft card opens it in its editor.
+        automationId: typeof result?.automationId === "string" ? result.automationId : null,
+      },
+    };
   } catch (error) {
     return toActionError(error, "applyProposalAction");
   }

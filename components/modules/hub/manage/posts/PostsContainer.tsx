@@ -92,7 +92,7 @@ export const PostsContainer: React.FC = () => {
               { value: "DRAFT", label: <ViewLabel label={t("manage.posts.draftsLabel")} count={loaded ? counts.DRAFT : undefined} /> },
             ]}
           />
-          <SearchBox className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.posts.search")} />
+          <SearchBox searchIn="posts" className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.posts.search")} />
         </div>
         {posts.isLoading ? (
           <LoadingBlock skeleton={<SkeletonRows count={6} height="h-20" />} />

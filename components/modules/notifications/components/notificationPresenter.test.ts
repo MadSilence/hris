@@ -393,7 +393,7 @@ describe("approvals for somebody else", () => {
       );
 
       expect(view.title).toBe("A task for you");
-      expect(view.message).toMatch(/^Prepare a desk for Anna — set by the automation First day. Due .+.$/);
+      expect(view.message).toMatch(/^Prepare a desk for Anna — set by the flow First day. Due .+.$/);
       expect(view.href).toBe("/tasks");
     });
 
@@ -402,7 +402,7 @@ describe("approvals for somebody else", () => {
         notification({ type: "AUTOMATION_RUN_FAILED", params: { automationRuleId: "r1", runId: "run-7", ruleName: "Welcome", personName: "Anna", error: "MISSING_PLACEHOLDER: managerName" } }),
       );
 
-      expect(view.title).toBe("Automation failed");
+      expect(view.title).toBe("Flow failed");
       expect(view.message).toBe("Welcome couldn't finish for Anna.");
       expect(view.href).toBe("/automations/r1?run=run-7");
     });
@@ -417,7 +417,7 @@ describe("approvals for somebody else", () => {
 
     it.each([
       ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
-      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage automations any more."],
+      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
       ["TARGET_GONE", "Berlin calendar is paused: a step points to something that's gone."],
       ["MANUAL", "Berlin calendar is paused: it was turned off by hand."],
       ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],
@@ -426,7 +426,7 @@ describe("approvals for somebody else", () => {
         notification({ type: "AUTOMATION_RULE_PAUSED", params: { automationRuleId: "r1", ruleName: "Berlin calendar", reason, detail: "calendar 42 archived" } }),
       );
 
-      expect(view.title).toBe("Automation paused");
+      expect(view.title).toBe("Flow paused");
       expect(view.message).toBe(sentence);
       expect(view.href).toBe("/automations/r1");
     });
@@ -436,7 +436,7 @@ describe("approvals for somebody else", () => {
         notification({ type: "AUTOMATION_WAIT_TIMED_OUT", params: { automationRuleId: "r1", ruleName: "Laptop return", personName: "Anna", until: "TASK_DONE", maxDays: 5 } }),
       );
 
-      expect(view.title).toBe("Automation stopped waiting");
+      expect(view.title).toBe("Flow stopped waiting");
       expect(view.message).toBe("Laptop return stopped waiting for Anna: the task wasn't done in 5 days.");
       expect(view.href).toBe("/automations/r1");
     });
@@ -549,7 +549,7 @@ describe("a date inside a notification's sentence", () => {
     const view = presentNotification(
       notification({ type: "AUTOMATION_TASK_ASSIGNED", params: { taskTitle: "Prepare a desk", personName: "Anna", ruleName: "First day", dueDate: "2026-11-28" } }),
     );
-    expect(view.message).toBe("Prepare a desk for Anna — set by the automation First day. Due Sat, 28 Nov.");
+    expect(view.message).toBe("Prepare a desk for Anna — set by the flow First day. Due Sat, 28 Nov.");
   });
 
   it("reads the joining day the same way", () => {
@@ -557,6 +557,14 @@ describe("a date inside a notification's sentence", () => {
       notification({ type: "TEAM_MEMBER_JOINING", params: { personName: "Anna Smith", date: "2026-11-25", when: "RECORDED" } }),
     );
     expect(view.message).toBe("Anna Smith joins your team on Wed, 25 Nov.");
+  });
+
+  it("tells a last day after it in the past tense", () => {
+    const view = presentNotification(
+      notification({ type: "TEAM_MEMBER_LEAVING", params: { personName: "Anna Smith", date: "2026-11-27", when: "PAST" } }),
+    );
+    expect(view.title).toBe("Somebody left your team");
+    expect(view.message).toBe("Anna Smith’s last working day was Fri, 27 Nov.");
   });
 
   it("writes a span of leave with each end's weekday", () => {

@@ -8,7 +8,6 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { AccessDenied } from "@/components/auth";
-import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -16,6 +15,7 @@ import { previousScreen } from "@/lib/navigation/backTrail";
 import { matchesQuery, reportsOf, type ReportCategory } from "../ready/readyReports";
 import { ReadyReportCard, useReadyReports } from "./readyCards";
 import { CardGrid } from "./ReportSection";
+import { NoReportsMatch } from "./NoReportsMatch";
 
 /** Back to where the reader came from — Overview, a chip's place on it — or to Overview when opened directly. */
 const BackButton: React.FC = () => {
@@ -31,8 +31,8 @@ const BackButton: React.FC = () => {
   );
 };
 
-/** All reports of one category, two to a row, with a search inside it. */
-export const ReportsCategoryPage: React.FC<{ category: ReportCategory }> = ({ category }) => {
+/** All reports of one category, two to a row, with a search inside it and New report beside it. */
+export const ReportsCategoryPage: React.FC<{ category: ReportCategory; onNewReport?: () => void }> = ({ category, onNewReport }) => {
   const t = useTranslations("reports");
   const ready = useReadyReports();
   const [query, setQuery] = React.useState("");
@@ -54,13 +54,20 @@ export const ReportsCategoryPage: React.FC<{ category: ReportCategory }> = ({ ca
             </span>
           )}
         </span>
-        <SearchBox
-          value={query}
-          onChange={setQuery}
-          aria-label={t("category.search", { category: name })}
-          size="md"
-          className="w-[260px] panel-open:w-[200px]"
-        />
+        <span className="flex shrink-0 items-center gap-3">
+          <SearchBox
+            searchIn={{ name }}
+            value={query}
+            onChange={setQuery}
+            size="md"
+            className="w-[260px] panel-open:w-[200px]"
+          />
+          {onNewReport ? (
+            <Button type="button" glyph="add" onClick={onNewReport}>
+              {t("page.newReport")}
+            </Button>
+          ) : null}
+        </span>
       </div>
       <p className="mt-2 pl-12 text-card-title font-normal text-secondary">
         {t("category.line", { line: t(`categories.${category}.line`) })}
@@ -75,15 +82,7 @@ export const ReportsCategoryPage: React.FC<{ category: ReportCategory }> = ({ ca
             ))}
           </CardGrid>
         ) : shown.length === 0 ? (
-          <NoResults
-            title={t("search.noneTitle", { query: query.trim() })}
-            hint={t("search.noneLine")}
-            action={
-              <Button type="button" variant="secondary" size="sm" onClick={() => setQuery("")}>
-                {t("search.clear")}
-              </Button>
-            }
-          />
+          <NoReportsMatch query={query} onClearSearch={() => setQuery("")} onNewReport={onNewReport} />
         ) : (
           <CardGrid>
             {shown.map((report) => (

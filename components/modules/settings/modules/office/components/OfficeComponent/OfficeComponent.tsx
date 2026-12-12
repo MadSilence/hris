@@ -155,7 +155,7 @@ export const OfficeComponent: FC<Props> = ({
     <>
       <div className="py-6">
         <ListToolbar
-          search={{ value: query, onChange: setQuery }}
+          search={{ searchIn: "offices", value: query, onChange: setQuery }}
           archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
           secondary={
             <PermissionGate resource="ORG.OFFICE" action="EDIT">

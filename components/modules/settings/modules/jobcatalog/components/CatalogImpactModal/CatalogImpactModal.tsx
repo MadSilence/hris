@@ -36,6 +36,8 @@ type Props = {
   affectedJobs?: number;
   /** Assignment rules a delete removes; unknown until its impact has loaded. */
   assignmentRuleCount?: number;
+  /** Live flows a delete pauses, by name. */
+  automations?: string[];
   errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
@@ -54,6 +56,7 @@ export const CatalogImpactModal: FC<Props> = ({
   affectedPeople,
   affectedJobs,
   assignmentRuleCount,
+  automations,
   errorMessage,
   onConfirmAction,
   onRequestCloseAction,
@@ -120,7 +123,7 @@ export const CatalogImpactModal: FC<Props> = ({
                   <p>{t("impact.nobody")}</p>
                 )}
 
-                {isDelete && <AssignmentRulesNotice count={assignmentRuleCount} className="m-0" />}
+                {isDelete && <AssignmentRulesNotice count={assignmentRuleCount} automations={automations} className="m-0" />}
 
                 <p>{t("impact.history")}</p>
               </div>

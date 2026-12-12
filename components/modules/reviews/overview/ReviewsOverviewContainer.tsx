@@ -60,7 +60,7 @@ export function ReviewsOverviewContainer() {
   return (
     <div className="space-y-4">
       <ListToolbar
-        search={{ value: query, onChange: setQuery }}
+        search={{ searchIn: "reviews", value: query, onChange: setQuery }}
         archived={closedCount > 0 ? { count: closedCount, showing: showClosed, onChange: setShowClosed } : undefined}
         primary={
           <PermissionGate resource="REVIEWS.CYCLE" action="MANAGE">

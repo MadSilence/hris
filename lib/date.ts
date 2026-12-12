@@ -275,8 +275,6 @@ const numericParts = (date: Date, zone: string | undefined): { day: string; mont
 export type ShortDateOptions = {
   weekday?: boolean;
   hideYear?: boolean;
-  /** The year even in the current one — a date in a sentence or a table cell ("since 1 Jul 2026"). */
-  withYear?: boolean;
   language?: string;
   today?: Date;
   dateStyle?: CompanyDateStyle;
@@ -308,7 +306,7 @@ export const formatShortDate = (value: string | Date | null | undefined, options
   const { mf, locale } = shapes(options);
   const thisYear = (options?.today ?? new Date()).getFullYear();
   const dm = mf ? `${monthName(date, locale)} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale)}`;
-  const dropYear = options?.hideYear || (!options?.withYear && date.getFullYear() === thisYear);
+  const dropYear = options?.hideYear || date.getFullYear() === thisYear;
   const withYear = dropYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
   return options?.weekday && withYear === dm ? `${weekdayName(date, locale)}, ${withYear}` : withYear;
 };

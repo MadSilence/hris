@@ -25,7 +25,7 @@ const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.par
  * Java, and the absences carry the board's disclosure rule — a leave whose kind the reader may not know comes without
  * a policy name, and the row says only that the person is away.
  */
-const roster = async (filters: FilterDTO[] | null): Promise<{ users: CompanyCalendarUser[]; cut: boolean }> => {
+export const roster = async (filters: FilterDTO[] | null): Promise<{ users: CompanyCalendarUser[]; cut: boolean }> => {
   const users: CompanyCalendarUser[] = [];
   let cursor: string | undefined;
   do {
@@ -37,7 +37,7 @@ const roster = async (filters: FilterDTO[] | null): Promise<{ users: CompanyCale
 };
 
 /** Names of the policies whose leave is health data, withheld from a model unless the company allowed it. */
-const healthPolicyNames = async (): Promise<Set<string>> => {
+export const healthPolicyNames = async (): Promise<Set<string>> => {
   if (healthDataAllowed()) return new Set();
   try {
     const policies = await hrisTimeOffPoliciesService.list();

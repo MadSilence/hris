@@ -90,7 +90,10 @@ export type AssignmentSkipReason =
   | "DOMAIN_ERROR"
   | "INVALID_TARGET"
   | "HAND_OVERRIDE"
-  | "RULE_CONFLICT";
+  | "RULE_CONFLICT"
+  | "LEAVE_TYPE_TAKEN"
+  | "POLICY_DRAFT"
+  | "NO_HIRE_DATE";
 /** KEEP: runs going stay on their version. MOVE: every run that has not started follows the changes. */
 export type InFlightChoice = "KEEP" | "MOVE";
 /** NONE: only new cases (the default). ALL: also those already there or waiting. */
@@ -260,6 +263,8 @@ export type Automation = {
   pendingDefinition?: AutomationDefinition | null;
   createdAt: string | null;
   updatedAt: string | null;
+  /** When it was last turned on; null while it has never been on, or once turned off. */
+  enabledAt?: string | null;
   archivedAt: string | null;
   runs: number;
   runsGoing: number;

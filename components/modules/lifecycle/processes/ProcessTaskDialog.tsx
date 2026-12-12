@@ -16,6 +16,7 @@ import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
+import { InlineAlert } from "@/components/desact/alert";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { addProcessTaskAction, updateProcessTaskAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
@@ -231,6 +232,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
               )}
             </div>
             )}
+            {process.confidential && <InlineAlert tone="pending">{t("processTask.confidential")}</InlineAlert>}
 
             <FormError message={error} />
             <DialogFooter>

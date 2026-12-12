@@ -57,7 +57,7 @@ export const TemplatesCatalogue: React.FC<TemplatesCatalogueProps> = ({ kind }) 
 
   return (
     <div className="space-y-6">
-      <ListToolbar search={{ value: query, onChange: setQuery }}/>
+      <ListToolbar search={{ searchIn: "templates", value: query, onChange: setQuery }}/>
 
       {error ? (
         <ErrorState error={error} compact onRetry={() => void refetch()}/>

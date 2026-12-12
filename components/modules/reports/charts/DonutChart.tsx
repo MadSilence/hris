@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
-import { seriesBg, seriesStroke, type ChartData, type ChartSize } from "./chartModel";
+import { SERIES_BG, SERIES_STROKE, seriesBg, seriesStroke, type ChartData, type ChartSize } from "./chartModel";
 import { formatterFor, useNumberFormat } from "./chartFormat";
 import { ChartFigure, ChartTooltip, useCategoryLabel, useChartWidth, type HoverPoint } from "./chartParts";
 
@@ -20,9 +20,15 @@ const arc = (radius: number, from: number, to: number) => {
   return { dasharray: `${length} ${circumference}`, dashoffset: -from * circumference };
 };
 
+/** A folded "Other" is grey whatever its place; past the palette's six the colours come round again. */
+const partStroke = (data: ChartData, i: number) =>
+  data.categories[i]?.folded !== undefined ? "stroke-chart-other" : seriesStroke(i % SERIES_STROKE.length);
+const partBg = (data: ChartData, i: number) =>
+  data.categories[i]?.folded !== undefined ? "bg-chart-other" : seriesBg(i % SERIES_BG.length);
+
 /**
- * Parts of a whole, two or three only: the ring with the total inside, and beside it a small table — name · People ·
- * Share. More parts are bars, chosen before this is drawn.
+ * Parts of a whole, the biggest first and the rest as one grey "Other" last: the ring with the total inside, and
+ * beside it a small table — name · People · Share.
  */
 export const DonutChart: React.FC<{ data: ChartData; size?: ChartSize; className?: string }> = ({ data, size = "card", className }) => {
   const t = useTranslations("reports.chart");
@@ -57,7 +63,7 @@ export const DonutChart: React.FC<{ data: ChartData; size?: ChartSize; className
                 strokeWidth={THICKNESS}
                 strokeDasharray={dasharray}
                 strokeDashoffset={dashoffset}
-                className={seriesStroke(i)}
+                className={partStroke(data, i)}
                 onMouseMove={(e) => {
                   const box = e.currentTarget.ownerSVGElement?.parentElement?.parentElement?.getBoundingClientRect();
                   setHover({
@@ -86,7 +92,7 @@ export const DonutChart: React.FC<{ data: ChartData; size?: ChartSize; className
         </div>
         {values.map((v, i) => (
           <div key={data.categories[i].key} className="flex h-8 items-center gap-2.5">
-            <span aria-hidden className={cn("size-2 shrink-0 rounded-pill", seriesBg(i))} />
+            <span aria-hidden className={cn("size-2 shrink-0 rounded-pill", partBg(data, i))} />
             <TruncatedText text={label(data.categories[i])} className="flex-1 text-label leading-5 font-normal text-primary" />
             <ChartFigure value={v} format={write} className="w-14 shrink-0 text-label leading-5 text-primary" />
             <span className="w-12 shrink-0 text-label leading-5 font-normal text-secondary">

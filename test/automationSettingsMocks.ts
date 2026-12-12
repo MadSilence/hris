@@ -97,12 +97,12 @@ export const holidayCalendars = {
   }),
 };
 
-const policy = (id: string, name: string, yearlyQuota: number | null, unlimitedQuota = false) =>
-  ({ id, name, yearlyQuota, unlimitedQuota, archivedAt: null }) as TimeOffPolicy;
+const policy = (id: string, name: string, yearlyQuota: number | null, unlimitedQuota = false, status = "ACTIVE") =>
+  ({ id, name, yearlyQuota, unlimitedQuota, status, archivedAt: null }) as TimeOffPolicy;
 
 export const timeOffPolicies = {
   useTimeOffPolicies: () => ({
-    data: [policy("p-vac", "Vacation", 26), policy("p-par", "Parental leave", null, true)],
+    data: [policy("p-vac", "Vacation", 26), policy("p-par", "Parental leave", null, true), policy("p-new", "Sabbatical", 10, false, "DRAFT")],
     isLoading: false,
     isError: false,
     refetch: noop,

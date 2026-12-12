@@ -68,6 +68,12 @@ describe("the editor's settings and the report they make", () => {
     expect(chartsThatFit(headcount({ split: { kind: "FIELD", field: "sys:person" } }), STOCK)).toEqual(["TABLE"]);
   });
 
+  it("Number picked over a split is the number alone: the split leaves the definition", () => {
+    const split = { kind: "FIELD" as const, field: "sys:department" };
+    expect(toDefinition(headcount({ split, chart: "NUMBER" }), STOCK)?.groupBy).toBeNull();
+    expect(toDefinition(headcount({ split, chart: "DONUT" }), STOCK)?.groupBy?.map((d) => d.field)).toEqual(["sys:department"]);
+  });
+
   it("a picked chart that no longer fits falls back to the first that does", () => {
     const split = { kind: "FIELD" as const, field: "sys:department" };
     expect(chartOf(headcount({ split, chart: "DONUT" }), STOCK)).toBe("DONUT");

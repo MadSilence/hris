@@ -19,4 +19,17 @@ describe("the stub's scenarios", () => {
       expect(validateArgs(operation.inputSchema, block.input)).toBeNull();
     }
   });
+
+  // The suggestions on People and Salary are what a walk on the stub types; each lands on the tool that answers it.
+  it.each([
+    ["Whose documents expire soon?", "expiring-documents", "list_expiring_documents"],
+    ["У кого скоро истекают документы?", "expiring-documents", "list_expiring_documents"],
+    ["Who has a change coming up?", "changes-coming", "list_scheduled_changes"],
+    ["Make a flow that welcomes new joiners", "flow", "draft_automation"],
+  ])("“%s” plays %s", (question, name, tool) => {
+    const scenario = SCENARIOS.find((s) => s.matches(question.toLowerCase()));
+    expect(scenario?.name).toBe(name);
+    const reply = scenario!.play({ ...turn, question });
+    expect(reply.kind === "message" && reply.blocks.find((b) => b.type === "tool_use")).toMatchObject({ name: tool });
+  });
 });

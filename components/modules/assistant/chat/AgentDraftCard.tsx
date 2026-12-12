@@ -120,7 +120,7 @@ export const AgentDraftCard: React.FC<{
           {t("onLine", { watches: agent.watches, channels: agent.tellsIn.map((c) => t(`channels.${c}`)).join(", ") })}
         </span>
         <Link
-          href="/automations"
+          href={block.agentId ? `/automations/agents/${encodeURIComponent(block.agentId)}` : "/automations"}
           onClick={onNavigate}
           className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-control border border-field bg-card px-2.5 text-label text-accent-text no-underline outline-none hover:bg-subtle focus-visible:shadow-focus"
         >

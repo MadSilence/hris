@@ -111,6 +111,8 @@ type ComboboxBaseProps = {
   listState?: React.ReactNode;
   /** Called as the list scrolls — the next page of a long list. */
   onListScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
+  /** A hairline between one group and the next — a list whose first group is a shortcut into the rest. */
+  groupDividers?: boolean;
   /** A row pinned under the list, past a hairline ("Pick a date"); `accent` for one that makes something new. */
   footer?: { label: string; onSelect: () => void; icon?: React.ReactNode; accent?: boolean } | null;
   /** The text the closed field shows, over the chosen label — a value the options do not list. */
@@ -158,6 +160,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     size = "md",
     listState,
     onListScroll,
+    groupDividers = false,
     footer,
     displayLabel,
     defaultOpen = false,
@@ -395,8 +398,9 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             (visible.length === 0 ? (
               <div className="px-2 py-1.5 text-body text-tertiary">{emptyLabel ?? t("searchableSelect.empty")}</div>
             ) : (
-              groups.map(([group, items]) => (
+              groups.map(([group, items], at) => (
                 <div key={group || "_"} role="group" aria-label={group || undefined}>
+                  {groupDividers && at > 0 ? <div role="separator" className="mx-1 my-1 border-t border-divider" /> : null}
                   {group && <p className="px-2 pt-2 pb-1 text-hint font-medium text-tertiary">{group}</p>}
                   {items.map((o) => {
                     const isActive = activeOption?.value === o.value;

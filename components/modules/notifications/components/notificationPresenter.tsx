@@ -130,9 +130,11 @@ const HELD_KINDS = new Set([
   "AUTOMATION_APPROVAL_APPROVE",
   "TASK_COMPLETE",
   "HUB_PAGE_UNPUBLISH",
+  "HUB_PAGE_PUBLISH",
   "HUB_REMIND",
   "USER_MANAGER_CHANGE",
   "ATTENDANCE_ENTRY_DELETE",
+  "ATTENDANCE_DAYS_REPLACE",
 ]);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
@@ -147,6 +149,8 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
       return "/tasks";
     case "HUB_PAGE_UNPUBLISH":
       return "/hub/manage/pages";
+    case "HUB_PAGE_PUBLISH":
+      return `/hub/manage/pages/${targetId}/edit`;
     case "HUB_REMIND":
       return `/hub/manage/pages/${targetId}/agreed`;
     case "USER_MANAGER_CHANGE":
@@ -1156,11 +1160,17 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const joining = n.type === "TEAM_MEMBER_JOINING";
       const key = joining ? "teamMemberJoining" : "teamMemberLeaving";
       const today = str(p.when) === "TODAY";
+      // A confidential termination nobody announced is told after the last day.
+      const past = !joining && str(p.when) === "PAST";
       return {
-        title: t(`presenter.${key}.${today ? "todayTitle" : "title"}`),
+        title: past
+          ? t("presenter.teamMemberLeaving.pastTitle")
+          : t(`presenter.${key}.${today ? "todayTitle" : "title"}`),
         message: t(`presenter.${key}.message`, {
           person: str(p.personName) || t("fallback.APerson"),
           today: yesNo(today),
+          // Joining's words have no past; the extra argument is ignored there.
+          past: yesNo(past),
           date: sentenceDate(p.date, language),
         }),
         icon: UserGroupIcon,

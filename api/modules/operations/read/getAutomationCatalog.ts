@@ -12,7 +12,7 @@ const options = (list: CatalogOption[]) => list.map((o) => ({ id: o.value, name:
 export const getAutomationCatalog: Operation = {
   name: "get_automation_catalog",
   description:
-    "Lists what you may build an automation from: its triggers, the date fields, date attributes and changeable fields a trigger can watch, the events, the actions, what an action can assign, the recipients, roles, process templates and review forms.",
+    "Lists what you may build a flow from: its triggers, the date fields, date attributes and changeable fields a trigger can watch, the events, the actions, what an action can assign, the recipients, roles, process templates and review forms.",
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: { type: "object", properties: {}, additionalProperties: false },

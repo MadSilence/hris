@@ -1,0 +1,96 @@
+import * as React from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import type { AnswerBlock } from "../model/types";
+import { FlowDraftCard } from "./FlowDraftCard";
+
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const apply = jest.fn();
+const dismiss = jest.fn();
+jest.mock("../actions", () => ({
+  applyProposalAction: (...args: unknown[]) => apply(...args),
+  dismissProposalAction: (...args: unknown[]) => dismiss(...args),
+}));
+const automation = jest.fn();
+jest.mock("@/components/modules/automations/hooks", () => ({ useAutomation: (id: string | null) => automation(id) }));
+jest.mock("@/components/modules/automations/settings", () => ({
+  useAutomationWords: () => ({
+    triggerTitle: () => "Start date in 7 days",
+    stepTitle: (step: { id: string }) => (step.id === "s1" ? "Welcome email" : "Laptop · IT"),
+  }),
+}));
+
+type FlowBlock = Extract<AnswerBlock, { kind: "flowDraft" }>;
+const block = (patch: Partial<FlowBlock> = {}): FlowBlock => ({
+  kind: "flowDraft",
+  id: "b1",
+  proposalId: "p1",
+  name: "Welcome new joiners",
+  definition: {
+    trigger: { type: "PERSON_HIRED" },
+    conditions: { filters: [], excludeUserIds: [] } as unknown as FlowBlock["definition"]["conditions"],
+    steps: [
+      { id: "s1", type: "SEND_EMAIL" },
+      { id: "s2", type: "CREATE_TASK" },
+    ] as FlowBlock["definition"]["steps"],
+  },
+  state: "draft",
+  conversationId: "conv-1",
+  ...patch,
+});
+
+describe("FlowDraftCard", () => {
+  beforeEach(() => {
+    push.mockReset();
+    apply.mockReset();
+    dismiss.mockReset();
+    automation.mockReset().mockReturnValue({ data: undefined });
+  });
+
+  it("draws the draft: the label, the name with Draft, the map, Dismiss and Open in editor", () => {
+    render(<FlowDraftCard block={block()} onChange={jest.fn()} />);
+    expect(screen.getByText("Drafted by AI — review it in the editor")).toBeInTheDocument();
+    expect(screen.getByText("Welcome new joiners")).toBeInTheDocument();
+    expect(screen.getByText("Draft")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Start date in 7 days", "Welcome email", "Laptop · IT"]);
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open in editor" })).toBeInTheDocument();
+  });
+
+  it("Open in editor creates the flow and opens its editor on this chat", async () => {
+    apply.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { status: "APPLIED", sentTo: null, automationId: "a1" } });
+    const onChange = jest.fn();
+    render(<FlowDraftCard block={block()} onChange={onChange} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Open in editor" }));
+    });
+    expect(apply).toHaveBeenCalledWith("p1");
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ state: "opened", automationId: "a1" }));
+    expect(push).toHaveBeenCalledWith("/automations/a1?chat=conv-1");
+  });
+
+  it("once opened, shows the flow as it is now: its name and map, not the draft's", () => {
+    automation.mockReturnValue({
+      data: { status: "DRAFT", name: "Renamed in the editor", definition: { ...block().definition, trigger: null, steps: [] } },
+    });
+    render(<FlowDraftCard block={block({ state: "opened", automationId: "a1" })} onChange={jest.fn()} />);
+    expect(screen.getByText("Renamed in the editor")).toBeInTheDocument();
+    expect(screen.getByText("No trigger yet")).toBeInTheDocument();
+    expect(screen.queryByText("Welcome email")).not.toBeInTheDocument();
+  });
+
+  it("once turned on, says On and offers only Open", () => {
+    automation.mockReturnValue({
+      data: { status: "ACTIVE", enabledAt: "2026-12-12T09:05:00", updatedAt: "2026-12-12T11:40:00" },
+    });
+    render(<FlowDraftCard block={block({ state: "opened", automationId: "a1" })} onChange={jest.fn()} />);
+    expect(screen.getByText("On")).toBeInTheDocument();
+    // A later edit moves the last change, not the moment it was turned on.
+    expect(screen.getByText(/^Turned on .*09:05/)).toBeInTheDocument();
+    expect(screen.queryByText("Draft")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open in editor" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(push).toHaveBeenCalledWith("/automations/a1?chat=conv-1");
+  });
+});

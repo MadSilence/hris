@@ -36,6 +36,12 @@ const SOURCES = [
   "get_scheduled_changes",
   "list_my_tasks",
   "list_org_units",
+  "list_expiring_documents",
+  "list_person_documents",
+  "list_scheduled_changes",
+  "get_team_staffing",
+  "list_automation_runs",
+  "list_person_reviews",
 ] as const;
 type Source = (typeof SOURCES)[number];
 
@@ -357,6 +363,125 @@ const changesBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   return { kind: "changes", rows, place: personId ? { kind: "profile", href: profileHref(personId) } : null };
 };
 
+/** The day of a timestamp, as the blocks carry dates. */
+const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
+
+/** Everyone's scheduled changes in a window, soonest first; each row names whose change it is. */
+const companyChangesBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_scheduled_changes").at(-1);
+  if (!last) return null;
+  const rows: ChangeRow[] = picked(arr(obj(last.value).items).map(obj), (c) => [str(c.personId)], ids)
+    .filter((c) => str(c.effectiveAt))
+    .map((c) => ({
+      kind: String(c.kind),
+      labelKey: String(c.what ?? ""),
+      fieldId: str(c.fieldId),
+      value: str(c.value),
+      subject: null,
+      effectiveAt: String(c.effectiveAt),
+      person: str(c.personName),
+    }))
+    .sort((a, b) => a.effectiveAt.localeCompare(b.effectiveAt));
+  return rows.length ? { kind: "changes", rows, place: null } : null;
+};
+
+/** Expiring and expired documents, soonest first: the person, the document, the day it expires. */
+const expiringBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_expiring_documents").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const rows: PeopleRow[] = picked(arr(value.items).map(obj), (d) => [str(d.documentId), str(d.personId)], ids)
+    .filter((d) => str(d.personName))
+    .map((d) => ({
+      id: str(d.personId),
+      name: d.personName as string,
+      line: [str(d.name), str(d.category)].filter(Boolean).join(" · ") || null,
+      value: day(d.expiresOn) ? { kind: "dates", start: day(d.expiresOn) as string } : null,
+    }));
+  if (rows.length === 0) return null;
+  return { kind: "people", rows, total: ids?.length ? rows.length : (num(value.total) ?? rows.length), hidden: 0 };
+};
+
+/** One person's documents: each by its name and its category or folder, with its expiry when it has one. */
+const personDocumentsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_person_documents").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const rows: PeopleRow[] = picked(arr(value.items).map(obj), (d) => [str(d.id)], ids)
+    .filter((d) => str(d.name))
+    .map((d) => ({
+      name: d.name as string,
+      line: str(d.category) ?? str(d.folder),
+      value: day(d.expiresOn) ? { kind: "dates", start: day(d.expiresOn) as string } : null,
+    }));
+  if (rows.length === 0) return null;
+  const personId = str(obj(last.input).personId);
+  return {
+    kind: "people",
+    rows,
+    total: ids?.length ? rows.length : (num(value.total) ?? rows.length),
+    hidden: 0,
+    place: personId ? { kind: "profile", href: `${profileHref(personId)}/documents` } : null,
+  };
+};
+
+/** Who on the team is away in the window; a withheld leave type shows no word, as on the calendar. */
+const staffingBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "get_team_staffing").at(-1);
+  if (!last) return null;
+  const rows: PeopleRow[] = picked(arr(obj(last.value).items).map(obj), (a) => [str(a.personId)], ids)
+    .filter((a) => str(a.personName))
+    .map((a) => ({
+      id: str(a.personId),
+      name: a.personName as string,
+      line: str(a.policyName),
+      value: str(a.startDate) ? { kind: "dates", start: a.startDate as string, end: str(a.endDate) } : null,
+    }));
+  if (rows.length === 0) return null;
+  return { kind: "people", rows, total: rows.length, hidden: 0, place: { kind: "calendar", href: "/calendar" } };
+};
+
+/** Flow runs: the flow, whom it ran for, the day. */
+const runsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const last = resultsOf(runs, "list_automation_runs").at(-1);
+  if (!last) return null;
+  const value = obj(last.value);
+  const rows: PeopleRow[] = picked(arr(value.items).map(obj), (r) => [str(r.id), str(r.automationId), str(r.personId)], ids)
+    .filter((r) => str(r.automationName))
+    .map((r) => ({
+      name: r.automationName as string,
+      line: str(r.personName),
+      value: day(r.startedAt) ? { kind: "dates", start: day(r.startedAt) as string } : null,
+    }));
+  if (rows.length === 0) return null;
+  return { kind: "people", rows, total: ids?.length ? rows.length : (num(value.total) ?? rows.length), hidden: 0 };
+};
+
+/** Each asked person's latest review cycle — one row per person, the day it was shared. */
+const reviewsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const known = knownPeople(runs);
+  const rows: PeopleRow[] = [];
+  const seen = new Set<string>();
+  for (const r of resultsOf(runs, "list_person_reviews")) {
+    const personId = str(obj(r.input).personId);
+    if (!personId || seen.has(personId) || (ids?.length && !ids.includes(personId))) continue;
+    seen.add(personId);
+    const latest = arr(obj(r.value).items).map(obj).find((p) => str(p.cycleName));
+    const cycle = latest ? (latest.cycleName as string) : null;
+    const person = known.get(personId);
+    const name = person?.name ?? str(obj(r.value).personName) ?? cycle;
+    if (!name) continue;
+    rows.push({
+      id: personId,
+      name,
+      avatarUrl: person?.avatarUrl ?? null,
+      line: name === cycle ? null : cycle,
+      value: latest && day(latest.sharedAt) ? { kind: "dates", start: day(latest.sharedAt) as string } : null,
+    });
+  }
+  return rows.length ? { kind: "people", rows, total: rows.length, hidden: 0 } : null;
+};
+
 const tasksBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   const last = resultsOf(runs, "list_my_tasks").at(-1);
   if (!last) return null;
@@ -547,6 +672,36 @@ export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): 
       }
       case "list_org_units": {
         const block = teamsBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_expiring_documents": {
+        const block = expiringBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_person_documents": {
+        const block = personDocumentsBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_scheduled_changes": {
+        const block = companyChangesBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "get_team_staffing": {
+        const block = staffingBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_automation_runs": {
+        const block = runsBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
+      case "list_person_reviews": {
+        const block = reviewsBlock(runs, b.ids);
         if (block) out.push(block);
         break;
       }

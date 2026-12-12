@@ -11,7 +11,7 @@ import { isChatScreen, originOf } from "./pageContext";
 /** What a page tells noddo about itself beyond its address — the list's count, the open record's name. */
 export type PageFacts = { count?: number | null; name?: string | null };
 
-type Selection = { origin: ChatOrigin; count: number; noun: SelectionNoun };
+type Selection = { origin: ChatOrigin; count: number; noun: SelectionNoun; ids?: string[] };
 
 /** Something to send as soon as the panel shows a chat: "Draft with AI", a card's link on the Chat start. */
 /** A question waiting to be asked, and who asks it: the panel, or the Chat screen it was handed to. */
@@ -130,7 +130,9 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const context: ChatContext | null = React.useMemo(() => {
     if (dismissed) return null;
     if (withheld > 0) return { kind: "page", origin, page: origin, count: null };
-    if (selection) return { kind: "selection", origin: selection.origin, count: selection.count, noun: selection.noun };
+    if (selection) {
+      return { kind: "selection", origin: selection.origin, count: selection.count, noun: selection.noun, ids: selection.ids };
+    }
     if (facts?.name) return { kind: "named", origin, name: facts.name };
     return { kind: "page", origin, page: origin, count: facts?.count ?? null };
   }, [dismissed, withheld, selection, facts, origin]);
@@ -236,20 +238,23 @@ const noSubscribe = () => () => undefined;
  * "Ask noddo" on a list's selection bar: opens the panel about exactly the selected rows. The chip follows the count
  * while the panel is about them, and goes back to the page when the selection is cleared.
  */
-export const useAskAboutSelection = (noun: SelectionNoun, count: number) => {
+export const useAskAboutSelection = (noun: SelectionNoun, count: number, ids?: string[]) => {
   const { setSelection, origin, setOpen } = useAssistant();
   const asked = React.useRef(false);
+  // The ids travel with the question so noddo can look the rows up; a selection of "all matching" has none to send.
+  const key = ids?.join(",") ?? "";
+  const picked = React.useMemo(() => (key ? key.split(",") : undefined), [key]);
   React.useEffect(() => {
     if (!asked.current) return;
-    if (count > 0) setSelection({ origin, count, noun });
+    if (count > 0) setSelection({ origin, count, noun, ids: picked });
     else {
       asked.current = false;
       setSelection(null);
     }
-  }, [count, noun, origin, setSelection]);
+  }, [count, noun, origin, picked, setSelection]);
   return React.useCallback(() => {
     asked.current = true;
-    setSelection({ origin, count, noun });
+    setSelection({ origin, count, noun, ids: picked });
     setOpen(true);
-  }, [count, noun, origin, setOpen, setSelection]);
+  }, [count, noun, origin, picked, setOpen, setSelection]);
 };

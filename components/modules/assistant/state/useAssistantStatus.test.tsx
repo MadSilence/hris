@@ -1,7 +1,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
-import { useAssistantShown } from "./useAssistantStatus";
+import { useAssistantAbsent, useAssistantShown } from "./useAssistantStatus";
 
 const get = jest.fn();
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (...args: unknown[]) => get(...args) } }));
@@ -50,6 +50,32 @@ describe("whether there is an assistant for the person", () => {
     get.mockResolvedValue({ available: true, reason: null });
     const { result } = renderHook(() => useAssistantShown(), { wrapper });
 
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(result.current).toBe(false);
+  });
+});
+
+describe("knowing there is no assistant", () => {
+  it("is not known while the server is asked, and known once it says no", async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { result } = renderHook(() => useAssistantAbsent(), { wrapper });
+
+    expect(result.current).toBe(false);
+    answer({ available: false, reason: "TURNED_OFF" });
+    await waitFor(() => expect(result.current).toBe(true));
+  });
+
+  it("is known at once while acting as somebody else", () => {
+    me = { userId: "u1", impersonating: true };
+    get.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(() => useAssistantAbsent(), { wrapper });
+    expect(result.current).toBe(true);
+  });
+
+  it("is not claimed when the question fails", async () => {
+    get.mockRejectedValue(new Error("down"));
+    const { result } = renderHook(() => useAssistantAbsent(), { wrapper });
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(result.current).toBe(false);
   });

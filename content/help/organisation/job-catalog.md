@@ -40,4 +40,4 @@ On **Job levels**, **Add track** creates a career track, and **Add level** adds 
 
 Renaming a level renames it on every position that uses it. Deleting a level takes it off those positions, but nobody loses their job. A delete is refused if two positions that differ only by that level would become identical. Deleting a track deletes its levels too.
 
-To give many people a position at once, see [Bulk edit](/help/bulk-edit) or [Import people](/help/import-people). To use a job in a rule, see [Automations](/help/automations).
+To give many people a position at once, see [Bulk edit](/help/bulk-edit) or [Import people](/help/import-people). To use a job in a rule, see [Agents & flows](/help/automations).

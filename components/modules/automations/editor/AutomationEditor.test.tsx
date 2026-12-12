@@ -9,6 +9,7 @@ import { partialMock } from "@/test/types";
 import * as actions from "@/components/modules/automations/actions/automationActions";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { AutomationEditor, type AutomationEditorInitial } from "./AutomationEditor";
+import { noddoAiDraft } from "./ai/noddoAiDraft";
 
 const push = jest.fn();
 jest.mock("next/navigation", () => ({
@@ -92,6 +93,7 @@ jest.mock("./seams", () => ({
 }));
 
 // The canvas as a list of cards, each with the "Add …" line it would draw.
+jest.mock("./ai/noddoAiDraft", () => ({ noddoAiDraft: jest.fn() }));
 jest.mock("./canvas/AutomationCanvas", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { allSteps } = require("@/components/modules/automations/model/tree") as typeof import("@/components/modules/automations/model/tree");
@@ -379,5 +381,17 @@ describe("AutomationEditor — Split by a condition", () => {
     renderEditor({ automation: { ...automation, definition: draft.definition }, draft, baseline: draft });
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     expect(await screen.findByText("Add a condition to Vilnius")).toBeInTheDocument();
+  });
+});
+
+describe("AutomationEditor — noddo AI", () => {
+  it("empties the box once a change is asked for, so the next one starts blank", async () => {
+    jest.mocked(noddoAiDraft).mockResolvedValue({ kind: "cantDo", message: "Not here", definition, changedSteps: 0 });
+    renderEditor({ tool: "ai" });
+    const box = screen.getByRole("textbox", { name: "Ask noddo AI for a change" });
+    fireEvent.change(box, { target: { value: "add a step that tells the manager" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(await screen.findByText("Not here")).toBeInTheDocument();
+    expect(box).toHaveValue("");
   });
 });

@@ -39,4 +39,6 @@ export type PublicHolidayCalendarDeleteImpact = {
   feedLinks: number;
   /** Assignment rules that handed it out; removed with it. */
   assignmentRuleCount: number;
+  /** Live flows whose steps give or take it; paused with the delete. */
+  automations: string[];
 };

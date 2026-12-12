@@ -1,6 +1,6 @@
 import type { FilterDTO } from "@/models/user/fields";
 import type { Segment, SegmentCondition } from "@/models/segment/Segment";
-import { isListOperator, isNegativeOperator, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { isListOperator, isNegativeOperator, isValuelessOperator, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import {
   isPlainAnd,
   nextGroupId,
@@ -46,6 +46,7 @@ export const blankRow = (): ConditionRow => ({
 
 export const rowComplete = (r: ConditionRow): boolean => {
   if (!r.key || !r.op) return false;
+  if (isValuelessOperator(r.op)) return true;
   if (isMultiOp(r.op)) return r.values.length > 0;
   if (isRangeOp(r.op)) return r.value.trim().length > 0 && r.valueTo.trim().length > 0;
   return r.value.trim().length > 0;
@@ -55,6 +56,7 @@ export const rowToFilter = (r: ConditionRow): FilterDTO => {
   const op = r.op as AudienceOperator;
   // Only an exclusion carries `includeEmpty`, so a positive filter's payload stays as it always was.
   const base: FilterDTO = isNegativeOperator(op) ? { field: r.key, op, includeEmpty: r.includeEmpty } : { field: r.key, op };
+  if (isValuelessOperator(op)) return base;
   if (isMultiOp(op)) return { ...base, values: r.values };
   if (isRangeOp(op)) return { ...base, value: r.value, valueTo: r.valueTo };
   return { ...base, value: r.value };

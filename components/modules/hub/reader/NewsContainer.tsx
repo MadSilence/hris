@@ -75,7 +75,7 @@ export const NewsContainer: React.FC = () => {
       <BackLink parent={{ href: "/hub", label: t("home.title") }} />
       <div className="mt-3 flex items-center gap-4">
         <HubTitle>{t("news.title")}</HubTitle>
-        <SearchBox className="ml-auto" value={query} onChange={setQuery} aria-label={t("news.search")} />
+        <SearchBox searchIn="news" className="ml-auto" value={query} onChange={setQuery} aria-label={t("news.search")} />
       </div>
       <div className="mt-7 flex items-center">
         <FeedScopeSwitch value={scope} onChange={setScope} />

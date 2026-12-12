@@ -61,11 +61,6 @@ The owner's answers to what the two packages left to the product (`(claude)/DECI
 - **Post types are gone**, as you asked.
 **Blocks:** nothing
 
-## Q-50 — Per-screen search placeholders · company-hub* · from code · 2026-11-19
-A7 asks for "Search news", "Search posts", "Search pages", "Search people". A settled rule (`rules/ACTIONS_AND_MENUS.md` § 4) says every search box reads "Search", and the boxes say that today.
-Recommended: keep "Search" everywhere; or change the rule for the whole product, not per screen.
-**Blocks:** nothing
-
 ## Q-51 — "With us" under a week · people profile · from code · 2026-11-19
 Z2: the profile spec has no wording for a stay under a week. Built: "Joined today", then "{n} days", then whole weeks.
 Recommended: confirm or send the words.
@@ -229,3 +224,10 @@ Q-76's Reports and Org chart questions gathered in, and nine from today's builds
    widget sees the empty state "Your hours aren't counted" · "Nothing is expected of you here." Do you want to draw it,
    or is it enough that the widget will not be offered to them?
 **Blocks:** nothing — each is built with the default named
+
+## Q-79 — A donut of ten parts has six colours · reports-report, reports-card, home-widget-report · from code · 2026-12-12
+A donut now shows up to ten parts in the opened report (six on a card, four on a Home widget), the rest folded into a
+grey "Other". The chart palette has six colours, so parts seven to ten repeat the first colours. Options: (a) as built —
+repeat, the legend tells them apart; (b) four more chart colours in the next SPEC; (c) ten parts only where six
+colours suffice. Recommended (b): repeated colours on one ring read as the same thing.
+**Blocks:** nothing

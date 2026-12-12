@@ -5,7 +5,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
-import { buildAudienceFields, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { buildAudienceFields, fieldsByUse, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { FieldDTO } from "@/models/user/fields";
 import type { ConditionBuilderProps } from "../../contracts";
@@ -30,18 +30,15 @@ export const useConditionFields = () => {
   return { catalog, dtos: fields.data ?? [], isLoading: fields.isLoading, isError: fields.isError, refetch: fields.refetch };
 };
 
-/** The groups the design names: Job (the organisation's references), Person (the system's own), the company's. */
+/** The product's one field menu: the usual fields first, then every other A–Z, the company's own marked Custom. */
 export const useFieldOptions = (catalog: AudienceField[]): PickOption[] => {
-  const t = useTranslations("automationsSettings");
-  const groupLabel = (g: AudienceField["group"]) =>
-    g === "Org" ? t("conditions.groups.job") : g === "System" ? t("conditions.groups.person") : t("conditions.groups.company");
-  const order: AudienceField["group"][] = ["Org", "System", "Custom"];
-  return order.flatMap((g) =>
-    catalog
-      .filter((f) => f.group === g)
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map((f) => ({ value: f.key, label: f.label, group: groupLabel(g), custom: g === "Custom" })),
-  );
+  const t = useTranslations("access");
+  const { mostUsed, rest } = fieldsByUse(catalog);
+  const option = (group: string) => (f: AudienceField) => ({ value: f.key, label: f.label, group, custom: f.group === "Custom" });
+  return [
+    ...mostUsed.map(option(t("audience.builder.fieldGroups.mostUsed"))),
+    ...rest.map(option(t("audience.builder.fieldGroups.all"))),
+  ];
 };
 
 /**
@@ -162,6 +159,7 @@ const ConditionRowCard: React.FC<{
           placeholder={t("conditions.pickField")}
           emptyLabel={t("common.noFieldsMatch")}
           ariaLabel={t("conditions.field")}
+          groupDividers
           open={fieldOpen}
           onOpenChange={setFieldOpen}
           loading={loading}

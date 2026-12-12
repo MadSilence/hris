@@ -34,7 +34,7 @@
     "NOMINATE_PEERS": "Colleagues to nominate for a performance review. Closes when the nomination is sent.",
     "APPROVE_PEERS": "Peers somebody nominated, to approve. Closes when they are approved.",
     "APPROVE_REVIEW": "A manager review to approve before it is shared. Closes when approved or sent back.",
-    "APPROVE_AUTOMATION": "An automation waits for this approval. Closes when approved or declined.",
+    "APPROVE_AUTOMATION": "A flow waits for this approval. Closes when approved or declined.",
     "SIGN": "The person signs a document made from a template; it closes when everyone has signed."
   },
   "questionType": {
@@ -195,6 +195,7 @@
   },
   "processTask": {
     "giveTitle": "Give the task a title.",
+    "confidential": "The termination is not announced yet. Whoever does this task learns of it now.",
     "chooseAssignee": "Choose who does it.",
     "editTask": "Edit task",
     "addDescription": "Its person hears about it at once. It is dated from this process, so moving the process's date moves it too.",
@@ -293,6 +294,7 @@
     "descriptionChoose": "For {name}. You review every task before anything is created.",
     "descriptionReview": "Check who does what and when. Anything marked needs a decision before the process can start.",
     "template": "Template",
+    "confidential": "The termination is not announced yet. Everyone given a task — the person and their manager included — learns of it when the process starts. Nobody else sees the process until it is announced.",
     "chooseTemplate": "Choose a template.",
     "noTemplates": "There are no {type, select, PREBOARDING {preboarding} ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Preboarding, onboarding & offboarding.",
     "managerHint": "Follows the process through. Anybody who works here can be one.",

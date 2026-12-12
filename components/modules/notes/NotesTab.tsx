@@ -312,7 +312,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
                 </>
               )}
             </p>
-            <SearchBox value={search} onChange={setSearch} aria-label={t("bar.search")} />
+            <SearchBox searchIn="notes" value={search} onChange={setSearch} aria-label={t("bar.search")} />
           </div>
 
           {loading ? (

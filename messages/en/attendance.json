@@ -151,7 +151,7 @@
       "changeSchedule": "Change schedule"
     },
     "day": {
-      "logged": "{time} logged",
+      "label": "Logged",
       "copy": "Copy to other days"
     },
     "form": {
@@ -161,12 +161,18 @@
       "workingDays": "{count, plural, one {# working day} other {# working days}}",
       "days": "{count, plural, one {# day} other {# days}}",
       "log": "Log {hours}",
-      "add": "Add {time}"
+      "add": "Add {time}",
+      "hasHours": "{count, plural, one {# day already has hours} other {# days already have hours}}",
+      "keep": "Keep their hours",
+      "replace": "Replace them",
+      "replaceLine": "Their hours change to {spans}.",
+      "leftOut": "{what} {days} is left out"
     },
     "copy": {
-      "title": "Copy day",
-      "to": "To",
-      "picked": "{count, plural, =0 {Pick days on the strip} one {# day picked} other {# days picked}}",
+      "title": "Copy a day",
+      "to": "Copy to",
+      "pickedWorking": "{count, plural, =0 {Pick days on the right} one {# working day, picked on the right} other {# working days, picked on the right}}",
+      "pickedDays": "{count, plural, =0 {Pick days on the right} one {# day, picked on the right} other {# days, picked on the right}}",
       "submit": "{count, plural, one {Copy to # day} other {Copy to # days}}"
     },
     "edit": {
@@ -175,7 +181,8 @@
     },
     "strip": {
       "previous": "Previous period",
-      "next": "Next period"
+      "next": "Next period",
+      "pickHint": "Click a day to pick it, click again to drop it · Shift-click or drag to pick a range"
     },
     "list": {
       "title": "Logged days",

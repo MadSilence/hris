@@ -65,7 +65,7 @@
     },
     "sections": {
       "other": "Other",
-      "automationRuns": "Automation runs",
+      "automationRuns": "Flow runs",
       "edit": "Edit {name}"
     },
     "positionHistory": {
@@ -442,7 +442,7 @@
     },
     "announceTermination": {
       "title": "Announce {name}’s termination?",
-      "description": "Their manager and team are told, automations and connected apps hear of it, and offboarding can start. It cannot be made confidential again.",
+      "description": "Their manager and team are told, flows and connected apps hear of it, and offboarding can start. It cannot be made confidential again.",
       "confirm": "Announce",
       "done": "Termination announced"
     }

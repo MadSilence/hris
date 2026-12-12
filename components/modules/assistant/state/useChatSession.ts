@@ -48,6 +48,8 @@ const useLiveWords = (): LiveWords => {
       stopped: (why) => t(`stopped.${why}`),
       unreadable: (name, why) => t(`unreadable.${why}`, { name }),
       aboutFiles: (names) => t("aboutFiles", { names }),
+      agentIntro: t("agentIntro"),
+      flowIntro: t("flowIntro"),
     }),
     [t],
   );

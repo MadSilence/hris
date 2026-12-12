@@ -1,4 +1,5 @@
 export { cardOf, proposing, SHOWN, WAITING_IN_NODDO } from "./proposing";
+export { draftAgent, type AgentCard } from "./draftAgent";
 export { draftAutomation } from "./draftAutomation";
 export { proposeAssignment } from "./proposeAssignment";
 export { proposeAttendanceEntry } from "./proposeAttendanceEntry";

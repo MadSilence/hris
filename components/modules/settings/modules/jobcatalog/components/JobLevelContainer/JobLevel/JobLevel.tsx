@@ -79,7 +79,7 @@ export const JobLevel: React.FC<JobLevelProps> = ({
         </p>
       </div>
 
-      <ListToolbar search={{ value: query, onChange: setQuery }} primary={addButton}/>
+      <ListToolbar search={{ searchIn: "levels", value: query, onChange: setQuery }} primary={addButton}/>
     </div>
 
     {/* Only the cards scroll; the header above stays put. */}

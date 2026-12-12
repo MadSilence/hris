@@ -81,7 +81,7 @@ export const CompanyCalendarToolbar: FC<Props> = ({
 
   return (
     <div className="flex flex-none flex-wrap items-center gap-2">
-      <SearchBox size="md" fullWidth className="w-[260px]" value={query} onChange={onQueryChange} />
+      <SearchBox searchIn="people" size="md" fullWidth className="w-[260px]" value={query} onChange={onQueryChange} />
 
       {/* The people table's filter builder and DSL. Field access is enforced under the seam: filtering on a field you
           cannot read is a way of reading it. */}

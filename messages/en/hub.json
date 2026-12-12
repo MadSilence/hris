@@ -75,7 +75,11 @@
     "empty": "No handbook pages yet",
     "emptyLine": "Pages your company adds will show up here.",
     "addPage": "Add a page",
-    "error": "Couldn't load the handbook"
+    "error": "Couldn't load the handbook",
+    "leadEmpty": "How things work at {company}",
+    "leadSections": "How things work at {company} · {sections, plural, one {# section} other {# sections}}",
+    "emptyManage": "Your handbook is empty",
+    "emptyManageLine": "Make a section, then write its first page."
   },
   "toAgree": {
     "title": "Pages need your yes",

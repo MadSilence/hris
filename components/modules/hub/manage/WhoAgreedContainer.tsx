@@ -210,7 +210,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             <ValueFilter label={t("agreed.department")} values={departments} value={filters.department} onChange={(department) => setFilters((f) => ({ ...f, department }))} />
             <ValueFilter label={t("agreed.office")} values={offices} value={filters.office} onChange={(office) => setFilters((f) => ({ ...f, office }))} />
             <span className="ml-auto flex items-center gap-1 pl-2">
-              <SearchBox className="w-60" value={filters.q} onChange={(q) => setFilters((f) => ({ ...f, q }))} aria-label={t("agreed.search")} />
+              <SearchBox searchIn="people" className="w-60" value={filters.q} onChange={(q) => setFilters((f) => ({ ...f, q }))} aria-label={t("agreed.search")} />
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button asChild variant="ghost" size="icon-sm" className="text-secondary">

@@ -37,7 +37,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
   return (
     <div className="flex flex-1 items-center gap-3">
       <div className="w-[260px] max-w-full">
-        <SearchBox value={search} onChange={onSearchChange} />
+        <SearchBox searchIn="documents" value={search} onChange={onSearchChange} />
       </div>
 
       <div className="ml-auto flex items-center gap-2">

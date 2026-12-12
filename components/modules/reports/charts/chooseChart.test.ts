@@ -32,9 +32,17 @@ describe("chooseChart", () => {
     expect(chooseChart({ chart: { type: "MULTI_LINE" } }, headcountByMonthAndDepartment(9))).toBe("HEAT_MAP");
   });
 
-  it("allows a donut only for two or three parts", () => {
+  it("draws a donut when picked, from two parts up, its biggest parts kept and the rest folded into a last Other", () => {
     expect(chooseChart({ chart: { type: "PIE" } }, headcountByDepartment(3))).toBe("DONUT");
-    expect(chooseChart({ chart: { type: "PIE" } }, headcountByDepartment(6))).toBe("BARS");
+    expect(chooseChart({ chart: { type: "PIE" } }, headcountByDepartment(14))).toBe("DONUT");
+    expect(chooseChart({ chart: { type: "DONUT" } }, headcountByDepartment(1))).toBe("BARS");
+    const window = buildChart({ chart: { type: "DONUT" } }, headcountByDepartment(14), "window");
+    if (window.kind !== "DONUT") throw new Error(window.kind);
+    expect(window.data.categories).toHaveLength(10);
+    expect(window.data.categories[9].folded).toBe(5);
+    const card = buildChart({ chart: { type: "DONUT" } }, headcountByDepartment(14), "card");
+    if (card.kind !== "DONUT") throw new Error(card.kind);
+    expect(card.data.categories).toHaveLength(6);
   });
 
   it("ignores a hint the data cannot carry", () => {

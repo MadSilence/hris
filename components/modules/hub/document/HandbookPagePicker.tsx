@@ -23,7 +23,7 @@ export const HandbookPagePicker: React.FC<{ onPick: (page: PickedPage) => void; 
     () =>
       (handbook.data?.sections ?? []).flatMap((section) =>
         section.pages
-          .filter((page) => page.id !== excludeId && (!needle || page.title.toLocaleLowerCase().includes(needle)))
+          .filter((page) => !page.draft && page.id !== excludeId && (!needle || page.title.toLocaleLowerCase().includes(needle)))
           .map((page) => ({ page, section: section.name })),
       ),
     [handbook.data, needle, excludeId],

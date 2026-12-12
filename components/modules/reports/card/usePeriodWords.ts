@@ -20,7 +20,7 @@ export const usePeriodWords = () => {
           case "TODAY":
             return inline ? t("inline.today") : t("today");
           case "ON_DATE":
-            return t("onDate", { date: dates.date(period.date, { withYear: true }) });
+            return t("onDate", { date: dates.date(period.date) });
           case "LAST_DAYS":
             return inline ? t("inline.lastDays", { count: period.days }) : t("lastDays", { count: period.days });
           case "LAST_WEEKS":

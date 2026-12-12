@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: people-filter-fields
 owner: Ulia
 updated: 2026-12-11
@@ -52,8 +52,12 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** People › Filter › Add a condition › field. The same menu is the field list of every condition
+  builder — Agents & flows' "Who it runs for" and its Only when / Split conditions, saved-view scopes, review cycles.
+- **Differs from the design:** a field the reader may not see is left out of Most used too, so the group can be
+  shorter than five; while typing, a group with no match disappears with its heading. The automations' builder shows
+  the same two groups, a company field still marked Custom. The People filter's row still reads "Select field" /
+  "Select value" where the frame says "Pick a field" / "Pick a value" — words this change did not touch. The page sits
+  under the demo company's banner.
+- **Images of the real screen:** `built/` — PF1-FilterFields-1710 (the menu open on an empty condition) and
+  PF1-Typing-off-1710 (typing "off"); overlaid on the frame by the assistant.

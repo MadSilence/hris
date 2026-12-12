@@ -215,7 +215,7 @@ describe("the filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(5);
 
-    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "laptop" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Search in Agents & flows" }), { target: { value: "laptop" } });
     expect(screen.getByText("Nothing called “laptop”")).toBeInTheDocument();
   });
 
@@ -291,7 +291,7 @@ describe("the states", () => {
     render(<AutomationsListContainer canManage onOpenNew={onOpenNew} scope="mine" companyHasSome />);
 
     expect(screen.getByText("You have no agents or flows yet")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Search" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Search in Agents & flows" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(onOpenNew).toHaveBeenCalledWith(false);
   });
@@ -306,7 +306,7 @@ describe("the states", () => {
     const { onOpenNew } = renderList();
 
     expect(screen.getByText("No agents or flows yet")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Search" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Search in Agents & flows" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pick a template" }));
     expect(onOpenNew).toHaveBeenCalledWith(true);
 

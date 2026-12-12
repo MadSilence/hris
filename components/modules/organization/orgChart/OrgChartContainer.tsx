@@ -291,10 +291,7 @@ export default function OrgChartContainer() {
     if (pending.kind === "open") {
       const top = topId ? boxes.get(topId) : undefined;
       if (!top) return;
-      const opening = openingView(boundsOf([...boxes.values()]), top.y, view.size, {
-        top: OPEN_TOP,
-        padding: FIT_PADDING,
-      });
+      const opening = openingView(top, view.size, { top: OPEN_TOP });
       if (!opening) return;
       view.setView(opening);
     } else if (pending.kind === "all") {

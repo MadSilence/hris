@@ -53,7 +53,7 @@
         "ROLE": "Роли",
         "POLICY": "Политики отпусков",
         "PROCESS_TEMPLATE": "Шаблоны онбординга",
-        "AUTOMATION": "Автоматизации"
+        "AUTOMATION": "Агенты и сценарии"
       },
       "keepAll": "Оставить всё",
       "deleteAll": "Удалить всё"
@@ -65,7 +65,7 @@
       "processes": "{count, plural, one {# процесс онбординга или офбординга} few {# процесса онбординга и офбординга} many {# процессов онбординга и офбординга} other {# процесса онбординга и офбординга}}",
       "documents": "{count, plural, one {# документ} few {# документа} many {# документов} other {# документа}}",
       "attendanceEntries": "{count, plural, one {# запись учёта времени} few {# записи учёта времени} many {# записей учёта времени} other {# записи учёта времени}}",
-      "automationRuns": "{count, plural, one {# запуск автоматизации} few {# запуска автоматизаций} many {# запусков автоматизаций} other {# запуска автоматизаций}}",
+      "automationRuns": "{count, plural, one {# запуск сценария} few {# запуска сценариев} many {# запусков сценариев} other {# запуска сценариев}}",
       "reviewCycles": "{count, plural, one {# цикл ревью} few {# цикла ревью} many {# циклов ревью} other {# цикла ревью}}",
       "journalLines": "Весь журнал действий ({count, plural, one {# строка} few {# строки} many {# строк} other {# строки}})"
     },

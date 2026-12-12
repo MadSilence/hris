@@ -149,9 +149,9 @@
     "ALeavePolicy": "Политика отпуска",
     "aHolidayCalendar": "без названия",
     "AHolidayCalendar": "без названия",
-    "automation": "Автоматизация",
-    "anAutomation": "Автоматизация",
-    "automationMessage": "Автоматизация отправила вам сообщение.",
+    "automation": "Сценарий",
+    "anAutomation": "Сценарий",
+    "automationMessage": "Сценарий отправил вам сообщение.",
     "aSystemOwner": "владельца системы",
     "aReviewCycle": "без названия",
     "AReviewCycle": "без названия",
@@ -336,26 +336,26 @@
     },
     "automationTask": {
       "title": "Задача для вас",
-      "message": "{task}{hasPerson, select, yes { — для: {person}} other {}} — поставлена автоматизацией {hasRule, select, yes {«{rule}»} other {вашей компании}}.{hasDue, select, yes { Срок — {due}.} other {}}"
+      "message": "{task}{hasPerson, select, yes { — для: {person}} other {}} — поставлена сценарием {hasRule, select, yes {«{rule}»} other {вашей компании}}.{hasDue, select, yes { Срок — {due}.} other {}}"
     },
     "automationRunFailed": {
-      "title": "Сбой автоматизации",
+      "title": "Сбой сценария",
       "message": "«{rule}» не удалось завершить для: {person}."
     },
     "automationPaused": {
-      "title": "Автоматизация приостановлена",
-      "message": "«{rule}» приостановлена: {reason, select, OWNER_LEFT {её владелец ушёл из компании} OWNER_LACKS_RIGHT {её владелец больше не может управлять автоматизациями} TARGET_GONE {шаг ссылается на то, чего больше нет} MANUAL {её выключили вручную} other {она не может работать}}."
+      "title": "Сценарий приостановлен",
+      "message": "«{rule}» приостановлен: {reason, select, OWNER_LEFT {его владелец ушёл из компании} OWNER_LACKS_RIGHT {его владелец больше не может управлять агентами и сценариями} TARGET_GONE {шаг ссылается на то, чего больше нет} MANUAL {его выключили вручную} other {он не может работать}}."
     },
     "automationWaitTimedOut": {
-      "title": "Автоматизация перестала ждать",
-      "message": "«{rule}» перестала ждать для: {person} — {what, select, TASK_DONE {задача} FIELD_FILLED {поле} other {то, чего она ждала,}} не {what, select, TASK_DONE {выполнена} FIELD_FILLED {заполнено} other {случилось}}{hasDays, select, yes { за {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}} other { вовремя}}."
+      "title": "Сценарий перестал ждать",
+      "message": "«{rule}» перестал ждать для: {person} — {what, select, TASK_DONE {задача} FIELD_FILLED {поле} other {то, чего он ждал,}} не {what, select, TASK_DONE {выполнена} FIELD_FILLED {заполнено} other {случилось}}{hasDays, select, yes { за {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}} other { вовремя}}."
     },
     "automationApprovalReminder": {
       "title": "Согласование ждёт вас",
       "message": "{task}{hasPerson, select, yes { — для: {person}} other {}} всё ещё ждёт вашего ответа."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_REMIND {Напоминание не отправлено: {target}} USER_MANAGER_CHANGE {Руководитель не изменён: {target}} ATTENDANCE_ENTRY_DELETE {Время не удалено: {target}} other {Ваш ответ не применён}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Одобрение отпуска не применено: {target}} TIME_OFF_CANCELLATION_CONFIRM {Подтверждение отмены отпуска не применено: {target}} AUTOMATION_APPROVAL_APPROVE {Одобрение не применено: {target}} TASK_COMPLETE {Задача не отмечена выполненной: {target}} HUB_PAGE_UNPUBLISH {Страница не снята с публикации: {target}} HUB_PAGE_PUBLISH {Страница не опубликована: {target}} HUB_REMIND {Напоминание не отправлено: {target}} USER_MANAGER_CHANGE {Руководитель не изменён: {target}} ATTENDANCE_ENTRY_DELETE {Время не удалено: {target}} ATTENDANCE_DAYS_REPLACE {Часы не заменены: {target}} other {Ваш ответ не применён}}",
       "noReason": "Его не удалось применить."
     },
     "datedRoleFailed": {
@@ -500,7 +500,8 @@
     "teamMemberLeaving": {
       "title": "Человек уходит из вашей команды",
       "todayTitle": "Сегодня последний день",
-      "message": "{today, select, yes {Сегодня последний рабочий день: {person}.} other {Последний рабочий день: {person}, {date}.}}"
+      "pastTitle": "Человек ушёл из вашей команды",
+      "message": "{today, select, yes {Сегодня последний рабочий день: {person}.} other {{past, select, yes {Последний рабочий день был {date}: {person}.} other {Последний рабочий день: {person}, {date}.}}}}"
     },
     "processCompleted": {
       "title": "{kind, select, offboarding {Офбординг завершён} other {Онбординг завершён}}",

@@ -35,4 +35,4 @@ The start of employment and task due dates can't be cancelled from this panel. T
 
 - Changes apply within minutes of the day starting in your company's time zone. A change whose date has already passed is applied within minutes.
 - A change applied is final for that day. To undo it, make a new change.
-- Automations can schedule their own steps too. Those are followed in the automation's runs. See [Automations](/help/automations).
+- Flows can schedule their own steps too. Those are followed in the flow's runs. See [Agents & flows](/help/automations).

@@ -87,7 +87,7 @@ export const buildChart = (
     case "BARS":
       return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.rows, measureKey), measureKeys: [measureKey] };
     case "DONUT":
-      return { kind, data: pivot(result, { axis: 0 }), measureKeys: [measureKey] };
+      return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.donutParts, measureKey), measureKeys: [measureKey] };
     case "COLUMNS":
     case "LINE":
       return { kind, data: pivot(result, { axis: 0 }), measureKeys: [measureKey] };

@@ -354,7 +354,7 @@ const ChangesView: React.FC<{ block: Extract<DataBlock, { kind: "changes" }>; w:
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-body font-medium text-primary">{w.change(row)}</span>
+              <span className="text-body font-medium text-primary">{row.person ? `${row.person} · ${w.change(row)}` : w.change(row)}</span>
               <StatusBadge status="scheduled" size="sm" label={w.t("changes.scheduled")} />
             </span>
             <span className="text-hint text-tertiary">{w.t("changes.from", { date: w.dates.date(row.effectiveAt, { weekday: true }) })}</span>

@@ -256,7 +256,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
   // "Start …" follows PEOPLE.LIFECYCLE_PROCESSES EDIT on this person, not the profile right (processStartsOf).
   const { preboarding: mayPreboard, onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
-    menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
+    menuStatus, isOwnProfile, capabilities: user.capabilities,
+    terminationDate: user.terminationDate ?? heldTermination?.lastWorkingDay,
   });
   // BLOCK is scoped on the person, so the server's per-target answer decides — not "do I hold it anywhere". Never on
   // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account; a draft

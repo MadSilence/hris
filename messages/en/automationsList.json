@@ -5,7 +5,7 @@
     "add": "Create",
     "viewOnly": "You can view agents and flows, not change them",
     "tabs": {
-      "automations": "Automations",
+      "automations": "Agents & flows",
       "activity": "Activity",
       "mine": "Mine",
       "company": "Company",

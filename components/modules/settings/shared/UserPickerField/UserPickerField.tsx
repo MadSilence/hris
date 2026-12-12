@@ -152,7 +152,7 @@ export function UserPickerField({
 
       <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
         <div className="border-b border-divider p-2">
-          <SearchBox value={query} onChange={setQuery}/>
+          <SearchBox searchIn="people" value={query} onChange={setQuery}/>
         </div>
 
         <div ref={listRef} onScroll={onScroll} className="max-h-64 overflow-y-auto p-1">

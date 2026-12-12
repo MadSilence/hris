@@ -30,6 +30,7 @@ export const initialFor = ({
   focusRunId,
   turnOnOnLoad,
   editOnLoad = false,
+  fromChat = null,
 }: {
   automation: Automation | null;
   template: AutomationTemplate | null;
@@ -39,6 +40,8 @@ export const initialFor = ({
   turnOnOnLoad: boolean;
   /** Edit from the list's menu (`?edit=1`) and "Fix the step" open in fields, not in read mode. */
   editOnLoad?: boolean;
+  /** The chat a draft card was opened from (`?chat=`): the editor opens on noddo AI, going on with it. */
+  fromChat?: string | null;
 }): AutomationEditorInitial => {
   if (automation) {
     const loaded = fromAutomation(automation);
@@ -50,12 +53,13 @@ export const initialFor = ({
       draft,
       baseline: loaded,
       persisted: draft,
-      tool: focusRunId ? "runs" : null,
+      tool: focusRunId ? "runs" : fromChat ? "ai" : null,
       selectedStepId: focusStepId,
       runId: focusRunId,
       aiPrompt: null,
       turnOnOnLoad,
       editOnLoad: editOnLoad || Boolean(focusStepId) || Boolean(pending),
+      fromChat,
     };
   }
   // Nothing is saved until it is changed: a template opened and closed untouched leaves no draft behind.
@@ -93,6 +97,7 @@ export const AutomationEditorContainer: React.FC<AutomationEditorProps> = ({
   const searchParams = useSearchParams();
   const turnOnOnLoad = searchParams?.get("turnOn") === "1";
   const editOnLoad = searchParams?.get("edit") === "1";
+  const fromChat = searchParams?.get("chat") ?? null;
   const canManage = useCanAccess("SETTINGS.AUTOMATIONS", "MANAGE");
 
   const automationQuery = useAutomation(automationId);
@@ -126,6 +131,7 @@ export const AutomationEditorContainer: React.FC<AutomationEditorProps> = ({
     focusRunId,
     turnOnOnLoad,
     editOnLoad,
+    fromChat,
   });
 
   // Keyed by what it opened: a different automation is a different editor, never a carried-over draft.

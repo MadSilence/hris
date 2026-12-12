@@ -64,7 +64,7 @@ export type DayRowProps = {
   /** The hover of a holiday: the dates of its run and their names. */
   holidayTip: (run: { from: string; to: string; names: string[] }) => string;
   onDayClick?: (day: AttendanceLogDay) => void;
-  onDayPointerDown?: (day: AttendanceLogDay) => void;
+  onDayPointerDown?: (day: AttendanceLogDay, event: { shiftKey: boolean }) => void;
   onDayPointerEnter?: (day: AttendanceLogDay) => void;
   /** The hours of each week, under its Monday to Friday; the Missing hours tab writes them only under a week with a gap. */
   weekLabel?: (week: WeekCells) => ReactNode;
@@ -89,8 +89,11 @@ const square = (
   return cn(LOOK[look], isRinged && "outline outline-2 outline-offset-2 outline-accent");
 };
 
-/** A day not worked by the calendar — the weekend, a holiday — drawn as the grey behind the row. */
-const isOff = (cell: Cell | undefined): boolean => cell?.kind === "day" && cell.look === "off";
+/**
+ * A day not worked by the calendar — the weekend, a holiday — drawn as the grey behind the row; one with hours keeps the
+ * grey, its square on it.
+ */
+const isOff = (cell: Cell | undefined): boolean => cell?.kind === "day" && cell.day.employed && !cell.day.workingDay;
 
 /**
  * One row of days: a square per day, a band over a leave, the hours of each week under its working days. The page's
@@ -194,8 +197,9 @@ export const DayRow: FC<DayRowProps> = ({
     );
   };
 
-  const dayCell = (cell: Extract<Cell, { kind: "day" }>) => {
+  const dayCell = (cell: Extract<Cell, { kind: "day" }>, at: number) => {
     const { day, look } = cell;
+    const onGrey = isOff(cell);
     const isPicked = picked?.has(day.date) ?? false;
     const isRinged = ringed?.has(day.date) ?? false;
     const showsPlus = plus && !isPicked && offersPlus(look) && variant === "hours";
@@ -207,11 +211,11 @@ export const DayRow: FC<DayRowProps> = ({
         aria-pressed={picked ? isPicked : undefined}
         className={cn(
           "flex items-center justify-center rounded-control transition-colors",
-          row ? "h-6.5" : "h-11",
+          row ? "h-6.5" : onGrey ? "h-10" : "h-11",
           square(look, variant, isPicked, isRinged),
           clickable ? "att-lift cursor-pointer" : "cursor-default",
         )}
-        style={{ width: squareWidth }}
+        style={{ width: onGrey && !row ? squareWidth - 4 : squareWidth }}
         onClick={onDayClick ? (event) => {
           // The row under it opens the person; a day decides for itself, so the click stops here.
           event.stopPropagation();
@@ -219,7 +223,7 @@ export const DayRow: FC<DayRowProps> = ({
         } : undefined}
         onPointerDown={onDayPointerDown ? (event) => {
           event.preventDefault();
-          onDayPointerDown(day);
+          onDayPointerDown(day, { shiftKey: event.shiftKey });
         } : undefined}
         onPointerEnter={onDayPointerEnter ? () => onDayPointerEnter(day) : undefined}
       >
@@ -233,14 +237,37 @@ export const DayRow: FC<DayRowProps> = ({
       </button>
     );
     const lines = tip?.(day);
+    const shown = lines ? (
+      <Tooltip>
+        <TooltipTrigger asChild>{body}</TooltipTrigger>
+        <TooltipContent>{lines}</TooltipContent>
+      </Tooltip>
+    ) : body;
+    if (onGrey && row) {
+      return (
+        <div
+          key={day.date}
+          className={cn(
+            "flex h-13 justify-center bg-subtle pt-1.25",
+            !isOff(allCells[at - 1]) && "rounded-l-control",
+            !isOff(allCells[at + 1]) && "rounded-r-control",
+          )}
+          style={{ width: column }}
+        >
+          {shown}
+        </div>
+      );
+    }
+    if (onGrey) {
+      return (
+        <div key={day.date} className="flex justify-center" style={{ width: column }}>
+          <span className="flex h-11 items-center justify-center rounded-control bg-subtle" style={{ width: squareWidth }}>{shown}</span>
+        </div>
+      );
+    }
     return (
       <div key={day.date} className={cn("flex justify-center", row && "h-13 pt-1.25")} style={{ width: column }}>
-        {lines ? (
-          <Tooltip>
-            <TooltipTrigger asChild>{body}</TooltipTrigger>
-            <TooltipContent>{lines}</TooltipContent>
-          </Tooltip>
-        ) : body}
+        {shown}
       </div>
     );
   };
@@ -264,7 +291,7 @@ export const DayRow: FC<DayRowProps> = ({
                   ) : band(cell);
                 }
                 if (cell.look === "off") return offBlock(cell, index);
-                return dayCell(cell);
+                return dayCell(cell, index);
               })}
             </div>
             {workweek && (row ? (

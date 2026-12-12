@@ -7,7 +7,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
-import type { AudienceField, AudienceOperator } from "@/components/audience/fieldCatalog";
+import { isValuelessOperator, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { useDateFormatter } from "@/lib/date";
 import { CompactMultiPick, CompactPick } from "./chrome";
@@ -45,6 +45,7 @@ export const ConditionValue: React.FC<{
   );
   const options = source === "boolean" ? booleans : loaded;
   const op = row.op as AudienceOperator;
+  if (isValuelessOperator(op)) return null;
 
   if (source === "people") {
     return (

@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { SearchBox } from "@/components/ui/SearchBox";
+import { SearchBox, type SearchTarget } from "@/components/ui/SearchBox";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 
 /** The bar above every list: search and filter on the left; archived, secondary actions and Add on the right. */
 export const ListToolbar: React.FC<{
   /** `md` is the taller box of a page whose toolbar stands alone under a tab track. */
-  search: { value: string; onChange: (value: string) => void; size?: "sm" | "md" };
+  search: { value: string; onChange: (value: string) => void; size?: "sm" | "md"; searchIn: SearchTarget };
   /** The filter control, if this list has one. Only the People table does. */
   filter?: React.ReactNode;
   /** Omit entirely for a list whose records cannot be archived. */
@@ -21,7 +21,7 @@ export const ListToolbar: React.FC<{
   <div className={`flex items-center justify-between gap-4 ${className ?? ""}`}>
     <div className="flex min-w-0 items-center gap-2">
       <div className="shrink-0">
-        <SearchBox value={search.value} onChange={search.onChange} size={search.size} />
+        <SearchBox value={search.value} onChange={search.onChange} size={search.size} searchIn={search.searchIn} />
       </div>
       {/* One line always: filters that do not fit scroll sideways in their own strip, never the page. The padding keeps
           a focus ring inside the strip's clip. */}

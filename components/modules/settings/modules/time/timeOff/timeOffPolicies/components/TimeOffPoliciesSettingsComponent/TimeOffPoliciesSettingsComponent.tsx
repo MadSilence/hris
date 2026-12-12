@@ -133,7 +133,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
 
         <ListToolbar
           className="py-5"
-          search={{ value: query, onChange: setQuery }}
+          search={{ searchIn: "policies", value: query, onChange: setQuery }}
           archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
           secondary={
             <Button type="button"

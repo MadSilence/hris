@@ -10,7 +10,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useDisplayLocale, isoToDate } from "@/lib/date";
+import { useDisplayLocale, useShortDates, isoToDate } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type WorkSchedule } from "@/models/attendance";
 import {
   AttendanceActionError,
@@ -35,6 +35,7 @@ import {
   LogFace,
   SummaryFace,
   hoursWords,
+  runsOf,
   type Preset,
 } from "./AttendanceSideCard";
 import type { TimeRange } from "./TimeRanges";
@@ -95,6 +96,10 @@ export const beyondNormNotice = (
   }
   return parts.length ? parts.join(" ") : null;
 };
+
+/** Kept days are not written and replaced ones lose their hours first, so only what the write leaves can go past a norm. */
+export const daysTheLogWrites = (days: AttendanceLogDay[], replace: boolean): AttendanceLogDay[] =>
+  replace ? days.map((day) => ({ ...day, loggedMinutes: 0 })) : days.filter((day) => day.loggedMinutes === 0);
 
 const clock = (minutes: number) => {
   const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
@@ -164,7 +169,14 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const drag = useRef<string | null>(null);
+  // Picked days that already hold time: kept (the write lands on the empty ones) unless the reader says replace.
+  const [replace, setReplace] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const shortDates = useShortDates();
+  // The day a drag started on, and what was picked before it: the drag adds its range to those.
+  const drag = useRef<{ from: string; base: string[] } | null>(null);
+  // The last day clicked: a Shift-click picks the range from it.
+  const anchor = useRef<string | null>(null);
 
   const workdayStart = log.data?.workdayStartMinutes ?? 540;
   const dayNorm = picked.map((d) => byDate.get(d)?.normMinutes ?? 0).find((m) => m > 0)
@@ -181,6 +193,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     setRanges([]);
     setNote("");
     setError(null);
+    setReplace(false);
   }, []);
 
   const openForm = useCallback((dates: string[]) => {
@@ -188,6 +201,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     setRanges((current) => (current.length ? current : [{ from: clock(workdayStart), to: clock(workdayStart + dayNorm) }]));
     setFace({ kind: "log" });
     setError(null);
+    setReplace(false);
   }, [workdayStart, dayNorm]);
 
   // Opened with a day to log (the page, the widget, a reminder): the form on that day, once the period is read.
@@ -203,13 +217,33 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
 
   // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────
-  const onDayDown = (day: AttendanceLogDay) => {
-    if (face.kind === "copy") {
-      if (day.loggedMinutes > 0 || !day.employed || day.date === face.source) return;
-      const targets = face.targets.includes(day.date)
-        ? face.targets.filter((d) => d !== day.date)
-        : [...face.targets, day.date].sort();
-      setFace({ ...face, targets });
+  const picking = face.kind === "log" || face.kind === "copy";
+  const picks = face.kind === "log" ? picked : face.kind === "copy" ? face.targets : [];
+  const pickable = (day: AttendanceLogDay) => day.employed && !(face.kind === "copy" && day.date === face.source);
+  const setPicks = (next: string[]) => {
+    const sorted = [...new Set(next)].filter((d) => byDate.get(d) && pickable(byDate.get(d)!)).sort();
+    if (face.kind === "copy") setFace({ ...face, targets: sorted });
+    else if (sorted.length === 0) reset();
+    else setPicked(sorted);
+  };
+  // A range picks its working days, and the day it ends on whatever that day is: it was pointed at.
+  const rangeTo = (from: string, to: string) => [...workingDaysIn(days, from, to), to];
+
+  const onDayDown = (day: AttendanceLogDay, shiftKey: boolean) => {
+    if (picking) {
+      if (!pickable(day)) return;
+      if (shiftKey && anchor.current) {
+        setPicks([...picks, ...rangeTo(anchor.current, day.date)]);
+        anchor.current = day.date;
+        return;
+      }
+      anchor.current = day.date;
+      if (picks.includes(day.date)) {
+        setPicks(picks.filter((d) => d !== day.date));
+        return;
+      }
+      drag.current = { from: day.date, base: picks };
+      setPicks([...picks, day.date]);
       return;
     }
     if (day.loggedMinutes > 0) {
@@ -218,32 +252,69 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       setError(null);
       return;
     }
-    if (!canLog) return;
-    drag.current = day.date;
+    if (!canLog || !day.employed) return;
+    anchor.current = day.date;
+    drag.current = { from: day.date, base: [] };
     openForm([day.date]);
   };
   const onDayEnter = (day: AttendanceLogDay) => {
-    if (!drag.current) return;
-    const range = workingDaysIn(days, drag.current, day.date);
-    setPicked(range.length ? range : [drag.current]);
+    if (!drag.current || !picking) return;
+    setPicks([...drag.current.base, ...rangeTo(drag.current.from, day.date)]);
   };
   const onDragEnd = useCallback(() => {
     drag.current = null;
   }, []);
 
+  /** Time off inside the picked range and not picked: the card says it is left out rather than leave a silent gap. */
+  const leftOut = (dates: string[]): string[] => {
+    if (dates.length < 2) return [];
+    const [first, last] = [dates[0], dates[dates.length - 1]];
+    const byName = new Map<string, string[]>();
+    for (const day of days) {
+      if (day.date < first || day.date > last || !day.onLeave || dates.includes(day.date)) continue;
+      const name = day.leaveName ?? t("grid.timeOff");
+      byName.set(name, [...(byName.get(name) ?? []), day.date]);
+    }
+    return [...byName.entries()].flatMap(([what, list]) =>
+      runsOf(list).map(([from, to]) => t("tab.form.leftOut", { what, days: shortDates.range(from, to) })));
+  };
+
   // ── Writes ─────────────────────────────────────────────────────────────────────────────────────────────────────
   const pieces = (rows: TimeRange[]) => rows.map((r) => ({ startTime: r.from, endTime: r.to }));
 
-  const submitLog = async () => {
+  /**
+   * Writes on days some of which hold time. Kept, only the empty ones are written. Replaced, the whole write is held for
+   * Undo: removing the days' spans journals, so it waits on the server for its moment like every removal.
+   */
+  const write = async (dates: string[], body: { description?: string; pieces: { startTime: string; endTime: string; description?: string | null }[] }, message: string) => {
     setError(null);
-    const perDay = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
+    const empty = dates.filter((d) => !byDate.get(d)?.loggedMinutes);
+    if (replace && empty.length < dates.length) {
+      setHolding(true);
+      const held = await holdWithUndo({
+        kind: "ATTENDANCE_DAYS_REPLACE",
+        targetId: userId,
+        payload: { userId, dates, ...body },
+        message,
+        invalidate,
+      });
+      setHolding(false);
+      if (held) reset();
+      return;
+    }
     try {
-      await logTime.mutateAsync({ userId, body: { dates: picked, description: note, pieces: pieces(ranges) } });
-      showSuccess(t("tab.toast.logged", { hours: hoursWords(perDay * picked.length, t) }));
+      await logTime.mutateAsync({ userId, body: { dates: empty, ...body } });
+      showSuccess(message);
       reset();
     } catch (caught) {
       setError(refusal(caught));
     }
+  };
+
+  const submitLog = () => {
+    const perDay = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
+    const written = replace ? picked.length : picked.filter((d) => !byDate.get(d)?.loggedMinutes).length;
+    return write(picked, { description: note, pieces: pieces(ranges) }, t("tab.toast.logged", { hours: hoursWords(perDay * written, t) }));
   };
 
   const submitAdd = async (date: string) => {
@@ -260,23 +331,15 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     }
   };
 
-  const submitCopy = async (source: string, targets: string[]) => {
-    setError(null);
+  const submitCopy = (source: string, targets: string[]) => {
     const from = byDate.get(source);
     if (!from) return;
-    try {
-      await logTime.mutateAsync({
-        userId,
-        body: {
-          dates: targets,
-          pieces: from.entries.map((e) => ({ startTime: e.startTime, endTime: e.endTime, description: e.description })),
-        },
-      });
-      showSuccess(t("tab.toast.copied", { count: targets.length }));
-      reset();
-    } catch (caught) {
-      setError(refusal(caught));
-    }
+    const changing = replace ? targets.length : targets.filter((d) => !byDate.get(d)?.loggedMinutes).length;
+    return write(
+      targets,
+      { pieces: from.entries.map((e) => ({ startTime: e.startTime, endTime: e.endTime, description: e.description })) },
+      t("tab.toast.copied", { count: changing }),
+    );
   };
 
   const submitEdit = async (entry: AttendanceEntry) => {
@@ -327,6 +390,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     ? ranges.reduce((n, r) => n + Math.max(0, (minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0)
     : null;
   const pickedDays = picked.map((d) => byDate.get(d)).filter((d): d is AttendanceLogDay => Boolean(d));
+  const writtenDays = daysTheLogWrites(pickedDays, replace);
 
   let card;
   if (face.kind === "log") {
@@ -339,9 +403,13 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         onRanges={setRanges}
         note={note}
         onNote={setNote}
-        notice={beyondNormNotice(pickedDays, perDayMinutes, t)}
+        notice={beyondNormNotice(writtenDays, perDayMinutes, t)}
+        hasHours={pickedDays.filter((day) => day.loggedMinutes > 0)}
+        replace={replace}
+        onReplace={setReplace}
+        leftOut={leftOut(picked)}
         error={error}
-        busy={logTime.isPending}
+        busy={logTime.isPending || holding}
         onSubmit={() => void submitLog()}
         onCancel={reset}
       />
@@ -368,6 +436,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         }}
         onCopy={() => {
           setError(null);
+          setReplace(false);
+          anchor.current = null;
           setFace({ kind: "copy", source: day.date, targets: [] });
         }}
         adding={face.adding ? (
@@ -385,12 +455,17 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       />
     );
   } else if (face.kind === "copy" && byDate.get(face.source)) {
+    const targetDays = face.targets.map((d) => byDate.get(d)).filter((d): d is AttendanceLogDay => Boolean(d));
     card = (
       <CopyFace
         source={byDate.get(face.source)!}
         targets={face.targets}
+        offDays={targetDays.some((day) => day.normMinutes === 0)}
+        hasHours={targetDays.filter((day) => day.loggedMinutes > 0)}
+        replace={replace}
+        onReplace={setReplace}
         error={error}
-        busy={logTime.isPending}
+        busy={logTime.isPending || holding}
         onSubmit={() => void submitCopy(face.source, face.targets)}
         onCancel={() => setFace({ kind: "day", date: face.source, adding: false })}
       />
@@ -470,6 +545,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
               ringed={ringed}
               copying={face.kind === "copy" ? face.source : null}
               canLog={canLog}
+              picking={picking}
               onPrevious={() => {
                 reset();
                 setPeriodDate(period.data!.previousFrom);
@@ -485,6 +561,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
           )}
           <LoggedDays
             days={days}
+            open={face.kind === "day" ? face.date : face.kind === "edit" ? face.entry.workDate : null}
             onOpen={(day) => {
               setPicked([]);
               setError(null);

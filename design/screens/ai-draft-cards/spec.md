@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: ai-draft-cards
 owner: Ulia
 updated: 2026-12-11
@@ -64,8 +64,24 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** ask noddo AI in Chat or the AI panel to make a flow ("Make a flow that welcomes new joiners…"; on
+  the stub, "make a flow"). Code: `components/modules/assistant/chat/FlowDraftCard.tsx`; Open in editor →
+  `/automations/<id>?chat=<conversation>`.
+- **Built for flows (FD-02, FD-04, FD-05):** the card — spark + "Drafted by AI — review it in the editor", the name +
+  Draft, the tiny map (the trigger in the company tint, then up to six steps as chips joined by lines, "N more steps"
+  past that), Dismiss · Open in editor →. Open in editor creates the flow switched off at once and opens its editor on
+  noddo AI under "Opened from Chat"; each prompt there joins the same conversation on the server. Turn on stays in the
+  editor. Back in the chat the card reads the flow as it is now — its name and map — and once it is on, a green "On"
+  and "Turned on today at 14:20" (the moment it was turned on, not its last edit), one button Open.
+- **Not built yet:** **reports (RD-01, RD-02)** wait on `NEED_TO_DISCUSS.md` § 86 — whether Open in editor saves the
+  report or hands the editor an unsaved draft; until then a report drafted in the chat keeps its change card.
+  **Lifecycle templates (LT-01)** wait on the Lifecycle package (`DECISIONS.md` § "Lifecycle processes") — the template
+  editor they open in is not built.
+- **Differs from the design:** the editor's noddo AI does not replay the chat's earlier messages above the divider, and
+  the chat does not show the prompts asked in the editor (`NEED_TO_DISCUSS.md` § 87). "On" sits in the card's footer
+  beside the turned-on line, not after the name. The card has the kit's shadow, not a hairline. The editor's window
+  keeps its own header and "Ask for a change" box, without the frame's spark and Save draft. The page sits under the
+  demo company's banner.
+- **Images of the real screen:** `built/` — FD-02, FD-04, FD-05 at 1710, on the stub (its draft has no trigger, so
+  FD-02's map is "No trigger yet"), and `FD-02-Model-1710.png` drafted by the live model, its map naming the real
+  trigger and step; overlaid on the frames by the assistant.

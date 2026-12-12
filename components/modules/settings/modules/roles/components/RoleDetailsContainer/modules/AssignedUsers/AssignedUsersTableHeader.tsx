@@ -34,7 +34,7 @@ export default function AssignedUsersTableHeader({
   const tCommon = useTranslations("common");
   return (
     <div className="flex items-center justify-between gap-4">
-      {showHistory ? <span/> : <SearchBox value={query} onChange={onQueryChange}/>}
+      {showHistory ? <span/> : <SearchBox searchIn="people" value={query} onChange={onQueryChange}/>}
 
       <div className="flex items-center gap-3">
         {onShowHistoryChange ? <HistoryToggle showing={showHistory} onChange={onShowHistoryChange}/> : null}

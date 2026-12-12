@@ -228,8 +228,11 @@ const DraftCard: React.FC<{
   );
 };
 
+// Loaded when first drawn: the card speaks the automations' words, and their modules reach back into this one.
+const FlowDraftCard = React.lazy(() => import("./FlowDraftCard").then((m) => ({ default: m.FlowDraftCard })));
+
 /** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
-const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ text, onAskAgain }) => {
+export const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ text, onAskAgain }) => {
   const t = useTranslations("assistant.message");
   const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void) => (
     <Tooltip>
@@ -365,6 +368,12 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
                   onTestRun={() => onSay(t("agent.testRunAsk"))}
                   onNavigate={onNavigate}
                 />
+              );
+            case "flowDraft":
+              return (
+                <React.Suspense key={i} fallback={null}>
+                  <FlowDraftCard block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />
+                </React.Suspense>
               );
             case "noAccess":
               return <QuietLine key={i} icon={SquareLock02Icon} text={block.text} />;

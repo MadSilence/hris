@@ -36,7 +36,7 @@ export function ProcessesListContainer() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ListToolbar
-        search={{ value: query, onChange: setQuery }}
+        search={{ searchIn: "processes", value: query, onChange: setQuery }}
         archived={(archived.data?.length ?? 0) > 0
           ? { count: archived.data?.length ?? 0, showing: showArchived, onChange: setShowArchived }
           : undefined}

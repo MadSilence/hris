@@ -158,7 +158,7 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
         }}
       >
         <div onKeyDown={onSearchKey}>
-          <SearchBox
+          <SearchBox searchIn="currencies"
             value={query}
             onChange={(next) => {
               setQuery(next);

@@ -27,6 +27,7 @@ jest.mock("@/components/ui/SearchableSelect", () => ({
 
 const preview: StartPreview = {
   type: "PREBOARDING",
+  confidential: false,
   target: { id: "p1", name: "Alan Turing" },
   templateId: "t1",
   templateName: "Standard",

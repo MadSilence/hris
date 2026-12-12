@@ -16,7 +16,8 @@ import { dateToISO } from "@/lib/date";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
 import type { DraftWrite, HubAudience, PageEdit, PublishRequest } from "@/models/hub";
-import { publishHubPageAction, saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
+import { saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { PageBodyEditor } from "../../document";
 import { HubActionError, hubQueryKeys, unwrapHub, useAudienceResolve, useInvalidateHub, usePageEdit, usePageTree } from "../../hooks";
 import { HubReadError, hubIcon, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
@@ -177,12 +178,27 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
 
   const publish = async (request: PublishRequest) => {
     await autosave.flush();
-    const result = unwrapHub(await publishHubPageAction({ id: page.id, request }));
-    setVersionNo(result.versionNo);
+    const before = { versionNo, everPublished, unpublished };
+    const version = request.kind === "FIX" && everPublished ? versionNo : everPublished ? versionNo + 1 : 1;
+    // Held on the server and written when the toast goes: Undo of a first publish leaves the page a draft.
+    const held = await holdWithUndo({
+      kind: "HUB_PAGE_PUBLISH",
+      targetId: page.id,
+      payload: request,
+      message: t("editor.published", { version }),
+      invalidate,
+      // The dialog says it could not publish, on its own line.
+      quietRefusal: true,
+      onUndone: () => {
+        setVersionNo(before.versionNo);
+        setEverPublished(before.everPublished);
+        setUnpublished(before.unpublished);
+      },
+    });
+    if (!held) throw new Error("The publish was refused");
+    setVersionNo(version);
     setEverPublished(true);
     setUnpublished(false);
-    void invalidate();
-    toast.success(t("editor.published", { version: result.versionNo }));
   };
 
   const openPreview = async () => {

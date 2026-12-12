@@ -2,6 +2,12 @@
   "start": {
     "title": "New report",
     "templates": "Start from a template",
+    "orTemplates": "Or start from a template",
+    "describe": "Describe what you want to see",
+    "example": "How many people left Sales this year, and why",
+    "hint": "noddo AI drafts it. You check it before saving.",
+    "draft": "Draft with AI",
+    "drafting": "Drafting…",
     "all": "All",
     "fromScratch": "Start from scratch",
     "templatesError": "The templates did not load",
@@ -20,7 +26,31 @@
   "tools": {
     "label": "Tools",
     "settings": "Settings",
-    "close": "Close Settings"
+    "close": "Close Settings",
+    "ai": "noddo AI",
+    "closeAi": "Close noddo AI"
+  },
+  "ai": {
+    "title": "Describe your report",
+    "line": "noddo AI drafts it. You check it before saving.",
+    "examples": {
+      "one": "Who left Sales this year, and why",
+      "two": "Headcount by office, end of last year",
+      "three": "Who took no time off in six months"
+    },
+    "about": "About: this report",
+    "label": "Ask noddo AI about this report",
+    "placeholder": "Describe your report",
+    "askForChange": "Ask for a change",
+    "you": "You",
+    "drafted": "Drafted by AI — review before saving",
+    "notConnected": "noddo AI isn’t connected yet. Pick the settings yourself — your text is kept.",
+    "error": "We couldn’t get an answer. Your question is kept.",
+    "tryAgain": "Try again",
+    "undo": "Undo",
+    "openedFromChat": "Opened from Chat",
+    "emptyTitle": "Your report shows up here",
+    "emptyLine": "Describe it on the left."
   },
   "settings": {
     "whatToCount": "What to count",
@@ -58,7 +88,7 @@
     "TIME": "Time"
   },
   "measures": {
-    "headcount": "Headcount",
+    "headcount": "People",
     "avg_tenure": "Average tenure",
     "median_tenure": "Median tenure",
     "span_of_control": "Direct reports per manager",
@@ -197,7 +227,9 @@
   "scratch": {
     "title": "Choose what to count",
     "line": "Pick it on the left.",
-    "shows": "The report shows up here."
+    "shows": "The report shows up here.",
+    "or": "or",
+    "describe": "Describe it to noddo AI"
   },
   "leave": {
     "title": "Save your changes?",

@@ -1,23 +1,13 @@
-import { MIN_ZOOM } from "@/components/modules/organization/orgChart/hooks/useCanvasView";
 import type { Box } from "@/components/modules/organization/orgChart/layout/orgLayout";
 
 export type CanvasView = { x: number; y: number; k: number };
 
 /**
- * The chart as it opens: the first level centred, the top person `top` below the canvas's top edge, at 100 % unless
- * the first level needs less to fit. Null until both sides of the canvas are known — the canvas is measured a side at
- * a time, and a zoom worked out against a height of 0 lands on the floor.
+ * The chart as it opens: at 100 %, the top person centred across the canvas and `top` below its top edge, the first
+ * level under them — a wide level runs past the edges rather than shrinking every card. Null until both sides of the
+ * canvas are known: the canvas is measured a side at a time.
  */
-export function openingView(
-  first: Box,
-  topY: number,
-  canvas: { w: number; h: number },
-  { top, padding }: { top: number; padding: number },
-): CanvasView | null {
+export function openingView(topPerson: Box, canvas: { w: number; h: number }, { top }: { top: number }): CanvasView | null {
   if (canvas.w === 0 || canvas.h === 0) return null;
-  const k = Math.max(
-    MIN_ZOOM,
-    Math.min(1, (canvas.w - 2 * padding) / Math.max(first.w, 1), (canvas.h - top - padding) / Math.max(first.h, 1)),
-  );
-  return { x: canvas.w / 2 - (first.x + first.w / 2) * k, y: top - topY * k, k };
+  return { x: canvas.w / 2 - (topPerson.x + topPerson.w / 2), y: top - topPerson.y, k: 1 };
 }

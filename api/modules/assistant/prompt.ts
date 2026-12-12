@@ -80,7 +80,25 @@ export const attachedFile = (name: string, text: string): string =>
   `<attached_file name="${escape(name)}">\n${escape(text)}\n</attached_file>`;
 
 /** The page the question was asked on, as the panel's chip says it. */
-export type AskedOn = { kind: "page" | "selection" | "named"; page?: string; name?: string; count?: number | null } | null;
+export type AskedOn = {
+  kind: "page" | "selection" | "named";
+  page?: string;
+  name?: string;
+  count?: number | null;
+  noun?: string;
+  ids?: string[];
+} | null;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NOUNS = new Set(["people", "documents", "tasks", "salaries"]);
+
+/** The selected rows' ids, as the browser sent them: only ids, so nothing typed can ride along as an instruction. */
+const selectedIds = (askedOn: AskedOn): string | null => {
+  const ids = (Array.isArray(askedOn?.ids) ? askedOn.ids : []).filter((id) => typeof id === "string" && UUID.test(id)).slice(0, 50);
+  if (ids.length === 0) return null;
+  const noun = typeof askedOn?.noun === "string" && NOUNS.has(askedOn.noun) ? askedOn.noun : "rows";
+  return `selected ${noun === "people" ? "personIds" : `${noun} ids`}: ${ids.join(", ")}`;
+};
 
 /**
  * The per-turn part, sent as a system message after the person's question: who is asking, where, and today. It is
@@ -94,6 +112,7 @@ export const turnContext = (ctx: TurnContext, askedOn: AskedOn): string => {
     ctx.personZone ? `person's time zone: ${escape(ctx.personZone)}` : null,
     askedOn?.page ? `asked on: ${escape(askedOn.page)}` : null,
     askedOn?.kind === "selection" && askedOn.count ? `rows selected: ${askedOn.count}` : null,
+    askedOn?.kind === "selection" ? selectedIds(askedOn) : null,
     askedOn?.kind === "named" && askedOn.name ? `looking at: ${escape(askedOn.name)}` : null,
   ].filter(Boolean);
   return `<context>\n${lines.join("\n")}\n</context>`;

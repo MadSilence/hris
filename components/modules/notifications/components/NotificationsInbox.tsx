@@ -322,7 +322,7 @@ export const NotificationsInbox: FC = () => {
       </section>
 
       <div className="flex flex-col gap-3">
-        <SearchBox value={query} onChange={setQuery}/>
+        <SearchBox searchIn="notifications" value={query} onChange={setQuery}/>
 
         <div className="flex gap-1">
           {INBOX_FILTERS.map((f) => (

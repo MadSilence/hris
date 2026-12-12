@@ -1,14 +1,14 @@
 ---
 slug: automations
-title: Automations
+title: Agents & flows
 summary: Build flows that act by themselves when something happens to a person, and follow live rules that keep assignments up to date.
 audience: [admin]
 routes: ["/automations", "/automations/new", "/automations/*"]
 keywords: [automations, flows, workflows, rules, live rules, triggers, agents and flows]
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
-An automation is a flow that runs by itself: when something happens to a person, it sends a message, creates a task, asks for an approval or changes a record. Open **Agents & flows** in the sidebar, if your role allows it.
+A flow runs by itself: when something happens to a person, it sends a message, creates a task, asks for an approval or changes a record. Open **Agents & flows** in the sidebar, if your role allows it.
 
 ## Creating a flow
 

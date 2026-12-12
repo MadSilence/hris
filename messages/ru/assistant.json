@@ -48,7 +48,7 @@
     "people": {
       "one": "Кто в отпуске на следующей неделе?",
       "two": "Люди без руководителя",
-      "three": "Кто выходит в этом месяце?"
+      "three": "У кого скоро истекают документы?"
     },
     "selection": {
       "one": "Когда у них было последнее ревью?",
@@ -310,7 +310,7 @@
       "holidays": "Проверка праздников…",
       "reports": "Подсчёт…",
       "help": "Чтение справки…",
-      "automations": "Чтение автоматизаций…",
+      "automations": "Чтение агентов и сценариев…",
       "other": "В работе…"
     },
     "stopped": {
@@ -329,7 +329,7 @@
       "holidays": "Праздники проверены",
       "reports": "Посчитано",
       "help": "Справка прочитана",
-      "automations": "Автоматизации прочитаны",
+      "automations": "Агенты и сценарии прочитаны",
       "other": "Готово"
     },
     "unreadable": {
@@ -337,7 +337,23 @@
       "size": "{name} слишком длинный, чтобы прочитать целиком. Вставьте нужную часть прямо в сообщение.",
       "empty": "{name} пустой — читать нечего."
     },
-    "aboutFiles": "Что в {names}?"
+    "aboutFiles": "Что в {names}?",
+    "agentIntro": "Вот агент для этого. Проверьте его, затем включите.",
+    "flowIntro": "Вот черновик. Проверьте его в редакторе — включить его можно только там."
+  },
+  "flowCard": {
+    "drafted": "Черновик от AI — проверьте его в редакторе",
+    "draft": "Черновик",
+    "dismiss": "Скрыть",
+    "openInEditor": "Открыть в редакторе",
+    "opening": "Открываем…",
+    "open": "Открыть",
+    "on": "Включён",
+    "turnedOn": "Включён {day} в {time}",
+    "noTrigger": "Триггер ещё не выбран",
+    "moreSteps": "{count, plural, one {ещё # шаг} few {ещё # шага} many {ещё # шагов} other {ещё # шага}}",
+    "dismissed": "Скрыто",
+    "map": "Триггер и шаги сценария"
   },
   "answers": {
     "link": {
@@ -482,7 +498,7 @@
       "timeOffDecision": "{decision, select, APPROVE {Одобрить} other {Отклонить}} {hasType, select, yes {«{type}»} other {отсутствие}}{hasName, select, yes {: {name}} other { коллеги}}",
       "profileUpdate": "Изменить профиль: {name}",
       "assignment": "Назначить {count, plural, =1 {{name}} one {# человека} few {# человек} many {# человек} other {# человека}}: {hasTarget, select, yes {{target}} other {{noun, select, team {команда} department {отдел} office {офис} legal_entity {юрлицо} job {должность} holiday_calendar {календарь праздников} other {политика отсутствий}}}}",
-      "automation": "Создать автоматизацию «{name}», выключенной",
+      "automation": "Создать сценарий «{name}», выключенным",
       "attendanceEntry": "Записать {duration} работы за {date}",
       "report": "Сохранить отчёт «{name}»",
       "task": "Создать задачу «{title}»"
@@ -520,7 +536,7 @@
       "alreadyOff": "На часть этих дат у вас уже есть отсутствие — запрос может не отправиться.",
       "alsoOff": "Тоже отсутствует: {name} ({dates}).",
       "approveBelowZero": "После одобрения баланс уйдёт ниже нуля.",
-      "skipped": "{name} пропускается: {reason, select, DUPLICATE {уже назначено} USER_ARCHIVED {человек ушёл} USER_NOT_FOUND {не найден} HAND_OVERRIDE {значение задано вручную} RULE_CONFLICT {поле задаёт действующее правило} other {назначить нельзя}}.",
+      "skipped": "{name} пропускается: {reason, select, DUPLICATE {уже назначено} USER_ARCHIVED {человек ушёл} USER_NOT_FOUND {не найден} HAND_OVERRIDE {значение задано вручную} RULE_CONFLICT {поле задаёт действующее правило} LEAVE_TYPE_TAKEN {уже есть политика этого типа отсутствия} POLICY_DRAFT {политика — черновик} NO_HIRE_DATE {нет даты найма для политики по годовщине} other {назначить нельзя}}.",
       "automationProblems": "{count, plural, one {# место нужно} few {# места нужно} many {# мест нужно} other {# места нужно}} поправить в конструкторе, прежде чем её включить.",
       "alreadyLogged": "Уже записано: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Некоторые поля ограничивают отчёт людьми, у которых вы можете их видеть."

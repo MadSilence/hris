@@ -185,7 +185,7 @@ export const TemplatesTab: React.FC<{ canUse?: boolean }> = ({ canUse = true }) 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("page.tabs.templates")}>
-        <SearchBox value={search} onChange={setSearch} aria-label={t("newDialog.search")} />
+        <SearchBox searchIn="templates" value={search} onChange={setSearch} aria-label={t("newDialog.search")} />
         <FilterChip noCheck selected={category === null} onClick={() => setCategory(null)}>
           {t("newDialog.categories.all")}
         </FilterChip>

@@ -8,7 +8,7 @@ keywords: [logs, audit, audit log, history, activity, journal, who changed]
 updated: 2026-12-10
 ---
 
-The audit log records everything that happens in your company: every change people make, sign-ins, refused attempts, exports, and the work automations and background jobs do. Find it in Settings under **Admin**, then [Logs](/settings/admin/logs).
+The audit log records everything that happens in your company: every change people make, sign-ins, refused attempts, exports, and the work flows and background jobs do. Find it in Settings under **Admin**, then [Logs](/settings/admin/logs).
 
 Only people whose role includes the Logs right can open it. Anyone who can open it sees every entry in full, so give this right carefully.
 
@@ -18,7 +18,7 @@ Each row says **When**, **Who** did it, **What** they did, **On what**, and **Ab
 
 Names are kept as they were at the moment, so an entry still reads correctly after a person or department is renamed or deleted. A deleted person is shown as such.
 
-Some entries were made by the system rather than a person, for example a time-off renewal or an automation. The row says what applied the change. An entry made while someone was acting as another user says so.
+Some entries were made by the system rather than a person, for example a time-off renewal or a flow. The row says what applied the change. An entry made while someone was acting as another user says so.
 
 ## Opening an entry
 

@@ -110,7 +110,7 @@ export default function RolesPageView({
           </Tabs>
 
           <ListToolbar
-            search={{ value: query, onChange: onQueryChange }}
+            search={{ searchIn: "roles", value: query, onChange: onQueryChange }}
             archived={
               view === "roles" && onShowArchivedChange
                 ? {

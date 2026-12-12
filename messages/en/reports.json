@@ -15,6 +15,7 @@
     "label": "Search reports",
     "noneTitle": "No reports match “{query}”",
     "noneLine": "Try another word, or make this report yourself.",
+    "noneLineReader": "Try another word.",
     "clear": "Clear search"
   },
   "overview": {
@@ -24,7 +25,6 @@
   "category": {
     "back": "Back",
     "count": "{count, plural, one {# report} other {# reports}}",
-    "search": "Search in {category}",
     "line": "{line} These reports come with noddo and stay up to date."
   },
   "categories": {

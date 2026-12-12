@@ -199,7 +199,7 @@ export default function AssignedUsersPanel({
 
       <div className="flex flex-none items-center justify-between gap-4">
         {/* The search reads the roster; the history is its own list, newest first. */}
-        {showHistory ? <span/> : <SearchBox value={q} onChange={setQuery}/>}
+        {showHistory ? <span/> : <SearchBox searchIn="people" value={q} onChange={setQuery}/>}
 
         <div className="flex items-center gap-3">
           {historyType ? <HistoryToggle showing={showHistory} onChange={setShowHistory}/> : null}

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: attendance-log-hours-usability
 owner: Ulia
 updated: 2026-12-11
@@ -65,8 +65,21 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
+- **Where to see it:** a person's profile › Attendance: Log hours, a logged day › Copy to other days, Logged days.
 - **Differs from the design:**
-- **Images of the real screen:**
+  - **Replace them is held for Undo.** Taking a day's hours off is a removal, so the write waits on the server for five
+    seconds behind the toast's Undo, as deleting a span does; until then the days still show their old hours. Keep their
+    hours writes at once and has no Undo, as logging always had.
+  - A click on a logged day opens that day, so a pick that takes in logged days is a drag or a Shift-click that starts
+    on an empty one. A weekend day or a holiday without hours is not a square to click, so it takes hours only through
+    Log hours on the day itself.
+  - The heading of picked days that are not consecutive reads from the first to the last ("8–22 Dec"); the count under it
+    is exact. Picked days with hours are listed as runs of dates joined by commas when they are not consecutive.
+  - The overtime line counts only what the write leaves: kept days are not written, replaced ones start from nothing.
+  - A Shift-click picks the working days from the last day clicked, plus the day clicked whatever it is.
+  - Dropping the last picked day in Log hours closes the form.
+  - A weekend day or a holiday with hours shows its logged square on its grey column, on the strip and on the
+    Attendance page (owners' answer).
+  - The page sits under the demo company's banner, and the leave's band carries the policy's name.
+- **Images of the real screen:** `built/` — AT-N01 to AT-N06 at 1710, and AT-OffDayLogged (strip and page) for a
+  holiday and a Saturday with hours; overlaid on the frames by the assistant.

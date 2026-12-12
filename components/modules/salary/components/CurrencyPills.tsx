@@ -89,7 +89,7 @@ export function CurrencyPills({
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="flex w-65 flex-col gap-1 p-1.5">
-            <SearchBox value={query} onChange={setQuery} fullWidth aria-label={t("currency.search")} />
+            <SearchBox searchIn="currencies" value={query} onChange={setQuery} fullWidth aria-label={t("currency.search")} />
             <ScrollFade className="flex max-h-64 flex-col gap-0.5">
               {restShown.map((c) => {
                 const on = c.currency === value;

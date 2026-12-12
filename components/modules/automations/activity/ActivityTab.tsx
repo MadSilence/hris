@@ -109,7 +109,7 @@ export const ActivityTab: React.FC<{
     // Wraps rather than overlaps: beside an open run the column is narrow.
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <SearchBox value={search} onChange={setSearch} />
+        <SearchBox searchIn="runs" value={search} onChange={setSearch} />
         {automationId ? (
           <span className="inline-flex h-8 max-w-[360px] shrink-0 items-center gap-1.5 rounded-pill border border-accent-muted bg-accent-muted pr-2 pl-3 text-label text-accent-text">
             <span className="truncate">{picked.data?.name ?? ""}</span>

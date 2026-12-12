@@ -155,7 +155,7 @@ describe("JobFamilyComponent", () => {
       ],
     });
 
-    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "DES-" } });
+    fireEvent.change(screen.getByPlaceholderText("Search in positions"), { target: { value: "DES-" } });
 
     expect(screen.getByText("Product Designer")).toBeInTheDocument();
     expect(screen.queryByText("Backend Engineer")).not.toBeInTheDocument();
@@ -164,7 +164,7 @@ describe("JobFamilyComponent", () => {
   it("shows an empty state when nothing matches", () => {
     renderComponent();
 
-    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "zzz" } });
+    fireEvent.change(screen.getByPlaceholderText("Search in positions"), { target: { value: "zzz" } });
 
     // The shared no-results screen, and no create action: the records exist and the query missed them.
     expect(screen.getByText("Nothing called “zzz”")).toBeInTheDocument();

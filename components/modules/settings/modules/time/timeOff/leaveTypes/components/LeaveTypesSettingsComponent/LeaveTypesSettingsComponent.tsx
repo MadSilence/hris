@@ -101,7 +101,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
 
         <ListToolbar
           className="py-5"
-          search={{ value: query, onChange: setQuery }}
+          search={{ searchIn: "leaveTypes", value: query, onChange: setQuery }}
           archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
           primary={addButton}
         />

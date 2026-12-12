@@ -38,7 +38,7 @@ export const LogsContainer: React.FC = () => {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <ListToolbar
-        search={{ value: search, onChange: setSearch }}
+        search={{ searchIn: "logs", value: search, onChange: setSearch }}
         filter={
           <LogsFilters
             catalog={catalog.data}

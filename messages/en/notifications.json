@@ -149,9 +149,9 @@
     "ALeavePolicy": "A leave policy",
     "aHolidayCalendar": "a holiday calendar",
     "AHolidayCalendar": "A holiday calendar",
-    "automation": "Automation",
-    "anAutomation": "An automation",
-    "automationMessage": "An automation sent you a message.",
+    "automation": "Flow",
+    "anAutomation": "A flow",
+    "automationMessage": "A flow sent you a message.",
     "aSystemOwner": "a System Owner",
     "aReviewCycle": "a review cycle",
     "AReviewCycle": "A review cycle",
@@ -336,18 +336,18 @@
     },
     "automationTask": {
       "title": "A task for you",
-      "message": "{task}{hasPerson, select, yes { for {person}} other {}} — set by the automation {hasRule, select, yes {{rule}} other {of your company}}.{hasDue, select, yes { Due {due}.} other {}}"
+      "message": "{task}{hasPerson, select, yes { for {person}} other {}} — set by the flow {hasRule, select, yes {{rule}} other {of your company}}.{hasDue, select, yes { Due {due}.} other {}}"
     },
     "automationRunFailed": {
-      "title": "Automation failed",
+      "title": "Flow failed",
       "message": "{rule} couldn't finish for {person}."
     },
     "automationPaused": {
-      "title": "Automation paused",
-      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_LACKS_RIGHT {its owner can't manage automations any more} TARGET_GONE {a step points to something that's gone} MANUAL {it was turned off by hand} other {it can't run}}."
+      "title": "Flow paused",
+      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_LACKS_RIGHT {its owner can't manage agents and flows any more} TARGET_GONE {a step points to something that's gone} MANUAL {it was turned off by hand} other {it can't run}}."
     },
     "automationWaitTimedOut": {
-      "title": "Automation stopped waiting",
+      "title": "Flow stopped waiting",
       "message": "{rule} stopped waiting for {person}: {what, select, TASK_DONE {the task wasn't done} FIELD_FILLED {the field wasn't filled in} other {what it waited for didn't happen}}{hasDays, select, yes { in {days, plural, one {# day} other {# days}}} other { on time}}."
     },
     "automationApprovalReminder": {
@@ -355,7 +355,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -500,7 +500,8 @@
     "teamMemberLeaving": {
       "title": "Somebody leaves your team",
       "todayTitle": "A last day today",
-      "message": "{today, select, yes {Today is {person}’s last working day.} other {{person}’s last working day is {date}.}}"
+      "pastTitle": "Somebody left your team",
+      "message": "{today, select, yes {Today is {person}’s last working day.} other {{past, select, yes {{person}’s last working day was {date}.} other {{person}’s last working day is {date}.}}}}"
     },
     "processCompleted": {
       "title": "{kind, select, offboarding {Offboarding finished} other {Onboarding finished}}",

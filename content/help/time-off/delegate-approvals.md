@@ -10,7 +10,7 @@ updated: 2026-12-11
 
 If you approve other people's time off, you can make sure requests do not wait for you while you are away. Open [My preferences](/preferences) and find the **Delegate approvals** section.
 
-A delegation covers approvals: time off requests and the approvals automations ask of you. Other tasks assigned to you are not passed on.
+A delegation covers approvals: time off requests and the approvals flows ask of you. Other tasks assigned to you are not passed on.
 
 ## Automatic delegation during your own leave
 

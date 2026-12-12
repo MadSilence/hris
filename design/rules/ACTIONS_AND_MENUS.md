@@ -92,22 +92,21 @@ toolbars, and the panels inside a detail page.
 The reference is the public-holidays one, with more air around the icon:
 
 ```tsx
-<SearchBox value={q} onChange={setQ} />   {/* components/ui/SearchBox: 260 px, the icon, the word "Search" */}
+<SearchBox searchIn="offices" value={q} onChange={setQ} />   {/* components/ui/SearchBox: 260 px, the icon, "Search in offices" */}
 ```
 
-**The placeholder is the word `Search`. Nothing else.** Not `Search calendars`, not `Search people…`,
-not `Search templates...`. The field sits inside a screen that already says what it
-lists; repeating the noun buys nothing and guarantees drift.
+**A search box names what it searches: "Search in People", "Search in offices".** `searchIn` is required and takes a
+word from one shared list (`common.searchBox.in`), or `{ name }` for a name the screen already holds — a report
+category. The phrase itself is one key (`common.searchBox.placeholder`; Russian "Поиск: …"), so it cannot drift screen
+by screen; a new list adds its word to the shared list, in English and Russian together. A section's name keeps its
+capital ("People", "Reports", "Agents & flows"); any other list is written small ("currencies", "the log").
 
 It is `components/ui/SearchBox`, at exactly that geometry, with Escape to clear and **a × inside it that
 clears it** — 16, tertiary, 12 in from the right edge, shown only while the box holds text (the designers' DT24,
 B10). A "no results" state therefore has no Clear search button of
 its own (C10 — `NoResults` and `ListEmptyState` take no `onClearSearch`), and the canvas search
-(`components/ui/SearchField`) carries the same ×. **The placeholder is not
-a prop**, so it cannot drift — and (the designers' DQ-04) **every search box in the
-product reads `Search`**, the one key `common.actions.search`: no "Search documents or
-people", "Search…", "Search teams…", "Search widgets", "Search pages". A box may still *name* what it searches to a screen reader (`aria-label`); the eye reads
-`Search`. A **picker field** that is searched — a people field, "Find a person" — is a field, not a search
+(`components/ui/SearchField`) carries the same ×. The placeholder is also the box's accessible name unless
+the screen gives a longer one (`aria-label`). A **picker field** that is searched — a people field, "Find a person" — is a field, not a search
 box, and keeps its own text (FORMS_AND_FIELDS.md § 7). **`SearchField` is a different control** — the canvas search, with a
 mode switch, a match counter and prev/next arrows — and is not to be merged into it: one component
 with eight props, six of them always undefined, is two components pretending.

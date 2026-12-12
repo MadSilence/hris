@@ -168,7 +168,7 @@ export function DepartmentPeopleTab({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex flex-none items-center gap-2">
-        <SearchBox value={query} onChange={setQuery} fullWidth/>
+        <SearchBox searchIn="people" value={query} onChange={setQuery} fullWidth/>
         <HistoryToggle showing={showHistory} onChange={setShowHistory} />
         <PermissionGate resource="ORG.DEPARTMENT" action="EDIT">
           {!isArchived && (

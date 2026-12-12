@@ -97,8 +97,7 @@
       "tabs": {
         "assigned": "Assigned users",
         "permissions": "Permissions",
-        "fieldAccess": "Field access",
-        "notifications": "Notifications"
+        "fieldAccess": "Field access"
       }
     },
     "assigned": {
@@ -345,7 +344,8 @@
       "unassignNamed": "Unassign {name}"
     },
     "assignmentRules": {
-      "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}"
+      "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}",
+      "flowsPaused": "{count, plural, one {This flow acts on it and will be paused: {names}.} other {These flows act on it and will be paused: {names}.}}"
     },
     "detachedPeople": {
       "unnamed": "Unnamed person",
@@ -663,7 +663,7 @@
       "impersonated": "while acting as somebody else",
       "sources": {
         "AssignmentJobRecovery": "the assignment recovery",
-        "AutomationEngine": "an automation",
+        "AutomationEngine": "a flow",
         "CarryoverExpiryWarning": "the carryover reminder",
         "CompanyRetentionScheduler": "the company clean-up",
         "CompanySetupRunner": "the company setup",
@@ -777,7 +777,7 @@
       "timeOff": "Time off",
       "publicHolidays": "Public holidays",
       "attendance": "Attendance",
-      "automations": "Automations",
+      "automations": "Agents & flows",
       "lifecycle": "Preboarding, onboarding & offboarding",
       "approvals": "Approvals",
       "notifications": "Notifications",

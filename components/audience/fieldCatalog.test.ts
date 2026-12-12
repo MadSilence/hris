@@ -1,6 +1,8 @@
 import {
   buildAudienceFields,
+  fieldsByUse,
   isListOperator,
+  isValuelessOperator,
   isNegativeOperator,
   operatorsForField,
 } from "./fieldCatalog";
@@ -38,6 +40,8 @@ describe("operatorsForField", () => {
       "lt",
       "lte",
       "between",
+      "is_empty",
+      "is_not_empty",
     ]);
   });
 
@@ -48,6 +52,8 @@ describe("operatorsForField", () => {
       "before",
       "after",
       "between",
+      "is_empty",
+      "is_not_empty",
     ]);
   });
 
@@ -59,12 +65,14 @@ describe("operatorsForField", () => {
       "starts_with",
       "in",
       "not_in",
+      "is_empty",
+      "is_not_empty",
     ]);
   });
 
   it("lets multi-select custom attributes be matched or excluded by set", () => {
     expect(operatorsForField(field({ type: AttributeType.MULTI_SELECT })))
-      .toEqual(["has_any", "not_has_any"]);
+      .toEqual(["has_any", "not_has_any", "is_empty", "is_not_empty"]);
   });
 
   it("gives system date fields eq + range operators", () => {
@@ -74,13 +82,15 @@ describe("operatorsForField", () => {
       "before",
       "after",
       "between",
+      "is_empty",
+      "is_not_empty",
     ]);
   });
 
   it("gives single-valued references id-matching operators", () => {
     expect(
       operatorsForField(reference({ id: "sys:office", valueSource: "offices" })),
-    ).toEqual(["eq", "neq", "in", "not_in"]);
+    ).toEqual(["eq", "neq", "in", "not_in", "is_empty", "is_not_empty"]);
   });
 
   it("gives multi-valued references set operators", () => {
@@ -88,7 +98,7 @@ describe("operatorsForField", () => {
       operatorsForField(
         reference({ id: "sys:team", valueSource: "teams", cardinality: "MANY" }),
       ),
-    ).toEqual(["eq", "in", "has_any", "not_has_any", "in_subtree"]);
+    ).toEqual(["eq", "in", "has_any", "not_has_any", "in_subtree", "is_empty", "is_not_empty"]);
   });
 
   it("offers including sub-units on the units that nest, and only there", () => {
@@ -98,6 +108,8 @@ describe("operatorsForField", () => {
       "in",
       "not_in",
       "in_subtree",
+      "is_empty",
+      "is_not_empty",
     ]);
     expect(operatorsForField(reference({ id: "sys:office", valueSource: "offices" }))).not.toContain("in_subtree");
     expect(
@@ -114,7 +126,7 @@ describe("operatorsForField", () => {
   it("keeps manager on single-value operators — there is no multi people-picker", () => {
     expect(
       operatorsForField(reference({ id: "sys:manager", valueSource: "people" })),
-    ).toEqual(["eq", "neq"]);
+    ).toEqual(["eq", "neq", "is_empty", "is_not_empty"]);
   });
 
   // Pin parity with the engine rather than the individual lists.
@@ -139,6 +151,37 @@ describe("operatorsForField", () => {
         ),
       ).toBe(true);
     }
+  });
+});
+
+describe("the empty checks", () => {
+  it("are offered on a field a person may leave blank", () => {
+    expect(operatorsForField(reference({ id: "sys:manager", valueSource: "people" }))).toContain("is_empty");
+  });
+
+  it("are not offered on a field every person has, nor on the two-step state", () => {
+    for (const id of ["sys:first_name", "sys:email", "sys:status", "sys:two_step"]) {
+      expect(operatorsForField(field({ id, isSystem: true }))).not.toContain("is_empty");
+    }
+  });
+
+  it("take no value", () => {
+    expect(isValuelessOperator("is_not_empty")).toBe(true);
+    expect(isValuelessOperator("eq")).toBe(false);
+  });
+});
+
+describe("the field menu's order", () => {
+  it("puts the usual fields first in their own order, then the rest A–Z", () => {
+    const f = (key: string, label: string) => ({ key, label });
+    const { mostUsed, rest } = fieldsByUse([
+      f("sys:office", "Office"),
+      f("attr:1", "Shirt size"),
+      f("sys:department", "Department"),
+      f("sys:email", "Email"),
+    ]);
+    expect(mostUsed.map((x) => x.label)).toEqual(["Department", "Office"]);
+    expect(rest.map((x) => x.label)).toEqual(["Email", "Shirt size"]);
   });
 });
 
@@ -236,7 +279,7 @@ describe("value pickers for custom attributes", () => {
     AttributeType.CURRENCY,
   ])("picks a %s from its managed catalogue instead of a text box", (type) => {
     expect(sourceOf({ type })).toBe("catalog");
-    expect(operatorsForField(field({ type }))).toEqual(["eq", "neq", "in", "not_in"]);
+    expect(operatorsForField(field({ type }))).toEqual(["eq", "neq", "in", "not_in", "is_empty", "is_not_empty"]);
   });
 
   // The backend matches an option by its id, so a SELECT with no options yet must not fall back to a text box.

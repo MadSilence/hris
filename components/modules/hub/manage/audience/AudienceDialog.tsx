@@ -31,7 +31,7 @@ const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-[360px] flex-col gap-2 p-2">
-        <SearchBox fullWidth value={q} onChange={setQ} />
+        <SearchBox searchIn="people" fullWidth value={q} onChange={setQ} />
         <ul className="flex max-h-72 flex-col overflow-y-auto">
           {people.isLoading && (
             <li className="flex justify-center py-4">

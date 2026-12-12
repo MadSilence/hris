@@ -48,7 +48,7 @@
     "people": {
       "one": "Who’s out next week?",
       "two": "People without a manager",
-      "three": "Who joins this month?"
+      "three": "Whose documents expire soon?"
     },
     "selection": {
       "one": "When were they last reviewed?",
@@ -310,7 +310,7 @@
       "holidays": "Checking the holidays…",
       "reports": "Counting…",
       "help": "Reading the help…",
-      "automations": "Reading the automations…",
+      "automations": "Reading the agents and flows…",
       "other": "Working on it…"
     },
     "stopped": {
@@ -329,7 +329,7 @@
       "holidays": "Checked the holidays",
       "reports": "Counted",
       "help": "Read the help",
-      "automations": "Read the automations",
+      "automations": "Read the agents and flows",
       "other": "Done"
     },
     "unreadable": {
@@ -337,7 +337,23 @@
       "size": "{name} is too long to read whole. Paste the part you need into your message.",
       "empty": "{name} is empty, so there was nothing to read."
     },
-    "aboutFiles": "What is in {names}?"
+    "aboutFiles": "What is in {names}?",
+    "agentIntro": "Here’s an agent for that. Check it, then turn it on.",
+    "flowIntro": "Here’s a draft. Check it in the editor — it turns on only from there."
+  },
+  "flowCard": {
+    "drafted": "Drafted by AI — review it in the editor",
+    "draft": "Draft",
+    "dismiss": "Dismiss",
+    "openInEditor": "Open in editor",
+    "opening": "Opening…",
+    "open": "Open",
+    "on": "On",
+    "turnedOn": "Turned on {day} at {time}",
+    "noTrigger": "No trigger yet",
+    "moreSteps": "{count, plural, one {# more step} other {# more steps}}",
+    "dismissed": "Dismissed",
+    "map": "The flow’s trigger and steps"
   },
   "answers": {
     "link": {
@@ -482,7 +498,7 @@
       "timeOffDecision": "{decision, select, APPROVE {Approve} other {Reject}} {hasType, select, yes {{type}} other {time off}} for {hasName, select, yes {{name}} other {a colleague}}",
       "profileUpdate": "Update {name}'s profile",
       "assignment": "Assign {count, plural, =1 {{name}} other {# people}} to {hasTarget, select, yes {{target}} other {{noun, select, team {the team} department {the department} office {the office} legal_entity {the legal entity} job {the job} holiday_calendar {the holiday calendar} other {the time-off policy}}}}",
-      "automation": "Create the automation “{name}”, switched off",
+      "automation": "Create the flow “{name}”, switched off",
       "attendanceEntry": "Log {duration} of work on {date}",
       "report": "Save the report “{name}”",
       "task": "Create the task “{title}”"
@@ -520,7 +536,7 @@
       "alreadyOff": "You already have time off on some of these dates; it may not be sent.",
       "alsoOff": "Also off: {name} ({dates}).",
       "approveBelowZero": "Approving takes the balance below zero.",
-      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} other {cannot take it}}.",
+      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} LEAVE_TYPE_TAKEN {already has a policy of this leave type} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no hire date for an anniversary policy} other {cannot take it}}.",
       "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Some fields limit this report to the people you may see them on."

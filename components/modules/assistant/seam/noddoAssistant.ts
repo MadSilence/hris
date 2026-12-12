@@ -1,9 +1,10 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AgentDraft, AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import type { AutomationDefinition } from "@/models/automations";
 import { asWords } from "@/models/proposals/proposalWords";
 
 /**
@@ -42,6 +43,10 @@ export type LiveWords = {
   unreadable: (name: string, why: NonNullable<AttachedFile["unreadable"]>) => string;
   /** The question sent when the person attached a file and wrote nothing. */
   aboutFiles: (names: string) => string;
+  /** What the answer says over a drafted agent, whatever the model wrote. */
+  agentIntro: string;
+  /** The same over a drafted flow. */
+  flowIntro: string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -50,9 +55,14 @@ const TOPICS: Record<string, WorkingTopic> = {
   get_person: "people",
   list_org_units: "people",
   get_scheduled_changes: "people",
+  list_scheduled_changes: "people",
+  list_person_documents: "people",
+  list_expiring_documents: "people",
+  list_person_reviews: "people",
   get_time_off_balances: "timeOff",
   list_time_off_requests: "timeOff",
   list_whos_out: "timeOff",
+  get_team_staffing: "timeOff",
   list_requests_awaiting_me: "timeOff",
   check_time_off: "timeOff",
   list_time_off_policies: "timeOff",
@@ -64,6 +74,7 @@ const TOPICS: Record<string, WorkingTopic> = {
   search_help: "help",
   read_help_article: "help",
   get_automation_catalog: "automations",
+  list_automation_runs: "automations",
 };
 
 export const topicOf = (tool: string): WorkingTopic =>
@@ -76,6 +87,7 @@ type ServerEvent =
   | { type: "blocks"; blocks: DataBlock[] }
   | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEventIn }
+  | { type: "agent"; agent: AgentDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -92,7 +104,14 @@ const verbOf = (tool: string, decision?: "APPROVE" | "REJECT"): ChangeVerb =>
         ? "save"
         : "apply";
 
-export type ProposalEventIn = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
+export type ProposalEventIn = {
+  id: string;
+  tool: string;
+  summary: unknown;
+  decision?: "APPROVE" | "REJECT";
+  edit?: ProposalEdit;
+  flow?: { name: string; definition: AutomationDefinition };
+};
 
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
 export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: "change" }> => {
@@ -167,7 +186,7 @@ const askedOn = (context: ChatContext | null) =>
     : context.kind === "page"
       ? { kind: "page" as const, page: context.page, count: context.count ?? null }
       : context.kind === "selection"
-        ? { kind: "selection" as const, page: context.origin, count: context.count }
+        ? { kind: "selection" as const, page: context.origin, count: context.count, noun: context.noun, ids: context.ids?.slice(0, 50) }
         : { kind: "named" as const, page: context.origin, name: context.name };
 
 /**
@@ -207,9 +226,11 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
   const partial: AnswerBlock[] = [];
   const notes: AnswerBlock[] = [];
   let failed = false;
+  let conversation = input.conversationId;
   for await (const event of lines(response.body)) {
     switch (event.type) {
       case "conversation":
+        conversation = event.id;
         yield { type: "conversation", id: event.id };
         break;
       case "working": {
@@ -228,7 +249,22 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         partial.push({ kind: "partial", text: event.text });
         break;
       case "proposal":
-        cards.push(proposalBlock(event.proposal));
+        cards.push(
+          event.proposal.flow
+            ? {
+                kind: "flowDraft",
+                id: id(),
+                proposalId: event.proposal.id,
+                name: event.proposal.flow.name,
+                definition: event.proposal.flow.definition,
+                state: "draft",
+                conversationId: conversation,
+              }
+            : proposalBlock(event.proposal),
+        );
+        break;
+      case "agent":
+        cards.push({ kind: "agent", id: id(), version: 1, state: "draft", agent: event.agent });
         break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
@@ -243,9 +279,15 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
+  // A drafted agent is introduced in the product's own sentence: the card under it says the rest.
+  const said = cards.some((c) => c.kind === "agent")
+    ? words.agentIntro
+    : cards.some((c) => c.kind === "flowDraft")
+      ? words.flowIntro
+      : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
-    ...(text.trim() ? [{ kind: "text" as const, text: text.trim() }] : []),
+    ...(said ? [{ kind: "text" as const, text: said }] : []),
     ...data,
     ...cards,
     ...partial,

@@ -14,6 +14,7 @@ import type { TeamChildrenStrategy, TeamMembersStrategy } from "@/models/teams/D
 import { FormError } from "@/components/feedback/FormError";
 import {
   AssignmentRulesNotice,
+  branchImpact,
   useAssignmentRulesImpact,
 } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
@@ -81,7 +82,7 @@ export function DeleteTeamModal({ open, onClose, team, allTeams, onDeleted }: Pr
 
         <div className="space-y-5 py-2 text-body text-secondary">
           <p>{t("delete.intro")}</p>
-          <AssignmentRulesNotice count={impact.data?.assignmentRuleCount} className="m-0" />
+          <AssignmentRulesNotice {...branchImpact(impact.data, cascading)} className="m-0" />
 
           {hasChildren && (
             <div className="space-y-2">

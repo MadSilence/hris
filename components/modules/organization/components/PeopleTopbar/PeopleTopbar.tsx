@@ -105,7 +105,7 @@ export default function PeopleTopbar({
 
   return (
     <div ref={row} className="-m-1 flex flex-none flex-nowrap items-center gap-2 overflow-x-auto p-1">
-      <SearchBox size="md" fullWidth className="w-[260px] min-w-[160px] shrink" value={query} onChange={onQueryChangeAction} />
+      <SearchBox searchIn="peopleSection" size="md" fullWidth className="w-[260px] min-w-[160px] shrink" value={query} onChange={onQueryChangeAction} />
 
       <FilterPopover
         fields={fields}

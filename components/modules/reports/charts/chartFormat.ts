@@ -11,6 +11,8 @@ export type NumberFormatter = {
   delta: (n: number) => string;
   /** A share of the whole, as "64%". */
   share: (part: number, whole: number) => string;
+  /** A percent figure rounded to a whole one, as a share column writes it: 12.7 → "13%". */
+  wholePercent: (n: number) => string;
 };
 
 const MINUS = "−";
@@ -47,6 +49,7 @@ export const numberFormatter = (locale: string | undefined): NumberFormatter => 
     },
     delta: (n) => (n > 0 ? `+${plain.format(n)}` : n < 0 ? `${MINUS}${plain.format(Math.abs(n))}` : plain.format(0)),
     share: (part, total) => whole.format(total === 0 ? 0 : part / total),
+    wholePercent: (n) => whole.format(n / 100),
   };
 };
 

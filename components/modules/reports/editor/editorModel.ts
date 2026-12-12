@@ -177,7 +177,9 @@ export const toDefinition = (
   }
 
   const period = settings.when.kind === "PERIOD" || needsPeriod(settings.measure, facts);
-  const fieldSplit = settings.split?.kind === "FIELD" ? settings.split : null;
+  const chart = chartOf(settings, facts, base);
+  // Number picked is the number alone with its comparison: a split would draw its parts under it.
+  const fieldSplit = settings.split?.kind === "FIELD" && !(chart === "NUMBER" && !period) ? settings.split : null;
   const groupBy: ReportDimension[] = [];
   if (fieldSplit) groupBy.push(dimensionOf(fieldSplit));
   if (fieldSplit && settings.thenBy && !period) groupBy.push(dimensionOf(settings.thenBy));
@@ -197,7 +199,6 @@ export const toDefinition = (
   const sameMeasure = sameJson(baseMeasures[0] ? { id: baseMeasures[0].id, ...(baseMeasures[0].field ? { field: baseMeasures[0].field } : {}) } : null, measure);
   const measures = sameMeasure && baseMeasures.length > 1 ? [measure, ...baseMeasures.slice(1)] : [measure];
   const keepOrder = sameMeasure && sameJson(base?.groupBy ?? [], groupBy);
-  const chart = chartOf(settings, facts, base);
 
   return {
     definitionVersion: base?.definitionVersion ?? null,

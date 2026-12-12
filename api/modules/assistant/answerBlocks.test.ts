@@ -145,3 +145,95 @@ describe("an answer's blocks", () => {
     expect(partialOf({ partial: "x".repeat(500) })?.length).toBe(200);
   });
 });
+
+describe("the blocks of the reads behind the suggested questions", () => {
+  const cutOf = (items: unknown[]) => ({ items, total: items.length, truncated: false });
+
+  it("lists expiring and expired documents by whose they are, with the day each expires", () => {
+    const runs: ToolRun[] = [
+      {
+        name: "list_expiring_documents",
+        input: {},
+        value: cutOf([
+          { documentId: "d1", name: "Work permit.pdf", category: null, personId: "p1", personName: "Kasper Andersen", expiresOn: "2026-12-05", expiryState: "EXPIRED" },
+          { documentId: "d2", name: "Passport copy.pdf", category: "Identity", personId: "p2", personName: "Tereza Nováková", expiresOn: "2027-01-01", expiryState: "EXPIRING" },
+        ]),
+      },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "list_expiring_documents" }] }, runs, ctx);
+    expect(block).toMatchObject({
+      kind: "people",
+      total: 2,
+      rows: [
+        { id: "p1", name: "Kasper Andersen", line: "Work permit.pdf", value: { kind: "dates", start: "2026-12-05" } },
+        { id: "p2", name: "Tereza Nováková", line: "Passport copy.pdf · Identity", value: { kind: "dates", start: "2027-01-01" } },
+      ],
+    });
+  });
+
+  it("names whose each scheduled change is, soonest first", () => {
+    const runs: ToolRun[] = [
+      {
+        name: "list_scheduled_changes",
+        input: { from: "2026-12-12", to: "2027-01-11" },
+        value: cutOf([
+          { personId: "p2", personName: "Zoe Park", kind: "FIELD", what: "office", effectiveAt: "2027-01-04", fieldId: "sys:office", value: "London Office" },
+          { personId: "p1", personName: "Elena Ruiz", kind: "TERMINATION", what: "termination", effectiveAt: "2026-12-18", fieldId: null, value: null },
+        ]),
+      },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "list_scheduled_changes" }] }, runs, ctx);
+    expect(block).toMatchObject({ kind: "changes", rows: [{ person: "Elena Ruiz", effectiveAt: "2026-12-18" }, { person: "Zoe Park", value: "London Office" }] });
+  });
+
+  it("draws a team's absences without a withheld leave type", () => {
+    const runs: ToolRun[] = [
+      {
+        name: "get_team_staffing",
+        input: { teamId: "t1", from: "2026-12-14", to: "2026-12-18" },
+        value: {
+          teamName: "Design",
+          members: 5,
+          items: [
+            { personId: "p1", personName: "Anna Lee", policyName: "Annual leave", status: "APPROVED", startDate: "2026-12-14", endDate: "2026-12-16" },
+            { personId: "p2", personName: "Ivo Berg", policyName: "withheldHealthData", status: "APPROVED", startDate: "2026-12-15", endDate: "2026-12-15" },
+          ],
+        },
+      },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "get_team_staffing" }] }, runs, ctx);
+    expect(block).toMatchObject({ kind: "people", rows: [{ name: "Anna Lee", line: "Annual leave" }, { name: "Ivo Berg", line: null }], place: { kind: "calendar" } });
+  });
+
+  it("draws flow runs by the flow's name, whom it ran for and the day", () => {
+    const runs: ToolRun[] = [
+      { name: "list_automation_runs", input: { status: "FAILED" }, value: cutOf([{ id: "r1", automationId: "a1", automationName: "Welcome email", personName: "Anna Lee", status: "FAILED", startedAt: "2026-12-10T08:00:00" }]) },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "list_automation_runs" }] }, runs, ctx);
+    expect(block).toMatchObject({ kind: "people", rows: [{ name: "Welcome email", line: "Anna Lee", value: { kind: "dates", start: "2026-12-10" } }] });
+  });
+
+  it("lists a person's documents with the folder when there is no category", () => {
+    const runs: ToolRun[] = [
+      { name: "list_person_documents", input: { personId: "p1" }, value: cutOf([{ id: "d1", name: "Contract.pdf", category: null, folder: "Contracts", expiresOn: null }]) },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "list_person_documents" }] }, runs, ctx);
+    expect(block).toMatchObject({ kind: "people", rows: [{ name: "Contract.pdf", line: "Contracts", value: null }], place: { kind: "profile" } });
+  });
+
+  it("names each asked person's last review cycle, though the question came with ids only", () => {
+    const review = (personName: string, cycleName: string) => ({ personName, ...cutOf([{ cycleId: "c", cycleName, status: "SHARED", sharedAt: "2026-06-30T10:00:00" }]) });
+    const runs: ToolRun[] = [
+      { name: "list_person_reviews", input: { personId: "p1" }, value: review("Anna Lee", "Mid-year 2026") },
+      { name: "list_person_reviews", input: { personId: "p2" }, value: review("Ivo Berg", "Annual 2025") },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "list_person_reviews" }] }, runs, ctx);
+    expect(block).toMatchObject({
+      kind: "people",
+      rows: [
+        { id: "p1", name: "Anna Lee", line: "Mid-year 2026", value: { kind: "dates", start: "2026-06-30" } },
+        { id: "p2", name: "Ivo Berg", line: "Annual 2025" },
+      ],
+    });
+  });
+});

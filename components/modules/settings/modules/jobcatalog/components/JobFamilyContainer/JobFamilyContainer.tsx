@@ -90,6 +90,15 @@ export default function JobFamilyContainer() {
   const restoreImpact = useJobFamilyRestoreImpact(restoreTarget?.id ?? null);
   const jobBeingDeleted = impactDialog?.action === "delete" && impactDialog.kind === "job" ? impactDialog.job : null;
   const jobDeleteImpact = useAssignmentRulesImpact("jobs", jobBeingDeleted?.id ?? null, jobBeingDeleted !== null);
+  const familyBeingDeleted =
+    impactDialog?.action === "delete" && impactDialog.kind === "family" ? impactDialog.family : null;
+  // Deleting a family deletes its positions, so their rules and flows are counted with it.
+  const familyDeleteImpact = useAssignmentRulesImpact(
+    "job-family",
+    familyBeingDeleted?.id ?? null,
+    familyBeingDeleted !== null,
+  );
+  const deleteImpact = familyBeingDeleted ? familyDeleteImpact : jobDeleteImpact;
   const restoreChildren = useMemo<RestoreChild[] | undefined>(
     () =>
       restoreImpact.data?.archivedJobs.map((job) => ({
@@ -350,7 +359,8 @@ export default function JobFamilyContainer() {
           action={impactDialog.action}
           errorMessage={errorMessage}
           {...impactProps(impactDialog)}
-          assignmentRuleCount={jobDeleteImpact.data?.assignmentRuleCount}
+          assignmentRuleCount={deleteImpact.data?.assignmentRuleCount}
+          automations={deleteImpact.data?.automations}
           onConfirmAction={confirmImpact}
           onRequestCloseAction={closeDialogs}
         />

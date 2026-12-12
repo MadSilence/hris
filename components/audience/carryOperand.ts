@@ -1,4 +1,4 @@
-import { isListOperator, type AudienceOperator } from "./fieldCatalog";
+import { isListOperator, isValuelessOperator, type AudienceOperator } from "./fieldCatalog";
 
 type Operand = { value: string; valueTo: string; values: string[] };
 
@@ -7,6 +7,7 @@ type Operand = { value: string; valueTo: string; values: string[] };
  * Switching "including sub-units" off must not empty the condition, or applying it drops the filter.
  */
 export function carryOperand(from: Operand, op: AudienceOperator): Operand {
+  if (isValuelessOperator(op)) return { value: "", valueTo: "", values: [] };
   const picked = from.values.length > 0 ? from.values : from.value.trim() ? [from.value] : [];
   if (isListOperator(op)) return { value: "", valueTo: "", values: picked };
   if (op === "between") return { value: from.value, valueTo: from.valueTo, values: [] };

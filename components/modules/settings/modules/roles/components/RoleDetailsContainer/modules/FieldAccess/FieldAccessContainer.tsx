@@ -126,7 +126,7 @@ export default function FieldAccessContainer({ roleId }: { roleId: string }) {
           </div>
 
           <div className="flex flex-none flex-wrap items-center gap-2">
-            <SearchBox value={query} onChange={setQuery}/>
+            <SearchBox searchIn="fields" value={query} onChange={setQuery}/>
 
             <Button type="button"
               variant="ghost"

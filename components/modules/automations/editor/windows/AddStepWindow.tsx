@@ -28,7 +28,7 @@ export const AddStepWindow: React.FC<{
   return (
     <div className="flex min-h-full flex-col">
       <div className="px-5 pt-4 pb-2">
-        <SearchBox value={query} onChange={setQuery} fullWidth size="md" aria-label={t("addStep.search")} />
+        <SearchBox searchIn="steps" value={query} onChange={setQuery} fullWidth size="md" />
       </div>
       {groups.length === 0 ? (
         <div className="flex flex-1 items-center justify-center">

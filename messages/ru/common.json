@@ -184,6 +184,41 @@
   "searchableSelect": {
     "empty": "Ничего не найдено"
   },
+  "searchBox": {
+    "placeholder": "Поиск: {thing}",
+    "in": {
+      "people": "люди",
+      "peopleSection": "Люди",
+      "runs": "запуски",
+      "steps": "шаги",
+      "agentsAndFlows": "Агенты и сценарии",
+      "templates": "шаблоны",
+      "events": "события",
+      "pages": "страницы",
+      "posts": "новости",
+      "news": "новости",
+      "processes": "процессы",
+      "notes": "заметки",
+      "notifications": "уведомления",
+      "documents": "документы",
+      "reports": "Отчёты",
+      "forms": "формы",
+      "reviews": "оценки",
+      "currencies": "валюты",
+      "fields": "поля",
+      "positions": "должности",
+      "levels": "уровни",
+      "legalEntities": "юрлица",
+      "logs": "журнал",
+      "offices": "офисы",
+      "permissions": "права",
+      "roles": "роли",
+      "holidays": "праздники",
+      "calendars": "календари",
+      "leaveTypes": "типы отсутствий",
+      "policies": "политики"
+    }
+  },
   "searchField": {
     "searchIn": "Где искать",
     "noResults": "0 результатов",

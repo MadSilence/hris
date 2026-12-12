@@ -48,21 +48,31 @@ describe("ReportWindow", () => {
     expect(within(hidden).getAllByText("—").length).toBeGreaterThan(0);
   });
 
-  it("writes a share the report carries as a share, once", () => {
+  it("writes a share the report carries as a share, once, in whole per cents", () => {
     const base = headcountByDepartment();
     const result = {
       ...base,
-      columns: [...base.columns, { key: "share", label: "Share of total", kind: "MEASURE" as const, type: "NUMBER", percent: true }],
+      columns: [...base.columns, { key: "share", label: "Share", kind: "MEASURE" as const, type: "NUMBER", percent: true }],
       rows: base.rows.map((r) => ({ ...r, values: { ...r.values, share: 33.3 } })),
     };
     renderWindow({ body: chartBody(result) });
     const table = screen.getByRole("dialog").querySelector("[data-slot='report-window-table']") as HTMLElement;
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
       "Department",
-      "Headcount",
-      "Share of total",
+      "People",
+      "Share",
     ]);
-    expect(within(table).getAllByText("33.3%").length).toBeGreaterThan(0);
+    expect(within(table).getAllByText("33%").length).toBeGreaterThan(0);
+  });
+
+  it("names noddo's own measure from the catalogue, whatever label the server sent", () => {
+    const base = headcountByDepartment();
+    const result = { ...base, columns: base.columns.map((c) => (c.key === "headcount" ? { ...c, label: "Headcount (server)" } : c)) };
+    renderWindow({ body: chartBody(result) });
+    const table = screen.getByRole("dialog").querySelector("[data-slot='report-window-table']") as HTMLElement;
+    const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).toContain("People");
+    expect(headers).not.toContain("Headcount (server)");
   });
 
   it("pins the total of a long table at the bottom", () => {

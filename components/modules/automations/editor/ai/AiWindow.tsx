@@ -70,9 +70,11 @@ export const AiReplyView: React.FC<{ reply: AiReply; undone?: boolean; onUndo?: 
  */
 export const AiWindow: React.FC<{
   turns: AiTurn[];
+  /** Opened from a draft card: the conversation goes on under "Opened from Chat". */
+  fromChat?: boolean;
   onSubmit: (prompt: string) => void;
   onUndo: (turnId: number) => void;
-}> = ({ turns, onSubmit, onUndo }) => {
+}> = ({ turns, fromChat = false, onSubmit, onUndo }) => {
   const t = useTranslations("automationsEditor");
   const endRef = React.useRef<HTMLDivElement>(null);
   // A block body, not an expression: Chromium's `scrollIntoView` now returns a Promise, and an effect that returns
@@ -83,7 +85,14 @@ export const AiWindow: React.FC<{
 
   return (
     <div className="flex min-h-full flex-col gap-4">
-      {turns.length === 0 && <p className="text-body text-tertiary">{t("ai.intro")}</p>}
+      {fromChat && (
+        <div className="flex items-center gap-3" data-slot="opened-from-chat">
+          <span aria-hidden className="h-px flex-1 bg-divider" />
+          <span className="text-hint text-tertiary">{t("ai.openedFromChat")}</span>
+          <span aria-hidden className="h-px flex-1 bg-divider" />
+        </div>
+      )}
+      {turns.length === 0 && !fromChat && <p className="text-body text-tertiary">{t("ai.intro")}</p>}
       <ol className="flex flex-col gap-4" aria-live="polite">
         {turns.map((turn) => (
           <li key={turn.id} className="flex flex-col gap-2">

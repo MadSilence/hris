@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import { Notification01Icon, Shield01Icon, UserGroupIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import { Shield01Icon, UserGroupIcon, ViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import FieldAccessModule
   from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/FieldAccess/FieldAccessModule";
@@ -13,7 +13,7 @@ import AssignedUsersModule
   from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/AssignedUsers/AssignedUsersModule";
 import { useRoleUsers } from "@/components/modules/settings/modules/roles/hooks/useRoleUsers";
 
-const TABS = ["assigned", "permissions", "field-access", "notifications"] as const;
+const TABS = ["assigned", "permissions", "field-access"] as const;
 type RoleTab = (typeof TABS)[number];
 const isRoleTab = (value: string | null | undefined): value is RoleTab => TABS.includes(value as RoleTab);
 
@@ -54,10 +54,6 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
           <TabsTrigger value="field-access" className="flex items-center gap-2">
             <Icon icon={ViewIcon} size="sm" />
             {t("roles.detail.tabs.fieldAccess")}
-          </TabsTrigger>
-          <TabsTrigger value="notifications" className="flex items-center gap-2">
-            <Icon icon={Notification01Icon} size="sm" />
-            {t("roles.detail.tabs.notifications")}
           </TabsTrigger>
         </TabsList>
 

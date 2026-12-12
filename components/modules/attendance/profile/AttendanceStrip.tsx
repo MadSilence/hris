@@ -31,10 +31,12 @@ type Props = {
   copying: string | null;
   /** The reader may log: a day with no hours offers a +. */
   canLog: boolean;
+  /** Days are being picked: a quiet line under the row says how. */
+  picking: boolean;
   onPrevious: () => void;
   onNext: () => void;
-  /** A press on a day: a logged day opens, an empty one starts a pick. */
-  onDayDown: (day: AttendanceLogDay) => void;
+  /** A press on a day: picks or drops it while picking; otherwise a logged day opens and an empty one starts a pick. */
+  onDayDown: (day: AttendanceLogDay, shiftKey: boolean) => void;
   /** Dragging over a day while a pick is open. */
   onDayEnter: (day: AttendanceLogDay) => void;
   onDragEnd: () => void;
@@ -82,7 +84,8 @@ const LegendMenu: FC = () => {
 
 /** The period as one row of days, the hours of each week under it; drag across it to pick days. */
 export const AttendanceStrip: FC<Props> = ({
-  from, to, today, days, loading, picked, ringed, copying, canLog, onPrevious, onNext, onDayDown, onDayEnter, onDragEnd,
+  from, to, today, days, loading, picked, ringed, copying, canLog, picking, onPrevious, onNext, onDayDown, onDayEnter,
+  onDragEnd,
 }) => {
   const t = useTranslations("attendance");
   const shortDates = useShortDates();
@@ -149,7 +152,7 @@ export const AttendanceStrip: FC<Props> = ({
                     : day.missing ? t("grid.tip.noHours") : t("grid.tip.nothing")}
                 </span>
               )}
-              onDayPointerDown={onDayDown}
+              onDayPointerDown={(day, event) => onDayDown(day, event.shiftKey)}
               onDayPointerEnter={onDayEnter}
               weekLabel={weekHours}
               size="strip"
@@ -157,6 +160,7 @@ export const AttendanceStrip: FC<Props> = ({
           )}
         </div>
       </div>
+      {picking && <p className="-mt-1.5 text-hint text-tertiary">{t("tab.strip.pickHint")}</p>}
     </div>
   );
 };

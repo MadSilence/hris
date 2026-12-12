@@ -54,6 +54,7 @@ export const HUB_COLORS: readonly TagColor[] = ["gray", "berry", "plum", "indigo
 const TILE_SIZES = {
   24: { box: "size-6 rounded-tag [&_svg]:size-3.5", icon: "sm" as const },
   32: { box: "size-8 rounded-tint", icon: "sm" as const },
+  36: { box: "size-9 rounded-popover", icon: "sm" as const },
   40: { box: "size-10 rounded-tint", icon: "md" as const },
   44: { box: "size-11 rounded-tint", icon: "md" as const },
   48: { box: "size-12 rounded-tint", icon: "md" as const },

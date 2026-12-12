@@ -240,7 +240,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
       />
 
       <ListToolbar
-        search={{ value: search, onChange: setSearch }}
+        search={{ searchIn: "people", value: search, onChange: setSearch }}
         filter={
           <FilterPopover
             fields={fields.data ?? []}

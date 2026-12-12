@@ -51,6 +51,8 @@ export const CompactPick: React.FC<{
    * with `separatorBefore` under a hairline.
    */
   searchable?: boolean;
+  /** A hairline between one group and the next, in a searched list. */
+  groupDividers?: boolean;
   /** Opened from outside — a condition's operator or value pressed before its field opens the field list. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -71,6 +73,7 @@ export const CompactPick: React.FC<{
   failed,
   invalid,
   searchable = true,
+  groupDividers = false,
   open: openFromOutside,
   onOpenChange,
 }) => {
@@ -105,6 +108,7 @@ export const CompactPick: React.FC<{
         size={size}
         className={cn("w-full", className)}
         displayLabel={triggerLabel}
+        groupDividers={groupDividers}
         listState={loading ? <ListLoading /> : failed ? <ListError onRetry={failed.onRetry} /> : undefined}
         footer={pinned}
         defaultOpen={defaultOpen}

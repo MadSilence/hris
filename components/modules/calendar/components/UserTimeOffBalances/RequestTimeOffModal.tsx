@@ -326,7 +326,16 @@ export const RequestTimeOffModal: FC<Props> = ({
       return (
         <LeaveBalanceRow
           change={lengthOf(t, days, unit, "−")}
-          note={<span className="text-status-declined-text">{t("request.noBalance")}</span>}
+          note={
+            <span className="text-status-declined-text">
+              {durationPreview.appliesFrom && policy
+                ? t("request.appliesFrom", {
+                    policy: policy.name,
+                    date: formatDisplayDate(durationPreview.appliesFrom, { style: "medium" }),
+                  })
+                : t("request.noBalance")}
+            </span>
+          }
           short
         />
       );

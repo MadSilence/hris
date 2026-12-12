@@ -279,7 +279,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
 
           <ListToolbar
             className="py-5"
-            search={{ value: query, onChange: setQuery }}
+            search={{ searchIn: "calendars", value: query, onChange: setQuery }}
             archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
             secondary={
               canManage ? (
@@ -578,6 +578,14 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                 {deleteImpact.data.assignmentRuleCount > 0 ? (
                   <li>
                     {tSettings("shared.assignmentRules.removed", { count: deleteImpact.data.assignmentRuleCount })}
+                  </li>
+                ) : null}
+                {(deleteImpact.data.automations?.length ?? 0) > 0 ? (
+                  <li>
+                    {tSettings("shared.assignmentRules.flowsPaused", {
+                      count: deleteImpact.data.automations.length,
+                      names: deleteImpact.data.automations.join(", "),
+                    })}
                   </li>
                 ) : null}
               </ul>

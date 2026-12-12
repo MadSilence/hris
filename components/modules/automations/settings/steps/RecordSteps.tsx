@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { usePublicHolidayCalendars } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { AssignableType, CalendarRelation } from "@/models/automations";
 import type { ReferenceValueSource } from "@/models/user/fields";
 import { CompactPick, type PickOption } from "../conditions/chrome";
@@ -142,7 +143,8 @@ export const PolicyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const t = useTranslations("automationsSettings");
   const policies = useTimeOffPolicies();
   const forEveryone = new Set(catalog.policiesForEveryone ?? []);
-  const list = [...(policies.data ?? [])].filter((p) => !p.archivedAt).sort((a, b) => a.name.localeCompare(b.name));
+  // A draft cannot be given to anyone yet, so a flow cannot grant it either.
+  const list = [...(policies.data ?? [])].filter((p) => p.status === TimeOffPolicyStatus.Active).sort((a, b) => a.name.localeCompare(b.name));
   const gone = Boolean(step.policyId) && !policies.isLoading && !list.some((p) => p.id === step.policyId);
   return (
     <FieldStack>

@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
 import { dateToISO, useDateFormatter } from "@/lib/date";
 import { chartHint, type ChartKind } from "../charts";
 import { useReportTemplates } from "../hooks";
@@ -39,11 +40,17 @@ export const NewReportDialog: React.FC<{
   const ready = useReadyReports();
   const templates = useReportTemplates(open);
   const [category, setCategory] = React.useState<ReportCategory | null>(null);
+  const [prompt, setPrompt] = React.useState("");
+  const promptState = useControlledAiFieldState(prompt, setPrompt);
+  const promptId = React.useId();
   const formatDate = useDateFormatter();
   const today = React.useMemo(() => dateToISO(new Date()), []);
 
   React.useEffect(() => {
-    if (!open) setCategory(null);
+    if (!open) {
+      setCategory(null);
+      setPrompt("");
+    }
   }, [open]);
 
   const shown = ready.reports.filter((r) => category === null || r.category === category);
@@ -81,9 +88,28 @@ export const NewReportDialog: React.FC<{
           </DialogClose>
         </DialogHeader>
 
+        <div className="flex shrink-0 flex-col px-6 pt-4">
+          <label htmlFor={promptId} className="mb-1.5 text-label text-primary">
+            {t("start.describe")}
+          </label>
+          <AiField
+            state={promptState}
+            id={promptId}
+            size="big"
+            label={t("start.describe")}
+            placeholder={t("start.example")}
+            hint={t("start.hint")}
+            draft={{ label: t("start.draft"), busyLabel: t("start.drafting") }}
+            onSend={(text) => {
+              const asked = text.trim();
+              if (asked) onStart({ kind: "scratch", aiPrompt: asked });
+            }}
+          />
+        </div>
+
         <div className="flex shrink-0 flex-col gap-3 px-6 pt-4">
           <div className="flex items-center gap-3">
-            <h3 className="shrink-0 text-card-title text-primary">{t("start.templates")}</h3>
+            <h3 className="shrink-0 text-card-title text-primary">{t("start.orTemplates")}</h3>
             <span aria-hidden className="h-px flex-1 bg-divider" />
           </div>
           {!ready.isLoading && !ready.error ? (

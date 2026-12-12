@@ -41,6 +41,69 @@ const Head: FC<{ label?: string; title: string; sub?: string; onClose?: () => vo
   </div>
 );
 
+/** A choice among a few, as the product's chip: the picked one in the accent's muted fill, never Ink. */
+const ChoiceChip: FC<{ picked: boolean; onClick: () => void; children: ReactNode }> = ({ picked, onClick, children }) => (
+  <button
+    type="button"
+    aria-pressed={picked}
+    className={cn(
+      "h-8 rounded-pill border px-3 text-label transition-colors",
+      picked ? "border-transparent bg-accent-subtle text-accent-text" : "border-field bg-card text-primary hover:bg-subtle",
+    )}
+    onClick={onClick}
+  >
+    {children}
+  </button>
+);
+
+/**
+ * Picked days that already hold time: which they are, and whether the write keeps their hours (it lands only on the
+ * empty days) or replaces them.
+ */
+export const HasHours: FC<{
+  days: AttendanceLogDay[];
+  replace: boolean;
+  onReplace: (replace: boolean) => void;
+  /** With Replace: what the days' hours become. */
+  replaceLine: string | null;
+}> = ({ days, replace, onReplace, replaceLine }) => {
+  const t = useTranslations("attendance");
+  const dates = useShortDates();
+  if (days.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2.5 rounded-tint bg-subtle p-3.5">
+      <div className="flex flex-col">
+        <span className="text-body font-semibold text-primary">{t("tab.form.hasHours", { count: days.length })}</span>
+        <span className="text-label font-normal text-secondary">
+          {runsOf(days.map((d) => d.date)).map(([from, to]) => dates.range(from, to, { weekday: true })).join(", ")}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        <ChoiceChip picked={!replace} onClick={() => onReplace(false)}>{t("tab.form.keep")}</ChoiceChip>
+        <ChoiceChip picked={replace} onClick={() => onReplace(true)}>{t("tab.form.replace")}</ChoiceChip>
+      </div>
+      {replace && replaceLine && <span className="text-label font-normal text-secondary">{replaceLine}</span>}
+    </div>
+  );
+};
+
+/** Sorted dates as runs of consecutive calendar days, each its first and last. */
+export const runsOf = (dates: string[]): [string, string][] => {
+  const runs: [string, string][] = [];
+  for (const date of [...dates].sort()) {
+    const last = runs[runs.length - 1];
+    if (last && nextDay(last[1]) === date) last[1] = date;
+    else runs.push([date, date]);
+  }
+  return runs;
+};
+
+const nextDay = (iso: string): string => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const next = new Date(y, m - 1, d + 1);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+};
+
 // ── Summary ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const SummaryFace: FC<{
@@ -126,8 +189,9 @@ export const DayFace: FC<{
   return (
     <Shell>
       <Head
+        label={t("tab.day.label")}
         title={dates.date(day.date, { weekday: true })}
-        sub={t("tab.day.logged", { time: formatMinutes(day.loggedMinutes) })}
+        sub={formatMinutes(day.loggedMinutes)}
         onClose={onClose}
         closeLabel={tCommon("actions.close")}
       />
@@ -193,17 +257,29 @@ export const LogFace: FC<{
   note: string;
   onNote: (note: string) => void;
   notice: string | null;
+  /** The picked days that already hold time, and whether the write replaces it. */
+  hasHours: AttendanceLogDay[];
+  replace: boolean;
+  onReplace: (replace: boolean) => void;
+  /** Time off inside the picked range, left out of it: "Annual leave 23 – 27 Nov is left out". */
+  leftOut: string[];
   error: string | null;
   busy: boolean;
   onSubmit: () => void;
   onCancel: () => void;
-}> = ({ dates, offDays, presets, ranges, onRanges, note, onNote, notice, error, busy, onSubmit, onCancel }) => {
+}> = ({
+  dates, offDays, presets, ranges, onRanges, note, onNote, notice, hasHours, replace, onReplace, leftOut, error, busy, onSubmit,
+  onCancel,
+}) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const [tried, setTried] = useState(false);
   const perDay = rangesMinutes(ranges);
-  const total = perDay === null ? null : perDay * dates.length;
+  const written = replace ? dates.length : dates.length - hasHours.length;
+  const total = perDay === null ? null : perDay * written;
+  const formatTime = useTimeFormatter();
+  const spans = ranges.map((r) => `${formatTime.ofDay(r.from)} – ${formatTime.ofDay(r.to)}`).join(" · ");
   const picked = (Object.keys(presets) as Preset[]).find((key) =>
     ranges.length === 1 && ranges[0].from === presets[key].from && ranges[0].to === presets[key].to);
   const title = dates.length === 0 ? "" : shortDates.range(dates[0], dates[dates.length - 1]);
@@ -216,7 +292,7 @@ export const LogFace: FC<{
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (dates.length === 0 || ranges.length === 0 || ranges.some((r) => rangeError(r) !== null)) return;
+          if (written === 0 || ranges.length === 0 || ranges.some((r) => rangeError(r) !== null)) return;
           onSubmit();
         }}
       >
@@ -229,17 +305,9 @@ export const LogFace: FC<{
         />
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(presets) as Preset[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              className={cn(
-                "h-8 rounded-pill border px-3 text-label transition-colors",
-                picked === key ? "border-transparent bg-accent-subtle text-accent-text" : "border-field bg-card text-primary hover:bg-subtle",
-              )}
-              onClick={() => onRanges([presets[key]])}
-            >
+            <ChoiceChip key={key} picked={picked === key} onClick={() => onRanges([presets[key]])}>
               {t(`log.presets.${key}`)}
-            </button>
+            </ChoiceChip>
           ))}
         </div>
         <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} idPrefix="attendance-log" />
@@ -247,12 +315,16 @@ export const LogFace: FC<{
           <Label htmlFor="attendance-note">{t("log.note")}<OptionalMark /></Label>
           <Textarea id="attendance-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
         </div>
+        {leftOut.map((line) => (
+          <p key={line} className="text-label font-normal text-secondary">{line}</p>
+        ))}
+        <HasHours days={hasHours} replace={replace} onReplace={onReplace} replaceLine={spans ? t("tab.form.replaceLine", { spans }) : null} />
         {notice && (
           <p className="rounded-control bg-status-pending-bg px-3 py-2 text-label font-normal text-status-pending-text" role="status">{notice}</p>
         )}
         <FormError message={error} />
         <div className="flex flex-col gap-2">
-          <Button type="submit" className="w-full" loading={busy}>
+          <Button type="submit" className="w-full" loading={busy} disabled={written === 0}>
             {total ? t("tab.form.log", { hours: hoursWords(total, t) }) : t("log.logTitle")}
           </Button>
           <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>{tCommon("actions.cancel")}</Button>
@@ -309,32 +381,51 @@ export const AddTimeForm: FC<{
 export const CopyFace: FC<{
   source: AttendanceLogDay;
   targets: string[];
+  /** Some target has no norm — a weekend, a holiday — so the count says days, not working days. */
+  offDays: boolean;
+  hasHours: AttendanceLogDay[];
+  replace: boolean;
+  onReplace: (replace: boolean) => void;
   error: string | null;
   busy: boolean;
   onSubmit: () => void;
   onCancel: () => void;
-}> = ({ source, targets, error, busy, onSubmit, onCancel }) => {
+}> = ({ source, targets, offDays, hasHours, replace, onReplace, error, busy, onSubmit, onCancel }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
+  const formatTime = useTimeFormatter();
+  const spans = source.entries.map((e) => `${formatTime.ofDay(e.startTime)} – ${formatTime.ofDay(e.endTime)}`).join(" · ");
+  const changing = replace ? targets.length : targets.length - hasHours.length;
   return (
     <Shell>
       <Head
         label={t("tab.copy.title")}
         title={dates.date(source.date, { weekday: true })}
-        sub={t("tab.day.logged", { time: formatMinutes(source.loggedMinutes) })}
+        sub={`${spans} · ${formatMinutes(source.loggedMinutes)}`}
         onClose={onCancel}
         closeLabel={tCommon("actions.close")}
       />
       <div className="flex flex-col">
         <span className="text-hint font-medium text-tertiary">{t("tab.copy.to")}</span>
-        <span className="text-body text-secondary">{t("tab.copy.picked", { count: targets.length })}</span>
+        {targets.length > 0 && (
+          <span className="text-body font-medium text-primary">{dates.range(targets[0], targets[targets.length - 1])}</span>
+        )}
+        <span className="text-label font-normal text-secondary">
+          {t(offDays ? "tab.copy.pickedDays" : "tab.copy.pickedWorking", { count: targets.length })}
+        </span>
       </div>
+      <HasHours
+        days={hasHours}
+        replace={replace}
+        onReplace={onReplace}
+        replaceLine={spans ? t("tab.form.replaceLine", { spans }) : null}
+      />
       <FormError message={error} />
       <div className="flex flex-col gap-2">
-        {targets.length > 0 && (
+        {changing > 0 && (
           <Button type="button" className="w-full" loading={busy} onClick={onSubmit}>
-            {t("tab.copy.submit", { count: targets.length })}
+            {t("tab.copy.submit", { count: changing })}
           </Button>
         )}
         <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>{tCommon("actions.cancel")}</Button>

@@ -77,7 +77,7 @@ export function ReviewFormsContainer() {
   return (
     <div className="space-y-4">
       <ListToolbar
-        search={{ value: query, onChange: setQuery }}
+        search={{ searchIn: "forms", value: query, onChange: setQuery }}
         archived={archivedCount > 0 ? { count: archivedCount, showing: showArchived, onChange: setShowArchived } : undefined}
         primary={
           <PermissionGate resource="REVIEWS.FORM" action="EDIT">

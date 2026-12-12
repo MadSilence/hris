@@ -101,6 +101,14 @@ export const DeleteRoleModal: FC<DeleteRoleModalProps> = ({
                   {impact.assignmentRuleCount > 0 && (
                     <li>{t("shared.assignmentRules.removed", { count: impact.assignmentRuleCount })}</li>
                   )}
+                  {(impact.automations?.length ?? 0) > 0 && (
+                    <li>
+                      {t("shared.assignmentRules.flowsPaused", {
+                        count: impact.automations.length,
+                        names: impact.automations.join(", "),
+                      })}
+                    </li>
+                  )}
                 </ul>
               )}
             </div>

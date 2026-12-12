@@ -431,7 +431,7 @@ const PeopleTableContainer: React.FC = () => {
     samples: params.samples,
   });
   const heldCount = heldCountFor(allMatching, selectedIds, matchingCount);
-  const askAboutSelected = useAskAboutSelection("people", heldCount);
+  const askAboutSelected = useAskAboutSelection("people", heldCount, allMatching ? undefined : [...selectedIds]);
 
   const activeName =
     activeView === null ? null : [...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null;

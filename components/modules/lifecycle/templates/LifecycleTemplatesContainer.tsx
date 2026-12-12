@@ -73,7 +73,7 @@ export function LifecycleTemplatesContainer({ type }: Props) {
   return (
     <div className="space-y-4">
       <ListToolbar
-        search={{ value: query, onChange: setQuery }}
+        search={{ searchIn: "templates", value: query, onChange: setQuery }}
         archived={archivedCount > 0 ? { count: archivedCount, showing: showArchived, onChange: setShowArchived } : undefined}
         primary={
           <PermissionGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="EDIT">

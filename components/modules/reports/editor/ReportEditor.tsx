@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, PencilEdit02Icon, SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, PencilEdit02Icon, SlidersHorizontalIcon, SparklesIcon } from "@hugeicons/core-free-icons";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
@@ -37,6 +37,7 @@ import {
   type MeasureChoice,
   type MeasureFacts,
 } from "./editorModel";
+import { ReportAiComposer, ReportAiWindow, reportAiDraft, type ReportAiTurn } from "./ai";
 import { EditorSettingsPanel } from "./EditorSettingsPanel";
 import { ReportSentence } from "./ReportSentence";
 import { useEditorDatasets } from "./useEditorDatasets";
@@ -44,7 +45,8 @@ import { useEditorWords } from "./useEditorWords";
 
 /** What the editor opens on: a blank report, a ready one, or a saved one. */
 export type EditorSource =
-  | { kind: "scratch" }
+  /** `aiPrompt`: Draft with AI on the start window — the editor opens on noddo AI, already asking. */
+  | { kind: "scratch"; aiPrompt?: string }
   /** `copy`: Edit on a ready report — the reader's own copy of it, not a new draft. */
   | { kind: "template"; report: ReadyReport; dropped?: string[]; copy?: boolean }
   | { kind: "saved"; id: string };
@@ -144,12 +146,14 @@ const EditorBody: React.FC<{
   const update = useUpdateReport();
   const skeletons = useAfter(2000);
 
-  const base: ReportDefinition | null =
-    source.kind === "template"
+  // A draft from noddo AI becomes the base: what the settings cannot say of it — its sort, its other measures — stays.
+  const [drafted, setDrafted] = React.useState<ReportDefinition | null>(null);
+  const base: ReportDefinition | null = drafted ??
+    (source.kind === "template"
       ? source.report.definition
       : source.kind === "saved"
         ? (saved.data?.definition ?? null)
-        : null;
+        : null);
   const startName =
     source.kind === "template"
       ? source.report.name
@@ -162,7 +166,8 @@ const EditorBody: React.FC<{
   const [name, setName] = React.useState<string | null>(null);
   const [named, setNamed] = React.useState(false);
   const [renaming, setRenaming] = React.useState(false);
-  const [toolOpen, setToolOpen] = React.useState(true);
+  const firstPrompt = source.kind === "scratch" ? (source.aiPrompt ?? null) : null;
+  const [tool, setTool] = React.useState<"ai" | "settings" | null>(firstPrompt ? "ai" : "settings");
   const [leaving, setLeaving] = React.useState(false);
   const snapshot = React.useRef<string | null>(null);
   const saving = create.isPending || update.isPending;
@@ -194,6 +199,53 @@ const EditorBody: React.FC<{
   const dirty = snapshot.current !== null && snapshot.current !== state;
 
   const run = useReportRun(definition, null, definition !== null);
+
+  // ── noddo AI: a draft lands on the report at once, unsaved, with Undo ─────────────────────────────
+  const [aiValue, setAiValue] = React.useState("");
+  const [aiTurns, setAiTurns] = React.useState<ReportAiTurn[]>([]);
+  const [aiBusy, setAiBusy] = React.useState(false);
+  const conversation = React.useRef<string | null>(null);
+  const aiUndo = React.useRef(
+    new Map<number, { settings: EditorSettings; drafted: ReportDefinition | null }>(),
+  );
+  const askAi = async (prompt: string) => {
+    if (!settings || aiBusy) return;
+    const turnId = Date.now();
+    setAiTurns((turns) => [...turns, { id: turnId, prompt, reply: null }]);
+    setAiValue("");
+    setAiBusy(true);
+    try {
+      const answer = await reportAiDraft(prompt, definition ?? base, conversation.current);
+      conversation.current = answer.conversationId;
+      const { reply } = answer;
+      if ((reply.kind === "draft" || reply.kind === "cantDo") && reply.definition) {
+        aiUndo.current.set(turnId, { settings, drafted });
+        setDrafted(reply.definition);
+        setSettings(fromDefinition(reply.definition, today));
+      }
+      setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply } : turn)));
+    } catch {
+      setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply: { kind: "error" } } : turn)));
+    } finally {
+      setAiBusy(false);
+    }
+  };
+  const askedOnLoad = React.useRef(false);
+  React.useEffect(() => {
+    if (!firstPrompt || !settings || askedOnLoad.current) return;
+    askedOnLoad.current = true;
+    void askAi(firstPrompt);
+    // Once, as soon as the editor has its settings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstPrompt, settings]);
+  const undoAi = (turnId: number) => {
+    const before = aiUndo.current.get(turnId);
+    if (before) {
+      setSettings(before.settings);
+      setDrafted(before.drafted);
+    }
+    setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, undone: true } : turn)));
+  };
 
   /** A change of settings; one that moves the report to charts the picked one is not among says so, with Undo. */
   const change = (next: EditorSettings) => {
@@ -359,32 +411,58 @@ const EditorBody: React.FC<{
               aria-label={t("tools.label")}
               className={cn(
                 "flex w-[52px] shrink-0 flex-col gap-2 self-start rounded-card border border-divider bg-card p-1.5 shadow-raised",
-                toolOpen && "rounded-r-none shadow-dialog",
+                tool && "rounded-r-none shadow-dialog",
               )}
             >
-              <button
-                type="button"
-                aria-label={t("tools.settings")}
-                aria-pressed={toolOpen}
-                onClick={() => setToolOpen((v) => !v)}
-                className={cn(
-                  "flex size-10 items-center justify-center rounded-control text-secondary outline-none transition-colors duration-(--duration-hover)",
-                  "hover:bg-mist hover:text-primary focus-visible:shadow-focus",
-                  toolOpen &&
-                    "bg-accent-muted text-accent-text hover:bg-accent-muted hover:text-accent-text",
-                )}
-              >
-                <Icon icon={SlidersHorizontalIcon} />
-              </button>
+              {(
+                [
+                  ["ai", SparklesIcon, t("tools.ai")],
+                  ["settings", SlidersHorizontalIcon, t("tools.settings")],
+                ] as const
+              ).map(([key, glyph, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={tool === key}
+                  onClick={() => setTool((current) => (current === key ? null : key))}
+                  className={cn(
+                    "flex size-10 items-center justify-center rounded-control text-secondary outline-none transition-colors duration-(--duration-hover)",
+                    "hover:bg-mist hover:text-primary focus-visible:shadow-focus",
+                    tool === key &&
+                      "bg-accent-muted text-accent-text hover:bg-accent-muted hover:text-accent-text",
+                  )}
+                >
+                  <Icon icon={glyph} />
+                </button>
+              ))}
             </div>
-            {toolOpen ? (
+            {tool === "ai" ? (
+              <section
+                aria-label={t("tools.ai")}
+                className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-card rounded-tl-none border border-divider bg-card shadow-dialog"
+              >
+                <ToolWindowHeader title={t("tools.ai")} onClose={() => setTool(null)} closeLabel={t("tools.closeAi")} />
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                  <ReportAiWindow turns={aiTurns} fromChat={false} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
+                </div>
+                <ReportAiComposer
+                  value={aiValue}
+                  busy={aiBusy}
+                  asked={aiTurns.length > 0}
+                  onChange={setAiValue}
+                  onSubmit={(p) => void askAi(p)}
+                />
+              </section>
+            ) : null}
+            {tool === "settings" ? (
               <section
                 aria-label={t("tools.settings")}
                 className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-card rounded-tl-none border border-divider bg-card shadow-dialog"
               >
                 <ToolWindowHeader
                   title={t("tools.settings")}
-                  onClose={() => setToolOpen(false)}
+                  onClose={() => setTool(null)}
                   closeLabel={t("tools.close")}
                 />
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
@@ -418,14 +496,29 @@ const EditorBody: React.FC<{
                     compact
                   />
                 ) : !settings.measure && base?.shape !== "TABLE" ? (
-                  <div
-                    className="flex flex-col items-center justify-center gap-1 py-16 text-center"
-                    data-test="editor-scratch"
-                  >
-                    <p className="text-card-title text-primary">{t("scratch.title")}</p>
-                    <p className="text-body text-secondary">{t("scratch.line")}</p>
-                    <p className="text-body text-tertiary">{t("scratch.shows")}</p>
-                  </div>
+                  tool === "ai" ? (
+                    <div
+                      className="flex flex-col items-center justify-center gap-1 py-16 text-center"
+                      data-test="editor-ai-empty"
+                    >
+                      <p className="text-card-title text-primary">{t("ai.emptyTitle")}</p>
+                      <p className="text-body text-secondary">{t("ai.emptyLine")}</p>
+                    </div>
+                  ) : (
+                    <div
+                      className="flex flex-col items-center justify-center gap-1 py-16 text-center"
+                      data-test="editor-scratch"
+                    >
+                      <p className="text-card-title text-primary">{t("scratch.title")}</p>
+                      <p className="text-body text-secondary">{t("scratch.line")}</p>
+                      <p className="text-body text-tertiary">{t("scratch.shows")}</p>
+                      <p className="mt-2 text-body text-tertiary">{t("scratch.or")}</p>
+                      <Button type="button" variant="secondary" className="mt-2" onClick={() => setTool("ai")}>
+                        <Icon icon={SparklesIcon} />
+                        {t("scratch.describe")}
+                      </Button>
+                    </div>
+                  )
                 ) : (
                   <>
                     {leftOut.length > 0 ? (

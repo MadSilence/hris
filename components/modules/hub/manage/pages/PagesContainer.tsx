@@ -341,7 +341,7 @@ export const PagesContainer: React.FC = () => {
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex max-w-[1000px] items-center gap-4">
             <p className="text-hint text-tertiary">{t("manage.pages.line", { sections: data.sectionCount, pages: data.pageCount })}</p>
-            <SearchBox className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.pages.search")} />
+            <SearchBox searchIn="pages" className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.pages.search")} />
           </div>
           {shown.length === 0 ? (
             <HubState

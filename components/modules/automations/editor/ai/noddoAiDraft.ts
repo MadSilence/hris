@@ -20,8 +20,14 @@ export const changedSteps = (before: AutomationDefinition, after: AutomationDefi
  * there is no assistant here reads as "not connected"; any other refusal is said in its own words, the definition
  * untouched.
  */
-export const noddoAiDraft = async (prompt: string, definition: AutomationDefinition): Promise<AiReply> => {
-  const reply = await draftInEditorAction(prompt, definition);
+export const noddoAiDraft = async (
+  prompt: string,
+  definition: AutomationDefinition,
+  /** The conversation the editor goes on with — the chat it was opened from — kept up to date by each answer. */
+  conversation?: { id: string | null },
+): Promise<AiReply> => {
+  const reply = await draftInEditorAction(prompt, definition, conversation?.id ?? null);
+  if (reply.kind === "drafted" && conversation) conversation.id = reply.conversationId;
   if (reply.kind === "failed") return { kind: "error" };
   if (reply.kind === "refused") {
     if (reply.code === "AST00002") return { kind: "notConnected" };

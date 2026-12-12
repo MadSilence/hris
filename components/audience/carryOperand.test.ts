@@ -26,4 +26,8 @@ describe("a condition whose operator changes", () => {
       operand({ value: "2026-01-01" }),
     );
   });
+
+  it("drops the value for an operator that takes none", () => {
+    expect(carryOperand(operand({ value: "d-1", values: ["d-1"] }), "is_empty")).toEqual(operand({}));
+  });
 });

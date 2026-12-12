@@ -74,7 +74,11 @@ export const DeleteTimeOffPolicyModal: FC<Props> = ({
               <p className="text-body text-secondary">
                 {t("policies.delete.warningBody")}
               </p>
-              <AssignmentRulesNotice count={impact.data?.assignmentRuleCount} className="text-body text-secondary" />
+              <AssignmentRulesNotice
+                count={impact.data?.assignmentRuleCount}
+                automations={impact.data?.automations}
+                className="text-body text-secondary"
+              />
             </div>
           </div>
         </div>

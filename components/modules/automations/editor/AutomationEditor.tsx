@@ -131,6 +131,8 @@ export type AutomationEditorInitial = {
   aiPrompt: string | null;
   turnOnOnLoad: boolean;
   editOnLoad?: boolean;
+  /** Opened from a draft card in the chat: noddo AI goes on with that conversation. */
+  fromChat?: string | null;
 };
 
 type Selection = { kind: "step"; id: string } | { kind: "trigger" } | null;
@@ -841,14 +843,16 @@ export const AutomationEditor: React.FC<{
   const [aiTurns, setAiTurns] = React.useState<AiTurn[]>([]);
   const [aiBusy, setAiBusy] = React.useState(false);
   const aiUndo = React.useRef(new Map<number, AutomationDefinition>());
+  const aiConversation = React.useRef({ id: initial.fromChat ?? null });
   const askAi = React.useCallback(
     async (prompt: string) => {
       const turnId = Date.now();
       setAiTurns((turns) => [...turns, { id: turnId, prompt, reply: null }]);
+      setAiValue("");
       setAiBusy(true);
       try {
         const before = draftRef.current.definition;
-        const reply = await noddoAiDraft(prompt, before);
+        const reply = await noddoAiDraft(prompt, before, aiConversation.current);
         // A reply that changes no step leaves the draft as it was: nothing to save, nothing to undo.
         if ((reply.kind === "draft" || reply.kind === "cantDo") && reply.changedSteps > 0) {
           aiUndo.current.set(turnId, before);
@@ -972,7 +976,7 @@ export const AutomationEditor: React.FC<{
               />
             }
           >
-            <AiWindow turns={aiTurns} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
+            <AiWindow turns={aiTurns} fromChat={Boolean(initial.fromChat)} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
           </ToolWindowFrame>
         );
       case "add":

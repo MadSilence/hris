@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
 import { FilterChip } from "@/components/ui/FilterChip";
@@ -28,6 +28,7 @@ import { usePinnedReports } from "../ready/usePinnedReports";
 import { ReadyReportCard, SavedReportCard, useReadyReports } from "./readyCards";
 import { ReportNumbers } from "./ReportNumbers";
 import { CardGrid, ReportSection } from "./ReportSection";
+import { NoReportsMatch } from "./NoReportsMatch";
 import { isMine, SavedReportsTab } from "./SavedReportsTab";
 import { useSectionInView } from "./useInView";
 
@@ -44,14 +45,19 @@ const CardsSkeleton: React.FC = () => (
 );
 
 /** The Overview tab: the numbers, what the reader pinned, then each category's first four reports. */
-const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ query, onClearSearch }) => {
+const OverviewTab: React.FC<{ query: string; onClearSearch: () => void; onNewReport?: () => void }> = ({
+  query,
+  onClearSearch,
+  onNewReport,
+}) => {
   const t = useTranslations("reports");
   const ready = useReadyReports();
   const { pins } = usePinnedReports();
   const searching = query.trim().length > 0;
 
   const byKey = React.useMemo(() => new Map(ready.reports.map((r) => [r.key, r])), [ready.reports]);
-  const pinnedItems = pins.filter((p) => byKey.has(p) || isSavedReportId(p));
+  // While the ready reports are read, every pin holds its place as a skeleton rather than appearing late.
+  const pinnedItems = ready.isLoading ? pins : pins.filter((p) => byKey.has(p) || isSavedReportId(p));
   const found = searching ? ready.reports.filter((r) => matchesQuery(r.name, query)) : ready.reports;
   const sections = ready.categories
     .map((category) => ({ category, reports: reportsOf(found, category) }))
@@ -65,20 +71,13 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
   };
 
   if (ready.error && !ready.data) return <ErrorState error={ready.error} />;
+  const nothingFound = searching && !ready.isLoading && sections.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
-      <ReportNumbers />
-      {searching && !ready.isLoading && sections.length === 0 ? (
-        <NoResults
-          title={t("search.noneTitle", { query: query.trim() })}
-          hint={t("search.noneLine")}
-          action={
-            <Button type="button" variant="secondary" size="sm" onClick={onClearSearch}>
-              {t("search.clear")}
-            </Button>
-          }
-        />
+      {nothingFound ? null : <ReportNumbers />}
+      {nothingFound ? (
+        <NoReportsMatch query={query} onClearSearch={onClearSearch} onNewReport={onNewReport} />
       ) : (
         <>
           {/* The chips stay on top while the page scrolls; the cards fade out under them rather than meet a hard edge. */}
@@ -104,11 +103,9 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
                 <CardGrid>
                   {pinnedItems.map((id) => {
                     const report = byKey.get(id);
-                    return report ? (
-                      <ReadyReportCard key={id} report={report} />
-                    ) : (
-                      <SavedReportCard key={id} id={id} />
-                    );
+                    if (report) return <ReadyReportCard key={id} report={report} />;
+                    if (isSavedReportId(id)) return <SavedReportCard key={id} id={id} />;
+                    return <Skeleton key={id} className="h-[348px] rounded-report" />;
                   })}
                 </CardGrid>
               </ReportSection>
@@ -180,7 +177,7 @@ export const ReportsOverview: React.FC<{ onNewReport?: () => void }> = ({ onNewR
               <TabCount count={shared} />
             </TabsTrigger>
           </TabsList>
-          <SearchBox
+          <SearchBox searchIn="reports"
             value={query}
             onChange={setQuery}
             aria-label={t("search.label")}
@@ -189,7 +186,7 @@ export const ReportsOverview: React.FC<{ onNewReport?: () => void }> = ({ onNewR
           />
         </div>
         <TabsContent value="overview" className="mt-5">
-          <OverviewTab query={query} onClearSearch={() => setQuery("")} />
+          <OverviewTab query={query} onClearSearch={() => setQuery("")} onNewReport={onNewReport} />
         </TabsContent>
         {(["mine", "shared"] as const).map((tab) => (
           <TabsContent key={tab} value={tab} className="mt-6">

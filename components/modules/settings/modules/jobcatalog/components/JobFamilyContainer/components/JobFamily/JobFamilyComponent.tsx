@@ -146,7 +146,7 @@ export const JobFamilyComponent: FC<JobFamilyComponentProps> = ({
     // Fixed top region (search + column header) stays put; only the list below scrolls.
     <div className="flex flex-col gap-4">
       <ListToolbar
-        search={{ value: query, onChange: setQuery }}
+        search={{ searchIn: "positions", value: query, onChange: setQuery }}
         archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
         secondary={
           <>

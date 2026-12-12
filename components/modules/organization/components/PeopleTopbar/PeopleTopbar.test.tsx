@@ -24,7 +24,7 @@ describe("PeopleTopbar", () => {
   it("draws Search, Filter, Group, Drafts and Columns, Group off by default", () => {
     render(<PeopleTopbar {...base} grouping={null} drafts={{ count: 3, showing: false, onChange: jest.fn() }} />);
 
-    expect(screen.getByPlaceholderText("Search")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Search in People")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Group" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Drafts 3" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Columns" })).toBeInTheDocument();

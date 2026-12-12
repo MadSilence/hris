@@ -3,8 +3,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { partialMock } from "@/test/types";
 import { ReportEditor } from "./ReportEditor";
 import { useEditorDatasets } from "./useEditorDatasets";
+import { reportAiDraft } from "./ai/reportAiDraft";
 
 jest.mock("./useEditorDatasets", () => ({ useEditorDatasets: jest.fn() }));
+jest.mock("./ai/reportAiDraft", () => ({ reportAiDraft: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/companyDataContext", () => ({
   useOptionalCompanyData: () => ({ company: { name: "Acme" } }),
 }));
@@ -89,5 +91,36 @@ describe("ReportEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByText("Save your changes?")).not.toBeInTheDocument();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("noddo AI puts its draft on the report, unsaved, and Undo takes it back", async () => {
+    jest.useRealTimers();
+    datasets();
+    jest.mocked(reportAiDraft).mockResolvedValue({
+      reply: {
+        kind: "draft",
+        name: "People by office",
+        message: "Here’s a draft: people by office.",
+        definition: { dataset: "PEOPLE", shape: "AGGREGATE", measures: [{ id: "headcount" }], groupBy: [{ field: "sys:office" }], time: { mode: "LIVE" } },
+      },
+      conversationId: "c1",
+    });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Describe it to noddo AI" }));
+    expect(screen.getByText("Your report shows up here")).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Headcount by office, end of last year" }));
+    });
+
+    expect(reportAiDraft).toHaveBeenCalledWith("Headcount by office, end of last year", null, null);
+    expect(screen.getByText("Here’s a draft: people by office.")).toBeInTheDocument();
+    expect(screen.getByText("Drafted by AI — review before saving")).toBeInTheDocument();
+    // Drafted, not saved: Save is the author's.
+    expect(screen.getByRole("button", { name: "Save report" })).toBeInTheDocument();
+    expect(createReport).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.queryByRole("button", { name: "Save report" })).not.toBeInTheDocument();
   });
 });
