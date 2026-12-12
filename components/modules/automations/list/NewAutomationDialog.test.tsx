@@ -82,7 +82,7 @@ describe("New automation", () => {
     templates = { isLoading: false, error: new Error("boom") };
     render(<NewAutomationDialog open onOpenChange={jest.fn()} />);
 
-    expect(screen.getByText("We couldn't load the templates")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load the templates")).toBeInTheDocument();
     expect(screen.getByLabelText("Describe what should happen")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start from scratch" })).toBeInTheDocument();
   });

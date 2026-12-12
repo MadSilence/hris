@@ -8,7 +8,6 @@ import {
   ArrowDown01Icon,
   ArrowRight02Icon,
   CheckmarkCircle02Icon,
-  PencilEdit02Icon,
   PlayIcon,
   Tick02Icon,
   UserMultipleIcon,
@@ -16,6 +15,7 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import type { AgentChannel, AnswerBlock } from "../model/types";
 import { useAgents } from "../store/agentStore";
@@ -160,12 +160,7 @@ export const AgentDraftCard: React.FC<{
           <span className="truncate text-card-title text-primary">{agent.name}</span>
           <KindMark agent />
         </span>
-        {draft && (
-          <span className="flex h-[22px] items-center gap-1 rounded-pill border border-dashed border-disabled px-2 text-hint leading-5 font-semibold text-secondary">
-            <Icon icon={PencilEdit02Icon} size="sm" className="size-3" />
-            {t("draft")}
-          </span>
-        )}
+        {draft && <StatusBadge status="draft" label={t("draft")} />}
       </div>
       <div className="flex flex-col gap-4 px-4 pt-1 pb-4">
         <Row label={t("watches")} changed={changed("watches")}>

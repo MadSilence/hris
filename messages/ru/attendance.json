@@ -15,7 +15,7 @@
     "status": "Статус"
   },
   "overview": {
-    "export": "Выгрузить учёт времени",
+    "export": "Выгрузить",
     "emptyTitle": "За этот период никого нет",
     "emptyDescription": "Выберите другой период, чтобы увидеть, кто работал.",
     "loadingMore": "Загружаем ещё…"
@@ -190,7 +190,6 @@
     }
   },
   "grid": {
-    "holiday": "Праздник",
     "timeOff": "Отсутствие",
     "tip": {
       "logged": "Записано {time}",
@@ -198,15 +197,17 @@
       "nothing": "Ничего не ожидается",
       "loggedDay": "{day} · записано {time}",
       "noHoursLog": "{day} · Нет часов · Записать часы",
-      "noHoursDay": "{day} · Нет часов"
+      "noHoursDay": "{day} · Нет часов",
+      "dated": "{days} · {what}"
     },
     "person": "Сотрудник",
     "noTeam": "Без команды",
     "loadingMore": "Загружаем ещё…",
     "missing": "{count, plural, one {# день без часов} few {# дня без часов} many {# дней без часов} other {# дня без часов}}",
-    "weekOf": "{logged} из {norm}",
+    "weekOf": "<b>{logged}</b> из {norm}",
     "nothingMissingTitle": "Пропусков нет",
-    "nothingMissingDescription": "Все записали каждый рабочий день на сегодня."
+    "nothingMissingDescription": "Все записали каждый рабочий день на сегодня.",
+    "logged": "Записано"
   },
   "changeSchedule": {
     "title": "Изменить график",
@@ -240,7 +241,13 @@
     "overtime": "Сверхурочно",
     "noHours": "Нет часов",
     "timeOff": "Отсутствие",
-    "today": "Сегодня"
+    "today": "Сегодня",
+    "holiday": "Праздник",
+    "weekendOrHoliday": "Выходной или праздник",
+    "stillToCome": "Ещё впереди",
+    "picked": "Выбрано",
+    "copyingFrom": "Копируем отсюда",
+    "open": "Что значат дни"
   },
   "remind": {
     "remind": "Напомнить",

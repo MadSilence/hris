@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight01Icon,
-  ArrowRight02Icon,
   Clock01Icon,
   File01Icon,
   SquareLock02Icon,
@@ -57,55 +56,77 @@ const HiddenRow: React.FC<{ text: string }> = ({ text }) => (
   </div>
 );
 
-/** "Show all 23 in People" — a link row at the foot of a list. */
-const MoreRow: React.FC<{ text: string; href: string; onNavigate?: () => void }> = ({ text, href, onNavigate }) => (
-  <Link
-    href={href}
-    onClick={onNavigate}
-    className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-control text-label text-accent-text no-underline outline-none hover:underline focus-visible:shadow-focus"
-  >
-    {text}
-    <Icon icon={ArrowRight02Icon} size="sm" />
-  </Link>
-);
+const profileHref = (id: string) => `/organization/people/${encodeURIComponent(id)}`;
 
-const PersonListRow: React.FC<{ row: PeopleRow; w: AnswerWords }> = ({ row, w }) => {
+/**
+ * A row whose person the tools named opens their profile; a row drawn without an id is only words. In the panel the
+ * value sits on the right; across the Chat screen's wide column it joins the line under the name, as the rows run the
+ * column's width.
+ */
+const PersonListRow: React.FC<{ row: PeopleRow; w: AnswerWords; onNavigate?: () => void }> = ({ row, w, onNavigate }) => {
   const left = Boolean(row.leftOn);
-  return (
-    <li className="flex min-h-12 items-center gap-3">
-      <Face name={row.name} url={row.avatarUrl} className={cn(left && "opacity-55")} />
+  const value = row.value ? w.value(row.value) : null;
+  const body = (
+    <>
+      <Face name={row.name} url={row.avatarUrl} className={cn("@min-[600px]/thread:size-7", left && "opacity-55")} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn("truncate text-body font-medium", left ? "text-secondary" : "text-primary")}>{row.name}</span>
         {left && row.leftOn ? (
           <span className="truncate text-hint text-tertiary">{w.t("person.left", { date: w.dates.date(row.leftOn, { weekday: true }) })}</span>
         ) : (
-          row.line && (
+          (row.line || value) && (
             <span className="flex min-w-0 items-center gap-1.5 text-label font-normal text-secondary">
               {row.dot && <PolicyMarker color={row.dot} size="sm" />}
-              <span className="truncate">{row.line}</span>
+              <span className="truncate">
+                {row.line}
+                {value && (
+                  <span className="hidden text-tertiary @min-[600px]/thread:inline">
+                    {row.line ? " · " : ""}
+                    {value}
+                  </span>
+                )}
+              </span>
             </span>
           )
         )}
       </span>
-      {row.value && <span className="ml-3 shrink-0 text-label text-primary @min-[440px]/thread:ml-6">{w.value(row.value)}</span>}
+      {value && (
+        <span className="ml-3 shrink-0 text-right text-label font-normal text-primary @min-[440px]/thread:ml-6 @min-[600px]/thread:hidden">
+          {value}
+        </span>
+      )}
+    </>
+  );
+  const rowLine = "border-divider @min-[600px]/thread:border-b @min-[600px]/thread:py-1.5 @min-[600px]/thread:last:border-b-0";
+  return (
+    <li className={rowLine}>
+      {row.id ? (
+        <Link
+          href={profileHref(row.id)}
+          onClick={onNavigate}
+          className="-mx-2 flex min-h-12 items-center gap-3 rounded-control px-2 no-underline outline-none hover:bg-subtle focus-visible:shadow-focus @min-[600px]/thread:min-h-10 @min-[600px]/thread:gap-2.5"
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className="flex min-h-12 items-center gap-3 @min-[600px]/thread:min-h-10 @min-[600px]/thread:gap-2.5">{body}</div>
+      )}
     </li>
   );
 };
 
+/** The rest of a long list is in the place the message's button opens; the card itself has no way out. */
 const PeopleView: React.FC<{ block: Extract<DataBlock, { kind: "people" }>; w: AnswerWords; onNavigate?: () => void }> = ({ block, w, onNavigate }) => (
-  <AnswerCard label={w.plainOf(block)}>
+  <AnswerCard
+    label={w.plainOf(block)}
+    className="@min-[600px]/thread:max-w-none @min-[600px]/thread:rounded-none @min-[600px]/thread:bg-transparent @min-[600px]/thread:px-0 @min-[600px]/thread:py-0 @min-[600px]/thread:shadow-none"
+  >
     <ul className="flex flex-col">
       {block.rows.slice(0, PEOPLE_SHOWN).map((row, i) => (
-        <PersonListRow key={`${row.id ?? row.name}-${i}`} row={row} w={w} />
+        <PersonListRow key={`${row.id ?? row.name}-${i}`} row={row} w={w} onNavigate={onNavigate} />
       ))}
     </ul>
     {block.hidden > 0 && <HiddenRow text={w.hidden(block.hidden)} />}
-    {block.total > PEOPLE_SHOWN && block.place?.kind === "people" && (
-      <MoreRow text={w.t("showAll", { count: block.total })} href={block.place.href} onNavigate={onNavigate} />
-    )}
-    {block.total > PEOPLE_SHOWN && block.place?.kind === "calendar" && (
-      <MoreRow text={w.t("showAllCalendar", { count: block.total })} href={block.place.href} onNavigate={onNavigate} />
-    )}
   </AnswerCard>
 );
 

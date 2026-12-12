@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
-import type { Chat, ChatOrigin } from "../model/types";
+import type { Chat, ChatFolder, ChatOrigin } from "../model/types";
 import { byNewest } from "../store/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { TabIcon } from "../chat/TabIcon";
@@ -144,6 +144,102 @@ const ChatRow: React.FC<{ chat: Chat; active: boolean; indent?: boolean; onOpen:
 };
 
 /**
+ * A folder in the column: a click folds it; Rename in its ⋯ turns the name into a field, as a chat's title does —
+ * Enter or a click away keeps the name, Esc puts the old one back.
+ */
+const FolderRow: React.FC<{
+  folder: ChatFolder;
+  count: number;
+  open: boolean;
+  onToggle: () => void;
+  onRename: (name: string) => void;
+  onDelete: () => void;
+  /** A folder just made opens with its name in the field, selected. */
+  naming?: boolean;
+  onNamed?: () => void;
+}> = ({ folder, count, open, onToggle, onRename, onDelete, naming = false, onNamed }) => {
+  const t = useTranslations("assistant.chatScreen");
+  const [editing, setEditing] = React.useState(naming);
+  React.useEffect(() => {
+    if (naming) setEditing(true);
+  }, [naming]);
+  const stopEditing = () => {
+    setEditing(false);
+    onNamed?.();
+  };
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState(folder.name);
+  const arrow = <Icon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size="sm" className="size-3 text-disabled" />;
+
+  if (editing) {
+    return (
+      <div className={cn(ROW, "px-2")}>
+        {arrow}
+        <Icon icon={Folder01Icon} size="sm" className="text-tertiary" />
+        <input
+          autoFocus
+          value={draft}
+          aria-label={t("renameFolder")}
+          onChange={(event) => setDraft(event.target.value)}
+          onFocus={(event) => event.target.select()}
+          onBlur={() => {
+            onRename(draft);
+            stopEditing();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              setDraft(folder.name);
+              stopEditing();
+            }
+          }}
+          className="h-7 min-w-0 flex-1 rounded-tag border border-accent bg-card px-2 text-body text-primary shadow-focus outline-none selection:bg-accent-muted"
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="group/folder relative">
+      <button type="button" aria-expanded={open} onClick={onToggle} className={cn(ROW, "px-2 pr-9 hover:bg-canvas")}>
+        {arrow}
+        <Icon icon={Folder01Icon} size="sm" className="text-tertiary" />
+        <span className="min-w-0 flex-1 truncate text-body text-primary">{folder.name}</span>
+        {/* ⋯ takes the count's place. */}
+        <span className={cn("text-hint leading-5 text-tertiary tabular-nums group-hover/folder:invisible", menuOpen && "invisible")}>
+          {count}
+        </span>
+      </button>
+      <DropdownMenu onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger
+          aria-label={t("folderMore", { name: folder.name })}
+          className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-control text-tertiary opacity-0 outline-none group-hover/folder:opacity-100 hover:bg-mist hover:text-primary focus-visible:opacity-100 focus-visible:shadow-focus data-[state=open]:opacity-100"
+        >
+          <Icon icon={MoreHorizontalIcon} size="sm" />
+        </DropdownMenuTrigger>
+        {/* The field takes the focus; the menu handing it back to ⋯ would close the field at once. */}
+        <DropdownMenuContent align="start" onCloseAutoFocus={(event) => event.preventDefault()}>
+          <DropdownMenuItem
+            onSelect={() => {
+              setDraft(folder.name);
+              setEditing(true);
+            }}
+          >
+            <Icon icon={PencilEdit02Icon} size="sm" />
+            {t("rename")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Icon icon={Delete02Icon} size="sm" />
+            {t("deleteFolder")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+};
+
+/**
  * The Chats column: New chat, Search chats, then Pinned, Folders and Recents — newest first or grouped by the tab each
  * chat was started on. Every part folds.
  */
@@ -154,7 +250,11 @@ export const ChatsColumn: React.FC<{
   onSearch: () => void;
   onHide: () => void;
   actions: RowActions;
-}> = ({ activeId, onOpen, onNewChat, onSearch, onHide, actions }) => {
+  onRenameFolder: (folderId: string, name: string) => void;
+  onDeleteFolder: (folderId: string) => void;
+  namingFolderId?: string | null;
+  onFolderNamed?: () => void;
+}> = ({ activeId, onOpen, onNewChat, onSearch, onHide, actions, onRenameFolder, onDeleteFolder, namingFolderId = null, onFolderNamed }) => {
   const t = useTranslations("assistant.chatScreen");
   const pageName = usePageName();
   const { chats, folders } = useChatState();
@@ -163,6 +263,10 @@ export const ChatsColumn: React.FC<{
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
   const toggle = (key: string) => setFolded((current) => ({ ...current, [key]: !current[key] }));
   const isOpen = (key: string) => !folded[key];
+  // A folder being named is in sight, whatever was folded.
+  React.useEffect(() => {
+    if (namingFolderId) setFolded((current) => ({ ...current, folders: false }));
+  }, [namingFolderId]);
 
   const spoken = chats.filter((c) => c.messages.length > 0).sort(byNewest);
   const pinned = spoken.filter((c) => c.pinned);
@@ -221,17 +325,16 @@ export const ChatsColumn: React.FC<{
                 const key = `folder:${folder.id}`;
                 return (
                   <div key={folder.id}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen(key)}
-                      onClick={() => toggle(key)}
-                      className={cn(ROW, "px-2 hover:bg-canvas")}
-                    >
-                      <Icon icon={isOpen(key) ? ArrowDown01Icon : ArrowRight01Icon} size="sm" className="size-3 text-disabled" />
-                      <Icon icon={Folder01Icon} size="sm" className="text-tertiary" />
-                      <span className="min-w-0 flex-1 truncate text-body text-primary">{folder.name}</span>
-                      <span className="text-hint leading-5 text-tertiary tabular-nums">{inside.length}</span>
-                    </button>
+                    <FolderRow
+                      folder={folder}
+                      count={inside.length}
+                      open={isOpen(key)}
+                      onToggle={() => toggle(key)}
+                      onRename={(name) => onRenameFolder(folder.id, name)}
+                      onDelete={() => onDeleteFolder(folder.id)}
+                      naming={folder.id === namingFolderId}
+                      onNamed={onFolderNamed}
+                    />
                     {isOpen(key) && inside.map((chat) => row(chat, true))}
                   </div>
                 );

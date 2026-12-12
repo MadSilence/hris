@@ -31,10 +31,14 @@ const CAP: Record<string, number> = {
 };
 const OTHER_CAP = 200;
 
+/** The narrowest each column pulls in to — beside noddo's panel at 1710 the standard set fits without scrolling. */
 const LEAST: Record<string, number> = {
   first_name: 196,
   job: 150,
+  team: 100,
+  office: 100,
   manager: 128,
+  hire_date: 104,
   status: 90,
 };
 const OTHER_LEAST = 100;

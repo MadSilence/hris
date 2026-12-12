@@ -12,13 +12,16 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Illustration } from "@/components/illustrations";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { SaveBeforeLeavingDialog } from "@/components/ui/SaveBeforeLeavingDialog";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import { ToolWindowHeader } from "@/components/modules/automations/editor/frame/ToolBlock";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { dateToISO } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import { buildChart, hasNoData, ReportChart, ReportTable, tableOf } from "../charts";
+import { buildChart, hasNoData, ReportChart } from "../charts";
+// Past the folder's index on purpose: it also carries the report window, and with it the server actions.
+import { ReportWindowTable, ReportWindowTotal } from "../window/ReportWindowTable";
 import { noDataReason, type NoDataReason } from "../card";
 import { useCreateReport, useReport, useReportRun, useUpdateReport } from "../hooks";
 import type { ReadyReport } from "../ready/readyReports";
@@ -42,7 +45,8 @@ import { useEditorWords } from "./useEditorWords";
 /** What the editor opens on: a blank report, a ready one, or a saved one. */
 export type EditorSource =
   | { kind: "scratch" }
-  | { kind: "template"; report: ReadyReport; dropped?: string[] }
+  /** `copy`: Edit on a ready report — the reader's own copy of it, not a new draft. */
+  | { kind: "template"; report: ReadyReport; dropped?: string[]; copy?: boolean }
   | { kind: "saved"; id: string };
 
 /** Nothing for the first two seconds, then the skeletons: a quick load never flashes a shape. */
@@ -213,8 +217,9 @@ const EditorBody: React.FC<{
 
   const save = (then?: () => void) => {
     if (saving || !definition) return;
-    const done = (id: string) => {
-      toast.success(t("saved"));
+    const done = (id: string, made: boolean) => {
+      // A new report lands in Mine, which the page the reader stays on does not show.
+      toast.success(made ? t("savedToMine") : t("saved"));
       onSaved?.(id);
       then?.();
       onClose();
@@ -225,17 +230,17 @@ const EditorBody: React.FC<{
     if (source.kind === "saved" && (level === "OWNER" || level === "EDIT")) {
       update.mutate(
         { id: source.id, body: { definition, ...(level === "OWNER" ? { name: shownName } : {}) } },
-        { onSuccess: (report) => done(report.id), onError: failed },
+        { onSuccess: (report) => done(report.id, false), onError: failed },
       );
       return;
     }
     create.mutate(
       { name: shownName, description: null, definition },
-      { onSuccess: (r) => done(r.id), onError: failed },
+      { onSuccess: (r) => done(r.id, true), onError: failed },
     );
   };
 
-  // The leave question's only way out is saving, so a report that cannot be saved yet closes without asking.
+  // A report that cannot be saved yet closes without asking: the question's answer would only be to throw it away.
   const requestClose = () => (dirty && definition ? setLeaving(true) : onClose());
   React.useEffect(() => {
     closeRef.current = requestClose;
@@ -252,40 +257,45 @@ const EditorBody: React.FC<{
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-center gap-3 border-b border-divider py-4 pr-5 pl-7">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {renaming ? (
-            <NameField
-              initial={shownName}
-              label={t("header.nameLabel")}
-              onDone={(next) => {
-                setRenaming(false);
-                if (next !== null && next.trim()) {
-                  setName(next.trim());
-                  setNamed(true);
-                }
-              }}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setRenaming(true)}
-              aria-label={t("header.rename", { name: shownName })}
-              className="group flex min-w-0 items-center gap-2 rounded-control text-left"
-            >
-              <DialogTitle className="truncate text-section-title text-primary">
-                {shownName}
-              </DialogTitle>
-              <Icon
-                icon={PencilEdit02Icon}
-                size="sm"
-                className="shrink-0 text-tertiary group-hover:text-primary"
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 items-center gap-2">
+            {renaming ? (
+              <NameField
+                initial={shownName}
+                label={t("header.nameLabel")}
+                onDone={(next) => {
+                  setRenaming(false);
+                  if (next !== null && next.trim()) {
+                    setName(next.trim());
+                    setNamed(true);
+                  }
+                }}
               />
-            </button>
-          )}
-          {source.kind !== "saved" ? (
-            <span className="shrink-0 rounded-pill bg-mist px-2 py-0.5 text-hint font-medium text-secondary">
-              {t("header.draft")}
-            </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRenaming(true)}
+                aria-label={t("header.rename", { name: shownName })}
+                className="group flex min-w-0 items-center gap-2 rounded-control text-left"
+              >
+                <DialogTitle className="truncate text-section-title text-primary">
+                  {shownName}
+                </DialogTitle>
+                <Icon
+                  icon={PencilEdit02Icon}
+                  size="sm"
+                  className="shrink-0 text-tertiary group-hover:text-primary"
+                />
+              </button>
+            )}
+            {source.kind === "scratch" || (source.kind === "template" && !source.copy) ? (
+              <StatusBadge status="draft" label={t("header.draft")} />
+            ) : null}
+          </div>
+          {source.kind === "template" && source.copy ? (
+            <p data-slot="editor-copy-line" className="text-label font-normal text-tertiary">
+              {t("header.readyCopy")}
+            </p>
           ) : null}
         </div>
         {/* Nothing is shown disabled: Save stands only once there is a report to save. */}
@@ -392,58 +402,64 @@ const EditorBody: React.FC<{
                 </div>
               </section>
             ) : null}
-            <div className="ml-5 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card bg-card p-6 shadow-report">
-              <ReportSentence settings={settings} words={words} today={today} />
-              <hr className="my-4 border-divider" />
-              {cannot ? (
-                <EmptyState
-                  scene="templates"
-                  title={t("templates.needsTitle", { field: words.fieldName(leftOut[0]) })}
-                  description={t("templates.needsLine", {
-                    field: words.fieldName(leftOut[0]),
-                    company,
-                  })}
-                  compact
-                />
-              ) : !settings.measure && base?.shape !== "TABLE" ? (
-                <div
-                  className="flex flex-1 flex-col items-center justify-center gap-1 text-center"
-                  data-test="editor-scratch"
-                >
-                  <p className="text-card-title text-primary">{t("scratch.title")}</p>
-                  <p className="text-body text-secondary">{t("scratch.line")}</p>
-                  <p className="text-body text-tertiary">{t("scratch.shows")}</p>
-                </div>
-              ) : (
-                <>
-                  {leftOut.length > 0 ? (
-                    <p className="mb-3 rounded-tint bg-mist px-3 py-2 text-label font-normal text-secondary">
-                      {t("templates.leftOut", { field: words.fieldName(leftOut[0]), company })}
-                    </p>
-                  ) : null}
-                  <ReportPreview
-                    run={run}
-                    definition={definition}
-                    chartTitle={tReports("card.noData.title")}
-                    noDataLine={(reason) => tReports(`card.noData.reasons.${reason}`)}
+            {/* The card hugs the report; the grey stage shows under a short one. */}
+            <div className="scroll-thumb ml-5 min-w-0 flex-1 overflow-y-auto pb-1">
+              <div className="flex flex-col rounded-card bg-card p-6 shadow-report">
+                <ReportSentence settings={settings} words={words} today={today} />
+                <hr className="my-4 border-divider" />
+                {cannot ? (
+                  <EmptyState
+                    scene="templates"
+                    title={t("templates.needsTitle", { field: words.fieldName(leftOut[0]) })}
+                    description={t("templates.needsLine", {
+                      field: words.fieldName(leftOut[0]),
+                      company,
+                    })}
+                    compact
                   />
-                </>
-              )}
+                ) : !settings.measure && base?.shape !== "TABLE" ? (
+                  <div
+                    className="flex flex-col items-center justify-center gap-1 py-16 text-center"
+                    data-test="editor-scratch"
+                  >
+                    <p className="text-card-title text-primary">{t("scratch.title")}</p>
+                    <p className="text-body text-secondary">{t("scratch.line")}</p>
+                    <p className="text-body text-tertiary">{t("scratch.shows")}</p>
+                  </div>
+                ) : (
+                  <>
+                    {leftOut.length > 0 ? (
+                      <p className="mb-3 rounded-tint bg-mist px-3 py-2 text-label font-normal text-secondary">
+                        {t("templates.leftOut", { field: words.fieldName(leftOut[0]), company })}
+                      </p>
+                    ) : null}
+                    <ReportPreview
+                      run={run}
+                      definition={definition}
+                      chartTitle={tReports("card.noData.title")}
+                      noDataLine={(reason) => tReports(`card.noData.reasons.${reason}`)}
+                    />
+                  </>
+                )}
+              </div>
             </div>
           </>
         )}
       </div>
 
-      <ConfirmCancelModal
-        isOpen={leaving}
+      <SaveBeforeLeavingDialog
+        open={leaving}
         title={t("leave.title")}
         description={t("leave.line", { name: shownName })}
-        cancelText={t("leave.keep")}
-        confirmText={t("leave.save")}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={() => {
+        saving={saving}
+        onKeepEditing={() => setLeaving(false)}
+        onSaveAndLeave={() => {
           setLeaving(false);
           save();
+        }}
+        onLeaveWithoutSaving={() => {
+          setLeaving(false);
+          onClose();
         }}
       />
     </div>
@@ -519,7 +535,12 @@ const ReportPreview: React.FC<{
       data-test="editor-report"
     >
       <ReportChart chart={built} size="window" />
-      {built.kind !== "TABLE" ? <ReportTable table={tableOf(result)} size="window" /> : null}
+      {built.kind !== "TABLE" ? (
+        <div className="flex flex-col gap-2">
+          <ReportWindowTable result={result} chart={built} accent />
+          <ReportWindowTotal result={result} chart={built} />
+        </div>
+      ) : null}
     </div>
   );
 };

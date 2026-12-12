@@ -20,7 +20,7 @@ import type { RecipientSpec } from "@/models/automations";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
@@ -63,7 +63,7 @@ export function RequestDocumentsDialog({
   onSentAction: () => void;
 }) {
   const t = useTranslations("signing");
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   const choices = React.useMemo(
     () => (replacing ? [replacing] : documents.filter((d) => !d.signedAt)),
     [replacing, documents],
@@ -92,7 +92,7 @@ export function RequestDocumentsDialog({
     if (picked.length === 1 && !other) {
       const d = picked[0];
       if (d.expiresOn && isFlagged(d)) {
-        const date = formatDate(d.expiresOn, { style: "medium" });
+        const date = shortDates.date(d.expiresOn);
         return d.expiryState === "EXPIRED"
           ? t("requests.noteExpired", { what: whatOf(d), date })
           : t("requests.noteExpires", { what: whatOf(d), date });
@@ -156,7 +156,7 @@ export function RequestDocumentsDialog({
           <DialogDescription className="truncate">
             {replacing
               ? replacing.expiresOn
-                ? t("requests.fileExpires", { name: replacing.name, date: formatDate(replacing.expiresOn, { style: "medium" }) })
+                ? t("requests.fileExpires", { name: replacing.name, date: shortDates.date(replacing.expiresOn) })
                 : replacing.name
               : t("requests.from", { name: person.name })}
           </DialogDescription>

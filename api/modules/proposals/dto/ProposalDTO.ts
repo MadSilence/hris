@@ -1,3 +1,5 @@
+import type { Words } from "@/models/proposals/proposalWords";
+
 export type ProposalStatus = "PROPOSED" | "APPLYING" | "APPLIED" | "FAILED" | "DISMISSED" | "EXPIRED" | "STALE";
 
 /** A proposal as Java keeps it: the operation, its arguments, and the preview the person was shown. */
@@ -17,18 +19,21 @@ export type ProposalDTO = {
 };
 
 /** One row of a card: who or what, from what, to what. */
-export type ProposalChange = { name: string; from: string; to: string };
+export type ProposalChange = { name: Words; from: Words; to: Words };
 
 /**
  * What the card shows and what applying re-checks. `fingerprint` is the state the preview was computed from; when it
  * differs at Apply, the world moved and the proposal is stale.
  */
 export type ProposalPreview = {
-  title: string;
+  title: Words;
   changes: ProposalChange[];
-  from?: string;
-  warnings?: string[];
-  /** Set when the person may not apply it at all: the card says so and offers no Apply. */
+  from?: Words;
+  warnings?: Words[];
+  /**
+   * Set when the person may not apply it at all. Never stored or drawn: the model reads it as the tool's refusal, in
+   * English, and says it in the person's words.
+   */
   blocked?: string;
   fingerprint: string;
 };

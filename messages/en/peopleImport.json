@@ -164,6 +164,6 @@
     "openPeople": "Open people",
     "seeLogs": "See it in the logs",
     "sending": "Sending…",
-    "inviteCreated": "Invite the {count, plural, one {# Person} other {# People}} Created"
+    "inviteCreated": "Invite the {count, plural, one {# person} other {# people}} created"
   }
 }

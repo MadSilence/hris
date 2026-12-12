@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { cn } from "@/lib/cn";
 import { useReports } from "../hooks";
 import {
   categorySlug,
@@ -28,6 +29,7 @@ import { ReadyReportCard, SavedReportCard, useReadyReports } from "./readyCards"
 import { ReportNumbers } from "./ReportNumbers";
 import { CardGrid, ReportSection } from "./ReportSection";
 import { isMine, SavedReportsTab } from "./SavedReportsTab";
+import { useSectionInView } from "./useInView";
 
 type SectionId = "PINNED" | ReportCategory;
 
@@ -46,7 +48,6 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
   const t = useTranslations("reports");
   const ready = useReadyReports();
   const { pins } = usePinnedReports();
-  const [active, setActive] = React.useState<SectionId | null>(null);
   const searching = query.trim().length > 0;
 
   const byKey = React.useMemo(() => new Map(ready.reports.map((r) => [r.key, r])), [ready.reports]);
@@ -57,9 +58,9 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
     .filter((s) => !searching || s.reports.length > 0);
   const showPinned = !searching && pinnedItems.length > 0;
   const chips: SectionId[] = [...(showPinned ? (["PINNED"] as const) : []), ...sections.map((s) => s.category)];
+  const inView = useSectionInView(chips.map(sectionAnchor));
 
   const goTo = (id: SectionId) => {
-    setActive(id);
     document.getElementById(sectionAnchor(id))?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -80,17 +81,23 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
         />
       ) : (
         <>
-          <nav
-            aria-label={t("overview.chipsLabel")}
-            className="sticky top-0 z-20 -mx-1 flex gap-2 overflow-x-auto bg-page px-1 py-2"
-          >
-            {chips.map((id) => (
-              <FilterChip key={id} selected={active === id} noCheck onClick={() => goTo(id)}>
-                {id === "PINNED" ? <Icon icon={PinIcon} size="sm" className="size-3.5" /> : null}
-                {t(`categories.${id}.name`)}
-              </FilterChip>
-            ))}
-          </nav>
+          {/* The chips stay on top while the page scrolls; the cards fade out under them rather than meet a hard edge. */}
+          <div className="sticky top-0 z-20 -mx-1 bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-page after:to-transparent after:content-['']">
+            <nav aria-label={t("overview.chipsLabel")} className="flex gap-2 overflow-x-auto px-1 py-2">
+              {chips.map((id) => (
+                <FilterChip
+                  key={id}
+                  selected={inView === sectionAnchor(id)}
+                  noCheck
+                  onClick={() => goTo(id)}
+                  className={cn("leading-5", inView !== sectionAnchor(id) && "text-secondary")}
+                >
+                  {id === "PINNED" ? <Icon icon={PinIcon} size="sm" className="size-3.5" /> : null}
+                  {t(`categories.${id}.name`)}
+                </FilterChip>
+              ))}
+            </nav>
+          </div>
           <div className="flex flex-col gap-7">
             {showPinned ? (
               <ReportSection id={sectionAnchor("PINNED")} name={t("categories.PINNED.name")} line={t("categories.PINNED.line")}>
@@ -134,6 +141,11 @@ const OverviewTab: React.FC<{ query: string; onClearSearch: () => void }> = ({ q
   );
 };
 
+/** A tab's count: quieter and smaller than its label. */
+const TabCount: React.FC<{ count: number }> = ({ count }) => (
+  <span className="text-hint leading-5 font-medium text-tertiary tabular-nums">{count}</span>
+);
+
 /**
  * Sidebar → Company → Reports: the title, the three tabs with the search beside them, and Overview under them.
  * "New report" waits for the builder; until it exists the page has no button that goes nowhere.
@@ -159,8 +171,14 @@ export const ReportsOverview: React.FC<{ onNewReport?: () => void }> = ({ onNewR
         <div className="flex items-center justify-between gap-6">
           <TabsList>
             <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
-            <TabsTrigger value="mine">{t("tabs.mine", { count: mine })}</TabsTrigger>
-            <TabsTrigger value="shared">{t("tabs.shared", { count: shared })}</TabsTrigger>
+            <TabsTrigger value="mine" className="gap-1.5">
+              {t("tabs.mine")}
+              <TabCount count={mine} />
+            </TabsTrigger>
+            <TabsTrigger value="shared" className="gap-1.5">
+              {t("tabs.shared")}
+              <TabCount count={shared} />
+            </TabsTrigger>
           </TabsList>
           <SearchBox
             value={query}

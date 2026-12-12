@@ -109,4 +109,12 @@ describe("DeleteRoleModal", () => {
       screen.getByText(/may lose access to systems and workflows/i),
     ).toBeInTheDocument();
   });
+
+  it("says the role's assignment rules are removed with it", () => {
+    renderModal({
+      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1 },
+    });
+
+    expect(screen.getByText("1 assignment rule will be removed.")).toBeInTheDocument();
+  });
 });

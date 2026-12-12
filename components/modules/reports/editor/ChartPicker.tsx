@@ -31,6 +31,8 @@ export const CHART_ICONS: Record<ChartKind, IconSvgElement> = {
   TABLE: Table01Icon,
 };
 
+const SAMPLE_NUMBER = "12";
+
 /** Picture buttons, one per chart that fits — never a dropdown. The picked one wears the accent. */
 export const ChartPicker: React.FC<{
   charts: ChartKind[];
@@ -59,7 +61,14 @@ export const ChartPicker: React.FC<{
                   : "border-divider bg-card text-secondary hover:border-strong hover:bg-subtle",
               )}
             >
-              <Icon icon={CHART_ICONS[chart]} size="md" />
+              {chart === "NUMBER" ? (
+                // A number is drawn as one: a figure says it better than a chart's icon.
+                <span aria-hidden className="font-heading text-widget-title leading-6 font-semibold">
+                  {SAMPLE_NUMBER}
+                </span>
+              ) : (
+                <Icon icon={CHART_ICONS[chart]} size="lg" />
+              )}
               <span className="max-w-full truncate">{t(`charts.${chart}`)}</span>
             </button>
           );

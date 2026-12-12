@@ -8,8 +8,8 @@
   },
   "tabs": {
     "overview": "Overview",
-    "mine": "Mine {count}",
-    "shared": "Shared with me {count}"
+    "mine": "Mine",
+    "shared": "Shared with me"
   },
   "search": {
     "label": "Search reports",
@@ -436,11 +436,15 @@
       "title": "Delete “{name}”?",
       "line": "People it is shared with lose it too. This can’t be undone.",
       "confirm": "Delete report",
-      "done": "Report deleted"
+      "done": "Report deleted",
+      "lineUnshared": "This can’t be undone."
     }
   },
   "shared": {
     "emptyTitle": "Nothing shared with you yet",
     "emptyLine": "Reports shared with you show up here."
+  },
+  "share": {
+    "readyCopy": "You share your own copy. The ready report stays as it is."
   }
 }

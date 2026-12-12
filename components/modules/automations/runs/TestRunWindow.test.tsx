@@ -131,7 +131,7 @@ describe("the test run window", () => {
     show();
     expect(await screen.findByLabelText("Try it on")).toHaveValue("request:1");
     expect(screen.getByText("A real request from the last 30 days.")).toBeInTheDocument();
-    expect(screen.getByText("Pick a request and their manager's answer, then run the test.")).toBeInTheDocument();
+    expect(screen.getByText("Pick a request and their manager’s answer, then run the test.")).toBeInTheDocument();
 
     const first = screen.getByRole("radiogroup", { name: "Step 1: what does their manager do?" });
     const second = screen.getByRole("radiogroup", { name: "Step 2B: what does their manager do?" });
@@ -177,7 +177,7 @@ describe("the test run window", () => {
     show();
     await screen.findByLabelText("Try it on");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run test" })));
-    expect(await screen.findByText("We couldn't run the test. Nothing was sent.")).toBeInTheDocument();
+    expect(await screen.findByText("We couldn’t run the test. Nothing was sent.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 

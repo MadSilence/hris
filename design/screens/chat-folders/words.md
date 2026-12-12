@@ -1,0 +1,109 @@
+# chat-folders — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## CF1-NameNewFolder
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- 5
+- New folder
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- People
+- Who in Design is out next week?
+- Three people in Design are out next week, 7–11 Dec.
+- AL
+- Anna Lee
+- Annual leave
+- Mon 7 – Fri 11 Dec
+- EB
+- Emma Brown
+- from Tue 8 Dec · back 4 Jan
+- LG
+- Lucy Green
+- Personal day
+- Wed 9 Dec
+- Open in Calendar
+- Ask Anna’s manager to plan cover for the Atlas launch
+- Here’s a message to Sarah Wilson, Anna’s manager. Nothing is sent until you press Send.
+- Drafted by AI — review before sending
+- To
+- SW
+- Sarah Wilson
+- Hi Sarah, Anna is on annual leave 7–11 Dec, the week of the Atlas launch. Could you plan who covers her design reviews that week? Thanks, Kate
+- Edit
+- Send
+- About: People · 20
+- Ask, search or tell noddo what to do
+
+## CF2-FolderMenu
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- People
+- Who in Design is out next week?
+- Three people in Design are out next week, 7–11 Dec.
+- AL
+- Anna Lee
+- Annual leave
+- Mon 7 – Fri 11 Dec
+- EB
+- Emma Brown
+- from Tue 8 Dec · back 4 Jan
+- LG
+- Lucy Green
+- Personal day
+- Wed 9 Dec
+- Open in Calendar
+- Ask Anna’s manager to plan cover for the Atlas launch
+- Here’s a message to Sarah Wilson, Anna’s manager. Nothing is sent until you press Send.
+- Drafted by AI — review before sending
+- To
+- SW
+- Sarah Wilson
+- Hi Sarah, Anna is on annual leave 7–11 Dec, the week of the Atlas launch. Could you plan who covers her design reviews that week? Thanks, Kate
+- Edit
+- Send
+- About: People · 20
+- Ask, search or tell noddo what to do
+- Rename
+- Delete folder

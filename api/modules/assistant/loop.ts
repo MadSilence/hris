@@ -93,12 +93,30 @@ const resultText = (value: unknown, limit: number): string => {
   return `${text.slice(0, limit)}… [cut: the result was ${text.length} characters; ask for less]`;
 };
 
-/** A proposal a propose tool stored: the card the panel draws. */
+type ProposalResult = { id?: unknown; summary?: unknown; card?: unknown; edit?: ProposalEdit };
+
+/** A proposal a propose tool stored: the card the panel draws, in keys the reader's language words. */
 const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: ProposalEdit } | null => {
   if (typeof value !== "object" || value === null || !("proposal" in value)) return null;
-  const p = (value as { proposal?: { id?: unknown; summary?: unknown; edit?: ProposalEdit } }).proposal;
+  const p = (value as { proposal?: ProposalResult }).proposal;
   if (!p || typeof p.id !== "string") return null;
-  return { id: p.id, summary: p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}) };
+  return { id: p.id, summary: p.card ?? p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}) };
+};
+
+/** A photo's address is for the drawn answer: the model has no use for it and every row would pay for it. */
+const withoutFaces = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(withoutFaces);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "avatarUrl").map(([key, v]) => [key, withoutFaces(v)]));
+};
+
+/** The model reads a proposal in English words; the card's keys and the edit are the panel's. */
+const forModel = (raw: unknown): unknown => {
+  const value = withoutFaces(raw);
+  if (typeof value !== "object" || value === null || !("proposal" in value)) return value;
+  const { proposal, ...rest } = value as { proposal: ProposalResult };
+  const { card: _card, edit: _edit, ...kept } = proposal ?? {};
+  return { ...rest, proposal: kept };
 };
 
 const refusedBy = (error: unknown): { code: string; params?: string[] } | null =>
@@ -147,6 +165,9 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
   const runs: ToolRun[] = [];
   const blockContext = { personId: start.context.personId, today: start.context.today };
   const state: { outcome: TurnOutcome; stop: StopReason | null } = { outcome: "DONE", stop: null };
+  // An answer opens with its sentence; a round that only drew blocks is asked once more for it.
+  let spoke = false;
+  let askedForLead = false;
   const end = (why: StopReason, how: TurnOutcome = "STOPPED") => {
     state.stop = why;
     state.outcome = how;
@@ -255,8 +276,13 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       // Words written before reading more are the model thinking aloud, not the answer; only the last words are.
       const final = message.stop_reason !== "tool_use" || calls.every((c) => c.name === SHOW_TOOL_NAME);
       const said = textOf(message.content);
-      if (final && said) emit({ type: "text", text: said });
+      if (final && said) {
+        emit({ type: "text", text: said });
+        spoke = true;
+      }
       if (message.stop_reason !== "tool_use") break;
+      const wantsLead = final && !spoke && !askedForLead;
+      if (wantsLead) askedForLead = true;
 
       const results: ToolResultBlockParam[] = [];
       for (const call of calls) {
@@ -277,7 +303,11 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           if (shown.length > 0) emit({ type: "blocks", blocks: shown });
           const partial = partialOf(call.input as ShowInput);
           if (partial) emit({ type: "partial", text: partial });
-          results.push({ type: "tool_result", tool_use_id: call.id, content: "Shown." });
+          results.push({
+            type: "tool_result",
+            tool_use_id: call.id,
+            content: wantsLead ? "Shown. Now write the answer's one lead sentence, the key words in bold; it goes above the block." : "Shown.",
+          });
           continue;
         }
         if (proposing.has(call.name) && proposals >= MAX_PROPOSALS) {
@@ -297,7 +327,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
             question: input.question,
           };
           const value = await withTurn(turn, () =>
-            withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input)),
+            withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input), start.context.personId),
           );
           runs.push({ name: call.name, input: call.input, value });
           const proposal = proposalIn(value);
@@ -312,7 +342,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           results.push({
             type: "tool_result",
             tool_use_id: call.id,
-            content: resultText(value, start.limits.toolResultChars),
+            content: resultText(forModel(value), start.limits.toolResultChars),
             ...(isOperationError(value) ? { is_error: true } : {}),
           });
         } catch (error) {
@@ -324,7 +354,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       const answer: StoredMessage = { role: "user", content: results };
       messages.push(answer as MessageParam);
       unstored = [answer];
-      if (state.stop || final) break;
+      if (state.stop || (final && !wantsLead)) break;
     }
   } catch (error) {
     if (signal.aborted || (error instanceof Error && error.name === "AbortError") || error instanceof Anthropic.APIUserAbortError) {

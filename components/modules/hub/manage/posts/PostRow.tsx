@@ -51,7 +51,7 @@ export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "pu
         }
       />
     );
-  return <StatusBadge status="draft" label={t("manage.status.draft")} className="border-disabled bg-transparent text-secondary" />;
+  return <StatusBadge status="draft" label={t("manage.status.draft")} />;
 };
 
 /** The row menu's acts: immediate ones with an Undo toast; Duplicate and Delete confirm first. */

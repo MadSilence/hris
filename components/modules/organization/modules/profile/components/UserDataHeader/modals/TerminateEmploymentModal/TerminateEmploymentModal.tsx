@@ -65,6 +65,10 @@ export type TerminateSubmission = {
   note: string | null;
   /** Whom the leaver's decisions go to; a null group goes to its default. */
   reassign: LeaverReassignment;
+  /** Nobody is told until it is announced, or until it takes effect. */
+  confidential: boolean;
+  /** The walk-out: sign-in ends now, everything else on its date. */
+  endAccessNow: boolean;
 };
 
 export interface TerminateEmploymentModalProps {
@@ -101,6 +105,8 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
   const [regrettable, setRegrettable] = useState(false);
   const [note, setNote] = useState("");
   const [reassign, setReassign] = useState<LeaverReassignmentChoice>(NO_REASSIGNMENT);
+  const [confidential, setConfidential] = useState(false);
+  const [endAccessNow, setEndAccessNow] = useState(false);
   const [tried, setTried] = useState(false);
 
   useEffect(() => {
@@ -112,6 +118,8 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
     setRegrettable(false);
     setNote("");
     setReassign(NO_REASSIGNMENT);
+    setConfidential(false);
+    setEndAccessNow(false);
   }, [isOpen]);
 
   const { data: impact, isLoading: impactLoading } = useQuery<TerminationImpactDTO>({
@@ -141,6 +149,8 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
         policiesTo: reassign.policiesTo?.id ?? null,
         processesTo: reassign.processesTo?.id ?? null,
       },
+      confidential,
+      endAccessNow,
     });
   };
 
@@ -227,6 +237,33 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
             />
           </div>
 
+          {/* Who is told and when access ends: decided now, with the termination, not after it. */}
+          <div className="flex items-center justify-between gap-4 rounded-control border border-divider px-3 py-2.5">
+            <div>
+              <Label htmlFor="termination-confidential" className="text-body">{t("profile.terminate.confidential")}</Label>
+              <p className="text-hint text-tertiary">{t("profile.terminate.confidentialHint")}</p>
+            </div>
+            <Switch
+              id="termination-confidential"
+              checked={confidential}
+              disabled={isLoading}
+              onCheckedChange={setConfidential}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-control border border-divider px-3 py-2.5">
+            <div>
+              <Label htmlFor="termination-end-access" className="text-body">{t("profile.terminate.endAccessNow")}</Label>
+              <p className="text-hint text-tertiary">{t("profile.terminate.endAccessNowHint")}</p>
+            </div>
+            <Switch
+              id="termination-end-access"
+              checked={endAccessNow}
+              disabled={isLoading}
+              onCheckedChange={setEndAccessNow}
+            />
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="termination-note">{t("profile.terminate.note")}<OptionalMark /></Label>
             <Textarea
@@ -256,7 +293,14 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
               <ul className="space-y-1 text-body text-status-pending-text">
                 {/* The change lands the day after the last working day, so a last day of today reads "the end of
                     today", not "now". */}
-                {impact?.effectiveOn && impact.effectiveOn >= today() ? (
+                {impact?.effectiveOn && impact.effectiveOn >= today() && endAccessNow ? (
+                  <li>
+                    {t.rich("profile.terminate.impact.accessNow", {
+                      date: formatDisplayDate(impact.effectiveOn, { style: "medium" }),
+                      b: (chunks) => <strong>{chunks}</strong>,
+                    })}
+                  </li>
+                ) : impact?.effectiveOn && impact.effectiveOn >= today() ? (
                   <li>
                     {t.rich("profile.terminate.impact.until", {
                       date: formatDisplayDate(impact.effectiveOn, { style: "medium" }),
@@ -266,6 +310,15 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
                 ) : (
                   <li>{t("profile.terminate.impact.now")}</li>
                 )}
+                {/* With the effects applied at once there is nothing left to hold: the server announces it. */}
+                {confidential && impact?.effectiveOn && impact.effectiveOn >= today() ? (
+                  <li>
+                    {t.rich("profile.terminate.impact.confidential", {
+                      date: formatDisplayDate(impact.effectiveOn, { style: "medium" }),
+                      b: (chunks) => <strong>{chunks}</strong>,
+                    })}
+                  </li>
+                ) : null}
                 <li>{t("profile.terminate.impact.roles", { count: impact?.rolesToRevoke ?? 0 })}</li>
                 <li>{t("profile.terminate.impact.policies", { count: impact?.policyAssignmentsToEnd ?? 0 })}</li>
                 <li>

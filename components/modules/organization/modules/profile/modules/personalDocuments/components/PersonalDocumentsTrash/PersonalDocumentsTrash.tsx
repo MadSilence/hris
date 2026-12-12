@@ -2,6 +2,7 @@
 
 import { Checkbox } from "@/components/desact/checkbox";
 import { SelectionBar } from "@/components/ui/SelectionBar";
+import { useAskAboutSelection } from "@/components/modules/assistant";
 import { cn } from "@/lib/cn";
 import { batchDocumentsAction } from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/batchDocumentsAction";
 import { FC, useCallback, useState } from "react";
@@ -99,6 +100,7 @@ export const PersonalDocumentsTrash: FC<{
 
   // Bulk selection in the trash: restore or erase several at once.
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const askAboutPicked = useAskAboutSelection("documents", picked.size);
   const [purgeMany, setPurgeMany] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
   const clearPicked = useCallback(() => setPicked(new Set()), []);
@@ -166,6 +168,7 @@ export const PersonalDocumentsTrash: FC<{
         <SelectionBar
           count={pickedRows.length}
           onClear={clearPicked}
+          onAskNoddo={askAboutPicked}
           actions={[
             { key: "restore", label: tCommon("actions.restore"), icon: ArrowTurnBackwardIcon, onClick: () => void batch("restore") },
             { key: "purge", label: t("documents.trash.deleteForever"), icon: Delete02Icon, danger: true, onClick: () => setPurgeMany(true) },

@@ -4,7 +4,10 @@ export const CARD_W = 240;
 export const CARD_H = 120;
 /** A name on two lines adds one line to the card. */
 export const CARD_H_TWO_LINES = 142;
-export const PICKED_W = 360;
+/** Wide enough for the manager's full name and Change on one line. */
+export const PICKED_W = 358;
+/** A department's, a team's or the company's card. */
+export const UNIT_W = 238;
 
 /** The name's room on a card: 240 less the padding, the avatar and its gap, and the corner kept for a tag. */
 const NAME_ROOM = 240 - 2 * 16 - 32 - 10 - 44;

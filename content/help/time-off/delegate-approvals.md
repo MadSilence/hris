@@ -5,12 +5,12 @@ summary: Let a colleague answer the time off requests waiting on you while you a
 audience: [manager, admin]
 routes: ["/preferences"]
 keywords: [delegate, delegation, away, vacation cover, stand-in, out of office, approvals]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 If you approve other people's time off, you can make sure requests do not wait for you while you are away. Open [My preferences](/preferences) and find the **Delegate approvals** section.
 
-A delegation covers time off approvals only. Tasks and other work assigned to you are not passed on.
+A delegation covers approvals: time off requests and the approvals automations ask of you. Other tasks assigned to you are not passed on.
 
 ## Automatic delegation during your own leave
 

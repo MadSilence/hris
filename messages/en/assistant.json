@@ -181,7 +181,10 @@
     "rename": "Rename",
     "moveToFolder": "Move to folder",
     "newFolder": "New folder",
-    "newFolderName": "New folder {number}",
+    "deleteFolder": "Delete folder",
+    "folderDeleted": "Folder deleted",
+    "renameFolder": "Rename the folder",
+    "folderMore": "More for {name}",
     "outOfFolder": "Out of the folder",
     "delete": "Delete",
     "deleteTitle": "Delete this chat?",
@@ -217,7 +220,27 @@
         "example": "Tell me when someone’s probation ends"
       }
     },
-    "noChatsYet": "Your chats will appear here."
+    "noChatsYet": "Your chats will appear here.",
+    "forYouCards": {
+      "approvals": {
+        "title": "{count, plural, one {# request waits for you} other {# requests wait for you}}",
+        "line": "{names}",
+        "link": "Review them",
+        "ask": "Show me the time-off requests waiting for me"
+      },
+      "overdue": {
+        "title": "{count, plural, one {# task is past due} other {# tasks are past due}}",
+        "line": "{first}",
+        "link": "Go through them",
+        "ask": "Which of my tasks are past due?"
+      },
+      "nextDue": {
+        "title": "Next due: {date}",
+        "line": "{title}",
+        "link": "See what is due",
+        "ask": "What tasks do I have coming up?"
+      }
+    }
   },
   "preview": {
     "working": "Checking time off for 6 people in Design",
@@ -331,7 +354,6 @@
       "people": "Open in People"
     },
     "showAll": "Show all {count} in People",
-    "showAllCalendar": "Show all {count} in Calendar",
     "hidden": "{count, plural, one {# more you can’t see} other {# more you can’t see}}",
     "person": {
       "manager": "Manager",
@@ -453,5 +475,61 @@
       "sentTo": "Request sent to {name}",
       "from": "From"
     }
+  },
+  "proposal": {
+    "title": {
+      "timeOffRequest": "Request {hasPolicy, select, yes {{policy}} other {time off}} for {name}",
+      "timeOffDecision": "{decision, select, APPROVE {Approve} other {Reject}} {hasType, select, yes {{type}} other {time off}} for {hasName, select, yes {{name}} other {a colleague}}",
+      "profileUpdate": "Update {name}'s profile",
+      "assignment": "Assign {count, plural, =1 {{name}} other {# people}} to {hasTarget, select, yes {{target}} other {{noun, select, team {the team} department {the department} office {the office} legal_entity {the legal entity} job {the job} holiday_calendar {the holiday calendar} other {the time-off policy}}}}",
+      "automation": "Create the automation “{name}”, switched off",
+      "attendanceEntry": "Log {duration} of work on {date}",
+      "report": "Save the report “{name}”",
+      "task": "Create the task “{title}”"
+    },
+    "row": {
+      "dates": "Dates",
+      "duration": "Duration",
+      "status": "Status",
+      "balance": "{hasPolicy, select, yes {{policy} balance} other {Balance}}",
+      "balanceFrom": "{hasPolicy, select, yes {{policy} balance} other {Balance}} from {date}",
+      "trigger": "Trigger",
+      "steps": "Steps",
+      "matching": "People it matches now",
+      "time": "Time",
+      "loggedOn": "Logged on {date}",
+      "name": "Name",
+      "all": "All",
+      "about": "About",
+      "assignee": "Who does it",
+      "due": "Due"
+    },
+    "value": {
+      "date": "{date}",
+      "amount": "{unit, select, working {{count, plural, one {# working day} other {# working days}}} other {{count, plural, one {# day} other {# days}}}}",
+      "datesAmount": "{dates} ({unit, select, working {{count, plural, one {# working day} other {# working days}}} other {{count, plural, one {# day} other {# days}}}})",
+      "status": "{status, select, PENDING {Pending} APPROVED {Approved} CANCELLATION_PENDING {Cancellation pending} REJECTED {Rejected} CANCELLED {Cancelled} other {{status}}}",
+      "yesNo": "{value, select, yes {Yes} other {No}}",
+      "noun": "{noun, select, team {The team} department {The department} office {The office} legal_entity {The legal entity} job {The job} holiday_calendar {The holiday calendar} other {The time-off policy}}",
+      "trigger": "{trigger, select, PERSON_HIRED {A person is hired} TERMINATION_SCHEDULED {A leave is scheduled} LAST_WORKING_DAY_ARRIVES {A last working day arrives} DATE_OFFSET {A date comes round} JOINS_SEGMENT {A person joins a group} FIELD_CHANGED {A field changes} EVENT {Something happens} SCHEDULE {On a schedule} other {None}}",
+      "you": "You"
+    },
+    "warning": {
+      "belowZero": "This takes the balance below zero.",
+      "nothingToTake": "These dates charge no days: there is nothing to take off.",
+      "alreadyOff": "You already have time off on some of these dates; it may not be sent.",
+      "alsoOff": "Also off: {name} ({dates}).",
+      "approveBelowZero": "Approving takes the balance below zero.",
+      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} other {cannot take it}}.",
+      "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
+      "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
+      "narrowed": "Some fields limit this report to the people you may see them on."
+    }
+  },
+  "proposalPage": {
+    "title": "A change waiting for you",
+    "byClient": "{client} prepared this outside noddo. Nothing changes until you apply it here.",
+    "byUnknown": "An assistant you connected prepared this outside noddo. Nothing changes until you apply it here.",
+    "byPanel": "noddo prepared this in a chat. Nothing changes until you apply it."
   }
 }

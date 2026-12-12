@@ -70,6 +70,9 @@ describe("ReportWindow", () => {
     const total = screen.getByRole("dialog").querySelector("[data-slot='report-total']") as HTMLElement;
     expect(within(total).getByText("Total · 4 groups")).toBeInTheDocument();
     expect(within(total).getByText("120")).toBeInTheDocument();
+    // Outside the scrolling body: it never floats over the table's last rows.
+    expect(total.closest("[data-slot='report-window-table']")).toBeNull();
+    expect(total.closest(".overflow-y-auto")).toBeNull();
   });
 
   it("explains how the measure is counted when pointed at", () => {

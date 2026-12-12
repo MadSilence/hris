@@ -14,7 +14,8 @@
     "saving": "Saving…",
     "rename": "Rename {name}",
     "nameLabel": "Report name",
-    "close": "Close"
+    "close": "Close",
+    "readyCopy": "Your copy of a ready report. The ready report stays as it is."
   },
   "tools": {
     "label": "Tools",
@@ -200,9 +201,7 @@
   },
   "leave": {
     "title": "Save your changes?",
-    "line": "You changed {name}. Save the changes before you leave.",
-    "keep": "Keep editing",
-    "save": "Save and leave"
+    "line": "You changed {name}. Save the changes before you leave."
   },
   "saved": "Report saved",
   "saveFailed": "We couldn’t save the report. Your changes are kept",
@@ -216,5 +215,7 @@
     "title": "This report did not load",
     "line": "Nothing is lost. Try again in a moment.",
     "retry": "Try again"
-  }
+  },
+  "savedToMine": "Saved to Mine",
+  "pickDate": "Pick a date"
 }

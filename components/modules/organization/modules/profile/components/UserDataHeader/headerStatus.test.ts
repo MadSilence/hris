@@ -29,6 +29,18 @@ describe("nameStatusOf", () => {
       .toEqual({ kind: "lastDay", date: "2026-11-30" });
   });
 
+  // The server sends a confidential termination only to those who may terminate; they see it even without processes.
+  it("says Last day, marked confidential, for a termination held in confidence", () => {
+    const held = { lastWorkingDay: "2026-11-30", effectiveOn: "2026-12-01" };
+    expect(nameStatusOf({ ...active, confidentialTermination: held }, { current: leave({}), next: null }, today, undefined,
+      { seesProcesses: false, processes: [] }))
+      .toEqual({ kind: "lastDay", date: "2026-11-30", confidential: true });
+  });
+
+  it("says nothing of a confidential termination to a reader the server sent none", () => {
+    expect(nameStatusOf({ ...active, confidentialTermination: undefined }, null, today)).toBeNull();
+  });
+
   it("says Back on the first working day after the request's own end, in the policy's colour", () => {
     // The request ends Fri 20 Nov: back Mon 23 Nov, not "Off until Fri 20 Nov".
     expect(nameStatusOf(active, { current: leave({ endDate: "2026-11-19", requestEndDate: "2026-11-20" }), next: null }, today))

@@ -32,7 +32,8 @@ export const HomeContainer: React.FC = () => {
 
   const role = homeRoleOf(access);
   const stored = useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
-  const available = useMemo(() => homeWidgetsFor(access, stored), [access, stored]);
+  const attendanceTracked = settings.data?.attendanceTracked;
+  const available = useMemo(() => homeWidgetsFor(access, stored, { attendanceTracked }), [access, stored, attendanceTracked]);
   const placed = useMemo(() => arrangeHome(available, stored, role), [available, stored, role]);
   // The person's own header, else the company's default from Appearance — the backend has already decided which.
   const header: HomeHeaderStyle = settings.data?.homeHeader === "LIGHT" ? "LIGHT" : "COLOUR";

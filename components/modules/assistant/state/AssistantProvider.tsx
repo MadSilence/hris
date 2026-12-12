@@ -4,7 +4,8 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import type { AttachedFile, ChatContext, ChatOrigin, SelectionNoun } from "../model/types";
-import { chatStoreFor, type ChatState, type ChatStore } from "../store/chatStore";
+import { type ChatState, type ChatStore } from "../store/chatStore";
+import { chatStoreFor } from "../store/chatStoreFor";
 import { isChatScreen, originOf } from "./pageContext";
 
 /** What a page tells noddo about itself beyond its address — the list's count, the open record's name. */
@@ -33,6 +34,8 @@ type AssistantValue = {
   dismissContext: () => void;
   origin: ChatOrigin;
   setPageFacts: (facts: PageFacts | null) => void;
+  /** A refusal shown in the page's place counts itself in and out: while one shows, noddo speaks as on Home. */
+  withholdPage: () => () => void;
   setSelection: (selection: Selection | null) => void;
   /** The Chat screen is all AI: no tab, no panel. */
   onChatScreen: boolean;
@@ -48,8 +51,15 @@ const OPEN_KEY = "noddo.aiPanel.open";
 export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
-  const { userId } = useCurrentUser();
-  const store = React.useMemo(() => (userId ? chatStoreFor(userId) : null), [userId]);
+  const { userId, impersonating } = useCurrentUser();
+  // Acting as somebody never reads their chats: the server refuses it, and nothing here asks.
+  const store = React.useMemo(() => (userId && !impersonating ? chatStoreFor(userId) : null), [userId, impersonating]);
+  React.useEffect(() => {
+    if (!store) return;
+    const leave = () => store.flush();
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [store]);
 
   // Open stays open across pages and a reload in this tab; a new tab starts closed.
   const [open, setOpenState] = React.useState(false);
@@ -87,17 +97,24 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     [setOpen],
   );
 
+  // A page the reader may not open is no page to ask about: its address names it, but nothing of it shows.
+  const [withheld, setWithheld] = React.useState(0);
+  const withholdPage = React.useCallback(() => {
+    setWithheld((n) => n + 1);
+    return () => setWithheld((n) => n - 1);
+  }, []);
+  const origin: ChatOrigin = withheld > 0 ? "home" : originOf(pathname);
+
   const askInChat = React.useCallback(
     (text: string, files: AttachedFile[] = []) => {
-      const handed: Pending = { text, files, context: { kind: "page", origin: originOf(pathname), page: originOf(pathname) }, for: "chat" };
+      const handed: Pending = { text, files, context: { kind: "page", origin, page: origin }, for: "chat" };
       pendingRef.current = handed;
       setPending(handed);
       router.push("/chat");
     },
-    [pathname, router],
+    [origin, router],
   );
 
-  const origin = originOf(pathname);
   const [facts, setPageFacts] = React.useState<PageFacts | null>(null);
   const [selection, setSelection] = React.useState<Selection | null>(null);
   const [dismissed, setDismissed] = React.useState(false);
@@ -112,10 +129,11 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const context: ChatContext | null = React.useMemo(() => {
     if (dismissed) return null;
+    if (withheld > 0) return { kind: "page", origin, page: origin, count: null };
     if (selection) return { kind: "selection", origin: selection.origin, count: selection.count, noun: selection.noun };
     if (facts?.name) return { kind: "named", origin, name: facts.name };
     return { kind: "page", origin, page: origin, count: facts?.count ?? null };
-  }, [dismissed, selection, facts, origin]);
+  }, [dismissed, withheld, selection, facts, origin]);
 
   const onChatScreen = isChatScreen(pathname);
 
@@ -149,6 +167,7 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     dismissContext: () => setDismissed(true),
     origin,
     setPageFacts,
+    withholdPage,
     setSelection,
     onChatScreen,
     store,
@@ -177,6 +196,7 @@ const CLOSED: AssistantValue = {
   dismissContext: () => undefined,
   origin: "home",
   setPageFacts: () => undefined,
+  withholdPage: () => () => undefined,
   setSelection: () => undefined,
   onChatScreen: false,
   store: null,
@@ -191,6 +211,12 @@ export const useAssistantPageFacts = (facts: PageFacts | null) => {
   React.useEffect(() => {
     setPageFacts(count === null && name === null ? null : { count, name });
   }, [count, name, setPageFacts]);
+};
+
+/** Says the page in view is withheld from the reader, for as long as the caller is shown. */
+export const useWithheldPage = () => {
+  const { withholdPage } = useAssistant();
+  React.useEffect(() => withholdPage(), [withholdPage]);
 };
 
 /** The person's chats, kept current. */

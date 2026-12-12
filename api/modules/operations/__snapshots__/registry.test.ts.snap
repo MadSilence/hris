@@ -36,12 +36,16 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
         },
         "filters": {
           "items": {
-            "description": "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte.",
+            "description": "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte, is_empty, is_not_empty. A reference field (manager, office, team, department, job) takes ids, never names. is_empty and is_not_empty take no value: people without a manager is sys:manager:is_empty.",
             "maxLength": 500,
             "type": "string",
           },
           "maxItems": 10,
           "type": "array",
+        },
+        "includeNotStarted": {
+          "description": "Also people set up who have not started yet — needed for who joins soon. Only a people administrator gets them; for anyone else they stay out.",
+          "type": "boolean",
         },
         "query": {
           "description": "Free text: a name or an email.",
@@ -657,6 +661,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -717,6 +722,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes approving or rejecting one time-off request that waits for the reader's decision, and shows it as a card with the request and the balance after. Nothing is decided until the person presses Approve or Decline. requestId from list_requests_awaiting_me.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -752,6 +758,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes changing fields on one person's profile, and shows it as a card with each field's current and new value. Nothing changes until the person presses Apply. personId from search_people; field keys from list_people_fields — the name, preferred name, pronouns (SHE, HE, THEY), hire date, probation end, date of birth, manager (a personId) and custom fields with one value (a choice field takes its option id, a checkbox true or false). An empty value clears a field. Department, team, office, legal entity and job go through propose_assignment.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -798,6 +805,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job, holiday calendar or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (holiday calendars from list_public_holidays, policies from list_time_off_policies); personIds from search_people. Roles cannot be proposed.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -846,6 +854,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes logging a span of the reader's own worked time on one day, and shows it as a card with what that day already holds. Nothing is logged until the person presses Apply. personId is the reader's own id.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -890,6 +899,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. Nothing is saved until the person presses Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
     "doors": [
       "panel",
+      "mcp",
     ],
     "inputSchema": {
       "additionalProperties": false,
@@ -1024,6 +1034,45 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_report",
+  },
+  {
+    "description": "Proposes a to-do about one person — for the reader or for someone they name — with a due date, and shows it as a card. Nothing is created until the person presses Apply. personId is whom the task is about, from search_people (or the reader's own id); assigneeId is who does it, the reader when left out.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "assigneeId": {
+          "description": "Who does it; the reader when left out.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "dueDate": {
+          "format": "date",
+          "type": "string",
+        },
+        "personId": {
+          "description": "Whom the task is about.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "title": {
+          "description": "What is to be done, as a short line.",
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "title",
+        "personId",
+        "dueDate",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_task",
   },
 ]
 `;

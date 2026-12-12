@@ -5,7 +5,7 @@ summary: Change one field for many people at once in the People table, for a sel
 audience: [admin]
 routes: ["/organization/people"]
 keywords: [bulk edit, mass update, select, status, department, role, policy]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 Bulk edit applies one change to many people in one go, for example moving a group to a new office or giving them a role.
@@ -29,7 +29,7 @@ Changing **Status** asks you to confirm first, because it can change who has acc
 
 What the list offers depends on your role:
 
-- **Status**, **Hire date**, **Probation end**, **Termination date** and **Employment type**
+- **Status**, **Hire date**, **Probation end**, **Contract end**, **Termination date** and **Employment type**
 - **Department**, **Office**, **Legal entity** and **Job**, if you may edit those
 - **Role** (add or remove), if your role lets you manage people's access
 - **Time off policies** (add starts the policy today, remove ends it today)

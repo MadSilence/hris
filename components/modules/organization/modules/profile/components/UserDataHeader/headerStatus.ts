@@ -19,7 +19,7 @@ export const NEXT_LEAVE_DAYS = 14;
  */
 export type NameStatus =
   | { kind: "starts"; date: string }
-  | { kind: "lastDay"; date: string }
+  | { kind: "lastDay"; date: string; confidential?: boolean }
   | { kind: "onboarding"; done: number; total: number }
   | { kind: "back"; date: string; policy: string | null; color: string | null }
   | { kind: "nextLeave"; start: string; end: string; policy: string | null; color: string | null };
@@ -49,7 +49,7 @@ const runningOnboarding = (processes: PersonProcessSummary[]) =>
   processes.find((p) => p.type === "ONBOARDING" && p.status !== "COMPLETED" && p.status !== "CANCELLED" && p.total > 0);
 
 export const nameStatusOf = (
-  user: Pick<User, "status" | "hireDate" | "terminationDate">,
+  user: Pick<User, "status" | "hireDate" | "terminationDate"> & Partial<Pick<User, "confidentialTermination">>,
   absences: CompanyCalendarAbsenceSummary | null | undefined,
   today: Date = new Date(),
   returnDays: ReturnDays = { isNonWorking: nonWorkingDayTest(), holidays: new Set() },
@@ -59,6 +59,12 @@ export const nameStatusOf = (
   const seesProcess = process ? process.seesProcesses : true;
   const hire = user.hireDate?.slice(0, 10);
   if (seesProcess && isProspectiveStatus(user.status) && hire && hire > todayIso) return { kind: "starts", date: hire };
+
+  // A confidential termination reaches only the people who may terminate, and they see it whatever else they may see.
+  const held = user.confidentialTermination?.lastWorkingDay?.slice(0, 10);
+  if (held && (user.status ?? "").toUpperCase() !== "ARCHIVED" && held >= todayIso) {
+    return { kind: "lastDay", date: held, confidential: true };
+  }
 
   const last = user.terminationDate ? String(user.terminationDate).slice(0, 10) : null;
   if (seesProcess && last && (user.status ?? "").toUpperCase() !== "ARCHIVED" && last >= todayIso) return { kind: "lastDay", date: last };

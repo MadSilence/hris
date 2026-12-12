@@ -446,6 +446,9 @@
   "SG00003": "“{0}” cannot be used with {1}.",
   "SG00004": "That filter value is no longer one of the options for {1}. Pick it again.",
   "SG00005": "You do not have permission to sort by {0}.",
+  "SG00006": "These conditions use “or” or a group, which this page cannot read yet. Use “and” only.",
+  "SG00007": "Conditions can hold one group inside them, not a group inside a group.",
+  "SG00008": "That filter value does not name anything in {1}. Pick it again.",
   "TORQ00041": "Leave cannot be taken on {0}.",
   "TORQ00042": "Only somebody who manages this person's time off can decide over the approval chain.",
   "TORQ00043": "Choose somebody else who works here and can log in.",
@@ -456,6 +459,7 @@
   "TORQ00048": "This policy takes whole days only.",
   "TORQ00049": "A one-day request is the full day, its first half or its second half. A longer one may start with the second half of its first day and end with the first half of its last.",
   "TORQ00050": "{0} is not a working day for this person, so half of it cannot be taken.",
+  "TORQ00051": "Leave cannot start before {0}, this person's first day. Choose that day or a later one.",
   "E00409": "Somebody else changed this while you were working on it. Reload and try again.",
   "HELD00001": "Already applied.",
   "INT00001": "The endpoint's address cannot be called: use https to a public address.",
@@ -755,6 +759,8 @@
   "SAL00019": "Pay periods before {0} are closed. Choose that date or a later one.",
   "SAL00020": "An extra is paid in the salary's currency, {0}.",
   "SAL00021": "{1} would still be paid in {0} after this date. End them first.",
+  "SAL00022": "A change to another currency is scheduled on {0}. End this before it, or make it a percentage.",
+  "SAL00023": "This person has left, so a new salary change or extra cannot be added. A scheduled change or an existing extra can still be edited.",
   "AST00001": "The assistant is turned off here. An administrator can turn it on in the integration settings.",
   "AST00002": "The assistant is unavailable right now. Try again later.",
   "AST00003": "The assistant is not available while you act as somebody else.",
@@ -770,5 +776,7 @@
   "AST00013": "The assistant cannot be turned on here: no language model is connected.",
   "AST00014": "The assistant's budget can be 100 to 200 percent of the plan's.",
   "AST00015": "You have used your share of the assistant for the trial. It is back once the company subscribes.",
-  "AST00016": "The assistant has used the trial's budget. It is back once the company subscribes; an administrator can arrange it."
+  "AST00016": "The assistant has used the trial's budget. It is back once the company subscribes; an administrator can arrange it.",
+  "U00044": "This termination has already been announced and cannot be made confidential.",
+  "U00045": "There is no confidential termination to announce. It may have been announced or cancelled already."
 }

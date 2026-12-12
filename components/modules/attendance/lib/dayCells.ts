@@ -12,7 +12,7 @@ export type DayKind =
   | "future"
   /** A past working day with no hours of a person whose hours are not tracked: nothing is owed. */
   | "quiet"
-  /** Not a working day — the weekend column. */
+  /** Not a working day: the weekend, a public holiday. */
   | "off"
   /** Before the person joined or after they left. */
   | "outside";
@@ -20,15 +20,14 @@ export type DayKind =
 export type DayCell = { kind: "day"; day: AttendanceLogDay; look: DayKind };
 
 /**
- * Consecutive days of one leave or of holidays, drawn as one outlined band with the name. A single day is drawn as an
- * outlined square with its name on hover.
+ * Consecutive days of one leave, drawn as one outlined band. A holiday is not a band: it is a day off, grey like the
+ * weekend, its name on hover.
  */
 export type BandCell = {
   kind: "band";
   days: AttendanceLogDay[];
-  /** The leave's type, the holiday's name; null when the reader may not see a private leave's type. */
+  /** The leave's type; null when the reader may not see a private leave's type. */
   name: string | null;
-  holiday: boolean;
 };
 
 export type Cell = DayCell | BandCell;
@@ -36,12 +35,11 @@ export type Cell = DayCell | BandCell;
 /** A week of the period as the screens sum it: the cells, and the hours logged in them. */
 export type WeekCells = { cells: Cell[]; loggedMinutes: number; normMinutes: number; hasMissing: boolean };
 
-/** A day is part of a band when it is a holiday, or leave on a day the person would have worked. */
-const bandOf = (day: AttendanceLogDay): { name: string | null; holiday: boolean } | null => {
-  if (!day.employed) return null;
-  if (day.holiday) return { name: day.holiday, holiday: true };
+/** A day is part of a band when it is leave on a day the person would have worked, with nothing logged on it. */
+const bandOf = (day: AttendanceLogDay): { name: string | null } | null => {
+  if (!day.employed || day.holiday) return null;
   if (day.onLeave && day.loggedMinutes === 0 && (day.workingDay || day.normMinutes === 0)) {
-    return { name: day.leaveName ?? null, holiday: false };
+    return { name: day.leaveName ?? null };
   }
   return null;
 };
@@ -55,6 +53,9 @@ export const dayLook = (day: AttendanceLogDay, today: string): DayKind => {
   if (day.date > today) return "future";
   return "quiet";
 };
+
+/** A past working day with nothing logged offers its + whether or not hours are owed: logging is the same click. */
+export const offersPlus = (look: DayKind): boolean => look === "missing" || look === "quiet";
 
 const isMonday = (iso: string): boolean => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -80,11 +81,11 @@ export const weeksOf = (days: AttendanceLogDay[], today: string): WeekCells[] =>
     const band = bandOf(day);
     const last = week.cells[week.cells.length - 1];
     if (band) {
-      if (last && last.kind === "band" && last.name === band.name && last.holiday === band.holiday
+      if (last && last.kind === "band" && last.name === band.name
         && consecutive(last.days[last.days.length - 1].date, day.date)) {
         last.days.push(day);
       } else {
-        week.cells.push({ kind: "band", days: [day], name: band.name, holiday: band.holiday });
+        week.cells.push({ kind: "band", days: [day], name: band.name });
       }
     } else {
       week.cells.push({ kind: "day", day, look: dayLook(day, today) });
@@ -97,6 +98,55 @@ const consecutive = (a: string, b: string): boolean => {
   const [y1, m1, d1] = a.split("-").map(Number);
   const [y2, m2, d2] = b.split("-").map(Number);
   return (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) === 86_400_000;
+};
+
+/** The days a week's cells cover, in order. */
+export const daysOfWeek = (week: WeekCells): AttendanceLogDay[] =>
+  week.cells.flatMap((cell) => (cell.kind === "band" ? cell.days : [cell.day]));
+
+const weekdayOf = (iso: string): number => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).getDay();
+};
+
+/** Saturday or Sunday. */
+export const isWeekend = (iso: string): boolean => {
+  const weekday = weekdayOf(iso);
+  return weekday === 0 || weekday === 6;
+};
+
+/**
+ * The columns a week's total sits under: Monday to Friday of it, as far as the period holds them. Null for a week of
+ * weekend days only — it has no total to write.
+ */
+export const workweekSpan = (week: WeekCells): { start: number; span: number } | null => {
+  const days = daysOfWeek(week);
+  const first = days.findIndex((d) => !isWeekend(d.date));
+  if (first < 0) return null;
+  let last = first;
+  days.forEach((d, i) => {
+    if (!isWeekend(d.date)) last = i;
+  });
+  return { start: first, span: last - first + 1 };
+};
+
+/**
+ * A run of holiday days around the given one, with the names of the holidays in it (a date holds one name): what the
+ * hover over a holiday says.
+ */
+export const holidayRun = (days: AttendanceLogDay[], date: string): { from: string; to: string; names: string[] } | null => {
+  const at = days.findIndex((d) => d.date === date);
+  if (at < 0 || !days[at].holiday) return null;
+  let start = at;
+  let end = at;
+  while (start > 0 && days[start - 1].holiday && consecutive(days[start - 1].date, days[start].date)) start--;
+  while (end < days.length - 1 && days[end + 1].holiday && consecutive(days[end].date, days[end + 1].date)) end++;
+  const names: string[] = [];
+  for (let i = start; i <= end; i++) {
+    const name = days[i].holiday!;
+    if (!names.includes(name)) names.push(name);
+  }
+  return { from: days[start].date, to: days[end].date, names };
 };
 
 /** How many days a cell spans. */

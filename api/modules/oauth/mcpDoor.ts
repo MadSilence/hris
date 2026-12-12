@@ -75,7 +75,7 @@ const handle = async (message: JsonRpcRequest): Promise<JsonRpcResponse | null> 
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
           instructions:
-            "noddo, the company's HR system, read as the signed-in person: you see what they may see. You cannot change anything; a change is made by the person in noddo.",
+            "noddo, the company's HR system, read as the signed-in person: you see what they may see. You cannot change anything yourself: a propose tool leaves a proposal and answers with a link, and the change happens only if the person opens it in noddo and applies it there. Give them the link.",
         },
       };
     }
@@ -90,7 +90,8 @@ const handle = async (message: JsonRpcRequest): Promise<JsonRpcResponse | null> 
             name: o.name,
             description: o.description,
             inputSchema: o.inputSchema,
-            annotations: { readOnlyHint: o.kind === "read", openWorldHint: false },
+            // A proposal changes nothing until its person applies it in noddo, so no tool here destroys anything.
+            annotations: { readOnlyHint: o.kind === "read", destructiveHint: false, openWorldHint: false },
           })),
         },
       };

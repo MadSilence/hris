@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUp02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, Search01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -11,7 +11,16 @@ import { useGlobalSearch } from "@/components/modules/search/hooks";
 import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { cn } from "@/lib/cn";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
-import { AttachButton, FileChip, MicButton, VoiceControls, useAssistant, useVoice, type AttachedFile } from "@/components/modules/assistant";
+import {
+  AttachButton,
+  FileChip,
+  MicButton,
+  VoiceControls,
+  useAssistant,
+  useAssistantShown,
+  useVoice,
+  type AttachedFile,
+} from "@/components/modules/assistant";
 
 /** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
@@ -26,7 +35,8 @@ const initialsOf = (name: string) =>
  * grows upward; the greeting fades meanwhile (`onOpenChange`), and what it finds opens under it. The greeting row must
  * be `relative`. People are quick search's, Do is Home's own actions, *Ask noddo* opens the Chat screen with the
  * question. Open, it is the AI box every AI field shares — "+" bottom left, the microphone beside Send, no spark inside.
- * `/` focuses it from anywhere on Home; Esc closes it and keeps the text.
+ * `/` focuses it from anywhere on Home; Esc closes it and keeps the text. Where there is no assistant for the person it
+ * only searches: no asking row, no question chips, no files, and Enter opens what it found.
  */
 export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: boolean) => void; className?: string }> = ({
   onEditHome,
@@ -44,6 +54,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const voice = useVoice(text, setText, useLocale());
   const { askInChat } = useAssistant();
+  const asking = useAssistantShown();
   const [active, setActive] = useState(-1);
   const area = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -84,7 +95,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
   }, [text, open]);
 
   const ask = () => {
-    if (!term && files.length === 0) return;
+    if (!asking || (!term && files.length === 0)) return;
     askInChat(term, files);
     setText("");
     setFiles([]);
@@ -119,10 +130,11 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     const doing = actions
       .filter((a) => a.label.toLocaleLowerCase().includes(needle))
       .map((a): Row => ({ key: `do-${a.key}`, group: "do", label: a.label, run: a.run }));
-    return [...people, ...doing, { key: "ask", group: "ask", label: t("ai.askRow", { text: term }), run: ask }];
+    const askRow: Row[] = asking ? [{ key: "ask", group: "ask", label: t("ai.askRow", { text: term }), run: ask }] : [];
+    return [...people, ...doing, ...askRow];
     // `ask` is stable in what it does; leaving it out keeps the list from rebuilding on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term, search.groups, actions, router, t]);
+  }, [term, search.groups, actions, router, t, asking]);
 
   const close = () => {
     setOpen(false);
@@ -154,7 +166,9 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       if (active >= 0 && rows[active]) runRow(rows[active]);
-      else if (term || files.length > 0) {
+      else if (!asking) {
+        if (rows[0]) runRow(rows[0]);
+      } else if (term || files.length > 0) {
         close();
         ask();
       }
@@ -207,14 +221,14 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
             : "right-0 h-14 w-full flex-row items-center gap-3 rounded-ai-box py-0 pr-2 pl-[18px] shadow-ai-box",
         )}
       >
-        {!open && <Icon icon={SparklesIcon} size="md" className="shrink-0 text-accent" />}
+        {!open && <Icon icon={asking ? SparklesIcon : Search01Icon} size="md" className="shrink-0 text-accent" />}
         <div className={cn("flex min-w-0 items-start gap-3", open ? "w-full pt-0.5" : "flex-1")}>
           <textarea
             ref={area}
             rows={1}
             value={text}
-            aria-label={t("ai.label")}
-            placeholder={t("ai.placeholder")}
+            aria-label={asking ? t("ai.label") : t("ai.searchLabel")}
+            placeholder={asking ? t("ai.placeholder") : t("ai.searchLabel")}
             role="combobox"
             aria-expanded={open && rows.length > 0}
             aria-controls={listId}
@@ -241,13 +255,15 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
               </div>
             )}
             <div className="-ml-2 flex items-center gap-2">
-              <AttachButton
-                onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
-              />
+              {asking && (
+                <AttachButton
+                  onFiles={(list) => setFiles((current) => [...current, ...Array.from(list).map((f) => ({ name: f.name, size: f.size, type: f.type }))])}
+                />
+              )}
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                 {requestTimeOff && chip(t("ai.chips.requestTimeOff"), () => { close(); requestTimeOff(); })}
-                {chip(t("ai.chips.whosOutFriday"), () => setText(t("ai.chips.whosOutFriday")))}
-                {chip(t("ai.chips.myBalance"), () => setText(t("ai.chips.myBalance")))}
+                {asking && chip(t("ai.chips.whosOutFriday"), () => setText(t("ai.chips.whosOutFriday")))}
+                {asking && chip(t("ai.chips.myBalance"), () => setText(t("ai.chips.myBalance")))}
               </span>
               <span className="flex shrink-0 items-center">
                 {voice.listening ? (
@@ -255,7 +271,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
                 ) : (
                   <>
                     <MicButton supported={voice.supported} onClick={voice.start} />
-                    <span className="ml-2">{send}</span>
+                    {asking && <span className="ml-2">{send}</span>}
                   </>
                 )}
               </span>
@@ -264,7 +280,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
         ) : (
           <>
             {requestTimeOff && chip(t("ai.chips.requestTimeOff"), requestTimeOff)}
-            {send}
+            {asking && send}
           </>
         )}
       </div>

@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 
 /*
  * The look of a condition for the whole product, so the People table, the calendar, Attendance and automations draw one
- * filter: a flat AND list of cards — one line where there is room, two in a narrow panel — with "and" between them; no
- * And / Or and no groups.
+ * filter: cards — one line where there is room, two in a narrow panel — with the joining word between them. Only the
+ * automations builder nests them in groups.
  */
 
 /** An outlined box around a list of conditions (automations' "Who it runs for"). */

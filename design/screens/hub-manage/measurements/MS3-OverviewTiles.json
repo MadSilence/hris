@@ -1,0 +1,294 @@
+{
+ "title": "MS3-OverviewTiles · Manage hub › Overview · the stat tile fix: the number keeps its 36 px size on a 40 px line, and the hint sits 6 px under it, so “0 people” no longer touches “Everyone is on time”. Tile stays 116 high",
+ "els": [
+  {
+   "sel": "main.mn.hb",
+   "x": 240,
+   "y": 0,
+   "w": 1470,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "padding": "0px 48px"
+  },
+  {
+   "sel": "div.ph2 > div.tt > div.bk",
+   "x": 288,
+   "y": 32,
+   "w": 105,
+   "h": 18,
+   "text": "Company hub",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.tt > div.bk > svg",
+   "x": 288,
+   "y": 34,
+   "w": 14,
+   "h": 14,
+   "icon": true,
+   "iconName": "ArrowLeftIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.ph2 > div.tt > h1",
+   "x": 288,
+   "y": 58,
+   "w": 1374,
+   "h": 40,
+   "text": "Manage hub",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.64px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.mn.hb > div.ms-top > div.tabs2",
+   "x": 288,
+   "y": 122,
+   "w": 323,
+   "h": 40,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "4px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span.on",
+   "x": 292,
+   "y": 126,
+   "w": 92,
+   "h": 32,
+   "text": "Overview",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(233, 220, 224)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 386,
+   "y": 126,
+   "w": 65,
+   "h": 32,
+   "text": "Posts",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 453,
+   "y": 126,
+   "w": 69,
+   "h": 32,
+   "text": "Pages",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 524,
+   "y": 126,
+   "w": 83,
+   "h": 32,
+   "text": "Settings",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "main.mn.hb > div > div",
+   "x": 288,
+   "y": 194,
+   "w": 329,
+   "h": 116,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)",
+   "radius": "20px",
+   "padding": "16px 20px 14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 308,
+   "y": 210,
+   "w": 289,
+   "h": 16,
+   "text": "Posts this month",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 308,
+   "y": 234,
+   "w": 289,
+   "h": 40,
+   "text": "12",
+   "font": "Inter Tight 36px/40px 500",
+   "ls": "-0.72px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 308,
+   "y": 280,
+   "w": 289,
+   "h": 16,
+   "text": "4 more than in November",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "main.mn.hb > div > div",
+   "x": 637,
+   "y": 194,
+   "w": 329,
+   "h": 116,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)",
+   "radius": "20px",
+   "padding": "16px 20px 14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 657,
+   "y": 210,
+   "w": 289,
+   "h": 16,
+   "text": "Drafts",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 657,
+   "y": 234,
+   "w": 289,
+   "h": 40,
+   "text": "5",
+   "font": "Inter Tight 36px/40px 500",
+   "ls": "-0.72px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 657,
+   "y": 280,
+   "w": 289,
+   "h": 16,
+   "text": "1 post scheduled for 1 Dec",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "main.mn.hb > div > div",
+   "x": 985,
+   "y": 194,
+   "w": 329,
+   "h": 116,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)",
+   "radius": "20px",
+   "padding": "16px 20px 14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1005,
+   "y": 210,
+   "w": 289,
+   "h": 16,
+   "text": "Must-read pages open",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1005,
+   "y": 234,
+   "w": 289,
+   "h": 40,
+   "text": "3",
+   "font": "Inter Tight 36px/40px 500",
+   "ls": "-0.72px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1005,
+   "y": 280,
+   "w": 289,
+   "h": 16,
+   "text": "369 of 540 agreed",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "main.mn.hb > div > div",
+   "x": 1334,
+   "y": 194,
+   "w": 329,
+   "h": 116,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)",
+   "radius": "20px",
+   "padding": "16px 20px 14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1354,
+   "y": 210,
+   "w": 289,
+   "h": 16,
+   "text": "Missed the deadline",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1354,
+   "y": 234,
+   "w": 289,
+   "h": 40,
+   "text": "0 people",
+   "font": "Inter Tight 36px/40px 500",
+   "ls": "-0.72px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 1354,
+   "y": 280,
+   "w": 289,
+   "h": 16,
+   "text": "Everyone is on time",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

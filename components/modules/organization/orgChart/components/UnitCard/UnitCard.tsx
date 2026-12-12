@@ -33,6 +33,8 @@ export type UnitFace = {
   count: number;
   lead: { name: string; avatarUrl: string | null } | null;
   leadHidden: boolean;
+  /** The company's own logo, for its card. */
+  logoUrl?: string | null;
 };
 
 export type PickedUnit = {
@@ -82,16 +84,6 @@ export function UnitCard({
       </span>
     </span>
   );
-
-  const lead =
-    unit.kind === "company" ? null : unit.lead ? (
-      <span className="flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
-        <PersonFace name={unit.lead.name} avatarUrl={unit.lead.avatarUrl} className="size-5" />
-        <span className="truncate">{unit.lead.name}</span>
-      </span>
-    ) : unit.leadHidden ? null : (
-      <span className="text-label font-normal text-tertiary">{t("orgChart.unit.noLead")}</span>
-    );
 
   if (picked && look === "picked") {
     const rest = unit.count - picked.people.length;
@@ -157,6 +149,16 @@ export function UnitCard({
     );
   }
 
+  const faceLead =
+    unit.kind === "company" ? null : unit.lead ? (
+      <span className="flex min-w-0 items-center gap-1.5 text-label font-normal text-secondary">
+        <PersonFace name={unit.lead.name} avatarUrl={unit.lead.avatarUrl} className="size-4" />
+        <span className="truncate">{unit.lead.name}</span>
+      </span>
+    ) : unit.leadHidden ? null : (
+      <span className="text-label font-normal text-tertiary">{t("orgChart.unit.noLead")}</span>
+    );
+
   return (
     <div
       role="button"
@@ -171,9 +173,42 @@ export function UnitCard({
       }}
       className={cn(cardFrame(look, Boolean(onPick)), "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring")}
     >
-      {head}
-      <span className="mt-auto">{lead}</span>
+      <span className="flex min-w-0 items-center gap-2.5 pr-11">
+        {unit.kind === "company" ? (
+          <CompanyTile name={unit.name} logoUrl={unit.logoUrl ?? null} />
+        ) : (
+          <span className="flex size-8 flex-none items-center justify-center rounded-popover bg-mist text-secondary">
+            <Icon icon={KIND_ICON[unit.kind]} size="sm" />
+          </span>
+        )}
+        <span className="truncate text-card-title text-primary">{unit.name}</span>
+      </span>
+      {unit.kind === "company" ? (
+        <>
+          <span className="truncate text-label font-normal text-secondary">{t("orgChart.company.label")}</span>
+          <span className="truncate text-hint text-tertiary">{t("orgChart.company.people", { count: unit.count })}</span>
+        </>
+      ) : (
+        <>
+          {faceLead}
+          <span className="truncate text-hint text-tertiary">{kindLine}</span>
+        </>
+      )}
       {fold ? <FoldPill {...fold} /> : null}
     </div>
+  );
+}
+
+/** The company's mark on its card: the logo, or its first letter on the accent. */
+function CompanyTile({ name, logoUrl }: { name: string; logoUrl: string | null }) {
+  if (logoUrl) {
+    // Not next/image: an upload of unknown size from the company's address.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logoUrl} alt="" width={32} height={32} className="size-8 flex-none rounded-popover object-cover" />;
+  }
+  return (
+    <span className="flex size-8 flex-none items-center justify-center rounded-popover bg-accent text-label font-semibold text-on-accent">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
   );
 }

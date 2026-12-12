@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Copy01Icon, Link01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, InformationCircleIcon, Link01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { InlineAlert } from "@/components/desact/alert";
@@ -26,9 +26,11 @@ import {
 } from "@/components/ui/ShareDialog";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { searchService } from "@/components/modules/search/services";
 import {
   useChangeReportPublicationEnd,
+  useCopyReadyReport,
   usePublishReport,
   useReport,
   useReportDataset,
@@ -42,7 +44,7 @@ import {
   useUnshareReport,
   useUpdateReportShare,
 } from "@/components/modules/reports/hooks";
-import type { ReportGrantee, ReportShareDTO } from "@/api/modules/reports/dto";
+import type { ReportDefinition, ReportGrantee, ReportShareDTO } from "@/api/modules/reports/dto";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { dateToISO, useDateFormatter } from "@/lib/date";
@@ -77,19 +79,27 @@ const daysFromToday = (days: number) => {
   return dateToISO(d);
 };
 
+/** A ready report as Share sees it: it has no id of its own until the reader's copy is made. */
+export type ReadyShareSource = { key: string; name: string; definition: ReportDefinition };
+
 type Props = {
-  reportId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-};
+} & ({ reportId: string; ready?: undefined } | { reportId?: undefined; ready: ReadyShareSource });
 
 /**
  * Share a report: its owner grants people, teams, departments and roles inside the company, and — with
  * `REPORTS.REPORT` MANAGE — makes one public link to a frozen snapshot. Every change applies at once; Remove and Turn
  * off are taken back from their toast.
+ *
+ * A ready report is shared as the reader's own copy, and the copy is made by the first person added or the link
+ * created — opening and closing the window leaves nothing behind in Mine.
  */
-export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChange }) => {
+export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, open, onOpenChange }) => {
   const t = useTranslations("share");
+  const tReports = useTranslations("reports.share");
+  const [copy, setCopy] = React.useState<{ id: string; link: boolean } | null>(null);
+  const reportId = givenId ?? copy?.id ?? null;
   const report = useReport(open ? reportId : null);
   const isOwner = report.data?.level === "OWNER";
   const canPublish = useCanAccess("REPORTS.REPORT", "MANAGE");
@@ -99,32 +109,52 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChang
   const share = useShareReport();
   const update = useUpdateReportShare();
   const unshare = useUnshareReport();
+  const copyReady = useCopyReadyReport();
 
   const grantees: ReportGrantee[] = React.useMemo(() => (shares.data ?? []).map(granteeOf), [shares.data]);
   const preview = useReportSharePreview(reportId, { grantees }, open && isOwner);
 
-  const add = (candidate: ShareCandidate) =>
+  const grant = (id: string, candidate: ShareCandidate) =>
     share.mutate(
-      { id: reportId, body: { grantees: [{ granteeType: candidate.kind, granteeId: candidate.id, permission: "VIEW" }] } },
+      { id, body: { grantees: [{ granteeType: candidate.kind, granteeId: candidate.id, permission: "VIEW" }] } },
       { onError: showError },
     );
 
+  const makeCopy = (then: (id: string) => void) => {
+    if (!ready || copyReady.isPending) return;
+    copyReady.mutate(ready.key, { onSuccess: (made) => then(made.id), onError: showError });
+  };
+
+  const add = (candidate: ShareCandidate) => {
+    if (reportId) {
+      grant(reportId, candidate);
+      return;
+    }
+    makeCopy((id) => {
+      setCopy({ id, link: false });
+      grant(id, candidate);
+    });
+  };
+
   const shareOf = (row: ShareGrantee) => shares.data?.find((s) => s.id === row.key);
 
-  const changeRole = (row: ShareGrantee, permission: ShareRole) =>
+  const changeRole = (row: ShareGrantee, permission: ShareRole) => {
+    if (!reportId) return;
     update.mutate({ id: reportId, shareId: row.key, body: { permission } }, { onError: showError });
+  };
 
   const remove = (row: ShareGrantee) => {
     const removed = shareOf(row);
-    if (!removed) return;
+    if (!removed || !reportId) return;
+    const id = reportId;
     unshare.mutate(
-      { id: reportId, shareId: removed.id },
+      { id, shareId: removed.id },
       {
         onError: showError,
         onSuccess: () =>
           showUndoToast({
             message: t("removed", { name: row.name }),
-            onUndo: () => share.mutateAsync({ id: reportId, body: { grantees: [granteeOf(removed)] } }),
+            onUndo: () => share.mutateAsync({ id, body: { grantees: [granteeOf(removed)] } }),
           }),
       },
     );
@@ -151,7 +181,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChang
     (candidate.kind === "PERSON" && candidate.id === report.data?.ownerUserId) ||
     grantees.some((g) => g.granteeType === candidate.kind && g.granteeId === candidate.id);
 
-  const link = (
+  const link = reportId ? (
     <ReportPublicLink
       reportId={reportId}
       enabled={open}
@@ -159,8 +189,38 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChang
       onConfirm={() => setConfirming(true)}
       confirming={confirming}
       onConfirmDone={() => setConfirming(false)}
+      createOnArrival={copy?.link ?? false}
     />
-  );
+  ) : ready && canPublish ? (
+    <ReadyPublicLink
+      definition={ready.definition}
+      busy={copyReady.isPending}
+      onCreate={() => makeCopy((id) => setCopy({ id, link: true }))}
+    />
+  ) : null;
+
+  const note = ready ? (
+    <p data-slot="share-ready-copy" className="mb-4 flex items-center gap-2 rounded-popover bg-subtle px-3 py-2.5 text-label font-normal text-secondary">
+      <Icon icon={InformationCircleIcon} size="sm" className="shrink-0 text-tertiary" />
+      {tReports("readyCopy")}
+    </p>
+  ) : null;
+
+  const people = reportId ? (
+    isOwner ? (
+      <>
+        {note}
+        <ShareGranteeField searchKey="REPORT" search={searchGrantees} taken={taken} onPick={add} />
+        <ShareGranteeList grantees={rows} loading={shares.isLoading} onRoleChange={changeRole} onRemove={remove} />
+        <SharePreviewNote preview={preview.data} />
+      </>
+    ) : undefined
+  ) : ready ? (
+    <>
+      {note}
+      <ReadyPeople busy={copyReady.isPending} onPick={add} />
+    </>
+  ) : undefined;
 
   return (
     <ShareDialog
@@ -169,23 +229,56 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId, open, onOpenChang
         if (!next) setConfirming(false);
         onOpenChange(next);
       }}
-      title={t("title", { name: report.data?.name ?? "" })}
-      people={
-        isOwner ? (
-          <>
-            <ShareGranteeField searchKey="REPORT" search={searchGrantees} taken={taken} onPick={add} />
-            <ShareGranteeList
-              grantees={rows}
-              loading={shares.isLoading}
-              onRoleChange={changeRole}
-              onRemove={remove}
-            />
-            <SharePreviewNote preview={preview.data} />
-          </>
-        ) : undefined
+      title={t("title", { name: report.data?.name ?? ready?.name ?? "" })}
+      people={people}
+      link={link ?? undefined}
+      confirm={confirming && reportId ? link ?? undefined : undefined}
+    />
+  );
+};
+
+/** The people half before the copy exists: the field, and the reader alone as its owner-to-be. */
+const ReadyPeople: React.FC<{ busy: boolean; onPick: (candidate: ShareCandidate) => void }> = ({ busy, onPick }) => {
+  const { user, userId } = useCurrentUser();
+  const name = user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() : "";
+  return (
+    <>
+      <ShareGranteeField
+        searchKey="REPORT"
+        search={searchGrantees}
+        taken={(candidate) => candidate.kind === "PERSON" && candidate.id === userId}
+        onPick={onPick}
+        disabled={busy}
+      />
+      <ShareGranteeList
+        grantees={[{ key: "owner", kind: "PERSON", name, avatarUrl: user?.avatarUrl ?? null, role: "OWNER", you: true }]}
+        loading={false}
+        onRoleChange={() => undefined}
+        onRemove={() => undefined}
+      />
+    </>
+  );
+};
+
+/** The link row before the copy exists: Create link makes the copy, then the link on it. */
+const ReadyPublicLink: React.FC<{ definition: ReportDefinition; busy: boolean; onCreate: () => void }> = ({
+  definition,
+  busy,
+  onCreate,
+}) => {
+  const t = useTranslations("share");
+  const company = useOptionalCompanyData()?.company?.name ?? "";
+  const names = definition.shape === "TABLE" || definition.shape === "CHANGES";
+  return (
+    <ShareLinkRow
+      icon={Link01Icon}
+      title={t("publicLink.off")}
+      hint={names ? t("publicLink.offHintNames", { company }) : t("publicLink.offHint", { company })}
+      actions={
+        <Button type="button" variant="secondary" size="sm" loading={busy} onClick={onCreate}>
+          {t("publicLink.create")}
+        </Button>
       }
-      link={link}
-      confirm={confirming ? link : undefined}
     />
   );
 };
@@ -217,7 +310,9 @@ const ReportPublicLink: React.FC<{
   confirming: boolean;
   onConfirm: () => void;
   onConfirmDone: () => void;
-}> = ({ reportId, enabled, canPublish, confirming, onConfirm, onConfirmDone }) => {
+  /** The reader asked for a link before the report existed: make it as soon as the report is read. */
+  createOnArrival?: boolean;
+}> = ({ reportId, enabled, canPublish, confirming, onConfirm, onConfirmDone, createOnArrival = false }) => {
   const t = useTranslations("share");
   const formatDate = useDateFormatter();
   const company = useOptionalCompanyData()?.company?.name ?? "";
@@ -258,6 +353,22 @@ const ReportPublicLink: React.FC<{
         },
       },
     );
+
+  const arrived = React.useRef(false);
+  const readyToCreate =
+    createOnArrival &&
+    canPublish &&
+    Boolean(report.data) &&
+    Boolean(publications.data) &&
+    !dataset.isLoading &&
+    !publish.isPending;
+  React.useEffect(() => {
+    if (!readyToCreate || arrived.current) return;
+    arrived.current = true;
+    if (live) return;
+    if (needsYes) onConfirm();
+    else create(false);
+  });
 
   const copy = async () => {
     const token = live?.token ?? null;

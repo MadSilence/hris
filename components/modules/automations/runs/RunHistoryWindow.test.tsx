@@ -69,7 +69,7 @@ describe("the run history", () => {
     expect(screen.getByRole("button", { name: /All\s*312/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: /Failed\s*2/ })).toBeInTheDocument();
     expect(screen.getByText("Ran 2 days late")).toBeInTheDocument();
-    expect(screen.getByText("Plus 12 runs you can't see.")).toBeInTheDocument();
+    expect(screen.getByText("Plus 12 runs you can’t see.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Tom Becker/ })).toHaveAttribute("aria-current", "true");
 
     fireEvent.click(screen.getByRole("button", { name: /Aistė Jonaitė/ }));
@@ -95,8 +95,8 @@ describe("the run history", () => {
   it("says the automation keeps running when the runs don't load", () => {
     runs = { ...loaded([], 0), data: undefined, isSuccess: false, error: new Error("down") };
     show();
-    expect(screen.getByText("We couldn't load the runs")).toBeInTheDocument();
-    expect(screen.getByText("The automation keeps running.")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load the runs")).toBeInTheDocument();
+    expect(screen.getByText("The flow keeps running.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

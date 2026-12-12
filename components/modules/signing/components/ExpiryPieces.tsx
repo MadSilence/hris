@@ -12,7 +12,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { updateDocumentExpiryAction } from "../actions";
@@ -20,7 +20,7 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** The Expires cell: the date, amber with an hourglass when soon, red when past, grey when valid, "—" with none. */
 export function ExpiryCell({ document }: { document: Pick<DocumentDTO, "expiresOn" | "expiryState"> }) {
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   if (!document.expiresOn) return <span className="text-tertiary">—</span>;
   const state = document.expiryState;
   const flagged = state === "EXPIRED" || state === "EXPIRING";
@@ -35,7 +35,7 @@ export function ExpiryCell({ document }: { document: Pick<DocumentDTO, "expiresO
     >
       {state === "EXPIRED" && <Icon icon={CancelCircleIcon} size="sm" className="size-3.5 text-status-declined-icon" />}
       {state === "EXPIRING" && <Icon icon={HourglassIcon} size="sm" className="size-3.5 text-status-pending-icon" />}
-      {formatDate(document.expiresOn, { style: "medium" })}
+      {shortDates.date(document.expiresOn)}
     </span>
   );
 }

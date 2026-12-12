@@ -39,7 +39,7 @@ const EditHost: React.FC<{ id: string | null; onDone: () => void }> = ({ id, onD
     if (isSavedReportKey(id)) return { kind: "saved", id };
     const report = ready.reports.find((r) => r.key === id);
     if (!report) return null;
-    return { kind: "template", report, dropped: templates.data?.find((t) => t.key === id)?.dropped ?? [] };
+    return { kind: "template", report, dropped: templates.data?.find((t) => t.key === id)?.dropped ?? [], copy: true };
   }, [id, ready.reports, templates.data]);
 
   return (

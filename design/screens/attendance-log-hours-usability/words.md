@@ -1,0 +1,548 @@
+# attendance-log-hours-usability — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## AT-N01-PickClick
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 23 Nov – 4 Dec
+- 9 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 17:00
+- Add time
+- optional
+- Log 72 hours
+- Cancel
+
+## AT-N02-HasHours-Keep
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 18 – 27 Nov
+- 8 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 17:00
+- Add time
+- optional
+- 3 days already have hours
+- Wed 18 – Fri 20 Nov
+- Keep their hours
+- Replace them
+- Log 40 hours
+- Cancel
+
+## AT-N03-HasHours-Replace
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 18 – 27 Nov
+- 8 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 17:00
+- Add time
+- optional
+- 3 days already have hours
+- Wed 18 – Fri 20 Nov
+- Keep their hours
+- Replace them
+- Their hours change to 09:00 – 17:00.
+- Log 64 hours
+- Cancel
+
+## AT-N04-LeaveInside
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 23 Nov – 4 Dec
+- 5 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 17:00
+- Add time
+- optional
+- Annual leave 23 – 27 Nov is left out
+- Log 40 hours
+- Cancel
+
+## AT-N05-CopyHasHours
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Copy a day
+- 09:00 – 13:00 · 13:30 – 17:30 · 8:00
+- Copy to
+- 18 – 27 Nov
+- 7 working days, picked on the right
+- 3 days already have hours
+- Wed 18 – Fri 20 Nov
+- Keep their hours
+- Replace them
+- Copy to 4 days
+- Cancel
+
+## AT-N06-RowOpensDay
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Logged
+- 09:00 – 13:00
+- 4:00
+- 13:30 – 17:30
+- Add time
+- Copy to other days

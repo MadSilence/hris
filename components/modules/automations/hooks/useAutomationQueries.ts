@@ -44,11 +44,12 @@ export const unwrapAction = <T,>(result: ActionResult<T>): T => {
 };
 
 /** The cards; `archived` is the archive alone. */
-export const useAutomations = (archived = false) => {
+export const useAutomations = (archived = false, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<AutomationSummary[]>({
     queryKey: automationQueryKeys.list(archived),
     queryFn: () => internalApiClient.get<AutomationSummary[]>(`/automations${archived ? "?archived=true" : ""}`),
+    enabled,
   });
 };
 

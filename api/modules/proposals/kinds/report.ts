@@ -1,6 +1,7 @@
 import { hrisApiReportsService } from "@/api/modules/reports/services";
 import type { ReportMeasureValue, ReportResult } from "@/api/modules/reports/dto";
 import { reportDefinitionOf, type ReportArgs } from "@/api/modules/operations/read/runReport";
+import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalChange } from "../dto";
 import type { ProposalKind } from "./proposalKind";
 
@@ -18,11 +19,10 @@ const valueText = (value: ReportMeasureValue | undefined): string => {
 const sample = (result: ReportResult): ProposalChange[] => {
   const measures = result.columns.filter((c) => c.kind === "MEASURE");
   return result.rows.slice(0, SAMPLE_ROWS).map((row) => ({
-    name: row.dimensions?.map((d) => d.label ?? d.value ?? "").join(" · ") || "All",
+    name: row.dimensions?.map((d) => d.label ?? d.value ?? "").join(" · ") || phrase("row.all"),
     from: "",
-    to: measures
-      .map((m) => `${m.label}: ${row.suppressed?.includes(m.key) ? "hidden" : valueText(row.values?.[m.key])}`)
-      .join("; "),
+    // A suppressed value is a dash, not a word: the row is data joined into one line.
+    to: measures.map((m) => `${m.label}: ${row.suppressed?.includes(m.key) ? "—" : valueText(row.values?.[m.key])}`).join("; "),
   }));
 };
 
@@ -31,12 +31,14 @@ export const reportKind: ProposalKind<ReportProposalArgs> = {
   operation: "propose_report",
   preview: async (args) => {
     const built = reportDefinitionOf(args);
-    if ("problem" in built) return { title: `Save the report "${args.name}"`, changes: [], blocked: built.problem, fingerprint: "" };
+    if ("problem" in built) {
+      return { title: phrase("title.report", { name: args.name }), changes: [], blocked: built.problem, fingerprint: "" };
+    }
     const result = await hrisApiReportsService.run({ ...built.definition, limit: SAMPLE_ROWS });
     return {
-      title: `Save the report "${args.name}"`,
-      changes: [{ name: "Name", from: "", to: args.name }, ...sample(result)],
-      warnings: result.narrowedBy?.length ? ["Some fields limit this report to the people you may see them on."] : [],
+      title: phrase("title.report", { name: args.name }),
+      changes: [{ name: phrase("row.name"), from: "", to: args.name }, ...sample(result)],
+      warnings: result.narrowedBy?.length ? [phrase("warning.narrowed")] : [],
       // Saving keeps the definition, not today's numbers: only what is saved decides whether the card still holds.
       fingerprint: JSON.stringify({ name: args.name, definition: built.definition }),
     };

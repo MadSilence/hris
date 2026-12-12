@@ -5,7 +5,7 @@ summary: Organise positions into job families, give each position a level from a
 audience: [admin]
 routes: ["/settings/general/job-catalog", "/settings/general/job-levels"]
 keywords: [job catalog, job title, position, job family, level, grade, career track, seniority]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 The job catalog is the list of positions people can hold. It lives under **Settings**, **Job catalog**, in two parts: **Job catalog** for families and positions, and **Job levels** for career tracks and their levels. Changing it is for administrators, or anyone whose role allows it.
@@ -36,7 +36,7 @@ Job codes are optional but must be unique in your company.
 
 ## Levels and tracks
 
-On **Job levels**, **Add track** creates a career track, and **Add level** adds a level at the bottom of a track. Use the arrows to move a level up or down. Each track shows how many positions and employees sit on each level.
+On **Job levels**, **Add track** creates a career track, and **Add level** adds a level at the bottom of a track. Use the arrows to move a level up or down. Each track shows how many employees and positions sit on its levels.
 
 Renaming a level renames it on every position that uses it. Deleting a level takes it off those positions, but nobody loses their job. A delete is refused if two positions that differ only by that level would become identical. Deleting a track deletes its levels too.
 

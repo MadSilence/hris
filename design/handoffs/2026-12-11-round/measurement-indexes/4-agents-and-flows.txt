@@ -1,0 +1,5 @@
+automation-lighter-save/AU1-Draft-autosaves: 86 elements
+automation-lighter-save/AU2-Rename-in-place: 96 elements
+automation-lighter-save/AU3-Active-changes-kept: 87 elements
+draft-badge/DR1-Draft-in-list: 111 elements
+draft-badge/DR2-Draft-everywhere: 40 elements

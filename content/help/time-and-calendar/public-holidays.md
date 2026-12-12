@@ -5,7 +5,7 @@ summary: Create holiday calendars from a country template, edit their days, deci
 audience: [admin]
 routes: ["/settings/time/public-holidays", "/settings/time/public-holidays/new", "/settings/time/public-holidays/*"]
 keywords: [public holidays, holiday calendar, bank holidays, template, region, half day, subscribe]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 Public holidays shorten leave requests and lower the hours expected in attendance. They live in holiday calendars under **Settings**, **Public holidays**, managed by administrators.
@@ -42,7 +42,7 @@ Set an office's or legal entity's calendar on its page under **Holiday calendar*
 
 ## Activate, archive and delete
 
-From a calendar's actions menu you can **Deactivate** it (it stops counting for everyone, but people stay assigned), **Duplicate** it, **Archive** it, or **Delete** it. Archived calendars come back as inactive, so nothing changes until you activate them again. Deleting is permanent; the dialog first shows how many people, days and subscription links are affected. Approved leave is not recalculated.
+From a calendar's row menu on the **Public holidays** page you can **Deactivate** it (it stops counting for everyone, but people stay assigned) or **Activate** it again, **Duplicate** it, **Archive** it, or **Delete** it. **Unarchive** brings an archived calendar back as inactive, so nothing changes until you activate it. Deleting is permanent; the dialog first shows how many people, days and subscription links are affected. Approved leave is not recalculated.
 
 ## Subscribe and export
 

@@ -61,7 +61,12 @@ const TABS = [
 ] as const;
 
 /** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs. Settings only with `HUB.CONTENT` MANAGE. */
-export const ManageFrame: React.FC<{ actions?: React.ReactNode; children: React.ReactNode }> = ({ actions, children }) => {
+export const ManageFrame: React.FC<{
+  actions?: React.ReactNode;
+  /** A quiet line at the end of the tabs' row. */
+  tabsAside?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ actions, tabsAside, children }) => {
   const t = useTranslations("hub");
   const pathname = usePathname();
   const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
@@ -77,7 +82,8 @@ export const ManageFrame: React.FC<{ actions?: React.ReactNode; children: React.
         <span className="ml-auto flex items-center gap-2">{actions}</span>
       </div>
       {/* Each tab is the link to its page; the picked one is the page open now. */}
-      <Tabs value={tabs.find((tab) => pathname === tab.href)?.id ?? ""} className="mt-7">
+      <div className="mt-7 flex items-center gap-4">
+      <Tabs value={tabs.find((tab) => pathname === tab.href)?.id ?? ""}>
         <TabsList aria-label={t("manage.title")}>
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} asChild>
@@ -88,6 +94,8 @@ export const ManageFrame: React.FC<{ actions?: React.ReactNode; children: React.
           ))}
         </TabsList>
       </Tabs>
+      {tabsAside ? <span className="ml-auto">{tabsAside}</span> : null}
+      </div>
       <div className="mt-8 flex flex-1 flex-col">{children}</div>
     </HubPage>
   );

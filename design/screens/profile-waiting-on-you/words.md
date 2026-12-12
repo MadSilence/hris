@@ -1,0 +1,100 @@
+# profile-waiting-on-you — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## W1-Strip
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Waiting on you
+- 1
+- Time off
+- · Oliver asked for Wed, 23 Dec off · Annual leave, 1 day
+- Not now
+- Approve
+- Public profile
+- Personal info
+- Documents
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule

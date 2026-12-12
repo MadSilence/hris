@@ -8,7 +8,7 @@ const ctx = { personId: "me", today: "2026-12-10" };
 describe("an answer's blocks", () => {
   it("draws a person's requests with their name from the search that found them, and counts a withheld one", () => {
     const runs: ToolRun[] = [
-      { name: "search_people", input: {}, value: { people: [{ id: "p1", name: "Anna Lee" }], total: 1, truncated: false } },
+      { name: "search_people", input: {}, value: { people: [{ id: "p1", name: "Anna Lee", avatarUrl: "https://x/anna.png" }], total: 1, truncated: false } },
       {
         name: "list_time_off_requests",
         input: { personId: "p1" },
@@ -26,7 +26,7 @@ describe("an answer's blocks", () => {
     expect(block).toMatchObject({
       kind: "people",
       hidden: 1,
-      rows: [{ name: "Anna Lee", line: "Annual leave", dot: "ocean", value: { kind: "dates", start: "2026-12-14", end: "2026-12-18" } }],
+      rows: [{ name: "Anna Lee", avatarUrl: "https://x/anna.png", line: "Annual leave", dot: "ocean", value: { kind: "dates", start: "2026-12-14", end: "2026-12-18" } }],
       place: { kind: "calendar" },
     });
   });
@@ -114,7 +114,7 @@ describe("an answer's blocks", () => {
     ]);
   });
 
-  it("names the reader's own balance as theirs and counts a withheld policy without naming it", () => {
+  it("names the reader's own balance as theirs and neither names nor counts their withheld policy", () => {
     const runs: ToolRun[] = [
       {
         name: "get_time_off_balances",
@@ -132,7 +132,7 @@ describe("an answer's blocks", () => {
         kind: "balance",
         rows: [{ name: "Annual leave", dot: "ocean", until: "2026-12-31", left: 24 }],
         pending: { days: 3, policy: "Annual leave" },
-        hidden: 1,
+        hidden: 0,
         place: { kind: "myTimeOff", href: "/organization/people/me/time-off", name: null },
       },
     ]);

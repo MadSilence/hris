@@ -15,6 +15,12 @@ jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
 }));
 
 import { profileUpdateKind } from "./profileUpdate";
+import { summaryInEnglish } from "../english";
+/** The card as its English reader sees it: the model, and an outside client. */
+const shownPreview = async (args: Parameters<typeof profileUpdateKind.preview>[0]) => {
+  const preview = await profileUpdateKind.preview(args);
+  return { ...preview, ...summaryInEnglish(preview) };
+};
 
 const field = (id: string, label: string, type: AttributeType, extra: Partial<FieldDTO> = {}) =>
   partialMock<FieldDTO>({ id, label, type, level: "EDIT", ...extra });
@@ -55,7 +61,7 @@ const changes = [
 
 describe("propose_profile_update", () => {
   it("shows each field from its current value to the new one, by name", async () => {
-    const preview = await profileUpdateKind.preview({ personId: "ann", changes });
+    const preview = await shownPreview({ personId: "ann", changes });
     expect(preview.title).toBe("Update Ann Lee's profile");
     expect(preview.changes).toEqual([
       { name: "Hire date", from: "2024-01-01", to: "2024-02-01" },
@@ -66,7 +72,7 @@ describe("propose_profile_update", () => {
   });
 
   it("is blocked for a field the reader may not edit, and for one a profile edit does not write", async () => {
-    const preview = await profileUpdateKind.preview({
+    const preview = await shownPreview({
       personId: "ann",
       changes: [
         { field: "attr:salary", value: "10" },
@@ -77,9 +83,9 @@ describe("propose_profile_update", () => {
   });
 
   it("goes stale when a field it changes was changed meanwhile", async () => {
-    const before = (await profileUpdateKind.preview({ personId: "ann", changes })).fingerprint;
+    const before = (await shownPreview({ personId: "ann", changes })).fingerprint;
     getUser.mockResolvedValueOnce(ann({ hireDate: "2024-01-15" }));
-    expect((await profileUpdateKind.preview({ personId: "ann", changes })).fingerprint).not.toBe(before);
+    expect((await shownPreview({ personId: "ann", changes })).fingerprint).not.toBe(before);
   });
 
   it("applies as one profile patch", async () => {

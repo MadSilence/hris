@@ -22,6 +22,7 @@ import { cn } from "@/lib/cn";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
 import { AnswerCard } from "./AnswerCard";
+import { useProposalWords } from "./useProposalWords";
 
 const DraftRequestWindow = dynamic(() => import("./DraftRequestWindow").then((m) => m.DraftRequestWindow), { ssr: false });
 
@@ -65,11 +66,13 @@ export const ActionCard: React.FC<{
   block: ChangeBlock;
   createdAt: string;
   onChange: (block: AnswerBlock) => void;
-  onAskAgain: () => void;
+  /** Without it the expired card offers nothing: on the proposals page the asking happened outside noddo. */
+  onAskAgain?: () => void;
   onNavigate?: () => void;
 }> = ({ block, createdAt, onChange, onAskAgain, onNavigate }) => {
   const t = useTranslations("assistant.answers.card");
   const tDraft = useTranslations("assistant.draft");
+  const say = useProposalWords();
   const [busy, setBusy] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
   const [comment, setComment] = React.useState(block.edit?.kind === "comment" ? block.edit.text : "");
@@ -108,7 +111,7 @@ export const ActionCard: React.FC<{
       verb === "send" && block.sentTo
         ? t("sentTo", { name: block.sentTo })
         : block.title
-          ? `${t(`done.${verb}`)} · ${block.title}`
+          ? `${t(`done.${verb}`)} · ${say(block.title)}`
           : t(`done.${verb}`);
     return (
       <p className="flex items-center gap-2 text-body">
@@ -128,22 +131,22 @@ export const ActionCard: React.FC<{
           <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
           {t(`label.${verb}`)}
         </span>
-        {block.title && <p className="mt-3.5 text-card-title text-primary">{block.title}</p>}
+        {block.title && <p className="mt-3.5 text-card-title text-primary">{say(block.title)}</p>}
         <dl className="mt-2.5 flex flex-col">
           {block.changes.map((change, i) => (
-            <div key={`${change.name}-${i}`} className="flex min-h-8.5 items-center gap-3 text-label font-normal">
-              <dt className="w-26 shrink-0 text-tertiary">{change.name}</dt>
+            <div key={i} className="flex min-h-8.5 items-center gap-3 text-label font-normal">
+              <dt className="w-26 shrink-0 text-tertiary">{say(change.name)}</dt>
               <dd className="flex min-w-0 flex-wrap items-center gap-1.5 text-primary">
                 {change.from ? (
                   <>
-                    <span className="text-tertiary">{change.from}</span>
+                    <span className="text-tertiary">{say(change.from)}</span>
                     <span aria-hidden className="text-tertiary">
                       →
                     </span>
-                    <span className="font-semibold">{change.to}</span>
+                    <span className="font-semibold">{say(change.to)}</span>
                   </>
                 ) : (
-                  <span>{change.to}</span>
+                  <span>{say(change.to)}</span>
                 )}
               </dd>
             </div>
@@ -151,14 +154,14 @@ export const ActionCard: React.FC<{
           {block.from && (
             <div className="flex min-h-8.5 items-center gap-3 text-label font-normal">
               <dt className="w-26 shrink-0 text-tertiary">{t("from")}</dt>
-              <dd className="text-primary">{block.from}</dd>
+              <dd className="text-primary">{say(block.from)}</dd>
             </div>
           )}
         </dl>
         {(block.warnings ?? []).map((warning, i) => (
           <p key={i} className="mt-2.5 flex items-start gap-2 text-label font-normal text-status-pending-text">
             <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0" />
-            {warning}
+            {say(warning)}
           </p>
         ))}
         {block.state === "failed" && !expired && (
@@ -229,7 +232,7 @@ export const ActionCard: React.FC<{
       {editing && block.edit?.kind === "timeOffRequest" && (
         <DraftRequestWindow draft={block.edit} onSent={sentFromWindow} onClose={() => setEditing(false)} />
       )}
-      {expired && (
+      {expired && onAskAgain && (
         <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={onAskAgain}>
           {t("askAgain")}
         </Button>

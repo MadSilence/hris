@@ -84,6 +84,8 @@ export type SalaryExtraDTO = {
 export type SalaryOverviewDTO = {
   view: "FULL" | "OWN";
   canEdit: boolean;
+  /** Change salary and Add extra; false for somebody who has left, whose record is only edited. */
+  canAdd: boolean;
   current: SalaryRowDTO | null;
   monthly: Money | null;
   yearly: Money | null;

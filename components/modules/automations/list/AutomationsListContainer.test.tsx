@@ -88,6 +88,36 @@ jest.mock("@/components/desact/dropdown-menu", () => ({
   DropdownMenuSeparator: () => <hr />,
 }));
 
+// The Status menu renders its trigger and its options inline.
+jest.mock("@/components/desact/choice-menu", () => ({
+  ChoiceMenu: ({
+    trigger,
+    options,
+    value,
+    onChange,
+  }: {
+    trigger: React.ReactNode;
+    options: { value: unknown; label: React.ReactNode }[];
+    value: unknown;
+    onChange: (value: unknown) => void;
+  }) => (
+    <div>
+      {trigger}
+      {options.map((option) => (
+        <button
+          key={String(option.value)}
+          type="button"
+          role="menuitemradio"
+          aria-checked={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
 const ok = (data: unknown = null): Envelope => ({ status: ActionStatus.SUCCESS, data });
 const mocked = <T extends (...args: never[]) => unknown>(fn: T) => fn as unknown as jest.Mock;
 
@@ -140,7 +170,7 @@ describe("the cards", () => {
 
     const paused = cardOf("Probation review reminder");
     expect(within(paused).getAllByText("Paused")).toHaveLength(2);
-    expect(within(paused).getByText("Marta Nowak left the company, so it can't run.")).toBeInTheDocument();
+    expect(within(paused).getByText("Marta Nowak left the company, so it can’t run.")).toBeInTheDocument();
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
     expect(within(cardOf("Sick day notice")).getAllByText("Draft")).toHaveLength(2);
@@ -189,13 +219,30 @@ describe("the filters", () => {
     expect(screen.getByText("Nothing called “laptop”")).toBeInTheDocument();
   });
 
+  it("narrow by status from the Status menu, which names the status picked", () => {
+    renderList();
+
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Paused" }));
+    expect(screen.getAllByTestId("automation-card")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Paused" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Draft" }));
+    expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Sick day notice" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Any status" }));
+    expect(screen.getAllByTestId("automation-card")).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Status" })).toBeInTheDocument();
+  });
+
   it("offer the archive by a quiet link, and lead back by the pill", () => {
     archivedCount = 2;
     renderList();
 
-    expect(screen.queryByRole("button", { name: "Status" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Status" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Archived 2" }));
     expect(screen.queryByRole("button", { name: "Agents" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Status" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to agents and flows" }));
     expect(screen.getByRole("button", { name: "Agents" })).toBeInTheDocument();
   });
@@ -287,7 +334,7 @@ describe("the dialogs", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Duplicate" })));
 
     expect(actions.duplicateAutomationAction).toHaveBeenCalledWith("a1");
-    expect(showSuccess).toHaveBeenCalledWith("Automation duplicated");
+    expect(showSuccess).toHaveBeenCalledWith("Flow duplicated");
   });
 
   it("Archive counts what waits, archives, and Undo unarchives", async () => {
@@ -303,7 +350,7 @@ describe("the dialogs", () => {
 
     expect(actions.archiveAutomationAction).toHaveBeenCalledWith("a1");
     const toast = mocked(showUndoToast).mock.calls[0][0] as { message: string; onUndo: () => Promise<unknown> };
-    expect(toast.message).toBe("Automation archived");
+    expect(toast.message).toBe("Flow archived");
     await act(async () => {
       await toast.onUndo();
     });
@@ -326,11 +373,11 @@ describe("the dialogs", () => {
     renderList();
 
     fireEvent.click(within(cardOf("Sick day notice")).getByRole("menuitem", { name: "Delete" }));
-    expect(screen.getByText("It was never turned on, so nothing ran. You can't undo this.")).toBeInTheDocument();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete automation" })));
+    expect(screen.getByText("It was never turned on, so nothing ran. You can’t undo this.")).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete flow" })));
 
     expect(actions.deleteAutomationAction).toHaveBeenCalledWith("a3");
-    expect(showSuccess).toHaveBeenCalledWith("Automation deleted");
+    expect(showSuccess).toHaveBeenCalledWith("Flow deleted");
   });
 
   it("Pause fires at once, and Undo turns it on for new cases only", async () => {
@@ -342,7 +389,7 @@ describe("the dialogs", () => {
 
     expect(actions.turnOffAutomationAction).toHaveBeenCalledWith("a1");
     const toast = mocked(showUndoToast).mock.calls[0][0] as { message: string; onUndo: () => Promise<unknown> };
-    expect(toast.message).toBe("Automation turned off");
+    expect(toast.message).toBe("Flow paused");
     await act(async () => {
       await toast.onUndo();
     });
@@ -369,7 +416,7 @@ describe("the dialogs", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Make me the owner" })));
 
     expect(actions.takeOverAutomationAction).toHaveBeenCalledWith({ id: "a2", turnOnNow: true });
-    expect(showSuccess).toHaveBeenCalledWith("You're the owner now");
+    expect(showSuccess).toHaveBeenCalledWith("You’re the owner now");
   });
 
   it("Change owner pressed with nobody picked says so under the picker", async () => {

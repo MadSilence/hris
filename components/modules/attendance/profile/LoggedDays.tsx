@@ -12,7 +12,8 @@ export const LoggedDays: FC<{ days: AttendanceLogDay[]; onOpen: (day: Attendance
   const logged = days.filter((d) => d.loggedMinutes > 0).slice().reverse();
   if (logged.length === 0) return null;
   return (
-    <section className="flex flex-col gap-3">
+    // Inset like the strip's card above it, so the list lines up with the days and not with the card's border.
+    <section className="flex flex-col gap-3 px-5">
       <h3 className="text-card-title text-primary">{t("tab.list.title")}</h3>
       <div role="table" className="flex flex-col">
         <div role="row" className="grid grid-cols-[150px_140px_1fr] border-b border-divider pb-2 text-hint font-medium text-tertiary">

@@ -78,6 +78,15 @@ export async function setInactiveAction(submission: { userId: string }): Promise
   }
 }
 
+/** Announces a termination held in confidence: from now on it tells whoever a termination tells. */
+export async function announceTerminationAction(submission: { userId: string }): Promise<ActionResult<void>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.announceTermination(submission.userId) };
+  } catch (error) {
+    return toActionError(error, "announceTerminationAction");
+  }
+}
+
 /** *Set to active*: an inactive person back. */
 export async function setActiveAction(submission: { userId: string }): Promise<ActionResult<void>> {
   try {

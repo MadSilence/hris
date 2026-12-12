@@ -51,6 +51,19 @@ const useCardShare = () => {
   return { open: setShareId, dialog };
 };
 
+/** The Share window on a ready report: it makes the reader's copy only once something is shared. */
+const useReadyShare = (report: ReadyReport) => {
+  const [open, setOpen] = React.useState(false);
+  const dialog = open ? (
+    <ReportShareDialog
+      ready={{ key: report.key, name: report.name, definition: report.definition }}
+      open
+      onOpenChange={(next) => (next ? undefined : setOpen(false))}
+    />
+  ) : null;
+  return { open: () => setOpen(true), dialog };
+};
+
 /** A ready report as a card: counted with the reader's own rights when it comes into view. */
 export const ReadyReportCard: React.FC<{ report: ReadyReport }> = ({ report }) => {
   const t = useTranslations("reports.card");
@@ -58,22 +71,12 @@ export const ReadyReportCard: React.FC<{ report: ReadyReport }> = ({ report }) =
   const query = useReportRun(report.definition, null, seen && !report.noData);
   const reportWindow = useReportWindow();
   const copyReady = useCopyReadyReport();
-  const share = useCardShare();
+  const share = useReadyShare(report);
   // The server's copy keeps which ready report it came from; one made from the definition here would not.
   const tools = useCardTools({ definition: report.definition }, () =>
     copyReady.mutate(report.key, { onSuccess: () => showSuccess(t("copySaved")), onError: (error) => showError(error) }),
   );
-  // A ready report has no id of its own to share: Share saves it as the reader's copy and shares that.
-  const onShare = tools.mayEdit
-    ? () =>
-        copyReady.mutate(report.key, {
-          onSuccess: (copy) => {
-            showSuccess(t("copySaved"));
-            share.open(copy.id);
-          },
-          onError: (error) => showError(error),
-        })
-    : undefined;
+  const onShare = tools.mayEdit ? share.open : undefined;
   return (
     <>
       <ReportCardContainer
@@ -101,8 +104,11 @@ const sharingOf = (report: ReportDTO, shares: ReportShareDTO[] | undefined): Car
   return { audience: audienceOf(list), names: list.map((s) => s.granteeName ?? "") };
 };
 
-/** Delete on the reader's own report: asked first, then gone with its shares; a pin on it goes too. */
-const useCardDelete = (id: string, name: string) => {
+/**
+ * Delete on the reader's own report: asked first, then gone with its shares; a pin on it goes too. Who loses it is
+ * said only when someone does.
+ */
+const useCardDelete = (id: string, name: string, shared: boolean) => {
   const t = useTranslations("reports.mine.delete");
   const remove = useDeleteReport();
   const { unpin } = usePinnedReports();
@@ -111,7 +117,7 @@ const useCardDelete = (id: string, name: string) => {
     <ConfirmActionModal
       isOpen={asking}
       title={t("title", { name })}
-      description={t("line")}
+      description={shared ? t("line") : t("lineUnshared")}
       confirmLabel={t("confirm")}
       destructive
       isLoading={remove.isPending}
@@ -153,7 +159,7 @@ export const SavedReportCard: React.FC<{
     duplicate.mutate(id, { onSuccess: () => showSuccess(t("copySaved")), onError: (error) => showError(error) }),
   );
   const shares = useReportShares(owner && report.data?.shared ? id : null);
-  const remove = useCardDelete(id, report.data?.name ?? "");
+  const remove = useCardDelete(id, report.data?.name ?? "", Boolean(report.data?.shared));
   const onOpen = reportWindow ? () => reportWindow.open(id) : undefined;
   if (!report.data) {
     return (

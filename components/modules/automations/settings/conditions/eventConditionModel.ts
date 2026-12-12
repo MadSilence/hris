@@ -1,9 +1,11 @@
 import type { EventCondition } from "@/models/automations";
+import { emptyTree, nextGroupId, settledTree, treeOfRows, type ConditionItem, type ConditionTree } from "./conditionTree";
 
 /**
  * The "Only when" of a time-off or process trigger and its mapping to the backend's `EventCondition` tree. The builder
- * writes only `ALL` over `MATCH` leaves; any other tree is read as its comparisons in one list, {@link isFlatAnd}
- * says whether that reading is the same condition, and it is written back only when the list is edited. Pure.
+ * writes `ALL` or `ANY` over `MATCH` leaves and groups of them, one level deep; a deeper tree is read with its deepest
+ * groups as their comparisons, {@link treeFromEvent} says whether that reading is the same condition, and it is
+ * written back only when the conditions are edited. Pure.
  */
 export type EventOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in";
 
@@ -77,3 +79,48 @@ export const toTree = (leaves: EventLeaf[]): EventCondition | null => {
 
 /** The comparisons of a tree, for words ("Days more than 10"). */
 export const comparisons = (tree: EventCondition | null | undefined): EventLeaf[] => (tree ? leavesUnder(tree) : []);
+
+const asLeaf = (c: EventCondition): EventLeaf | null => {
+  if (c.kind === "MATCH") return leafOf(c);
+  if (c.kind === "NOT" && c.children?.length === 1 && c.children[0].kind === "MATCH") return leafOf(c.children[0], true);
+  return null;
+};
+
+/** The builder's tree for a stored condition, and whether it says exactly what the condition says. */
+export const treeFromEvent = (tree: EventCondition | null | undefined): { tree: ConditionTree<EventLeaf>; exact: boolean } => {
+  if (!tree || !tree.kind) return { tree: emptyTree(), exact: true };
+  if (tree.kind === "MATCH" || tree.kind === "NOT") {
+    const leaf = asLeaf(tree);
+    return leaf ? { tree: treeOfRows([leaf]), exact: true } : { tree: treeOfRows(leavesUnder(tree)), exact: false };
+  }
+  let exact = true;
+  const items = (tree.children ?? []).flatMap((c): ConditionItem<EventLeaf>[] => {
+    const leaf = asLeaf(c);
+    if (leaf) return [{ kind: "row", row: leaf }];
+    if (c.kind === "ALL" || c.kind === "ANY") {
+      const rows = (c.children ?? []).map(asLeaf);
+      const clean = rows.every((r): r is EventLeaf => r !== null);
+      if (!clean) exact = false;
+      const groupRows = clean ? (rows as EventLeaf[]) : leavesUnder(c);
+      return [{ kind: "group", group: { id: nextGroupId(), joiner: c.kind === "ANY" ? "OR" : "AND", rows: groupRows } }];
+    }
+    exact = false;
+    return leavesUnder(c).map((row): ConditionItem<EventLeaf> => ({ kind: "row", row }));
+  });
+  return { tree: { joiner: tree.kind === "ANY" ? "OR" : "AND", items }, exact };
+};
+
+const matchOf = (l: EventLeaf): EventCondition => ({ kind: "MATCH", field: l.field, op: l.op, value: l.value.trim() });
+
+/** The condition for the backend: the complete comparisons, as the tree joins them; null when none is complete. */
+export const eventFromTree = (tree: ConditionTree<EventLeaf>): EventCondition | null => {
+  const settled = settledTree(tree, leafComplete);
+  if (settled.items.length === 0) return null;
+  const children = settled.items.map(
+    (i): EventCondition =>
+      i.kind === "row"
+        ? matchOf(i.row)
+        : { kind: i.group.joiner === "OR" ? "ANY" : "ALL", children: i.group.rows.map(matchOf) },
+  );
+  return { kind: settled.joiner === "OR" ? "ANY" : "ALL", children };
+};

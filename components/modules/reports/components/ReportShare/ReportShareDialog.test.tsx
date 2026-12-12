@@ -22,6 +22,10 @@ jest.mock("@/components/providers/CompanyDataProvider/companyDataContext", () =>
   useOptionalCompanyData: () => ({ company: { name: "Acme" } }),
 }));
 
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
+  useCurrentUser: () => ({ userId: "me", user: { firstName: "Kate", lastName: "Taylor", avatarUrl: null } }),
+}));
+
 let canManage = true;
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => canManage }));
 
@@ -65,10 +69,12 @@ const state = {
   revoke: mutation(),
   restore: mutation(),
   changeEnd: mutation(),
+  copyReady: mutation(),
 };
 
 jest.mock("@/components/modules/reports/hooks", () => ({
-  useReport: () => ({ data: state.report ?? undefined }),
+  useReport: (id: string | null) => ({ data: id ? state.report ?? undefined : undefined }),
+  useCopyReadyReport: () => state.copyReady,
   useReportShares: (id: string | null) => ({ data: id ? state.shares : undefined, isLoading: false }),
   useReportSharePreview: () => ({ data: state.preview }),
   useReportPublications: () => ({ data: state.publications }),
@@ -152,6 +158,7 @@ beforeEach(() => {
     revoke: mutation(),
     restore: mutation(),
     changeEnd: mutation(),
+    copyReady: mutation(),
   });
 });
 
@@ -390,5 +397,68 @@ describe("Share a report — the public link", () => {
     renderDialog();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Turn off link" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Share a ready report", () => {
+  const ready = { key: "report.headcount-by-department", name: "Headcount by department", definition: definition() };
+  const renderReady = () =>
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ReportShareDialog ready={ready} open onOpenChange={jest.fn()} />
+      </QueryClientProvider>,
+    );
+
+  it("opens without making a copy, says the copy is the reader's own, and shows them as the owner", () => {
+    renderReady();
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Share “Headcount by department”" })).toBeInTheDocument();
+    expect(within(dialog).getByText("You share your own copy. The ready report stays as it is.")).toBeInTheDocument();
+    expect(within(dialog).getByText("Kate Taylor")).toBeInTheDocument();
+    expect(state.copyReady.mutate).not.toHaveBeenCalled();
+  });
+
+  it("makes the copy on the first person added, then shares the copy with them", async () => {
+    state.copyReady.mutate.mockImplementation((_key, options: { onSuccess: (copy: ReportDTO) => void }) =>
+      options.onSuccess(reportOf({ id: "copy1" })),
+    );
+    search.mockResolvedValue({ groups: [{ kind: "TEAM", total: 1, truncated: false, items: [{ id: "t9", title: "People team" }] }] });
+    renderReady();
+    const field = screen.getByRole("combobox", { name: "Add people, teams or roles" });
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "pe" } });
+    fireEvent.mouseDown(await screen.findByRole("option", { name: /People team/ }));
+    expect(state.copyReady.mutate).toHaveBeenCalledWith("report.headcount-by-department", expect.anything());
+    expect(state.share.mutate).toHaveBeenCalledWith(
+      { id: "copy1", body: { grantees: [{ granteeType: "TEAM", granteeId: "t9", permission: "VIEW" }] } },
+      expect.anything(),
+    );
+  });
+
+  it("makes the copy on Create link, then the link on the copy", async () => {
+    state.copyReady.mutate.mockImplementation((_key, options: { onSuccess: (copy: ReportDTO) => void }) =>
+      options.onSuccess(reportOf({ id: "copy1" })),
+    );
+    renderReady();
+    fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+    expect(state.copyReady.mutate).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(state.publish.mutate).toHaveBeenCalledWith(
+        { id: "copy1", body: expect.objectContaining({ confirmPeople: null, confirmSensitive: null }) },
+        expect.anything(),
+      ),
+    );
+  });
+
+  it("closes leaving nothing behind", () => {
+    const onOpenChange = jest.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReportShareDialog ready={ready} open onOpenChange={onOpenChange} />
+      </QueryClientProvider>,
+    );
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(state.copyReady.mutate).not.toHaveBeenCalled();
   });
 });

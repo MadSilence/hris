@@ -71,6 +71,18 @@ describe("backTrail", () => {
     expect(trail.previousScreen()).toBeNull();
   });
 
+  it("keeps naming the screen before Manage hub while its tabs change", () => {
+    const trail = load();
+    trail.recordNavigation("/hub");
+    leaveScreen(trail, "Company hub", "/hub/manage");
+    leaveScreen(trail, "Manage hub", "/hub/manage/posts");
+    leaveScreen(trail, "Manage hub", "/hub/manage/settings");
+    expect(trail.previousScreen()).toMatchObject({ url: "/hub", label: "Company hub" });
+
+    leaveScreen(trail, "Manage hub", "/hub/manage/pages/p1/edit");
+    expect(trail.previousScreen()).toMatchObject({ url: "/hub/manage/settings", label: "Manage hub" });
+  });
+
   // A post opened over News and closed again must not leave its address on the trail.
   it("does not move when a news post opens over a screen and closes again", () => {
     const trail = load();

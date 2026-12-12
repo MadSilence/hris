@@ -1,0 +1,205 @@
+# time-off-over-time-off — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## T1-SickOverLeave
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- M
+- T
+- W
+- F
+- S
+- Time off you already have
+- 3 working days
+- days taken after
+- 3 days are already Annual leave
+- Wed 18 – Fri 20 Nov · approved
+- Make them Sick leave
+- Keep Annual leave
+- Annual leave gets 3 days back.
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 3 days
+
+## T2-SameKindOverlap
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- M
+- T
+- W
+- F
+- S
+- Time off you already have
+- −2 working days
+- days left after
+- 3 days are already booked
+- Wed 18 – Fri 20 Nov · Annual leave, approved
+- They stay as they are. This request covers Mon 23 – Tue 24 Nov.
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 2 days

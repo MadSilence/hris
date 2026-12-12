@@ -5,7 +5,7 @@ summary: Build the department and team structure, move people between units, and
 audience: [employee, manager, admin]
 routes: ["/settings/general/departments", "/settings/general/teams", "/organization/chart"]
 keywords: [departments, teams, org chart, reporting lines, manager, structure, hierarchy, lead]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 noddo has three structures: **departments**, **teams** and **reporting lines**. A person belongs to at most one department, can be on several teams, and has one manager.
@@ -14,18 +14,17 @@ noddo has three structures: **departments**, **teams** and **reporting lines**. 
 
 Under **Settings**, **Departments** and **Teams** each show a chart of how the units nest. Everyone who may view the structure can browse it; changing it is for administrators or anyone whose role allows it.
 
-- **Chart** shows the units as nested cards. **Blocks** shows them as blocks with their people inside.
-- Search by unit name or by person. Click a unit to see its **Details** — lead, description, sub-units and members. The **Unassigned** tab lists people who are in no department, or on no team.
+- Search by unit name. Click a unit to see its details: **Overview** has its lead, description, parent and counts; **People** lists its members.
 - **Show archived** brings archived units into view, so you can unarchive them.
 
-To change the structure, turn on **Edit**:
+To change the structure:
 
-- **Add** creates a department or team. Give it a name, a parent (or none, for top-level) and, optionally, a lead.
-- Drag a unit onto another to move it there, together with everything inside it. Drop it on the company card to make it top-level.
-- In **Blocks**, drag a person onto another unit. In a department, that moves them, since a person has only one department. On teams you choose to move them or to add them to the new team as well.
-- Use **Add member** in a unit's details to add someone, or remove a person from their row.
+- **Add** creates a department or team. Give it a name, a parent (or none, for top-level) and, optionally, a code, a description and a lead.
+- Turn on **Edit**, then drag a unit onto another to move it there, together with everything inside it. Drop it on the company card to make it top-level. Press **Done** when you are finished.
+- Use **Add member** on a unit's **People** tab to add someone, or remove a person from their row. A person has only one department, so adding them to a department takes them out of their old one; teams keep their other teams.
+- A unit's actions menu has **Edit**, **Archive** (or **Unarchive**) and **Delete**.
 
-Press **Done** when you are finished. You can also export a unit with its people.
+You can also export a unit with its people.
 
 ## Archiving and deleting a unit
 
@@ -35,13 +34,14 @@ Press **Done** when you are finished. You can also export a unit with its people
 
 ## The org chart
 
-**Organization**, **Org chart** shows who reports to whom, starting from the top of the organisation. Click a person to see their department, office, legal entity, contacts, manager and direct reports in the side panel, and **Open full profile** to go to their profile. Expand or collapse a branch from a card.
+**Organization**, **Org chart** shows who reports to whom, starting from the top of the organisation. Click a person's card to open it: their department, team, manager, number of reports, office and start date, with **Open profile** to go to their profile. Expand or collapse a branch from a card. **Find me** goes to your own card, **Fit to screen** shows the whole company, and **Download** saves what is on screen as an image.
 
-If your role allows editing people's profiles, you can change reporting lines here:
+**Show the chart by** switches between **People**, **Departments** and **Teams**. On a department or team, click its card to see its lead, the unit it is part of, the units inside it and its people.
 
-- Drag a person onto someone else to make that person their manager.
-- In the side panel, use **Change manager…**, **Set a manager…** or **Remove manager**.
-- **Add manager above** puts a new person between someone and their current manager.
+If your role allows changing a person's manager, you can change reporting lines here:
+
+- Open the person's card and press **Change** next to their manager, then pick the new manager.
+- Or turn on **Edit reporting lines** and drag a person onto their new manager. Press **Done** when you are finished.
 
 A person's manager decides things elsewhere too, such as who approves their time off — see [Approve requests](/help/approve-requests).
 

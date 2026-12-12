@@ -1,7 +1,7 @@
 import { MASKED_VALUE } from "@/models/attribute/objectValueSummary";
 import { NOT_VISIBLE } from "../operation";
 import { personField } from "./personFields";
-import { parseFilter } from "./searchPeople";
+import { parseFilter, searchPeople } from "./searchPeople";
 
 // A row as POST /users/search sends it: system fields under their own properties, never under `sys:` keys.
 const row = {
@@ -53,5 +53,17 @@ describe("parseFilter", () => {
       valueTo: "2021-01-01",
     });
     expect(parseFilter("sys:office:o1")).toBeNull();
+  });
+
+  it("reads an emptiness filter without a value", () => {
+    expect(parseFilter("sys:manager:is_empty")).toEqual({ field: "sys:manager", op: "is_empty" });
+    expect(parseFilter("attr:4365bbbc:IS_NOT_EMPTY:")).toEqual({ field: "attr:4365bbbc", op: "is_not_empty" });
+  });
+});
+
+describe("searchPeople", () => {
+  it("refuses a filter with nothing to compare instead of answering with everyone", async () => {
+    const out = (await searchPeople.handler({ filters: ["sys:manager:eq:"] })) as { error?: { message: string } };
+    expect(out.error?.message).toMatch(/is_empty/);
   });
 });

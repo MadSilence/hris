@@ -170,7 +170,13 @@ export type AttendanceRemindRequest = AttendancePeriod & {
   userIds?: string[] | null;
 };
 
-export type AttendanceRemindResult = { reminded: number; alreadyReminded: number; nothingMissing: number };
+export type AttendanceRemindResult = {
+  reminded: number;
+  alreadyReminded: number;
+  nothingMissing: number;
+  /** The names the people reminded now go by, in the list's order. */
+  remindedNames?: string[];
+};
 
 /** Home's My time: the reader's own week. */
 export type AttendanceMyWeek = {

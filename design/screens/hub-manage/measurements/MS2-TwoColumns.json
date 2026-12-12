@@ -1,0 +1,541 @@
+{
+ "title": "MS2-TwoColumns · Manage hub › Settings, tidied (11 Dec) · B: the same cards, block names in a column on the left, so the page uses the width. No team-lead hint: only the people and roles in the field post, always to the whole company (Ulia, 11 Dec)",
+ "els": [
+  {
+   "sel": "main.mn.hb",
+   "x": 240,
+   "y": 0,
+   "w": 1470,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "padding": "0px 48px"
+  },
+  {
+   "sel": "div.ph2 > div.tt > div.bk",
+   "x": 288,
+   "y": 32,
+   "w": 105,
+   "h": 18,
+   "text": "Company hub",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.tt > div.bk > svg",
+   "x": 288,
+   "y": 34,
+   "w": 14,
+   "h": 14,
+   "icon": true,
+   "iconName": "ArrowLeftIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.ph2 > div.tt > h1",
+   "x": 288,
+   "y": 58,
+   "w": 1374,
+   "h": 40,
+   "text": "Manage hub",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.64px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.mn.hb > div.ms-top > div.tabs2",
+   "x": 288,
+   "y": 122,
+   "w": 323,
+   "h": 40,
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "4px",
+   "gap": "2px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 292,
+   "y": 126,
+   "w": 92,
+   "h": 32,
+   "text": "Overview",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 386,
+   "y": 126,
+   "w": 65,
+   "h": 32,
+   "text": "Posts",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span",
+   "x": 453,
+   "y": 126,
+   "w": 69,
+   "h": 32,
+   "text": "Pages",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.ms-top > div.tabs2 > span.on",
+   "x": 524,
+   "y": 126,
+   "w": 83,
+   "h": 32,
+   "text": "Settings",
+   "font": "Inter 14px/32px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(233, 220, 224)",
+   "radius": "999px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "main.mn.hb > div.ms-top > span.ms-saved",
+   "x": 1500,
+   "y": 134,
+   "w": 162,
+   "h": 16,
+   "text": "Changes save automatically.",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(156, 156, 163) (--text-disabled)"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > h2",
+   "x": 288,
+   "y": 210,
+   "w": 240,
+   "h": 22,
+   "text": "Who can post and edit pages",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > div.ms-c",
+   "x": 576,
+   "y": 194,
+   "w": 832,
+   "h": 70,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r.col > div.pf",
+   "x": 597,
+   "y": 211,
+   "w": 790,
+   "h": 36,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "4px 6px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ms-r.col > div.pf > span.ch",
+   "x": 604,
+   "y": 216,
+   "w": 130,
+   "h": 26,
+   "text": "System Owner",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "0px 10px 0px 3px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.pf > span.ch > i",
+   "x": 607,
+   "y": 219,
+   "w": 20,
+   "h": 20,
+   "text": "SO",
+   "font": "Inter 9px/9px 600",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "bg": "rgb(246, 241, 243)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-r.col > div.pf > span.ch",
+   "x": 740,
+   "y": 216,
+   "w": 79,
+   "h": 26,
+   "text": "Admin",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(243, 243, 245) (--surface-mist)",
+   "radius": "999px",
+   "padding": "0px 10px 0px 3px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.pf > span.ch > i",
+   "x": 743,
+   "y": 219,
+   "w": 20,
+   "h": 20,
+   "text": "A",
+   "font": "Inter 9px/9px 600",
+   "color": "rgb(47, 107, 87)",
+   "bg": "rgb(232, 241, 238)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-r.col > div.pf > span.pp",
+   "x": 825,
+   "y": 219,
+   "w": 153,
+   "h": 20,
+   "text": "Add a person or a role",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(156, 156, 163) (--text-disabled)",
+   "padding": "0px 0px 0px 6px"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > h2",
+   "x": 288,
+   "y": 312,
+   "w": 240,
+   "h": 22,
+   "text": "Must-read pages",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > div.ms-c",
+   "x": 576,
+   "y": 296,
+   "w": 832,
+   "h": 220,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 313,
+   "w": 606,
+   "h": 20,
+   "text": "Remind people before the deadline",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-r > div.t > span",
+   "x": 597,
+   "y": 335,
+   "w": 606,
+   "h": 18,
+   "text": "By email and in the inbox",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.sel",
+   "x": 1227,
+   "y": 315,
+   "w": 160,
+   "h": 36,
+   "text": "3 days before",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "0px 10px 0px 12px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.ms-r > span.sel > svg",
+   "x": 1360,
+   "y": 325,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowDownIcon",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.ms2 > div.ms-c > div.ms-r",
+   "x": 577,
+   "y": 369,
+   "w": 830,
+   "h": 73,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "16px 20px",
+   "gap": "24px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 386,
+   "w": 734,
+   "h": 20,
+   "text": "Tell the manager when someone misses it",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-r > div.t > span",
+   "x": 597,
+   "y": 408,
+   "w": 734,
+   "h": 18,
+   "text": "The day after the deadline",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on",
+   "x": 1355,
+   "y": 396,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on::after",
+   "pseudo": true,
+   "box": "left 14px top 2px right 2px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms2 > div.ms-c > div.ms-r",
+   "x": 577,
+   "y": 442,
+   "w": 830,
+   "h": 73,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "16px 20px",
+   "gap": "24px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 459,
+   "w": 734,
+   "h": 20,
+   "text": "New hires get must-read pages in onboarding",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-r > div.t > span",
+   "x": 597,
+   "y": 481,
+   "w": 734,
+   "h": 18,
+   "text": "As a task in their first week",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg",
+   "x": 1355,
+   "y": 469,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(218, 218, 223) (--canvas-dot)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg::after",
+   "pseudo": true,
+   "box": "left 2px top 2px right 14px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > h2",
+   "x": 288,
+   "y": 564,
+   "w": 240,
+   "h": 22,
+   "text": "Celebrations",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div.ms2 > h2 > span.tg.on",
+   "x": 392,
+   "y": 565,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms2 > h2 > span.tg.on::after",
+   "pseudo": true,
+   "box": "left 14px top 2px right 2px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "main.mn.hb > div.ms2 > div.ms-c",
+   "x": 576,
+   "y": 548,
+   "w": 832,
+   "h": 180,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.05) 0px 1px 2px 0px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 565,
+   "w": 734,
+   "h": 20,
+   "text": "Birthdays",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-r > div.t > span",
+   "x": 597,
+   "y": 587,
+   "w": 734,
+   "h": 18,
+   "text": "People can still hide their own birthday in their preferences.",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on",
+   "x": 1355,
+   "y": 575,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on::after",
+   "pseudo": true,
+   "box": "left 14px top 2px right 2px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms2 > div.ms-c > div.ms-r",
+   "x": 577,
+   "y": 621,
+   "w": 830,
+   "h": 53,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "16px 20px",
+   "gap": "24px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 638,
+   "w": 734,
+   "h": 20,
+   "text": "Work anniversaries",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on",
+   "x": 1355,
+   "y": 638,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on::after",
+   "pseudo": true,
+   "box": "left 14px top 2px right 2px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms2 > div.ms-c > div.ms-r",
+   "x": 577,
+   "y": 674,
+   "w": 830,
+   "h": 53,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "16px 20px",
+   "gap": "24px"
+  },
+  {
+   "sel": "div.ms-r > div.t > b",
+   "x": 597,
+   "y": 691,
+   "w": 734,
+   "h": 20,
+   "text": "New joiners",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on",
+   "x": 1355,
+   "y": 691,
+   "w": 32,
+   "h": 20,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.ms-c > div.ms-r > span.tg.on::after",
+   "pseudo": true,
+   "box": "left 14px top 2px right 2px bottom 2px · 16px×16px · position absolute",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

@@ -22,13 +22,13 @@ export const SearchBox: React.FC<{
 }> = ({ value, onChange, className, fullWidth = false, "aria-label": ariaLabel, size = "sm" }) => {
   const t = useTranslations("common");
   return (
-  <div className={cn("relative", fullWidth ? "w-full" : "w-60", className)}>
+  <div className={cn("relative", fullWidth ? "w-full" : size === "sm" ? "w-60" : "w-65", className)}>
     <Icon
       icon={Search01Icon}
       size="sm"
       className={cn(
         "pointer-events-none absolute top-1/2 -translate-y-1/2 text-tertiary",
-        size === "sm" ? "left-2.5" : "left-3",
+        size === "sm" ? "left-2.5" : "left-3 size-4.5",
       )}
     />
     <Input
@@ -41,8 +41,8 @@ export const SearchBox: React.FC<{
         }
       }}
       className={cn(
-        size === "sm" ? "h-8 pr-8 pl-8.5 text-label font-normal leading-5" : "h-9 pr-9 pl-9",
-        fullWidth ? "w-full" : "w-60",
+        size === "sm" ? "h-8 pr-8 pl-8.5 text-label font-normal leading-5" : "h-9 pr-9 pl-9.5",
+        fullWidth ? "w-full" : size === "sm" ? "w-60" : "w-65",
       )}
       placeholder={t("actions.search")}
       aria-label={ariaLabel ?? t("actions.search")}

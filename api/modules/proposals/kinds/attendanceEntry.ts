@@ -1,5 +1,6 @@
 import { hrisApiAttendanceService } from "@/api/modules/attendance/services";
 import { formatMinutes } from "@/models/attendance";
+import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
 export type AttendanceEntryArgs = {
@@ -41,12 +42,22 @@ export const attendanceEntryKind: ProposalKind<AttendanceEntryArgs> = {
         ? `This overlaps ${clash.startTime}–${clash.endTime}, already logged on ${date}.`
         : undefined;
     return {
-      title: `Log ${formatMinutes(Math.max(0, minutes))} of work on ${date}`,
+      title: phrase("title.attendanceEntry", { duration: formatMinutes(Math.max(0, minutes)), date: { date } }),
       changes: [
-        { name: "Time", from: "", to: `${startTime}–${endTime}` },
-        { name: `Logged on ${date}`, from: formatMinutes(logged), to: formatMinutes(logged + Math.max(0, minutes)) },
+        { name: phrase("row.time"), from: "", to: `${startTime}–${endTime}` },
+        {
+          name: phrase("row.loggedOn", { date: { date } }),
+          from: formatMinutes(logged),
+          to: formatMinutes(logged + Math.max(0, minutes)),
+        },
       ],
-      warnings: entries.map((e) => `Already logged: ${e.startTime}–${e.endTime}${e.description ? ` (${e.description})` : ""}.`),
+      warnings: entries.map((e) =>
+        phrase("warning.alreadyLogged", {
+          span: `${e.startTime}–${e.endTime}`,
+          hasNote: e.description ? "yes" : "no",
+          note: e.description ?? "",
+        }),
+      ),
       ...(blocked ? { blocked } : {}),
       fingerprint: JSON.stringify(entries.map((e) => `${e.id}:${e.startTime}:${e.endTime}`).sort()),
     };

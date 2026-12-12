@@ -6,6 +6,6 @@ export type RoleDeleteImpactDTO = {
   roleName: string;
   peopleCount: number;
   peopleLosingLastRole: number;
-  /** Past bulk hand-outs of this role. History, not standing rules — nothing re-fires. */
-  bulkAssignmentCount: number;
+  /** Assignment rules that handed it out; removed with it. */
+  assignmentRuleCount: number;
 };

@@ -34,6 +34,7 @@ export function AllChangesDialog({
   onOpenChange,
   userId,
   canEdit,
+  canAdd,
   onChangeSalary,
   onEditScheduled,
   onCancelScheduled,
@@ -42,6 +43,7 @@ export function AllChangesDialog({
   onOpenChange: (open: boolean) => void;
   userId: string;
   canEdit: boolean;
+  canAdd: boolean;
   onChangeSalary: () => void;
   onEditScheduled: () => void;
   onCancelScheduled: () => void;
@@ -70,7 +72,7 @@ export function AllChangesDialog({
                 <span className="text-body text-secondary">{t(now.basis === "HOUR" ? "per.HOUR" : "per.MONTH")}</span>
               </span>
             </div>
-            {canEdit ? (
+            {canAdd ? (
               <Button type="button" variant="secondary" onClick={onChangeSalary}>
                 {t("panel.changeSalary")}
               </Button>

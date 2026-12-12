@@ -63,7 +63,7 @@ export function SalaryPanel({
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);
   const picked = units.includes(unit) ? unit : units[0];
   const value = picked === "MONTH" ? overview.monthly : picked === "YEAR" ? overview.yearly : overview.hourly;
-  const { lastChange, scheduled, canEdit } = overview;
+  const { lastChange, scheduled, canEdit, canAdd } = overview;
   const full = !own && overview.view === "FULL";
   const extras = overview.extras ?? [];
   const withCard = full && extras.length > 0;
@@ -123,7 +123,7 @@ export function SalaryPanel({
           </div>
         ) : null}
 
-        {full && canEdit ? (
+        {full && canAdd ? (
           <div className="mt-auto pt-7">
             <Button type="button" onClick={onChangeSalary}>
               {t("panel.changeSalary")}
@@ -138,11 +138,12 @@ export function SalaryPanel({
           extras={extras}
           yearly={overview.extrasYearly ?? []}
           canEdit={canEdit}
+          canAdd={canAdd}
           onAdd={onAddExtra}
           onEdit={onEditExtra}
           onRemove={onRemoveExtra}
         />
-      ) : full && canEdit ? (
+      ) : full && canAdd ? (
         <div className="flex items-end">
           <Button type="button" variant="ghost" glyph="add" className="text-secondary" onClick={onAddExtra}>
             {t("panel.addExtra")}

@@ -76,7 +76,7 @@ describe("Activity", () => {
     expect(screen.getByRole("button", { name: "Agents" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
     expect(screen.getAllByText("Vacation, 12 days")).toHaveLength(2);
-    expect(screen.getByText("Plus 12 runs you can't see.")).toBeInTheDocument();
+    expect(screen.getByText("Plus 12 runs you can’t see.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open in editor" })).not.toBeInTheDocument();
   });
 
@@ -149,7 +149,7 @@ describe("Activity", () => {
     renderTab();
 
     expect(screen.getByText("Nothing has run yet")).toBeInTheDocument();
-    expect(screen.getByText("When an agent or a flow runs, you'll see it here.")).toBeInTheDocument();
+    expect(screen.getByText("When an agent or a flow runs, you’ll see it here.")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
@@ -157,6 +157,6 @@ describe("Activity", () => {
     runsState = { isLoading: false, error: new Error("boom") };
     renderTab();
 
-    expect(screen.getByText("We couldn't load the activity")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load the activity")).toBeInTheDocument();
   });
 });

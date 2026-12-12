@@ -139,6 +139,7 @@
       "role": "Your person at noddo",
       "line": "Questions, setup, a quick tour — write or book a call anytime.",
       "lineCall": "Questions before the call? Write anytime.",
+      "lineWriteOnly": "Questions, setup, a quick tour — write anytime.",
       "write": "Write a message",
       "book": "Book a call"
     },

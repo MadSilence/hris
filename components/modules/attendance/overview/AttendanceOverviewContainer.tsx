@@ -3,16 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, ArrowRight01Icon, LayersIcon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, LayersIcon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/desact/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
+import { ChoiceMenuContent } from "@/components/desact/choice-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { ForbiddenError } from "@/components/clients/exceptions";
@@ -21,7 +17,6 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterPopover } from "@/components/audience/FilterPopover";
 import { ListToolbar } from "@/components/ui/ListToolbar/ListToolbar";
 import PageTitle from "@/components/layout/PageTitle";
-import { SegmentedControl } from "@/components/ui/SegmentedControl/SegmentedControl";
 import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, shareChipClass, type ViewPill } from "@/components/ui/SavedViews";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { useShortDates } from "@/lib/date";
@@ -147,8 +142,12 @@ export const AttendanceOverviewContainer: React.FC = () => {
     setReminding(new Set(userIds ?? rows.map((r) => r.person.id)));
     try {
       const result = await remind.mutateAsync(body);
-      if (single) {
-        showSuccess(t("remind.sentOne", { name: single.person.preferredName || single.person.firstName || "" }));
+      // One person reminded reads the same whether Remind or Remind all sent it: by their name.
+      const onlyName = single
+        ? single.person.preferredName || single.person.firstName || ""
+        : result.reminded === 1 ? result.remindedNames?.[0] : undefined;
+      if (onlyName !== undefined) {
+        showSuccess(t("remind.sentOne", { name: onlyName }));
       } else if (result.reminded > 0) {
         showSuccess(t("remind.sentMany", { count: result.reminded }));
       } else {
@@ -202,24 +201,17 @@ export const AttendanceOverviewContainer: React.FC = () => {
         </Button>
       </section>
 
-      <SegmentedControl
-        fill={false}
-        aria-label={t("page.title")}
-        value={view.tab}
-        onChange={setTab}
-        options={[
-          { value: "hours", label: t("tabs.hours") },
-          {
-            value: "missing",
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                {t("tabs.missing")}
-                {missingTotal !== null && missingTotal > 0 && <span className="tabular-nums text-tertiary">{missingTotal}</span>}
-              </span>
-            ),
-          },
-        ]}
-      />
+      <Tabs value={view.tab} onValueChange={(value) => setTab(value === "missing" ? "missing" : "hours")}>
+        <TabsList aria-label={t("page.title")}>
+          <TabsTrigger value="hours">{t("tabs.hours")}</TabsTrigger>
+          <TabsTrigger value="missing" className="gap-1.5">
+            {t("tabs.missing")}
+            {missingTotal !== null && missingTotal > 0 && (
+              <span className="text-label font-normal tabular-nums text-tertiary">{missingTotal}</span>
+            )}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <ViewsRow
         builtIns={builtIns}
@@ -261,17 +253,23 @@ export const AttendanceOverviewContainer: React.FC = () => {
           <>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="secondary">
+                <Button type="button" variant="ghost" className="text-secondary">
                   <Icon icon={LayersIcon} size="sm" />
                   {view.group === "team" ? t("group.team") : t("group.label")}
+                  <Icon icon={ArrowDown01Icon} size="sm" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuRadioGroup value={view.group} onValueChange={(value) => setGroup(value === "team" ? "team" : "none")}>
-                  <DropdownMenuRadioItem value="none">{t("group.none")}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="team">{t("group.team")}</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
+              <ChoiceMenuContent<"none" | "team">
+                align="start"
+                className="w-55"
+                label={tCommon("grouping.groupBy")}
+                options={[
+                  { value: "none", label: t("group.none") },
+                  { value: "team", label: t("group.team") },
+                ]}
+                value={view.group}
+                onChange={setGroup}
+              />
             </DropdownMenu>
             <span className="text-label font-normal text-tertiary">{t("period.label")}</span>
             <div className="flex h-9 items-center rounded-control border border-field bg-card">
@@ -303,7 +301,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
         }
       />
 
-      <AttendanceLegend />
+      <AttendanceLegend variant={view.tab} />
 
       {report.error || period.error ? (
         <ErrorState

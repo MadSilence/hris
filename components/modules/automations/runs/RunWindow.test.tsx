@@ -104,7 +104,7 @@ describe("the run window", () => {
     show(runOf("FAILED", [step("s1", "DONE"), step("s2", "FAILED", { reason: "NO_ASSIGNEE: Marta left" }), step("s3", "SCHEDULED")]));
 
     expect(screen.getByText("Ieva Petraitė, Vacation")).toBeInTheDocument();
-    expect(screen.getByText("We couldn't create the task: there is nobody to give it to.")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t create the task: there is nobody to give it to.")).toBeInTheDocument();
     expect(screen.getByText("after that")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel this run" })).not.toBeInTheDocument();
 

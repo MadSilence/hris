@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { cn } from "@/lib/cn";
 import type { SplitPath } from "@/models/automations";
+import { hasConditions } from "@/models/segment/Segment";
 import { newPathId, OTHERWISE } from "../../model/tree";
 import { AddConditionButton } from "@/components/audience/ConditionChrome";
 import { ConditionBuilder } from "../conditions/ConditionBuilder";
@@ -17,7 +18,7 @@ import type { StepPartProps } from "./stepPartProps";
 /** Paths at most, "Anyone else" included (the card draws three; five are allowed). */
 export const MAX_PATHS = 5;
 
-const hasCondition = (path: SplitPath) => Boolean(path.condition?.filters?.length);
+const hasCondition = (path: SplitPath) => hasConditions(path.condition);
 
 /**
  * Split by a condition: named paths tried from the top, then the fixed "Anyone else". Up to five paths; the steps on

@@ -1,13 +1,26 @@
-import { hrisApiProposalsService, type ProposalKind } from "@/api/modules/proposals";
+import { hrisApiProposalsService, summaryInEnglish, type ProposalKind, type ProposalPreview } from "@/api/modules/proposals";
 import type { InputSchema, Operation } from "../operation";
 
 /** What the model reads back: the card is up, and nothing happened. */
 export const SHOWN =
   "Shown to the person as a card. Nothing has changed: it happens only if they press Apply, within 30 minutes.";
 
+/** What an outside client reads back: the change waits for its person inside noddo, at the link. */
+export const WAITING_IN_NODDO =
+  "Nothing has changed. Give the person the link: the change happens only if they open it in noddo and apply it there, within 30 minutes.";
+
+/** The card the panel draws: keys and values, worded in the reader's language when drawn. */
+export const cardOf = (preview: ProposalPreview) => ({
+  title: preview.title,
+  changes: preview.changes,
+  ...(preview.from ? { from: preview.from } : {}),
+  warnings: preview.warnings ?? [],
+});
+
 /**
- * A propose tool: computes the card's preview, stores the proposal, and answers with the card. It never writes — the
- * person applies the proposal in the panel, through the domain's own endpoint. Never on the outside door.
+ * A propose tool: computes the card's preview, stores the proposal, and answers with it. It never writes — the person
+ * applies the proposal in noddo, through the domain's own endpoint. Java stamps the door the call came through; an
+ * outside client gets the English words and the link to the page where its person applies it.
  */
 export const proposing = <A extends Record<string, unknown>>(
   kind: ProposalKind<A>,
@@ -16,7 +29,7 @@ export const proposing = <A extends Record<string, unknown>>(
   name: kind.operation,
   description: meta.description,
   kind: "propose",
-  doors: ["panel"],
+  doors: ["panel", "mcp"],
   inputSchema: meta.inputSchema,
   handler: async (args) => {
     const preview = await kind.preview(args);
@@ -24,13 +37,13 @@ export const proposing = <A extends Record<string, unknown>>(
       return { error: { code: "CANNOT_APPLY", message: preview.blocked } };
     }
     const proposal = await hrisApiProposalsService.propose(kind.operation, args, preview);
+    const summary = summaryInEnglish(preview);
+    if (proposal.origin !== "assistant") {
+      return { proposal: { id: proposal.id, link: proposal.link, expiresAt: proposal.expiresAt, summary }, note: WAITING_IN_NODDO };
+    }
     const edit = kind.edit ? await kind.edit(args) : null;
     return {
-      proposal: {
-        id: proposal.id,
-        summary: { title: preview.title, changes: preview.changes, from: preview.from, warnings: preview.warnings ?? [] },
-        ...(edit ? { edit } : {}),
-      },
+      proposal: { id: proposal.id, summary, card: cardOf(preview), ...(edit ? { edit } : {}) },
       note: SHOWN,
     };
   },

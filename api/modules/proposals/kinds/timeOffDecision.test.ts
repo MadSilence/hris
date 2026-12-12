@@ -14,6 +14,12 @@ jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
 }));
 
 import { timeOffDecisionKind } from "./timeOffDecision";
+import { summaryInEnglish } from "../english";
+/** The card as its English reader sees it: the model, and an outside client. */
+const shownPreview = async (args: Parameters<typeof timeOffDecisionKind.preview>[0]) => {
+  const preview = await timeOffDecisionKind.preview(args);
+  return { ...preview, ...summaryInEnglish(preview) };
+};
 
 const context = (over: Partial<TimeOffDecisionContext> = {}) =>
   partialMock<TimeOffDecisionContext>({
@@ -38,8 +44,8 @@ beforeEach(() => jest.clearAllMocks());
 describe("propose_time_off_decision", () => {
   it("shows the request and the balance an approval leaves", async () => {
     getDecisionContext.mockResolvedValue(context());
-    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" });
-    expect(preview.title).toBe("Approve vacation for Ann Lee");
+    const preview = await shownPreview({ requestId: "r1", decision: "APPROVE" });
+    expect(preview.title).toBe("Approve Vacation for Ann Lee");
     expect(preview.changes).toEqual([
       { name: "Dates", from: "", to: "2026-07-13 – 2026-07-14 (2 working days)" },
       { name: "Status", from: "Pending", to: "Approved" },
@@ -52,29 +58,29 @@ describe("propose_time_off_decision", () => {
     getDecisionContext.mockResolvedValue(
       context({ request: partialMock<TimeOffRequest>({ ...context().request, endDate: "2026-07-13", requestedAmount: 1 }) }),
     );
-    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "REJECT" });
+    const preview = await shownPreview({ requestId: "r1", decision: "REJECT" });
     expect(preview.changes[0]).toEqual({ name: "Dates", from: "", to: "2026-07-13 (1 working day)" });
   });
 
   it("a rejection hands the reserved days back", async () => {
     getDecisionContext.mockResolvedValue(context());
-    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "REJECT" });
+    const preview = await shownPreview({ requestId: "r1", decision: "REJECT" });
     expect(preview.changes[2]).toEqual({ name: "Balance", from: "8", to: "10" });
   });
 
   it("is blocked when the request does not wait on the reader", async () => {
     getDecisionContext.mockResolvedValue(context({ awaitingYou: false }));
-    const preview = await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" });
+    const preview = await shownPreview({ requestId: "r1", decision: "APPROVE" });
     expect(preview.blocked).toBe("This request is not waiting for your decision.");
   });
 
   it("goes stale when the request was answered meanwhile", async () => {
     getDecisionContext.mockResolvedValue(context());
-    const before = (await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" })).fingerprint;
+    const before = (await shownPreview({ requestId: "r1", decision: "APPROVE" })).fingerprint;
     getDecisionContext.mockResolvedValue(
       context({ request: partialMock<TimeOffRequest>({ ...context().request, status: TimeOffRequestStatus.Approved }) }),
     );
-    expect((await timeOffDecisionKind.preview({ requestId: "r1", decision: "APPROVE" })).fingerprint).not.toBe(before);
+    expect((await shownPreview({ requestId: "r1", decision: "APPROVE" })).fingerprint).not.toBe(before);
   });
 
   it("applies through approve, or reject with the comment", async () => {

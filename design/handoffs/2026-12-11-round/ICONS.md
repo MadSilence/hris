@@ -1,0 +1,69 @@
+# Icons used in this package (Hugeicons free set, by name)
+
+Every icon in the frames is matched to its Hugeicons name in measurements (column "icon"). Stroke 1.75 as everywhere in noddo.
+
+- `ActivityIcon` — 4-agents-and-flows, 6-ai-and-chat, 8-people
+- `AddIcon` — 2-attendance, 3-company-hub, 4-agents-and-flows, 5-time-off, 6-ai-and-chat, 7-reports, 8-people
+- `AiMagicIcon` — 3-company-hub, 4-agents-and-flows, 6-ai-and-chat, 7-reports, 8-people
+- `AlarmClockIcon` — 4-agents-and-flows
+- `AnalyticsIcon` — 4-agents-and-flows
+- `Archive02Icon` — 4-agents-and-flows
+- `ArrowDownIcon` — 2-attendance, 3-company-hub, 5-time-off, 6-ai-and-chat, 7-reports, 8-people
+- `ArrowExpandIcon` — 8-people
+- `ArrowLeftIcon` — 3-company-hub, 5-time-off
+- `ArrowReloadHorizontalIcon` — 6-ai-and-chat
+- `ArrowRight02Icon` — 6-ai-and-chat
+- `ArrowRightIcon` — 2-attendance, 5-time-off, 6-ai-and-chat, 7-reports
+- `ArrowUp02Icon` — 6-ai-and-chat
+- `ArrowUpIcon` — 6-ai-and-chat, 8-people
+- `BeachIcon` — 6-ai-and-chat
+- `Book02Icon` — 3-company-hub
+- `BriefcaseIcon` — 6-ai-and-chat, 8-people
+- `Building03Icon` — 6-ai-and-chat, 8-people
+- `Calendar03Icon` — 2-attendance, 4-agents-and-flows, 5-time-off, 6-ai-and-chat, 7-reports
+- `CalendarIcon` — 4-agents-and-flows
+- `CancelCircleIcon` — 2-attendance
+- `CancelIcon` — 5-time-off, 6-ai-and-chat, 7-reports, 8-people
+- `ChartHistogramIcon` — 6-ai-and-chat
+- `CheckListIcon` — 6-ai-and-chat
+- `CheckmarkCircle02Icon` — 2-attendance, 3-company-hub, 4-agents-and-flows, 5-time-off, 6-ai-and-chat, 8-people
+- `ClockIcon` — 2-attendance, 4-agents-and-flows, 5-time-off, 6-ai-and-chat
+- `CommentIcon` — 6-ai-and-chat, 7-reports
+- `ContractsIcon` — 4-agents-and-flows
+- `Copy01Icon` — 6-ai-and-chat
+- `Delete02Icon` — 6-ai-and-chat
+- `DownloadIcon` — 8-people
+- `FileIcon` — 6-ai-and-chat
+- `FilterHorizontalIcon` — 2-attendance, 6-ai-and-chat, 7-reports, 8-people
+- `FlashIcon` — 4-agents-and-flows, 6-ai-and-chat
+- `FolderIcon` — 3-company-hub, 6-ai-and-chat
+- `GitBranchIcon` — 6-ai-and-chat, 8-people
+- `HomeIcon` — 6-ai-and-chat
+- `HourglassIcon` — 2-attendance
+- `InformationCircleIcon` — 2-attendance, 4-agents-and-flows, 7-reports
+- `LayersIcon` — 2-attendance, 6-ai-and-chat, 8-people
+- `Layout3ColumnIcon` — 6-ai-and-chat, 8-people
+- `Link01Icon` — 2-attendance, 6-ai-and-chat, 7-reports, 8-people
+- `LogoutIcon` — 6-ai-and-chat
+- `MailIcon` — 6-ai-and-chat
+- `MegaphoneIcon` — 6-ai-and-chat
+- `MicIcon` — 6-ai-and-chat
+- `MinusSignIcon` — 6-ai-and-chat, 8-people
+- `MoreHorizontalIcon` — 2-attendance, 3-company-hub, 4-agents-and-flows, 5-time-off, 6-ai-and-chat, 7-reports, 8-people
+- `Note01Icon` — 3-company-hub, 4-agents-and-flows
+- `PencilEdit02Icon` — 4-agents-and-flows, 6-ai-and-chat, 7-reports, 8-people
+- `PinIcon` — 6-ai-and-chat, 7-reports
+- `PlayIcon` — 6-ai-and-chat
+- `PlusSignIcon` — 6-ai-and-chat, 8-people
+- `SearchIcon` — 2-attendance, 3-company-hub, 4-agents-and-flows, 6-ai-and-chat, 7-reports, 8-people
+- `Sent02Icon` — 6-ai-and-chat
+- `SidebarLeftIcon` — 6-ai-and-chat
+- `SignatureIcon` — 4-agents-and-flows
+- `SlidersHorizontalIcon` — 6-ai-and-chat
+- `SquareLock02Icon` — 7-reports
+- `Tick02Icon` — 6-ai-and-chat, 7-reports
+- `UnavailableIcon` — 6-ai-and-chat
+- `UserGroupIcon` — 3-company-hub, 6-ai-and-chat, 8-people
+- `UserIcon` — 6-ai-and-chat, 8-people
+- `UserMultipleIcon` — 2-attendance, 4-agents-and-flows, 5-time-off
+- `custom` — 2-attendance, 3-company-hub, 4-agents-and-flows, 6-ai-and-chat, 7-reports, 8-people

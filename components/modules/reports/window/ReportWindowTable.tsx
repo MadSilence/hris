@@ -27,7 +27,7 @@ export type DrillTarget = { key: NonNullable<ReportRow["key"]>; group: string; c
 
 type Cell =
   | { kind: "text"; text: string; strong?: boolean }
-  | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean }
+  | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean; main?: boolean }
   | { kind: "person"; name: string };
 
 type Table = { headers: string[]; rows: { key: string; cells: Cell[] }[]; total?: { label: string; cells: Cell[] } };
@@ -209,6 +209,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
         value: valueOf(row, m.key, mainCurrency(result, m.key)),
         drill: i === 0 ? drill : undefined,
         percent: ownUnit(m),
+        main: i === 0,
       })),
     ];
     if (withShare && totalValue?.value) cells.push(text(main.value === null || main.suppressed ? "—" : format.share(main.value, totalValue.value)));
@@ -226,6 +227,11 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
     ...(hasCompare ? [compareHeader] : []),
   ];
 
+  const totalChange = (row: ReportRow | undefined) => {
+    const now = valueOf(row, first.key, currency);
+    const before = valueOf(row, first.key, currency, "compare");
+    return now.value !== null && before.value !== null ? format.delta(now.value - before.value) : "";
+  };
   const total =
     result.totals && dims.length > 0 && rows.length > 1
       ? {
@@ -237,8 +243,8 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
               value: valueOf(result.totals, m.key, mainCurrency(result, m.key)),
               percent: ownUnit(m),
             })),
-            ...(withShare ? [text("")] : []),
-            ...(hasCompare ? [text("")] : []),
+            ...(withShare && totalValue?.value ? [text(format.share(totalValue.value, totalValue.value))] : []),
+            ...(hasCompare ? [text(totalChange(result.totals))] : []),
           ],
         }
       : undefined;
@@ -252,7 +258,8 @@ const CellView: React.FC<{
   writePercent: (n: number) => string;
   onDrill?: (target: DrillTarget) => void;
   first: boolean;
-}> = ({ cell, write: writeMain, writePercent, onDrill, first }) => {
+  accent: boolean;
+}> = ({ cell, write: writeMain, writePercent, onDrill, first, accent }) => {
   if (cell.kind === "person") {
     return (
       <span className="flex min-w-0 items-center gap-2.5">
@@ -279,39 +286,60 @@ const CellView: React.FC<{
       </button>
     );
   }
-  return <ChartFigure value={cell.value} format={write} className="text-body text-secondary tabular-nums" />;
+  return (
+    <ChartFigure
+      value={cell.value}
+      format={write}
+      className={cn("text-body tabular-nums", accent && cell.main ? "font-medium text-accent-text" : "text-secondary")}
+    />
+  );
+};
+
+/** The name column takes the room, the numbers stand close together, the last column takes what is left. */
+const Columns: React.FC<{ count: number }> = ({ count }) => {
+  const numbers = count - 1;
+  return (
+    <colgroup>
+      <col className="w-[34%]" />
+      {Array.from({ length: Math.max(0, numbers - 1) }, (_, i) => (
+        <col key={i} className="w-[148px]" />
+      ))}
+      {numbers > 0 ? <col /> : null}
+    </colgroup>
+  );
+};
+
+/** How a table's figures are written: the first measure's unit and currency, a share as a percent. */
+const useWriters = (result: ReportResult) => {
+  const format = useNumberFormat();
+  const first = measureColumns(result)[0];
+  const currency = first ? mainCurrency(result, first.key) : null;
+  const unit = currency ? ("money" as const) : first?.percent ? ("percent" as const) : ("number" as const);
+  return {
+    write: (n: number) => format.value(n, unit, currency ?? undefined),
+    writePercent: (n: number) => format.value(n, "percent"),
+  };
 };
 
 /**
- * The table under the chart: the name column takes the room, the numbers stand close together, the last column takes
- * what is left. The first number of a group opens the people behind it; the total stays pinned at the bottom.
+ * The table under the chart, every group of it. The first number of a group opens the people behind it. The total is
+ * not part of it: {@link ReportWindowTotal} pins it under the scrolling body, so it never floats over a row.
  */
 export const ReportWindowTable: React.FC<{
   result: ReportResult;
   chart: BuiltChart;
   onDrill?: (target: DrillTarget) => void;
+  /** The main figures in the accent even where they open nothing — a preview of the window's table. */
+  accent?: boolean;
   className?: string;
-}> = ({ result, chart, onDrill, className }) => {
-  const format = useNumberFormat();
+}> = ({ result, chart, onDrill, accent = false, className }) => {
   const table = useWindowTable(result, chart, Boolean(onDrill));
+  const { write, writePercent } = useWriters(result);
   if (!table || table.rows.length === 0) return null;
-  const first = measureColumns(result)[0];
-  const currency = first ? mainCurrency(result, first.key) : null;
-  const unit = currency ? ("money" as const) : first?.percent ? ("percent" as const) : ("number" as const);
-  const write = (n: number) => format.value(n, unit, currency ?? undefined);
-  const writePercent = (n: number) => format.value(n, "percent");
-  const numbers = table.headers.length - 1;
-  const total = table.total;
 
   return (
     <table data-slot="report-window-table" className={cn("w-full table-fixed border-collapse text-left", className)}>
-      <colgroup>
-        <col className="w-[34%]" />
-        {Array.from({ length: Math.max(0, numbers - 1) }, (_, i) => (
-          <col key={i} className="w-[148px]" />
-        ))}
-        {numbers > 0 ? <col /> : null}
-      </colgroup>
+      <Columns count={table.headers.length} />
       <thead>
         <tr className="h-9 border-b border-divider">
           {table.headers.map((h, i) => (
@@ -326,30 +354,58 @@ export const ReportWindowTable: React.FC<{
           <tr key={row.key} className="h-11 border-b border-divider">
             {row.cells.map((cell, i) => (
               <td key={i} className="pr-4">
-                <CellView cell={cell} write={write} writePercent={writePercent} onDrill={onDrill} first={i === 0} />
+                <CellView
+                  cell={cell}
+                  write={write}
+                  writePercent={writePercent}
+                  onDrill={onDrill}
+                  first={i === 0}
+                  accent={accent}
+                />
               </td>
             ))}
           </tr>
         ))}
       </tbody>
-      {total ? (
-        <tfoot className="sticky bottom-0">
-          <tr data-slot="report-total" className="h-11 bg-mist">
-            <td className="rounded-l-card pl-3 pr-4 text-body font-semibold text-primary">{total.label}</td>
+    </table>
+  );
+};
+
+/** The total of a table with several groups: one row on the grey surface, its columns lined up with the table's. */
+export const ReportWindowTotal: React.FC<{ result: ReportResult; chart: BuiltChart; className?: string }> = ({
+  result,
+  chart,
+  className,
+}) => {
+  const table = useWindowTable(result, chart, false);
+  const { write, writePercent } = useWriters(result);
+  const total = table?.rows.length ? table.total : undefined;
+  if (!table || !total) return null;
+  return (
+    <div data-slot="report-total" className={cn("overflow-hidden rounded-tint bg-subtle", className)}>
+      <table className="w-full table-fixed border-collapse text-left">
+        <Columns count={table.headers.length} />
+        <tbody>
+          <tr className="h-11">
+            <td className="pr-4 pl-4">
+              <TruncatedText text={total.label} className="block text-body font-semibold text-primary" />
+            </td>
             {total.cells.map((cell, i) => (
-              <td key={i} className={cn("pr-4", i === total.cells.length - 1 && "rounded-r-card")}>
+              <td key={i} className="pr-4">
                 {cell.kind === "value" ? (
                   <ChartFigure
                     value={cell.value}
                     format={cell.percent ? writePercent : write}
-                    className={cn("text-body tabular-nums text-primary", i === 0 && "font-semibold")}
+                    className={cn("text-body tabular-nums", i === 0 ? "font-semibold text-primary" : "text-secondary")}
                   />
+                ) : cell.kind === "text" ? (
+                  <span className="text-body text-secondary tabular-nums">{cell.text}</span>
                 ) : null}
               </td>
             ))}
           </tr>
-        </tfoot>
-      ) : null}
-    </table>
+        </tbody>
+      </table>
+    </div>
   );
 };

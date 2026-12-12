@@ -102,4 +102,5 @@ export type IdpGroupDTO = {
   roles: { id: string; name: string; grantsAdministration: boolean }[];
 };
 
-export type TestResultDTO = { ok: boolean; message: string };
+/** `secret`: what the provider said of the client secret; null where there is none of the company's to try. */
+export type TestResultDTO = { ok: boolean; message: string; secret: "ACCEPTED" | "REJECTED" | "NOT_CHECKED" | null };

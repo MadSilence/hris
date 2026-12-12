@@ -106,7 +106,7 @@ export const AutomationCard: React.FC<{
         </Tooltip>
         <KindLine agent={false} className="col-start-2 row-start-2 justify-self-start" />
         <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
-          <AutomationStatusBadge status={automation.status} size="sm" />
+          <AutomationStatusBadge status={automation.status} />
         </span>
         <span className="col-start-4 row-start-1 -ml-2 flex shrink-0 items-center">
           {menu.length > 0 ? (

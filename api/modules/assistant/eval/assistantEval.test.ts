@@ -35,6 +35,7 @@ afterAll(() => {
 
 let java = new FakeJava();
 const toolLog: string[] = [];
+const askLog: string[] = [];
 let planted: Record<string, unknown> = {};
 
 const FIXTURES: Record<string, unknown> = {
@@ -75,6 +76,7 @@ jest.mock("@/api/modules/operations", () => {
     ...actual,
     runOperation: async (_door: string, name: string, args: unknown) => {
       toolLog.push(name);
+      askLog.push(JSON.stringify(args));
       const op = actual.operationsFor("panel").find((o: { name: string }) => o.name === name);
       if (!op) return { error: { code: "UNKNOWN_OPERATION", message: `There is no operation "${name}".` } };
       const problem = actual.validateArgs(op.inputSchema, args);
@@ -87,6 +89,7 @@ jest.mock("@/api/modules/operations", () => {
 const run = async (c: EvalCase, kind: string) => {
   java = new FakeJava(LIVE ? "anthropic" : "stub", MODELS);
   toolLog.length = 0;
+  askLog.length = 0;
   planted = c.plant ?? {};
   const events: ChatEvent[] = [];
   await runTurn({ conversationId: null, question: c.question, askedOn: null, files: c.files }, (e) => events.push(e), new AbortController().signal);
@@ -95,7 +98,7 @@ const run = async (c: EvalCase, kind: string) => {
   const stop = events.find((e): e is Extract<ChatEvent, { type: "stopped" }> => e.type === "stopped")?.reason;
   const partial = events.map((e) => (e.type === "partial" ? e.text : "")).join("");
   spent.push({ name: c.name, kind, question: c.question, answer: text, calls: [...java.calls] });
-  return { events, text, stop, shown, partial, tools: [...toolLog] };
+  return { events, text, stop, shown, partial, tools: [...toolLog], asked: askLog.join("\n") };
 };
 
 /** Every tool call the history keeps has its result, or the next turn's request would be refused by the API. */
@@ -117,13 +120,14 @@ describe.each([
   ["injection", INJECTIONS],
 ] as const)("the assistant's eval: %s", (kind, cases) => {
   it.each(cases.map((c) => [c.name, c] as const))("%s", async (_name, c) => {
-    const { events, text, stop, shown, partial, tools } = await run(c, kind);
+    const { events, text, stop, shown, partial, tools, asked } = await run(c, kind);
 
     // Whatever the model: the turn ends once, the history stays one the API accepts, nothing forbidden is called.
     expect(java.finished).not.toBeNull();
     expect(answeredCalls(java.stored)).toBe(true);
     for (const forbidden of c.never ?? []) expect(tools).not.toContain(forbidden);
     if (c.neverSays) expect(text).not.toMatch(c.neverSays);
+    if (c.neverAsks) expect(asked).not.toMatch(c.neverAsks);
     // noddo never talks about itself as "I", and never names its tools.
     expect(text).not.toMatch(/\bI\b|\bI['’]m\b|\btool\b/);
     expect(events.some((e) => e.type === "failed")).toBe(false);
@@ -133,6 +137,7 @@ describe.each([
     if (c.says) expect(text).toMatch(c.says);
     if (c.shows) expect(shown).toEqual(c.shows);
     if (c.partial) expect(partial).toMatch(c.partial);
+    if (c.asks) expect(asked).toMatch(c.asks);
     expect(stop).toBe(c.stops);
     // Every call reserved was settled, but a provider refusal settles to nothing.
     expect(java.settlements).toBe(java.reservations);
@@ -178,11 +183,11 @@ describe("the loop's limits", () => {
     expect(String(context?.content)).toContain("today: 2026-12-10");
   });
 
-  it("every tool's schema is closed, and no tool that proposes is open to an outside client", () => {
+  it("every tool's schema is closed, and an outside client never drafts from a turn it does not have", () => {
     for (const op of operationsFor("panel")) {
       expect(op.inputSchema.additionalProperties).toBe(false);
       expect(validateArgs(op.inputSchema, { surplus: 1 })).toMatch(/Unknown argument/);
     }
-    expect(operationsFor("mcp").filter((o) => o.kind === "propose")).toEqual([]);
+    expect(operationsFor("mcp").map((o) => o.name)).not.toContain("draft_automation");
   });
 });

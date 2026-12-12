@@ -67,12 +67,17 @@ function TrialBanner({ view }: { view: TrialView }) {
  */
 export function DemoBanner() {
   const t = useTranslations("demo.banner");
-  const { access } = useAccess();
+  const { access, loading: accessLoading } = useAccess();
   const { data: state } = useCompanyState();
   const mayGoLive = canAccess({ access, resource: "SETTINGS.BILLING", action: "MANAGE" });
   const trialing = state?.status === "TRIALING" && !state.goLive;
-  const { data: trial } = useTrial(Boolean(mayGoLive && trialing));
+  const { data: trial, isLoading: trialLoading } = useTrial(Boolean(mayGoLive && trialing));
   if (!state) return null;
+
+  // In the trial's last days the trial's banner may replace the demo's sentence: nothing shows until that is known,
+  // so the sentence never flashes before it.
+  const askDays = trialing && (state.trialDaysLeft === null || state.trialDaysLeft <= TRIAL_ASK_DAYS);
+  if (askDays && (accessLoading || (mayGoLive && trialLoading))) return null;
 
   if (mayGoLive && trialing && trial && trial.status === "TRIALING" && trial.daysLeft <= TRIAL_ASK_DAYS) {
     return <TrialBanner view={trial} />;

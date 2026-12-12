@@ -5,7 +5,7 @@ summary: Download the People table, or another list, as a CSV or XLSX file that 
 audience: [admin]
 routes: ["/organization/people"]
 keywords: [export, download, csv, xlsx, excel, spreadsheet]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 You can download the people you are looking at, and many other lists in noddo, as a spreadsheet.
@@ -17,7 +17,7 @@ You can download the people you are looking at, and many other lists in noddo, a
 3. Choose whether to **Export all columns**. When it is off, the file has the columns shown in the table, in the same order. When it is on, it has every column you are allowed to see, including hidden ones.
 4. Choose a **Format** and press **Export**.
 
-The file contains the same people as the table, in the same order. A **Status** column is always included, even if you hid it, so a former employee is never mistaken for a current one. Values are written as you read them: option labels instead of codes, and people by name.
+The file contains the people in the table, in the same order, limited to the people you may also edit. A **Status** column is always included, even if you hid it, so a former employee is never mistaken for a current one. Values are written as you read them: option labels instead of codes, and people by name.
 
 You only ever get what you are allowed to see. A column you cannot read is left out of the file rather than exported empty.
 

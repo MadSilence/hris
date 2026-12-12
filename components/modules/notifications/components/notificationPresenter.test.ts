@@ -204,6 +204,20 @@ describe("presentNotification", () => {
     });
   });
 
+  describe("ROLE_ACCESS_CHANGED", () => {
+    it("opens the role on the tab that changed", () => {
+      const fields = presentNotification(
+        notification({ type: "ROLE_ACCESS_CHANGED", params: { roleId: "r1", roleName: "Manager", what: "FIELD_ACCESS", actorName: "Petr" } }),
+      );
+      const permissions = presentNotification(
+        notification({ type: "ROLE_ACCESS_CHANGED", params: { roleId: "r1", roleName: "Manager", what: "PERMISSIONS", actorName: "Petr" } }),
+      );
+
+      expect(fields.href).toBe("/settings/people/roles/r1?tab=field-access");
+      expect(permissions.href).toBe("/settings/people/roles/r1?tab=permissions");
+    });
+  });
+
   describe("LIFECYCLE_TASKS_ASSIGNED", () => {
     it("counts the recipient's tasks and links to the task list", () => {
       const view = presentNotification(

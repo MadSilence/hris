@@ -163,20 +163,25 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
               </div>
             ) : (
               <div className="flex items-center gap-4">
-                <Input id="schedule-hours" className="w-28" value={same} aria-invalid={tried && !valid(same)} onChange={(event) => setSame(event.target.value)} />
+                <Input id="schedule-hours" className="w-30" value={same} aria-invalid={tried && !valid(same)} onChange={(event) => setSame(event.target.value)} />
+                <Button type="button" variant="link" size="sm" onClick={() => setPerDay(true)}>
+                  {t("changeSchedule.eachDay")}
+                </Button>
               </div>
             )}
             <FieldError>
               {tried && (perDay ? [...days].some((key) => !valid(each[key] ?? "")) : !valid(same)) ? t("schedule.modal.hoursInvalid") : null}
             </FieldError>
-            <Button type="button" variant="link" size="sm" className="self-start" onClick={() => setPerDay((v) => !v)}>
-              {perDay ? t("changeSchedule.sameHours") : t("changeSchedule.eachDay")}
-            </Button>
+            {perDay && (
+              <Button type="button" variant="link" size="sm" className="self-start" onClick={() => setPerDay(false)}>
+                {t("changeSchedule.sameHours")}
+              </Button>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="schedule-from">{t("changeSchedule.from")}</Label>
-            <DatePicker id="schedule-from" value={from} onChange={setFrom} withWeekday />
+            <DatePicker id="schedule-from" className="w-55" value={from} onChange={setFrom} withWeekday clearable={false} />
             <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>
           </div>
 

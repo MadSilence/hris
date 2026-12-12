@@ -12,6 +12,10 @@ import { useDeleteTeam } from "@/components/modules/settings/modules/teams/hooks
 import type { TeamTreeNode } from "@/models/teams";
 import type { TeamChildrenStrategy, TeamMembersStrategy } from "@/models/teams/DeleteTeamPayload";
 import { FormError } from "@/components/feedback/FormError";
+import {
+  AssignmentRulesNotice,
+  useAssignmentRulesImpact,
+} from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 type Props = {
   open: boolean;
@@ -34,6 +38,7 @@ export function DeleteTeamModal({ open, onClose, team, allTeams, onDeleted }: Pr
   const tShared = useTranslations("structure.shared");
   const tCommon = useTranslations("common");
   const deleteTeam = useDeleteTeam();
+  const impact = useAssignmentRulesImpact("teams", team.id, open);
   const [childrenStrategy, setChildrenStrategy] = useState<TeamChildrenStrategy>("PROMOTE");
   const [membersStrategy, setMembersStrategy] = useState<TeamMembersStrategy>("UNASSIGN");
   const [subMembersStrategy, setSubMembersStrategy] = useState<TeamMembersStrategy>("UNASSIGN");
@@ -76,6 +81,7 @@ export function DeleteTeamModal({ open, onClose, team, allTeams, onDeleted }: Pr
 
         <div className="space-y-5 py-2 text-body text-secondary">
           <p>{t("delete.intro")}</p>
+          <AssignmentRulesNotice count={impact.data?.assignmentRuleCount} className="m-0" />
 
           {hasChildren && (
             <div className="space-y-2">

@@ -20,6 +20,10 @@ import PageTitle from "@/components/layout/PageTitle";
 
 type Tab = "mine" | "company" | "templates" | "activity";
 
+/* This page's track stands taller than the shared one, with darker words on the unpicked tabs. */
+const TRACK_TAB = "group h-8 gap-1.5 px-3.5 text-secondary";
+const TRACK_COUNT = "font-normal text-tertiary tabular-nums group-data-[state=active]:text-current";
+
 const tabOf = (value: string | null, canManage: boolean): Tab =>
   value === "activity" || value === "templates" ? value : value === "company" && canManage ? "company" : "mine";
 
@@ -92,25 +96,27 @@ export const AutomationsPage: React.FC = () => {
           )
         }
       >
-        <div className="flex items-center gap-4">
-          <TabsList aria-label={t("page.tabs.label")}>
-            <TabsTrigger value="mine">
+        <div className="flex items-center gap-4.5">
+          <TabsList aria-label={t("page.tabs.label")} className="gap-0.5">
+            <TabsTrigger value="mine" className={TRACK_TAB}>
               {t("page.tabs.mine")}
-              <span className="text-tertiary tabular-nums">{mineCount}</span>
+              <span className={TRACK_COUNT}>{mineCount}</span>
             </TabsTrigger>
             {canManage ? (
-              <TabsTrigger value="company">
+              <TabsTrigger value="company" className={TRACK_TAB}>
                 {t("page.tabs.company")}
-                <span className="text-tertiary tabular-nums">{companyCount}</span>
+                <span className={TRACK_COUNT}>{companyCount}</span>
               </TabsTrigger>
             ) : null}
-            <TabsTrigger value="templates">{t("page.tabs.templates")}</TabsTrigger>
+            <TabsTrigger value="templates" className={TRACK_TAB}>
+              {t("page.tabs.templates")}
+            </TabsTrigger>
           </TabsList>
-          <span aria-hidden className="h-6 w-px shrink-0 bg-divider" />
+          <span aria-hidden className="h-7 w-px shrink-0 bg-divider" />
           {/* Activity is another kind of page, so it sits outside the track: plain text with its icon, the pill only when open. */}
           <TabsList aria-label={t("page.tabs.activity")} className="bg-transparent p-0">
-            <TabsTrigger value="activity" className="h-8 gap-1.5 text-secondary">
-              <Icon icon={Activity01Icon} size="sm" />
+            <TabsTrigger value="activity" className="h-10 gap-1.5 px-1.5 text-secondary data-[state=active]:px-3">
+              <Icon icon={Activity01Icon} size="sm" className="size-4.5" />
               {t("page.tabs.activity")}
             </TabsTrigger>
           </TabsList>

@@ -85,7 +85,9 @@ export type FilterDTO = {
     | "not_in" | "not_has_any"
     | "before" | "after" | "between"
     // Numeric comparison/range — backend attr:* NUMBER columns (int_value/dec_value).
-    | "gt" | "gte" | "lt" | "lte";
+    | "gt" | "gte" | "lt" | "lte"
+    // No value at all, or some value; they take no operand.
+    | "is_empty" | "is_not_empty";
   value?: string | null;
   valueTo?: string | null;
   values?: string[] | null;

@@ -445,7 +445,6 @@
   "settings": {
     "editors": "Who can post and edit pages",
     "addEditor": "Add a person or a role",
-    "editorsHint": "Team leads can post only to their own team. Everyone else reads.",
     "mustRead": "Must-read pages",
     "remind": "Remind people before the deadline",
     "remindHint": "By email and in the inbox",

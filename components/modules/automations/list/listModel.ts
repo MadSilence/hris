@@ -4,11 +4,20 @@ import type { AutomationSummary } from "@/models/automations";
 export type KindChip = "ALL" | "AGENT" | "FLOW";
 export const KIND_CHIPS: KindChip[] = ["ALL", "AGENT", "FLOW"];
 
-export type ListFilters = { q: string; kind: KindChip };
+/** The Status menu: the statuses a card outside the archive can have; the archive is its own view. */
+export type StatusFilter = "ALL" | "ACTIVE" | "PAUSED" | "DRAFT";
+export const STATUS_FILTERS: StatusFilter[] = ["ALL", "ACTIVE", "PAUSED", "DRAFT"];
 
-export const EMPTY_FILTERS: ListFilters = { q: "", kind: "ALL" };
+export type ListFilters = { q: string; kind: KindChip; status: StatusFilter };
 
-export const isFiltered = (filters: ListFilters) => filters.q.trim() !== "" || filters.kind !== "ALL";
+export const EMPTY_FILTERS: ListFilters = { q: "", kind: "ALL", status: "ALL" };
+
+export const isFiltered = (filters: ListFilters) =>
+  filters.q.trim() !== "" || filters.kind !== "ALL" || filters.status !== "ALL";
+
+/** An agent is on or paused; it is never a draft. */
+export const agentMatchesStatus = (agentStatus: "on" | "paused", status: StatusFilter): boolean =>
+  status === "ALL" || (status === "ACTIVE" ? agentStatus === "on" : status === "PAUSED" && agentStatus === "paused");
 
 /** Mine is what the reader owns; Company is everything they may see. */
 export type ListScope = "mine" | "company";
@@ -25,6 +34,7 @@ export const filterAutomations = (
   const q = filters.q.trim().toLowerCase();
   const kept = automations.filter((automation) => {
     if (filters.kind === "AGENT") return false;
+    if (filters.status !== "ALL" && automation.status !== filters.status) return false;
     if (!q) return true;
     return [automation.name, automation.description ?? "", automation.owner?.name ?? ""].some((text) =>
       text.toLowerCase().includes(q),

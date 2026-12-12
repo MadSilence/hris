@@ -5,18 +5,18 @@ summary: Where things are in noddo — the sidebar, Home, search, your Inbox and
 audience: [employee, manager, admin]
 routes: ["/dashboard", "/tasks"]
 keywords: [home, search, navigation, sidebar, inbox, tasks, settings, getting started]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## The sidebar
 
 The column on the left is how you move around. At the top is your company's logo, which always takes you back to Home, and **Search**. Below it:
 
-- **Home** and **Chat** (the assistant, see [the assistant](/help/the-assistant)).
+- **Home** and **Chat** (the assistant, see [the assistant](/help/the-assistant)). Chat is there only when the assistant is turned on for you.
 - Under **Personal**: **Inbox** and **Tasks** — things addressed to you.
-- Under **Company**: Organization, Calendar, Attendance, Salary, Company hub, Documents, Lifecycle, Reviews and Agents & flows.
+- Under **Company**: Organization, Calendar, Attendance, Salary, Reports, Company hub, Documents, Lifecycle, Reviews and Agents & flows.
 
-Everyone sees Home, Chat, Inbox, Tasks, Company hub and Reviews. The other items appear only if your role lets you work with more people than yourself, so your sidebar may be shorter than a colleague's. Your own time off, documents, attendance and salary are always on your own profile.
+Everyone sees Home, Inbox, Tasks, Company hub and Reviews. The other items depend on your role — Calendar, Attendance, Salary and Documents, for example, appear only if you work with more people than yourself — so your sidebar may be shorter than a colleague's. Your own time off, documents, attendance and salary are always on your own profile.
 
 You can fold the sidebar to a column of icons; hovering over it opens it again.
 
@@ -24,11 +24,11 @@ You can fold the sidebar to a column of icons; hovering over it opens it again.
 
 [Home](/dashboard) greets you and shows widgets. **Waiting on you** collects what needs your answer — requests to approve, tasks, documents to sign — and you can approve or mark things done right there. Other widgets show your time off, who is out, your tasks and more, depending on your role.
 
-To arrange Home your way, open **Edit home** from the menu at the top right: drag widgets in, pick their size, remove the ones you do not want, and choose a coloured or light header. Nothing changes until you press **Save**.
+To arrange Home your way, press **Edit home** below the widgets: drag widgets in, pick their size, remove the ones you do not want, and choose a **Color** or **Light** header. **Waiting on you** always stays. Nothing changes until you press **Save**.
 
 ## Search
 
-Press **Search** in the sidebar, or **Ctrl K** (**⌘K** on a Mac) anywhere. Before you type, it lists the pages you can go to. Type two letters or more to find people, departments, teams, offices, jobs, time off policies, roles, handbook pages and company news — only those you are allowed to see.
+Press **Search** in the sidebar, or **Ctrl K** (**⌘K** on a Mac) anywhere. Before you type, it lists the pages you can go to. Type two letters or more to find people, departments, teams, offices, legal entities, jobs, time off policies, roles, handbook pages and company news — only those you are allowed to see.
 
 ## Inbox and Tasks
 

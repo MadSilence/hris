@@ -97,6 +97,7 @@ function formatCountryRegion(calendar: PublicHolidayCalendar) {
 export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoading }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const tSettings = useTranslations("settings");
   const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
   const router = useRouter();
   const canManage = useCanManagePublicHolidayCalendars();
@@ -572,6 +573,11 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                 {deleteImpact.data.feedLinks > 0 ? (
                   <li>
                     {t("publicHolidays.list.delete.links", { count: deleteImpact.data.feedLinks })}
+                  </li>
+                ) : null}
+                {deleteImpact.data.assignmentRuleCount > 0 ? (
+                  <li>
+                    {tSettings("shared.assignmentRules.removed", { count: deleteImpact.data.assignmentRuleCount })}
                   </li>
                 ) : null}
               </ul>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { hasConditions } from "@/models/segment/Segment";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ import { useDateFormatter } from "@/lib/date";
 import { STEP_TYPE_ICONS } from "@/components/modules/automations/shared";
 import {
   createAutomationAction,
+  discardAutomationChangesAction,
   renameAutomationAction,
   saveAutomationAction,
   saveAutomationDraftAction,
@@ -56,10 +58,8 @@ import type {
 import { AutomationCanvas, type CanvasInsets, type WindowSpan } from "./canvas/AutomationCanvas";
 import { AiComposer, AiWindow } from "./ai/AiWindow";
 import { noddoAiDraft, type AiTurn } from "./ai/noddoAiDraft";
-import { NameAndIconDialog, type NameAndIcon } from "./dialogs/NameAndIconDialog";
 import { RunsGoingDialog } from "./dialogs/RunsGoingDialog";
 import { TurnOnDialog, type WaitingKind } from "./dialogs/TurnOnDialog";
-import { UnsavedChangesDialog } from "./dialogs/UnsavedChangesDialog";
 import { CanvasBanner } from "./frame/CanvasBanner";
 import { EditorHeader, type SaveState } from "./frame/EditorHeader";
 import { SentenceCard } from "./frame/SentenceCard";
@@ -79,6 +79,7 @@ import {
   choiceOf,
 } from "./seams";
 import {
+  autosaveSteps,
   countsRequests,
   editedStepIds,
   headerButtons,
@@ -120,9 +121,10 @@ const waitingKindOf = (definition: AutomationDefinition): WaitingKind => {
 export type AutomationEditorInitial = {
   automation: Automation | null;
   draft: EditorDraft;
-  /** What counts as saved: the automation as loaded, or an empty new one (so a template starts unsaved). */
+  /** What is live: a live automation's current version; otherwise what the server holds. */
   baseline: EditorDraft;
-  /** The name was suggested, not typed (a template's name stays a suggestion until saved). */
+  /** What the server holds — a live one's kept changes included; for a new one, what it opened with. */
+  persisted: EditorDraft;
   tool: ToolId | null;
   selectedStepId: string | null;
   runId: string | null;
@@ -132,8 +134,6 @@ export type AutomationEditorInitial = {
 };
 
 type Selection = { kind: "step"; id: string } | { kind: "trigger" } | null;
-/** What to do once the Name and icon dialog has saved the first draft, or the save has finished: carry on to it. */
-type Intent = "turnOn" | "leave" | null;
 type SaveOutcome = "saved" | "dialog" | "held" | "failed";
 
 const TOOL_W: Record<ToolId, number> = {
@@ -208,9 +208,25 @@ export const AutomationEditor: React.FC<{
     [],
   );
 
+  const [persisted, setPersistedState] = React.useState<EditorDraft>(initial.persisted);
+  // Read by saves that run after a render: the latest of each, not the one the closure saw.
+  const draftRef = React.useRef(draft);
+  draftRef.current = draft;
+  const persistedRef = React.useRef(persisted);
+  const setPersisted = React.useCallback((next: EditorDraft) => {
+    persistedRef.current = next;
+    setPersistedState(next);
+  }, []);
+  const automationRef = React.useRef(automation);
+  automationRef.current = automation;
+  const baselineRef = React.useRef(baseline);
+  baselineRef.current = baseline;
+
+  /** On a live automation: the definition differs from its current version. */
   const definitionChanged = !sameDefinition(draft.definition, baseline.definition);
-  const dirty = definitionChanged || !sameMeta(draft, baseline);
-  const displayName = draft.name.trim() || tShared("unnamed");
+  /** The name suggested from what starts it, until one is typed. */
+  const suggestedName = definition.trigger ? words.triggerTitle(definition.trigger) : "";
+  const displayName = draft.name.trim() || suggestedName || tShared("unnamed");
 
   // ── the windows ──────────────────────────────────────────────────────────────────────────
   const [selection, setSelection] = React.useState<Selection>(
@@ -276,7 +292,7 @@ export const AutomationEditor: React.FC<{
       const step = findStep(definition, stepId);
       if (step?.type !== "SPLIT" || !list.some((p) => p.field === "paths")) return;
       (step.paths ?? []).forEach((p) => {
-        if (!p.condition?.filters?.length) out.add(`${step.id}:${p.id}`);
+        if (!hasConditions(p.condition)) out.add(`${step.id}:${p.id}`);
       });
     });
     return out;
@@ -399,7 +415,7 @@ export const AutomationEditor: React.FC<{
       setSelection((s) => (s?.kind === "step" && s.id === stepId ? null : s));
       setMenuOpen(false);
       if (step) setAnnouncement(t("canvas.removed", { title: titleOf(step) }));
-      // A draft edit inside the editor: nothing is saved until Save, so it fires with Undo and no confirm.
+      // A change inside the editor, saved by itself and as easily put back: Undo, no confirm.
       showUndoToast({ message: t("settings.removed"), onUndo: () => setDefinition(before) });
     },
     [definition, setDefinition, t, titleOf],
@@ -448,17 +464,13 @@ export const AutomationEditor: React.FC<{
   // ── saving ───────────────────────────────────────────────────────────────────────────────
   const createM = useAutomationMutation(createAutomationAction);
   const draftM = useAutomationMutation(saveAutomationDraftAction);
+  const discardM = useAutomationMutation(discardAutomationChangesAction);
   const renameM = useAutomationMutation(renameAutomationAction);
   const saveM = useAutomationMutation(saveAutomationAction);
   const turnOnM = useAutomationMutation(turnOnAutomationAction);
   const turnOffM = useAutomationMutation(turnOffAutomationAction);
   const undoTurnOnM = useAutomationMutation(undoTurnOnAutomationAction);
 
-  const [nameDialog, setNameDialog] = React.useState<{ firstSave: boolean } | null>(null);
-  const [nameError, setNameError] = React.useState<string | null>(null);
-  const [intent, setIntent] = React.useState<Intent>(null);
-  /** Where "Save and leave" goes once the save is through: a held link, or the list (null). */
-  const [leaveHref, setLeaveHref] = React.useState<string | null>(null);
   const [runsGoingOpen, setRunsGoingOpen] = React.useState(false);
   // Save changes over the volume threshold (`requireVolume`): asked once, then sent with every save of this session;
   // the backend refuses the save without it.
@@ -467,9 +479,7 @@ export const AutomationEditor: React.FC<{
   const [runsGoingError, setRunsGoingError] = React.useState<string | null>(null);
   const [turnOnCheck, setTurnOnCheck] = React.useState<AutomationCheck | null>(null);
   const [turnOnError, setTurnOnError] = React.useState<string | null>(null);
-  const [h2, setH2] = React.useState<{ href: string | null } | null>(null);
   const [busy, setBusy] = React.useState<Partial<Record<HeaderButton, boolean>>>({});
-  const guard = useUnsavedChangesGuard(dirty);
 
   /** A save that did not go through: the editor stays as it is, and the toast offers it again. */
   const saveFailed = (error: unknown, retry: () => void) => {
@@ -480,20 +490,99 @@ export const AutomationEditor: React.FC<{
     });
   };
 
-  const leave = React.useCallback(
-    (href: string | null) => {
-      if (href) guard.leave();
-      else router.push("/automations");
-    },
-    [guard, router],
-  );
+  // ── saving by itself ─────────────────────────────────────────────────────────────────────
+  const canAutosave = canManage && !system && !readModeOwn && version === null;
+  const pendingSteps = autosaveSteps({
+    status,
+    saved: Boolean(automation),
+    draft,
+    persisted,
+    live: baseline.definition,
+  });
+  const [autosaving, setAutosaving] = React.useState(false);
+  const [autosaveFailed, setAutosaveFailed] = React.useState(false);
+  const inFlight = React.useRef<Promise<boolean> | null>(null);
 
-  /** A leave that was waiting on a save which did not happen: the held link is let go, the editor stays. */
-  const abandonIntent = () => {
-    if (intent === "leave" && leaveHref) guard.stay();
-    setIntent(null);
-    setLeaveHref(null);
+  /**
+   * Sends what is on screen and not yet on the server; true once the server holds it. One at a time: a save started
+   * while another runs waits for it, then sends what is left. `create` saves a new one even untouched (Turn on).
+   */
+  const saveNow = async (create = false): Promise<boolean> => {
+    while (inFlight.current) await inFlight.current;
+    const work = (async (): Promise<boolean> => {
+      const current = draftRef.current;
+      const held = persistedRef.current;
+      const stored = automationRef.current;
+      const planned = autosaveSteps({
+        status: stored?.status ?? "DRAFT",
+        saved: Boolean(stored),
+        draft: current,
+        persisted: held,
+        live: baselineRef.current.definition,
+      });
+      const steps = planned.length === 0 && create && !stored ? (["create"] as const) : planned;
+      if (steps.length === 0) return true;
+      const name = current.name.trim() || (current.definition.trigger ? words.triggerTitle(current.definition.trigger) : "") || tShared("unnamed");
+      const meta = { name, description: current.description || null, icon: current.icon };
+      setAutosaving(true);
+      try {
+        let saved: Automation | null = stored;
+        for (const step of steps) {
+          switch (step) {
+            case "create":
+              saved = await createM.mutateAsync({ ...meta, definition: current.definition });
+              // The address names it from now on, without a navigation that would drop the editor's state.
+              window.history.replaceState(null, "", `/automations/${saved.id}`);
+              break;
+            case "saveDraft":
+            case "keepChanges":
+              saved = await draftM.mutateAsync({ id: saved!.id, request: { ...meta, definition: current.definition } });
+              break;
+            case "discardChanges":
+              saved = await discardM.mutateAsync(saved!.id);
+              break;
+            case "rename":
+              saved = await renameM.mutateAsync({ id: saved!.id, request: meta });
+              break;
+          }
+        }
+        const kept: EditorDraft = { ...current, name };
+        if (saved) setAutomation(saved);
+        setPersisted(kept);
+        // The suggested name was saved as the name: it no longer follows the trigger.
+        if (!current.name.trim()) setDraft((d) => (d.name.trim() ? d : { ...d, name }));
+        if ((saved?.status ?? "DRAFT") === "DRAFT") setBaseline(kept);
+        setAutosaveFailed(false);
+        return true;
+      } catch (error) {
+        setAutosaveFailed(true);
+        saveFailed(error, () => void saveNowRef.current());
+        return false;
+      } finally {
+        setAutosaving(false);
+      }
+    })();
+    inFlight.current = work;
+    try {
+      return await work;
+    } finally {
+      if (inFlight.current === work) inFlight.current = null;
+    }
   };
+  const saveNowRef = React.useRef(saveNow);
+  saveNowRef.current = saveNow;
+
+  // A change is saved shortly after the typing stops; a failed save waits for the next change or Try again.
+  React.useEffect(() => setAutosaveFailed(false), [draft]);
+  const autosaveDue = canAutosave && pendingSteps.length > 0 && !autosaveFailed;
+  React.useEffect(() => {
+    if (!autosaveDue) return;
+    const timer = window.setTimeout(() => void saveNowRef.current(), 800);
+    return () => window.clearTimeout(timer);
+  }, [autosaveDue, draft, persisted]);
+
+  // Leaving by a link or closing the tab while something is still to be sent: it is sent first, then the link goes.
+  const guard = useUnsavedChangesGuard(canAutosave && (pendingSteps.length > 0 || autosaving));
 
   const showProblems = (found: AutomationCheck["problems"], purpose: "turnOn" | "save") => {
     setProblemsFor(purpose);
@@ -502,62 +591,40 @@ export const AutomationEditor: React.FC<{
     else if (first) selectStep(first);
   };
 
-  /** Saves the definition of a live automation, then the name if that changed too. */
-  const saveDefinition = async (inFlight: InFlightChoice) => {
+  /** Publishes the definition of a live automation: its next version; the changes kept beside it are gone with it. */
+  const saveDefinition = async (inFlightChoice: InFlightChoice) => {
     if (!automation) return;
+    const publishing = draftRef.current;
     const result = await saveM.mutateAsync({
       id: automation.id,
       request: {
-        definition,
-        inFlight,
+        definition: publishing.definition,
+        inFlight: inFlightChoice,
         expectedVersionNo: automation.versionNo,
         confirmVolume: volumeConfirmed.current,
       },
     });
     let saved = result.automation;
-    if (!sameMeta(draft, baseline)) {
+    if (!sameMeta(publishing, persistedRef.current)) {
       saved = await renameM.mutateAsync({
         id: automation.id,
-        request: { name: draft.name, description: draft.description || null, icon: draft.icon },
+        request: { name: publishing.name, description: publishing.description || null, icon: publishing.icon },
       });
     }
     setAutomation(saved);
-    setBaseline(draft);
+    setBaseline(publishing);
+    setPersisted(publishing);
     toast.success(t("toasts.changesSaved"));
   };
 
-  /** Save draft / Save changes: saved, a dialog took over (the first save's name, runs going), held by missing details, or failed. */
+  /** Save changes on a live automation: saved, a dialog took over (runs going, volume), held by missing details, or failed. */
   const persist = async (): Promise<SaveOutcome> => {
-    if (!id || !automation) {
-      setNameDialog({ firstSave: true });
-      return "dialog";
-    }
+    if (!id || !automation) return "failed";
+    setBusy({ saveChanges: true });
     try {
-      if (status === "DRAFT") {
-        setBusy({ saveDraft: true });
-        const saved = await draftM.mutateAsync({
-          id,
-          request: {
-            name: draft.name,
-            description: draft.description || null,
-            icon: draft.icon,
-            definition,
-          },
-        });
-        setAutomation(saved);
-        setBaseline(draft);
-        toast.success(t("toasts.draftSaved"));
-        return "saved";
-      }
-      setBusy({ saveChanges: true });
+      // Whatever is still to be kept goes first, so nothing kept lands after the publish.
+      if (!(await saveNow())) return "failed";
       if (!definitionChanged) {
-        // Only the name or the description: saved at once, with runs going or not.
-        const saved = await renameM.mutateAsync({
-          id,
-          request: { name: draft.name, description: draft.description || null, icon: draft.icon },
-        });
-        setAutomation(saved);
-        setBaseline(draft);
         toast.success(t("toasts.changesSaved"));
         return "saved";
       }
@@ -585,32 +652,43 @@ export const AutomationEditor: React.FC<{
     }
   };
 
-  const save = async () => {
-    setIntent(null);
-    await persist();
-  };
-
   const onRunsGoingSave = async (choice: InFlightChoice) => {
     try {
       await saveDefinition(choice);
       setRunsGoingOpen(false);
-      if (intent === "leave") leave(leaveHref);
-      setIntent(null);
     } catch {
       setRunsGoingError(t("runsGoingDialog.failed"));
+    }
+  };
+
+  /** Discard: the kept changes are dropped and the live version is back on the canvas; Undo brings them back. */
+  const discard = async () => {
+    if (!automation) return;
+    const before = draftRef.current.definition;
+    const live = baselineRef.current.definition;
+    setBusy({ discard: true });
+    try {
+      while (inFlight.current) await inFlight.current;
+      const saved = await discardM.mutateAsync(automation.id);
+      setAutomation(saved);
+      setDraft((d) => ({ ...d, definition: live }));
+      setPersisted({ ...persistedRef.current, definition: live });
+      setProblemsFor(null);
+      showUndoToast({ message: t("toasts.changesDiscarded"), onUndo: () => setDefinition(before) });
+    } catch (error) {
+      showError(error);
+    } finally {
+      setBusy({});
     }
   };
 
   // ── turning on and off ───────────────────────────────────────────────────────────────────
   const startTurnOn = async () => {
     if (!definition.trigger) return;
-    if (!id) {
-      setIntent("turnOn");
-      setNameDialog({ firstSave: true });
-      return;
-    }
     setBusy({ turnOn: true });
     try {
+      // A new one is saved first: turning on is about a stored automation.
+      if (!automationRef.current && !(await saveNow(true))) return;
       const checked = await runCheck(definition);
       const next = turnOnNext(checked);
       if (next.kind === "problems") {
@@ -632,31 +710,25 @@ export const AutomationEditor: React.FC<{
     setTurnOnError(null);
     setBusy({ turnOn: true });
     try {
-      // Turning on validates what is stored: unsaved changes are saved first.
-      if (definitionChanged || !sameMeta(draft, baseline)) {
-        if (status === "DRAFT") {
-          await draftM.mutateAsync({
-            id: automation.id,
-            request: {
-              name: draft.name,
-              description: draft.description || null,
-              icon: draft.icon,
-              definition,
-            },
-          });
-        } else {
-          await saveM.mutateAsync({
-            id: automation.id,
-            request: { definition, inFlight: "KEEP", expectedVersionNo: automation.versionNo },
-          });
-        }
-        setBaseline(draft);
+      // Turning on validates what is stored: a draft's changes are sent first, a paused one's are published.
+      if (status === "DRAFT") {
+        if (!(await saveNow())) return;
+      } else if (definitionChanged) {
+        const publishing = draftRef.current;
+        await saveM.mutateAsync({
+          id: automation.id,
+          request: { definition: publishing.definition, inFlight: "KEEP", expectedVersionNo: automation.versionNo },
+        });
+        setBaseline(publishing);
+        setPersisted(publishing);
       }
       const result = await turnOnM.mutateAsync({
         id: automation.id,
         request: { backfill, confirmVolume },
       });
       setAutomation(result.automation);
+      setBaseline(draftRef.current);
+      setPersisted(draftRef.current);
       // Turned on from the editor, it stays in fields: the live banner says what saving now means.
       setEditing(true);
       setTurnOnCheck(null);
@@ -724,9 +796,11 @@ export const AutomationEditor: React.FC<{
         if (testOpen) closeTestRun();
         else openTestRun();
         break;
-      case "saveDraft":
       case "saveChanges":
-        void save();
+        void persist();
+        break;
+      case "discard":
+        void discard();
         break;
       case "turnOn":
         void startTurnOn();
@@ -740,42 +814,6 @@ export const AutomationEditor: React.FC<{
     }
   };
 
-  // The first save goes through Name and icon; a rename from the header changes the draft until it is saved.
-  const onNameSave = async (value: NameAndIcon) => {
-    const firstSave = nameDialog?.firstSave ?? false;
-    const nextDraft: EditorDraft = {
-      ...draft,
-      name: value.name,
-      description: value.description,
-      icon: value.icon,
-    };
-    setNameError(null);
-    if (!firstSave || id) {
-      setDraft(nextDraft);
-      setNameDialog(null);
-      return;
-    }
-    try {
-      const created = await createM.mutateAsync({
-        name: value.name,
-        description: value.description || null,
-        icon: value.icon,
-        definition: nextDraft.definition,
-      });
-      setAutomation(created);
-      setDraft(nextDraft);
-      setBaseline(nextDraft);
-      setNameDialog(null);
-      toast.success(t("toasts.draftSaved"));
-      // The address names the automation from now on, without a navigation that would drop the editor's state.
-      window.history.replaceState(null, "", `/automations/${created.id}`);
-      if (intent === "leave") leave(leaveHref);
-      if (intent === "turnOn") window.setTimeout(() => void startTurnOnRef.current(), 0);
-      setIntent(null);
-    } catch (error) {
-      setNameError(messageForError(error));
-    }
-  };
   const startTurnOnRef = React.useRef(startTurnOn);
   startTurnOnRef.current = startTurnOn;
 
@@ -787,31 +825,16 @@ export const AutomationEditor: React.FC<{
     void startTurnOnRef.current();
   }, [initial.turnOnOnLoad]);
 
-  // ── leaving ──────────────────────────────────────────────────────────────────────────────
+  // ── leaving: at once, with whatever is still to be sent sent first ───────────────────────
+  const close = async () => {
+    if (await saveNow()) router.push("/automations");
+  };
   React.useEffect(() => {
-    if (guard.pendingHref) setH2({ href: guard.pendingHref });
+    if (!guard.pendingHref) return;
+    void saveNowRef.current().then((ok) => (ok ? guard.leave() : guard.stay()));
+    // Only a new held link starts this; the guard's functions change with every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guard.pendingHref]);
-  const close = () => (dirty ? setH2({ href: null }) : router.push("/automations"));
-  const keepEditing = () => {
-    if (h2?.href) guard.stay();
-    setH2(null);
-  };
-  const saveAndLeave = async () => {
-    const href = h2?.href ?? null;
-    setIntent("leave");
-    setLeaveHref(href);
-    setH2(null);
-    // A save that needs a dialog first (the first save's name, runs going) leaves once that dialog has saved.
-    const outcome = await persist();
-    if (outcome === "saved") {
-      setIntent(null);
-      leave(href);
-    } else if (outcome !== "dialog") {
-      if (href) guard.stay();
-      setIntent(null);
-      setLeaveHref(null);
-    }
-  };
 
   // ── noddo AI (answered, never drafted) ──────────────────────────────────────────────
   const [aiValue, setAiValue] = React.useState(initial.aiPrompt ?? "");
@@ -844,8 +867,6 @@ export const AutomationEditor: React.FC<{
     },
     [setDefinition],
   );
-  const draftRef = React.useRef(draft);
-  draftRef.current = draft;
   const undoAi = (turnId: number) => {
     const before = aiUndo.current.get(turnId);
     if (before) setDefinition(before);
@@ -921,7 +942,7 @@ export const AutomationEditor: React.FC<{
   const fitKey = `${tool ?? ""}|${testOpen}|${testExpanded}|${rightOpen}|${version?.versionNo ?? ""}|${topHeight}`;
 
   // ── the header ───────────────────────────────────────────────────────────────────────────
-  const buttons = headerButtons({ status, readMode: readModeOwn, canManage, system });
+  const buttons = headerButtons({ status, readMode: readModeOwn, canManage, system, changed: definitionChanged });
 
   // ── the banner ──────────────────────────────────────────────────────────────────────────
   const problemOrder = React.useMemo(() => [...byStep.keys()], [byStep]);
@@ -1145,19 +1166,15 @@ export const AutomationEditor: React.FC<{
 
   const left = leftWindow();
   const right = rightWindow();
-  // Whether what is on screen is saved — in edit mode only; a new automation says nothing until something is in it.
-  const saving =
-    Boolean(busy.saveDraft || busy.saveChanges) ||
-    createM.isPending ||
-    draftM.isPending ||
-    saveM.isPending ||
-    renameM.isPending;
-  const saveState: SaveState | null = readMode
+  // Whether what is on screen is saved — in edit mode only; a new one says nothing until it has been saved once. A
+  // change about to be sent already reads "Saving…".
+  const saving = autosaving || autosaveDue || Boolean(busy.saveChanges) || saveM.isPending || discardM.isPending;
+  const saveState: SaveState | null = !canAutosave
     ? null
-    : saving
-      ? "saving"
-      : dirty
-        ? "unsaved"
+    : autosaveFailed
+      ? "unsaved"
+      : saving
+        ? "saving"
         : id
           ? "saved"
           : null;
@@ -1175,12 +1192,11 @@ export const AutomationEditor: React.FC<{
         busy={busy}
         canRename={!readMode}
         saveState={saveState}
+        notLive={live && definitionChanged}
         testRunOpen={testOpen}
-        onRename={() => {
-          setNameError(null);
-          setNameDialog({ firstSave: !id });
-        }}
-        onClose={close}
+        onRename={(name) => setDraft((d) => ({ ...d, name }))}
+        onIcon={(icon) => setDraft((d) => ({ ...d, icon }))}
+        onClose={() => void close()}
         onButton={onHeaderButton}
       />
 
@@ -1292,35 +1308,6 @@ export const AutomationEditor: React.FC<{
         )}
       </div>
 
-      <NameAndIconDialog
-        open={nameDialog !== null}
-        firstSave={nameDialog?.firstSave ?? false}
-        initial={{
-          name: draft.name || (definition.trigger ? words.triggerTitle(definition.trigger) : ""),
-          description: draft.description,
-          icon: draft.icon,
-        }}
-        suggested={!draft.name && Boolean(definition.trigger)}
-        status={status}
-        trigger={definition.trigger}
-        triggerLine={definition.trigger ? words.triggerLine(definition.trigger) : null}
-        saving={createM.isPending}
-        error={nameError}
-        onCancel={() => {
-          setNameDialog(null);
-          abandonIntent();
-        }}
-        onSave={(value) => void onNameSave(value)}
-      />
-
-      <UnsavedChangesDialog
-        open={h2 !== null && nameDialog === null && !runsGoingOpen}
-        name={displayName}
-        saving={draftM.isPending || saveM.isPending || renameM.isPending}
-        onKeepEditing={keepEditing}
-        onSaveAndLeave={() => void saveAndLeave()}
-      />
-
       <ConfirmActionModal
         isOpen={volumeAsk !== null}
         title={t("volumeDialog.title", { name: displayName })}
@@ -1329,10 +1316,7 @@ export const AutomationEditor: React.FC<{
           b: (chunks) => <strong className="font-semibold">{chunks}</strong>,
         })}
         confirmLabel={t("volumeDialog.confirm")}
-        onCancelAction={() => {
-          setVolumeAsk(null);
-          abandonIntent();
-        }}
+        onCancelAction={() => setVolumeAsk(null)}
         onConfirmAction={() => {
           volumeConfirmed.current = true;
           setVolumeAsk(null);
@@ -1346,10 +1330,7 @@ export const AutomationEditor: React.FC<{
         runsGoing={Math.max(check?.runsGoing ?? 0, automation?.runsGoing ?? 0)}
         saving={saveM.isPending || renameM.isPending}
         error={runsGoingError}
-        onCancel={() => {
-          setRunsGoingOpen(false);
-          abandonIntent();
-        }}
+        onCancel={() => setRunsGoingOpen(false)}
         onSave={(choice) => void onRunsGoingSave(choice)}
       />
 
@@ -1358,7 +1339,7 @@ export const AutomationEditor: React.FC<{
           open
           name={displayName}
           check={{ ...turnOnCheck, audiences: audienceWords(turnOnCheck.audiences) }}
-          everyone={(definition.conditions?.filters ?? []).length === 0}
+          everyone={!hasConditions(definition.conditions)}
           requests={countsRequests(definition)}
           waitingKind={waitingKindOf(definition)}
           notConnected={notConnectedSteps(definition).map(titleOf)}

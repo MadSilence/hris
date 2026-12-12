@@ -84,14 +84,15 @@ export const MeasureDefinition: React.FC<{ measure: DefinedMeasure; name: string
         side="top"
         align="end"
         sideOffset={8}
-        className="flex w-[360px] flex-col gap-1.5"
+        className="flex w-[360px] flex-col"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <b className="text-body font-semibold text-primary">{name}</b>
-        <p className="text-body text-secondary">{t(`measures.${measure}.what`)}</p>
-        <span className="mt-1.5 text-hint font-medium text-tertiary">{t("label")}</span>
-        <p className="text-body text-secondary">{t(`measures.${measure}.how`)}</p>
-        <p className="mt-1.5 text-hint text-tertiary">{t("same")}</p>
+        <p className="mt-1 text-label font-normal text-secondary">{t(`measures.${measure}.what`)}</p>
+        <span className="mt-3 text-hint font-semibold text-tertiary">{t("label")}</span>
+        <p className="mt-1 text-label font-normal text-secondary">{t(`measures.${measure}.how`)}</p>
+        <hr className="my-3 border-divider" />
+        <p className="text-hint text-tertiary">{t("same")}</p>
       </PopoverContent>
     </Popover>
   );

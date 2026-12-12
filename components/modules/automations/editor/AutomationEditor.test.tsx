@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { newStep } from "@/components/modules/automations/model/tree";
@@ -23,6 +23,7 @@ jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   createAutomationAction: jest.fn(),
   saveAutomationDraftAction: jest.fn(),
+  discardAutomationChangesAction: jest.fn(),
   renameAutomationAction: jest.fn(),
   saveAutomationAction: jest.fn(),
   turnOnAutomationAction: jest.fn(),
@@ -153,6 +154,7 @@ const renderEditor = (over: Partial<AutomationEditorInitial> = {}) => {
     automation,
     draft,
     baseline: draft,
+    persisted: over.draft ?? draft,
     tool: null,
     selectedStepId: null,
     runId: null,
@@ -200,7 +202,7 @@ describe("AutomationEditor — turning on", () => {
     await waitFor(() =>
       expect(actions.turnOnAutomationAction).toHaveBeenCalledWith({ id: "a1", request: { backfill: "ALL", confirmVolume: false } }),
     );
-    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Automation turned on" }));
+    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Flow turned on" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
   });
@@ -218,45 +220,86 @@ describe("AutomationEditor — turning on", () => {
 });
 
 describe("AutomationEditor — the step menu and leaving", () => {
-  it("removes a step at once, with Undo, and asks to save before leaving", async () => {
+  it("removes a step at once, with Undo, and × sends what is left to save, then leaves at once", async () => {
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "card s2" }));
     fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove step" }));
 
     expect(screen.queryByRole("button", { name: "card s2" })).not.toBeInTheDocument();
-    const undo = jest.mocked(showUndoToast).mock.calls[0][0];
-    expect(undo.message).toBe("Step removed");
+    expect(jest.mocked(showUndoToast).mock.calls[0][0].message).toBe("Step removed");
 
-    // × with a change: Save your changes? — Keep editing stays.
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    const h2 = await screen.findByRole("dialog", { name: "Save your changes?" });
-    fireEvent.click(within(h2).getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(push).not.toHaveBeenCalled();
-
-    // Undo puts the step back; the editor is clean again and × leaves at once.
-    await act(async () => {
-      await undo.onUndo();
-    });
-    expect(screen.getByRole("button", { name: "card s2" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(push).toHaveBeenCalledWith("/automations");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/automations"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const saved = jest.mocked(actions.saveAutomationDraftAction).mock.calls[0][0];
+    expect(saved.id).toBe("a1");
+    expect(JSON.stringify(saved.request.definition)).not.toContain('"s2"');
   });
 
-  it("saves the draft and leaves from the unsaved-changes dialog", async () => {
+  it("saves a draft by itself shortly after a change, and says Saved", async () => {
     renderEditor();
     fireEvent.click(screen.getByRole("button", { name: "card s1" }));
     fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Skip for now" }));
+    expect(screen.getByTestId("save-state")).toHaveTextContent("Saving…");
 
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Save and leave" }));
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled(), { timeout: 3000 });
+    expect(jest.mocked(actions.saveAutomationDraftAction).mock.calls[0][0].request.definition.steps[0].skipped).toBe(true);
+    await waitFor(() => expect(screen.getByTestId("save-state")).toHaveTextContent("Saved"));
+    expect(push).not.toHaveBeenCalled();
+  });
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/automations"));
-    const saved = jest.mocked(actions.saveAutomationDraftAction).mock.calls[0][0];
-    expect(saved.id).toBe("a1");
-    expect(saved.request.definition.steps[0].skipped).toBe(true);
+  it("renames in the header and saves the name by itself", async () => {
+    renderEditor();
+    fireEvent.click(screen.getByRole("button", { name: "Rename Long time off approval" }));
+    const field = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(field, { target: { value: "Long leave approval" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled(), { timeout: 3000 });
+    expect(jest.mocked(actions.saveAutomationDraftAction).mock.calls[0][0].request.name).toBe("Long leave approval");
+  });
+});
+
+describe("AutomationEditor — changes kept on a live one", () => {
+  const active = { ...automation, status: "ACTIVE" as const, versionNo: 1 };
+
+  it("keeps a change beside the live version, says it is not live yet, and Discard drops it", async () => {
+    jest.mocked(actions.saveAutomationDraftAction).mockResolvedValue(ok(active));
+    jest.mocked(actions.discardAutomationChangesAction).mockResolvedValue(ok(active));
+    renderEditor({ automation: active, editOnLoad: true });
+    expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "card s1" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Skip for now" }));
+
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByTestId("save-state")).toHaveTextContent("Changes not live yet · Saved"));
+    expect(actions.saveAutomationAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(actions.discardAutomationChangesAction).toHaveBeenCalledWith("a1"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument();
+    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Changes discarded" }));
+  });
+
+  it("publishes the kept changes with Save changes", async () => {
+    const kept = { ...definition, steps: [{ ...definition.steps[0], skipped: true }] };
+    jest.mocked(actions.saveAutomationAction).mockResolvedValue(
+      ok({ automation: { ...active, versionNo: 2, definition: kept }, movedRuns: 0, keptRuns: 0 }),
+    );
+    const draft = { name: automation.name, description: "", icon: null, definition: kept };
+    const live = { ...draft, definition };
+    renderEditor({ automation: { ...active, pendingDefinition: kept }, draft, baseline: live, persisted: draft, editOnLoad: true });
+    expect(screen.getByTestId("save-state")).toHaveTextContent("Changes not live yet · Saved");
+
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(actions.saveAutomationAction).toHaveBeenCalled());
+    expect(jest.mocked(actions.saveAutomationAction).mock.calls[0][0].request.definition).toEqual(kept);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument());
+    expect(actions.saveAutomationDraftAction).not.toHaveBeenCalled();
   });
 });
 
@@ -279,7 +322,7 @@ describe("AutomationEditor — read mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a step" })).toBeInTheDocument();
-    expect(screen.getByText("This automation is on. Changes apply to runs that start after you save.")).toBeInTheDocument();
+    expect(screen.getByText("This flow is on. Your changes go live for runs that start after you save them.")).toBeInTheDocument();
   });
 
   it("does not call a paused automation on while it is edited", () => {
@@ -287,13 +330,13 @@ describe("AutomationEditor — read mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.queryByText(/This automation is on/)).not.toBeInTheDocument();
     expect(
-      screen.getByText("This automation is paused. Changes apply to runs that start after it is turned on again."),
+      screen.getByText("This flow is paused. Your changes go live for runs that start after it is turned on again."),
     ).toBeInTheDocument();
   });
 
   it("keeps a system automation read only, with its banner and no Edit", () => {
     renderEditor({ automation: { ...automation, status: "ACTIVE", origin: "SYSTEM" } });
-    expect(screen.getByText("noddo keeps this automation. You can see it, not change it.")).toBeInTheDocument();
+    expect(screen.getByText("noddo keeps this flow. You can see it, not change it.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
   });
 });
@@ -304,7 +347,7 @@ describe("AutomationEditor — Split by a condition", () => {
     render(
       <TooltipProvider>
         <AutomationEditor
-          initial={{ automation, draft, baseline: draft, tool: "add", selectedStepId: null, runId: null, aiPrompt: null, turnOnOnLoad: false }}
+          initial={{ automation, draft, baseline: draft, persisted: draft, tool: "add", selectedStepId: null, runId: null, aiPrompt: null, turnOnOnLoad: false }}
           catalog={partialMock<AutomationCatalog>({ actions: ["NOTIFY", "SPLIT"] })}
           canManage
         />
@@ -315,7 +358,6 @@ describe("AutomationEditor — Split by a condition", () => {
     expect(screen.getByTestId("step-fields")).toHaveTextContent("fields s3");
 
     fireEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Save and leave" }));
     await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled());
     const saved = jest.mocked(actions.saveAutomationDraftAction).mock.calls.at(-1)![0];
     const split = JSON.stringify(saved.request.definition);

@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
 import { InlineAlert } from "@/components/desact/alert";
+import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 export type CatalogImpactAction = "archive" | "delete";
 
@@ -33,6 +34,8 @@ type Props = {
   affectedPeople: number;
   /** Positions that go with a family. Omitted for a single job. */
   affectedJobs?: number;
+  /** Assignment rules a delete removes; unknown until its impact has loaded. */
+  assignmentRuleCount?: number;
   errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
@@ -50,6 +53,7 @@ export const CatalogImpactModal: FC<Props> = ({
   entityName,
   affectedPeople,
   affectedJobs,
+  assignmentRuleCount,
   errorMessage,
   onConfirmAction,
   onRequestCloseAction,
@@ -115,6 +119,8 @@ export const CatalogImpactModal: FC<Props> = ({
                 ) : (
                   <p>{t("impact.nobody")}</p>
                 )}
+
+                {isDelete && <AssignmentRulesNotice count={assignmentRuleCount} className="m-0" />}
 
                 <p>{t("impact.history")}</p>
               </div>

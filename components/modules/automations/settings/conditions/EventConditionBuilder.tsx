@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import type { EventCondition } from "@/models/automations";
 import { CompactMultiPick, CompactPick } from "./chrome";
-import { AddConditionButton, ConditionCard, ConditionGroup, ConditionJoiner, PendingPick } from "@/components/audience/ConditionChrome";
-import { blankLeaf, fieldKind, fromTree, isFlatAnd, opsFor, toTree, type EventLeaf, type EventOp } from "./eventConditionModel";
+import { ConditionCard, PendingPick } from "@/components/audience/ConditionChrome";
+import { blankLeaf, eventFromTree, fieldKind, opsFor, treeFromEvent, type EventLeaf, type EventOp } from "./eventConditionModel";
+import { treeOfRows, type ConditionTree } from "./conditionTree";
+import { ConditionTreeEditor } from "./ConditionTreeEditor";
 import { MistNote } from "../parts/parts";
 import type { SettingsTranslator } from "../parts/problems";
 
@@ -31,9 +33,9 @@ export const eventValueLabel = (t: SettingsTranslator, value: string): string =>
 
 /**
  * "Only when" of a time-off or process trigger: the look of `ConditionBuilder` over the event's own fields (the
- * catalogue's `events[].fields`), a flat list joined by "and". It writes the backend's `EventCondition` tree as one
- * `ALL`. A tree stored with "or" or groups loads as its comparisons in one list, with a note that saving a change joins
- * them with "and"; untouched, it is kept as stored.
+ * catalogue's `events[].fields`) — And or Or, dashed groups one level deep — writing the backend's `EventCondition`
+ * tree. A stored tree the builder cannot draw (deeper groups, a "not" over several) loads with its deepest groups as
+ * their comparisons and a note; untouched, it is kept as stored.
  */
 export const EventConditionBuilder: React.FC<{
   value: EventCondition | null | undefined;
@@ -45,61 +47,50 @@ export const EventConditionBuilder: React.FC<{
   onEmpty?: () => void;
 }> = ({ value, fields, onChange, autoOpen = false, onEmpty }) => {
   const t = useTranslations("automationsSettings");
-  const [leaves, setLeaves] = React.useState<EventLeaf[]>(() => {
-    const seeded = fromTree(value);
-    return autoOpen && seeded.length === 0 ? [blankLeaf()] : seeded;
+  const [seed] = React.useState(() => {
+    const read = treeFromEvent(value);
+    if (read.tree.items.length === 0 && autoOpen) return { ...read, tree: treeOfRows([blankLeaf()]) };
+    return read;
   });
-  const [openLeaf, setOpenLeaf] = React.useState<number | null>(() =>
-    autoOpen && leaves.length === 1 && !leaves[0].field ? leaves[0].id : null,
-  );
+  const [tree, setTree] = React.useState<ConditionTree<EventLeaf>>(seed.tree);
+  const [mixed, setMixed] = React.useState(!seed.exact);
   const emitted = React.useRef<string>(JSON.stringify(value ?? null));
-  const [mixed, setMixed] = React.useState(() => !isFlatAnd(value));
 
   React.useEffect(() => {
     const incoming = JSON.stringify(value ?? null);
     if (incoming !== emitted.current) {
       emitted.current = incoming;
-      setLeaves(fromTree(value));
-      setMixed(!isFlatAnd(value));
+      const read = treeFromEvent(value);
+      setTree(read.tree);
+      setMixed(!read.exact);
     }
   }, [value]);
 
-  const commit = (next: EventLeaf[]) => {
-    setLeaves(next);
-    const tree = toTree(next);
-    emitted.current = JSON.stringify(tree);
-    onChange(tree);
+  const commit = (next: ConditionTree<EventLeaf>) => {
+    setTree(next);
+    const condition = eventFromTree(next);
+    emitted.current = JSON.stringify(condition);
+    onChange(condition);
   };
-
-  const add = () => {
-    const leaf = blankLeaf();
-    setOpenLeaf(leaf.id);
-    setLeaves([...leaves, leaf]);
-  };
-  const remove = (id: number) => {
-    const next = leaves.filter((l) => l.id !== id);
-    commit(next);
-    if (next.length === 0) onEmpty?.();
-  };
+  const first = seed.tree.items[0];
+  const firstBlank = first?.kind === "row" && !first.row.field ? first.row.id : null;
 
   return (
     <div className="flex flex-col gap-3">
       {mixed && <MistNote>{t("conditions.mixedNote")}</MistNote>}
-      <ConditionGroup>
-        {leaves.map((leaf, i) => (
-          <React.Fragment key={leaf.id}>
-            {i > 0 && <ConditionJoiner />}
-            <LeafCard
-              leaf={leaf}
-              fields={fields}
-              autoOpen={openLeaf === leaf.id}
-              onChange={(next) => commit(leaves.map((l) => (l.id === leaf.id ? next : l)))}
-              onRemove={() => remove(leaf.id)}
-            />
-          </React.Fragment>
-        ))}
-        {leaves.every((l) => l.field) && <AddConditionButton onClick={add}>{t("conditions.add")}</AddConditionButton>}
-      </ConditionGroup>
+      <ConditionTreeEditor<EventLeaf>
+        tree={tree}
+        setLocal={setTree}
+        commit={commit}
+        blank={blankLeaf}
+        rowKey={(l) => l.id}
+        picked={(l) => Boolean(l.field)}
+        initialOpen={autoOpen ? firstBlank : null}
+        onEmpty={onEmpty}
+        renderRow={({ row, autoOpen: open, onChange: change, onRemove }) => (
+          <LeafCard leaf={row} fields={fields} autoOpen={open} onChange={change} onRemove={onRemove} />
+        )}
+      />
     </div>
   );
 };

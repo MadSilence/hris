@@ -14,7 +14,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PersonAvatar } from "@/components/modules/automations/shared";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
@@ -43,7 +43,7 @@ export function RequestBoxes({
   onOpenedAction?: () => void;
 }) {
   const t = useTranslations("signing");
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   const [uploading, setUploading] = React.useState<Task | null>(null);
 
   React.useEffect(() => {
@@ -78,7 +78,7 @@ export function RequestBoxes({
               {task.dueDate && (
                 <span className="inline-flex items-center gap-1 font-medium text-status-pending-text">
                   <Icon icon={HourglassIcon} size="sm" className="size-3.5 text-status-pending-icon" />
-                  {t("requests.box.due", { date: formatDate(task.dueDate, { style: "medium" }) })}
+                  {t("requests.box.due", { date: shortDates.date(task.dueDate) })}
                 </span>
               )}
             </div>

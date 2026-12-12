@@ -42,26 +42,31 @@ export const initialFor = ({
 }): AutomationEditorInitial => {
   if (automation) {
     const loaded = fromAutomation(automation);
+    // A live one's changes kept from an earlier visit open where they were left, in fields.
+    const pending = automation.pendingDefinition ?? null;
+    const draft = pending ? { ...loaded, definition: pending } : loaded;
     return {
       automation,
-      draft: loaded,
+      draft,
       baseline: loaded,
+      persisted: draft,
       tool: focusRunId ? "runs" : null,
       selectedStepId: focusStepId,
       runId: focusRunId,
       aiPrompt: null,
       turnOnOnLoad,
-      editOnLoad: editOnLoad || Boolean(focusStepId),
+      editOnLoad: editOnLoad || Boolean(focusStepId) || Boolean(pending),
     };
   }
-  // A template is unsaved until "Save draft": the baseline is an empty automation, so it counts as a change.
+  // Nothing is saved until it is changed: a template opened and closed untouched leaves no draft behind.
   const draft: EditorDraft = template
     ? { name: template.name, description: template.description ?? "", icon: null, definition: template.definition }
     : blank();
   return {
     automation: null,
     draft,
-    baseline: blank(),
+    baseline: draft,
+    persisted: draft,
     tool: aiPrompt ? "ai" : draft.definition.trigger ? null : "trigger",
     selectedStepId: null,
     runId: null,

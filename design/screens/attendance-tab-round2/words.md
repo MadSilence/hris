@@ -1,0 +1,594 @@
+# attendance-tab-round2 — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## AT-K00-Legend
+
+- Day squares — legend
+- Updated 11 Dec: No hours gets a +; a picked day is filled with the accent and gets a white tick; the day you copy from shows the copy icon. Hover: the day lifts (7). The same list opens from the (i) at the top right of the strip card (3).
+- Logged
+- Hours are logged for this day.
+- Overtime
+- More hours than the day asks for.
+- +
+- No hours
+- The day is over and nothing is logged yet. The + logs hours.
+- Still to come
+- A working day later in the period.
+- Today
+- Today’s date is also in the accent above the row.
+- Weekend or holiday
+- Not a working day. A holiday shows its name on hover.
+- Annual leave
+- Time off
+- Leave, with its name across its days. A leave of 1 or 2 days is too short for the name: it shows the calendar icon, and the name with the dates on hover.
+- Picked
+- Picked to log or copy hours: the accent fill with a white tick, as a picked date in a date picker. Click or drag across days to pick; a second click drops it.
+- Copying from
+- The day whose hours you copy: it keeps its own fill and shows the copy icon.
+
+## AT-P03-Tab
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-P04-Legend
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- +
+- No hours
+- Weekend or holiday
+- Today
+- Still to come
+- Picked
+- Copying from
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-P01-Picked
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 18 – 27 Nov
+- 8 working days
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 17:00
+- Add time
+- optional
+- 3 days already have hours
+- Wed 18 – Fri 20 Nov
+- Keep their hours
+- Replace them
+- Log 40 hours
+- Cancel
+
+## AT-P02-Copy
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Click a day to pick it, click again to drop it · Shift-click or drag to pick a range
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Copy a day
+- 09:00 – 13:00 · 13:30 – 17:30 · 8:00
+- Copy to
+- 18 – 27 Nov
+- 7 working days, picked on the right
+- 3 days already have hours
+- Wed 18 – Fri 20 Nov
+- Keep their hours
+- Replace them
+- Copy to 4 days
+- Cancel
+
+## AT-K02-Hover-Lift
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-TO1-ShortLeave
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- Wed, 18 Nov
+- · Sick leave
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 32:00
+- 25:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +3:00 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule

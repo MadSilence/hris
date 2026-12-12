@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { accentAttributes } from "@/lib/theme/accent";
 import { AppPreview, EmailPreview, LoginPreview, type PreviewProps } from "./AppearancePreviews";
 
@@ -65,12 +66,7 @@ export function AppearanceStage({ accent, draft, address, viewerName, ...preview
             </button>
           ))}
         </div>
-        {draft ? (
-          <span className="appearance-draft">
-            <i aria-hidden />
-            {t("draft")}
-          </span>
-        ) : null}
+        {draft ? <StatusBadge status="draft" label={t("draft")} /> : null}
       </div>
 
       <div role="tabpanel" aria-label={t(`tabs.${tab}`)} className="relative flex min-h-0 flex-1 overflow-auto px-10 py-8">

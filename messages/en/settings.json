@@ -263,7 +263,6 @@
       "generic": "Users assigned to this role may lose access to systems and workflows.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
       "lastRole": "<b>{count}</b> of them would be left with the default role only.",
-      "bulk": "{count, plural, one {It was handed out by <b>#</b> bulk assignment, which will be left pointing at a deleted role.} other {It was handed out by <b>#</b> bulk assignments, which will be left pointing at a deleted role.}}",
       "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be restored, though the people who held it lose it either way."
     },
     "table": {
@@ -344,6 +343,9 @@
       "unassignBodyUnnamed": "This person will no longer be assigned here. They keep their account and everything else.",
       "unassign": "Unassign",
       "unassignNamed": "Unassign {name}"
+    },
+    "assignmentRules": {
+      "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}"
     },
     "detachedPeople": {
       "unnamed": "Unnamed person",
@@ -938,6 +940,9 @@
       "requiredWarning": "Saving logs out everyone who logged in with a password, except the System Owners. Every System Owner needs two-step login first.",
       "sessionLasts": "A single sign-on session lasts",
       "test": "Test connection",
+      "testSecretAccepted": "The client secret works.",
+      "testSecretRejected": "The provider refused the client secret. Paste the current one and save.",
+      "testSecretNotChecked": "The client secret was not checked: this provider doesn't let it be tried without a login.",
       "secretExpires": "Secret expires on",
       "expiresHint": "We remind the System Owners and Admins 30 and 7 days before.",
       "certificateExpires": "The certificate expires on {date}. We remind the System Owners and Admins 30 and 7 days before.",

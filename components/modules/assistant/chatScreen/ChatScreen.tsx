@@ -9,10 +9,12 @@ import {
   ArrowRight02Icon,
   Calendar03Icon,
   ChartHistogramIcon,
+  Clock01Icon,
   File01Icon,
   FlashIcon,
   MoreHorizontalIcon,
   SidebarLeftIcon,
+  Task01Icon,
   UserGroupIcon,
   UserSearch01Icon,
 } from "@hugeicons/core-free-icons";
@@ -26,9 +28,14 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { greetingFor, hourInZone } from "@/components/modules/home/utils/zonedTime";
 import { givenName } from "@/models/user/personName";
 import { cn } from "@/lib/cn";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { AttachedFile, Chat, ChatOrigin } from "../model/types";
 import { previewEnabled, type LimitReached } from "../seam/noddoAssistant";
-import { useAssistant, useChatState } from "../state/AssistantProvider";
+import { useQuery } from "@tanstack/react-query";
+import { internalApiClient } from "@/components/clients/apiClient";
+import { useDisplayLocale, useShortDates } from "@/lib/date";
+import type { ForYouCard } from "@/api/modules/assistant/forYou";
+import { useAssistant } from "../state/AssistantProvider";
 import { useChatSession } from "../state/useChatSession";
 import { AiField, useAiFieldState, type AiFieldState } from "../field/AiField";
 import { LimitNote } from "../chat/answers";
@@ -40,15 +47,55 @@ import { ChatSearchDialog } from "./ChatSearchDialog";
 
 const noSubscribe = () => () => undefined;
 
-/** "For you today": what noddo noticed in the person's data. Nothing until the assistant is connected. */
+export const FOR_YOU_QUERY_KEY = "assistant-for-you";
+
+const FOR_YOU_ICON: Record<ForYouCard["kind"], Parameters<typeof Icon>[0]["icon"]> = {
+  approvals: Calendar03Icon,
+  overdue: Task01Icon,
+  nextDue: Clock01Icon,
+};
+
+/**
+ * "For you today": at most three things that wait on the person, noticed on the server; the development preview plays
+ * its drawn three. Until the answer comes, and when nothing waits, the start shows what noddo can do instead.
+ */
 const useForYou = () => {
-  const t = useTranslations("assistant.preview.forYou");
-  if (!previewEnabled()) return [];
-  return [
-    { key: "one", icon: Calendar03Icon, title: t("one.title"), line: t("one.line"), link: t("one.link"), ask: t("one.ask") },
-    { key: "two", icon: UserGroupIcon, title: t("two.title"), line: t("two.line"), link: t("two.link"), ask: t("two.ask") },
-    { key: "three", icon: File01Icon, title: t("three.title"), line: t("three.line"), link: t("three.link"), ask: t("three.ask") },
-  ];
+  const preview = previewEnabled();
+  const tPreview = useTranslations("assistant.preview.forYou");
+  const t = useTranslations("assistant.chatScreen.forYouCards");
+  const locale = useDisplayLocale();
+  const dates = useShortDates();
+  const { data } = useQuery({
+    queryKey: [FOR_YOU_QUERY_KEY],
+    queryFn: () => internalApiClient.get<{ cards: ForYouCard[] }>("/assistant/for-you"),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    enabled: !preview,
+  });
+  if (preview) {
+    return [
+      { key: "one", icon: Calendar03Icon, title: tPreview("one.title"), line: tPreview("one.line"), link: tPreview("one.link"), ask: tPreview("one.ask") },
+      { key: "two", icon: UserGroupIcon, title: tPreview("two.title"), line: tPreview("two.line"), link: tPreview("two.link"), ask: tPreview("two.ask") },
+      { key: "three", icon: File01Icon, title: tPreview("three.title"), line: tPreview("three.line"), link: tPreview("three.link"), ask: tPreview("three.ask") },
+    ];
+  }
+  return (data?.cards ?? []).map((card) => {
+    const words = { link: t(`${card.kind}.link`), ask: t(`${card.kind}.ask`) };
+    switch (card.kind) {
+      case "approvals":
+        return {
+          key: card.kind,
+          icon: FOR_YOU_ICON[card.kind],
+          title: t("approvals.title", { count: card.count }),
+          line: t("approvals.line", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(card.names) }),
+          ...words,
+        };
+      case "overdue":
+        return { key: card.kind, icon: FOR_YOU_ICON[card.kind], title: t("overdue.title", { count: card.count }), line: t("overdue.line", { first: card.first }), ...words };
+      case "nextDue":
+        return { key: card.kind, icon: FOR_YOU_ICON[card.kind], title: t("nextDue.title", { date: dates.date(card.date, { weekday: true }) }), line: t("nextDue.line", { title: card.title }), ...words };
+    }
+  });
 };
 
 /** What noddo can do, each with a real example — shown while "For you today" has nothing. */
@@ -150,12 +197,12 @@ export const ChatScreen: React.FC = () => {
   const params = useSearchParams();
   const pageName = usePageName();
   const { store, takePending, pending } = useAssistant();
-  const { folders } = useChatState();
   const activeId = params.get("c");
   const [columnHidden, setColumnHidden] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [renaming, setRenaming] = React.useState<string | null>(null);
   const [deleting, setDeleting] = React.useState<Chat | null>(null);
+  const [namingFolder, setNamingFolder] = React.useState<string | null>(null);
   const field = useAiFieldState();
 
   const openChat = React.useCallback(
@@ -190,8 +237,9 @@ export const ChatScreen: React.FC = () => {
     onMove: (c: Chat, folderId: string | null) => store?.moveToFolder(c.id, folderId),
     onNewFolder: (c: Chat) => {
       if (!store) return;
-      const folder = store.createFolder(t("newFolderName", { number: folders.length + 1 }));
+      const folder = store.createFolder(t("newFolder"));
       store.moveToFolder(c.id, folder.id);
+      setNamingFolder(folder.id);
     },
     onDelete: (c: Chat) => setDeleting(c),
   };
@@ -209,6 +257,15 @@ export const ChatScreen: React.FC = () => {
           onSearch={() => setSearchOpen(true)}
           onHide={() => setColumnHidden(true)}
           actions={actions}
+          onRenameFolder={(folderId, name) => store?.renameFolder(folderId, name)}
+          namingFolderId={namingFolder}
+          onFolderNamed={() => setNamingFolder(null)}
+          onDeleteFolder={(folderId) => {
+            // No confirm: the chats stay, in Recents, and Undo puts the folder back around them.
+            const removed = store?.removeFolder(folderId);
+            if (!removed || !store) return;
+            showUndoToast({ message: t("folderDeleted"), onUndo: () => store.restoreFolder(removed) });
+          }}
         />
       )}
 

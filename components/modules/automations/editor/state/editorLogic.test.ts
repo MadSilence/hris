@@ -2,6 +2,7 @@ import type { AutomationCheck, AutomationDefinition, AutomationRun, StepSpec } f
 import { emptyDefinition, newStep } from "@/components/modules/automations/model/tree";
 import { partialMock } from "@/test/types";
 import {
+  autosaveSteps,
   cardKeyCommand,
   editedStepIds,
   headerButtons,
@@ -35,9 +36,15 @@ describe("headerButtons", () => {
     headerButtons({ status, readMode, canManage: over.canManage ?? true, system: over.system ?? false });
 
   it("gives each status its own buttons after Test run", () => {
-    expect(as("DRAFT")).toEqual(["testRun", "saveDraft", "turnOn"]);
+    expect(as("DRAFT")).toEqual(["testRun", "turnOn"]);
     expect(as("ACTIVE")).toEqual(["testRun", "turnOff", "saveChanges"]);
     expect(as("PAUSED")).toEqual(["testRun", "turnOn", "saveChanges"]);
+  });
+
+  it("offers Discard in place of Turn off while a live one has changes kept", () => {
+    const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, system: false, changed: true });
+    expect(changed("ACTIVE")).toEqual(["testRun", "discard", "saveChanges"]);
+    expect(changed("PAUSED")).toEqual(["testRun", "discard", "turnOn", "saveChanges"]);
   });
 
   it("shows Edit alone in read mode, and nothing on an archived, a system or a viewer's automation", () => {
@@ -139,5 +146,35 @@ describe("cardKeyCommand", () => {
     expect(key("Escape")).toBe("deselect");
     expect(key("ArrowUp")).toBeNull();
     expect(key("a", { ctrlKey: true })).toBeNull();
+  });
+});
+
+describe("autosaveSteps", () => {
+  const live: AutomationDefinition = { ...emptyDefinition(), trigger: { type: "PERSON_HIRED" } };
+  const changed: AutomationDefinition = { ...live, steps: [newStep("s1", "NOTIFY")] };
+  const of = (definition: AutomationDefinition, name = "Welcome") => ({ name, description: "", icon: null, definition });
+
+  it("creates a new one only once it was changed and has a name or a trigger", () => {
+    const opened = of(emptyDefinition(), "");
+    expect(autosaveSteps({ status: "DRAFT", saved: false, draft: opened, persisted: opened, live: opened.definition })).toEqual([]);
+    const typedNothing = of({ ...emptyDefinition(), steps: [newStep("s1", "NOTIFY")] }, "");
+    expect(autosaveSteps({ status: "DRAFT", saved: false, draft: typedNothing, persisted: opened, live: opened.definition })).toEqual([]);
+    expect(autosaveSteps({ status: "DRAFT", saved: false, draft: of(live, ""), persisted: opened, live: opened.definition })).toEqual(["create"]);
+  });
+
+  it("saves a draft whole, and nothing when nothing changed", () => {
+    expect(autosaveSteps({ status: "DRAFT", saved: true, draft: of(changed), persisted: of(live), live })).toEqual(["saveDraft"]);
+    expect(autosaveSteps({ status: "DRAFT", saved: true, draft: of(live), persisted: of(live), live })).toEqual([]);
+  });
+
+  it("keeps a live one's changes, drops them when put back, and renames at once", () => {
+    expect(autosaveSteps({ status: "ACTIVE", saved: true, draft: of(changed), persisted: of(live), live })).toEqual(["keepChanges"]);
+    expect(autosaveSteps({ status: "PAUSED", saved: true, draft: of(live), persisted: of(changed), live })).toEqual(["discardChanges"]);
+    expect(autosaveSteps({ status: "ACTIVE", saved: true, draft: of(live, "Hello"), persisted: of(changed), live })).toEqual([
+      "discardChanges",
+      "rename",
+    ]);
+    expect(autosaveSteps({ status: "ACTIVE", saved: true, draft: of(live, "Hello"), persisted: of(live), live })).toEqual(["rename"]);
+    expect(autosaveSteps({ status: "ARCHIVED", saved: true, draft: of(changed), persisted: of(live), live })).toEqual([]);
   });
 });

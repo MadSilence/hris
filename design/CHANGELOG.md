@@ -4,6 +4,11 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-11** — **Attendance, round of 11 Dec, in the code** (`attendance-tab-round2`, `attendance-holidays`; not
+  walked yet). **The day square's hover lift** (3 px, level-1 shadow, 100 ms) is in the code as `att-lift` and in
+  `rules/DESIGN_SYSTEM.md` § 7 until your next SPEC; so is **a 10/12 500 role** (`text-micro`) for the day header's
+  weekday letter. The Attendance page's tabs are now the product's tab track (`desact/tabs`), not the segmented
+  control; a holiday is a grey day off on the page and the tab; the strip's legend is behind the (i).
 - **2026-12-11** — **Your Attendance round built** (each spec's "Built" says what differs; not walked yet, pictures
   owed; questions back in Q-78). New shared pieces: `components/modules/attendance/grid/` (`DayRow` — the day squares
   and the time-off band — `DayHeader`, `AttendanceGrid`), and the `att-*` colours in `styles/globals.css`.

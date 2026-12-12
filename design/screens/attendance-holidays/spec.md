@@ -1,0 +1,60 @@
+---
+status: building
+screen: attendance-holidays
+owner: Ulia
+updated: 2026-12-11
+---
+
+# Attendance — public holidays as days off
+
+## What it is for
+A public holiday is a day off, not a pill in the row: the day is grey like a weekend, no text; its name on hover; the legend gets "Holiday". Same on the profile tab. Approved 11 Dec (H1). Replaces the tiny "Chris…" pills (AT-L5).
+
+## Where it lives
+Attendance page (Timesheets and Missing hours) and the profile Attendance tab.
+
+## Frames
+| Frame | Size | What it shows (board title, word for word) |
+|---|---|---|
+| `H1-HolidayDayOff` — `export/H1-HolidayDayOff.html`, `images/H1-HolidayDayOff.png` | 1710×1112 | Holidays · A: a holiday is a day off — the day is grey like a weekend, no text in the row; its name on hover (here 30 Nov – 1 Dec). The legend gets “Holiday” |
+
+## Layout
+- The holiday day column: --surface-subtle like a weekend, no square outline, no text. Several holiday days in a row join like the weekend block.
+- Hover: tooltip "Mon, 30 Nov – Tue, 1 Dec · St Andrew’s Day, National Day" (dates, then the names).
+- Legend: a "Holiday" entry next to Weekend (or "Weekend or holiday" in the tab legend, AT-K00).
+
+## States
+States this change does not touch stay exactly as the built screen and its approved spec.
+
+| State | What the reader sees | Image |
+|---|---|---|
+| All | Unchanged from the shipped page; only how a holiday day looks. | H1-HolidayDayOff |
+
+## Actions
+| Action | Where | What happens | Confirms? |
+|---|---|---|---|
+| Hover a holiday | Grid | Tooltip with dates and names | No |
+
+## Words
+Every string is in `words.md` next to this spec (word for word from the frames). Sample names and dates are sample data.
+
+## Values
+See measurements. Exact values of every element (position, size, font, colour with its token, border, radius, padding, gap, shadow, icon by Hugeicons name): `measurements/attendance-holidays/<frame>.md`.
+
+## Changes to SPEC
+None.
+
+## New components
+None.
+
+## Open questions
+None.
+
+---
+
+## Built
+*Filled by the code side when the screen is built.*
+
+- **Where to see it:**
+- **Differs from the design:**
+- **Images of the real screen:**

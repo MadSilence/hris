@@ -5,7 +5,7 @@ summary: See, move or cancel the changes waiting to happen to a person on a futu
 audience: [manager, admin]
 routes: ["/organization/people/*", "/organization/people/*/personal"]
 keywords: [scheduled, future date, effective date, termination, invitation, hire date, role, pending]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 Some changes to a person take effect on a date, not right away. noddo holds them and applies them on that day, in your company's time zone. Until then you can see them on the person's profile.
@@ -15,7 +15,7 @@ Some changes to a person take effect on a date, not right away. noddo holds them
 - **Employment ends**: when you terminate someone with a last working day in the future, nothing changes until that day is over. Then the person becomes **Inactive**, loses access and their roles, and their time off policies end.
 - **Employment starts**: a person with a hire date after today is **Joining** and becomes **Active** on that date.
 - **Invitation goes out**: when you invite someone and choose **On a date** instead of **Now**, the invitation is sent that day.
-- **A role that starts or ends**: when you add people to a role with an **Effective from** date, and optionally an **Effective to** date, the role is given and taken away on those days.
+- **A placement that starts or ends**: when you add people to a role with an **Effective from** date, and optionally an **Effective to** date, the role is given on the first day and taken away once the last day is over. A dated move to another office, legal entity, department, team, job or holiday calendar shows here the same way.
 - **Task due**: tasks from a process fall due on their dates.
 
 ## See what is coming

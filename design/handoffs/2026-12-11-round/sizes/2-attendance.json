@@ -1,0 +1,82 @@
+{
+ "attendance-tab-round2/AT-K00-Legend.html": [
+  1020,
+  860
+ ],
+ "attendance-tab-round2/AT-P03-Tab.html": [
+  1710,
+  1112
+ ],
+ "attendance-tab-round2/AT-P04-Legend.html": [
+  1710,
+  1112
+ ],
+ "attendance-tab-round2/AT-P01-Picked.html": [
+  1710,
+  1112
+ ],
+ "attendance-tab-round2/AT-P02-Copy.html": [
+  1710,
+  1112
+ ],
+ "attendance-tab-round2/AT-K02-Hover-Lift.html": [
+  1710,
+  1112
+ ],
+ "attendance-tab-round2/AT-TO1-ShortLeave.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N01-PickClick.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N02-HasHours-Keep.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N03-HasHours-Replace.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N04-LeaveInside.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N05-CopyHasHours.html": [
+  1710,
+  1112
+ ],
+ "attendance-log-hours-usability/AT-N06-RowOpensDay.html": [
+  1710,
+  1112
+ ],
+ "attendance-overtime-approval/AT-O1-LogOvertime.html": [
+  1710,
+  1112
+ ],
+ "attendance-overtime-approval/AT-O2-Waiting.html": [
+  1710,
+  1112
+ ],
+ "attendance-overtime-approval/AT-O3-ManagerApproves.html": [
+  1710,
+  1112
+ ],
+ "attendance-overtime-approval/AT-O4-Declined.html": [
+  1710,
+  1112
+ ],
+ "attendance-overtime-approval/AT-O5-HomeCard.html": [
+  1710,
+  1520
+ ],
+ "attendance-holidays/H1-HolidayDayOff.html": [
+  1710,
+  1112
+ ],
+ "profile-waiting-on-you/W1-Strip.html": [
+  1710,
+  1112
+ ]
+}

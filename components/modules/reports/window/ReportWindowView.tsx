@@ -15,7 +15,7 @@ import { useDateFormatter } from "@/lib/date";
 import { ReportChart, type BuiltChart } from "../charts";
 import { DateTag, LiveMark, ReportCardMenu, type ReportCardActions } from "../card";
 import { MeasureDefinition, type DefinedMeasure } from "./MeasureDefinition";
-import { ReportWindowTable, type DrillTarget } from "./ReportWindowTable";
+import { ReportWindowTable, ReportWindowTotal, type DrillTarget } from "./ReportWindowTable";
 import type { EngineNote } from "./reportView";
 
 /** What the window's body shows: the chart and its numbers, or one of its states. */
@@ -300,6 +300,8 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
               </div>
             )}
           </div>
+
+          {body.state === "chart" ? <ReportWindowTotal result={body.result} chart={body.chart} className="mx-10 mt-2" /> : null}
 
           <div className="flex items-center justify-between gap-4 px-10 pt-3 pb-6">
             <span className="flex items-center gap-1.5 text-hint text-tertiary">

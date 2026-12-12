@@ -42,6 +42,7 @@ const row = { id: "s1", amount: 4200, currency: "EUR", basis: "MONTH" as const, 
 const full = (over: Partial<SalaryOverviewDTO> = {}): SalaryOverviewDTO => ({
   view: "FULL",
   canEdit: true,
+  canAdd: true,
   current: row,
   monthly: { amount: 4200, currency: "EUR" },
   yearly: { amount: 50400, currency: "EUR" },
@@ -69,6 +70,7 @@ const own = (): SalaryOverviewDTO => ({
   ...full(),
   view: "OWN",
   canEdit: false,
+  canAdd: false,
   lastChange: null,
   scheduled: null,
   extras: [],
@@ -116,9 +118,19 @@ describe("Profile › Salary", () => {
   });
 
   it("offers nothing to change without the right to edit", () => {
-    show(full({ canEdit: false }));
+    show(full({ canEdit: false, canAdd: false }));
     expect(screen.queryByRole("button", { name: "Change salary" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+  });
+
+  it("offers neither Change salary nor Add on somebody who has left, but keeps the extras' Edit", () => {
+    const { unmount } = show(full({ canAdd: false }));
+    expect(screen.queryByRole("button", { name: "Change salary" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions for Lunch card" })).toBeInTheDocument();
+    unmount();
+    show(full({ canAdd: false, extras: [], extrasYearly: [] }));
+    expect(screen.queryByRole("button", { name: "Add a bonus or allowance" })).not.toBeInTheDocument();
   });
 
   it("with nothing on top, puts a quiet Add a bonus or allowance in the panel instead of the card", () => {
@@ -133,7 +145,7 @@ describe("Profile › Salary", () => {
     expect(screen.getByText("Add Kate’s salary to see their pay and how it changes.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add salary" })).toBeInTheDocument();
     unmount();
-    show(full({ current: null, monthly: null, yearly: null, history: [], canEdit: false }));
+    show(full({ current: null, monthly: null, yearly: null, history: [], canEdit: false, canAdd: false }));
     expect(screen.queryByRole("button", { name: "Add salary" })).not.toBeInTheDocument();
   });
 

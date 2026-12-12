@@ -138,22 +138,19 @@ const uniqueBy = <T>(rows: T[], key: (row: T) => string) => {
   });
 };
 
-/** Names the turn has seen, by person id, so a request's row says whose it is. */
-const knownNames = (runs: ToolRun[]): Map<string, string> => {
-  const names = new Map<string, string>();
-  for (const r of resultsOf(runs, "search_people")) {
-    for (const p of arr(obj(r.value).people)) {
-      const id = str(obj(p).id);
-      const name = str(obj(p).name);
-      if (id && name) names.set(id, name);
-    }
-  }
-  for (const r of resultsOf(runs, "get_person")) {
-    const id = str(obj(r.value).id);
-    const name = str(obj(r.value).name);
-    if (id && name) names.set(id, name);
-  }
-  return names;
+type Known = { name: string; avatarUrl: string | null };
+
+/** Names and faces the turn has seen, by person id, so a request's row says whose it is. */
+const knownPeople = (runs: ToolRun[]): Map<string, Known> => {
+  const known = new Map<string, Known>();
+  const add = (p: Obj) => {
+    const id = str(p.id);
+    const name = str(p.name);
+    if (id && name) known.set(id, { name, avatarUrl: str(p.avatarUrl) });
+  };
+  for (const r of resultsOf(runs, "search_people")) arr(obj(r.value).people).forEach((p) => add(obj(p)));
+  for (const r of resultsOf(runs, "get_person")) add(obj(r.value));
+  return known;
 };
 
 const peopleFromSearch = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
@@ -164,6 +161,7 @@ const peopleFromSearch = (runs: ToolRun[], ids?: string[]): DataBlock | null => 
     .map((p) => ({
       id: str(p.id),
       name: str(p.name) ?? "",
+      avatarUrl: str(p.avatarUrl),
       line: refName(p["sys:job"]),
       value: refName(p["sys:department"]) ? { kind: "text" as const, text: refName(p["sys:department"]) as string } : null,
       leftOn: p["sys:status"] === "ARCHIVED" ? str(p["sys:termination_date"]) : null,
@@ -175,7 +173,7 @@ const peopleFromSearch = (runs: ToolRun[], ids?: string[]): DataBlock | null => 
 };
 
 const peopleFromRequests = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
-  const names = knownNames(runs);
+  const known = knownPeople(runs);
   const all = resultsOf(runs, "list_time_off_requests").flatMap((r) => arr(obj(r.value).items).map(obj));
   const rows = uniqueBy(picked(all, (q) => [str(q.id), str(q.personId)], ids), (q) => String(q.id));
   if (rows.length === 0) return null;
@@ -188,10 +186,12 @@ const peopleFromRequests = (runs: ToolRun[], ids?: string[]): DataBlock | null =
       continue;
     }
     const personId = str(q.personId);
-    const name = (personId && names.get(personId)) ?? policy;
+    const person = personId ? known.get(personId) : undefined;
+    const name = person?.name ?? policy;
     people.push({
       id: personId,
       name,
+      avatarUrl: person?.avatarUrl ?? null,
       line: name === policy ? null : policy,
       dot: str(q.policyColor),
       value: str(q.startDate) ? { kind: "dates", start: q.startDate as string, end: str(q.endDate) } : null,
@@ -214,6 +214,7 @@ const peopleFromWhosOut = (runs: ToolRun[], ids?: string[]): DataBlock | null =>
     people.push({
       id: str(a.personId),
       name,
+      avatarUrl: str(a.avatarUrl),
       line: policy,
       dot: policy ? str(a.policyColor) : null,
       value: str(a.startDate) ? { kind: "dates", start: a.startDate as string, end: str(a.endDate) } : null,
@@ -287,7 +288,7 @@ const balanceBlock = (runs: ToolRun[], ctx: BlockContext): DataBlock | null => {
   const shown = items.filter((b) => str(b.policyName));
   const personId = str(obj(last.input).personId);
   const mine = personId !== null && personId === ctx.personId;
-  const name = personId ? knownNames(runs).get(personId) : null;
+  const name = personId ? (knownPeople(runs).get(personId)?.name ?? null) : null;
   const pendingRow = shown.find((b) => (num(b.pending) ?? 0) > 0);
   const place: Place | null = personId
     ? { kind: mine ? "myTimeOff" : "theirTimeOff", href: `${profileHref(personId)}/time-off`, name: name ?? null }
@@ -301,7 +302,8 @@ const balanceBlock = (runs: ToolRun[], ctx: BlockContext): DataBlock | null => {
       left: num(b.current) ?? 0,
     })),
     pending: pendingRow ? { days: num(pendingRow.pending) ?? 0, policy: String(pendingRow.policyName) } : null,
-    hidden: items.length - shown.length,
+    // One's own withheld policy is not a secret from oneself: their time off page shows it, uncounted here.
+    hidden: mine ? 0 : items.length - shown.length,
     place: mine || name ? place : null,
   };
 };

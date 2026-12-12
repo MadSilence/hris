@@ -2,7 +2,6 @@ import * as React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { AutomationCheck } from "@/models/automations";
 import { TurnOnDialog } from "./TurnOnDialog";
-import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { RunsGoingDialog } from "./RunsGoingDialog";
 
 const check = (over: Partial<AutomationCheck> = {}): AutomationCheck => ({
@@ -43,7 +42,7 @@ describe("TurnOnDialog", () => {
     const props = turnOn();
     const dialog = screen.getByRole("dialog", { name: "Turn on Long time off approval?" });
     expect(within(dialog).getByText((_, el) => el?.tagName === "SPAN" && /^It runs for 48.people in Poland and Lithuania\.$/.test(el.textContent ?? ""))).toBeInTheDocument();
-    expect(within(dialog).getByText("It starts with new requests. Requests sent before today aren't affected.")).toBeInTheDocument();
+    expect(within(dialog).getByText("It starts with new requests. Requests sent before today aren’t affected.")).toBeInTheDocument();
     expect(within(dialog).getByText("Managers and Admin will get requests and notifications from it.")).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Turn on" }));
     expect(props.onConfirm).toHaveBeenCalledWith("NONE", false);
@@ -72,36 +71,10 @@ describe("TurnOnDialog", () => {
   });
 
   it("names the steps a run will skip, and shows a refusal inside the dialog", () => {
-    turnOn({ notConnected: ["Ask to sign the handbook"], error: "We couldn't turn it on. Try again.", everyone: true });
+    turnOn({ notConnected: ["Ask to sign the handbook"], error: "We couldn’t turn it on. Try again.", everyone: true });
     expect(screen.getByText((_, el) => el?.tagName === "SPAN" && /^It runs for \d+.(people|person)\.$/.test(el.textContent ?? ""))).toBeInTheDocument();
-    expect(screen.getByText("1 step isn't connected yet, so runs skip it: Ask to sign the handbook.")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("We couldn't turn it on. Try again.");
-  });
-});
-
-describe("UnsavedChangesDialog", () => {
-  const h2 = () => {
-    const props = { open: true, name: "Long time off approval", saving: false, onKeepEditing: jest.fn(), onSaveAndLeave: jest.fn() };
-    render(<UnsavedChangesDialog {...props} />);
-    return props;
-  };
-
-  it("asks to save before leaving, and saves and leaves", () => {
-    const props = h2();
-    expect(screen.getByText("You changed Long time off approval. Save the changes before you leave.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Save and leave" }));
-    expect(props.onSaveAndLeave).toHaveBeenCalled();
-    expect(props.onKeepEditing).not.toHaveBeenCalled();
-  });
-
-  it("keeps editing on Esc and on ×, not only on its button", () => {
-    const props = h2();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    expect(props.onKeepEditing).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    expect(props.onKeepEditing).toHaveBeenCalledTimes(3);
-    expect(props.onSaveAndLeave).not.toHaveBeenCalled();
+    expect(screen.getByText("1 step isn’t connected yet, so runs skip it: Ask to sign the handbook.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t turn it on. Try again.");
   });
 });
 

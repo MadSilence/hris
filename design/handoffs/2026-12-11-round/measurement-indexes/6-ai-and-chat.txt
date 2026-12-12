@@ -1,0 +1,9 @@
+account-menu/AM2-AccountMenuProposed: 268 elements
+ai-draft-cards/FD-02: 105 elements
+ai-draft-cards/FD-04: 85 elements
+ai-draft-cards/FD-05: 102 elements
+ai-draft-cards/LT-01: 109 elements
+ai-draft-cards/RD-01: 109 elements
+ai-draft-cards/RD-02: 296 elements
+chat-folders/CF1-NameNewFolder: 126 elements
+chat-folders/CF2-FolderMenu: 130 elements

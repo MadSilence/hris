@@ -12,7 +12,7 @@ The **Attendance** page in the sidebar shows, for each person, the hours they lo
 
 ## The grid
 
-Each row is a person and each column a day of the pay period. A day's square is filled when hours were logged, darker when there was overtime, dashed when a working day passed with no hours, and outlined for days still ahead. Leave and public holidays show as one band with their name. Under each week are that week's hours, and on the right the period's total with what was expected, the overtime, or the days with no hours.
+Each row is a person and each column a day of the pay period. A day's square is filled when hours were logged, darker when there was overtime, dashed when a working day passed with no hours, and outlined for days still ahead. Leave shows as one band with its name; weekends and public holidays are grey, with the holiday's name on hover. Under each week are that week's hours, and on the right the period's total with what was expected, the overtime, or the days with no hours.
 
 - The arrows beside **Pay period** step between periods. The period starts on the day your company set; until then it is the calendar month.
 - Search by name, **Filter** the list and **Group** it by team, the same way as on the People table.
@@ -22,21 +22,21 @@ Only people with a personal work schedule can have days with no hours. Expected 
 
 ## Missing hours and reminders
 
-The **Missing hours** tab, with its count, lists only the people who have days with no hours. **Remind** sends that person an email and a card on their Home asking them to log the days; **Remind all** does it for everyone on the list. A person is reminded at most once a day, and the reminder never says who sent it.
+The **Timesheets** tab shows everyone; the **Missing hours** tab, with its count, lists only the people who have days with no hours. **Remind** sends that person an email and a card on their Home asking them to log the days; **Remind all** does it for everyone on the list. A person is reminded at most once a day, and the reminder never says who sent it.
 
 ## Saved views and sharing
 
-**Save as a view** keeps the current tab, search, filters and grouping under a name only you see; your views sit in a row above the toolbar. **Share** copies a link to the page as you see it — the people who open it still see only what their own access covers.
+**Save as a view** keeps the current tab, search, filters and grouping under a name only you see; your views sit in a row above the toolbar. **Share** gives you a link to the page as you see it, with the pay period — press **Copy link**. The people who open it still see only what their own access covers.
 
 ## Export
 
-**Export** downloads the pay period as the page shows it, after a preview. The file has two sheets: a summary with one row per person — with the amount, priced at the person's hourly salary, if you may see salaries — and every logged entry with its date, times, hours and note.
+**Export** downloads the pay period for everyone your search and filters show — on the **Missing hours** tab too — after a preview. The file has two sheets: a summary with one row per person — with the amount, priced at the person's hourly salary, if you may see salaries — and every logged entry with its date, times, hours and note.
 
 ## Attendance settings
 
 Under **Settings**, **Attendance** holds two things:
 
-- **Working day** — when a company working day starts and how long it is. Everyone without a personal schedule is expected to work this long on each company working day. Which weekdays are working days is set in the company's general settings.
+- **Working day** — when a company working day starts and how long it is. Everyone without a personal schedule is expected to work this long on each company working day. Which weekdays are working days is set under **Settings**, **Company**.
 - **Work schedule** — choose a person to see or add their personal schedule: hours per weekday, from a start date. You can also do this with **Change schedule** on the person's Attendance tab. A schedule is never edited; to change it, add a new one from the date it starts. A day with zero hours is a day off, and leave is not charged for it.
 
 What a person is expected to work also depends on their holidays and leave — see [Public holidays](/help/public-holidays) and [Leave types and policies](/help/leave-types-and-policies). For other exports, see [Export](/help/export).

@@ -18,6 +18,7 @@
   },
   "ai": {
     "label": "Ask, search or tell noddo what to do",
+    "searchLabel": "Search people or what to do",
     "placeholder": "Ask, search or tell noddo what to do",
     "chips": {
       "requestTimeOff": "Request time off",
@@ -353,6 +354,8 @@
     "skipped": "Skipped",
     "emptyTitle": "No agents or flows yet",
     "emptyLine": "Tell noddo what should happen. We’ll draft it.",
+    "quietTitle": "Nothing ran this week",
+    "quietLine": "And nothing is due to run next.",
     "create": "Create",
     "failureLine": "{name}: {reason}"
   },

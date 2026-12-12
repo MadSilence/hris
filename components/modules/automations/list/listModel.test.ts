@@ -1,4 +1,4 @@
-import { EMPTY_FILTERS, filterAutomations, isPausedOwner, menuFor, pauseFixFor } from "./listModel";
+import { agentMatchesStatus, EMPTY_FILTERS, filterAutomations, isFiltered, isPausedOwner, menuFor, pauseFixFor } from "./listModel";
 import { summary } from "./testSummary";
 
 describe("the ⋯ menu per status", () => {
@@ -67,6 +67,21 @@ describe("the filters", () => {
 
   it("searches the name, case aside", () => {
     expect(filterAutomations(list, { ...EMPTY_FILTERS, q: "LAPTOP" }).map((a) => a.id)).toEqual(["d"]);
+  });
+
+  it("keeps the cards of the status picked, and counts it as a filter", () => {
+    expect(filterAutomations(list, { ...EMPTY_FILTERS, status: "ACTIVE" }).map((a) => a.id)).toEqual(["a", "d"]);
+    expect(filterAutomations(list, { ...EMPTY_FILTERS, status: "PAUSED" }).map((a) => a.id)).toEqual(["b"]);
+    expect(filterAutomations(list, { ...EMPTY_FILTERS, status: "DRAFT", q: "sick" }).map((a) => a.id)).toEqual(["c"]);
+    expect(isFiltered({ ...EMPTY_FILTERS, status: "DRAFT" })).toBe(true);
+  });
+
+  it("reads an agent as on or paused, never a draft", () => {
+    expect(agentMatchesStatus("on", "ACTIVE")).toBe(true);
+    expect(agentMatchesStatus("paused", "ACTIVE")).toBe(false);
+    expect(agentMatchesStatus("paused", "PAUSED")).toBe(true);
+    expect(agentMatchesStatus("on", "DRAFT")).toBe(false);
+    expect(agentMatchesStatus("paused", "ALL")).toBe(true);
   });
 
   it("puts a fresh duplicate first", () => {

@@ -70,15 +70,17 @@ describe("the MCP door", () => {
     );
   });
 
-  it("initializes, lists its tools as read-only, and answers a notification with 202", async () => {
+  it("initializes, lists reads as read-only and proposals as not, and answers a notification with 202", async () => {
     const init = await answerMcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } }, "t", ORIGIN);
     expect(init.status).toBe(200);
     expect((await init.json()).result).toMatchObject({ protocolVersion: "2025-03-26", capabilities: { tools: {} } });
 
     const list = await answerMcp({ jsonrpc: "2.0", id: 2, method: "tools/list" }, "t", ORIGIN);
-    const tools = (await list.json()).result.tools as { name: string; annotations: { readOnlyHint: boolean } }[];
-    expect(tools.map((t) => t.name)).toContain("get_person");
-    expect(tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
+    const tools = (await list.json()).result.tools as { name: string; annotations: { readOnlyHint: boolean; destructiveHint: boolean } }[];
+    const hint = (name: string) => tools.find((t) => t.name === name)?.annotations;
+    expect(hint("get_person")).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    expect(hint("propose_time_off_request")).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    expect(hint("draft_automation")).toBeUndefined();
 
     expect((await answerMcp({ jsonrpc: "2.0", method: "notifications/initialized" }, "t", ORIGIN)).status).toBe(202);
     const unknown = await answerMcp({ jsonrpc: "2.0", id: 3, method: "resources/list" }, "t", ORIGIN);

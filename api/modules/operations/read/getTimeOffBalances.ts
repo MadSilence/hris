@@ -1,8 +1,13 @@
 import { hrisEmployeeTimeOffBalancesService } from "@/api/modules/timeOff/employeeTimeOffBalances/services";
 import { cut, type Operation } from "../operation";
+import { isReader, WITHHELD } from "../healthScope";
 import { policyNames } from "./names";
 
-/** A person's balances, per policy, with the policy's name. */
+/**
+ * A person's balances, per policy, with the policy's name. The reader's own withheld policy is left out rather than
+ * counted: "1 more you can't see" about one's own leave reads as a secret kept from oneself, and their time off page
+ * shows it.
+ */
 export const getTimeOffBalances: Operation<{ personId: string }> = {
   name: "get_time_off_balances",
   description:
@@ -20,17 +25,20 @@ export const getTimeOffBalances: Operation<{ personId: string }> = {
       hrisEmployeeTimeOffBalancesService.listByUserId(personId),
       policyNames(),
     ]);
+    const own = isReader(personId);
     return cut(
-      balances.map((b) => ({
-        assignmentId: b.assignmentId,
-        policyId: b.policyId,
-        policyName: name(b.policyId),
-        policyColor: name.color(b.policyId),
-        periodStart: b.periodStart,
-        periodEnd: b.periodEnd,
-        current: b.currentBalance,
-        pending: b.pendingBalance,
-      })),
+      balances
+        .filter((b) => !own || name(b.policyId) !== WITHHELD)
+        .map((b) => ({
+          assignmentId: b.assignmentId,
+          policyId: b.policyId,
+          policyName: name(b.policyId),
+          policyColor: name.color(b.policyId),
+          periodStart: b.periodStart,
+          periodEnd: b.periodEnd,
+          current: b.currentBalance,
+          pending: b.pendingBalance,
+        })),
     );
   },
 };

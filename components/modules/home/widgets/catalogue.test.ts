@@ -44,6 +44,14 @@ describe("home's catalogue", () => {
     ]);
   });
 
+  it("offers My time only to a person whose hours are counted, and while that is unknown", () => {
+    const tracked = (attendanceTracked?: boolean) =>
+      availableWidgets(DEFAULT_USER, { attendanceTracked }).some((widget) => widget.id === "my-time");
+    expect(tracked(true)).toBe(true);
+    expect(tracked(false)).toBe(false);
+    expect(tracked(undefined)).toBe(true);
+  });
+
   it("offers HR the processes and the automations", () => {
     expect(ids(HR)).toEqual(expect.arrayContaining(["processes", "automations"]));
   });

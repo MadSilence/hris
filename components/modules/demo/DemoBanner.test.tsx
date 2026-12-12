@@ -5,10 +5,11 @@ import { DemoBanner } from "./DemoBanner";
 let state: CompanyState | undefined;
 let owner = true;
 let trial: TrialView | null = null;
+let trialLoading = false;
 
 jest.mock("@/components/modules/demo/hooks", () => ({
   useCompanyState: () => ({ data: state }),
-  useTrial: (enabled: boolean) => ({ data: enabled ? trial : undefined }),
+  useTrial: (enabled: boolean) => ({ data: enabled && !trialLoading ? trial : undefined, isLoading: enabled && trialLoading }),
 }));
 jest.mock("@/components/auth/useAccess", () => ({
   useAccess: () => ({ access: owner ? { systemOwner: true } : { systemOwner: false, permissions: {} } }),
@@ -45,6 +46,21 @@ describe("DemoBanner", () => {
   beforeEach(() => {
     owner = true;
     trial = null;
+    trialLoading = false;
+  });
+
+  it("shows nothing while the trial is read in its last days, so the demo's sentence never flashes first", () => {
+    state = company({ isDemo: true, trialDaysLeft: 4 });
+    trialLoading = true;
+    const { container } = render(<DemoBanner />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("does not wait for the trial before its last days", () => {
+    state = company({ isDemo: true, trialDaysLeft: 9 });
+    trialLoading = true;
+    render(<DemoBanner />);
+    expect(screen.getByText("This is a demo company with sample people.")).toBeInTheDocument();
   });
 
   it("says a demo is a demo and offers Go live to the owner, without counting a trial not yet ending", () => {

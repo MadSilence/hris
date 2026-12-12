@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
+import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
@@ -43,14 +44,17 @@ import { ChangeOwnerDialog } from "./dialogs/ChangeOwnerDialog";
 import { ListConfirmDialog } from "./dialogs/ListConfirmDialog";
 import { useCount } from "./format";
 import {
+  agentMatchesStatus,
   automationsHref,
   EMPTY_FILTERS,
   filterAutomations,
   inScope,
   isFiltered,
   KIND_CHIPS,
+  STATUS_FILTERS,
   type ListScope,
   type ListFilters,
+  type StatusFilter,
 } from "./listModel";
 
 type ConfirmKind = "duplicate" | "archive" | "delete" | "changeOwner" | "makeMeOwner";
@@ -112,6 +116,7 @@ export const AutomationsListContainer: React.FC<{
     return listedAgents.filter(
       (agent) =>
         filters.kind !== "FLOW" &&
+        agentMatchesStatus(agent.status, filters.status) &&
         (!q || [agent.name, agent.watches, agent.tellsWhen].some((text) => text.toLowerCase().includes(q))),
     );
   }, [listedAgents, filters]);
@@ -280,12 +285,12 @@ export const AutomationsListContainer: React.FC<{
   // archive can still be reached.
   if (nothingHere && !(archivedCount.data ?? 0)) return empty;
 
-  const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL";
+  const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL" && filters.status === "ALL";
 
   return (
     <div className="flex flex-col gap-5">
       <ListToolbar
-        search={{ value: filters.q, onChange: (q) => setFilters((current) => ({ ...current, q })) }}
+        search={{ value: filters.q, onChange: (q) => setFilters((current) => ({ ...current, q })), size: "md" }}
         filter={
           showArchived ? undefined : (
             <div className="flex items-center gap-2">
@@ -301,6 +306,7 @@ export const AutomationsListContainer: React.FC<{
                   {t(`toolbar.kinds.${kind}`)}
                 </FilterChip>
               ))}
+              <StatusMenu value={filters.status} onChange={(status) => setFilters((current) => ({ ...current, status }))} />
             </div>
           )
         }
@@ -388,7 +394,7 @@ export const AutomationsListContainer: React.FC<{
         open={confirm?.kind === "delete"}
         tone="destructive"
         title={t("delete.title", { name: confirm?.automation.name ?? "" })}
-        confirmLabel={t("delete.confirm")}
+        confirmLabel={t("delete.confirm", { kind: "FLOW" })}
         busyLabel={t("delete.busy")}
         busy={remove.isPending}
         error={confirmError}
@@ -444,6 +450,27 @@ export const AutomationsListContainer: React.FC<{
         }}
       />
     </div>
+  );
+};
+
+/** Status beside the kind chips: one status at a time, the chip naming it while it filters. */
+const StatusMenu: React.FC<{ value: StatusFilter; onChange: (status: StatusFilter) => void }> = ({ value, onChange }) => {
+  const t = useTranslations("automationsList");
+  const tShared = useTranslations("automations");
+  const labelOf = (status: StatusFilter) => (status === "ALL" ? t("toolbar.anyStatus") : tShared(`status.${status}`));
+  return (
+    <ChoiceMenu
+      label={t("toolbar.status")}
+      options={STATUS_FILTERS.map((status) => ({ value: status, label: labelOf(status) }))}
+      value={value}
+      onChange={onChange}
+      className="w-auto min-w-48"
+      trigger={
+        <FilterChip withArrow selected={value !== "ALL"}>
+          {value === "ALL" ? t("toolbar.status") : labelOf(value)}
+        </FilterChip>
+      }
+    />
   );
 };
 

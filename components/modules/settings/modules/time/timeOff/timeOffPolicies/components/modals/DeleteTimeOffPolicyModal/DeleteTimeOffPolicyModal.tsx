@@ -16,6 +16,10 @@ import {
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
 import type { TimeOffPolicy } from "@/models/timeOff";
+import {
+  AssignmentRulesNotice,
+  useAssignmentRulesImpact,
+} from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 type Props = {
   isOpen: boolean;
@@ -37,6 +41,7 @@ export const DeleteTimeOffPolicyModal: FC<Props> = ({
 }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const impact = useAssignmentRulesImpact("time-off/policies", policy?.id ?? null, isOpen);
   if (!policy) return null;
 
   return (
@@ -69,6 +74,7 @@ export const DeleteTimeOffPolicyModal: FC<Props> = ({
               <p className="text-body text-secondary">
                 {t("policies.delete.warningBody")}
               </p>
+              <AssignmentRulesNotice count={impact.data?.assignmentRuleCount} className="text-body text-secondary" />
             </div>
           </div>
         </div>

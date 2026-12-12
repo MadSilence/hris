@@ -16,11 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/desact/select";
-import { DatePicker, DateRangePicker } from "@/components/ui/DatePicker";
+import { DateRangePicker } from "@/components/ui/DatePicker";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { ChartKind } from "../charts";
 import { ChartPicker } from "./ChartPicker";
+import { DatePresetMenu } from "./DatePresetMenu";
 import {
   aggregatesFor,
   measureOptions,
@@ -150,25 +152,18 @@ export const EditorSettingsPanel: React.FC<{
   return (
     <div className="flex flex-col gap-4">
       <Setting id={`${ids}-what`} label={t("settings.whatToCount")}>
-        <Select value={settings.measure ? measureKey(settings.measure) : ""} onValueChange={pickMeasure}>
-          <SelectTrigger aria-labelledby={`${ids}-what`} className="w-full">
-            <SelectValue placeholder={t("settings.pick")}>
-              {settings.measure ? (settings.measure.field ? ownField?.label ?? settings.measure.field : words.measureName(settings.measure)) : null}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className={LIST}>
-            {groups.map((g) => (
-              <SelectGroup key={g.group}>
-                <SelectLabel>{t(`groups.${g.group}`)}</SelectLabel>
-                {g.options.map((o) => (
-                  <SelectItem key={measureKey(o)} value={measureKey(o)}>
-                    {labelOfOption(o)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
+        {/* Some forty measures: the field is the list's search. */}
+        <SearchableSelect
+          aria-label={t("settings.whatToCount")}
+          options={groups.flatMap((g) =>
+            g.options.map((o) => ({ value: measureKey(o), label: labelOfOption(o), group: t(`groups.${g.group}`) })),
+          )}
+          value={settings.measure ? measureKey(settings.measure) : null}
+          onChange={(key) => key && pickMeasure(key)}
+          placeholder={t("settings.pick")}
+          clearable={false}
+          className="w-full"
+        />
       </Setting>
 
       {ownField && settings.measure ? (
@@ -301,68 +296,34 @@ export const EditorSettingsPanel: React.FC<{
           </>
         ) : (
           <>
-            <Select value={settings.when.day} onValueChange={(d) => set({ when: { ...settings.when, day: d as DayPreset } })}>
-              <SelectTrigger aria-label={t("settings.date")} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className={LIST}>
-                {DAY_PRESETS.filter((d) => d !== "DATE").map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {t(`days.${d}`)}
-                  </SelectItem>
-                ))}
-                <SelectSeparator />
-                <SelectItem value="DATE">
-                  <Icon icon={Calendar03Icon} size="sm" />
-                  {t("days.DATE")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            {settings.when.day === "DATE" ? (
-              <DatePicker
-                value={settings.when.date}
-                onChange={(date) => date && set({ when: { ...settings.when, date } })}
-                max={today}
-                clearable={false}
-                ariaLabel={t("days.DATE")}
-              />
-            ) : null}
+            <DatePresetMenu<DayPreset>
+              label={t("settings.date")}
+              presets={DAY_PRESETS.filter((d) => d !== "DATE").map((d) => ({ value: d, label: t(`days.${d}`) }))}
+              value={settings.when.day}
+              dateValue="DATE"
+              date={settings.when.date}
+              pickLabel={t("pickDate")}
+              max={today}
+              onPreset={(day) => set({ when: { ...settings.when, day } })}
+              onDate={(date) => set({ when: { ...settings.when, day: "DATE", date } })}
+            />
           </>
         )}
       </Setting>
 
       <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
-        <Select
+        <DatePresetMenu<ComparePreset>
+          label={t("settings.compareWith")}
+          presets={COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) }))}
+          after={[{ value: "NONE", label: t("compare.NONE") }]}
           value={settings.compare.preset}
-          onValueChange={(p) => set({ compare: { ...settings.compare, preset: p as ComparePreset } })}
-        >
-          <SelectTrigger aria-labelledby={`${ids}-compare`} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => (
-              <SelectItem key={p} value={p}>
-                {t(`compare.${p}`)}
-              </SelectItem>
-            ))}
-            <SelectSeparator />
-            <SelectItem value="DATE">
-              <Icon icon={Calendar03Icon} size="sm" />
-              {t("compare.DATE")}
-            </SelectItem>
-            <SelectSeparator />
-            <SelectItem value="NONE">{t("compare.NONE")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {settings.compare.preset === "DATE" ? (
-          <DatePicker
-            value={settings.compare.date}
-            onChange={(date) => date && set({ compare: { ...settings.compare, date } })}
-            max={today}
-            clearable={false}
-            ariaLabel={t("compare.DATE")}
-          />
-        ) : null}
+          dateValue="DATE"
+          date={settings.compare.date}
+          pickLabel={t("pickDate")}
+          max={today}
+          onPreset={(preset) => set({ compare: { ...settings.compare, preset } })}
+          onDate={(date) => set({ compare: { ...settings.compare, preset: "DATE", date } })}
+        />
       </Setting>
 
       {charts.length > 0 ? (

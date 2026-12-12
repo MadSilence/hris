@@ -12,7 +12,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
 import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { requestDocumentsAction } from "../actions";
@@ -39,7 +39,7 @@ export function RequestManyDialog({
   onCloseAction: () => void;
 }) {
   const t = useTranslations("signing");
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   const { data: categories } = useDocumentCategories();
   const [categoryId, setCategoryId] = React.useState<string | null>(null);
   const [what, setWhat] = React.useState("");
@@ -88,7 +88,7 @@ export function RequestManyDialog({
             <DialogTitle>{t("requests.many.title")}</DialogTitle>
             <DialogDescription>
               {due
-                ? t("requests.many.uploadLineDue", { what: title, date: formatDate(due, { style: "medium" }) })
+                ? t("requests.many.uploadLineDue", { what: title, date: shortDates.date(due) })
                 : t("requests.many.uploadLine", { what: title })}
             </DialogDescription>
           </DialogHeader>

@@ -1,5 +1,9 @@
+"use client";
+
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { previewEnabled } from "../seam/noddoAssistant";
 
 export const ASSISTANT_STATUS_QUERY_KEY = "assistant-status";
@@ -9,13 +13,44 @@ export type AssistantStatus = {
   reason: "UNAVAILABLE" | "TURNED_OFF" | "NO_RIGHT" | "IMPERSONATED" | null;
 };
 
+const STORAGE_KEY = "hris_assistant_status_v1";
+
+type Stored = { userId: string; available: boolean };
+
+const readStored = (userId: string | undefined): boolean | undefined => {
+  if (!userId || typeof window === "undefined") return undefined;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return undefined;
+    const stored = JSON.parse(raw) as Stored;
+    return stored.userId === userId && typeof stored.available === "boolean" ? stored.available : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeStored = (value: Stored) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+};
+
+const noSubscription = () => () => {};
+
 /**
- * Whether the panel shows at all: hidden where there is no assistant for this person — switched off, no model here,
- * no right, or acting as somebody else. The development preview always shows it. Until the answer arrives it stays
- * hidden, so it never flashes in and out.
+ * Whether there is an assistant for this person — the panel's tab, Chat in the menu and Home's asking all follow it:
+ * absent where it is switched off, there is no model here, no right, or the person is acted as by somebody else. The
+ * development preview always has it. Until the server answers it is absent, so nothing flashes in and out; the last
+ * answer this browser had for the same person stands in meanwhile, so the menu does not jump on every load.
  */
 export const useAssistantShown = (): boolean => {
   const preview = previewEnabled();
+  const { userId, impersonating } = useCurrentUser();
+  // Read only after hydration: the server's first render knows no stored answer.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
+  const stored = useMemo(() => (hydrated ? readStored(userId) : undefined), [hydrated, userId]);
   const { data } = useQuery({
     queryKey: [ASSISTANT_STATUS_QUERY_KEY],
     queryFn: () => internalApiClient.get<AssistantStatus>("/assistant/status"),
@@ -23,5 +58,12 @@ export const useAssistantShown = (): boolean => {
     retry: false,
     enabled: !preview,
   });
-  return preview || data?.available === true;
+  const answered = data?.available;
+  useEffect(() => {
+    if (userId && !impersonating && answered !== undefined) writeStored({ userId, available: answered });
+  }, [userId, impersonating, answered]);
+  if (preview) return true;
+  // Acting as somebody else never asks their assistant, whatever was stored for them.
+  if (impersonating) return false;
+  return (answered ?? stored) === true;
 };

@@ -8,11 +8,13 @@ import type {
   Timing,
   TriggerSpec,
 } from "@/models/automations";
-import type { Segment } from "@/models/segment/Segment";
+import { segmentFilters, type Segment } from "@/models/segment/Segment";
 import type { FilterDTO } from "@/models/user/fields";
 import type { SentencePart } from "../../contracts";
 import { findStep, flatten } from "../../model/tree";
-import { comparisons } from "../conditions/eventConditionModel";
+import { treeFromEvent } from "../conditions/eventConditionModel";
+import { rowToFilter, treeFromSegment } from "../conditions/segmentRows";
+import type { ConditionTree, Joiner } from "../conditions/conditionTree";
 import { tokensAsWords } from "../tokens/tokens";
 import { fixedRunDate } from "../triggers/fixedRunDate";
 import type { SettingsTranslator } from "../parts/problems";
@@ -136,31 +138,29 @@ export const automationWords = (d: WordsDeps) => {
       op: t(`operator.${f.op}`),
       value: names.filterValue(f),
     });
-  const conditionsText = (s: Segment | null | undefined): string | null => {
-    const filters = s?.filters ?? [];
-    if (filters.length === 0) return null;
-    return filters.map(filterText).join(` ${t("conditions.andLower")} `);
+  /** Conditions joined by their "and" / "or", a nested group in brackets. */
+  const treeText = <R,>(tree: ConditionTree<R>, text: (row: R) => string): string | null => {
+    const word = (j: Joiner) => ` ${j === "OR" ? t("conditions.orLower") : t("conditions.andLower")} `;
+    const parts = tree.items.map((i) =>
+      i.kind === "row" ? text(i.row) : `(${i.group.rows.map(text).join(word(i.group.joiner))})`,
+    );
+    return parts.length === 0 ? null : parts.join(word(tree.joiner));
   };
+  const conditionsText = (s: Segment | null | undefined): string | null =>
+    treeText(treeFromSegment(s ?? null).tree, (row) => filterText(rowToFilter(row)));
 
   /** "Days more than 10" */
-  const eventConditionsText = (c: EventCondition | null | undefined): string | null => {
-    const leaves = comparisons(c);
-    if (leaves.length === 0) return null;
-    const joiner =
-      c?.kind === "ANY" ? ` ${t("conditions.orLower")} ` : ` ${t("conditions.andLower")} `;
-    return leaves
-      .map((l) =>
-        t("conditions.line", {
-          field: names.eventField(l.field),
-          op: l.op ? t(`eventOperator.${l.op}`) : "",
-          value: l.value
-            .split(",")
-            .map((v) => names.eventValue(v.trim()))
-            .join(", "),
-        }),
-      )
-      .join(joiner);
-  };
+  const eventConditionsText = (c: EventCondition | null | undefined): string | null =>
+    treeText(treeFromEvent(c).tree, (l) =>
+      t("conditions.line", {
+        field: names.eventField(l.field),
+        op: l.op ? t(`eventOperator.${l.op}`) : "",
+        value: l.value
+          .split(",")
+          .map((v) => names.eventValue(v.trim()))
+          .join(", "),
+      }),
+    );
 
   const anyField = (field: string | null | undefined) => {
     const label = names.changeableField(field) ?? t("words.aField");
@@ -265,7 +265,7 @@ export const automationWords = (d: WordsDeps) => {
       case "SCHEDULE":
         return scheduleTitle(trigger);
       case "JOINS_SEGMENT": {
-        const only = conditions?.filters?.length === 1 ? conditions.filters[0] : null;
+        const only = segmentFilters(conditions).length === 1 ? segmentFilters(conditions)[0] : null;
         return only
           ? t("words.joins", { group: names.filterValue(only) })
           : tA("trigger.JOINS_SEGMENT");
@@ -336,7 +336,7 @@ export const automationWords = (d: WordsDeps) => {
       case "SCHEDULE":
         return lowerFirst(scheduleTitle(trigger));
       case "JOINS_SEGMENT": {
-        const only = conditions?.filters?.length === 1 ? conditions.filters[0] : null;
+        const only = segmentFilters(conditions).length === 1 ? segmentFilters(conditions)[0] : null;
         return only
           ? t("words.sentence.joins", { group: names.filterValue(only) })
           : t("words.sentence.joinsAny");

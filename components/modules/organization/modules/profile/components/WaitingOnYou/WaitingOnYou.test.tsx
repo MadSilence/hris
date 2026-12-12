@@ -46,17 +46,15 @@ describe("WaitingOnYou", () => {
     window.sessionStorage.clear();
   });
 
-  it("counts what waits, shows two and folds the rest", async () => {
+  it("counts what waits and shows the oldest in one strip; Not now brings up the next", async () => {
     const user = userEvent.setup();
     renderBar();
     expect(screen.getByRole("heading", { name: /Waiting on you\s*3/ })).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent(/^Time off · Anna asked for/);
+    expect(screen.getAllByRole("button", { name: "Approve" })).toHaveLength(1);
+    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/^Time off · Anna asked for Mon 23 – Tue 24 Nov off/);
 
-    await user.click(screen.getByRole("button", { name: "Show 1 more" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    await user.click(screen.getByRole("button", { name: "Show less" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Not now" }));
+    expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
   });
 
   it("holds an approval on the server: the strip goes at once, and nothing is kept back on the page", async () => {
@@ -64,7 +62,7 @@ describe("WaitingOnYou", () => {
     const answer = pendingHold();
     const { unmount } = renderBar();
 
-    await user.click(screen.getAllByRole("button", { name: "Approve" })[0]);
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
     expect(holdWithUndo).toHaveBeenCalledWith({
       kind: "TIME_OFF_APPROVE",
@@ -84,7 +82,7 @@ describe("WaitingOnYou", () => {
     const answer = pendingHold();
     renderBar();
 
-    await user.click(screen.getAllByRole("button", { name: "Approve" })[0]);
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
     await answer(false);
     expect(screen.getByRole("heading", { name: /Waiting on you\s*3/ })).toBeInTheDocument();

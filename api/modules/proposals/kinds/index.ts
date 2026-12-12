@@ -4,6 +4,7 @@ import { assignmentKind } from "./assignment";
 import { attendanceEntryKind } from "./attendanceEntry";
 import { profileUpdateKind } from "./profileUpdate";
 import { reportKind } from "./report";
+import { taskKind } from "./task";
 import { timeOffDecisionKind } from "./timeOffDecision";
 import { timeOffRequestKind } from "./timeOffRequest";
 
@@ -12,6 +13,7 @@ export { ASSIGNMENT_TARGETS, assignmentKind } from "./assignment";
 export { attendanceEntryKind } from "./attendanceEntry";
 export { profileUpdateKind } from "./profileUpdate";
 export { reportKind } from "./report";
+export { taskKind } from "./task";
 export { timeOffDecisionKind } from "./timeOffDecision";
 export { timeOffRequestKind } from "./timeOffRequest";
 
@@ -24,6 +26,7 @@ export const PROPOSAL_KINDS: readonly ProposalKind[] = [
   assignmentKind,
   attendanceEntryKind,
   reportKind,
+  taskKind,
 ] as unknown as readonly ProposalKind[];
 
 export const kindOf = (operation: string): ProposalKind | undefined => PROPOSAL_KINDS.find((k) => k.operation === operation);

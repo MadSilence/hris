@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { UserIcon } from "@hugeicons/core-free-icons";
+import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
@@ -11,7 +11,8 @@ import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay, type AttendanceReportRow } from "@/models/attendance";
 import { weeksOf, type WeekCells } from "@/components/modules/attendance/lib";
 import { DayHeader } from "./DayHeader";
-import { COLUMN, DayRow, weekHours } from "./DayRow";
+import { DayRow, weekHours } from "./DayRow";
+import { useDayColumns } from "./useDayColumns";
 
 export type GridGroup = { key: string; name: string | null; rows: AttendanceReportRow[] };
 
@@ -37,7 +38,18 @@ type Props = {
 };
 
 const PERSON_W = 230;
-const TOTAL_W = 150;
+const TOTAL_W = 110;
+const REMIND_W = 110;
+
+
+/** A name or a total pinned while the days scroll under it; the cut edge of the days fades next to it. */
+const PINNED = cn(
+  "sticky z-10 flex shrink-0 items-center self-stretch bg-card group-hover:bg-subtle",
+  "after:pointer-events-none after:absolute after:inset-y-0 after:w-6 after:from-card after:to-transparent after:opacity-0",
+  "after:transition-opacity after:duration-(--duration-hover)",
+);
+const FADE_START = "group-data-[fade=start]/grid:after:opacity-100 group-data-[fade=both]/grid:after:opacity-100";
+const FADE_END = "group-data-[fade=end]/grid:after:opacity-100 group-data-[fade=both]/grid:after:opacity-100";
 
 const Totals: FC<{ row: AttendanceReportRow; variant: "hours" | "missing" }> = ({ row, variant }) => {
   const t = useTranslations("attendance");
@@ -62,19 +74,29 @@ const Totals: FC<{ row: AttendanceReportRow; variant: "hours" | "missing" }> = (
 const Row: FC<{
   row: AttendanceReportRow;
   today: string;
+  column: number;
+  totalW: number;
   variant: "hours" | "missing";
   onOpen: (row: AttendanceReportRow) => void;
   onLogDay?: (day: AttendanceLogDay) => void;
   onRemind?: () => void;
   reminding: boolean;
-}> = ({ row, today, variant, onOpen, onLogDay, onRemind, reminding }) => {
+}> = ({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding }) => {
   const t = useTranslations("attendance");
   const dates = useShortDates();
   const name = [row.person.preferredName || row.person.firstName, row.person.lastName].filter(Boolean).join(" ")
     || row.person.email || "";
   const weeks = weeksOf(row.days ?? [], today);
   const missingLabel = (week: WeekCells) =>
-    week.hasMissing ? t("grid.weekOf", { logged: formatMinutes(week.loggedMinutes), norm: formatMinutes(week.normMinutes) }) : null;
+    week.hasMissing ? (
+      <span className="font-normal text-tertiary">
+        {t.rich("grid.weekOf", {
+          logged: formatMinutes(week.loggedMinutes),
+          norm: formatMinutes(week.normMinutes),
+          b: (chunks) => <span className="font-semibold text-status-pending-text">{chunks}</span>,
+        })}
+      </span>
+    ) : null;
   // The pinned cells stretch to the row's full height: shorter, the days scrolled under them show above and below.
   return (
     <div
@@ -87,15 +109,21 @@ const Row: FC<{
         if (event.key === "Enter" && event.target === event.currentTarget) onOpen(row);
       }}
     >
-      <div role="rowheader" className="sticky left-0 z-10 flex shrink-0 items-center gap-3 self-stretch bg-card pr-3 group-hover:bg-subtle" style={{ width: PERSON_W }}>
+      <div role="rowheader" className={cn(PINNED, "left-0 gap-3 pr-3 after:left-full after:bg-linear-to-r", FADE_START)} style={{ width: PERSON_W }}>
         <PersonAvatar name={name} avatarUrl={row.person.avatarUrl} size="row" />
         <span className="truncate text-body font-medium text-primary" title={name}>{name}</span>
       </div>
-      <div role="cell" className="shrink-0 pt-5">
+      <div role="cell" className="shrink-0">
         <DayRow
           weeks={weeks}
+          column={column}
           variant={variant}
-          bandLabel={(cell) => cell.name ?? (cell.holiday ? t("grid.holiday") : t("grid.timeOff"))}
+          bandLabel={(cell) => cell.name ?? t("grid.timeOff")}
+          bandTip={(cell) => t("grid.tip.dated", {
+            days: dates.range(cell.days[0].date, cell.days[cell.days.length - 1].date, { weekday: true }),
+            what: cell.name ?? t("grid.timeOff"),
+          })}
+          holidayTip={(run) => t("grid.tip.dated", { days: dates.range(run.from, run.to, { weekday: true }), what: run.names.join(", ") })}
           dayName={(day) => dates.date(day.date, { weekday: true })}
           tip={(day) => {
             const when = dates.date(day.date, { weekday: true });
@@ -119,8 +147,8 @@ const Row: FC<{
       </div>
       <div
         role="cell"
-        className="sticky right-0 ml-auto flex shrink-0 items-center justify-end gap-3 self-stretch bg-card pl-3 group-hover:bg-subtle"
-        style={{ width: variant === "missing" ? TOTAL_W + 110 : TOTAL_W }}
+        className={cn(PINNED, "right-0 ml-auto justify-end gap-3 pl-3 after:right-full after:bg-linear-to-l", FADE_END)}
+        style={{ width: totalW }}
       >
         <Totals row={row} variant={variant} />
         {variant === "missing" && (
@@ -129,6 +157,7 @@ const Row: FC<{
               <span className="text-label font-normal text-tertiary">{t("remind.remindedToday")}</span>
             ) : (
               <Button type="button" variant="secondary" size="sm" loading={reminding} onClick={onRemind}>
+                <Icon icon={Notification01Icon} size="sm" />
                 {t("remind.remind")}
               </Button>
             )}
@@ -139,7 +168,7 @@ const Row: FC<{
   );
 };
 
-const SkeletonRows: FC<{ days: number }> = ({ days }) => (
+const SkeletonRows: FC<{ days: number; column: number }> = ({ days, column }) => (
   <>
     {Array.from({ length: 6 }, (_, i) => (
       <div key={i} className="flex h-16 items-center border-b border-divider">
@@ -147,7 +176,7 @@ const SkeletonRows: FC<{ days: number }> = ({ days }) => (
           <span className="shimmer size-7 rounded-pill" />
           <span className="shimmer h-3 w-32 rounded-control" />
         </div>
-        <span className="shimmer h-6 rounded-control" style={{ width: days * COLUMN - 6 }} />
+        <span className="shimmer h-6.5 rounded-control" style={{ width: days * column - 6 }} />
       </div>
     ))}
   </>
@@ -163,6 +192,8 @@ export const AttendanceGrid: FC<Props> = ({
 }) => {
   const t = useTranslations("attendance");
   const sentinel = useRef<HTMLDivElement | null>(null);
+  const totalW = variant === "missing" ? TOTAL_W + REMIND_W : TOTAL_W;
+  const { box, column, fade } = useDayColumns<HTMLDivElement>(dates.length, PERSON_W + totalW);
 
   useEffect(() => {
     const node = sentinel.current;
@@ -177,33 +208,46 @@ export const AttendanceGrid: FC<Props> = ({
   const nothing = !isLoading && groups.every((g) => g.rows.length === 0);
   const grouped = groups.length > 1 || (groups[0] && groups[0].key !== "all");
 
-  // The table fills the page: sized to its rows, the sideways scrollbar would take a short list's height and add a
-  // vertical one.
+  // The table fills the page down to the window's edge — `main`'s bottom margin is taken into the scroll box, so the
+  // rows scroll under it instead of stopping above a white strip. Sized to its rows, the sideways scrollbar would take
+  // a short list's height and add a vertical one.
   return (
-    <div role="table" className="min-h-0 flex-1 overflow-auto">
+    <div
+      ref={box}
+      role="table"
+      data-fade={fade}
+      className="group/grid -mb-(--page-padding-y) min-h-0 flex-1 overflow-auto pb-(--page-padding-y)"
+    >
       <div className="w-fit min-w-full">
         <div role="row" className="sticky top-0 z-20 flex items-end border-b border-divider bg-card pb-2">
-          <div role="columnheader" className="sticky left-0 z-10 flex shrink-0 items-end gap-1.5 self-stretch bg-card pb-1 text-label text-tertiary" style={{ width: PERSON_W }}>
+          <div
+            role="columnheader"
+            className={cn(PINNED, "left-0 items-end gap-1.5 pb-1 text-label text-tertiary after:left-full after:bg-linear-to-r", FADE_START)}
+            style={{ width: PERSON_W }}
+          >
             <Icon icon={UserIcon} size="sm" />
             {t("grid.person")}
           </div>
           <div className="shrink-0">
-            <DayHeader dates={dates} today={today} months />
+            <DayHeader dates={dates} today={today} column={column} months />
           </div>
           <div
             role="columnheader"
-            className="sticky right-0 ml-auto flex shrink-0 items-end justify-end self-stretch bg-card pb-1 pl-3"
-            style={{ width: variant === "missing" ? TOTAL_W + 110 : TOTAL_W }}
+            className={cn(PINNED, "right-0 ml-auto items-end justify-end gap-3 pb-1 pl-3 after:right-full after:bg-linear-to-l", FADE_END)}
+            style={{ width: totalW }}
           >
-            {variant === "missing" && onRemindAll && !nothing && (
-              <Button type="button" variant="ghost" size="sm" className="text-accent-text" onClick={onRemindAll}>
+            {variant === "missing" && onRemindAll && !nothing ? (
+              <Button type="button" variant="secondary" size="sm" onClick={onRemindAll}>
+                <Icon icon={Notification01Icon} size="sm" />
                 {t("remind.remindAll")}
               </Button>
+            ) : (
+              <span className="text-label text-tertiary">{t("grid.logged")}</span>
             )}
           </div>
         </div>
         {isLoading ? (
-          <SkeletonRows days={dates.length} />
+          <SkeletonRows days={dates.length} column={column} />
         ) : nothing ? (
           <div className="py-12">{empty}</div>
         ) : (
@@ -220,6 +264,8 @@ export const AttendanceGrid: FC<Props> = ({
                   key={`${group.key}-${row.person.id}`}
                   row={row}
                   today={today}
+                  column={column}
+                  totalW={totalW}
                   variant={variant}
                   onOpen={onOpen}
                   onLogDay={onLogDay && (canLogFor?.(row) ?? true) ? (day) => onLogDay(row, day) : undefined}

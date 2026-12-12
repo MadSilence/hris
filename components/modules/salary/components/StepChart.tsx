@@ -8,8 +8,8 @@ import { dateToISO, isoToDate, useDisplayLocale } from "@/lib/date";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import { useMoney } from "../hideAmounts";
-import { formatAxisMoney } from "../lib/money";
-import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "../lib/chartAxis";
+import { formatAxisMoneyTicks } from "../lib/money";
+import { clearLabels, labelWidth, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels, type ChartBox } from "../lib/chartAxis";
 
 /** One step of the history: from its date, this amount; `percent` against the step before, none across currencies. */
 export type StepPoint = {
@@ -100,6 +100,7 @@ export function StepChart({
   if (shown.length === 0 && !ahead) return <div ref={boxRef} className="h-[207px]" />;
   // A first salary dated ahead has no line yet: only its dashed step, from Now.
   const first = shown[0] ?? ahead!;
+  const tickLabels = formatAxisMoneyTicks(axis.ticks, first.currency, locale);
 
   const xs = shown.map((p) => x(time(p.date)));
   const ys = shown.map((p) => y(p.amount));
@@ -115,10 +116,39 @@ export function StepChart({
   const aheadY = ahead ? y(ahead.amount) : null;
 
   // Labels: every change's amount above its dot (All: the first and the current only), colliding ones skipped.
-  const amountShown = all
+  const amountByRule = all
     ? shown.map((_, i) => i === 0 || i === last)
     : visibleLabels(xs, AMOUNT_W, last);
-  const pct = shown.map((p, i) => (p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
+  const pctByRule = shown.map((p, i) => (all || p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
+  const dotRadius = (i: number) => (all ? (i === last ? 3.5 : 2.5) : i === last ? 4.5 : 3.5);
+  const amountText = shown.map((p) => money({ amount: p.amount, currency: p.currency }));
+  const pctText = shown.map((p) => (p.percent === null ? "" : p.percent < 0 ? percent(p.percent) : `+${percent(p.percent)}`));
+  const amountBox = (i: number): ChartBox | null => {
+    if (!amountByRule[i]) return null;
+    const left = xs[i] + (i === 0 ? 8 : 6);
+    const baseline = ys[i] - 9;
+    return { left, right: left + labelWidth(amountText[i], 11), top: baseline - 9, bottom: baseline + 2 };
+  };
+  const pctBox = (i: number): ChartBox | null => {
+    const at = pctByRule[i];
+    if (!at) return null;
+    const arrow = (shown[i].percent ?? 0) < 0 ? 11 : 0;
+    return { left: at.x, right: at.x + arrow + labelWidth(pctText[i], 10), top: at.y - 8, bottom: at.y + 2 };
+  };
+  // The current amount and its change first, then the rest from the left; a label that would touch another or a dot
+  // is left out rather than drawn over it.
+  const order = shown.length ? [last, ...shown.map((_, i) => i).filter((i) => i !== last)] : [];
+  const kept = clearLabels(
+    order.flatMap((i) => [amountBox(i), pctBox(i)]),
+    shown.map((_, i) => ({ left: xs[i] - dotRadius(i) - 1, right: xs[i] + dotRadius(i) + 1, top: ys[i] - dotRadius(i) - 1, bottom: ys[i] + dotRadius(i) + 1 })),
+  );
+  const amountShown = shown.map(() => false);
+  const pctShown = shown.map(() => false);
+  order.forEach((i, n) => {
+    amountShown[i] = kept[2 * n];
+    pctShown[i] = kept[2 * n + 1];
+  });
+  const pct = pctByRule.map((at, i) => (pctShown[i] ? at : null));
   const monthLabel = (iso: string) => {
     const d = isoToDate(iso);
     return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(d).replace(/\.$/, "");
@@ -173,12 +203,12 @@ export function StepChart({
         </defs>
 
         {/* The axis: gridlines as dashed hairlines, labels on the left; never from zero. */}
-        {axis.ticks.map((v) => (
+        {axis.ticks.map((v, i) => (
           <g key={v}>
             <line x1={M.left} x2={width - M.right} y1={y(v)} y2={y(v)} className="stroke-divider" strokeDasharray="3 3" />
             {hidden ? null : (
               <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize={10} className="fill-tertiary">
-                {formatAxisMoney(v, first.currency, locale)}
+                {tickLabels[i]}
               </text>
             )}
           </g>
@@ -220,7 +250,7 @@ export function StepChart({
 
         {shown.map((p, i) => {
           const current = i === last;
-          const r = all ? (current ? 3.5 : 2.5) : current ? 4.5 : 3.5;
+          const r = dotRadius(i);
           return (
             <g key={`${p.date}-${i}`}>
               <circle
@@ -237,7 +267,7 @@ export function StepChart({
                   fontSize={11}
                   className={cn("font-semibold", current ? "fill-accent-text" : "fill-primary")}
                 >
-                  {money({ amount: p.amount, currency: p.currency })}
+                  {amountText[i]}
                 </text>
               ) : null}
               {!hidden && !all && p.percent !== null && pct[i] ? (

@@ -101,6 +101,17 @@ export const noteLeaving = () => {
 
 const pathOf = (url: string) => url.split("?")[0];
 
+/**
+ * Screens whose tabs are pages of their own: moving between the tabs is staying on the screen, so the back link keeps
+ * naming the screen before it rather than the tab just left.
+ */
+const TABBED_SCREENS = [/^\/hub\/manage(?:\/(?:posts|pages|settings))?\/?$/];
+const screenOf = (url: string) => {
+  const path = pathOf(url);
+  const tabbed = TABBED_SCREENS.findIndex((pattern) => pattern.test(path));
+  return tabbed >= 0 ? `tabs:${tabbed}` : path;
+};
+
 /** How this document was loaded — `navigate`, `reload` or `back_forward` — or `null` where the browser cannot say. */
 const loadType = (): string | null => {
   try {
@@ -123,8 +134,8 @@ let beneath: string | null = null;
 
 /**
  * Called on every change of the address. Returning to the last screen on the trail takes it off (and gives back its
- * scroll); a new screen puts the one being left on it. A change of the query alone — a filter, a view — is the same
- * screen, and the trail keeps its latest address.
+ * scroll); a new screen puts the one being left on it. A change of the query alone — a filter, a view — or of a
+ * tabbed screen's tab is the same screen, and the trail does not move.
  */
 export const recordNavigation = (url: string): { restoreScroll: number | null } => {
   const was = current;
@@ -157,7 +168,7 @@ export const recordNavigation = (url: string): { restoreScroll: number | null } 
     write(trail);
     return { restoreScroll: top.scroll };
   }
-  if (pathOf(was) === pathOf(url)) return { restoreScroll: null };
+  if (screenOf(was) === screenOf(url)) return { restoreScroll: null };
 
   trail.push({ url: was, label: left?.label ?? "", scroll: left?.scroll ?? 0 });
   write(trail);

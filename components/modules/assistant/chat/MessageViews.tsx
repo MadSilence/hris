@@ -38,7 +38,6 @@ import {
   DataBlockView,
   LimitNote,
   PageCard,
-  PEOPLE_SHOWN,
   PartialLine,
   WorkingSteps,
   useAnswerWords,
@@ -144,10 +143,10 @@ export const PlaceLink: React.FC<{ label: string; href: string; onNavigate?: () 
   <Link
     href={href}
     onClick={onNavigate}
-    className="inline-flex h-8 w-fit items-center gap-1.5 rounded-control border border-field bg-card px-2.5 text-label text-accent-text no-underline outline-none hover:bg-subtle focus-visible:shadow-focus"
+    className="inline-flex h-8 w-fit items-center gap-1.5 rounded-control border border-accent-muted bg-card px-2.5 text-label text-accent-text no-underline outline-none hover:bg-subtle focus-visible:shadow-focus"
   >
     {label}
-    <Icon icon={ArrowRight02Icon} size="sm" />
+    <Icon icon={ArrowRight02Icon} size="sm" className="size-3.5" />
   </Link>
 );
 
@@ -274,14 +273,11 @@ type NoddoMessageProps = {
   onNavigate?: () => void;
 };
 
-/** The one link an answer carries: the place its first block lives, unless that block already leads there. */
+/** The one way out an answer carries, under its cards: the place its first block lives. */
 const placeOf = (blocks: AnswerBlock[]): Place | null => {
   if (blocks.some((b) => b.kind === "data" && b.block.kind === "page")) return null;
   for (const b of blocks) {
     if (b.kind !== "data" || !("place" in b.block) || !b.block.place) continue;
-    if (b.block.place.kind === "people") continue;
-    // Its "Show all" row already leads there.
-    if (b.block.kind === "people" && b.block.total > PEOPLE_SHOWN) continue;
     return b.block.place;
   }
   return null;

@@ -54,4 +54,18 @@ export type UserDTO = {
    * gate read nothing else.
    */
   capabilities?: Record<string, ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]>;
+  /**
+   * A termination recorded in confidence and not announced yet. Sent only to those who may terminate the person;
+   * for everybody else it is absent, as if nothing were recorded. Profile only.
+   */
+  confidentialTermination?: ConfidentialTerminationDTO | null;
 }
+
+export type ConfidentialTerminationDTO = {
+  lastWorkingDay: string;
+  /** The day its effects land — and with them the announcement, at the latest. */
+  effectiveOn: string;
+  recordedBy?: { id: string; name: string } | null;
+  /** Sign-in was ended when it was recorded (a walk-out). */
+  accessEnded?: boolean | null;
+};

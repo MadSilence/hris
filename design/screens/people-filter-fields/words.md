@@ -1,0 +1,64 @@
+# people-filter-fields — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## PF1-FilterFields
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Team
+- Design
+- Office
+- Vilnius
+- Status
+- Active
+- Clear all
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Manager
+- AP
+- Anna Peters
+- Product designer
+- Product
+- MJ
+- Mary Johnson
+- GH
+- Grace Hall
+- Content designer
+- KW
+- Kate Wilson
+- Design lead
+- —
+- is
+- and
+- Pick a field
+- Pick a value
+- Add a condition
+- Reset
+- Apply
+- Most used
+- All fields
+- Contract end
+- Created
+- Date of birth
+- Email
+- Employment type
+- First name

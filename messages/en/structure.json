@@ -56,7 +56,7 @@
   "teams": {
     "page": {
       "title": "Teams",
-      "description": "Teams group people around projects and responsibilities, and one person can be on several. Search by team or by person, and turn on Edit to move teams around the chart."
+      "description": "Teams group people around projects and responsibilities, and one person can be on several. Search by team, and turn on Edit to move teams around the chart."
     },
     "companyPanel": {
       "topLevel": "Top-level teams",
@@ -164,7 +164,7 @@
   "departments": {
     "page": {
       "title": "Departments",
-      "description": "A chart of how departments nest. Search by department or by person, and turn on Edit to move departments around the chart."
+      "description": "A chart of how departments nest. Search by department, and turn on Edit to move departments around the chart."
     },
     "companyPanel": {
       "topLevel": "Top-level departments",

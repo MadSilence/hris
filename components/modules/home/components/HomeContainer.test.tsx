@@ -40,6 +40,11 @@ jest.mock("@/components/modules/home/widgets/ThisWeekWidget", () => ({ ThisWeekW
 jest.mock("@/components/modules/home/widgets/ProcessesWidget", () => ({ ProcessesWidget: mockStub("Processes") }));
 jest.mock("@/components/modules/home/widgets/AutomationsWidget", () => ({ AutomationsWidget: mockStub("Automations") }));
 jest.mock("@/components/modules/home/widgets/ToSignWidget", () => ({ ToSignWidget: mockStub("To sign") }));
+let assistantShown = true;
+jest.mock("@/components/modules/assistant", () => ({
+  ...jest.requireActual("@/components/modules/assistant"),
+  useAssistantShown: () => assistantShown,
+}));
 jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({ useWaitingOnMe: () => ({ data: undefined }) }));
 
 const accessWith = (permissions: Partial<Record<ResourceCode, ResourceAccess>>): EffectiveAccess => ({
@@ -62,6 +67,7 @@ const given = (access: EffectiveAccess | null, homeLayout: HomeWidgetPlacement[]
 };
 
 beforeEach(() => {
+  assistantShown = true;
   jest.mocked(useCurrentUser).mockReturnValue(partialMock<ReturnType<typeof useCurrentUser>>({
     userId: "me", user: partialMock({ firstName: "Anna", lastName: "Lee" }),
   }));
@@ -75,6 +81,20 @@ describe("HomeContainer", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Good (morning|afternoon|evening), Anna$/);
     expect(screen.getByRole("button", { name: "My profile menu" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Ask, search or tell noddo what to do" })).toBeInTheDocument();
+  });
+
+  it("keeps only the search in the AI box where there is no assistant: no asking row, no question chips", () => {
+    assistantShown = false;
+    given(EMPLOYEE);
+    render(<HomeContainer />);
+
+    const box = screen.getByRole("combobox", { name: "Search people or what to do" });
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "my tasks" } });
+    expect(screen.getByRole("option", { name: "My tasks" })).toBeInTheDocument();
+    expect(screen.queryByText(/Ask noddo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "My balance" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
   });
 
   it("leaves the clock and the date out of the server's render, so it hydrates", () => {

@@ -22,7 +22,13 @@ jest.mock("@/components/modules/identity/actions", () => ({
   removeIdentityConnectionAction: jest.fn(),
   revokeScimTokenAction: jest.fn(),
   saveIdentityConnectionAction: (body: unknown) => save(body),
-  testIdentityConnectionAction: jest.fn(),
+  testIdentityConnectionAction: () => testConnection(),
+}));
+const testConnection = jest.fn();
+const success = jest.fn();
+jest.mock("@/lib/errors/errorToast", () => ({
+  showSuccess: (m: string) => success(m),
+  showActionError: jest.fn(),
 }));
 jest.mock("@/components/modules/mfa/stepUp", () => ({
   withStepUp: <T,>(run: () => Promise<T>) => run(),
@@ -159,5 +165,42 @@ describe("IdentitySettings — one address, the provider read from it", () => {
 
     expect(explain).toHaveBeenCalledWith("Only a System Owner can change this.");
     expect(screen.queryByRole("button", { name: "Read" })).not.toBeInTheDocument();
+  });
+});
+
+/* Okta's and Entra's addresses are the organisation's own: only the standard provider has the switch to trust one. */
+describe("IdentitySettings — trusting the provider's email", () => {
+  it("has no switch for Okta", () => {
+    connection = identityConnection();
+    render(<IdentitySettings/>);
+
+    expect(screen.queryByRole("checkbox", { name: /trust the email/i })).not.toBeInTheDocument();
+  });
+
+  it("has the switch for another OpenID Connect provider", async () => {
+    connection = identityConnection();
+    recognise.mockResolvedValue({ status: "SUCCESS", data: { protocol: "OIDC", provider: "OTHER", issuer: "https://id.acme.test",
+      samlEntityId: null, samlSsoUrl: null, samlCertificateExpiresAt: null, linksRemoved: 0 } });
+    render(<IdentitySettings/>);
+
+    fireEvent.change(screen.getByLabelText("Identity provider address"), { target: { value: "https://id.acme.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+
+    expect(await screen.findByRole("checkbox", { name: /trust the email/i })).toBeInTheDocument();
+  });
+});
+
+/* Test connection says what the provider made of the client secret, in the reader's language. */
+describe("IdentitySettings — testing the connection", () => {
+  it("says the secret was not checked where the provider cannot try it", async () => {
+    connection = identityConnection();
+    testConnection.mockResolvedValue({ status: "SUCCESS",
+      data: { ok: true, message: "The identity provider answered: https://acme.okta.com", secret: "NOT_CHECKED" } });
+    render(<IdentitySettings/>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Test connection" }));
+
+    await waitFor(() => expect(success).toHaveBeenCalledWith(
+      "The identity provider answered: https://acme.okta.com The client secret was not checked: this provider doesn't let it be tried without a login."));
   });
 });

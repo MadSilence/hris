@@ -30,4 +30,18 @@ describe("TerminateEmploymentModal", () => {
     fireEvent.submit(screen.getByRole("switch", { name: "Regrettable loss" }).closest("form")!);
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ regrettable: false }));
   });
+
+  it("sends neither confidence nor a walk-out unless somebody switches them on", () => {
+    const onConfirm = open();
+    fireEvent.submit(screen.getByRole("switch", { name: "Keep confidential" }).closest("form")!);
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ confidential: false, endAccessNow: false }));
+  });
+
+  it("sends a confidential walk-out when both are switched on", () => {
+    const onConfirm = open();
+    fireEvent.click(screen.getByRole("switch", { name: "Keep confidential" }));
+    fireEvent.click(screen.getByRole("switch", { name: "End access now" }));
+    fireEvent.submit(screen.getByRole("switch", { name: "End access now" }).closest("form")!);
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ confidential: true, endAccessNow: true }));
+  });
 });

@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown01Icon,
+  ArrowExpandIcon,
   Building03Icon,
   DragDropVerticalIcon,
   Download04Icon,
-  FitToScreenIcon,
   Image02Icon,
   PencilEdit02Icon,
   UserGroupIcon,
@@ -76,6 +76,7 @@ import {
   CARD_H,
   CARD_W,
   PICKED_W,
+  UNIT_W,
   personCardSize,
 } from "@/components/modules/organization/orgChart/utils/cardSize";
 import {
@@ -176,12 +177,15 @@ export default function OrgChartContainer() {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [picked, setPicked] = useState<Picked>(null);
   const [pickedHeight, setPickedHeight] = useState(PICKED_ESTIMATE);
+  const [pickedMeasured, setPickedMeasured] = useState(false);
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<Drag | null>(null);
   /** What the next layout should bring into view: a branch just opened, a person, or everything. */
   const [pending, setPending] = useState<{
     kind: "branch" | "centre" | "all" | "open";
     id?: string;
+    /** Centre at this zoom rather than the current one. */
+    zoom?: number;
   } | null>(null);
 
   // ---- The trees -------------------------------------------------------------------------------------------------
@@ -247,7 +251,7 @@ export default function OrgChartContainer() {
   const size = useCallback(
     (id: string): Size => {
       if (id === pickedId) return { w: PICKED_W, h: pickedHeight };
-      if (chartBy !== "people") return { w: CARD_W, h: CARD_H };
+      if (chartBy !== "people") return { w: UNIT_W, h: CARD_H };
       const u = forest.byId.get(id);
       return u ? personCardSize(personName(u)) : { w: CARD_W, h: CARD_H };
     },
@@ -272,6 +276,7 @@ export default function OrgChartContainer() {
     setOpen(new Set([topId, ...(target ? pathTo(trees, target).slice(0, -1) : [])]));
     if (target) {
       setPicked({ id: target, changing: false });
+      setPickedMeasured(false);
       setPending({ kind: "centre", id: target });
     } else {
       setPicked(null);
@@ -297,7 +302,9 @@ export default function OrgChartContainer() {
     } else if (pending.id) {
       const box = boxes.get(pending.id);
       if (!box) return;
-      if (pending.kind === "centre") view.centre(box);
+      // The open card is laid out at a guessed height until it has been drawn; centred on the guess, it sits high.
+      if (pending.kind === "centre" && picked?.id === pending.id && !pickedMeasured) return;
+      if (pending.kind === "centre") view.centre(box, pending.zoom);
       else {
         const branch = branchOf(trees, pending.id)
           .map((id) => boxes.get(id))
@@ -313,7 +320,7 @@ export default function OrgChartContainer() {
       }
     }
     setPending(null);
-  }, [pending, layout, view, topId, trees]);
+  }, [pending, layout, view, topId, trees, picked, pickedMeasured]);
 
   // ---- Actions ---------------------------------------------------------------------------------------------------
 
@@ -330,16 +337,23 @@ export default function OrgChartContainer() {
     [open],
   );
 
-  const pick = useCallback((id: string | null) => {
-    setPicked(id ? { id, changing: false } : null);
-    setPickedHeight(PICKED_ESTIMATE);
-  }, []);
+  const pick = useCallback(
+    (id: string | null) => {
+      setPicked(id ? { id, changing: false } : null);
+      // The same card picked again is the same element: it is not measured anew, so its height stands.
+      if (id === pickedId) return;
+      setPickedHeight(PICKED_ESTIMATE);
+      setPickedMeasured(false);
+    },
+    [pickedId],
+  );
 
   const findMe = useCallback(() => {
     if (!meId || !forest.byId.has(meId)) return;
     setOpen((prev) => new Set([...prev, ...pathTo(trees, meId).slice(0, -1)]));
     pick(meId);
-    setPending({ kind: "centre", id: meId });
+    // At 100 %: highlighting a card the reader cannot read at a far zoom finds nothing.
+    setPending({ kind: "centre", id: meId, zoom: 1 });
   }, [meId, forest, trees, pick]);
 
   const fitAll = useCallback(() => {
@@ -495,8 +509,10 @@ export default function OrgChartContainer() {
   const pickedRef = useCallback((el: HTMLDivElement | null) => {
     pickedObserver.current?.disconnect();
     if (!el) return;
-    const read = () =>
+    const read = () => {
       setPickedHeight((h) => (Math.abs(h - el.offsetHeight) > 0.5 ? el.offsetHeight : h));
+      setPickedMeasured(true);
+    };
     read();
     if (typeof ResizeObserver !== "undefined") {
       pickedObserver.current = new ResizeObserver(read);
@@ -515,6 +531,7 @@ export default function OrgChartContainer() {
           count: users?.length ?? 0,
           lead: null,
           leadHidden: false,
+          logoUrl: company?.companyLogo ?? null,
         };
       }
       const u = unitsById.get(id)!;
@@ -912,7 +929,7 @@ export default function OrgChartContainer() {
                 hint={t("orgChart.rail.fitHint")}
                 onClick={fitAll}
               >
-                <Icon icon={FitToScreenIcon} size="md" />
+                <Icon icon={ArrowExpandIcon} size="md" />
               </CanvasToolButton>
               {canEdit && chartBy === "people" ? (
                 <>

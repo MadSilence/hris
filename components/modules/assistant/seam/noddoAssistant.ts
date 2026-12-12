@@ -4,6 +4,7 @@ import { messageForCode } from "@/lib/errors/errorMessages";
 import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import { asWords } from "@/models/proposals/proposalWords";
 
 /**
  * The one place an answer comes from: the web server's loop, which asks the model as the person and streams the
@@ -91,25 +92,24 @@ const verbOf = (tool: string, decision?: "APPROVE" | "REJECT"): ChangeVerb =>
         ? "save"
         : "apply";
 
-type ProposalEventIn = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
+export type ProposalEventIn = { id: string; tool: string; summary: unknown; decision?: "APPROVE" | "REJECT"; edit?: ProposalEdit };
 
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
-const proposalBlock = (p: ProposalEventIn): AnswerBlock => {
-  const s = (p.summary ?? {}) as {
-    title?: string;
-    changes?: { name?: string; from?: string; to?: string }[];
-    from?: string;
-    warnings?: string[];
-  };
+export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: "change" }> => {
+  const s = (p.summary ?? {}) as { title?: unknown; changes?: { name?: unknown; from?: unknown; to?: unknown }[]; from?: unknown; warnings?: unknown };
   return {
     kind: "change",
     id: p.id,
     proposalId: p.id,
     state: "draft",
-    from: s.from ?? "",
-    changes: (s.changes ?? []).map((c) => ({ name: c.name ?? "", from: c.from ?? "", to: c.to ?? "" })),
-    title: s.title ?? undefined,
-    warnings: Array.isArray(s.warnings) ? s.warnings.filter((w) => typeof w === "string") : [],
+    from: asWords(s.from) ?? "",
+    changes: (Array.isArray(s.changes) ? s.changes : []).map((c) => ({
+      name: asWords(c.name) ?? "",
+      from: asWords(c.from) ?? "",
+      to: asWords(c.to) ?? "",
+    })),
+    title: asWords(s.title),
+    warnings: Array.isArray(s.warnings) ? s.warnings.flatMap((w) => asWords(w) ?? []) : [],
     verb: verbOf(p.tool, p.decision),
     ...(p.edit ? { edit: p.edit } : {}),
   };

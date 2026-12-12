@@ -118,7 +118,7 @@ The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-at
 ## Built
 - **Where to see it:** Sidebar › Attendance. Code: `components/modules/attendance/overview/` (the page), `grid/` (`AttendanceGrid`, `DayRow`, `DayHeader` — the squares and the band, shared with the tab).
 - **Differs from the design:** The tabs are the product's `SegmentedControl`. Group offers No grouping · Team; a person in two teams is under each. Remind all sits in the dates row over the totals. The Export window's preview prints the file's columns without Amount and Currency (the page's rows carry no money; its "Included" line says the file has them). A day with no hours opens the form for anyone who may log for others at all; the tab then asks the server about that person.
-- **Images of the real screen:** owed with the overlay check (`(claude)/development_plan/ATTENDANCE_ROUND_PLAN.md`).
+- **Images of the real screen:** `built/C01-1710.png`, `built/C16-1710.png` and their 1470 pair, on the demo company in a 31-day pay period. The other states are owed with the overlay check (`(claude)/development_plan/ATTENDANCE_ROUND_PLAN.md`).
 
 ## Open questions
 None blocking. See `../TASKS-attendance.md` for what the code must add (Remind, saved views for Attendance, removal of the person timesheet page).

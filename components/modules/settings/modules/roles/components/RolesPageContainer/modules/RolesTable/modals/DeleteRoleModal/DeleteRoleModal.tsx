@@ -98,9 +98,8 @@ export const DeleteRoleModal: FC<DeleteRoleModalProps> = ({
                   <li>{t.rich("roles.delete.holders", { count: impact.peopleCount, b })}</li>
                   {/* The number that actually matters: these people cannot work tomorrow. */}
                   <li>{t.rich("roles.delete.lastRole", { count: impact.peopleLosingLastRole, b })}</li>
-                  {/* History, not pending work: these applications already happened. */}
-                  {impact.bulkAssignmentCount > 0 && (
-                    <li>{t.rich("roles.delete.bulk", { count: impact.bulkAssignmentCount, b })}</li>
+                  {impact.assignmentRuleCount > 0 && (
+                    <li>{t("shared.assignmentRules.removed", { count: impact.assignmentRuleCount })}</li>
                   )}
                 </ul>
               )}

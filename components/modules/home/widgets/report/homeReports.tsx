@@ -11,7 +11,7 @@ import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 import { addAt, arrangeHome, removeWidget, toPlacements } from "@/components/modules/home/layout";
 import { useSaveHomeSettings } from "@/components/modules/home/hooks";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { availableWidgets, homeRoleOf, type HomeWidgetDefinition, type HomeWidgetProps } from "../catalogue";
+import { availableWidgets, homeRoleOf, type HomeReader, type HomeWidgetDefinition, type HomeWidgetProps } from "../catalogue";
 import { ReportWidget } from "./ReportWidget";
 import { reportWidgetId, storedReportWidgets } from "./reportWidgets";
 
@@ -53,8 +53,12 @@ export const reportWidgetsFrom = (stored: HomeWidgetPlacement[] | null | undefin
   seesReports(access) ? storedReportWidgets(stored).map(({ reportId, size }) => reportWidgetDefinition(reportId, size)) : [];
 
 /** Every widget this reader's Home may hold: the catalogue's, and the reports they put there. */
-export const homeWidgetsFor = (access: EffectiveAccess | null, stored: HomeWidgetPlacement[] | null | undefined): HomeWidgetDefinition[] => [
-  ...availableWidgets(access),
+export const homeWidgetsFor = (
+  access: EffectiveAccess | null,
+  stored: HomeWidgetPlacement[] | null | undefined,
+  reader: HomeReader = {},
+): HomeWidgetDefinition[] => [
+  ...availableWidgets(access, reader),
   ...reportWidgetsFrom(stored, access),
 ];
 
@@ -77,7 +81,7 @@ export const useHomeReports = () => {
     save.mutate({ homeLayout: next }, { onSuccess: onDone, onError: () => toast.error(t("toasts.failed")) });
 
   const placedNow = () => {
-    const available = homeWidgetsFor(access, stored);
+    const available = homeWidgetsFor(access, stored, { attendanceTracked: settings.data?.attendanceTracked });
     return { available, placed: arrangeHome(available, stored, homeRoleOf(access)) };
   };
 

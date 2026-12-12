@@ -468,6 +468,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
               loading={log.isLoading}
               picked={pickedSet}
               ringed={ringed}
+              copying={face.kind === "copy" ? face.source : null}
+              canLog={canLog}
               onPrevious={() => {
                 reset();
                 setPeriodDate(period.data!.previousFrom);

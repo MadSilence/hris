@@ -20,7 +20,9 @@
       "FLOW": "Flows"
     },
     "archived": "Archived",
-    "backFromArchived": "Back to agents and flows"
+    "backFromArchived": "Back to agents and flows",
+    "anyStatus": "Any status",
+    "status": "Status"
   },
   "when": {
     "today": "today, {time}",
@@ -68,24 +70,24 @@
   },
   "duplicate": {
     "title": "Duplicate {name}?",
-    "description": "The copy is a draft. It doesn't run until you turn it on.",
+    "description": "The copy is a draft. It doesn’t run until you turn it on.",
     "confirm": "Duplicate",
     "busy": "Duplicating…",
-    "error": "We couldn't duplicate it. Try again."
+    "error": "We couldn’t duplicate it. Try again."
   },
   "archive": {
     "title": "Archive {name}?",
     "confirm": "Archive",
     "busy": "Archiving…",
-    "error": "We couldn't archive it. Try again.",
+    "error": "We couldn’t archive it. Try again.",
     "description": "It stops right away and moves to Archived.{waiting, plural, =0 {} one { # request waiting on a manager stays as it is, but no more steps run for it.} other { # requests waiting on a manager stay as they are, but no more steps run for them.}} Its history stays. You can unarchive it later."
   },
   "delete": {
     "title": "Delete {name}?",
-    "description": "It was never turned on, so nothing ran. You can't undo this.",
-    "confirm": "Delete automation",
+    "description": "It was never turned on, so nothing ran. You can’t undo this.",
+    "confirm": "{kind, select, AGENT {Delete agent} other {Delete flow}}",
     "busy": "Deleting…",
-    "error": "We couldn't delete it. Try again."
+    "error": "We couldn’t delete it. Try again."
   },
   "changeOwner": {
     "title": "Who should own {name}?",
@@ -93,8 +95,8 @@
     "ownerNow": "Owner now",
     "ownerNowRole": "Owner now · {role}",
     "label": "New owner",
-    "hint": "Only people who can manage automations.",
-    "group": "People who can manage automations",
+    "hint": "Only people who can manage agents and flows.",
+    "group": "People who can manage agents and flows",
     "searchPlaceholder": "Search",
     "noResults": "No one matches",
     "remove": "Remove {name}",
@@ -106,7 +108,7 @@
   "makeMeOwner": {
     "title": "Become the owner of {name}?",
     "OWNER_LEFT": "{owner}, its owner, has left the company, so it needs a new owner.",
-    "OWNER_LACKS_RIGHT": "{owner}, its owner, can't manage automations any more, so it needs a new owner.",
+    "OWNER_LACKS_RIGHT": "{owner}, its owner, can’t manage agents and flows any more, so it needs a new owner.",
     "fromYou": "Its emails, tasks and requests will come from you, so it can do only what you can.",
     "turnOnNow": "Turn it on now",
     "confirm": "Make me the owner",
@@ -114,12 +116,12 @@
   },
   "toast": {
     "ownerChanged": "{name} owns it now",
-    "duplicated": "Automation duplicated",
-    "turnedOff": "Automation turned off",
-    "archived": "Automation archived",
-    "unarchived": "Automation unarchived",
-    "youOwn": "You're the owner now",
-    "deleted": "Automation deleted"
+    "duplicated": "Flow duplicated",
+    "turnedOff": "Flow paused",
+    "archived": "Flow archived",
+    "unarchived": "Flow unarchived",
+    "youOwn": "You’re the owner now",
+    "deleted": "Flow deleted"
   },
   "empty": {
     "title": "No agents or flows yet",
@@ -132,7 +134,7 @@
   },
   "emptyArchive": {
     "title": "Nothing archived",
-    "description": "Automations you archive wait here, with their run history."
+    "description": "Flows you archive wait here, with their run history."
   },
   "error": {
     "title": "We couldn’t load agents and flows",
@@ -140,8 +142,8 @@
   },
   "ai": {
     "label": "Describe what should happen",
-    "example": "When someone's probation ends in 14 days, remind their manager to book a review",
-    "exampleLong": "When someone's probation ends in 14 days, remind their manager to book a review and tell the people team",
+    "example": "When someone’s probation ends in 14 days, remind their manager to book a review",
+    "exampleLong": "When someone’s probation ends in 14 days, remind their manager to book a review and tell the people team",
     "hintPage": "You check every step before it turns on.",
     "hintDialog": "noddo AI drafts it. You check it before turning it on.",
     "submit": "Draft with AI",
@@ -171,11 +173,11 @@
       "birthday": "Tell their manager",
       "document-expiry": "Tell them and their manager",
       "long-leave": "Approval from their manager",
-      "calendar-by-office": "Assign the office's holiday calendar",
+      "calendar-by-office": "Assign the office’s holiday calendar",
       "termination-hr": "Tell the people you choose",
       "last-day-equipment": "Task to collect the equipment"
     },
-    "templatesError": "We couldn't load the templates",
+    "templatesError": "We couldn’t load the templates",
     "fromScratch": "Start from scratch",
     "search": "Search templates"
   },
@@ -193,7 +195,7 @@
       "status": "Status"
     },
     "seeWhy": "See why",
-    "hidden": "Plus {count, plural, one {# run} other {# runs}} you can't see.",
+    "hidden": "Plus {count, plural, one {# run} other {# runs}} you can’t see.",
     "about": {
       "leave": "{type}, {range}",
       "leaveDays": "{type}, {days, plural, one {# day} other {# days}}",
@@ -201,7 +203,7 @@
     },
     "empty": {
       "title": "Nothing has run yet",
-      "description": "When an agent or a flow runs, you'll see it here."
+      "description": "When an agent or a flow runs, you’ll see it here."
     },
     "zero": {
       "FAILED": "Nothing needs attention",
@@ -209,7 +211,7 @@
       "NEXT_7_DAYS": "Nothing planned for the next 7 days"
     },
     "error": {
-      "title": "We couldn't load the activity",
+      "title": "We couldn’t load the activity",
       "description": "Agents and flows keep running. Try again in a moment."
     },
     "closeRun": "Close the run",

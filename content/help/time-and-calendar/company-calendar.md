@@ -5,7 +5,7 @@ summary: See who is away and which days are public holidays, request time off by
 audience: [employee, manager, admin]
 routes: ["/calendar"]
 keywords: [calendar, who is away, time off, holidays, team calendar, absences, share, export]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 **Calendar** shows one row per person and one column per day, with their time off and public holidays on it. It scrolls sideways without end; **Today** brings you back to the current week.
@@ -17,13 +17,13 @@ updated: 2026-12-10
 - Some leave types are private: colleagues see a grey **Away** bar instead of the type.
 - Click a bar to open its card: the type, the dates, when the person is back and, where you may see it, the status, length and comment.
 
-Switch **Days shown** between **Week** and **Month**. Use search and **Filter** to narrow the people, and **Group** to split the board by department, team or office.
+Switch the board between **Week** and **Month**. Use search and **Filter** to narrow the people, and **Group** to split the board by department, team or office.
 
 ## Views
 
 The row above the board holds **Everyone**, **My team** (if you are on a team) and your own saved views, each with the number of people it shows. Set up filters and grouping, then save them as a view. Drag views to reorder them; rename or delete one from its menu. A view keeps the people and layout, not the dates.
 
-**Share** copies a link that opens the calendar as you see it now. The person who opens it sees only what their own access allows.
+**Share** gives you a link that opens the calendar as you see it now — press **Copy link**. The person who opens it sees only what their own access allows.
 
 ## Request time off from the board
 

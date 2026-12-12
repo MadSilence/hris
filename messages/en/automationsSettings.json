@@ -14,7 +14,7 @@
     "onTheDay": "On the day",
     "noFieldsMatch": "No fields match",
     "noResults": "Nothing matches",
-    "loadError": "We couldn't load the list",
+    "loadError": "We couldn’t load the list",
     "retry": "Try again"
   },
   "date": {
@@ -22,7 +22,7 @@
     "pick": "Pick a field",
     "theDate": "The date",
     "aboutPerson": "About the person",
-    "companyFields": "Your company's fields",
+    "companyFields": "Your company’s fields",
     "when": "When",
     "everyYear": "Every year",
     "everyYearHint": "Turn on for birthdays and work anniversaries.",
@@ -40,7 +40,7 @@
     "from": "From",
     "to": "To",
     "any": "Any {field}",
-    "customFromHint": "A company's own field records only its new value, so this starts on what it changes to.",
+    "customFromHint": "A company’s own field records only its new value, so this starts on what it changes to.",
     "later": "If the change starts later",
     "when": {
       "EFFECTIVE": "On the day the change starts",
@@ -119,7 +119,7 @@
     "at": "At",
     "timeZone": "Time zone",
     "zone": {
-      "PERSON": "Each person's time zone",
+      "PERSON": "Each person’s time zone",
       "COMPANY": "Company time zone",
       "PICK": "Pick a time zone"
     },
@@ -143,14 +143,14 @@
     "line": "It starts when someone begins to match <b>Who it runs for</b>: <who></who>.",
     "change": "Change it in Who it runs for.",
     "stops": "When someone stops matching",
-    "takeBack": "Take back what this automation gave",
-    "takeBackHint": "Removes what this automation assigned and takes back what it granted. Things set by hand stay.",
+    "takeBack": "Take back what this flow gave",
+    "takeBackHint": "Removes what this flow assigned and takes back what it granted. Things set by hand stay.",
     "keep": "Leave everything as it is"
   },
   "noSettings": {
     "PERSON_HIRED": "It runs for each new person, on their hire date.",
-    "TERMINATION_SCHEDULED": "It runs when someone's termination is scheduled.",
-    "LAST_WORKING_DAY_ARRIVES": "It runs on each person's last working day."
+    "TERMINATION_SCHEDULED": "It runs when someone’s termination is scheduled.",
+    "LAST_WORKING_DAY_ARRIVES": "It runs on each person’s last working day."
   },
   "conditions": {
     "add": "Add a condition",
@@ -174,7 +174,7 @@
     "groups": {
       "job": "Job",
       "person": "Person",
-      "company": "Your company's fields"
+      "company": "Your company’s fields"
     },
     "yes": "Yes",
     "no": "No",
@@ -184,7 +184,7 @@
     "orList": "{head} or {last}",
     "sentence": "{op} <b>{value}</b>",
     "line": "{field} {op} {value}",
-    "mixedNote": "These conditions were joined with “or”. A change here joins them all with “and”."
+    "mixedNote": "These conditions nest deeper than one group. A change here keeps the conditions as shown."
   },
   "operator": {
     "eq": "is",
@@ -202,7 +202,9 @@
     "gt": "is more than",
     "gte": "is at least",
     "lt": "is less than",
-    "lte": "is at most"
+    "lte": "is at most",
+    "is_empty": "is empty",
+    "is_not_empty": "is not empty"
   },
   "eventOperator": {
     "eq": "is",
@@ -230,7 +232,7 @@
     "remove": "Remove",
     "removeNamed": "Remove {name}",
     "hint": {
-      "person": "Who the automation runs for",
+      "person": "Who the flow runs for",
       "relative": "Changes with each person",
       "role": "A role in your company",
       "approver": "Who decides on the time off"
@@ -254,13 +256,13 @@
     "title": "Title",
     "description": "Description",
     "assignee": "Assignee",
-    "assigneeHint": "If there's no one to assign, the step fails and the run tells you why.",
+    "assigneeHint": "If there’s no one to assign, the step fails and the run tells you why.",
     "due": "Due",
-    "afterCreated": "after it's created"
+    "afterCreated": "after it’s created"
   },
   "approval": {
     "who": "Who approves",
-    "noAnswer": "If there's no answer in",
+    "noAnswer": "If there’s no answer in",
     "then": "then",
     "thenLabel": "What happens then",
     "ifNoAnswer": {
@@ -287,7 +289,7 @@
     "who": "Who signs",
     "whoHint": "Set on the template.",
     "timeToSign": "Time to sign",
-    "templateProblem": "This template can't be used as it is: open it in Settings and fix it.",
+    "templateProblem": "This template can’t be used as it is: open it in Settings and fix it.",
     "kind": {
       "PERSON": "The person",
       "MANAGER": "Their manager",
@@ -305,7 +307,7 @@
   "notConnected": {
     "surveys": "Not connected yet: a run skips this step until surveys are connected."
   },
-  "documentAfterWait": "If the document isn't signed, the wait in step {number} goes on, and this step fails: there is no signed document for Document. Make the wait stop, or take Document out.",
+  "documentAfterWait": "If the document isn’t signed, the wait in step {number} goes on, and this step fails: there is no signed document for Document. Make the wait stop, or take Document out.",
   "wait": {
     "until": "Wait until",
     "taskDone": "A task or signing from this run is done",
@@ -330,8 +332,8 @@
       "department": "Department"
     },
     "atMost": "Wait at most",
-    "notDone": "If it's not done by then",
-    "notFilled": "If it's not filled by then",
+    "notDone": "If it’s not done by then",
+    "notFilled": "If it’s not filled by then",
     "timeout": {
       "CONTINUE": "Go on with the next steps",
       "STOP": "Stop",
@@ -341,8 +343,8 @@
     "signedOption": "{title} is signed",
     "untitledDocument": "The document",
     "signedHint": "From step {number}. Signed means everyone has signed.",
-    "notSigned": "If it's not signed by then",
-    "declinedHint": "Declined or canceled counts as not signed: the run doesn't wait for the date."
+    "notSigned": "If it’s not signed by then",
+    "declinedHint": "Declined or canceled counts as not signed: the run doesn’t wait for the date."
   },
   "assign": {
     "action": "Action",
@@ -355,8 +357,8 @@
     "changesWithPerson": "Changes with each person",
     "calendarsAZ": "Calendars A–Z",
     "noCalendars": "No calendars match",
-    "note": "If they already have it, the step is skipped. Only what this automation assigned can be taken back by it.",
-    "noteCalendar": "If they already have this calendar, the step is skipped. Only what this automation assigned can be taken back by it."
+    "note": "If they already have it, the step is skipped. Only what this flow assigned can be taken back by it.",
+    "noteCalendar": "If they already have this calendar, the step is skipped. Only what this flow assigned can be taken back by it."
   },
   "policy": {
     "label": "Policy",
@@ -376,7 +378,7 @@
     "removePath": "Remove {name}",
     "addPath": "Add a path",
     "anyoneElse": "Anyone else",
-    "anyoneElseHint": "Everyone who doesn't match a path above.",
+    "anyoneElseHint": "Everyone who doesn’t match a path above.",
     "unnamed": "Untitled path",
     "questionPlaceholder": "For example: Which office are they in?",
     "pathNeedsCondition": "Add a condition, or remove this path.",
@@ -389,7 +391,7 @@
     "countedFrom": "Counted from",
     "previousStep": "The step before",
     "at": "At",
-    "personZone": "each person's time zone"
+    "personZone": "each person’s time zone"
   },
   "onlyIf": {
     "label": "Only if"
@@ -403,10 +405,10 @@
     "signs": "Signs",
     "waitsUntil": "Waits until",
     "dueIn": "Due in {days, plural, one {# day} other {# days}}",
-    "afterCreated": "After it's created",
+    "afterCreated": "After it’s created",
     "afterStarts": "After it starts",
     "noAnswerIn": "No answer in {days, plural, one {# day} other {# days}}",
-    "atTime": "At {at}, each person's time zone",
+    "atTime": "At {at}, each person’s time zone",
     "forEveryone": "For everyone",
     "noConditions": "No conditions",
     "always": "Any time off",
@@ -418,8 +420,8 @@
     "removed": "What this pointed to is gone. Pick another.",
     "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
     "policyGone": "This policy is archived or deleted. Pick another, or unarchive it.",
-    "unknownField": "This uses a field that doesn't exist: {fields}.",
-    "unsupported": "An automation can't do this. Pick something else.",
+    "unknownField": "This uses a field that doesn’t exist: {fields}.",
+    "unsupported": "A flow can’t do this. Pick something else.",
     "assignee": {
       "task": "Choose who does it, like “Their manager”.",
       "approval": "Choose who approves, like “Their manager”.",
@@ -449,7 +451,7 @@
       "documents": "Choose a template.",
       "survey": "Name the survey.",
       "when": "Check when it runs.",
-      "action": "When someone stops matching, the automation takes back what it gave by itself."
+      "action": "When someone stops matching, the flow takes back what it gave by itself."
     },
     "trigger": {
       "field": "Choose one.",
@@ -488,7 +490,7 @@
     "recipient": {
       "PERSON": "the person",
       "MANAGER": "their manager",
-      "MANAGERS_MANAGER": "their manager's manager",
+      "MANAGERS_MANAGER": "their manager’s manager",
       "DEPARTMENT_HEAD": "the department head",
       "ONBOARDING_MANAGER": "the onboarding manager",
       "APPROVER": "the approver",
@@ -534,7 +536,7 @@
       "ANY_ONBOARDING": "Any onboarding process",
       "ANY_OFFBOARDING": "Any offboarding process",
       "PERSON_HIRED": "On the hire date",
-      "TERMINATION_SCHEDULED": "When it's scheduled",
+      "TERMINATION_SCHEDULED": "When it’s scheduled",
       "LAST_WORKING_DAY_ARRIVES": "On their last working day"
     },
     "step": {
@@ -594,8 +596,8 @@
       "dateBefore": "{date} is {days, plural, one {# day} other {# days}} away",
       "dateAfter": "{days, plural, one {# day has} other {# days have}} passed since {date}",
       "dateOn": "{date} comes",
-      "fixed": "it's {date}",
-      "fieldChanges": "someone's {field} changes",
+      "fixed": "it’s {date}",
+      "fieldChanges": "someone’s {field} changes",
       "joins": "someone joins {group}",
       "joinsAny": "someone starts matching who it runs for",
       "timeOff": {

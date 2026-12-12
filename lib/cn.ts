@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       // Every size `styles/globals.css` declares (`--text-*`); one missing here is dropped beside a colour.
       text: [
-        "greeting", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
+        "greeting", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
         "auth-display", "auth-lead", "auth-title", "deck-line", "widget-title",
         "hero-s", "hero-m", "hero-l", "hero-xl", "hero-xxl",
         "home-badge-day", "home-day", "home-greeting", "home-input", "home-micro", "home-pill",

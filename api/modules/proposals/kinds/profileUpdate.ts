@@ -4,6 +4,7 @@ import { AttributeType } from "@/models/attribute/AttributeType";
 import type { FieldDTO } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
 import { displayName } from "@/models/user/personName";
+import { phrase, type Words } from "@/models/proposals/proposalWords";
 import type { ProposalChange } from "../dto";
 import type { ProposalKind } from "./proposalKind";
 
@@ -55,11 +56,14 @@ const SCALAR = new Set<AttributeType>([
   AttributeType.CURRENCY,
 ]);
 
-const shown = (value: unknown): string => {
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A stored value as the card writes it: a date and yes/no in the reader's language, anything else as data. */
+const shown = (value: unknown): Words => {
   if (value === null || value === undefined) return "";
-  if (typeof value === "string") return value;
+  if (typeof value === "string") return ISO_DATE.test(value) ? phrase("value.date", { date: { date: value } }) : value;
   if (typeof value === "number") return String(value);
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return phrase("value.yesNo", { value: value ? "yes" : "no" });
   if (typeof value === "object") {
     const v = value as { label?: unknown; name?: unknown };
     if (typeof v.label === "string") return v.label;
@@ -91,7 +95,7 @@ const plan = async (user: User, fields: FieldDTO[], field: string, value: string
   if (!managed) return { blocked: `${def.label} cannot be changed from here.` };
   if (user.fieldAccess?.[field] !== "EDIT") return { blocked: `You may not change ${def.label} for this person.` };
   const before = current(user, field);
-  let to = value;
+  let to: Words = shown(value);
   let from = shown(before);
   if (field === MANAGER) {
     from = user.manager?.name ?? "";
@@ -100,7 +104,7 @@ const plan = async (user: User, fields: FieldDTO[], field: string, value: string
     const option = def.options?.find((o) => o.id === value);
     to = option ? (option.label ?? option.value) : value;
   } else if (def.type === AttributeType.CHECKBOX) {
-    to = value === "" ? "" : value === "true" ? "Yes" : "No";
+    to = value === "" ? "" : phrase("value.yesNo", { value: value === "true" ? "yes" : "no" });
   }
   return { field, before, row: { name: def.label, from, to } };
 };
@@ -134,7 +138,7 @@ export const profileUpdateKind: ProposalKind<ProfileUpdateArgs> = {
     const blocked = planned.flatMap((p) => ("blocked" in p ? [p.blocked] : []));
     const rows = planned.flatMap((p) => ("row" in p ? [p] : []));
     return {
-      title: `Update ${displayName(user)}'s profile`,
+      title: phrase("title.profileUpdate", { name: displayName(user) }),
       changes: rows.map((r) => r.row),
       ...(blocked.length > 0 ? { blocked: blocked.join(" ") } : {}),
       fingerprint: JSON.stringify(rows.map((r) => [r.field, r.before])),

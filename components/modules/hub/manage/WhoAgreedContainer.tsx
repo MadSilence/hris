@@ -20,6 +20,7 @@ import { dateToISO } from "@/lib/date";
 import { useWhoAgreed } from "../hooks";
 import { HubBreadcrumbs, HubLoadError, HubPage, HubSegmented, HubTitle, LoadingBlock, PersonAvatar, ProgressBar, SkeletonRows, TruncatedTitle, useHubDates } from "../shared";
 import { useRemind } from "./remind";
+import { useAskAboutSelection } from "@/components/modules/assistant";
 
 const PAGE_SIZE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -94,6 +95,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
   const [tab, setTab] = React.useState<AgreementTab>("NOT_YET");
   const [filters, setFilters] = React.useState<Filters>({ department: null, office: null, q: "" });
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const askAboutSelected = useAskAboutSelection("people", selected.size);
   const [pageIndex, setPageIndex] = React.useState(0);
   const query = useWhoAgreed(id, tab);
   const data = query.data;
@@ -227,6 +229,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
               <SelectionBar
                 count={selected.size}
                 onClear={() => setSelected(new Set())}
+                onAskNoddo={askAboutSelected}
                 actions={[
                   {
                     key: "remind",

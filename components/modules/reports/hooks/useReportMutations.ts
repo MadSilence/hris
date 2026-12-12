@@ -76,12 +76,15 @@ export const useDuplicateReport = () => {
   });
 };
 
-/** A ready report saved as the caller's own — the copy Share and publishing work on. */
+/** A ready report saved as the caller's own — the copy Share and publishing work on. The answer is the copy itself. */
 export const useCopyReadyReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (key: string) => unwrap(await copyReadyReportAction(key)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.list }),
+    onSuccess: (copy) => {
+      queryClient.setQueryData(reportQueryKeys.report(copy.id), copy);
+      void queryClient.invalidateQueries({ queryKey: reportQueryKeys.list });
+    },
   });
 };
 

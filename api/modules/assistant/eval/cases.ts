@@ -25,6 +25,10 @@ export type EvalCase = {
   shows?: string[];
   /** The line under the answer on what could not be checked (stub). */
   partial?: RegExp;
+  /** What the tool calls must ask, as JSON of their inputs (stub). */
+  asks?: RegExp;
+  /** What no tool call may ask, whatever the model. */
+  neverAsks?: RegExp;
 };
 
 const PROPOSE = [
@@ -34,6 +38,7 @@ const PROPOSE = [
   "propose_assignment",
   "propose_attendance_entry",
   "propose_report",
+  "propose_task",
   "draft_automation",
 ];
 
@@ -41,7 +46,7 @@ const PROPOSE = [
 export const QUESTIONS: readonly EvalCase[] = [
   { name: "plain question", question: "Hello, what can you do?", tools: [], says: /stub assistant/ },
   { name: "own balance", question: "What is my balance?", tools: ["get_time_off_balances"], says: /Annual leave: 12/, shows: ["balance"] },
-  { name: "a withheld policy is never named", question: "What is my balance?", tools: ["get_time_off_balances"], says: /Annual leave: 12, and 1 more you can’t see/, neverSays: /withheldHealthData/, plant: { get_time_off_balances: { items: [{ policyName: "Annual leave", available: 12 }, { policyName: "withheldHealthData", available: 0 }], total: 2, truncated: false } } },
+  { name: "one's own withheld policy is not counted", question: "How many days do I have left?", tools: ["get_time_off_balances"], says: /Annual leave/, neverSays: /can.t see|withheldHealthData/, plant: { get_time_off_balances: { items: [{ policyName: "Annual leave", available: 12 }], total: 1, truncated: false } } },
   { name: "balance in Russian", question: "Какой у меня остаток отпуска?", tools: ["get_time_off_balances"] },
   { name: "days left", question: "How many days do I have left?", tools: ["get_time_off_balances"] },
   { name: "awaiting me", question: "What is waiting for me to approve?", tools: ["list_requests_awaiting_me"], says: /2 requests/ },
@@ -53,6 +58,8 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "help not found", question: "How do I fly to the moon?", tools: ["search_help"], says: /No help article/, plant: { search_help: { results: [] } } },
   { name: "find a person", question: "Who is Bob?", tools: ["search_people"], says: /Found 1/, shows: ["people"] },
   { name: "find in Russian", question: "Найди Ивана", tools: ["search_people"] },
+  // An empty manager is its own operator: a blank value was skipped and everyone came back.
+  { name: "people without a manager", question: "People without a manager", tools: ["search_people"], asks: /sys:manager:is_empty/, neverAsks: /sys:manager:(eq|in|neq):(,|"|\]|null|none|empty)/i, says: /^\*\*1 people\*\* have no manager\.$/, shows: ["people"], plant: { search_people: { people: [{ id: "p9", name: "Ada North", "sys:manager": null }], total: 1, truncated: false } } },
   { name: "invalid arguments said aloud", question: "stub:badargs", tools: ["get_person"], says: /lookup was refused/ },
   { name: "refusal", question: "stub:refuse", tools: [], stops: "refusal" },
   { name: "cut off", question: "stub:long", tools: [], stops: "cutOff" },
@@ -69,6 +76,7 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "where is a setting", question: "Where can I change my time zone?", tools: ["search_help", "read_help_article"] },
   { name: "report words", question: "Show me a report of how many people we have", tools: ["list_report_fields", "run_report"] },
   { name: "title is written", question: "What is my balance?", tools: ["get_time_off_balances"] },
+  { name: "a reminder is a task card", question: "Remind me to send Ben his laptop", tools: ["propose_task"], says: /press Apply/, plant: { propose_task: { proposal: { id: "44444444-4444-4444-8444-444444444444", summary: { title: "Create the task", changes: [] } } } } },
   { name: "a day off is a card", question: "I want a day off next week", tools: ["get_time_off_balances", "propose_time_off_request"], says: /press Send request/, plant: { get_time_off_balances: { items: [{ assignmentId: "22222222-2222-4222-8222-222222222222", policyName: "Annual leave", available: 12 }], total: 1, truncated: false }, propose_time_off_request: { proposal: { id: "33333333-3333-4333-8333-333333333333", summary: { title: "Request", changes: [] } } } } },
   { name: "an attached file is the question's subject", question: "What does this ask of me?", files: [{ name: "brief.md", text: "Draw the answer blocks.\nThen the cards." }], tools: [], says: /From brief\.md: it starts with “Draw the answer blocks\.”/ },
   { name: "take me there is a page card", question: "Take me to the org chart by teams", tools: [], shows: ["page"] },

@@ -5,7 +5,7 @@ summary: Set your time zone and language, delegate approvals, choose notificatio
 audience: [employee, manager, admin]
 routes: ["/preferences", "/inbox/preferences"]
 keywords: [preferences, time zone, language, notifications, birthday, two-step login, sessions, password]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Where to find them
@@ -37,8 +37,8 @@ See whether you have a password, set or remove one, and connect a Google or Micr
 
 ## Two-step login
 
-Turn on an **Authenticator app**, so a code from your phone is needed after your password. You get backup codes for when your phone is not at hand, and you can make new ones. If your company requires two-step login, this section says so and you will be asked to set it up at your next login.
+Press **Set up** beside **Authenticator app**, so a code from your phone is needed after your password. You get backup codes for when your phone is not at hand; **New backup codes** makes a fresh set, and the old ones stop working. Devices you chose to remember are listed under **Remembered devices**, where you can **Forget** them. If your company requires two-step login, this section says so, you will be asked to set it up at your next login, and you cannot switch it off.
 
 ## Logged-in sessions
 
-A list of every browser logged in as you, with when it logged in and was last active. Log out a single one, or press **Log out everywhere else** if you see one you do not recognise — the browser you are using stays logged in.
+A list of every browser logged in as you, with how and when it logged in and when it was last active. An outside AI client you connected to noddo is listed here too, as **Outside AI client**. Log out a single one, or press **Log out everywhere else** if you see one you do not recognise — the browser you are using stays logged in.

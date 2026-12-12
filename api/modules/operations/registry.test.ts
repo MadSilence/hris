@@ -20,11 +20,11 @@ describe("the operations registry", () => {
     ).toMatchSnapshot();
   });
 
-  it("has unique names a model can call, and only reads for now", () => {
+  it("has unique names a model can call, and offers an outside client reads and proposals only", () => {
     const names = OPERATIONS.map((o) => o.name);
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) expect(name).toMatch(/^[a-z][a-z0-9_]{0,63}$/);
-    expect(operationsFor("mcp").every((o) => o.kind === "read")).toBe(true);
+    expect(operationsFor("mcp").every((o) => o.kind === "read" || o.kind === "propose")).toBe(true);
     for (const o of OPERATIONS) expect(o.inputSchema.additionalProperties).toBe(false);
   });
 

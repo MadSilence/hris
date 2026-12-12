@@ -5,16 +5,24 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useState, type FC } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Key01Icon,
+  ArrowTurnBackwardIcon,
+  BeachIcon,
+  Clock01Icon,
   Logout01Icon,
-  PreferenceHorizontalIcon,
+  SlidersHorizontalIcon,
   Search01Icon,
   SparklesIcon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/desact/dropdown-menu";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import {
@@ -68,8 +76,12 @@ type SidebarProps = {
   onSearch: () => void;
   /** Ends the session on this browser. */
   onSignOut: () => void;
-  /** Absent when the password is not the signed-in person's to change — an impersonated session. */
-  onChangePassword?: () => void;
+  /** The profile's Time off tab, offered when the person may see their own time off. */
+  showTimeOff?: boolean;
+  /** The profile's Attendance tab, offered only when the person's hours are counted. */
+  showAttendance?: boolean;
+  /** Present only while an admin is logged in as someone: returns them to their own account. */
+  onBackToMyAccount?: () => void;
   /**
    * Offered while the person still has a blank field of their own they may edit (opens `/profile/finish`). Absent
    * otherwise: a menu item that opens a finished form cannot work.
@@ -115,7 +127,9 @@ const AppSidebar: FC<SidebarProps> = ({
   company,
   onSearch,
   onSignOut,
-  onChangePassword,
+  showTimeOff = false,
+  showAttendance = false,
+  onBackToMyAccount,
   showFinishProfile = false,
   peekOnHover = false,
 }) => {
@@ -129,7 +143,8 @@ const AppSidebar: FC<SidebarProps> = ({
   }, [peekOnHover]);
   const folded = collapsed && !peeking;
 
-  const profileHref = profile.id ? `/organization/people/${profile.id}/personal` : "/organization/people";
+  const profileBase = profile.id ? `/organization/people/${profile.id}` : null;
+  const profileHref = profileBase ? `${profileBase}/personal` : "/organization/people";
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -265,7 +280,6 @@ const AppSidebar: FC<SidebarProps> = ({
 
           <SidebarMenu>
             <SidebarMenuItem>
-              {/* Sign out is not destructive — nothing is lost — so it takes no separator and no red. */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
@@ -291,10 +305,22 @@ const AppSidebar: FC<SidebarProps> = ({
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent side="top" align="start" className="w-56">
+                <DropdownMenuContent side="top" align="start" className="w-54">
                   <RowAction icon={<Icon icon={UserIcon} size="sm" />} onClick={() => router.push(profileHref)}>
                     {t("menu.myProfile")}
                   </RowAction>
+
+                  {showTimeOff && profileBase && (
+                    <RowAction icon={<Icon icon={BeachIcon} size="sm" />} onClick={() => router.push(`${profileBase}/time-off`)}>
+                      {t("menu.myTimeOff")}
+                    </RowAction>
+                  )}
+
+                  {showAttendance && profileBase && (
+                    <RowAction icon={<Icon icon={Clock01Icon} size="sm" />} onClick={() => router.push(`${profileBase}/attendance`)}>
+                      {t("menu.myAttendance")}
+                    </RowAction>
+                  )}
 
                   {showFinishProfile && (
                     <RowAction icon={<Icon icon={SparklesIcon} size="sm" />} onClick={() => router.push("/profile/finish")}>
@@ -302,19 +328,23 @@ const AppSidebar: FC<SidebarProps> = ({
                     </RowAction>
                   )}
 
-                  <RowAction icon={<Icon icon={PreferenceHorizontalIcon} size="sm" />} onClick={() => router.push("/preferences")}>
+                  <DropdownMenuSeparator />
+
+                  <RowAction icon={<Icon icon={SlidersHorizontalIcon} size="sm" />} onClick={() => router.push("/preferences")}>
                     {t("menu.myPreferences")}
                   </RowAction>
 
-                  {onChangePassword && (
-                    <RowAction icon={<Icon icon={Key01Icon} size="sm" />} onClick={onChangePassword}>
-                      {t("menu.changePassword")}
+                  {onBackToMyAccount && (
+                    <RowAction icon={<Icon icon={ArrowTurnBackwardIcon} size="sm" />} onClick={onBackToMyAccount}>
+                      {t("menu.backToMyAccount")}
                     </RowAction>
                   )}
 
-                  <RowAction icon={<Icon icon={Logout01Icon} size="sm" />} onClick={onSignOut}>
+                  {/* Logging out loses nothing, so it is the accent, never the destructive red. */}
+                  <DropdownMenuItem onClick={onSignOut} className="cursor-pointer text-accent">
+                    <Icon icon={Logout01Icon} size="sm" className="text-accent" />
                     {t("menu.signOut")}
-                  </RowAction>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>

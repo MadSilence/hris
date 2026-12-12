@@ -31,6 +31,12 @@ jest.mock("@/api/modules/operations/read/names", () => ({
 }));
 
 import { timeOffRequestKind } from "./timeOffRequest";
+import { summaryInEnglish } from "../english";
+/** The card as its English reader sees it: the model, and an outside client. */
+const shownPreview = async (args: Parameters<typeof timeOffRequestKind.preview>[0]) => {
+  const preview = await timeOffRequestKind.preview(args);
+  return { ...preview, ...summaryInEnglish(preview) };
+};
 
 const args = { personId: "ann", assignmentId: "assignment", startDate: "2026-07-13", endDate: "2026-07-17" };
 
@@ -68,17 +74,17 @@ describe("propose_time_off_request", () => {
       { id: "r1", startDate: "2026-07-15", endDate: "2026-07-15", status: TimeOffRequestStatus.Pending },
       { id: "r2", startDate: "2026-07-16", endDate: "2026-07-16", status: TimeOffRequestStatus.Rejected },
     ]);
-    const first = await timeOffRequestKind.preview(args);
+    const first = await shownPreview(args);
     expect(first.warnings).toContain("You already have time off on some of these dates; it may not be sent.");
 
     listRequests.mockResolvedValue([]);
-    const second = await timeOffRequestKind.preview(args);
+    const second = await shownPreview(args);
     expect(second.warnings).not.toContain("You already have time off on some of these dates; it may not be sent.");
     expect(second.fingerprint).not.toBe(first.fingerprint);
   });
 
   it("shows the dates, the days charged, the balance before and after, and who else is off", async () => {
-    const preview = await timeOffRequestKind.preview(args);
+    const preview = await shownPreview(args);
 
     expect(preview.title).toBe("Request Annual leave for Ann Lee");
     expect(preview.changes).toEqual([
@@ -92,15 +98,15 @@ describe("propose_time_off_request", () => {
 
   it("warns when the balance would go below zero", async () => {
     listByUserId.mockResolvedValue([balance(3)]);
-    const preview = await timeOffRequestKind.preview(args);
+    const preview = await shownPreview(args);
     expect(preview.warnings).toContain("This takes the balance below zero.");
   });
 
   it("fingerprints the balance and the overlaps, so a moved balance makes the card stale", async () => {
-    const before = (await timeOffRequestKind.preview(args)).fingerprint;
-    expect((await timeOffRequestKind.preview(args)).fingerprint).toBe(before);
+    const before = (await shownPreview(args)).fingerprint;
+    expect((await shownPreview(args)).fingerprint).toBe(before);
     listByUserId.mockResolvedValue([balance(10)]);
-    expect((await timeOffRequestKind.preview(args)).fingerprint).not.toBe(before);
+    expect((await shownPreview(args)).fingerprint).not.toBe(before);
   });
 
   it("applies through the create endpoint with the stored arguments", async () => {

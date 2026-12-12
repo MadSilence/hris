@@ -15,7 +15,7 @@
     "status": "Status"
   },
   "overview": {
-    "export": "Export attendance",
+    "export": "Export",
     "emptyTitle": "Nobody in this period",
     "emptyDescription": "Pick another period to see who worked.",
     "loadingMore": "Loading more…"
@@ -190,7 +190,6 @@
     }
   },
   "grid": {
-    "holiday": "Public holiday",
     "timeOff": "Time off",
     "tip": {
       "logged": "{time} logged",
@@ -198,15 +197,17 @@
       "nothing": "Nothing expected",
       "loggedDay": "{day} · {time} logged",
       "noHoursLog": "{day} · No hours · Log hours",
-      "noHoursDay": "{day} · No hours"
+      "noHoursDay": "{day} · No hours",
+      "dated": "{days} · {what}"
     },
     "person": "Person",
     "noTeam": "No team",
     "loadingMore": "Loading more…",
     "missing": "{count, plural, other {# missing}}",
-    "weekOf": "{logged} of {norm}",
+    "weekOf": "<b>{logged}</b> of {norm}",
     "nothingMissingTitle": "No missing hours",
-    "nothingMissingDescription": "Everyone has logged every working day so far."
+    "nothingMissingDescription": "Everyone has logged every working day so far.",
+    "logged": "Logged"
   },
   "changeSchedule": {
     "title": "Change schedule",
@@ -221,7 +222,7 @@
     "saved": "Schedule saved"
   },
   "tabs": {
-    "hours": "Hours",
+    "hours": "Timesheets",
     "missing": "Missing hours"
   },
   "views": {
@@ -240,7 +241,13 @@
     "overtime": "Overtime",
     "noHours": "No hours",
     "timeOff": "Time off",
-    "today": "Today"
+    "today": "Today",
+    "holiday": "Holiday",
+    "weekendOrHoliday": "Weekend or holiday",
+    "stillToCome": "Still to come",
+    "picked": "Picked",
+    "copyingFrom": "Copying from",
+    "open": "What the days mean"
   },
   "remind": {
     "remind": "Remind",

@@ -1,5 +1,5 @@
-import { percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
-import { formatAxisMoney, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
+import { clearLabels, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
+import { formatAxisMoney, formatAxisMoneyTicks, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
 import { orderCurrencies } from "./components/CurrencyMenu";
 import { byPeople } from "./components/CurrencyPills";
 import { parseAmount } from "./components/MoneyInput";
@@ -82,6 +82,17 @@ describe("money as Salary writes it", () => {
   it("writes the axis, the percentages and the hours as the boards do", () => {
     expect(formatAxisMoney(3500, "EUR", "en-GB")).toBe("€3.5k");
     expect(formatAxisMoney(3000, "EUR", "en-GB")).toBe("€3k");
+  });
+
+  it("gives close axis steps a second decimal rather than two equal labels", () => {
+    expect(formatAxisMoneyTicks([2750, 2800, 2850, 2900, 2950], "EUR", "en-GB")).toEqual([
+      "€2.75k",
+      "€2.8k",
+      "€2.85k",
+      "€2.9k",
+      "€2.95k",
+    ]);
+    expect(formatAxisMoneyTicks([3000, 3500, 4000], "EUR", "en-GB")).toEqual(["€3k", "€3.5k", "€4k"]);
     expect(formatPercent(10.5, "en-GB")).toBe("10.5%");
     expect(formatPercent(-7, "en-GB")).toBe("7%");
     expect(formatHours(3555)).toBe("59:15");
@@ -261,5 +272,19 @@ describe("the scheduled change's label", () => {
   });
   it("is drawn at its dot when it sits on another line", () => {
     expect(scheduledLabelAnchor({ x: 1100, y: 10 }, 150, current, 1180)).toBe("end");
+  });
+});
+
+describe("the history's labels never touch", () => {
+  const box = (left: number, top: number, w = 40, h = 10) => ({ left, right: left + w, top, bottom: top + h });
+
+  it("drops a later label that would land on a kept one or on a dot, never the first", () => {
+    const amount = box(100, 50);
+    const changeUnderIt = box(120, 55, 30);
+    const clear = box(300, 50);
+    const onADot = box(400, 50);
+    const dot = box(410, 52, 9, 9);
+
+    expect(clearLabels([amount, changeUnderIt, clear, null, onADot], [dot])).toEqual([true, false, true, false, false]);
   });
 });

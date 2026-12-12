@@ -1,5 +1,6 @@
 import { hrisApiAutomationsService } from "@/api/modules/automations/services";
 import type { AutomationDefinition } from "@/models/automations";
+import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
 export type AutomationDraftArgs = { name: string; definition: AutomationDefinition };
@@ -12,15 +13,16 @@ export const automationDraft: ProposalKind<AutomationDraftArgs> = {
   operation: "draft_automation",
   preview: async ({ name, definition }) => {
     const check = await hrisApiAutomationsService.check({ definition });
-    const problems = check.problems.map((p) => p.message);
+    // The builder words each problem beside its field; the card only says how many wait there.
+    const problems = check.problems.length;
     return {
-      title: `Create the automation “${name}”, switched off`,
+      title: phrase("title.automation", { name }),
       changes: [
-        { name: "Trigger", from: "", to: definition.trigger?.type ?? "none" },
-        { name: "Steps", from: "", to: String(definition.steps.length) },
-        { name: "People it matches now", from: "", to: String(check.matchingCount) },
+        { name: phrase("row.trigger"), from: "", to: phrase("value.trigger", { trigger: definition.trigger?.type ?? "none" }) },
+        { name: phrase("row.steps"), from: "", to: String(definition.steps.length) },
+        { name: phrase("row.matching"), from: "", to: String(check.matchingCount) },
       ],
-      warnings: problems,
+      warnings: problems > 0 ? [phrase("warning.automationProblems", { count: problems })] : [],
       fingerprint: `problems:${[...check.problems.map((p) => p.code)].sort().join(",")}`,
     };
   },

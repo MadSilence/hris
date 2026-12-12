@@ -34,7 +34,9 @@ export const usePeriodWords = () => {
         }
       })();
       const withCurrency = options?.currency ? t("withCurrency", { currency: options.currency, period: words }) : words;
-      return options?.finding ? t("withFinding", { finding: options.finding, period: withCurrency }) : withCurrency;
+      // A description is written as a sentence; inside the line its full stop would sit before the period.
+      const finding = options?.finding?.trim().replace(/\.$/, "");
+      return finding ? t("withFinding", { finding, period: withCurrency }) : withCurrency;
     },
     [t, dates],
   );

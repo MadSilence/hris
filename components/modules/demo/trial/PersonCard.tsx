@@ -13,7 +13,7 @@ const LINK =
 
 /**
  * The trial's person at noddo. Both ways to reach them in every state — it is how a trial talks to a human; only
- * with a call already booked is booking another left out.
+ * with a call already booked, or nowhere to book one, is booking left out, from the line as from the buttons.
  */
 export function PersonCard({
   person,
@@ -40,7 +40,7 @@ export function PersonCard({
           <span className="text-hint text-tertiary">{t("role")}</span>
         </div>
       </div>
-      <p className="flex-1 text-body text-secondary">{callBooked ? t("lineCall") : t("line")}</p>
+      <p className="flex-1 text-body text-secondary">{callBooked ? t("lineCall") : onBook ? t("line") : t("lineWriteOnly")}</p>
       <div className="flex flex-wrap items-center gap-5">
         <button type="button" className={LINK} onClick={onWrite}>
           <Icon icon={Mail01Icon} size="sm" />

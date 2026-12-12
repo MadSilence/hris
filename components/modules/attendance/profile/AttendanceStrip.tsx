@@ -1,14 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type FC } from "react";
+import { useEffect, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Copy01Icon,
+  InformationCircleIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay } from "@/models/attendance";
 import { weeksOf } from "@/components/modules/attendance/lib";
-import { DayHeader, DayRow, weekHours } from "@/components/modules/attendance/grid";
+import { DayHeader, DayRow, useDayColumns, weekHours } from "@/components/modules/attendance/grid";
 
 type Props = {
   from: string;
@@ -18,6 +27,10 @@ type Props = {
   loading: boolean;
   picked: ReadonlySet<string>;
   ringed: ReadonlySet<string>;
+  /** The day whose hours are being copied. */
+  copying: string | null;
+  /** The reader may log: a day with no hours offers a +. */
+  canLog: boolean;
   onPrevious: () => void;
   onNext: () => void;
   /** A press on a day: a logged day opens, an empty one starts a pick. */
@@ -27,13 +40,53 @@ type Props = {
   onDragEnd: () => void;
 };
 
+const LEGEND = [
+  { key: "logged", look: "att-logged" },
+  { key: "overtime", look: "att-over" },
+  { key: "noHours", look: "att-missing", icon: Add01Icon, tone: "text-tertiary" },
+  { key: "timeOff", look: "w-5 rounded-pill border border-field bg-card" },
+  { key: "weekendOrHoliday", look: "bg-subtle" },
+  { key: "today", look: "att-today" },
+  { key: "stillToCome", look: "att-future" },
+  { key: "picked", look: "bg-accent", icon: Tick02Icon, tone: "text-on-accent" },
+  { key: "copyingFrom", look: "att-logged", icon: Copy01Icon, tone: "text-accent-text" },
+] as const;
+
+/** What the squares mean, out of the strip's way behind the (i). */
+const LegendMenu: FC = () => {
+  const t = useTranslations("attendance");
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="ghost" size="icon-sm" className="ml-auto text-tertiary" aria-label={t("legend.open")}>
+          <Icon icon={InformationCircleIcon} size="sm" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-auto min-w-48 p-1">
+        <ul className="flex flex-col">
+          {LEGEND.map((item) => (
+            <li key={item.key} className="flex h-8 items-center gap-2.5 px-2 text-body text-primary">
+              <span className="flex w-5 justify-center" aria-hidden>
+                <span className={cn("flex size-3.5 items-center justify-center rounded-glyph", item.look)}>
+                  {"icon" in item && <Icon icon={item.icon} size="sm" strokeWidth={2} className={cn("size-2.5", item.tone)} />}
+                </span>
+              </span>
+              {t(`legend.${item.key}`)}
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
 /** The period as one row of days, the hours of each week under it; drag across it to pick days. */
 export const AttendanceStrip: FC<Props> = ({
-  from, to, today, days, loading, picked, ringed, onPrevious, onNext, onDayDown, onDayEnter, onDragEnd,
+  from, to, today, days, loading, picked, ringed, copying, canLog, onPrevious, onNext, onDayDown, onDayEnter, onDragEnd,
 }) => {
   const t = useTranslations("attendance");
   const shortDates = useShortDates();
-  const scroller = useRef<HTMLDivElement>(null);
+  const { box, column, fade } = useDayColumns<HTMLDivElement>(days.length, 0);
 
   useEffect(() => {
     const end = () => onDragEnd();
@@ -52,18 +105,40 @@ export const AttendanceStrip: FC<Props> = ({
           <Icon icon={ArrowRight01Icon} size="sm" />
         </Button>
         <h3 className="ml-2 text-section-title text-primary">{shortDates.range(from, to)}</h3>
+        <LegendMenu />
       </div>
-      <div ref={scroller} className="overflow-x-auto select-none">
+      <div
+        ref={box}
+        data-fade={fade}
+        // The lifted square rises above the box's top edge; the padding keeps it from being clipped.
+        className={cn(
+          "-mt-1 overflow-x-auto pt-1 select-none",
+          "data-[fade=start]:[mask-image:linear-gradient(to_right,transparent,black_24px)]",
+          "data-[fade=end]:[mask-image:linear-gradient(to_left,transparent,black_24px)]",
+          "data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]",
+        )}
+      >
         <div className="flex w-fit flex-col gap-2">
-          <DayHeader dates={days.map((d) => d.date)} today={today} />
+          <DayHeader dates={days.map((d) => d.date)} today={today} column={column} />
           {loading && days.length === 0 ? (
             <div className="shimmer h-11 w-full rounded-control" />
           ) : (
             <DayRow
               weeks={weeks}
+              column={column}
               picked={picked}
               ringed={ringed}
-              bandLabel={(cell) => cell.name ?? (cell.holiday ? t("grid.holiday") : t("grid.timeOff"))}
+              copying={copying}
+              plus={canLog}
+              bandLabel={(cell) => cell.name ?? t("grid.timeOff")}
+              bandTip={(cell) => t("grid.tip.dated", {
+                days: shortDates.range(cell.days[0].date, cell.days[cell.days.length - 1].date, { weekday: true }),
+                what: cell.name ?? t("grid.timeOff"),
+              })}
+              holidayTip={(run) => t("grid.tip.dated", {
+                days: shortDates.range(run.from, run.to, { weekday: true }),
+                what: run.names.join(", "),
+              })}
               dayName={(day) => shortDates.date(day.date, { weekday: true })}
               tip={(day) => (
                 <span>

@@ -61,20 +61,32 @@ export const formatPercent = (percent: number, locale?: string): string =>
   `${new Intl.NumberFormat(locale ?? displayLocale(), { maximumFractionDigits: 1 }).format(Math.abs(percent))}%`;
 
 /** An axis label: "€3k", "€3.5k", "€27". */
-export const formatAxisMoney = (amount: number, currency: string, locale?: string): string => {
+export const formatAxisMoney = (amount: number, currency: string, locale?: string, fractionDigits = 1): string => {
   try {
     const text = new Intl.NumberFormat(locale ?? displayLocale(), {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
       notation: "compact",
-      maximumFractionDigits: 1,
+      maximumFractionDigits: fractionDigits,
     }).format(amount);
     // The boards write a lower-case "k" (€3.5k); Intl's English writes "K".
     return text.replace(/(\d)K\b/, "$1k");
   } catch {
     return `${currency} ${amount}`;
   }
+};
+
+/**
+ * The labels of an axis's steps: one decimal in the compact form, more only where two steps would read the same
+ * (€2,750 and €2,800 are both "€2.8k").
+ */
+export const formatAxisMoneyTicks = (ticks: number[], currency: string, locale?: string): string[] => {
+  let labels = ticks.map((v) => formatAxisMoney(v, currency, locale));
+  for (let digits = 2; digits <= 3 && new Set(labels).size < labels.length; digits++) {
+    labels = ticks.map((v) => formatAxisMoney(v, currency, locale, digits));
+  }
+  return labels;
 };
 
 /** Minutes as the boards write hours: 3555 → "59:15", 240 → "4:00". */

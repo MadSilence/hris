@@ -6,8 +6,10 @@ import { StepMenu } from "../windows/StepSettingsWindow";
 import { EditorHeader } from "./EditorHeader";
 import { ToolBlock } from "./ToolBlock";
 
-const header = (status: "DRAFT" | "ACTIVE" | "PAUSED", readMode = false) => {
+const header = (status: "DRAFT" | "ACTIVE" | "PAUSED", readMode = false, over: { changed?: boolean; notLive?: boolean } = {}) => {
   const onButton = jest.fn();
+  const onRename = jest.fn();
+  const onIcon = jest.fn();
   render(
     <TooltipProvider>
       <EditorHeader
@@ -15,15 +17,18 @@ const header = (status: "DRAFT" | "ACTIVE" | "PAUSED", readMode = false) => {
         icon={null}
         trigger={{ type: "PERSON_HIRED" }}
         status={status}
-        buttons={headerButtons({ status, readMode, canManage: true, system: false })}
+        buttons={headerButtons({ status, readMode, canManage: true, system: false, changed: over.changed })}
         canRename={!readMode}
-        onRename={jest.fn()}
+        saveState={readMode ? null : "saved"}
+        notLive={over.notLive}
+        onRename={onRename}
+        onIcon={onIcon}
         onClose={jest.fn()}
         onButton={onButton}
       />
     </TooltipProvider>,
   );
-  return onButton;
+  return Object.assign(onButton, { onRename, onIcon });
 };
 
 const buttonNames = () =>
@@ -33,9 +38,10 @@ const buttonNames = () =>
     .filter((text) => text.length > 0 && text !== "Long time off approval");
 
 describe("EditorHeader", () => {
-  it("shows Save draft and Turn on for a draft", () => {
+  it("shows Turn on for a draft, which saves by itself: no Save draft, and Saved beside it", () => {
     const onButton = header("DRAFT");
-    expect(buttonNames()).toEqual(["Test run", "Save draft", "Turn on"]);
+    expect(buttonNames()).toEqual(["Test run", "Turn on"]);
+    expect(screen.getByTestId("save-state")).toHaveTextContent("Saved");
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     expect(onButton).toHaveBeenCalledWith("turnOn");
   });
@@ -43,6 +49,35 @@ describe("EditorHeader", () => {
   it("shows Turn off and Save changes on an active one, Turn on on a paused one", () => {
     header("ACTIVE");
     expect(buttonNames()).toEqual(["Test run", "Turn off", "Save changes"]);
+  });
+
+  it("offers Discard on an active one with changes kept, and says they are not live yet", () => {
+    header("ACTIVE", false, { changed: true, notLive: true });
+    expect(buttonNames()).toEqual(["Test run", "Discard", "Save changes"]);
+    expect(screen.getByTestId("save-state")).toHaveTextContent("Changes not live yet · Saved");
+  });
+
+  it("renames in place: Enter saves, Esc puts it back", () => {
+    const { onRename } = header("DRAFT");
+    fireEvent.click(screen.getByRole("button", { name: "Rename Long time off approval" }));
+    const field = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(field, { target: { value: "Long leave approval" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(onRename).toHaveBeenCalledWith("Long leave approval");
+
+    fireEvent.click(screen.getByRole("button", { name: "Rename Long time off approval" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Something else" } });
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Name" }), { key: "Escape" });
+    expect(onRename).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("textbox", { name: "Name" })).not.toBeInTheDocument();
+  });
+
+  it("changes the icon from a small menu under the tile", () => {
+    const { onIcon } = header("DRAFT");
+    fireEvent.click(screen.getByRole("button", { name: "Icon" }));
+    expect(screen.getByRole("radio", { name: "Icon 1", checked: true })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Icon 3" }));
+    expect(onIcon).toHaveBeenCalledWith("calendar");
   });
 
   it("shows Turn on and Save changes on a paused one", () => {
@@ -107,7 +142,7 @@ describe("StepMenu", () => {
 
   it("removes without asking, and offers Don't skip on a skipped step", () => {
     const props = menu(true);
-    expect(screen.getByRole("menuitem", { name: "Don't skip" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Don’t skip" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove step" }));
     expect(props.onRemove).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

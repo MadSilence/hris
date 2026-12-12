@@ -11,6 +11,12 @@ jest.mock("@/api/modules/attendance/services", () => ({
 }));
 
 import { attendanceEntryKind } from "./attendanceEntry";
+import { summaryInEnglish } from "../english";
+/** The card as its English reader sees it: the model, and an outside client. */
+const shownPreview = async (args: Parameters<typeof attendanceEntryKind.preview>[0]) => {
+  const preview = await attendanceEntryKind.preview(args);
+  return { ...preview, ...summaryInEnglish(preview) };
+};
 
 const entry = partialMock<AttendanceEntry>({ id: "e1", startTime: "09:00", endTime: "12:00", description: null });
 const day = (entries: AttendanceEntry[]) =>
@@ -25,7 +31,7 @@ beforeEach(() => jest.clearAllMocks());
 describe("propose_attendance_entry", () => {
   it("shows the span and the day's total before and after, with what the day already holds", async () => {
     log.mockResolvedValue(day([entry]));
-    const card = await attendanceEntryKind.preview(args);
+    const card = await shownPreview(args);
     expect(log).toHaveBeenCalledWith("me", { from: "2026-12-09", to: "2026-12-09" });
     expect(card.title).toBe("Log 4:30 of work on 2026-12-09");
     expect(card.changes).toEqual([
@@ -38,17 +44,17 @@ describe("propose_attendance_entry", () => {
 
   it("is blocked over time already logged, and for a span that is not one", async () => {
     log.mockResolvedValue(day([entry]));
-    expect((await attendanceEntryKind.preview({ ...args, startTime: "11:00" })).blocked).toBe(
+    expect((await shownPreview({ ...args, startTime: "11:00" })).blocked).toBe(
       "This overlaps 09:00–12:00, already logged on 2026-12-09.",
     );
-    expect((await attendanceEntryKind.preview({ ...args, endTime: "12:00" })).blocked).toMatch(/HH:mm/);
+    expect((await shownPreview({ ...args, endTime: "12:00" })).blocked).toMatch(/HH:mm/);
   });
 
   it("goes stale when the day's entries changed", async () => {
     log.mockResolvedValue(day([]));
-    const before = (await attendanceEntryKind.preview(args)).fingerprint;
+    const before = (await shownPreview(args)).fingerprint;
     log.mockResolvedValue(day([entry]));
-    expect((await attendanceEntryKind.preview(args)).fingerprint).not.toBe(before);
+    expect((await shownPreview(args)).fingerprint).not.toBe(before);
   });
 
   it("applies through the attendance create", async () => {

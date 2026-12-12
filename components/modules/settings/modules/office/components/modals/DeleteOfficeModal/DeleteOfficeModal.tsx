@@ -15,6 +15,7 @@ import {
 import { Office } from "@/models/office";
 import type { DetachedPeopleImpact } from "@/models/user/DetachedPeopleImpact";
 import { DetachedPeopleNotice } from "@/components/modules/settings/shared/DetachedPeopleNotice";
+import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 type DeleteOfficeModalProps = {
   isOpen: boolean;
@@ -58,6 +59,7 @@ export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
           {asked ? (
             <DetachedPeopleNotice impact={impact} isLoading={impactLoading} isError={impactError} kind="office" />
           ) : null}
+          <AssignmentRulesNotice count={impact?.assignmentRuleCount} />
         </AlertDialogHeader>
         <AlertDialogFooter>
           {/* No onClick on Cancel: AlertDialogCancel already closes the dialog, which fires

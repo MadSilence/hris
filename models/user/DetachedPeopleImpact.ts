@@ -6,4 +6,6 @@ export type DetachedPeopleImpact = {
   name: string;
   peopleCount: number;
   people: { id: string; firstName: string | null; lastName: string | null }[];
+  /** Assignment rules that handed it out; removed with it. */
+  assignmentRuleCount: number;
 };

@@ -4,8 +4,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { Segment } from "@/models/segment/Segment";
 import type { EventCondition } from "@/models/automations";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { blankRow, rowComplete, segmentFromRows, rowsFromSegment, type ConditionRow } from "./segmentRows";
-import { fromTree, toTree, isFlatAnd, comparisons, type EventLeaf } from "./eventConditionModel";
+import { blankRow, rowComplete, segmentFromRows, rowsFromSegment, segmentFromTree, treeFromSegment, type ConditionRow } from "./segmentRows";
+import { fromTree, toTree, isFlatAnd, comparisons, eventFromTree, treeFromEvent, type EventLeaf } from "./eventConditionModel";
+import { emptyTree } from "./conditionTree";
 
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
@@ -49,6 +50,65 @@ describe("segment rows", () => {
     expect(segmentFromRows([row({})], null)).toBeNull();
     const segment: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] };
     expect(segmentFromRows(rowsFromSegment(segment), segment)).toEqual(segment);
+  });
+});
+
+describe("segment tree", () => {
+  const f = (value: string) => ({ field: "sys:office", op: "eq" as const, value });
+
+  it("reads back what it wrote, groups included", () => {
+    const segment: Segment = {
+      filters: [],
+      excludeUserIds: ["u-1"],
+      group: { kind: "ANY", children: [{ kind: "MATCH", filter: f("a") }, { kind: "ALL", children: [{ kind: "MATCH", filter: f("b") }, { kind: "MATCH", filter: f("c") }] }] },
+    };
+    const { tree, exact } = treeFromSegment(segment);
+    expect(exact).toBe(true);
+    expect(tree.joiner).toBe("OR");
+    expect(segmentFromTree(tree, segment)).toEqual(segment);
+  });
+
+  it("a group inside a group is not something it can draw: read with its conditions, and said so", () => {
+    const deep: Segment = {
+      filters: [],
+      excludeUserIds: [],
+      group: { kind: "ANY", children: [{ kind: "MATCH", filter: f("a") }, { kind: "ALL", children: [{ kind: "ANY", children: [{ kind: "MATCH", filter: f("b") }, { kind: "MATCH", filter: f("c") }] }] }] },
+    };
+    expect(treeFromSegment(deep).exact).toBe(false);
+    expect(rowsFromSegment(deep).map((r) => r.value)).toEqual(["a", "b", "c"]);
+  });
+
+  it("flat filters beside a group are read as “and” with the group nested", () => {
+    const both: Segment = { filters: [f("a")], excludeUserIds: [], group: { kind: "ANY", children: [{ kind: "MATCH", filter: f("b") }, { kind: "MATCH", filter: f("c") }] } };
+    const { tree, exact } = treeFromSegment(both);
+    expect(exact).toBe(true);
+    expect(tree.joiner).toBe("AND");
+    expect(tree.items.map((i) => i.kind)).toEqual(["row", "group"]);
+  });
+});
+
+describe("event condition groups", () => {
+  it("reads an OR with a nested group exactly and writes it back", () => {
+    const stored: EventCondition = {
+      kind: "ANY",
+      children: [
+        { kind: "MATCH", field: "days", op: "gt", value: "10" },
+        { kind: "ALL", children: [{ kind: "MATCH", field: "leaveType", op: "eq", value: "Sick" }, { kind: "MATCH", field: "days", op: "gt", value: "3" }] },
+      ],
+    };
+    const { tree, exact } = treeFromEvent(stored);
+    expect(exact).toBe(true);
+    expect(eventFromTree(tree)).toEqual(stored);
+  });
+
+  it("a NOT over one comparison is its opposite; deeper trees are not exact", () => {
+    const { tree, exact } = treeFromEvent({ kind: "ALL", children: [{ kind: "NOT", children: [{ kind: "MATCH", field: "days", op: "gt", value: "5" }] }] });
+    expect(exact).toBe(true);
+    expect(eventFromTree(tree)).toEqual({ kind: "ALL", children: [{ kind: "MATCH", field: "days", op: "lte", value: "5" }] });
+    expect(
+      treeFromEvent({ kind: "ALL", children: [{ kind: "ANY", children: [{ kind: "ALL", children: [{ kind: "MATCH", field: "days", op: "gt", value: "5" }] }] }] }).exact,
+    ).toBe(false);
+    expect(eventFromTree(emptyTree())).toBeNull();
   });
 });
 
@@ -114,22 +174,104 @@ describe("ConditionBuilder", () => {
     expect(onChange).toHaveBeenLastCalledWith({ filters: [{ field: "sys:office", op: "in", values: ["o-vil", "o-war"] }], excludeUserIds: [] });
   });
 
-  it("joins conditions with “and”: the DSL has no OR between filters and no groups", () => {
+  const twoOffices: Segment = {
+    filters: [
+      { field: "sys:office", op: "eq", value: "o-vil" },
+      { field: "sys:hire_date", op: "after", value: "2026-01-01" },
+    ],
+    excludeUserIds: [],
+  };
+
+  it("joins conditions with “and” by default and writes the flat list; Or writes a group", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={twoOffices} onChange={onChange} />);
+    expect(screen.getByRole("radio", { name: "And" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Or" }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      filters: [],
+      excludeUserIds: [],
+      group: {
+        kind: "ANY",
+        children: [
+          { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-vil" } },
+          { kind: "MATCH", filter: { field: "sys:hire_date", op: "after", value: "2026-01-01" } },
+        ],
+      },
+    });
+    // Back to And is the flat list again — no group left behind.
+    fireEvent.click(screen.getByRole("radio", { name: "And" }));
+    expect(onChange).toHaveBeenLastCalledWith(twoOffices);
+  });
+
+  it("Add a group draws a nested group joined the other way; its conditions are written once two are complete", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={{ filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a group" }));
+    const lastField = () => screen.getAllByLabelText("Field").at(-1) as HTMLElement;
+    const lastValue = () => screen.getAllByLabelText("Value").at(-1) as HTMLElement;
+    fireEvent.change(lastField(), { target: { value: "sys:office" } });
+    fireEvent.change(lastValue(), { target: { value: "o-war" } });
+    // One condition in a group says what a plain row says.
+    expect(onChange).toHaveBeenLastCalledWith({
+      filters: [
+        { field: "sys:office", op: "eq", value: "o-vil" },
+        { field: "sys:office", op: "eq", value: "o-war" },
+      ],
+      excludeUserIds: [],
+    });
+    // The group's own "Add a condition" comes before the top one.
+    fireEvent.click(screen.getAllByRole("button", { name: "Add a condition" })[0]);
+    fireEvent.change(lastField(), { target: { value: "sys:office" } });
+    fireEvent.change(lastValue(), { target: { value: "o-vil" } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      filters: [],
+      excludeUserIds: [],
+      group: {
+        kind: "ALL",
+        children: [
+          { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-vil" } },
+          {
+            kind: "ANY",
+            children: [
+              { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-war" } },
+              { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-vil" } },
+            ],
+          },
+        ],
+      },
+    });
+    expect(screen.getAllByRole("group")).toHaveLength(2);
+    // No group inside a group: the nested one offers only a condition.
+    expect(screen.getAllByRole("button", { name: "Add a group" })).toHaveLength(1);
+  });
+
+  it("read mode says “or” and draws the nested group", () => {
     render(
-      <Harness
-        initial={{
-          filters: [
-            { field: "sys:office", op: "eq", value: "o-vil" },
-            { field: "sys:hire_date", op: "after", value: "2026-01-01" },
-          ],
+      <ConditionBuilder
+        readOnly
+        value={{
+          filters: [],
           excludeUserIds: [],
+          group: {
+            kind: "ANY",
+            children: [
+              { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-vil" } },
+              {
+                kind: "ALL",
+                children: [
+                  { kind: "MATCH", filter: { field: "sys:office", op: "eq", value: "o-war" } },
+                  { kind: "MATCH", filter: { field: "sys:hire_date", op: "after", value: "2026-01-01" } },
+                ],
+              },
+            ],
+          },
         }}
         onChange={jest.fn()}
       />,
     );
+    expect(screen.getByText("or")).toBeInTheDocument();
     expect(screen.getByText("and")).toBeInTheDocument();
-    expect(screen.queryByRole("radio", { name: "Or" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add a group" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("group")).toHaveLength(2);
   });
 
   it("removing the last condition leaves no condition", () => {

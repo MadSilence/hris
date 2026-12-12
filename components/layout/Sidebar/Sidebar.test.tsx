@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {
   AiMagicIcon,
   Calendar03Icon,
@@ -72,5 +73,30 @@ describe("Sidebar (the 30 Nov structure)", () => {
     expect(search.className).toContain("bg-transparent");
     fireEvent.click(search);
     expect(onSearch).toHaveBeenCalled();
+  });
+
+  it("offers the person's own things in the account menu, Log out in the accent and no Change password", async () => {
+    const user = userEvent.setup();
+    const onBack = jest.fn();
+    render(
+      <AppSidebar
+        topItems={items}
+        groupLabels={labels}
+        bottomItems={[]}
+        profile={{ id: "u1", name: "Anna Petrova" }}
+        onSearch={jest.fn()}
+        onSignOut={jest.fn()}
+        showTimeOff
+        showAttendance
+        onBackToMyAccount={onBack}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Your account" }));
+
+    const names = screen.getAllByRole("menuitem").map((item) => item.textContent);
+    expect(names).toEqual(["My profile", "My time off", "My attendance", "My preferences", "Back to my account", "Log out"]);
+    expect(screen.getByRole("menuitem", { name: "Log out" }).className).toContain("text-accent");
+    await user.click(screen.getByRole("menuitem", { name: "Back to my account" }));
+    expect(onBack).toHaveBeenCalled();
   });
 });

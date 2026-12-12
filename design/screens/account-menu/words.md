@@ -1,0 +1,106 @@
+# account-menu — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## AM2-AccountMenuProposed
+
+- Organization
+- Share
+- Add person
+- People
+- Org chart
+- Everyone
+- 245
+- My team
+- 8
+- Design in Vilnius
+- 3
+- Sales
+- 31
+- Save as a view
+- Search
+- Filter
+- Group
+- Drafts
+- Columns
+- Name
+- Job title
+- Department
+- Team
+- Manager
+- Status
+- AC
+- Adam Clark
+- Backend engineer
+- Engineering
+- Platform
+- JS
+- John Smith
+- Active
+- AM
+- Alice Morgan
+- Head of people
+- —
+- AP
+- Anna Peters
+- Product designer
+- Product
+- Design
+- MJ
+- Mary Johnson
+- BT
+- Ben Taylor
+- Account executive
+- Commercial
+- TH
+- Tom Harris
+- Joining
+- CE
+- Chloe Evans
+- QA engineer
+- DH
+- Daniel Hughes
+- Data analyst
+- Data
+- EB
+- Emma Brown
+- Office manager
+- Operations
+- GW
+- George Wilson
+- Finance lead
+- Finance
+- Inactive
+- GH
+- Grace Hall
+- Content designer
+- JT
+- Jack Turner
+- Frontend engineer
+- Web
+- Invited
+- Engineering manager
+- KW
+- Kate Wilson
+- LW
+- Lily Walker
+- Support specialist
+- Support
+- Design lead
+- OK
+- Oliver King
+- DevOps engineer
+- Blocked
+- PG
+- Peter Green
+- Mobile engineer
+- Mobile
+- SB
+- Sophie Baker
+- People partner
+- Sales lead
+- My profile
+- My time off
+- My attendance
+- My preferences
+- Log out

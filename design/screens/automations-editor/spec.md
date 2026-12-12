@@ -149,9 +149,9 @@ None block.
 ## Built
 - **Where to see it:** `/automations/<id>`. Code: `components/modules/automations/editor`, the shell seam
   `components/layout/AppFrame`.
-- **Differs from the design:** the condition builder has no And / Or switch and no groups for people conditions — the
-  segment format is a flat AND list ("Poland or Lithuania" is one condition with "is any of"); the event conditions of
-  a trigger do have And / Or. The settings header reads "Step {n} · {type}" over the step's title (as D5 draws it).
+- **Differs from the design:** the condition builder's And / Or switch sits in the first gap of a group, and the later
+  gaps say the word; a nested group starts joined the other way, and its own "Add a condition" sits inside it. The
+  same builder draws a trigger's "Only when" and a split's paths. The settings header reads "Step {n} · {type}" over the step's title (as D5 draws it).
   After Turn on the editor stays in fields with the live banner. Run history is off until the automation is saved.
   Keyboard: Enter opens a card, Alt+↑/↓ moves it, Shift+F10 opens its menu, Delete removes it.
 - **Images of the real screen:** not taken yet. Walked 2026-11-07 against these frames (`(claude)/HISTORY.md` § "Automations and live rules").

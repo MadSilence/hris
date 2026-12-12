@@ -87,6 +87,10 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.terminate(id, payload);
   }
 
+  public async announceTermination(id: string): Promise<void> {
+    return hrisApiUsersClient.announceTermination(id);
+  }
+
   public async deleteUser(id: string): Promise<void> {
     return hrisApiUsersClient.deleteUser(id);
   }

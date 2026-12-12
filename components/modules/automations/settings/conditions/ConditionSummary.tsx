@@ -4,23 +4,42 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AudienceField } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
-import { ConditionGroup, ConditionJoiner } from "@/components/audience/ConditionChrome";
+import { ConditionGroup } from "@/components/audience/ConditionChrome";
+import type { Segment } from "@/models/segment/Segment";
+import { JoinerLine } from "./ConditionTreeEditor";
+import { rowToFilter, treeFromSegment, type ConditionRow } from "./segmentRows";
 import { useFilterValueText } from "./ConditionValue";
 
-/** Conditions in read mode: no inputs — a card per condition, "and" between them, inside the outlined group. */
-export const ConditionSummaryList: React.FC<{ filters: FilterDTO[]; catalog: AudienceField[]; dtos: FieldDTO[] }> = ({
-  filters,
+/**
+ * Conditions in read mode: no inputs — a card per condition, "and" or "or" between them, inside the outlined group, a
+ * nested group dashed.
+ */
+export const ConditionSummaryList: React.FC<{ segment: Segment | null | undefined; catalog: AudienceField[]; dtos: FieldDTO[] }> = ({
+  segment,
   catalog,
   dtos,
 }) => {
   const t = useTranslations("automationsSettings");
-  if (filters.length === 0) return <p className="text-body text-secondary">{t("conditions.none")}</p>;
+  const { tree } = treeFromSegment(segment ?? null);
+  if (tree.items.length === 0) return <p className="text-body text-secondary">{t("conditions.none")}</p>;
+  const card = (row: ConditionRow) => <ConditionSummaryCard key={row.id} filter={rowToFilter(row)} catalog={catalog} dtos={dtos} />;
   return (
     <ConditionGroup>
-      {filters.map((f, i) => (
-        <React.Fragment key={`${f.field}-${i}`}>
-          {i > 0 && <ConditionJoiner value="AND" />}
-          <ConditionSummaryCard filter={f} catalog={catalog} dtos={dtos} />
+      {tree.items.map((item, i) => (
+        <React.Fragment key={item.kind === "row" ? `r${item.row.id}` : `g${item.group.id}`}>
+          {i > 0 && <JoinerLine joiner={tree.joiner} />}
+          {item.kind === "row" ? (
+            card(item.row)
+          ) : (
+            <ConditionGroup nested>
+              {item.group.rows.map((row, k) => (
+                <React.Fragment key={row.id}>
+                  {k > 0 && <JoinerLine joiner={item.group.joiner} />}
+                  {card(row)}
+                </React.Fragment>
+              ))}
+            </ConditionGroup>
+          )}
         </React.Fragment>
       ))}
     </ConditionGroup>

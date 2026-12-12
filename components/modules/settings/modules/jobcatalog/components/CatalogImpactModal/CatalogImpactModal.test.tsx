@@ -71,4 +71,12 @@ describe("CatalogImpactModal", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Job is already archived");
   });
+
+  it("names the assignment rules a delete removes, and not on archive, which keeps them", () => {
+    const { rerender } = render(<CatalogImpactModal {...baseProps} action="delete" assignmentRuleCount={3} />);
+    expect(screen.getByText("3 assignment rules will be removed.")).toBeInTheDocument();
+
+    rerender(<CatalogImpactModal {...baseProps} action="archive" assignmentRuleCount={3} />);
+    expect(screen.queryByText(/assignment rules will be removed/)).not.toBeInTheDocument();
+  });
 });

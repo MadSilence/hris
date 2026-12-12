@@ -1,0 +1,9 @@
+hub-handbook/V0-Empty: 16 elements
+hub-handbook/V1-Cards: 59 elements
+hub-handbook/V1-N1-FirstSection: 24 elements
+hub-handbook/V1-N2-SectionMade: 26 elements
+hub-manage/MS2-TwoColumns: 52 elements
+hub-manage/MS3-OverviewTiles: 27 elements
+hub-page-editor/E1-NewPage: 30 elements
+hub-page-editor/E2-Published: 36 elements
+hub-page-editor/E3-EditPublished: 33 elements

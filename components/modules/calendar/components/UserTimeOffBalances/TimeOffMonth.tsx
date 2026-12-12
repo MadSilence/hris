@@ -16,7 +16,7 @@ import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/date
 import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { LeaveCard } from "./LeaveCard";
-import { backAfter, halfColumns } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, halfColumns, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
@@ -192,7 +192,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     <LeaveCard
       request={r}
       policy={policyMap.get(r.policyId)}
-      backDate={backDate(r)}
+      backDate={isHalfDayLeave(spanOf(r)) ? null : backDate(r)}
       awaitingYou={awaitingIds.has(r.id)}
       onOpenFull={() => { setOpenKey(null); onOpenRequest(r.id); }}
       onDecline={() => { setOpenKey(null); onOpenRequest(r.id, { decline: true }); }}

@@ -4,6 +4,7 @@ import {
   allowsHalfDays,
   backAfter,
   halfColumns,
+  isHalfDayLeave,
   isValidDayParts,
   keepDayParts,
   pillBox,
@@ -83,5 +84,14 @@ describe("backAfter", () => {
     expect(backAfter({ end: "2026-12-11", endPart: MORNING }, next)).toBe("2026-12-11");
     expect(backAfter({ end: "2026-12-11", endPart: FULL }, next)).toBe("2026-12-14");
     expect(backAfter({ end: "2026-12-11", endPart: AFTERNOON }, next)).toBe("2026-12-14");
+  });
+});
+
+describe("isHalfDayLeave", () => {
+  it("is a single morning or afternoon, not a whole day nor a span with a half edge", () => {
+    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: MORNING, endPart: MORNING })).toBe(true);
+    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: AFTERNOON, endPart: AFTERNOON })).toBe(true);
+    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: FULL, endPart: FULL })).toBe(false);
+    expect(isHalfDayLeave({ start: "2026-12-08", end: "2026-12-09", startPart: AFTERNOON, endPart: MORNING })).toBe(false);
   });
 });

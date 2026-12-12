@@ -18,6 +18,9 @@ import { MyTimeWidget } from "./MyTimeWidget";
 type HomeWidgetName = keyof Messages["home"]["widgets"];
 export type HomeWidgetTextKey = `widgets.${HomeWidgetName}.${"title" | "description"}`;
 
+/** What the reader's own settings say of them beyond their rights; a fact not known yet hides nothing. */
+export type HomeReader = { attendanceTracked?: boolean };
+
 /** What every widget is drawn with: its size, and whether it is a preview in Edit home's panel (nothing acts). */
 export type HomeWidgetProps = { size: HomeWidgetSize; preview?: boolean };
 
@@ -34,7 +37,7 @@ export type HomeWidgetDefinition = ArrangeableWidget & {
    * Whether this reader may see it — the same grant the widget's own reads check. UX only: the endpoints refuse on
    * their own, and a widget refused here is never drawn, never queried and never offered in the panel.
    */
-  isAvailable: (access: EffectiveAccess | null) => boolean;
+  isAvailable: (access: EffectiveAccess | null, reader: HomeReader) => boolean;
   /**
    * The sizes this reader is offered, when they depend on who reads (Expiring documents: M only for a person who sees
    * only their own). Must keep `defaultSize`; `sizes` is the whole set, which a saved size is checked against here.
@@ -91,8 +94,8 @@ export const HOME_WIDGETS: HomeWidgetDefinition[] = [
     category: "FOR_ME",
     sizes: ["S", "M", "L"],
     defaultSize: "M",
-    // Logging one's own hours; whether they are counted at all is the widget's own read.
-    isAvailable: can("PEOPLE.ATTENDANCE", "EDIT"),
+    // Logging one's own hours, for a person whose hours are counted. The widget's own read still says so if not.
+    isAvailable: (access, reader) => can("PEOPLE.ATTENDANCE", "EDIT")(access) && reader.attendanceTracked !== false,
     Component: MyTimeWidget,
   },
   {
@@ -172,8 +175,8 @@ export const HOME_WIDGETS: HomeWidgetDefinition[] = [
 ];
 
 /** The widgets this reader may have, each with the sizes this reader is offered. */
-export const availableWidgets = (access: EffectiveAccess | null): HomeWidgetDefinition[] =>
-  HOME_WIDGETS.filter((widget) => widget.isAvailable(access)).map((widget) =>
+export const availableWidgets = (access: EffectiveAccess | null, reader: HomeReader = {}): HomeWidgetDefinition[] =>
+  HOME_WIDGETS.filter((widget) => widget.isAvailable(access, reader)).map((widget) =>
     widget.sizesFor ? { ...widget, sizes: widget.sizesFor(access) } : widget,
   );
 

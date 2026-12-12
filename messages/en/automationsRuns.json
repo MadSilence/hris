@@ -13,7 +13,7 @@
       "SCHEDULED": "Scheduled {count, number}",
       "DONE": "Done {count, number}"
     },
-    "outsideScope": "{count, plural, one {Plus # run you can't see.} other {Plus # runs you can't see.}}",
+    "outsideScope": "{count, plural, one {Plus # run you can’t see.} other {Plus # runs you can’t see.}}",
     "loadingMore": "Loading more runs",
     "emptyTitle": "No runs yet",
     "emptyDescription": "It runs the next time {trigger}.",
@@ -22,8 +22,8 @@
     "noMatch": "{chip, select, FAILED {No failed runs for “{query}”.} WAITING {No waiting runs for “{query}”.} SCHEDULED {No scheduled runs for “{query}”.} DONE {No done runs for “{query}”.} other {No runs for “{query}”.}}",
     "noMatchChip": "{chip, select, FAILED {No failed runs.} WAITING {No waiting runs.} SCHEDULED {No scheduled runs.} DONE {No done runs.} other {No runs.}}",
     "showAll": "Show all runs",
-    "errorTitle": "We couldn't load the runs",
-    "errorDescription": "The automation keeps running.",
+    "errorTitle": "We couldn’t load the runs",
+    "errorDescription": "The flow keeps running.",
     "chipName": {
       "ALL": "All",
       "FAILED": "Failed",
@@ -75,7 +75,7 @@
     "cancelled": "Run canceled",
     "pickerEmpty": "No one matches",
     "pickerLoading": "Loading people",
-    "errorTitle": "We couldn't load the run",
+    "errorTitle": "We couldn’t load the run",
     "status": {
       "DONE": "Done",
       "WAITING": "Waiting",
@@ -103,7 +103,7 @@
     "view": "View",
     "emptyTitle": "No versions yet",
     "emptyDescription": "A version is saved each time you turn it on or save changes.",
-    "errorTitle": "We couldn't load the versions"
+    "errorTitle": "We couldn’t load the versions"
   },
   "test": {
     "title": "Test run",
@@ -116,7 +116,7 @@
     "hintProcess": "A process completed in the last 30 days.",
     "hintPerson": "Someone it would run for.",
     "hintExample": "No requests in the last 30 days. Try it on a made-up one.",
-    "casesError": "We couldn't load the cases to try it on.",
+    "casesError": "We couldn’t load the cases to try it on.",
     "caseLabel": "{label} · {dates}",
     "question": "What does their manager do?",
     "questionApprover": "What does the approver do?",
@@ -127,12 +127,12 @@
       "DECLINES": "Declines",
       "NO_ANSWER": "No answer"
     },
-    "before": "Pick a request and their manager's answer, then run the test.",
+    "before": "Pick a request and their manager’s answer, then run the test.",
     "beforeNoApproval": "Pick a case, then run the test.",
     "run": "Run test",
     "running": "Running…",
     "result": "What would happen",
-    "error": "We couldn't run the test. Nothing was sent.",
+    "error": "We couldn’t run the test. Nothing was sent.",
     "startsIt": "Starts it: {trigger}",
     "outcome": {
       "wouldSendTo": "Would go to {names}",
@@ -153,9 +153,9 @@
       "skippedDeclined": "Skipped: only when declined",
       "skippedPath": "Skipped: only for {name}",
       "skippedOtherPath": "Skipped: only on another path",
-      "skippedCondition": "Skipped: its “Only if” doesn't hold for them",
+      "skippedCondition": "Skipped: its “Only if” doesn’t hold for them",
       "skippedForNow": "Skipped: it is set to “Skip for now”",
-      "notConnected": "Skipped: this step isn't connected yet",
+      "notConnected": "Skipped: this step isn’t connected yet",
       "noRecipient": "Skipped: there is nobody to send it to",
       "missingDetails": "Needs details before it can run",
       "missingPlaceholders": "No value for: {fields}",
@@ -184,8 +184,8 @@
     "sendDocumentToMe": "Send the document to me"
   },
   "person": {
-    "emptyTitle": "No automation runs",
-    "emptyDescription": "When an automation runs for this person, it shows here.",
-    "unnamed": "Untitled automation"
+    "emptyTitle": "No runs yet",
+    "emptyDescription": "When a flow runs for this person, it shows here.",
+    "unnamed": "Untitled flow"
   }
 }

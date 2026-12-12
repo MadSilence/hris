@@ -52,6 +52,39 @@ describe("a noddo message", () => {
     expect(screen.getByText("24 days").tagName).toBe("STRONG");
   });
 
+  it("opens a person's profile from their row, and leaves a row without an id as words", () => {
+    render(
+      noddo([
+        {
+          kind: "data",
+          block: {
+            kind: "people",
+            rows: [
+              { id: "u1", name: "Anna Smith", line: "Designer" },
+              { name: "Boris Ray", line: "Engineer" },
+            ],
+            total: 2,
+            hidden: 0,
+          },
+        },
+      ]),
+    );
+    expect(screen.getByRole("link", { name: /Anna Smith/ })).toHaveAttribute("href", "/organization/people/u1");
+    expect(screen.queryByRole("link", { name: /Boris Ray/ })).toBeNull();
+  });
+
+  it("leads a long list out through one button under it, not a link inside the card", () => {
+    const rows = Array.from({ length: 7 }, (_, i) => ({ id: `u${i}`, name: `Person ${i}`, avatarUrl: i === 0 ? "https://x/a.png" : null }));
+    render(
+      noddo([
+        { kind: "text", text: "**7 people** have no manager." },
+        { kind: "data", block: { kind: "people", rows, total: 7, hidden: 0, place: { kind: "people", href: "/organization/people?f=x" } } },
+      ]),
+    );
+    expect(screen.getByRole("link", { name: "Open in People" })).toHaveAttribute("href", "/organization/people?f=x");
+    expect(screen.queryByText(/Show all/)).toBeNull();
+  });
+
   it("draws a balance from the data, with one link to where it lives", () => {
     render(
       noddo([
@@ -95,5 +128,29 @@ describe("a noddo message", () => {
     render(noddo([card], new Date(Date.now() - 31 * 60 * 1000).toISOString()));
     expect(screen.getByText("This draft expired after 30 minutes. Data may have changed.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
+  });
+
+  it("words a proposal's card from the catalogue, its dates in the reader's short style", () => {
+    const year = new Date().getFullYear();
+    const card: AnswerBlock = {
+      kind: "change",
+      id: "c2",
+      proposalId: "p2",
+      state: "draft",
+      from: "",
+      title: { key: "title.timeOffRequest", values: { hasPolicy: "yes", policy: "Annual leave", name: "Ann Lee" } },
+      changes: [
+        { name: { key: "row.dates" }, from: "", to: { key: "value.date", values: { date: { dates: [`${year}-07-13`, `${year}-07-17`] } } } },
+        { name: { key: "row.duration" }, from: "", to: { key: "value.amount", values: { unit: "working", count: 1 } } },
+      ],
+      warnings: [{ key: "warning.alsoOff", values: { name: "Bob Ray", dates: { dates: [`${year}-07-14`, `${year}-07-14`] } } }],
+      verb: "send",
+    };
+    render(noddo([card]));
+    expect(screen.getByText("Request Annual leave for Ann Lee")).toBeInTheDocument();
+    expect(screen.getByText("Dates")).toBeInTheDocument();
+    expect(screen.getByText("13–17 Jul")).toBeInTheDocument();
+    expect(screen.getByText("1 working day")).toBeInTheDocument();
+    expect(screen.getByText("Also off: Bob Ray (14 Jul).")).toBeInTheDocument();
   });
 });

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Alert02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Banner } from "@/components/desact/alert";
@@ -23,6 +23,11 @@ import { isConflict } from "@/components/modules/settings/modules/general/compan
 import { ColorRings } from "@/components/modules/settings/modules/general/companyAppearance/components/ColorRings";
 import { LogoDropZone } from "@/components/modules/settings/modules/general/companyAppearance/components/LogoDropZone";
 import { AppearanceStage } from "@/components/modules/settings/modules/general/companyAppearance/components/AppearanceStage";
+
+/** "Saving…" stays at least this long: a save faster than the eye reads as a click that did nothing. */
+const MIN_SAVING_MS = 500;
+/** How long "Saved. Everyone … sees it now." stays before the line settles to "All changes are saved." */
+const SAVED_NOTE_MS = 4000;
 
 type Props = {
   appearance: CompanyAppearance;
@@ -75,6 +80,9 @@ export function AppearancePage({
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [codeInvalid, setCodeInvalid] = React.useState(false);
   const [justSaved, setJustSaved] = React.useState(false);
+  /** From the click until the save is answered and the minimum has passed; a second click meanwhile does nothing. */
+  const [holding, setHolding] = React.useState(false);
+  const holdingRef = React.useRef(false);
   const [fileName, setFileName] = React.useState<string | null>(null);
 
   const dirty = !sameAccent(accent, appearance.accent) || background !== appearance.background;
@@ -109,17 +117,31 @@ export function AppearancePage({
     setJustSaved(false);
   };
 
+  React.useEffect(() => {
+    if (!justSaved) return;
+    const timer = window.setTimeout(() => setJustSaved(false), SAVED_NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [justSaved]);
+
   const save = async () => {
+    if (holdingRef.current) return;
     if (codeInvalid) {
       setPickerOpen(true);
       return;
     }
     if (!dirty) return;
-    const saved = await onSave({
-      accent: accentToSave(accent),
-      ...(backgroundInDraft ? { background } : {}),
-      version,
-    }).catch(() => undefined);
+    holdingRef.current = true;
+    setHolding(true);
+    const [saved] = await Promise.all([
+      onSave({
+        accent: accentToSave(accent),
+        ...(backgroundInDraft ? { background } : {}),
+        version,
+      }).catch(() => undefined),
+      new Promise((resolve) => window.setTimeout(resolve, MIN_SAVING_MS)),
+    ]);
+    holdingRef.current = false;
+    setHolding(false);
     if (!saved) return;
     if (saved.version !== undefined) setVersion(saved.version);
     setBackgroundInDraft(false);
@@ -141,8 +163,9 @@ export function AppearancePage({
   const tried = accentHex(accent);
   const saveIsland = accentAttributes(accent);
 
+  const busy = saving || holding;
   const status = (() => {
-    if (saving) return <span className="whitespace-nowrap text-tertiary">{t("status.saving")}</span>;
+    if (busy) return <span className="whitespace-nowrap text-tertiary">{t("status.saving")}</span>;
     if (saveError && dirty) {
       return (
         <span role="alert" className="flex items-start gap-1.5 text-status-declined-text">
@@ -162,7 +185,14 @@ export function AppearancePage({
       );
     }
     if (dirty) return <span className="whitespace-nowrap text-tertiary">{t("status.dirty")}</span>;
-    if (justSaved) return <span className="whitespace-nowrap text-tertiary">{t("status.justSaved", { company: companyName })}</span>;
+    if (justSaved) {
+      return (
+        <span className="flex items-center gap-1.5 text-status-approved-text">
+          <Icon icon={CheckmarkCircle02Icon} size="sm" className="shrink-0 text-status-approved-icon" />
+          <span>{t("status.justSaved", { company: companyName })}</span>
+        </span>
+      );
+    }
     return <span className="whitespace-nowrap text-tertiary">{t("status.saved")}</span>;
   })();
 
@@ -225,7 +255,7 @@ export function AppearancePage({
         {canEdit ? (
           <div className="appearance-save">
             <span data-theme="light" data-accent={saveIsland["data-accent"]} style={saveIsland.style as React.CSSProperties | undefined} className="inline-flex">
-              <Button type="button" size="lg" onClick={() => void save()} loading={saving} loadingLabel={t("status.saving")}>
+              <Button type="button" size="lg" onClick={() => void save()} loading={busy} loadingLabel={t("status.saving")}>
                 {t("save")}
               </Button>
             </span>

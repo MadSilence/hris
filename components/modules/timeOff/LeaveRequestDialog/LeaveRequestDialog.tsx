@@ -44,7 +44,7 @@ import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { displayName } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
@@ -420,9 +420,11 @@ const LeaveRequestBody: React.FC<{
       <DialogTitle className="mt-6 font-heading text-leave-dates text-primary">
         {spanText(spanOf(request), { weekday: true })}
       </DialogTitle>
-      <p className="mt-1 text-card-title font-normal text-secondary">
-        {t("full.backOn", { date: shortDates.date(back, { weekday: true }) })}
-      </p>
+      {isHalfDayLeave(spanOf(request)) ? null : (
+        <p className="mt-1 text-card-title font-normal text-secondary">
+          {t("full.backOn", { date: shortDates.date(back, { weekday: true }) })}
+        </p>
+      )}
 
       {showsSteps ? (
         <ApprovalSteps data={data} me={me} meName={meUser ? displayName(meUser) : null} meAvatar={meUser?.avatarUrl} />

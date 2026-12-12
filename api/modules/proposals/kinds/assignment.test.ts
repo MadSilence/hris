@@ -12,6 +12,12 @@ jest.mock("@/api/modules/assignments/services/hrisAssignmentsService", () => ({
 jest.mock("@/api/modules/teams/services", () => ({ hrisTeamsService: { list: (...a: unknown[]) => listTeams(...a) } }));
 
 import { assignmentKind } from "./assignment";
+import { summaryInEnglish } from "../english";
+/** The card as its English reader sees it: the model, and an outside client. */
+const shownPreview = async (args: Parameters<typeof assignmentKind.preview>[0]) => {
+  const preview = await assignmentKind.preview(args);
+  return { ...preview, ...summaryInEnglish(preview) };
+};
 
 const args = { target: "team" as const, targetId: "t1", personIds: ["ann", "bob"], effectiveFrom: "2026-08-01" };
 const request = { targetType: "USER", targetPayload: { userIds: ["ann", "bob"] }, effectiveFrom: "2026-08-01" };
@@ -34,7 +40,7 @@ beforeEach(() => {
 describe("propose_assignment", () => {
   it("shows who is assigned and who is skipped, by name, from the module's own preview", async () => {
     preview.mockResolvedValue(dto());
-    const card = await assignmentKind.preview(args);
+    const card = await shownPreview(args);
     expect(preview).toHaveBeenCalledWith("/teams", "t1", request);
     expect(card.title).toBe("Assign Ann Lee to Platform");
     expect(card.changes).toEqual([{ name: "Ann Lee", from: "", to: "Platform" }]);
@@ -45,14 +51,14 @@ describe("propose_assignment", () => {
 
   it("is blocked when everyone picked would be skipped", async () => {
     preview.mockResolvedValue(dto({ toCreate: [] }));
-    expect((await assignmentKind.preview(args)).blocked).toBe("Nobody picked would be assigned to Platform.");
+    expect((await shownPreview(args)).blocked).toBe("Nobody picked would be assigned to Platform.");
   });
 
   it("goes stale when who is assigned changed", async () => {
     preview.mockResolvedValue(dto());
-    const before = (await assignmentKind.preview(args)).fingerprint;
+    const before = (await shownPreview(args)).fingerprint;
     preview.mockResolvedValue(dto({ toCreate: [], toSkip: [] }));
-    expect((await assignmentKind.preview(args)).fingerprint).not.toBe(before);
+    expect((await shownPreview(args)).fingerprint).not.toBe(before);
   });
 
   it("applies through the module's own apply", async () => {

@@ -5,7 +5,7 @@ summary: Ask for leave, see how many days it costs, follow the approval, and can
 audience: [employee, manager, admin]
 routes: ["/organization/people/*/time-off"]
 keywords: [vacation, leave, holiday, absence, days off, request, cancel, half day]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 Time off lives on your profile. Open your profile and go to the **Time off** tab. On the left you see your **Balances**, your **Upcoming** leave and a link to **All requests**; on the right, a month calendar with your leave and the public holidays.
@@ -26,7 +26,7 @@ Before you send, the window shows who the request **Goes to**, how many days you
 
 The count comes from your company's rules, not from the calendar alone:
 
-- Under a policy that counts working days, your days off and public holidays on your holiday calendar are skipped. A half-day holiday counts as half a day.
+- Under a policy that counts working days, your days off and public holidays on your holiday calendar are skipped, unless the policy charges public holidays. A half-day holiday counts as half a day.
 - Under a policy that counts calendar days, every day counts.
 - A request that runs past the date your balance renews is split: part comes from this period and part from the next, and the window shows both.
 

@@ -10,17 +10,14 @@ import { useUserFields } from "@/components/modules/organization/hooks/useUserFi
 import type { FieldDTO } from "@/models/user/fields";
 import type { ConditionBuilderProps } from "../../contracts";
 import { CompactPick, type PickOption } from "./chrome";
-import { AddConditionButton, ConditionCard, ConditionGroup, ConditionJoiner, PendingPick } from "@/components/audience/ConditionChrome";
+import { ConditionCard, PendingPick } from "@/components/audience/ConditionChrome";
 import { ConditionValue } from "./ConditionValue";
 import { ConditionSummaryList } from "./ConditionSummary";
 import { MatchCount } from "./MatchCount";
-import {
-  blankRow,
-  rowsFromSegment,
-  sameFilters,
-  segmentFromRows,
-  type ConditionRow,
-} from "./segmentRows";
+import { blankRow, sameFilters, segmentFromTree, treeFromSegment, type ConditionRow } from "./segmentRows";
+import { treeOfRows, type ConditionTree } from "./conditionTree";
+import { ConditionTreeEditor } from "./ConditionTreeEditor";
+import { MistNote } from "../parts/parts";
 
 /** The fields a condition can be about, as the People table offers them, with the caller's access applied. */
 export const useConditionFields = () => {
@@ -48,9 +45,9 @@ export const useFieldOptions = (catalog: AudienceField[]): PickOption[] => {
 };
 
 /**
- * The condition builder of automations over the People table's field catalogue, writing the `Segment` filter DSL: a
- * flat list that must all hold, no OR and no nesting — so "Poland or Lithuania" is one condition with "is any of".
- * The time-off and process "Only when" is a different DSL (`EventConditionBuilder`).
+ * The condition builder of automations over the People table's field catalogue, writing the `Segment`: conditions
+ * joined by And or Or, with dashed groups one level deep. A plain "and" list is written as flat `filters`; anything
+ * else as `group`. The time-off and process "Only when" is a different DSL (`EventConditionBuilder`).
  */
 export const ConditionBuilder: React.FC<
   ConditionBuilderProps & {
@@ -65,75 +62,72 @@ export const ConditionBuilder: React.FC<
   const t = useTranslations("automationsSettings");
   const { catalog, dtos, isLoading } = useConditionFields();
   const fieldOptions = useFieldOptions(catalog);
-  const [rows, setRows] = React.useState<ConditionRow[]>(() => {
-    const seeded = rowsFromSegment(value);
-    return seeded.length ? seeded : autoOpen ? [blankRow()] : [];
+  const [seed] = React.useState(() => {
+    const read = treeFromSegment(value);
+    if (read.tree.items.length === 0 && autoOpen) return { ...read, tree: treeOfRows([blankRow()]) };
+    return read;
   });
-  const [openRow, setOpenRow] = React.useState<number | null>(() => (autoOpen && rows[0] && !rows[0].key ? rows[0].id : null));
+  const [tree, setTree] = React.useState<ConditionTree<ConditionRow>>(seed.tree);
+  const [mixed, setMixed] = React.useState(!seed.exact);
   const emitted = React.useRef<typeof value>(value);
 
-  // A change from outside (Undo, another version) re-seeds the rows; our own echo does not.
+  // A change from outside (Undo, another version) re-seeds the tree; our own echo does not.
   React.useEffect(() => {
     if (!sameFilters(value, emitted.current)) {
       emitted.current = value;
-      setRows(rowsFromSegment(value));
+      const read = treeFromSegment(value);
+      setTree(read.tree);
+      setMixed(!read.exact);
     }
   }, [value]);
 
   if (readOnly) {
     return (
       <div className="flex flex-col gap-3">
-        <ConditionSummaryList filters={value?.filters ?? []} catalog={catalog} dtos={dtos} />
+        <ConditionSummaryList segment={value} catalog={catalog} dtos={dtos} />
         {count && <MatchCount count={count} />}
       </div>
     );
   }
 
-  const commit = (next: ConditionRow[]) => {
-    setRows(next);
-    const segment = segmentFromRows(next, value);
+  const commit = (next: ConditionTree<ConditionRow>) => {
+    setTree(next);
+    const segment = segmentFromTree(next, value);
     emitted.current = segment;
     onChange(segment);
   };
-  const patch = (id: number, changes: Partial<ConditionRow>) => commit(rows.map((r) => (r.id === id ? { ...r, ...changes } : r)));
-  const pickField = (id: number, key: string) => {
-    const field = catalog.find((f) => f.key === key);
-    patch(id, { key, op: field?.operators[0] ?? null, value: "", valueTo: "", values: [] });
-  };
-  const add = () => {
-    const row = blankRow();
-    setOpenRow(row.id);
-    setRows([...rows, row]);
-  };
-  const remove = (id: number) => {
-    const next = rows.filter((r) => r.id !== id);
-    commit(next);
-    if (next.length === 0) onEmpty?.();
-  };
-  const canAdd = rows.every((r) => r.key);
+  const firstBlank = seed.tree.items[0]?.kind === "row" && !seed.tree.items[0].row.key ? seed.tree.items[0].row.id : null;
 
   return (
     <div className="flex flex-col gap-3">
-      <ConditionGroup>
-        {rows.map((row, i) => (
-          <React.Fragment key={row.id}>
-            {i > 0 && <ConditionJoiner />}
-            <ConditionRowCard
-              row={row}
-              catalog={catalog}
-              dtos={dtos}
-              fieldOptions={fieldOptions}
-              loading={isLoading}
-              autoOpen={openRow === row.id}
-              narrow={narrow}
-              onPickField={(key) => pickField(row.id, key)}
-              onPatch={(changes) => patch(row.id, changes)}
-              onRemove={() => remove(row.id)}
-            />
-          </React.Fragment>
-        ))}
-        {canAdd && <AddConditionButton onClick={add}>{t("conditions.add")}</AddConditionButton>}
-      </ConditionGroup>
+      {mixed && <MistNote>{t("conditions.mixedNote")}</MistNote>}
+      <ConditionTreeEditor<ConditionRow>
+        tree={tree}
+        setLocal={setTree}
+        commit={commit}
+        blank={blankRow}
+        rowKey={(r) => r.id}
+        picked={(r) => Boolean(r.key)}
+        initialOpen={autoOpen ? firstBlank : null}
+        onEmpty={onEmpty}
+        renderRow={({ row, autoOpen: open, onChange: change, onRemove }) => (
+          <ConditionRowCard
+            row={row}
+            catalog={catalog}
+            dtos={dtos}
+            fieldOptions={fieldOptions}
+            loading={isLoading}
+            autoOpen={open}
+            narrow={narrow}
+            onPickField={(key) => {
+              const field = catalog.find((f) => f.key === key);
+              change({ ...row, key, op: field?.operators[0] ?? null, value: "", valueTo: "", values: [] });
+            }}
+            onPatch={(changes) => change({ ...row, ...changes })}
+            onRemove={onRemove}
+          />
+        )}
+      />
       {count && <MatchCount count={count} />}
     </div>
   );

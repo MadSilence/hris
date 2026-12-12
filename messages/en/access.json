@@ -206,7 +206,9 @@
       "gt": "Greater than",
       "gte": "≥",
       "lt": "Less than",
-      "lte": "≤"
+      "lte": "≤",
+      "is_empty": "Is empty",
+      "is_not_empty": "Is not empty"
     },
     "operatorWords": {
       "eq": "is",
@@ -224,7 +226,9 @@
       "gt": "greater than",
       "gte": "≥",
       "lt": "less than",
-      "lte": "≤"
+      "lte": "≤",
+      "is_empty": "is empty",
+      "is_not_empty": "is not empty"
     },
     "builder": {
       "includeInactive": "Also search non-active people",

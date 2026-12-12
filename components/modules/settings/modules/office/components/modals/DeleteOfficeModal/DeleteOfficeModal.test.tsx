@@ -91,4 +91,14 @@ describe("DeleteOfficeModal", () => {
     expect(onConfirmAction).not.toHaveBeenCalled();
     expect(onRequestCloseAction).not.toHaveBeenCalled();
   });
+
+  it("says how many assignment rules go with the office, and nothing when there are none", () => {
+    const impact = { name: "Berlin Office", peopleCount: 0, people: [], assignmentRuleCount: 2 };
+    const { rerender, props } = renderModal({ impact });
+
+    expect(screen.getByText("2 assignment rules will be removed.")).toBeInTheDocument();
+
+    rerender(<DeleteOfficeModal {...props} impact={{ ...impact, assignmentRuleCount: 0 }} />);
+    expect(screen.queryByText(/assignment rules? will be removed/i)).not.toBeInTheDocument();
+  });
 });

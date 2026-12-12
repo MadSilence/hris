@@ -17,15 +17,15 @@ Open **My profile** from your account menu and go to the **Attendance** tab, or 
 ## Log hours
 
 1. Press **Log hours**, or pick a day on the row — drag across several to log the same hours on each. Weekends, holidays and leave are skipped when you drag.
-2. Enter **From** and **To**. **Full day**, **Half day** and **1 hour** fill in a span that starts at your company's working-day start and runs for your normal day, half of it, or one hour.
-3. **+ Add time** adds another span to the same day — a morning and an afternoon with a break between. Each day gets every span.
+2. Enter **From** and **To**. **Full day**, **Half day** and **1 h** fill in a span that starts at your company's working-day start and runs for your normal day, half of it, or one hour.
+3. **Add time** adds another span to the same day — a morning and an afternoon with a break between. Each day gets every span.
 4. Add a **Note** if you like, and press the button, which says how much time you are logging (for example "Log 40 hours").
 
 Spans on the same day cannot overlap, and an entry cannot run past midnight — log a night shift as two entries on two dates. If any picked day would get overlapping time, nothing is logged and the form says which day.
 
 ## Copy a day
 
-Click a logged day, then **Copy to other days** and pick the days on the row. Each of them gets that day's entries, notes included.
+Click a logged day, then **Copy to other days** and pick the days on the row — only days with nothing logged yet can be picked. Each of them gets that day's entries, notes included.
 
 ## What counts as overtime
 
@@ -35,7 +35,7 @@ You can log time on any day, including weekends, public holidays and days of lea
 
 ## Change or delete an entry
 
-Click a logged day: its entries are listed in the card. Click an entry to change its times or note, or to delete it — a deleted entry can be brought back with **Undo** on the message that follows. The date of an entry cannot be changed: to move time to another day, delete it and log it again.
+Click a logged day: its entries are listed in the card. Click an entry to change its times or note, or press **Delete this time** — a deleted entry can be brought back with **Undo** on the message that follows. The date of an entry cannot be changed: to move time to another day, delete it and log it again.
 
 ## Days with no hours
 

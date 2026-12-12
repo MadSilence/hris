@@ -5,7 +5,7 @@ summary: How the inbox works, which notifications also arrive by email, and how 
 audience: [employee, manager, admin]
 routes: ["/inbox", "/preferences"]
 keywords: [notifications, inbox, email, digest, alerts, mute, unsubscribe]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 noddo tells you when something happens that concerns you: a request waiting for your decision, a task given to you, a change to your own record. Everything arrives in your **Inbox**, and some of it by email as well.
@@ -20,11 +20,11 @@ Open **Inbox** in the sidebar. The number beside it counts what arrived since yo
 
 Some notifications ask you to act. You can **Approve** or **Decline** a time-off request, or **Mark done** a task, right in the inbox. Once it is decided, wherever that happened, the buttons give way to the outcome.
 
-You are never told about something you did yourself.
+You are not told about something you did yourself. The exception is a change to the company's security, which its author also gets, as a receipt.
 
 ## Email
 
-Notifications that ask you to act, and those about your account's security, are emailed straight away. Updates that only tell you something are collected into one **Daily email** on working days. Every email links back to the notification in your inbox.
+Most notifications that ask you to act, and those about your account's security, are emailed straight away, and so is the answer to your own time-off request. Most updates that only tell you something are collected into one **Daily email** on working days, and a few stay in the inbox only. Every email links back to the notification in your inbox.
 
 ## Choosing what you hear about
 

@@ -24,6 +24,8 @@
     "restore": "Restore",
     "discard": "Discard",
     "keepEditing": "Keep editing",
+    "saveAndLeave": "Save and leave",
+    "leaveWithoutSaving": "Leave without saving",
     "clear": "Clear",
     "reset": "Reset",
     "submit": "Submit",

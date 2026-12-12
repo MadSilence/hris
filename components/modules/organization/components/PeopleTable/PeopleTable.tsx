@@ -75,14 +75,24 @@ export const PeopleGrid: React.FC<{
     [scrollRef],
   );
 
-  // The checkbox and Name paint the page behind themselves only while something is scrolled under them.
+  // The checkbox and Name paint the page behind themselves only while something is scrolled under them; the right
+  // edge fades while there is more of the table past it.
   useEffect(() => {
     const el = ownRef.current;
     if (!el) return;
-    const update = () => el.toggleAttribute("data-scrolled-x", el.scrollLeft > 0);
+    const update = () => {
+      el.toggleAttribute("data-scrolled-x", el.scrollLeft > 0);
+      el.toggleAttribute("data-more-x", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    };
     update();
     el.addEventListener("scroll", update, { passive: true });
-    return () => el.removeEventListener("scroll", update);
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    resize?.observe(el);
+    if (el.firstElementChild) resize?.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", update);
+      resize?.disconnect();
+    };
   }, []);
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);

@@ -3,15 +3,19 @@
     "close": "Close",
     "rename": "Rename {name}",
     "testRun": "Test run",
-    "saveDraft": "Save draft",
+    "discard": "Discard",
     "turnOn": "Turn on",
     "turnOff": "Turn off",
     "saveChanges": "Save changes",
     "edit": "Edit",
-    "loading": "Loading the automation",
+    "icon": "Icon",
+    "iconOption": "Icon {number}",
+    "name": "Name",
+    "notLive": "Changes not live yet · {state}",
+    "loading": "Loading the flow",
     "saveState": {
-      "saved": "All changes saved",
-      "unsaved": "Unsaved changes",
+      "saved": "Saved",
+      "unsaved": "Not saved",
       "saving": "Saving…"
     }
   },
@@ -28,7 +32,7 @@
     },
     "who": {
       "title": "Who it runs for",
-      "hint": "Pick the teams, offices or countries this automation works for."
+      "hint": "Pick the teams, offices or countries this flow works for."
     },
     "runs": {
       "title": "Run history",
@@ -53,7 +57,7 @@
     "new": "New"
   },
   "canvas": {
-    "label": "The automation's steps",
+    "label": "The flow’s steps",
     "keyboardHint": "Enter opens a step. Alt and the up or down arrow move it. Shift and F10 open its menu. Delete removes it.",
     "when": "When",
     "startsWhen": "Starts when",
@@ -105,7 +109,7 @@
   },
   "needs": {
     "trigger": "Choose what starts it",
-    "assignee": "Choose who it's for",
+    "assignee": "Choose who it’s for",
     "approver": "Choose who approves",
     "recipients": "Choose who gets it",
     "subject": "Add a subject",
@@ -132,7 +136,7 @@
     "menu": "Step actions",
     "duplicate": "Duplicate step",
     "skip": "Skip for now",
-    "unskip": "Don't skip",
+    "unskip": "Don’t skip",
     "remove": "Remove step",
     "removed": "Step removed",
     "processTrigger": "Process is completed",
@@ -143,11 +147,11 @@
     "example": "Example · nothing is sent",
     "collapse": "Hide the example",
     "expand": "Show the example",
-    "inbox": "In {name}'s inbox",
-    "email": "In {name}'s email",
-    "tasks": "In {name}'s tasks",
-    "timeOff": "In {name}'s time off",
-    "profile": "On {name}'s profile",
+    "inbox": "In {name}’s inbox",
+    "email": "In {name}’s email",
+    "tasks": "In {name}’s tasks",
+    "timeOff": "In {name}’s time off",
+    "profile": "On {name}’s profile",
     "withRole": "{place} · {role}",
     "someone": "someone",
     "emailFooter": "Sent by noddo on behalf of {company}",
@@ -158,9 +162,9 @@
     "nothingSent": "Nothing is sent at this step.",
     "waitingForDetails": "Who sees what shows up once the step has what it needs.",
     "role": {
-      "PERSON": "who it's about",
+      "PERSON": "who it’s about",
       "MANAGER": "the manager",
-      "MANAGERS_MANAGER": "the manager's manager",
+      "MANAGERS_MANAGER": "the manager’s manager",
       "DEPARTMENT_HEAD": "the department head",
       "ONBOARDING_MANAGER": "the onboarding manager",
       "ROLE": "a role",
@@ -178,53 +182,32 @@
     "addConditionFirst": "Add a condition to {path} to see who goes where."
   },
   "banners": {
-    "live": "This automation is on. Changes apply to runs that start after you save.",
-    "paused": "This automation is paused. Changes apply to runs that start after it is turned on again.",
-    "system": "noddo keeps this automation. You can see it, not change it.",
-    "version": "You're looking at v{number} from {date}.",
+    "live": "This flow is on. Your changes go live for runs that start after you save them.",
+    "paused": "This flow is paused. Your changes go live for runs that start after it is turned on again.",
+    "system": "noddo keeps this flow. You can see it, not change it.",
+    "version": "You’re looking at v{number} from {date}.",
     "backToCurrent": "Back to the current version",
     "needsDetails": "{count, plural, one {# step needs details before you can turn this on.} other {# steps need details before you can turn this on.}}",
     "needsDetailsToSave": "{count, plural, one {# step needs details before you can save.} other {# steps need details before you can save.}}",
     "showNext": "Show next"
-  },
-  "nameDialog": {
-    "title": "Name your automation",
-    "icon": "Icon",
-    "iconOption": "Icon {number}",
-    "iconHint": "We picked one from what starts it. Change it if you like.",
-    "name": "Name",
-    "counter": "{count}/{max}",
-    "suggested": "Suggested from the steps.",
-    "nameRequired": "Give it a name.",
-    "description": "Description",
-    "preview": "How it looks in the list",
-    "cancel": "Cancel",
-    "save": "Save",
-    "saveDraft": "Save draft"
-  },
-  "unsavedDialog": {
-    "title": "Save your changes?",
-    "body": "You changed {name}. Save the changes before you leave.",
-    "keepEditing": "Keep editing",
-    "saveAndLeave": "Save and leave"
   },
   "turnOnDialog": {
     "title": "Turn on {name}?",
     "runsForEveryone": "It runs for everyone.",
     "runsFor": "{count, plural, one {It runs for <b># person</b>.} other {It runs for <b># people</b>.}}",
     "runsForIn": "{count, plural, one {It runs for <b># person</b> in {places}.} other {It runs for <b># people</b> in {places}.}}",
-    "startsWithRequests": "It starts with new requests. Requests sent before today aren't affected.",
+    "startsWithRequests": "It starts with new requests. Requests sent before today aren’t affected.",
     "startsFromToday": "It starts from today. Nothing from before today is affected.",
     "hears": "{who} will get requests and notifications from it.",
     "hearsNobody": "Nobody gets a message from it.",
-    "notConnected": "{count, plural, one {# step isn't connected yet, so runs skip it: {steps}.} other {# steps aren't connected yet, so runs skip them: {steps}.}}",
+    "notConnected": "{count, plural, one {# step isn’t connected yet, so runs skip it: {steps}.} other {# steps aren’t connected yet, so runs skip them: {steps}.}}",
     "whoQuestion": "Who should it run for?",
     "volume": "This sends <b>{count, plural, one {# message} other {# messages}}</b> right away.",
     "volumeConfirm": "I understand, send them",
     "testFirst": "Test run first",
     "cancel": "Cancel",
     "confirm": "Turn on",
-    "failed": "We couldn't turn it on. Try again.",
+    "failed": "We couldn’t turn it on. Try again.",
     "volumeEach": "Each time it runs it sends <b>{count, plural, one {# message} other {# messages}}</b>.",
     "waiting": {
       "requests": {
@@ -260,19 +243,19 @@
     "moveHint": "Their next steps follow the new version.",
     "cancel": "Cancel",
     "save": "Save changes",
-    "failed": "We couldn't save your changes. Try again."
+    "failed": "We couldn’t save your changes. Try again."
   },
   "toasts": {
-    "draftSaved": "Draft saved",
     "changesSaved": "Changes saved",
-    "turnedOn": "Automation turned on",
-    "turnedOff": "Automation turned off",
-    "saveFailed": "We couldn't save your changes. Try again",
+    "changesDiscarded": "Changes discarded",
+    "turnedOn": "Flow turned on",
+    "turnedOff": "Flow turned off",
+    "saveFailed": "We couldn’t save your changes. Try again",
     "retry": "Retry",
-    "noRunsYet": "No runs yet — save it and turn it on first"
+    "noRunsYet": "No runs yet — turn it on first"
   },
   "loadError": {
-    "title": "We couldn't load this automation",
+    "title": "We couldn’t load this flow",
     "body": "It keeps running as it was.",
     "retry": "Try again",
     "back": "Back to Agents & flows"
@@ -281,12 +264,12 @@
     "title": "noddo AI",
     "intro": "Describe a change, noddo drafts it.",
     "you": "You",
-    "notConnected": "noddo AI isn't connected yet. Start from a template or from scratch — your text is kept.",
+    "notConnected": "noddo AI isn’t connected yet. Start from a template or from scratch — your text is kept.",
     "draftedLabel": "Drafted by AI — review before turning on",
     "changed": "{count, plural, one {Changed # step} other {Changed # steps}}",
     "undo": "Undo",
-    "error": "We couldn't make this change. Your automation is safe and nothing changed.",
-    "draftError": "We couldn't draft it. Your text is still here.",
+    "error": "We couldn’t make this change. Your flow is safe and nothing changed.",
+    "draftError": "We couldn’t draft it. Your text is still here.",
     "tryAgain": "Try again",
     "composerLabel": "Ask noddo AI for a change",
     "composerPlaceholder": "Ask for a change",

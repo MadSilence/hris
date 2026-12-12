@@ -9,20 +9,37 @@ import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Field, FieldStack, GreyLine, Hint, MistNote, WindowSection } from "../parts/parts";
 import { ConditionLine } from "../conditions/ConditionSummary";
 import { useConditionFields } from "../conditions/ConditionBuilder";
+import { rowToFilter, treeFromSegment, type ConditionRow } from "../conditions/segmentRows";
+import type { Joiner } from "../conditions/conditionTree";
 import type { TriggerPartProps } from "./triggerPartProps";
 
-/** Who it runs for in one line: "Department is Engineering and Office is Vilnius", or everyone. */
+/** Who it runs for in one line: "Department is Engineering and Office is Vilnius", or everyone; a nested group in brackets. */
 export const WhoLine: React.FC<{ definition: TriggerPartProps["definition"] }> = ({ definition }) => {
   const t = useTranslations("automationsSettings");
   const { catalog, dtos } = useConditionFields();
-  const filters = definition.conditions?.filters ?? [];
-  if (filters.length === 0) return <>{t("who.everyone")}</>;
+  const { tree } = treeFromSegment(definition.conditions ?? null);
+  if (tree.items.length === 0) return <>{t("who.everyone")}</>;
+  const word = (j: Joiner) => ` ${j === "OR" ? t("conditions.orLower") : t("conditions.andLower")} `;
+  const line = (row: ConditionRow) => <ConditionLine filter={rowToFilter(row)} catalog={catalog} dtos={dtos} />;
   return (
     <>
-      {filters.map((f, i) => (
-        <React.Fragment key={`${f.field}-${i}`}>
-          {i > 0 && ` ${t("conditions.andLower")} `}
-          <ConditionLine filter={f} catalog={catalog} dtos={dtos} />
+      {tree.items.map((item, i) => (
+        <React.Fragment key={item.kind === "row" ? `r${item.row.id}` : `g${item.group.id}`}>
+          {i > 0 && word(tree.joiner)}
+          {item.kind === "row" ? (
+            line(item.row)
+          ) : (
+            <>
+              {"("}
+              {item.group.rows.map((row, k) => (
+                <React.Fragment key={row.id}>
+                  {k > 0 && word(item.group.joiner)}
+                  {line(row)}
+                </React.Fragment>
+              ))}
+              {")"}
+            </>
+          )}
         </React.Fragment>
       ))}
     </>

@@ -8,8 +8,9 @@ import { formatterFor, useNumberFormat } from "./chartFormat";
 import { ChartFigure, ChartTooltip, useCategoryLabel, useChartWidth, type HoverPoint } from "./chartParts";
 
 /**
- * Names side by side, from the biggest: name · bar · value, the leader in the accent and the rest grey. The total
- * stands above the values when the parts add up to it. The caller folds the rows ({@link foldRows}).
+ * Names side by side, from the biggest: name · bar · value, the biggest named group in the accent and the rest grey.
+ * "Other" is never the leader, however big: it is not a group anyone can act on. The total stands above the values
+ * when the parts add up to it. The caller folds the rows ({@link foldRows}).
  */
 export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?: string }> = ({
   data,
@@ -25,7 +26,7 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
   if (!series) return null;
   const rows = data.categories.slice(0, CHART_SIZES[size].rows);
   const max = Math.max(0, ...series.values.map((v) => v.value ?? 0));
-  const leader = leaderIndex(series.values);
+  const leader = leaderIndex(series.values.map((v, i) => (rows[i]?.folded !== undefined ? { value: null, suppressed: false } : v)));
   const labelWidth = size === "widget" ? "w-[110px]" : "w-[150px]";
 
   return (
@@ -62,7 +63,14 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
                 style={{ width: `${share * 100}%` }}
               />
             </span>
-            <ChartFigure value={value} format={write} className="w-[52px] shrink-0 text-label text-primary" />
+            <ChartFigure
+              value={value}
+              format={write}
+              className={cn(
+                "w-[52px] shrink-0",
+                size === "window" ? "text-body font-medium text-accent-text" : "text-label text-primary",
+              )}
+            />
           </div>
         );
       })}

@@ -13,7 +13,11 @@ import {
 import { Icon } from "./icon";
 import { NodRing } from "./nod";
 
-/* Toasts: at most one text action (Undo, Retry); bottom left, five seconds. Past tense, at most six words. */
+/*
+ * Toasts: at most one text action (Undo, Retry); bottom left, five seconds. Past tense, at most six words.
+ * One line that hugs its words — icon · text · the action right after the text · × — so the action reads as part of
+ * the sentence, not a button floating at the far edge.
+ */
 // The region and close labels are sonner's English defaults otherwise ("Notifications alt+T", "Close toast").
 const Toaster = ({ ...props }: ToasterProps) => {
   const t = useTranslations("common");
@@ -37,16 +41,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "group flex w-[356px] items-start gap-3 rounded-popover border border-divider bg-overlay px-4 py-3 text-body text-primary shadow-popover",
-          content: "min-w-0 flex-1",
+            "group flex !w-fit max-w-[420px] items-start gap-2.5 rounded-popover border border-divider bg-overlay py-3 pr-1.5 pl-3 text-body text-primary shadow-popover",
+          content: "min-w-0",
           title: "font-medium",
           description: "mt-1 text-hint text-tertiary select-all",
           icon: "mt-px",
           actionButton:
-            "ml-auto shrink-0 rounded-control px-2 py-1 text-body font-medium text-accent-text hover:bg-accent-subtle",
+            "-my-1 shrink-0 rounded-control px-2 py-1 text-body font-medium text-accent-text hover:bg-accent-subtle",
           cancelButton: "shrink-0 rounded-control px-2 py-1 text-body text-secondary hover:bg-mist",
           closeButton:
-            "!static order-last ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-control !border-0 !bg-transparent text-tertiary hover:!bg-mist hover:text-primary",
+            "!static order-last -my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control !border-0 !bg-transparent !transform-none text-tertiary hover:!bg-mist hover:text-primary",
         },
       }}
       {...props}

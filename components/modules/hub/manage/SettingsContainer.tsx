@@ -4,7 +4,6 @@ import * as React from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Checkbox } from "@/components/desact/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { Switch } from "@/components/desact/switch";
 import type { HubSettings, HubSettingsWrite } from "@/models/hub";
@@ -30,14 +29,22 @@ export const applySettingsWrite = (settings: HubSettings, write: HubSettingsWrit
   },
 });
 
-const Row: React.FC<{ label: string; hint: string; children: React.ReactNode; htmlFor?: string }> = ({ label, hint, children, htmlFor }) => (
-  <div className="flex min-h-[34px] items-center justify-between gap-6">
+const Row: React.FC<{ label: string; hint?: string; children: React.ReactNode; htmlFor?: string }> = ({ label, hint, children, htmlFor }) => (
+  <div className="flex items-center justify-between gap-6 border-t border-divider px-5 py-4 first:border-t-0">
     <label htmlFor={htmlFor} className="flex min-w-0 flex-col">
-      <span className="text-label text-primary">{label}</span>
-      <span className="text-hint text-tertiary">{hint}</span>
+      <span className="text-body font-medium text-primary">{label}</span>
+      {hint ? <span className="text-label font-normal text-tertiary">{hint}</span> : null}
     </label>
     {children}
   </div>
+);
+
+/** One block of the page: its name in the left column, its controls in a card on the right. */
+const Block: React.FC<{ heading: React.ReactNode; children?: React.ReactNode }> = ({ heading, children }) => (
+  <section className="grid grid-cols-[240px_minmax(0,832px)] gap-12">
+    <div className="pt-4">{heading}</div>
+    {children ? <div className="flex flex-col rounded-card border border-divider bg-card shadow-card">{children}</div> : <div />}
+  </section>
 );
 
 /**
@@ -70,38 +77,38 @@ export const SettingsContainer: React.FC = () => {
   const peopleIds = (s?.editors.people ?? []).map((p) => p.id);
 
   return (
-    <ManageFrame>
-      <div className="flex max-w-[720px] flex-col">
+    <ManageFrame tabsAside={s ? <span className="text-hint text-disabled">{t("settings.autosave")}</span> : null}>
+      <div className="flex flex-col gap-8">
         {settings.isLoading ? (
           <LoadingBlock skeleton={<SkeletonRows count={6} height="h-12" />} />
         ) : settings.isError || !s ? (
           <HubLoadError error={settings.error} title={t("settings.error")} onRetry={() => void settings.refetch()} />
         ) : (
           <>
-            <section className="flex flex-col gap-4 pb-8">
-              <HubHeading>{t("settings.editors")}</HubHeading>
-              {/* The roles that always stay are chips without ×, then the people and roles added here. */}
-              <div className="flex min-h-[42px] flex-wrap items-center gap-1.5 rounded-control border border-strong bg-card px-2 py-1.5 transition-[border-color,box-shadow] hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
-                {fixedRoles.map((role) => (
-                  <span key={role.id} className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-mist pr-1.5 pl-1 text-hub-small text-primary">
-                    <PersonAvatar person={{ name: role.name, avatarUrl: null }} size={20} />
-                    {role.name}
-                  </span>
-                ))}
-                <div className="min-w-48 flex-1 [&>div]:min-h-7 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div]:shadow-none">
-                  <HubPeopleField
-                    ariaLabel={t("settings.addEditor")}
-                    placeholder={t("settings.addEditor")}
-                    value={{ roleIds: editableRoleIds, userIds: peopleIds }}
-                    onChange={(next) => void save({ editorRoleIds: [...next.roleIds, ...fixedRoles.map((r) => r.id)], editorUserIds: next.userIds })}
-                  />
+            {/* Only the people and roles here post and edit, always for the whole company. */}
+            <Block heading={<HubHeading>{t("settings.editors")}</HubHeading>}>
+              <div className="px-5 py-4">
+                {/* The roles that always stay are chips without ×, then the people and roles added here. */}
+                <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-control border border-field bg-card px-1.5 py-1 transition-[border-color,box-shadow] hover:bg-subtle focus-within:border-accent focus-within:shadow-focus">
+                  {fixedRoles.map((role) => (
+                    <span key={role.id} className="inline-flex h-6.5 items-center gap-1.5 rounded-pill bg-mist pr-2.5 pl-0.75 text-label text-primary">
+                      <PersonAvatar person={{ name: role.name, avatarUrl: null }} size={20} />
+                      {role.name}
+                    </span>
+                  ))}
+                  <div className="min-w-48 flex-1 [&>div]:min-h-7 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div]:shadow-none">
+                    <HubPeopleField
+                      ariaLabel={t("settings.addEditor")}
+                      placeholder={t("settings.addEditor")}
+                      value={{ roleIds: editableRoleIds, userIds: peopleIds }}
+                      onChange={(next) => void save({ editorRoleIds: [...next.roleIds, ...fixedRoles.map((r) => r.id)], editorUserIds: next.userIds })}
+                    />
+                  </div>
                 </div>
               </div>
-              <p className="text-hint text-tertiary">{t("settings.editorsHint")}</p>
-            </section>
+            </Block>
 
-            <section className="flex flex-col gap-4 border-t border-divider py-8">
-              <HubHeading>{t("settings.mustRead")}</HubHeading>
+            <Block heading={<HubHeading>{t("settings.mustRead")}</HubHeading>}>
               <Row label={t("settings.remind")} hint={t("settings.remindHint")}>
                 <Select
                   value={s.reminderDaysBefore === null ? "never" : String(s.reminderDaysBefore)}
@@ -130,38 +137,35 @@ export const SettingsContainer: React.FC = () => {
               <Row label={t("settings.onboarding")} hint={t("settings.onboardingHint")} htmlFor="hub-onboarding">
                 <Switch id="hub-onboarding" aria-label={t("settings.onboardingName")} checked={s.onboardingTask} onCheckedChange={(v) => void save({ onboardingTask: v })} />
               </Row>
-            </section>
+            </Block>
 
-            <section className="flex flex-col gap-4 border-t border-divider pt-8">
-              <div className="flex items-center justify-between">
-                <HubHeading>{t("settings.celebrations")}</HubHeading>
-                <Switch
-                  aria-label={t("settings.showCelebrations")}
-                  checked={s.celebrations.enabled}
-                  onCheckedChange={(v) => void save({ celebrationsEnabled: v })}
-                />
-              </div>
+            <Block
+              heading={
+                <span className="flex items-center gap-3">
+                  <HubHeading>{t("settings.celebrations")}</HubHeading>
+                  <Switch
+                    aria-label={t("settings.showCelebrations")}
+                    checked={s.celebrations.enabled}
+                    onCheckedChange={(v) => void save({ celebrationsEnabled: v })}
+                  />
+                </span>
+              }
+            >
               {/* Off, the kinds are not offered at all. */}
-              {s.celebrations.enabled && (
-                <div className="flex flex-wrap items-center gap-6">
-                  {(
+              {s.celebrations.enabled
+                ? (
                     [
-                      ["celebrateBirthdays", "birthdays", t("settings.birthdays")],
-                      ["celebrateAnniversaries", "anniversaries", t("settings.anniversaries")],
-                      ["celebrateJoiners", "joiners", t("settings.joiners")],
+                      ["celebrateBirthdays", "birthdays", t("settings.birthdays"), t("settings.celebrationsHint")],
+                      ["celebrateAnniversaries", "anniversaries", t("settings.anniversaries"), undefined],
+                      ["celebrateJoiners", "joiners", t("settings.joiners"), undefined],
                     ] as const
-                  ).map(([write, read, label]) => (
-                    <label key={write} className="flex items-center gap-2 text-body text-primary">
-                      <Checkbox checked={s.celebrations[read]} onCheckedChange={(v) => void save({ [write]: v === true })} />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              )}
-              <p className="text-hint text-tertiary">{t("settings.celebrationsHint")}</p>
-            </section>
-
-            <p className="mt-6 text-hint text-tertiary">{t("settings.autosave")}</p>
+                  ).map(([write, read, label, hint]) => (
+                    <Row key={write} label={label} hint={hint} htmlFor={`hub-${read}`}>
+                      <Switch id={`hub-${read}`} checked={s.celebrations[read]} onCheckedChange={(v) => void save({ [write]: v })} />
+                    </Row>
+                  ))
+                : null}
+            </Block>
           </>
         )}
       </div>

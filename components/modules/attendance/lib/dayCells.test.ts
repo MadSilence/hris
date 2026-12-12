@@ -1,5 +1,5 @@
 import type { AttendanceLogDay } from "@/models/attendance";
-import { dayLook, weeksOf, withoutEntries, workingDaysIn } from "./dayCells";
+import { dayLook, holidayRun, offersPlus, weeksOf, withoutEntries, workingDaysIn, workweekSpan } from "./dayCells";
 
 const day = (date: string, over: Partial<AttendanceLogDay> = {}): AttendanceLogDay => ({
   date,
@@ -64,7 +64,7 @@ describe("weeksOf", () => {
     ], "2026-12-10");
 
     const [band, after] = weeks[0].cells;
-    expect(band).toMatchObject({ kind: "band", name: "Annual leave", holiday: false });
+    expect(band).toMatchObject({ kind: "band", name: "Annual leave" });
     expect(band.kind === "band" && band.days).toHaveLength(3);
     expect(after).toMatchObject({ kind: "day", look: "logged" });
   });
@@ -105,5 +105,44 @@ describe("withoutEntries", () => {
   it("leaves the days untouched when nothing is held", () => {
     const days = [day("2026-12-28", { loggedMinutes: 180, entries: [entry("a", 180)] })];
     expect(withoutEntries(days, new Set())).toBe(days);
+  });
+});
+
+describe("holidays", () => {
+  const holiday = (date: string, name: string) => day(date, { holiday: name, workingDay: false, normMinutes: 0, expected: false });
+
+  it("a holiday is a day off, not a band", () => {
+    const weeks = weeksOf([holiday("2026-11-30", "St Andrew’s Day")], "2026-12-10");
+    expect(weeks[0].cells[0]).toMatchObject({ kind: "day", look: "off" });
+  });
+
+  it("names a run of holidays once each, from its first day to its last", () => {
+    const days = [day("2026-11-27"), holiday("2026-11-30", "St Andrew’s Day"), holiday("2026-12-01", "National Day")];
+    expect(holidayRun(days, "2026-12-01")).toEqual({
+      from: "2026-11-30", to: "2026-12-01", names: ["St Andrew’s Day", "National Day"],
+    });
+    expect(holidayRun(days, "2026-11-27")).toBeNull();
+  });
+});
+
+describe("workweekSpan", () => {
+  it("covers Monday to Friday of the week, not its weekend", () => {
+    const [first, second] = weeksOf([
+      weekend("2026-11-15"),
+      day("2026-11-16"), day("2026-11-17"), day("2026-11-18"), day("2026-11-19"), day("2026-11-20"),
+      weekend("2026-11-21"), weekend("2026-11-22"),
+    ], "2026-12-10");
+    expect(workweekSpan(first)).toBeNull();
+    expect(workweekSpan(second)).toEqual({ start: 0, span: 5 });
+  });
+});
+
+describe("offersPlus", () => {
+  it("offers the + on a past day with no hours, owed or not, and nowhere else", () => {
+    expect(offersPlus("missing")).toBe(true);
+    expect(offersPlus("quiet")).toBe(true);
+    expect(offersPlus("future")).toBe(false);
+    expect(offersPlus("logged")).toBe(false);
+    expect(offersPlus("off")).toBe(false);
   });
 });

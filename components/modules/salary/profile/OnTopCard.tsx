@@ -34,6 +34,7 @@ export function OnTopCard({
   extras,
   yearly,
   canEdit,
+  canAdd,
   onAdd,
   onEdit,
   onRemove,
@@ -42,6 +43,7 @@ export function OnTopCard({
   extras: SalaryExtraDTO[];
   yearly: Money[];
   canEdit: boolean;
+  canAdd: boolean;
   onAdd: () => void;
   onEdit: (extra: SalaryExtraDTO) => void;
   onRemove: (extra: SalaryExtraDTO) => void;
@@ -60,7 +62,7 @@ export function OnTopCard({
             <b className="text-body font-semibold text-primary tabular-nums">{money(total)}</b> {t("per.YEAR")}
           </span>
         ))}
-        {canEdit ? (
+        {canAdd ? (
           <Button type="button" variant="ghost" size="sm" glyph="add" className="text-secondary" onClick={onAdd}>
             {t("onTop.add")}
           </Button>

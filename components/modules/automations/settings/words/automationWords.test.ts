@@ -92,7 +92,7 @@ describe("the words of an automation", () => {
 
   it("names an assignment by what changes with each person, and a split by its paths", () => {
     expect(words.stepTitle({ id: "s1", type: "ASSIGN", assignableType: "PUBLIC_HOLIDAY_CALENDAR", relation: "OFFICE_CALENDAR" })).toBe(
-      "Their office's calendar",
+      "Their office’s calendar",
     );
     const split: StepSpec = { id: "s2", type: "SPLIT", question: "Which office are they in?", paths: [{ id: "p1", name: "Warsaw", steps: [] }, { id: "p2", name: "Vilnius", steps: [] }] };
     expect(words.stepTitle(split)).toBe("Which office are they in?");

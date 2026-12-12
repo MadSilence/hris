@@ -28,6 +28,7 @@ import {
   proposeAttendanceEntry,
   proposeProfileUpdate,
   proposeReport,
+  proposeTask,
   proposeTimeOffDecision,
   proposeTimeOffRequest,
 } from "./propose";
@@ -64,6 +65,7 @@ export const OPERATIONS: readonly Operation[] = [
   proposeAssignment,
   proposeAttendanceEntry,
   proposeReport,
+  proposeTask,
 ] as readonly Operation[];
 
 export const operationsFor = (door: Door): readonly Operation[] => OPERATIONS.filter((o) => o.doors.includes(door));

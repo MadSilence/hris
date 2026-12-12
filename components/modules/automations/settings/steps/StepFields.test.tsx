@@ -84,9 +84,9 @@ describe("StepFields", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Due" }), { target: { value: "10" } });
     expect(seen.step.dueDays).toBe(10);
     fireEvent.focus(screen.getByRole("combobox", { name: "Assignee" }));
-    fireEvent.click(within(screen.getByRole("listbox")).getByText("Their manager's manager"));
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Their manager’s manager"));
     expect(seen.step.assignee).toEqual({ kind: "MANAGERS_MANAGER" });
-    expect(screen.getByText("If there's no one to assign, the step fails and the run tells you why.")).toBeInTheDocument();
+    expect(screen.getByText("If there’s no one to assign, the step fails and the run tells you why.")).toBeInTheDocument();
   });
 
   it("Ask for approval: what happens with no answer, and the daily reminder", () => {
@@ -137,7 +137,7 @@ describe("StepFields", () => {
     expect(seen.step).toMatchObject({ assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: null, relation: null });
     const which = screen.getByLabelText("Which");
     const names = within(which).getAllByRole("option").map((o) => o.textContent);
-    expect(names.slice(1, 4)).toEqual(["Their office's calendar", "Their country's calendar", "Their legal entity's calendar"]);
+    expect(names.slice(1, 4)).toEqual(["Their office’s calendar", "Their country’s calendar", "Their legal entity’s calendar"]);
     expect(names.slice(4)).toEqual(["Lithuania", "Poland"]);
     fireEvent.change(which, { target: { value: "rel:COUNTRY_CALENDAR" } });
     expect(seen.step).toMatchObject({ relation: "COUNTRY_CALENDAR", assignableId: null });

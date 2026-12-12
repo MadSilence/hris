@@ -780,7 +780,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ? t("presenter.roleAccessChanged.withActor", { ...args, actor: who })
           : t("presenter.roleAccessChanged.withoutActor", args)),
         icon: Alert02Icon,
-        href: roleId ? `/settings/people/roles/${roleId}` : null,
+        href: roleId ? `/settings/people/roles/${roleId}?tab=${args.what === "fieldAccess" ? "field-access" : "permissions"}` : null,
       };
     }
     case "ACCOUNT_LOCKED": {

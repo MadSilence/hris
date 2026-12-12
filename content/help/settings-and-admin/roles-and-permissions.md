@@ -5,7 +5,7 @@ summary: How roles decide what each person can open and change, over whom, and w
 audience: [admin]
 routes: ["/settings/people/roles", "/settings/people/roles/*"]
 keywords: [roles, permissions, access, scope, field access, admin, system owner, rights]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 Everything a person can do in noddo comes from the roles they hold. You manage roles in Settings under **Employee roles & access**, or go straight to [Roles and permissions](/settings/people/roles).
@@ -42,7 +42,7 @@ Changes are collected as you go. Select **Review & Save** to see them all before
 
 ## Field access
 
-The **Field access** tab decides which profile fields the role can see and edit: for the person's **Own** profile, their **Direct reports**, and the **Whole company**. A field the role cannot see is simply left out for its holders, in profiles, lists and exports alike. First and last name are always visible. Fields marked **Sensitive** are never granted automatically.
+The **Field access** tab decides which profile fields the role can see and edit: for the person's **Own** profile, their **Direct reports**, and the **Whole company**. A field the role cannot see is simply left out for its holders, in profiles, lists and exports alike. First and last name are always visible. Fields marked **Sensitive** are never granted automatically, and people without access to one see a placeholder instead of its value.
 
 ## Giving roles to people
 

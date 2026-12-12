@@ -38,6 +38,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TreePage, TreeSection } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { firstNameOf, hubIcon, IconTile, PersonAvatar, ProgressBar, TruncatedTitle, useHubDates } from "../../shared";
@@ -119,7 +120,11 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
         <Link href={`/hub/manage/pages/${page.id}/edit`} className="flex min-w-0 text-body text-primary no-underline hover:underline">
           <TruncatedTitle title={page.title || t("manage.untitled")} />
         </Link>
-        {page.status !== "PUBLISHED" && <span className="shrink-0 text-hint text-tertiary">{t(`manage.pageStatus.${page.status}`)}</span>}
+        {page.status === "DRAFT" ? (
+          <StatusBadge status="draft" label={t("manage.pageStatus.DRAFT")} />
+        ) : page.status !== "PUBLISHED" ? (
+          <span className="shrink-0 text-hint text-tertiary">{t(`manage.pageStatus.${page.status}`)}</span>
+        ) : null}
       </span>
       <span className={cn(OWNER, "text-body text-secondary")}>
         {page.owner && (

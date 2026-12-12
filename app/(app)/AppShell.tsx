@@ -33,12 +33,12 @@ import ImpersonationProvider, {
   useImpersonationContext,
 } from "@/components/providers/ImpersonationProvider/ImpersonationProvider";
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
-import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
+import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
 import CompanyDataProvider, { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useUnreadNotificationsCount } from "@/components/modules/notifications/hooks/useUnreadNotificationsCount";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
-import { useWelcome } from "@/components/modules/firstRun/hooks";
+import { useUserSettings, useWelcome } from "@/components/modules/firstRun/hooks";
 import { OpenSearchFromLink, QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
@@ -67,7 +67,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const { data: unreadCount } = useUnreadNotificationsCount();
   const { data: welcome } = useWelcome();
   const { isImpersonating } = useImpersonationContext();
-  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const stopImpersonation = useStopImpersonation();
+  const userSettings = useUserSettings();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const openSearch = useCallback(() => setIsSearchOpen(true), []);
   useQuickSearchShortcut(openSearch);
@@ -105,8 +106,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   // hidden loses its label too.
   const allTopItems: (NavItem & { resources?: ResourceCode[]; widerThanSelf?: boolean; action?: AccessAction })[] = [
     { label: t("menu.home"), href: "/dashboard", icon: Home01Icon },
-    // The full-page AI, always in the accent.
-    { label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true },
+    // The full-page AI, always in the accent; gone where there is no assistant for this person.
+    ...(assistantShown ? [{ label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true }] : []),
     { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
     // Where tasks assigned to me land, a preboarding's included once the person registers. Everyone has one.
     { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon, group: "personal" },
@@ -124,18 +125,18 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     // The company's attendance, for those who manage it (MANAGE). Everybody logs their own time on
     // their profile; the overview is not theirs to see.
     { label: t("menu.attendance"), href: "/attendance", icon: Clock01Icon, resources: ["PEOPLE.ATTENDANCE"], action: "MANAGE", group: "company" },
-    // Everyone's pay: the salary right, reaching past oneself — one's own salary is on one's profile.
-    { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
-    { label: t("menu.reports"), href: "/reports", icon: Analytics01Icon, resources: ["REPORTS.REPORT"], group: "company" },
     // The company hub: everybody reads it; what each person sees is each item's audience.
     { label: t("menu.hub"), href: "/hub", icon: Megaphone01Icon, group: "company" },
     // Everyone's documents only for those whose view of people's documents reaches past
     // themselves; an employee's own are on their profile.
     { label: t("menu.documents"), href: "/documents", icon: File01Icon, resources: ["PEOPLE.DOCUMENTS"], widerThanSelf: true, group: "company" },
     { label: t("menu.processes"), href: "/processes", icon: WorkflowSquare03Icon, resources: ["PEOPLE.LIFECYCLE_PROCESSES"], group: "company" },
+    // Everyone's pay: the salary right, reaching past oneself — one's own salary is on one's profile.
+    { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
     // Performance reviews: everybody's — anybody may have a review to write or to read.
     // Overview sends somebody who does not run cycles on to My Reviews.
     { label: t("menu.reviews"), href: "/reviews", icon: StarIcon, group: "company" },
+    { label: t("menu.reports"), href: "/reports", icon: Analytics01Icon, resources: ["REPORTS.REPORT"], group: "company" },
     // Viewers see the list without actions.
     { label: t("menu.automations"), href: "/automations", icon: FlashIcon, resources: ["SETTINGS.AUTOMATIONS"], group: "company" },
   ];
@@ -193,8 +194,10 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         company={company}
         onSearch={openSearch}
         onSignOut={handleSignOut}
-        // An impersonated session's password is the subject's, and not the actor's to change.
-        onChangePassword={isImpersonating ? undefined : () => setIsChangePasswordOpen(true)}
+        showTimeOff={canAccess({ access, resource: "PEOPLE.TIME_OFF", action: "VIEW" })}
+        // Only for a person whose hours are counted: otherwise the tab has nothing of theirs to show.
+        showAttendance={canAccess({ access, resource: "PEOPLE.ATTENDANCE", action: "VIEW" }) && userSettings.data?.attendanceTracked !== false}
+        onBackToMyAccount={isImpersonating ? () => stopImpersonation.mutate() : undefined}
         // Skipping the welcome never asks again; this is the offer to come back to a field left blank.
         showFinishProfile={Boolean(welcome?.outstanding) && !isImpersonating}
       />
@@ -238,11 +241,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       </div>
 
       <QuickSearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} appPages={appPages}/>
-
-      <ChangePasswordModal
-        open={isChangePasswordOpen}
-        onCloseAction={() => setIsChangePasswordOpen(false)}
-      />
 
       {/* "Confirm it is you" — one dialog for every sensitive operation. */}
       <StepUpDialog/>

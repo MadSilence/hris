@@ -1,0 +1,512 @@
+# attendance-overtime-approval — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## AT-O1-LogOvertime
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- 1 working day
+- Full day
+- Half day
+- 1 hour
+- From
+- 09:00
+- To
+- 18:30
+- Add time
+- optional
+- 1:30 is over your hours
+- Overtime needs approval before it’s paid.
+- Log 9:30 hours
+- Cancel
+
+## AT-O2-Waiting
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Waiting for approval
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +1:30 overtime
+- +1:30 waiting for approval
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-O3-ManagerApproves
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Overtime to approve
+- Decline
+- Approve
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +1:30 overtime
+- +1:30 waiting for you
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-O4-Declined
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- Annual leave
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 41:30
+- 8:00
+- Logged days
+- Day
+- Hours
+- Note
+- Mon, 7 Dec
+- —
+- Fri, 4 Dec
+- Thu, 3 Dec
+- 9:30
+- +1:30
+- Not approved
+- Wed, 2 Dec
+- Tue, 1 Dec
+- Mon, 30 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 91:00
+- of 96:00
+- 1 day with no hours
+- +1:30 overtime
+- Work schedule
+- Mon–Fri · 8:00 a day
+- Change schedule
+
+## AT-O5-HomeCard
+
+- UT
+- My profile
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- ↑
+- Waiting on you
+- Inbox
+- 1 of 3
+- Overtime · Oliver Hill
+- To approve
+- Today
+- +1:30 on Thu, 3 Dec
+- Logged
+- 9:30
+- of 8:00
+- 09:00 – 18:30 · Finished the client release
+- ← Skip
+- Decline
+- Approve
+- Time off
+- My time off
+- 14.5
+- vacation days
+- Personal
+- 2
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- +2
+- My time
+- My attendance
+- 16:00
+- of 40:00 this week
+- 2 days with no hours
+- Log hours
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- 9
+- Tue
+- 10
+- Wed
+- 11
+- Thu
+- 12
+- Fri
+- 13
+- RJ
+- Rūta · vacation
+- LN
+- Lena · vacation
+- TP
+- Tomas
+- MV
+- Marius · parental leave, back 4 Jan
+- →
+- Next time off
+- Dec
+- 4
+- 24
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- 10:00
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- 3
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- Automations
+- 128
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home

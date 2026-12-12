@@ -37,4 +37,6 @@ export type PublicHolidayCalendarDeleteImpact = {
   holidayDays: number;
   /** Subscription links that stop working. */
   feedLinks: number;
+  /** Assignment rules that handed it out; removed with it. */
+  assignmentRuleCount: number;
 };

@@ -35,7 +35,7 @@ export const AgentCard: React.FC<{ agent: LocalAgent }> = ({ agent }) => {
         <KindLine agent className="col-start-2 row-start-2 justify-self-start" />
         {/* Under the name on a narrow card, as a flow's status does. */}
         <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
-          <AutomationStatusBadge status={agent.status === "on" ? "ACTIVE" : "PAUSED"} size="sm" />
+          <AutomationStatusBadge status={agent.status === "on" ? "ACTIVE" : "PAUSED"} />
         </span>
       </div>
       <p className="flex min-w-0 items-center gap-2 text-body text-secondary">

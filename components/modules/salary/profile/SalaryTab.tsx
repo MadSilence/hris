@@ -99,6 +99,7 @@ function SalaryTabBody({
         onOpenChange={setAllChanges}
         userId={userId}
         canEdit={overview.canEdit}
+        canAdd={overview.canAdd}
         onChangeSalary={() => {
           setAllChanges(false);
           setChangeMode({ kind: "new" });
@@ -182,7 +183,7 @@ function SalaryTabBody({
           scene="payroll"
           title={t("empty.title")}
           description={t("empty.description", { name: firstName })}
-          onCreate={overview.canEdit ? () => setChangeMode({ kind: "first" }) : undefined}
+          onCreate={overview.canAdd ? () => setChangeMode({ kind: "first" }) : undefined}
           createLabel={t("empty.add")}
         />
         {dialogs}

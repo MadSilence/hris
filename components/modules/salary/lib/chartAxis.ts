@@ -121,3 +121,24 @@ export const percentLabelPlacement = (
   // Starts where its room starts, so the arrow before the value has a known place.
   return { x: xs[i] - PERCENT_GAP - PERCENT_W, y: ys[i - 1] + PERCENT_DROP };
 };
+
+/** A drawn thing's box on the chart, in pixels. */
+export type ChartBox = { left: number; right: number; top: number; bottom: number };
+
+const overlaps = (a: ChartBox, b: ChartBox) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+/**
+ * Which labels are drawn, given in priority order: each is drawn only when it clears every label already drawn and
+ * every dot — a label placed by its own rule can still land on a neighbour's label or dot when two changes are close.
+ */
+export const clearLabels = (labels: (ChartBox | null)[], dots: ChartBox[]): boolean[] => {
+  const drawn: ChartBox[] = [];
+  return labels.map((box) => {
+    if (!box || drawn.some((d) => overlaps(box, d)) || dots.some((d) => overlaps(box, d))) return false;
+    drawn.push(box);
+    return true;
+  });
+};
+
+/** Rough width of a chart label: semibold digits run about 0.6 of the font size. */
+export const labelWidth = (text: string, fontSize: number): number => Math.ceil(text.length * fontSize * 0.6);

@@ -6,7 +6,7 @@ import type { FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { healthDataAllowed, WITHHELD } from "../healthScope";
 import { cut, type Operation } from "../operation";
-import { parseFilter } from "./searchPeople";
+import { filterProblem, parseFilter } from "./searchPeople";
 
 type Args = { from: string; to: string; filters?: string[] };
 
@@ -83,8 +83,8 @@ export const listWhosOut: Operation<Args> = {
       return { error: { code: "INVALID_ARGUMENTS", message: `The window is at most ${MAX_DAYS} days; ask for a shorter one.` } };
     }
     const parsed = (texts ?? []).map((text) => ({ text, filter: parseFilter(text) }));
-    const unreadable = parsed.find((f) => f.filter === null);
-    if (unreadable) return { error: { code: "INVALID_ARGUMENTS", message: `The filter "${unreadable.text}" names no operator.` } };
+    const problem = filterProblem(parsed);
+    if (problem) return problem;
     const filters = parsed.length ? parsed.map((f) => f.filter as FilterDTO) : null;
 
     const [{ users, cut: rosterCut }, health] = await Promise.all([roster(filters), healthPolicyNames()]);
@@ -101,6 +101,7 @@ export const listWhosOut: Operation<Args> = {
       return {
         personId: a.userId,
         personName: name(byId.get(a.userId)),
+        avatarUrl: byId.get(a.userId)?.avatarUrl ?? null,
         policyName: withheld ? WITHHELD : (a.policyName ?? null),
         policyColor: withheld ? null : (a.policyColor ?? null),
         status: a.status,

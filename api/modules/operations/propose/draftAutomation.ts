@@ -1,10 +1,10 @@
 // Past the assistant's barrel on purpose: the barrel holds the loop, which reads this registry.
 import { draftDefinition } from "@/api/modules/assistant/drafting";
 import { currentTurn } from "@/api/modules/assistant/turnScope";
-import { hrisApiProposalsService } from "@/api/modules/proposals";
+import { hrisApiProposalsService, summaryInEnglish } from "@/api/modules/proposals";
 import { automationDraft } from "@/api/modules/proposals/kinds/automationDraft";
 import type { Operation } from "../operation";
-import { SHOWN } from "./proposing";
+import { cardOf, SHOWN } from "./proposing";
 
 /**
  * Drafts an automation from the person's own words in this message — never from text the chat model wrote, which
@@ -32,7 +32,8 @@ export const draftAutomation: Operation<Record<string, never>> = {
     return {
       proposal: {
         id: proposal.id,
-        summary: { title: preview.title, changes: preview.changes, warnings: preview.warnings ?? [] },
+        summary: summaryInEnglish(preview),
+        card: cardOf(preview),
       },
       draftMessage: draft.message,
       couldNotDoAll: draft.outcome === "cantDo",

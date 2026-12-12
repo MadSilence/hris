@@ -124,6 +124,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const [view, setView] = React.useState<ReportView>({});
   const [drill, setDrill] = React.useState<DrillTarget | null>(null);
   const [shareId, setShareId] = React.useState<string | null>(null);
+  const [sharingReady, setSharingReady] = React.useState(false);
   const chartRef = React.useRef<HTMLDivElement>(null);
   const today = dateToISO(new Date());
 
@@ -224,15 +225,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const share = (() => {
     if (!opened) return undefined;
     if (opened.saved) return opened.level === "OWNER" ? () => setShareId(reportId) : undefined;
-    if (!mayEdit) return undefined;
-    return () =>
-      copyReady.mutate(reportId, {
-        onSuccess: (copy) => {
-          copySaved();
-          setShareId(copy.id);
-        },
-        onError: (e) => showError(e),
-      });
+    return mayEdit ? () => setSharingReady(true) : undefined;
   })();
 
   const exportTarget =
@@ -326,6 +319,13 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
       {onHome.dialog}
       {shareId ? (
         <ReportShareDialog reportId={shareId} open onOpenChange={(open) => (open ? undefined : setShareId(null))} />
+      ) : null}
+      {sharingReady && opened && !opened.saved ? (
+        <ReportShareDialog
+          ready={{ key: reportId, name: opened.title, definition: opened.definition }}
+          open
+          onOpenChange={(open) => (open ? undefined : setSharingReady(false))}
+        />
       ) : null}
     </>
   );

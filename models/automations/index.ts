@@ -256,6 +256,8 @@ export type Automation = {
   ownerActive: boolean;
   versionNo: number;
   definition: AutomationDefinition | null;
+  /** On an active or paused one: changes kept beside the live version until Save changes or Discard. */
+  pendingDefinition?: AutomationDefinition | null;
   createdAt: string | null;
   updatedAt: string | null;
   archivedAt: string | null;

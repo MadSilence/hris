@@ -42,6 +42,7 @@ import {
   type RestoreChild,
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { useAssignmentRulesImpact } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 /** What the family dialog is currently doing, and to which family. */
 type FamilyDialog = { mode: JobFamilyModalMode; family: JobFamily | null };
@@ -87,6 +88,8 @@ export default function JobFamilyContainer() {
   const deleteJob = useDeleteJobAction();
 
   const restoreImpact = useJobFamilyRestoreImpact(restoreTarget?.id ?? null);
+  const jobBeingDeleted = impactDialog?.action === "delete" && impactDialog.kind === "job" ? impactDialog.job : null;
+  const jobDeleteImpact = useAssignmentRulesImpact("jobs", jobBeingDeleted?.id ?? null, jobBeingDeleted !== null);
   const restoreChildren = useMemo<RestoreChild[] | undefined>(
     () =>
       restoreImpact.data?.archivedJobs.map((job) => ({
@@ -347,6 +350,7 @@ export default function JobFamilyContainer() {
           action={impactDialog.action}
           errorMessage={errorMessage}
           {...impactProps(impactDialog)}
+          assignmentRuleCount={jobDeleteImpact.data?.assignmentRuleCount}
           onConfirmAction={confirmImpact}
           onRequestCloseAction={closeDialogs}
         />

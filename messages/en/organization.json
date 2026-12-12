@@ -165,7 +165,9 @@
       "setInactive": "Set to inactive",
       "setActive": "Set to active",
       "setInactiveHint": "You can delete a profile once it’s inactive.",
-      "cancelInvitation": "Cancel invitation"
+      "cancelInvitation": "Cancel invitation",
+      "announceTermination": "Announce termination",
+      "lastDayConfidential": "Last day {date} · confidential"
     },
     "lifecycleNote": {
       "starts": "Starts {date}",
@@ -282,10 +284,16 @@
         "reports": "{count, plural, one {# direct report moves} other {# direct reports move}} to <b>{manager}</b>.",
         "reportsNoManager": "{count, plural, one {# direct report moves} other {# direct reports move}} to <b>no manager</b>.",
         "requests": "{count, plural, one {# request is} other {# requests are}} waiting for this person to decide. They are handed on as chosen above, or to their policy's fallback role.",
-        "absences": "{count, plural, one {# approved absence runs} other {# approved absences run}} past the last working day. They are canceled, or cut at that day, and the days go back to the balance."
+        "absences": "{count, plural, one {# approved absence runs} other {# approved absences run}} past the last working day. They are canceled, or cut at that day, and the days go back to the balance.",
+        "accessNow": "Sign-in ends now. Everything else changes at the end of <b>{date}</b>.",
+        "confidential": "Nobody is told until you announce it, or on <b>{date}</b> at the latest."
       },
       "terminating": "Terminating…",
-      "confirm": "Terminate"
+      "confirm": "Terminate",
+      "confidential": "Keep confidential",
+      "confidentialHint": "Nobody is told — not the manager, the team or connected apps — until you announce it, or until it takes effect.",
+      "endAccessNow": "End access now",
+      "endAccessNowHint": "Sign-in is blocked and every session ends at once. Roles, reports and the status still change on their date."
     },
     "avatar": {
       "title": "Profile picture",
@@ -317,9 +325,7 @@
       "approved": "Time off approved",
       "head": "Waiting on you",
       "moduleTimeOff": "Time off",
-      "moduleReview": "Review",
-      "showMore": "Show {count} more",
-      "showLess": "Show less"
+      "moduleReview": "Review"
     },
     "manageAccount": {
       "title": "Manage account",
@@ -428,6 +434,17 @@
       "description": "The invitation won’t be sent. You can invite {name} again any time.",
       "descriptionSent": "The link already sent to {name} will stop working. You can invite {name} again any time.",
       "done": "Invitation canceled"
+    },
+    "confidentialTermination": {
+      "note": "Recorded in confidence by {recordedBy}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date} at the latest.",
+      "noteNoRecorder": "Recorded in confidence. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date} at the latest.",
+      "accessEnded": "Sign-in ended when it was recorded."
+    },
+    "announceTermination": {
+      "title": "Announce {name}’s termination?",
+      "description": "Their manager and team are told, automations and connected apps hear of it, and offboarding can start. It cannot be made confidential again.",
+      "confirm": "Announce",
+      "done": "Termination announced"
     }
   },
   "documents": {
@@ -786,6 +803,7 @@
     "minimap": "Where you are on the chart",
     "you": "You",
     "node": {
+      "noJobTitle": "No job title yet",
       "expand": "{count, plural, one {Expand # report} other {Expand # reports}}",
       "collapse": "Collapse",
       "drag": "Drag {name} onto their new manager"
@@ -821,7 +839,9 @@
       "hint": "Add people and set their managers — the chart draws itself."
     },
     "company": {
-      "kind": "Company · {count, plural, one {# person} other {# people}}"
+      "kind": "Company · {count, plural, one {# person} other {# people}}",
+      "label": "Company",
+      "people": "{count, plural, one {# person} other {# people}}"
     },
     "unit": {
       "department": "Department · {count, plural, one {# person} other {# people}}",

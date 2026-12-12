@@ -14,6 +14,7 @@ import type {
   SegmentPreviewResponse,
 } from "@/api/modules/assignments/dto/SegmentAssignmentDTO";
 import type { AssignedUsersPage } from "@/models/assignedUser";
+import type { AssignmentRulesDeleteImpact } from "@/models/assignment/AssignmentRulesDeleteImpact";
 import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 
 export type AssignedUsersParams = {
@@ -117,6 +118,11 @@ class HrisApiAssignmentsClient {
     return hrisApiClient.get<SpringPage<AssignmentRuleDTO>>(
       `${this.assignmentsBase(basePath, id)}/rules?page=${page}&size=${size}&sort=createdAt,desc`,
     );
+  }
+
+  /** The domain's own delete-impact: what deleting the target takes from the engine. */
+  public async getDeleteImpact(basePath: string, id: string): Promise<AssignmentRulesDeleteImpact> {
+    return hrisApiClient.get<AssignmentRulesDeleteImpact>(`${basePath}/${id}/delete-impact`);
   }
 
   public async unassignUser(basePath: string, id: string, userId: string): Promise<void> {

@@ -1,0 +1,379 @@
+# ai-draft-cards — every string on the screens
+
+Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
+
+## FD-02
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- 5
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- Welcome new joiners
+- Make a flow that welcomes new joiners: a welcome email a week before they start, a laptop task for IT, and a first-week plan for their manager
+- Here’s a draft. Check it in the editor — it turns on only from there.
+- Drafted by AI — review it in the editor
+- Draft
+- Start date in 7 days
+- Welcome email
+- Laptop · IT
+- First week · manager
+- Wait until the start date
+- Tell the team
+- Dismiss
+- Open in editor
+- Ask, search or tell noddo what to do
+
+## FD-04
+
+- Welcome new joiners
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When
+- a start date is 7 days away
+- , send
+- a welcome email
+- , ask
+- IT
+- to prepare a laptop and
+- their manager
+- to plan the first week. On the day, tell
+- the team
+- .
+- Start date is in 7 days
+- Send an email
+- 1
+- Welcome to Acme
+- To the new joiner
+- Create a task
+- 2
+- Prepare a laptop
+- For IT · 5 days before
+- 3
+- Plan the first week
+- For their manager
+- Wait until
+- 4
+- Their start date
+- Send a notification
+- 5
+- Tell the team
+- To everyone in their team
+- noddo AI
+- Opened from Chat
+- Make a flow that welcomes new joiners: a welcome email a week before they start, a laptop task for IT, and a first-week plan for their manager
+- Here’s the draft: five steps, from a week before the start date. Check each step, then turn it on.
+- Who gets the laptop task?
+- Everyone in IT, 5 days before the start date. You can pick one person in step 2.
+- Describe a change
+- 75%
+
+## RD-01
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- 5
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- Leavers in Sales
+- Make me a report: how many people left Sales this year, and why
+- Here’s a draft: 5 people left Sales this year, most of them by choice. It’s saved only from the editor.
+- Drafted by AI — review it in the editor
+- Draft
+- Show
+- leavers
+- in
+- Sales
+- by
+- reason
+- ,
+- this year
+- .
+- people left Sales this year
+- Voluntary
+- 3
+- End of contract
+- 1
+- Involuntary
+- Dismiss
+- Open in editor
+- Ask, search or tell noddo what to do
+
+## RD-02
+
+- Reports
+- New report
+- Overview
+- Mine
+- 4
+- Shared with me
+- 2
+- Search reports
+- Headcount
+- 180
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 14
+- / 8
+- 5 left voluntarily
+- Turnover · 12 months
+- 4.4%
+- −1.2 pt
+- Absence rate · 30 days
+- 2.1%
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- 130
+- 160
+- 190
+- Dec
+- Jan
+- Feb
+- Mar
+- Apr
+- May
+- Jun
+- Jul
+- Aug
+- Sep
+- Oct
+- Nov
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- 174
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- 112
+- Acme UAB
+- 62
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- 64
+- Sales
+- 38
+- Customer success
+- 24
+- Operations
+- 21
+- Finance
+- Other · 3
+- 19
+- People by tenure
+- Half of us joined in the last two years · today
+- 42
+- under 1 y
+- 51
+- 1–2 y
+- 48
+- 2–4 y
+- 4–6 y
+- 15
+- 6 y and more
+- People by age
+- Most of us are between 25 and 34 · today
+- under 25
+- 78
+- 25–34
+- 56
+- 35–44
+- 45–54
+- 8
+- 55 and more
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- 3
+- 5
+- 9
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- 91%
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- 47
+- 12
+- 7
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- 1
+- Leavers in Sales
+- Draft
+- Save report
+- noddo AI
+- Opened from Chat
+- Make me a report: how many people left Sales this year, and why
+- Here’s a draft: 5 people left Sales this year, most of them by choice. It’s saved only from the editor.
+- Drafted by AI — review before saving
+- Put last year beside it?
+- Yes, compare
+- No, this year only
+- About: this report
+- Ask for a change
+- Show
+- leavers
+- in
+- by
+- reason
+- ,
+- this year
+- .
+- Voluntary
+- End of contract
+- Involuntary
+- Reason
+- Share
+- 60%
+- 20%
+
+## LT-01
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- 5
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- Onboarding for engineers
+- Make an onboarding template for engineers: laptop and accounts before day 1, a buddy, and a check-in after 30 days
+- Here’s a draft template. Check it in the editor — it’s saved only from there.
+- Drafted by AI — review it in the editor
+- Onboarding · Engineering
+- Onboarding
+- Draft
+- Start date
+- Before day 1
+- · 4 tasks
+- Day 1
+- · 3 tasks
+- First week
+- · 2 tasks
+- Day 30
+- · Check-in with the manager
+- 10 tasks · 30 days · HR, IT, the manager and a buddy
+- Dismiss
+- Open in editor
+- Ask, search or tell noddo what to do
+
+## FD-05
+
+- New chat
+- Search chats
+- Pinned
+- Design out next week
+- Headcount by team
+- Folders
+- Onboarding Ben
+- 2
+- Welcome plan
+- Laptop for Data
+- Year-end reports
+- 5
+- Recents
+- Newest
+- Welcome email for Ben
+- Ideas for the team offsite
+- Platform joiners in December
+- Probation reminders
+- Parental leave in Spain
+- Who hasn’t signed the new handbook in the London office
+- Support sick days
+- Move Tom to Web app
+- What’s new in December
+- Welcome new joiners
+- Make a flow that welcomes new joiners: a welcome email a week before they start, a laptop task for IT, and a first-week plan for their manager
+- Here’s a draft. Check it in the editor — it turns on only from there.
+- On
+- Start date in 7 days
+- Welcome email
+- Laptop · IT
+- First week · manager
+- Wait until the start date
+- Tell the team
+- Turned on today at 14:20
+- Open
+- Ask, search or tell noddo what to do

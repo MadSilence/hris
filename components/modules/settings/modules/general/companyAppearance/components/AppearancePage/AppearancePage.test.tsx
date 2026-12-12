@@ -75,6 +75,36 @@ describe("Appearance", () => {
     expect(onSave).toHaveBeenCalledWith({ accent: "basil", version: 3 });
   });
 
+  it("holds Saving… for a moment, ignores a second click, says who sees it, then settles", async () => {
+    jest.useFakeTimers();
+    try {
+      const { view, ...props } = renderPage();
+      const { onSave } = props;
+      fireEvent.click(ring("Basil"));
+
+      await act(async () => {
+        fireEvent.click(save());
+      });
+      expect(screen.getByText("Saving…", { selector: "p span" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /Sav/ }));
+      expect(onSave).toHaveBeenCalledTimes(1);
+
+      // The page reads the saved appearance back.
+      view.rerender(<AppearancePage {...props} appearance={{ ...saved, accent: "basil", version: 4 }} />);
+      await act(async () => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(screen.getByText("Saved. Everyone at Acme sees it now.")).toBeInTheDocument();
+
+      await act(async () => {
+        jest.advanceTimersByTime(4000);
+      });
+      expect(screen.queryByText("Saved. Everyone at Acme sees it now.")).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("saves nothing when nothing changed, and Save is never disabled", async () => {
     const { onSave } = renderPage();
 

@@ -20,6 +20,10 @@ export type TerminatePayload = {
   note?: string | null;
   /** Whom the leaver's decisions go to, per group; a null group goes to its default. */
   reassign?: LeaverReassignment | null;
+  /** Held until announced, or until its effects land: nobody is told before then. */
+  confidential?: boolean | null;
+  /** The walk-out: sign-in ends now; the other effects keep their date. */
+  endAccessNow?: boolean | null;
 };
 
 /** Whom each group of a leaver's decisions goes to (`LeaverDecisionsDTOs.LeaverReassignment`). */
@@ -222,6 +226,11 @@ export class HrisApiUsersClient {
 
   public async terminate(id: string, payload: TerminatePayload): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/terminate`, { ...payload });
+  }
+
+  /** Announces a termination held in confidence. U00045 when there is none. */
+  public async announceTermination(id: string): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/terminate/announce`);
   }
 
   public async deleteUser(id: string): Promise<void> {

@@ -135,6 +135,11 @@ const PROVIDER_NAME: Partial<Record<NonNullable<IdentityConnectionDTO["provider"
   ENTRA: "Microsoft Entra ID", // i18n-exempt: brand name
 };
 const PROTOCOL_NAME = { OIDC: "OpenID Connect", SAML: "SAML 2.0" } as const; // i18n-exempt: protocol names
+const SECRET_CHECK_KEY = {
+  ACCEPTED: "identity.sso.testSecretAccepted",
+  REJECTED: "identity.sso.testSecretRejected",
+  NOT_CHECKED: "identity.sso.testSecretNotChecked",
+} as const;
 
 const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const t = useTranslations("settings");
@@ -252,8 +257,10 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const test = async () => {
     const res = await testIdentityConnectionAction();
     if (res.status === ActionStatus.SUCCESS && res.data) {
-      if (res.data.ok) showSuccess(res.data.message);
-      else showActionError({ errorMessage: res.data.message });
+      const secret = res.data.secret ? t(SECRET_CHECK_KEY[res.data.secret]) : null;
+      const message = secret ? `${res.data.message} ${secret}` : res.data.message;
+      if (res.data.ok) showSuccess(message);
+      else showActionError({ errorMessage: message });
       // Test reads the provider again from the stored address.
       void invalidate();
     } else showActionError(res);
@@ -369,7 +376,8 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       </>)}
 
       {(shared || protocol) && (<>
-      {!shared && (
+      {/* A pinned provider's address is the organisation's own and is trusted anyway; a SAML assertion always is. */}
+      {!shared && provider === "OTHER" && protocol === "OIDC" && (
         <div className="flex items-start gap-2">
           <Checkbox id="idp-trust-email" checked={draft.trustEmail} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustEmail", Boolean(v)))} />
           <div className="space-y-0.5">

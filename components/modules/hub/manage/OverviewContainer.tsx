@@ -27,13 +27,13 @@ export const StatTile: React.FC<{ label: string; value: React.ReactNode; hint: s
   <Link
     href={href}
     className={cn(
-      "flex h-[116px] flex-col rounded-panel px-5 pt-4 pb-4 no-underline transition-colors",
+      "flex h-[116px] flex-col rounded-panel px-5 pt-4 pb-3.5 no-underline transition-colors",
       pending ? "bg-status-pending-bg text-status-pending-text hover:brightness-95" : "bg-subtle hover:bg-mist",
     )}
   >
     <span className={cn("text-hint", pending ? "text-status-pending-text" : "text-tertiary")}>{label}</span>
-    <span className={cn("mt-4 text-hub-stat tabular-nums", pending ? "text-status-pending-text" : "text-primary")}>{value}</span>
-    <span className={cn("mt-auto truncate text-hint", pending ? "text-status-pending-text" : "text-tertiary")}>{hint}</span>
+    <span className={cn("mt-2 truncate text-hub-stat tabular-nums", pending ? "text-status-pending-text" : "text-primary")}>{value}</span>
+    <span className={cn("mt-1.5 truncate text-hint", pending ? "text-status-pending-text" : "text-tertiary")}>{hint}</span>
   </Link>
 );
 

@@ -172,6 +172,19 @@ export const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
+    name: "task",
+    matches: has("remind me to", "add a task", "create a task", "напомни"),
+    play: (t) => {
+      if (t.results.length === 0) {
+        const title = /(?:remind me to|add a task to|create a task to)\s+(.+)/i.exec(t.question)?.[1]?.trim() || "Follow up";
+        return call("propose_task", { title, personId: t.personId, dueDate: nextMonday(t.today ?? "2026-01-01") });
+      }
+      const last = t.results[t.results.length - 1];
+      if (last.isError) return say(`That couldn’t be prepared: ${errorText(last.content)}`);
+      return say("Here’s the task. Nothing is created until you press Apply.");
+    },
+  },
+  {
     name: "balance",
     matches: has("balance", "how many days", "days left", "остаток", "сколько дней"),
     play: readThenSay(
@@ -242,6 +255,20 @@ export const SCENARIOS: readonly Scenario[] = [
     name: "who-is-out",
     matches: has("who is out", "who's out", "off this week", "кто в отпуске"),
     play: readThenSay("list_org_units", () => ({ kind: "DEPARTMENT" }), () => "Open the calendar to see who is out."),
+  },
+  {
+    // Draws first and writes after, the way a model sometimes does: the loop asks back for the lead sentence.
+    name: "no-manager",
+    matches: has("without a manager", "no manager", "без руководителя"),
+    play: (t) => {
+      const found = t.results.find((r) => r.name === "search_people");
+      if (!found) return call("search_people", { filters: ["sys:manager:is_empty"], fields: ["sys:manager"] });
+      if (found.isError) return say(`That couldn’t be read: ${errorText(found.content)}`);
+      if (!t.results.some((r) => r.name === "show")) {
+        return { kind: "message", blocks: [{ type: "tool_use", name: "show", input: showing("search_people") }], stopReason: "tool_use" };
+      }
+      return say(`**${countOf(found.content) ?? 0} people** have no manager.`);
+    },
   },
   {
     name: "people",

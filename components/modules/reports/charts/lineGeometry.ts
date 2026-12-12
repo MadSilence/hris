@@ -11,6 +11,38 @@ export const niceTop = (max: number): number => {
   return 10 * step;
 };
 
+const STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
+/** The smallest round step at or above `raw`; a count's step is a whole number. */
+const roundStep = (raw: number, whole: boolean): number => {
+  const at = whole ? Math.max(raw, 1) : raw;
+  const power = 10 ** Math.floor(Math.log10(at));
+  for (const u of STEPS) {
+    const step = u * power;
+    if (step >= at && (!whole || Number.isInteger(step))) return step;
+  }
+  return 10 * power;
+};
+
+/**
+ * Three ticks fitted to the values — a round floor under the lowest, a round top over the highest — so a line that
+ * moves between 130 and 190 is not flattened against a zero far below it. Counts get whole-number ticks only: there
+ * is no half a person.
+ */
+export const fittedTicks = (values: number[], whole: boolean): [number, number, number] => {
+  if (values.length === 0) return whole ? [0, 1, 2] : [0, 0.5, 1];
+  let min = Math.min(...values);
+  const max = Math.max(...values);
+  if (min === max) min = max > 0 ? 0 : max - 1;
+  let step = roundStep((max - min) / 2, whole);
+  for (let guard = 0; guard < 20; guard++) {
+    const bottom = Math.floor(min / step) * step;
+    if (bottom + 2 * step >= max) return [bottom, bottom + step, bottom + 2 * step];
+    step = roundStep(step * 1.01, whole);
+  }
+  return [min, (min + max) / 2, max];
+};
+
 export const xOf = (frame: Frame, count: number) => (i: number) =>
   count <= 1 ? frame.left + (frame.width - frame.left - frame.right) / 2 : frame.left + (i / (count - 1)) * (frame.width - frame.left - frame.right);
 

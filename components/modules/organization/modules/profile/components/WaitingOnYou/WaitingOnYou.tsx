@@ -3,7 +3,7 @@
 import { FC, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, ArrowUp01Icon, CalendarLock01Icon, TaskDone01Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, TaskDone01Icon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
@@ -16,8 +16,6 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
-/** How many strips show before "Show N more". */
-const VISIBLE = 2;
 const NOT_NOW_KEY = "hris:waitingOnYou:notNow";
 
 type Common = { id: string; sortKey: string; module: string; icon: IconSvgElement; details: string };
@@ -35,8 +33,9 @@ const readNotNow = (): string[] => {
 };
 
 /**
- * "Waiting on you" above the profile's tabs: what this reader has to decide about this person. "Not now" hides it for
- * the session; Approve is held on the server with Undo (the server leaves a held request out of the list).
+ * "Waiting on you" above the profile's tabs: one strip with the oldest thing this reader has to decide about this
+ * person, and the count of all of them; acting on it brings up the next. "Not now" hides an item for the session;
+ * Approve is held on the server with Undo (the server leaves a held request out of the list).
  */
 export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId, firstName }) => {
   const t = useTranslations("organization");
@@ -53,7 +52,6 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   const [hidden, setHidden] = useState<string[]>(() => (typeof window === "undefined" ? [] : readNotNow()));
   /** Approved and on its way — gone at once; it stays gone once the list is read again, or comes back if refused. */
   const [sending, setSending] = useState<string[]>([]);
-  const [expanded, setExpanded] = useState(false);
 
   const strips = useMemo<Strip[]>(() => {
     const policyName = new Map((policies ?? []).map((p) => [p.id, p.name]));
@@ -68,7 +66,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           sortKey: `0:${r.createdAt}`,
           requestId: r.id,
           module: t("profile.waiting.moduleTimeOff"),
-          icon: CalendarLock01Icon,
+          icon: Calendar03Icon,
           details: t("profile.waiting.timeOff", {
             name: firstName,
             range,
@@ -100,7 +98,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   if (!inBrowser) return null;
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));
   if (open.length === 0) return null;
-  const shown = expanded ? open : open.slice(0, VISIBLE);
+  const strip = open[0];
 
   const notNow = (id: string) => {
     const next = [...hidden, id];
@@ -123,50 +121,36 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   };
 
   return (
-    <section aria-labelledby="waiting-on-you-head" className="mb-5 flex flex-col gap-2">
-      <h2 id="waiting-on-you-head" className="flex items-center gap-2 text-label text-tertiary">
+    <section
+      aria-labelledby="waiting-on-you-head"
+      className="flex h-11 items-center gap-3 rounded-tint bg-accent-subtle pr-1.5 pl-3.5 text-body"
+    >
+      <h2 id="waiting-on-you-head" className="flex shrink-0 items-center gap-1.5 text-label font-semibold text-accent">
         {t("profile.waiting.head")}
-        <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-accent px-1.5 text-hint font-medium tabular-nums text-on-accent">
+        <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-pill bg-accent px-1 text-hint font-semibold tabular-nums text-on-accent">
           {open.length}
         </span>
       </h2>
-      <ul className="flex flex-col gap-1">
-        {shown.map((strip) => (
-          <li
-            key={strip.id}
-            className="flex h-10 items-center gap-2 rounded-popover bg-accent-subtle py-1 pr-1 pl-2 text-body"
-          >
-            <Icon icon={strip.icon} className="shrink-0 text-accent" />
-            <p className="min-w-0 flex-1 truncate">
-              <span className="text-primary">{strip.module}</span>
-              <span className="text-secondary">{" · "}{strip.details}</span>
-            </p>
-            <Button type="button" variant="secondary" size="sm" className="w-22 shrink-0" onClick={() => notNow(strip.id)}>
-              {t("profile.waiting.notNow")}
-            </Button>
-            {strip.kind === "decision" ? (
-              <Button type="button" variant="approve" size="sm" className="w-28 shrink-0" onClick={() => holdApproval(strip)}>
-                {t("profile.waiting.approve")}
-              </Button>
-            ) : (
-              <Button asChild size="sm" className="w-28 shrink-0">
-                <Link href={strip.href} className="no-underline">{t("profile.waiting.giveInput")}</Link>
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {open.length > VISIBLE && (
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          aria-expanded={expanded}
-          className="inline-flex items-center gap-1 self-start text-label text-accent-text hover:underline"
-        >
-          {expanded ? t("profile.waiting.showLess") : t("profile.waiting.showMore", { count: open.length - VISIBLE })}
-          <Icon icon={expanded ? ArrowUp01Icon : ArrowDown01Icon} size="sm" />
-        </button>
-      )}
+      <span aria-hidden className="h-5 w-px shrink-0 bg-accent-muted" />
+      <Icon icon={strip.icon} size="sm" className="shrink-0 text-accent" />
+      <p className="min-w-0 flex-1 truncate text-primary">
+        <span className="font-semibold">{strip.module}</span>
+        {" · "}{strip.details}
+      </p>
+      <span className="flex shrink-0 items-center gap-1">
+        <Button type="button" variant="ghost" size="sm" className="text-secondary" onClick={() => notNow(strip.id)}>
+          {t("profile.waiting.notNow")}
+        </Button>
+        {strip.kind === "decision" ? (
+          <Button type="button" variant="approve" size="sm" onClick={() => holdApproval(strip)}>
+            {t("profile.waiting.approve")}
+          </Button>
+        ) : (
+          <Button asChild size="sm">
+            <Link href={strip.href} className="no-underline">{t("profile.waiting.giveInput")}</Link>
+          </Button>
+        )}
+      </span>
     </section>
   );
 };

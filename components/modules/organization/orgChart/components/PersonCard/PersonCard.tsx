@@ -68,7 +68,7 @@ type Props = {
 };
 
 export function PersonCard({ user, isYou, look, grip, fold, onPick, picked }: Props) {
-  if (picked && look === "picked") return <PickedPersonCard user={user} isYou={isYou} picked={picked} />;
+  if (picked && look === "picked") return <PickedPersonCard user={user} isYou={isYou} picked={picked} fold={fold} />;
   return <PersonCardFace user={user} isYou={isYou} look={look} grip={grip} fold={fold} onPick={onPick} />;
 }
 
@@ -99,7 +99,12 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
             <PersonFace name={name} avatarUrl={user.avatarUrl} className="size-8" />
             <span className="line-clamp-2 min-w-0 text-card-title text-primary">{name}</span>
           </span>
-          <span className="truncate text-label font-normal text-secondary">{user.jobName}</span>
+          {/* Said, not left blank: the card keeps its size either way, and a blank reads as a fault. */}
+          {user.jobName ? (
+            <span className="truncate text-label font-normal text-secondary">{user.jobName}</span>
+          ) : (
+            <span className="truncate text-label font-normal text-tertiary">{t("orgChart.node.noJobTitle")}</span>
+          )}
           <span className="flex min-w-0 gap-2.5 text-hint text-tertiary">
             {user.department ? (
               <span className="inline-flex min-w-0 items-center gap-1">
@@ -135,7 +140,17 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
   );
 }
 
-function PickedPersonCard({ user, isYou, picked }: { user: OrgChartUser; isYou: boolean; picked: PickedPerson }) {
+function PickedPersonCard({
+  user,
+  isYou,
+  picked,
+  fold,
+}: {
+  user: OrgChartUser;
+  isYou: boolean;
+  picked: PickedPerson;
+  fold?: Props["fold"];
+}) {
   const t = useTranslations("organization");
   const dates = useShortDates();
   const name = personName(user);
@@ -170,7 +185,8 @@ function PickedPersonCard({ user, isYou, picked }: { user: OrgChartUser; isYou: 
               {picked.manager ? (
                 <>
                   <PersonFace name={personName(picked.manager)} avatarUrl={picked.manager.avatarUrl} className="size-5" />
-                  <span className="min-w-0 flex-1 truncate">{personName(picked.manager)}</span>
+                  <span className="min-w-0 truncate">{personName(picked.manager)}</span>
+                  <span className="flex-1" />
                 </>
               ) : user.managerHidden ? (
                 <span className="flex-1" />
@@ -216,6 +232,7 @@ function PickedPersonCard({ user, isYou, picked }: { user: OrgChartUser; isYou: 
           </div>
         </>
       )}
+      {fold ? <FoldPill {...fold} /> : null}
     </div>
   );
 }

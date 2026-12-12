@@ -50,36 +50,76 @@ export const editedStepIds = (saved: AutomationDefinition | null, current: Autom
 
 // ── the header ────────────────────────────────────────────────────────────────────────────────
 
-export type HeaderButton = "testRun" | "saveDraft" | "turnOn" | "turnOff" | "saveChanges" | "edit";
+export type HeaderButton = "testRun" | "discard" | "turnOn" | "turnOff" | "saveChanges" | "edit";
 
 /**
- * The header's buttons on the right (`automations-editor` → Layout 2): Test run, then by status. Read mode shows Edit
- * alone after Test run; a viewer sees none, and Edit is not offered on an archived or a system automation.
+ * The header's buttons on the right: Test run, then by status. A draft saves by itself, so it has no save button; a
+ * live one with changes kept beside it offers Discard instead of Turn off. Read mode shows Edit alone after Test run; a
+ * viewer sees none, and Edit is not offered on an archived or a system automation.
  */
 export const headerButtons = ({
   status,
   readMode,
   canManage,
   system,
+  changed = false,
 }: {
   status: AutomationStatus;
   readMode: boolean;
   canManage: boolean;
   system: boolean;
+  /** A live one's definition differs from its current version. */
+  changed?: boolean;
 }): HeaderButton[] => {
   if (!canManage) return [];
   if (system) return [];
   if (readMode) return status === "ARCHIVED" ? [] : ["testRun", "edit"];
   switch (status) {
     case "DRAFT":
-      return ["testRun", "saveDraft", "turnOn"];
+      return ["testRun", "turnOn"];
     case "ACTIVE":
-      return ["testRun", "turnOff", "saveChanges"];
+      return changed ? ["testRun", "discard", "saveChanges"] : ["testRun", "turnOff", "saveChanges"];
     case "PAUSED":
-      return ["testRun", "turnOn", "saveChanges"];
+      return changed ? ["testRun", "discard", "turnOn", "saveChanges"] : ["testRun", "turnOn", "saveChanges"];
     case "ARCHIVED":
       return [];
   }
+};
+
+// ── saving by itself ──────────────────────────────────────────────────────────────────────────
+
+export type AutosaveStep = "create" | "saveDraft" | "keepChanges" | "discardChanges" | "rename";
+
+/**
+ * What saving by itself sends for what is on screen against what the server holds (`persisted`). A new one is created
+ * once it was changed and has a name or something that starts it (the name is suggested from that); a draft is saved
+ * whole; on a live one the definition is kept beside the current version (`live`) — or, put back to it, the kept
+ * changes are dropped — and the name, which is not versioned, is renamed at once.
+ */
+export const autosaveSteps = ({
+  status,
+  saved,
+  draft,
+  persisted,
+  live,
+}: {
+  status: AutomationStatus;
+  /** It exists on the server. */
+  saved: boolean;
+  draft: EditorDraft;
+  persisted: EditorDraft;
+  /** The current version, on a live one. */
+  live: AutomationDefinition;
+}): AutosaveStep[] => {
+  const definitionChanged = !sameDefinition(draft.definition, persisted.definition);
+  const metaChanged = !sameMeta(draft, persisted);
+  if (!definitionChanged && !metaChanged) return [];
+  if (!saved) return draft.name.trim() || draft.definition.trigger ? ["create"] : [];
+  if (status === "DRAFT") return ["saveDraft"];
+  if (status !== "ACTIVE" && status !== "PAUSED") return [];
+  if (!definitionChanged) return ["rename"];
+  if (sameDefinition(draft.definition, live)) return metaChanged ? ["discardChanges", "rename"] : ["discardChanges"];
+  return ["keepChanges"];
 };
 
 /** Active, Paused and Archived open read only; so does anything for a viewer and a system automation. */

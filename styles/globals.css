@@ -467,6 +467,10 @@
   --text-label--font-weight: 500;
   --text-hint: 12px;
   --text-hint--line-height: 16px;
+  /* A calendar column's weekday letter over its date (Attendance's day header). */
+  --text-micro: 10px;
+  --text-micro--line-height: 12px;
+  --text-micro--font-weight: 500;
   --text-number: 32px;
   --text-number--line-height: 40px;
   --text-number--letter-spacing: -0.02em;
@@ -586,7 +590,7 @@
   --text-task-body: 15px;
   --text-task-body--line-height: 22px;
   --text-hub-stat: 36px;
-  --text-hub-stat--line-height: 36px;
+  --text-hub-stat--line-height: 40px;
   --text-hub-stat--letter-spacing: -0.02em;
   --text-hub-stat--font-weight: 500;
   --text-hub-celebration: 36px;
@@ -912,6 +916,17 @@
   background-color: var(--surface-card);
   border: 1px solid var(--border-divider);
 }
+/* A day square that can be clicked rises under the pointer: 3 px with the level-1 shadow. */
+@utility att-lift {
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
 /*
  * A list's scrollbar as a thumb only, shown while the list moves (its script marks it with `data-scrolling`).
  * Chromium and Safari draw it from the `::-webkit-scrollbar` parts (setting `scrollbar-width` would make Chromium
@@ -963,6 +978,17 @@
    so the sticky titles always hold, and a wheel past either end does not move the page under it. No fade at the
    bottom: rows run to the edge and are cut. */
 .people-grid { --edge: var(--page-padding-narrow); overscroll-behavior-y: contain; }
+/* Cut on the right (beside noddo's panel, on a small window): the columns fade out at the page's edge. The last few
+   pixels stay opaque so the vertical scrollbar is not faded with them. */
+.people-grid[data-more-x] {
+  mask-image: linear-gradient(
+    to right,
+    black calc(100% - var(--edge) - 40px),
+    transparent calc(100% - var(--edge)),
+    transparent calc(100% - 12px),
+    black calc(100% - 12px)
+  );
+}
 /* `flex: none`: the body's `min-h-full` takes away the item's `min-height: auto`, so without it the body shrinks to the
    window's height and the sticky titles inside it scroll away. */
 .people-grid > * { flex: none; }
@@ -1205,10 +1231,6 @@
   background: var(--surface-card); color: var(--text-secondary); box-shadow: 0 0 0 1px var(--border-divider); }
 .appearance-stage-tab:hover { color: var(--text-primary); }
 .appearance-stage-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
-.appearance-draft { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9999px;
-  background: var(--surface-card); box-shadow: 0 0 0 1px var(--border-divider); font-size: 12px; line-height: 16px; font-weight: 500;
-  color: var(--text-secondary); }
-.appearance-draft i { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
 .appearance-frame { overflow: hidden; border-radius: 14px; background: var(--surface-card);
   box-shadow: 0 24px 60px -24px rgba(11, 11, 12, .28), 0 0 0 1px rgba(11, 11, 12, .06); }
 .appearance-frame-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: #F4F4F6; }

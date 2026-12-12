@@ -181,7 +181,10 @@
     "rename": "Переименовать",
     "moveToFolder": "Переместить в папку",
     "newFolder": "Новая папка",
-    "newFolderName": "Новая папка {number}",
+    "deleteFolder": "Удалить папку",
+    "folderDeleted": "Папка удалена",
+    "renameFolder": "Переименовать папку",
+    "folderMore": "Ещё для «{name}»",
     "outOfFolder": "Убрать из папки",
     "delete": "Удалить",
     "deleteTitle": "Удалить этот чат?",
@@ -217,7 +220,27 @@
         "example": "Напоминай, когда у кого-то заканчивается испытательный срок"
       }
     },
-    "noChatsYet": "Здесь появятся ваши чаты."
+    "noChatsYet": "Здесь появятся ваши чаты.",
+    "forYouCards": {
+      "approvals": {
+        "title": "{count, plural, one {# запрос ждёт вас} few {# запроса ждут вас} many {# запросов ждут вас} other {# запроса ждут вас}}",
+        "line": "{names}",
+        "link": "Посмотреть",
+        "ask": "Покажи запросы на отсутствие, которые ждут моего решения"
+      },
+      "overdue": {
+        "title": "{count, plural, one {# задача просрочена} few {# задачи просрочены} many {# задач просрочены} other {# задачи просрочены}}",
+        "line": "{first}",
+        "link": "Разобрать",
+        "ask": "Какие из моих задач просрочены?"
+      },
+      "nextDue": {
+        "title": "Ближайший срок: {date}",
+        "line": "{title}",
+        "link": "Что впереди",
+        "ask": "Какие задачи у меня впереди?"
+      }
+    }
   },
   "preview": {
     "working": "Checking time off for 6 people in Design",
@@ -331,7 +354,6 @@
       "people": "Открыть в Людях"
     },
     "showAll": "Показать всех ({count}) в Людях",
-    "showAllCalendar": "Показать все ({count}) в Календаре",
     "hidden": "{count, plural, one {Ещё # — вам не видно} few {Ещё # — вам не видно} many {Ещё # — вам не видно} other {Ещё # — вам не видно}}",
     "person": {
       "manager": "Руководитель",
@@ -453,5 +475,61 @@
       "sentTo": "Запрос отправлен: {name}",
       "from": "С"
     }
+  },
+  "proposal": {
+    "title": {
+      "timeOffRequest": "Запросить {hasPolicy, select, yes {«{policy}»} other {отсутствие}} для {name}",
+      "timeOffDecision": "{decision, select, APPROVE {Одобрить} other {Отклонить}} {hasType, select, yes {«{type}»} other {отсутствие}}{hasName, select, yes {: {name}} other { коллеги}}",
+      "profileUpdate": "Изменить профиль: {name}",
+      "assignment": "Назначить {count, plural, =1 {{name}} one {# человека} few {# человек} many {# человек} other {# человека}}: {hasTarget, select, yes {{target}} other {{noun, select, team {команда} department {отдел} office {офис} legal_entity {юрлицо} job {должность} holiday_calendar {календарь праздников} other {политика отсутствий}}}}",
+      "automation": "Создать автоматизацию «{name}», выключенной",
+      "attendanceEntry": "Записать {duration} работы за {date}",
+      "report": "Сохранить отчёт «{name}»",
+      "task": "Создать задачу «{title}»"
+    },
+    "row": {
+      "dates": "Даты",
+      "duration": "Длительность",
+      "status": "Статус",
+      "balance": "{hasPolicy, select, yes {Баланс «{policy}»} other {Баланс}}",
+      "balanceFrom": "{hasPolicy, select, yes {Баланс «{policy}»} other {Баланс}} с {date}",
+      "trigger": "Запуск",
+      "steps": "Шаги",
+      "matching": "Подходит людей сейчас",
+      "time": "Время",
+      "loggedOn": "Записано за {date}",
+      "name": "Название",
+      "all": "Все",
+      "about": "О ком",
+      "assignee": "Кто делает",
+      "due": "Срок"
+    },
+    "value": {
+      "date": "{date}",
+      "amount": "{unit, select, working {{count, plural, one {# рабочий день} few {# рабочих дня} many {# рабочих дней} other {# рабочего дня}}} other {{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}}}",
+      "datesAmount": "{dates} ({unit, select, working {{count, plural, one {# рабочий день} few {# рабочих дня} many {# рабочих дней} other {# рабочего дня}}} other {{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}}})",
+      "status": "{status, select, PENDING {На рассмотрении} APPROVED {Одобрено} CANCELLATION_PENDING {Ждёт отмены} REJECTED {Отклонено} CANCELLED {Отменено} other {{status}}}",
+      "yesNo": "{value, select, yes {Да} other {Нет}}",
+      "noun": "{noun, select, team {Команда} department {Отдел} office {Офис} legal_entity {Юрлицо} job {Должность} holiday_calendar {Календарь праздников} other {Политика отсутствий}}",
+      "trigger": "{trigger, select, PERSON_HIRED {Человека приняли на работу} TERMINATION_SCHEDULED {Назначен уход} LAST_WORKING_DAY_ARRIVES {Наступает последний рабочий день} DATE_OFFSET {Наступает дата} JOINS_SEGMENT {Человек входит в группу} FIELD_CHANGED {Меняется поле} EVENT {Что-то происходит} SCHEDULE {По расписанию} other {Нет}}",
+      "you": "Вы"
+    },
+    "warning": {
+      "belowZero": "Баланс уйдёт ниже нуля.",
+      "nothingToTake": "За эти даты не списывается ни одного дня — брать нечего.",
+      "alreadyOff": "На часть этих дат у вас уже есть отсутствие — запрос может не отправиться.",
+      "alsoOff": "Тоже отсутствует: {name} ({dates}).",
+      "approveBelowZero": "После одобрения баланс уйдёт ниже нуля.",
+      "skipped": "{name} пропускается: {reason, select, DUPLICATE {уже назначено} USER_ARCHIVED {человек ушёл} USER_NOT_FOUND {не найден} HAND_OVERRIDE {значение задано вручную} RULE_CONFLICT {поле задаёт действующее правило} other {назначить нельзя}}.",
+      "automationProblems": "{count, plural, one {# место нужно} few {# места нужно} many {# мест нужно} other {# места нужно}} поправить в конструкторе, прежде чем её включить.",
+      "alreadyLogged": "Уже записано: {span}{hasNote, select, yes { ({note})} other {}}.",
+      "narrowed": "Некоторые поля ограничивают отчёт людьми, у которых вы можете их видеть."
+    }
+  },
+  "proposalPage": {
+    "title": "Изменение ждёт вас",
+    "byClient": "{client} подготовил это вне noddo. Ничего не изменится, пока вы не примените это здесь.",
+    "byUnknown": "Подключённый вами ассистент подготовил это вне noddo. Ничего не изменится, пока вы не примените это здесь.",
+    "byPanel": "noddo подготовил это в чате. Ничего не изменится, пока вы это не примените."
   }
 }

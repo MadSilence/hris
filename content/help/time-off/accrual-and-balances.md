@@ -5,10 +5,10 @@ summary: How a time off balance is granted, earned, renewed and carried over, ho
 audience: [employee, manager, admin]
 routes: ["/organization/people/*/time-off", "/settings/time/leave-type/*/policies/*"]
 keywords: [balance, accrual, carryover, carry over, renewal, adjustment, days left, entitlement, negative balance]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
-Every policy a person has comes with a balance. You see it on the person's **Time off** tab, under **Balances**, as days left and days taken. Click a balance to open its full history.
+Every policy a person has comes with a balance. You see it on the person's **Time off** tab, under **Balances**, as days left, or as days taken on an unlimited policy. Click a balance to open its full history.
 
 ## How days are granted
 
@@ -38,7 +38,7 @@ Requests still **Waiting for approval** appear at the top as **Not counted yet**
 
 ## Adjusting a balance
 
-If your role allows it, the history shows **Adjust balance**:
+If your role allows it, the history of a balance with a limit shows **Adjust balance**:
 
 1. Choose **+** to add days or **−** to deduct them, and enter the number of days. Half days are allowed.
 2. Pick the **Date** the change applies to. It must fall inside the balance's current period; a past date takes its place in the history.

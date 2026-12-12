@@ -81,10 +81,10 @@ export function useCanvasView() {
     [setView, size],
   );
 
-  /** Puts `box`'s centre in the middle of the canvas at the current zoom. */
+  /** Puts `box`'s centre in the middle of the canvas, at `zoom` when given, else at the current zoom. */
   const centre = useCallback(
-    (box: Box) => {
-      const k = viewRef.current.k;
+    (box: Box, zoom?: number) => {
+      const k = clampZoom(zoom ?? viewRef.current.k);
       setView({ x: size.w / 2 - (box.x + box.w / 2) * k, y: size.h / 2 - (box.y + box.h / 2) * k, k }, true);
     },
     [setView, size],

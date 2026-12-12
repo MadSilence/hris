@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useDateFormatter } from "@/lib/date";
 import type { RecipientKind, StepExample, StepSpec } from "@/models/automations";
+import { hasConditions } from "@/models/segment/Segment";
 import { usePlaceholderLabel } from "../seams";
 import { OTHERWISE } from "@/components/modules/automations/model/tree";
 
@@ -212,7 +213,7 @@ const WhoGoesWhere: React.FC<{ step: StepSpec; example: StepExample | null | und
     return i < 0 ? "" : paths[i].name.trim() || tShared("pathDefault", { n: i + 1 });
   };
   const routes = example?.routes ?? [];
-  if (!paths.some((p) => p.condition?.filters?.length) || routes.length === 0) {
+  if (!paths.some((p) => hasConditions(p.condition)) || routes.length === 0) {
     const first = paths[0];
     return (
       <p className="text-hint text-secondary">

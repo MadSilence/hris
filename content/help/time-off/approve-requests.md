@@ -5,7 +5,7 @@ summary: Find the time off requests waiting for you, approve or decline them, an
 audience: [manager, admin]
 routes: ["/inbox", "/dashboard"]
 keywords: [approve, decline, reject, approval, leave request, manager, waiting on you, cancellation]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes a named colleague, and sometimes several people.
@@ -13,19 +13,19 @@ When someone's time off needs your answer, you are notified with **Time off appr
 ## Where requests waiting for you appear
 
 - **Inbox**: open the [Inbox](/inbox) and choose the **Needs action** filter. It lists only requests that are waiting for your answer right now.
-- **Home**: the **Waiting on you** card on [Home](/dashboard) steps through what needs your answer, with **Approve**, **Decline** and **Skip** buttons.
+- **Home**: the **Waiting on you** card on [Home](/dashboard) steps through what needs your answer, with **Approve**, **Decline** and **Skip** buttons. It also tells you when a colleague is out on the same days.
 - **The person's profile**: on their **Time off** tab, a waiting request shows on the month calendar; click it to open it.
 
 ## Decide
 
-Open the request to see the dates, how many days it costs, the person's note, how many days they will have left, and who else is away. Then:
+Open the request to see the dates, how many days it costs, the person's note and how many days they will have left. Then:
 
 - **Approve**: the days are taken from the person's balance once the last approval needed is in.
 - **Decline**: add a **Comment** if you like. The person sees it.
 
 If approving would take the person's balance below zero, the button reads **Approve anyway**, with a warning. You can still approve.
 
-When a policy asks several people, the request lists **Who approves** and where each step stands: **Waiting for you**, **After you**, **Approved** or **Not needed**. Depending on the policy, everyone signs in order, everyone signs in any order, or any given number of them is enough.
+When a policy asks several people, the request lists **Who approves** (or, when any number of them is enough, for example **Any 2 of 3**) and where each step stands: **Waiting for you**, **Waiting**, **After you**, **Approved** or **Not needed**. Depending on the policy, everyone signs in order, everyone signs in any order, or any given number of them is enough.
 
 ## Cancellation asks
 

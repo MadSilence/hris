@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { Notification01Icon, Shield01Icon, UserGroupIcon, ViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -11,6 +12,10 @@ import PermissionsModule
 import AssignedUsersModule
   from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/AssignedUsers/AssignedUsersModule";
 import { useRoleUsers } from "@/components/modules/settings/modules/roles/hooks/useRoleUsers";
+
+const TABS = ["assigned", "permissions", "field-access", "notifications"] as const;
+type RoleTab = (typeof TABS)[number];
+const isRoleTab = (value: string | null | undefined): value is RoleTab => TABS.includes(value as RoleTab);
 
 export interface RoleDetailsViewProps {
   roleId: string;
@@ -26,11 +31,14 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
   // Counts loaded rows — the backend has no total yet, so this grows as pages load.
   const { items: assignedUsers, isLoading: assignedLoading } = useRoleUsers(roleId, null);
   const assignedCount = assignedLoading ? undefined : assignedUsers.length;
+  // A link may name the tab to open on — a notification about a role's field access opens on Field access.
+  const requestedTab = useSearchParams()?.get("tab");
+  const initialTab: RoleTab = isRoleTab(requestedTab) ? requestedTab : "assigned";
 
   return (
     <div className="space-y-4">
 
-      <Tabs defaultValue="assigned" className="w-full">
+      <Tabs defaultValue={initialTab} className="w-full">
         <TabsList>
           <TabsTrigger value="assigned" className="flex items-center gap-2">
             <Icon icon={UserGroupIcon} size="sm" />

@@ -5,7 +5,7 @@ summary: Find people fast in the People table by searching, filtering, choosing 
 audience: [manager, admin]
 routes: ["/organization/people"]
 keywords: [people, employees, directory, filter, columns, sort, group, drafts]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 The [People](/organization/people) table lists everyone in your company you are allowed to see. Open it from **Organization** in the sidebar. Rows load as you scroll, so there is no paging.
@@ -14,7 +14,7 @@ The [People](/organization/people) table lists everyone in your company you are 
 
 Type in **Search** to find people by name. For anything more precise, press **Filter**:
 
-1. Press **Add filter** and pick a field. Fields are grouped into **Person**, **Organization** and **Custom fields**.
+1. Pick a field for the first condition. Fields are grouped into **Person**, **Organization** and **Custom fields**. For another condition, press **Add a condition**.
 2. Choose a **Condition**, such as **Is**, **Is any of**, **Contains**, **Before** or **Between**.
 3. Pick or type the value. Fields with a fixed list, such as a department, a country or a select field, offer the list rather than a text box.
 4. Press **Apply**.
@@ -23,7 +23,7 @@ People must match every condition to be shown. Each filter appears as a chip nex
 
 ## Choose columns
 
-Press **Columns** to pick what the table shows. Search the list, switch a column on or off, and drag columns to change their order. The name column is always shown. Only fields you are allowed to see appear. If you can't see a field, its column is simply missing. If you can see a column but not one person's value, the cell is marked as hidden.
+Press **Columns** to pick what the table shows. Search the list, switch a column on or off, and drag columns to change their order. The name column is always shown. Only fields you are allowed to see for the whole company appear. If you can't see a field, its column is simply missing.
 
 ## Sort
 
@@ -31,7 +31,7 @@ Click a column header to sort by it, and click it again to reverse the order. Th
 
 ## Group
 
-Use **Group** to fold the rows into bands by **Department**, **Team** or **Office**. Collapse a band to hide its rows, and press **Ungroup** to go back to a flat list.
+Use **Group** to fold the rows into bands by **Department**, **Team** or **Office**. Collapse a band to hide its rows. To go back to a flat list, press the cross on the **Group** pill, or pick **None**.
 
 ## Drafts and status
 

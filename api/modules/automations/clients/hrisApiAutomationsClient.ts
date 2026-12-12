@@ -80,6 +80,9 @@ export class HrisApiAutomationsClient {
   saveDraft(id: string, request: DraftAutomationRequest) {
     return hrisApiClient.put<Automation>(`/automations/${id}/draft`, body(request));
   }
+  discardChanges(id: string) {
+    return hrisApiClient.delete<Automation>(`/automations/${id}/draft`);
+  }
   rename(id: string, request: RenameAutomationRequest) {
     return hrisApiClient.patch<Automation>(`/automations/${id}`, body(request));
   }

@@ -1,0 +1,394 @@
+{
+ "title": "AT-K00-Legend · 1 · Legend · what every day square on the Attendance tab means (round 2: + on no-hours days, picked = filled)",
+ "els": [
+  {
+   "sel": "body",
+   "x": 0,
+   "y": 0,
+   "w": 1020,
+   "h": 891,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "body > div > b",
+   "x": 72,
+   "y": 56,
+   "w": 856,
+   "h": 32,
+   "text": "Day squares — legend",
+   "font": "Inter Tight 24px/32px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "body > div > span",
+   "x": 72,
+   "y": 94,
+   "w": 856,
+   "h": 40,
+   "text": "Updated 11 Dec: No hours gets a +; a picked day is filled with the accent and gets a white tick; the day you copy from shows the copy icon. ",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 158,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 170,
+   "w": 28,
+   "h": 44,
+   "bg": "color(srgb 0.926078 0.881216 0.894471)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 183,
+   "w": 200,
+   "h": 22,
+   "text": "Logged",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 184,
+   "w": 476,
+   "h": 20,
+   "text": "Hours are logged for this day.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 231,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 243,
+   "w": 28,
+   "h": 44,
+   "bg": "color(srgb 0.715686 0.543137 0.594118) (--accent-ring)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 256,
+   "w": 200,
+   "h": 22,
+   "text": "Overtime",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 257,
+   "w": 476,
+   "h": 20,
+   "text": "More hours than the day asks for.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 304,
+   "w": 856,
+   "h": 69,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 316,
+   "w": 28,
+   "h": 44,
+   "text": "+",
+   "font": "Inter 16px/16px 500",
+   "color": "rgb(122, 72, 0) (--status-pending-text)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px dashed color(srgb 0.687059 0.569412 0.4)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 327,
+   "w": 200,
+   "h": 22,
+   "text": "No hours",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 328,
+   "w": 476,
+   "h": 20,
+   "text": "The day is over and nothing is logged yet. The + logs hours.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 373,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 385,
+   "w": 28,
+   "h": 44,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 398,
+   "w": 200,
+   "h": 22,
+   "text": "Still to come",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 399,
+   "w": 476,
+   "h": 20,
+   "text": "A working day later in the period.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 446,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 458,
+   "w": 28,
+   "h": 44,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(110, 22, 48) (--accent)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 471,
+   "w": 200,
+   "h": 22,
+   "text": "Today",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 472,
+   "w": 476,
+   "h": 20,
+   "text": "Today’s date is also in the accent above the row.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 519,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 531,
+   "w": 28,
+   "h": 44,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 544,
+   "w": 200,
+   "h": 22,
+   "text": "Weekend or holiday",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 545,
+   "w": 476,
+   "h": 20,
+   "text": "Not a working day. A holiday shows its name on hover.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 592,
+   "w": 856,
+   "h": 85,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 612,
+   "w": 120,
+   "h": 44,
+   "text": "Annual leave",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "999px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 623,
+   "w": 200,
+   "h": 22,
+   "text": "Time off",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 604,
+   "w": 476,
+   "h": 60,
+   "text": "Leave, with its name across its days. A leave of 1 or 2 days is too short for the name: it shows the calendar icon, and the name with the da",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 677,
+   "w": 856,
+   "h": 85,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 695,
+   "w": 28,
+   "h": 44,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 708,
+   "w": 200,
+   "h": 22,
+   "text": "Picked",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 689,
+   "w": 476,
+   "h": 60,
+   "text": "Picked to log or copy hours: the accent fill with a white tick, as a picked date in a date picker. Click or drag across days to pick; a seco",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "body > div > div",
+   "x": 72,
+   "y": 762,
+   "w": 856,
+   "h": 73,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "12px 0px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > span > span",
+   "x": 72,
+   "y": 774,
+   "w": 28,
+   "h": 44,
+   "bg": "color(srgb 0.926078 0.881216 0.894471)",
+   "radius": "10px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 232,
+   "y": 787,
+   "w": 200,
+   "h": 22,
+   "text": "Copying from",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 452,
+   "y": 778,
+   "w": 476,
+   "h": 40,
+   "text": "The day whose hours you copy: it keeps its own fill and shows the copy icon.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  }
+ ]
+}

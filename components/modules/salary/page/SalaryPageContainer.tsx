@@ -144,7 +144,6 @@ export function SalaryPageContainer() {
             <SearchBox size="md" fullWidth value={search} onChange={setSearch} className="w-65" aria-label={t("page.search")} />
             <FilterPopover fields={fields.data ?? []} isLoadingFields={fields.isLoading} value={view.filters} onChange={setFilters} />
             <span className="flex-1" />
-            {view.tab === "PAY_PERIOD" ? group : null}
             {view.tab === "PAY_PERIOD" ? (
               <PeriodSwitch
                 label={payPeriod.data?.period ? { periodStart: payPeriod.data.period.start, periodEnd: payPeriod.data.period.end } : null}
@@ -164,7 +163,7 @@ export function SalaryPageContainer() {
                 ]}
               />
             )}
-            {view.tab === "SALARIES" ? group : null}
+            {group}
           </div>
 
           {view.tab === "PAY_PERIOD" ? (
@@ -561,7 +560,7 @@ function SalariesTab({
                 rows={shownTotals.map((total) => ({
                   key: total.currency,
                   label: t("page.total", { currency: total.currency }),
-                  note: t("page.people", { count: total.people }),
+                  note: t("page.monthlySalaries", { count: total.people }),
                   cells: [
                     <span key="s" className="block font-semibold text-primary tabular-nums">
                       {money({ amount: year ? total.monthly * 12 : total.monthly, currency: total.currency })}

@@ -6,7 +6,7 @@ import { FilterIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Skeleton } from "@/components/desact/skeleton";
-import { emptySegment } from "@/models/segment/Segment";
+import { hasConditions, withoutConditions } from "@/models/segment/Segment";
 import type { WhoItRunsForProps } from "../../contracts";
 import { ConditionBuilder, useConditionFields } from "../conditions/ConditionBuilder";
 import { ConditionSummaryList } from "../conditions/ConditionSummary";
@@ -20,7 +20,7 @@ import { Hint } from "../parts/parts";
  */
 export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly, check, onChange }) => {
   const t = useTranslations("automationsSettings");
-  const some = (conditions?.filters?.length ?? 0) > 0;
+  const some = hasConditions(conditions);
   const [mode, setMode] = React.useState<"EVERYONE" | "SOME">(some ? "SOME" : "EVERYONE");
   const { catalog, dtos } = useConditionFields();
 
@@ -38,7 +38,7 @@ export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly
           <Icon icon={some ? FilterIcon : UserGroupIcon} size="sm" className="text-tertiary" />
           {some ? t("who.some") : t("who.everyone")}
         </div>
-        {some && <ConditionSummaryList filters={conditions.filters} catalog={catalog} dtos={dtos} />}
+        {some && <ConditionSummaryList segment={conditions} catalog={catalog} dtos={dtos} />}
         {countBlock}
         <Hint>{t("who.newJoin")}</Hint>
       </div>
@@ -53,7 +53,7 @@ export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly
           const next = v === "SOME" ? "SOME" : "EVERYONE";
           setMode(next);
           // Everyone clears the conditions; what was excluded by hand stays with the segment.
-          if (next === "EVERYONE") onChange({ ...(conditions ?? emptySegment()), filters: [] });
+          if (next === "EVERYONE") onChange(withoutConditions(conditions));
         }}
         aria-label={t("who.title")}
         className="gap-2.5"
@@ -71,7 +71,7 @@ export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly
         <ConditionBuilder
           value={conditions}
           autoOpen={!some}
-          onChange={(segment) => onChange(segment ?? { ...(conditions ?? emptySegment()), filters: [] })}
+          onChange={(segment) => onChange(segment ?? withoutConditions(conditions))}
         />
       )}
       {countBlock}

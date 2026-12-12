@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { InlineRename, isEditingInline } from "@/components/ui/InlineRename";
 import { PdfViewer } from "@/components/ui/PdfViewer";
 import { cn } from "@/lib/cn";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
 import { Button } from "@/components/desact/button";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
@@ -62,7 +62,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
 }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -112,7 +112,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
     if (folderName) parts.push({ key: "folder", icon: Folder01Icon, text: t("documents.preview.inFolder", { folder: folderName }) });
     else if (d.categoryName) parts.push({ key: "category", icon: Tag01Icon, text: d.categoryName });
     if (showVisibility) parts.push({ key: "visibility", icon: hidden ? ViewOffSlashIcon : ViewIcon, text: visibility });
-    if (!folderName) parts.push({ key: "date", text: formatDate(d.createdAt, { style: "medium" }) });
+    if (!folderName) parts.push({ key: "date", text: shortDates.date(d.createdAt) });
     return (
       <span className="flex flex-wrap items-center gap-x-1.5 text-hint text-secondary">
         {parts.map((p, i) => (
@@ -126,7 +126,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
     );
   };
   const expiry = document?.expiresOn && (document.expiryState === "EXPIRING" || document.expiryState === "EXPIRED")
-    ? { expired: document.expiryState === "EXPIRED", date: formatDate(document.expiresOn, { style: "medium" }) }
+    ? { expired: document.expiryState === "EXPIRED", date: shortDates.date(document.expiresOn) }
     : null;
 
   return (

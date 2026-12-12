@@ -3,17 +3,18 @@
 import type { FC } from "react";
 import { isoToDate, useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import { COLUMN } from "./DayRow";
 
 type Props = {
   dates: string[];
   today: string;
+  /** One day's width, the same as the rows' under it. */
+  column: number;
   /** Month names over their own days — the page draws them, the strip does not. */
   months?: boolean;
 };
 
 /** The days of a period as columns: the month over its days, the weekday's letter, the day's number; today circled. */
-export const DayHeader: FC<Props> = ({ dates, today, months = false }) => {
+export const DayHeader: FC<Props> = ({ dates, today, column, months = false }) => {
   const locale = useDisplayLocale();
   const letter = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const monthName = new Intl.DateTimeFormat(locale, { month: "long" });
@@ -35,7 +36,7 @@ export const DayHeader: FC<Props> = ({ dates, today, months = false }) => {
             <div
               key={`${run.month}-${run.year}`}
               className={cn("truncate pb-1 text-body font-semibold text-primary", index > 0 && "border-l border-divider pl-2")}
-              style={{ width: run.count * COLUMN }}
+              style={{ width: run.count * column }}
             >
               {run.month} <span className="font-normal text-tertiary">{run.year}</span>
             </div>
@@ -48,12 +49,12 @@ export const DayHeader: FC<Props> = ({ dates, today, months = false }) => {
           const isToday = iso === today;
           const weekend = date.getDay() === 0 || date.getDay() === 6;
           return (
-            <div key={iso} className="flex flex-col items-center" style={{ width: COLUMN }}>
-              <span className="text-hint text-tertiary">{letter.format(date)}</span>
+            <div key={iso} className="flex flex-col items-center gap-0.5" style={{ width: column }}>
+              <span className={cn("text-micro", isToday ? "text-accent-text" : "text-tertiary")}>{letter.format(date)}</span>
               <span
                 className={cn(
-                  "flex size-6 items-center justify-center rounded-pill text-hint font-medium tabular-nums",
-                  isToday ? "bg-accent text-on-accent" : weekend ? "text-tertiary" : "text-primary",
+                  "flex size-6 items-center justify-center rounded-pill text-hint tabular-nums",
+                  isToday ? "bg-accent font-semibold text-on-accent" : weekend ? "font-medium text-disabled" : "font-medium text-primary",
                 )}
               >
                 {date.getDate()}

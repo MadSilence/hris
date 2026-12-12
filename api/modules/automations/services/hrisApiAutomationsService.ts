@@ -28,6 +28,7 @@ export class HrisApiAutomationsService {
 
   create = (request: CreateAutomationRequest) => hrisApiAutomationsClient.create(request);
   saveDraft = (id: string, request: DraftAutomationRequest) => hrisApiAutomationsClient.saveDraft(id, request);
+  discardChanges = (id: string) => hrisApiAutomationsClient.discardChanges(id);
   rename = (id: string, request: RenameAutomationRequest) => hrisApiAutomationsClient.rename(id, request);
   save = (id: string, request: SaveAutomationRequest) => hrisApiAutomationsClient.save(id, request);
   turnOn = (id: string, request: TurnOnRequest) => hrisApiAutomationsClient.turnOn(id, request);

@@ -26,7 +26,8 @@ export const LeaveCard: FC<{
   request: TimeOffRequest;
   policy: TimeOffPolicy | undefined;
   /** "Mon 7 Dec" — the first working day after it. */
-  backDate: string;
+  /** None for a half day off: the person is in that same day. */
+  backDate: string | null;
   awaitingYou: boolean;
   onOpenFull: () => void;
   onDecline: () => void;
@@ -56,7 +57,9 @@ export const LeaveCard: FC<{
       </div>
       <p className="text-card-title text-primary">{spanText(spanOf(request), { weekday: true })}</p>
       <p className="text-body text-secondary">
-        {t("lengthBack", { length: lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode)), date: backDate })}
+        {backDate
+          ? t("lengthBack", { length: lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode)), date: backDate })
+          : lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode))}
       </p>
       {request.reason ? <p className="mt-1 text-body text-primary">{request.reason}</p> : null}
       {error ? <FormError message={error} className="mt-2" /> : null}

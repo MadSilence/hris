@@ -12,7 +12,7 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { useLeaveName } from "@/components/modules/calendar/components/LeavePill/LeavePill";
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
-import { backAfter } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
 
@@ -41,8 +41,10 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
   const name = useLeaveName()(absence);
   const spanText = useLeaveSpanText();
   const span = requestSpan(absence);
-  // A leave ending on a morning is back the same afternoon.
-  const back = shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });
+  // A leave ending on a morning is back the same afternoon; a half day off has no "back" at all.
+  const back = isHalfDayLeave(span)
+    ? null
+    : shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });
   const length =
     absence.amount === undefined || absence.amount === null
       ? null
@@ -67,7 +69,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
           <p className="font-heading text-section-title text-primary">
             {spanText(span, { weekday: true })}
           </p>
-          <p className="text-body text-tertiary">{t("card.back", { date: back })}</p>
+          {back && <p className="text-body text-tertiary">{t("card.back", { date: back })}</p>}
         </div>
       </div>
     );
@@ -97,9 +99,11 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
         <p className="font-heading text-section-title text-primary">
           {spanText(span, { weekday: true })}
         </p>
-        <p className="text-body text-tertiary">
-          {length ? t("card.lengthAndBack", { length, back }) : t("card.back", { date: back })}
-        </p>
+        {length || back ? (
+          <p className="text-body text-tertiary">
+            {length && back ? t("card.lengthAndBack", { length, back }) : back ? t("card.back", { date: back }) : length}
+          </p>
+        ) : null}
       </div>
 
       {absence.comment ? (

@@ -10,8 +10,12 @@ One place for every question of the day that is yours to answer:
   owners");
 - **B — the Reports and Org chart rounds**, built today (the same items as
   `handoffs/2026-12-10-answers-to-design/ANSWERS-2026-12-10.md`, kept here so you answer one document);
-- **C — from today's builds and walks** of your other packages (`(claude)/NEED_TO_DISCUSS.md` §§ 72–77 — owner
-  questions that touch screens or words).
+- **C — from today's builds and walks** of your other packages (owner questions that touch screens or words);
+- **D — from the walk of the Attendance round** (added 11 Dec);
+- **E — older owner questions that wait for you** (added 11 Dec).
+
+**Updated 11 Dec with the owners' answers.** An item the owners settled is marked *Decided* — for your information,
+nothing to answer unless you disagree; the rest are re-worded as the owners asked them.
 
 **Left out:** the assistant's answer elements (your package came in already), the assistant's internals, the one-
 currency question (`NEED_TO_DISCUSS.md` § 75, deferred by the owners), and SSO and trial mechanics.
@@ -97,8 +101,10 @@ Each: the options, our pick, what is built meanwhile.
   groups). The documents' drag and the automations step card use the browser's own drag picture, which cannot tilt.
   Acceptable?
 - **DO-9. "See all 33" opens 35 rows.** A department card counts active people; People, opened from it, also lists
-  the department's inactive ones. (a) People opens filtered to active; (b) the card counts inactive people too;
-  (c) the link says "See all 33 active". We suggest (a).
+  the department's inactive ones. Should the card and the list show active people only, or inactive ones too?
+  (a) Active only: See all opens People with **two filters** applied — the department and *Status: active* — both
+  visible as chips the reader can remove; (b) inactive too: the card counts them and People opens with the department
+  filter alone; (c) keep, and the link says "See all 33 active". We suggest (a).
 
 ### Reports
 
@@ -117,9 +123,9 @@ Each: the options, our pick, what is built meanwhile.
 - **DR-7. A filter before a field's history starts** shows the engine's note line above the chart. Not drawn; confirm
   the place.
 - **DR-8. Radius 24** for the report and editor windows (the dialog is 20). Built as drawn; take it into the package?
-- **DR-9. Leaving an editor with changes** — the report editor and the automation editor offer only Keep editing /
-  Save and leave, so changes cannot be thrown away. (a) Add "Leave without saving" (the form-wide rule for a changed
-  form); (b) keep. We suggest (a).
+- **DR-9. Leaving an editor with changes** — *Decided:* the report editor's and the automation editor's leave dialog
+  gets "Leave without saving" beside Keep editing and Save and leave, the rule for any changed form. Send other words
+  if you want them.
 - **DR-10. Save report on a blank report** is absent until there is something to save (nothing is disabled). Confirm.
 - **DR-11. Overdue tasks by who does them (LC6):** the product knows the person, their manager, the onboarding manager
   and a named person — not "IT" or "the people team". (a) Draw it with those; (b) the product adds a group assignee.
@@ -129,38 +135,105 @@ Each: the options, our pick, what is built meanwhile.
   these.
 - **DR-15. Picture in Safari** — Safari may refuse the export; then an error says so and Excel and CSV still work.
   Acceptable?
-- **DR-17. Share on a ready report** saves a copy owned by the reader without saying so. (a) Say it before sharing:
-  "Sharing saves your own copy"; (b) share only saved reports, with Save a copy first; (c) keep. We suggest (a).
+- **DR-17. Share on a ready report** saves a copy owned by the reader without saying so. The owners ask first: **is a
+  copy needed at all?** A ready report is the same for everyone, so sharing it could share the ready report itself, with
+  no copy — and a copy would appear only once the reader changes something. If you want the copy: (a) say it before
+  sharing, "Sharing saves your own copy"; (b) share only saved reports, with Save a copy first; (c) keep as is.
 
 ---
 
 ## C. From today's builds and walks
 
-- **C-1. Several scheduled salary changes per person.** You drew each date as its own scheduled change. The built
-  rule is one at a time — a second replaces the first, and your window offers to replace. (a) Allow several (about a
-  day); (b) keep one. We lean to (a). *(Owners' question, `NEED_TO_DISCUSS.md` § 76 A1.)*
-- **C-2. A comment when approving from a card.** The leave decision card has a comment on Decline only; the product's
-  own approve takes none. (a) Keep; (b) a comment on approve too. We suggest (a).
-- **C-3. Voice input in any language.** The browser's recogniser needs the language up front and cannot detect it.
-  Built: the person's browser language first, then the app's. A server-side service with detection is a new paid
-  sub-processor, for after the MVP. Acceptable for now?
-- **C-4. Home's Agents & flows card says "No agents or flows yet" while some exist** (nothing ran this week and nothing
-  is due, but there are drafts and paused flows). (a) Two empty states: none yet (with Create) and "Nothing ran this
-  week"; (b) keep one. We suggest (a) — send the words for the second.
-- **C-5. "1 more you can't see" on a person's own balance.** Asked about their days left, an employee's answer counts
-  their own sick leave as a row they cannot see. (a) Their own withheld policy is not counted and not named — "Open my
-  time off" covers it; (b) the row says "1 more not shown here"; (c) keep. We suggest (a).
-- **C-6. "Show all N in Calendar".** Who is off across the company is a people list whose overflow opens the same week
-  on the calendar; your design has only "Show all N in People". (a) Keep "Show all N in Calendar" — please draw it;
-  (b) "Show all N" with no place.
-- **C-7. Chat and Home's AI box where there is no assistant** (the company switch off, or while impersonating). The
-  panel's tab is gone, but Chat stays in the menu and Home's box still offers to ask. (a) Hide Chat and the box's
-  asking part, keeping its search; (b) keep them, a sentence explains. We suggest (a).
-- **C-8. A module the company's plan does not give** stays in the menu, and its page says "Not in your company's
-  plan". (a) Keep it visible with that sentence; (b) hide it. We suggest (a). Nobody sees this yet — one plan gives
-  everything.
-- **C-9. Unknown sign-in providers.** An "Other" provider's button says "Log in with" and whatever the admin typed (up
-  to 40 characters). Okta and Entra keep their own names. Confirm.
+- **C-1. Several scheduled salary changes per person — how should they look?** You drew each date as its own
+  scheduled change; the built rule is one at a time (a second replaces the first, and your window offers to replace).
+  The owners are ready to allow several, and ask you how you want to see them: on the salary tab (one row per
+  scheduled change in the history, or one chip "2 scheduled" that opens the list?), in the panel's chip (the nearest
+  one only, or all?), in All changes, and what Change salary says when a change is already scheduled on a later or an
+  earlier date. Draw it, or describe it in words.
+- **C-2. A comment when approving from a card — is it needed at all?** The leave decision card has a comment on
+  Decline only, like the product's own approve. (a) No comment on approve — as built; (b) a comment on approve too,
+  stored with the decision and shown to the person. If (b), on the product's own approve as well, or only on the card?
+- **C-3. Voice input — is it needed at all?** If not, the microphone goes. If yes, which: (a) **by the browser's
+  language** — built: works when the person speaks the language their browser is set to; free, audio stays in the
+  browser; (b) **automatic recognition of the language** — any language with no setting, but audio goes to a paid
+  transcription service on our server (a new sub-processor), so after the MVP.
+- **C-4. Home's Agents & flows card** — *Decided:* two empty states: none yet (with Create), and nothing ran this week
+  while some exist. **Send the words for the second**; until then ours: "Nothing ran this week".
+- **C-5. "1 more you can't see" on a person's own balance** — *Decided:* a person's own withheld policy is neither
+  counted nor named in their answer; "Open my time off" covers it.
+- **C-6. "Show all N in Calendar" — is it needed?** Who is off across the company is a people list whose overflow
+  opens the same week on the calendar; your design has only "Show all N in People". It stays as built for now.
+  (a) Keep it — then please draw it; (b) drop it — "Show all N in People" as drawn.
+- **C-7. Chat and Home's AI box where there is no assistant** — *Decided:* with the company switch off or while
+  impersonating, Chat leaves the menu and Home's box drops its asking part and keeps its search.
+- **C-8. A module the company's plan does not give** — *Decided:* it stays in the menu and its page says "Not in your
+  company's plan".
+- **C-9. Unknown sign-in providers** — *Decided:* an "Other" provider's button says "Log in with" and whatever the
+  admin typed (up to 40 characters); Okta and Entra keep their own names.
+
+---
+
+## D. From the walk of the Attendance round (11 Dec)
+
+### Decided — for your information
+
+- **D-i. My time is offered only to a person whose hours are tracked,** as your spec says; Home's catalogue hides it
+  for everyone else.
+- **D-ii. "‹ Attendance" sits at the top of the profile's Attendance tab,** not over the profile's header: the header
+  belongs to the profile, which does not know which page it was opened from.
+
+### Questions
+
+- **D-1. A 31-day period does not fit at 1710.** The page's Hours tab needs 1434 px in a 1359 px box (Missing hours
+  1544), and the profile's strip hides the last two days behind a sideways scroll. (a) Let it scroll — as built;
+  (b) narrow the day column so 31 days fit at 1710 — tell us how narrow; (c) your own answer.
+- **D-2. An untracked person's tab reads "0:00 of 72:00"** with the company's week as "Work schedule", while their
+  Home says "Your hours aren't counted". We suggest no "of" and no bar for them, and "Company week · not counted" under
+  the schedule. Confirm, or send the words — it goes with AT-1b.
+- **D-3. The time field in a US company.** The field reads "1:00 PM", but its hour column still runs 00–23. We suggest
+  a 12-hour column with AM / PM in the shared time field — please draw it (with AT-6).
+- **D-4. The export preview has no Amount and Currency.** The page's rows carry no money now, so the preview's five
+  rows print the other columns and its "Included" line says the file has the amounts. (a) As built; (b) the preview
+  shows the money columns too (a separate read for the dialog). Which do you want?
+- **D-5. Stepping to another period** keeps the previous period's totals on screen until the new ones load. We suggest
+  the totals shimmer while loading. Confirm, or draw the loading state.
+
+---
+
+## E. Older owner questions that wait for you (added 11 Dec)
+
+- **E-1. Outside AI clients (Claude, ChatGPT, Copilot connecting to noddo).** Built: any client that identifies itself
+  by its published address may ask to connect; the person signs in and allows it, and a company can only switch the
+  whole door on or off. Should a company also be able to keep **its own list of allowed clients** (for example "only
+  Claude")? If yes, it is a list on the integrations settings — draw where, or say it can wait.
+- **E-2. An onboarding manager who is an ordinary employee cannot open the process they manage.** Any employee may be
+  named onboarding manager, so the right must follow from being named, not from a role. Two ways to say it in the
+  role editor: (a) a new scope beside "own" and "direct reports" — **"processes I manage"** — that a company gives or
+  takes away per role, like the others; (b) nothing in the role editor — being named is enough, always. How should a
+  company see and set this?
+- **E-3. Offboarding — re-hire and retention, now or later?** The owners decided to build now: a **confidential**
+  termination (nothing tells the person, their manager, automations or outside systems until a moment HR chooses) and
+  a **walk-out** (access ends now, not on the last day). Two more parts peers have:
+  - **Re-hire.** Today bringing an archived person back reuses their record (history, documents, salary stay), clears
+    the termination and lifts the block; the roles taken away at termination are **not** given back, and the "eligible
+    for re-hire" mark is stored but shown nowhere. Do you want a *Re-hire* action of its own (new start date, roles
+    and assignments chosen again), and the mark visible?
+  - **Retention.** After someone leaves, their file stays forever today; nothing removes it after the legal period
+    (often 3–10 years by country). Do you want a retention period per company, with a list of leavers due for deletion
+    for HR to confirm — now, or after the MVP?
+- **E-4. The support button.** A fix in the AI package asked for "the support button", and none exists. Which screen did
+  you mean, and where does it lead (Send feedback, a chat with us, help)?
+- **E-5. From the rounds of 4 and 8 Dec — to look at or answer:**
+  - **Balance periods that are not a calendar year** are written as dates ("from the period starting 1 Apr 2027",
+    "days left until 31 Mar 2027"); your words were for years only. Look, and send other words if you want them.
+  - **The profile's month calendar** got the board's dashed band while dragging. Confirm.
+  - **Sun** (#C48A08, white text) is not one of our presets; a light colour gets dark text by contrast everywhere, so
+    nothing needed changing. For your information.
+  - **"Not set" is the pronoun menu's first item** — not drawn; it is how pronouns are cleared. Look.
+  - **Holidays in the day picker** are muted circles, the same mark as today. Should a holiday have its own mark? Your
+    call — draw it if yes.
+  - **The person card without a booking account** still says "write or book a call anytime" while no call can be
+    booked. *Decided:* a second line without the call — **send its words**.
 
 ---
 
@@ -171,4 +244,6 @@ AT-1a: …
 AT-1b: …
 DO-1: b
 …
+D-5: …
+E-1: …
 ```

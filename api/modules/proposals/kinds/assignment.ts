@@ -8,6 +8,7 @@ import { hrisTeamsService } from "@/api/modules/teams/services";
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services";
 import { displayName } from "@/models/user/personName";
+import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
 /** Roles are left out on purpose: granting access is not something a card is pressed for. */
@@ -44,16 +45,6 @@ const TARGETS: Record<AssignmentTarget, { basePath: string; noun: string; list: 
   time_off_policy: { basePath: "/time-off/policies", noun: "time-off policy", list: () => hrisTimeOffPoliciesService.list() },
 };
 
-const SKIPPED: Record<string, string> = {
-  DUPLICATE: "already has it",
-  USER_ARCHIVED: "has left",
-  USER_NOT_FOUND: "was not found",
-  DOMAIN_ERROR: "cannot take it",
-  INVALID_TARGET: "cannot take it",
-  HAND_OVERRIDE: "keeps a value set by hand",
-  RULE_CONFLICT: "gets this field from a live rule",
-};
-
 const requestOf = ({ personIds, effectiveFrom }: AssignmentArgs): AssignmentRequest => ({
   targetType: "USER",
   targetPayload: { userIds: personIds },
@@ -71,13 +62,20 @@ export const assignmentKind: ProposalKind<AssignmentArgs> = {
       hrisApiAssignmentsService.preview(target.basePath, args.targetId, requestOf(args)),
       target.list(),
     ]);
-    const name = all.find((u) => u.id === args.targetId)?.name ?? `the ${target.noun}`;
+    const known = all.find((u) => u.id === args.targetId)?.name;
+    const name = known ?? `the ${target.noun}`;
     const count = preview.toCreate.length;
     return {
-      title: `Assign ${count === 1 ? nameOf(preview.toCreate[0]) : `${count} people`} to ${name}`,
-      changes: preview.toCreate.map((u) => ({ name: nameOf(u), from: "", to: name })),
-      ...(args.effectiveFrom ? { from: args.effectiveFrom } : {}),
-      warnings: preview.toSkip.map((u) => `${nameOf(u)} is skipped: ${SKIPPED[u.reason] ?? u.reason}.`),
+      title: phrase("title.assignment", {
+        count,
+        name: count === 1 ? nameOf(preview.toCreate[0]) : "",
+        hasTarget: known ? "yes" : "no",
+        target: known ?? "",
+        noun: args.target,
+      }),
+      changes: preview.toCreate.map((u) => ({ name: nameOf(u), from: "", to: known ?? phrase("value.noun", { noun: args.target }) })),
+      ...(args.effectiveFrom ? { from: phrase("value.date", { date: { date: args.effectiveFrom } }) } : {}),
+      warnings: preview.toSkip.map((u) => phrase("warning.skipped", { name: nameOf(u), reason: u.reason })),
       ...(count === 0 ? { blocked: `Nobody picked would be assigned to ${name}.` } : {}),
       fingerprint: JSON.stringify({
         create: preview.toCreate.map((u) => u.userId).sort(),

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { CHART_SIZES, type ChartData, type ChartSize } from "./chartModel";
 import { formatterFor, useNumberFormat } from "./chartFormat";
 import { ChartLegend, ChartTooltip, useChartWidth, usePeriodLabel, type HoverPoint } from "./chartParts";
-import { areaPath, labelStride, linePath, nearestIndex, niceTop, xOf, yOf, type Frame } from "./lineGeometry";
+import { areaPath, fittedTicks, labelStride, linePath, nearestIndex, xOf, yOf, type Frame } from "./lineGeometry";
 
 /**
  * One number over time: a 2 px accent line with a dot on every step (the last filled), a soft fill under it, and the
@@ -33,12 +33,11 @@ export const LineChart: React.FC<{ data: ChartData; size?: ChartSize; height?: n
   const n = data.categories.length;
 
   const frame: Frame = { left: 36, right: 40, top: 14, bottom: 22, width, height: h };
-  const all = [...values, ...(compare ?? [])].map((v) => v.value ?? 0);
-  const top = niceTop(Math.max(0, ...all));
+  const all = [...values, ...(compare ?? [])].flatMap((v) => (v.value === null ? [] : [v.value]));
+  const ticks = fittedTicks(all, data.unit === "number" && all.every(Number.isInteger));
   const x = xOf(frame, n);
-  const y = yOf(frame, top);
+  const y = yOf(frame, ticks[2], ticks[0]);
   const base = h - frame.bottom;
-  const ticks = [0, top / 2, top];
   const stride = labelStride(n, width - frame.left - frame.right, 44);
   const lastIndex = values.reduce((last, v, i) => (v.value === null ? last : i), -1);
 

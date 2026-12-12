@@ -7,6 +7,7 @@ import { policyNames } from "@/api/modules/operations/read/names";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
 import { WITHHELD } from "@/api/modules/operations/healthScope";
 import { displayName } from "@/models/user/personName";
+import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalChange } from "../dto";
 import type { ProposalKind } from "./proposalKind";
 
@@ -20,12 +21,9 @@ export type TimeOffRequestArgs = {
   reason?: string;
 };
 
-const days = (amount: number, mode: TimeOffPolicyCountingMode) =>
-  `${amount} ${mode === TimeOffPolicyCountingMode.WorkingDays ? "working " : ""}day${amount === 1 ? "" : "s"}`;
+const unitOf = (mode: TimeOffPolicyCountingMode) => (mode === TimeOffPolicyCountingMode.WorkingDays ? "working" : "calendar");
 
 const HOLDING = [TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending];
-
-const range = (start: string, end: string) => (start === end ? start : `${start} – ${end}`);
 
 /** A new leave request, created as the reader through the ordinary create endpoint. */
 export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
@@ -43,16 +41,20 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
     const named = mine[0] ? policyName(mine[0].policyId) : null;
     // A policy the reader may not name, or a sick-leave name withheld, is not written on the card.
     const policy = named && named !== NOT_VISIBLE && named !== WITHHELD ? named : null;
-    const balanceRow = policy ? `${policy} balance` : "Balance";
+    const hasPolicy = policy ? "yes" : "no";
     // A range across the period boundary is charged to each period separately.
     const parts = duration.periods?.length
       ? duration.periods.map((p) => ({ periodStart: p.periodStart, amount: p.amount }))
       : [{ periodStart: null, amount: duration.amount }];
     const changes: ProposalChange[] = [
-      { name: "Dates", from: "", to: range(startDate, endDate) },
-      { name: "Duration", from: "", to: days(duration.amount, duration.countingMode) },
+      { name: phrase("row.dates"), from: "", to: phrase("value.date", { date: { dates: [startDate, endDate] } }) },
+      {
+        name: phrase("row.duration"),
+        from: "",
+        to: phrase("value.amount", { unit: unitOf(duration.countingMode), count: duration.amount }),
+      },
     ];
-    const warnings: string[] = [];
+    const warnings: ProposalChange["name"][] = [];
     const charged: string[] = [];
     for (const part of parts) {
       const balance = part.periodStart
@@ -62,25 +64,28 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       const after = balance.availableBalance - part.amount;
       charged.push(`${balance.id}:${balance.availableBalance}`);
       changes.push({
-        name: `${balanceRow}${parts.length > 1 ? ` from ${balance.periodStart}` : ""}`,
+        name:
+          parts.length > 1
+            ? phrase("row.balanceFrom", { hasPolicy, policy: policy ?? "", date: { date: balance.periodStart } })
+            : phrase("row.balance", { hasPolicy, policy: policy ?? "" }),
         from: String(balance.availableBalance),
         to: String(after),
       });
-      if (after < 0) warnings.push("This takes the balance below zero.");
+      if (after < 0) warnings.push(phrase("warning.belowZero"));
     }
-    if (duration.amount === 0) warnings.push("These dates charge no days: there is nothing to take off.");
+    if (duration.amount === 0) warnings.push(phrase("warning.nothingToTake"));
     // The overlap endpoint names colleagues only. Whether the halves meet and whether the policy allows it stays Java's
     // to decide at Apply; the card only says the dates are already taken.
     const clash = own
       .filter((r) => HOLDING.includes(r.status) && r.startDate <= endDate && r.endDate >= startDate)
       .map((r) => `${r.id}:${r.startDate}:${r.endDate}:${r.status}`)
       .sort();
-    if (clash.length > 0) warnings.push("You already have time off on some of these dates; it may not be sent.");
+    if (clash.length > 0) warnings.push(phrase("warning.alreadyOff"));
     for (const o of overlaps) {
-      warnings.push(`Also off: ${displayName(o)} (${range(o.startDate, o.endDate)}).`);
+      warnings.push(phrase("warning.alsoOff", { name: displayName(o), dates: { dates: [o.startDate, o.endDate] } }));
     }
     return {
-      title: `Request ${policy ?? "time off"} for ${displayName(person)}`,
+      title: phrase("title.timeOffRequest", { hasPolicy, policy: policy ?? "", name: displayName(person) }),
       changes,
       warnings,
       fingerprint: JSON.stringify({

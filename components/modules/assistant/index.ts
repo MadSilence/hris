@@ -1,4 +1,4 @@
-export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState } from "./state/AssistantProvider";
+export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState, useWithheldPage } from "./state/AssistantProvider";
 export { useChatSession } from "./state/useChatSession";
 export { useAssistantShown } from "./state/useAssistantStatus";
 export { AiPanel } from "./panel/AiPanel";

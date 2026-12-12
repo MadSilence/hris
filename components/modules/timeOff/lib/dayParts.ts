@@ -76,6 +76,9 @@ export const pillBox = (
   width: ((cols.to - cols.from) * dayW) / 2 - inset.left - inset.right,
 });
 
+/** A morning or an afternoon off: the person is in that same day, so there is no day they are "back". */
+export const isHalfDayLeave = (span: LeaveSpan): boolean => span.start === span.end && Boolean(halfOf(span.startPart));
+
 /** The day a person is back: the same day when the leave ends on a morning, else the next working day. */
 export const backAfter = (
   span: Pick<LeaveSpan, "end" | "endPart">,

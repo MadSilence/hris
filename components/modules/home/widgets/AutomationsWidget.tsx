@@ -13,6 +13,8 @@ import { useDisplayLocale, useShortDates } from "@/lib/date";
 import type { AutomationRunDay, AutomationsWeek } from "@/models/home";
 import { useAutomationsWeek } from "@/components/modules/home/hooks";
 import { automationsHref, NewAutomationDialog } from "@/components/modules/automations/list";
+import { useAutomations } from "@/components/modules/automations/hooks";
+import { useAgents } from "@/components/modules/assistant";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useRunWords } from "@/components/modules/automations/runs";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -150,16 +152,22 @@ export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
   const canManage = useCanAccess("SETTINGS.AUTOMATIONS", "MANAGE");
   const [newOpen, setNewOpen] = React.useState(false);
   const title = t("widgets.automations.title");
+  const week = query.data;
+  const runs = week ? week.days.reduce((sum, day) => sum + total(day), 0) : 0;
+  const quiet = Boolean(week) && runs === 0 && !week?.next;
+  // Asked only of a quiet week: whether there is nothing yet, or nothing ran.
+  const existing = useAutomations(false, quiet);
+  const { agents } = useAgents();
   const seeAll = <WidgetLink href={automationsHref.list}>{t("card.seeAll")}</WidgetLink>;
 
-  if (query.isLoading) {
+  if (query.isLoading || (quiet && existing.isLoading)) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetSkeleton number rows={size === "S" ? 0 : 2} />
       </WidgetCard>
     );
   }
-  if (query.error || !query.data) {
+  if (query.error || !week) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetError size={size} message={t("card.couldNotLoad", { thing: "automations" })} onRetry={() => void query.refetch()} />
@@ -167,9 +175,14 @@ export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
     );
   }
 
-  const week = query.data;
-  const runs = week.days.reduce((sum, day) => sum + total(day), 0);
-  if (runs === 0 && !week.next) {
+  if (quiet && ((existing.data?.length ?? 0) > 0 || agents.length > 0)) {
+    return (
+      <WidgetCard title={title} size={size} aside={seeAll}>
+        <WidgetEmpty size={size} scene="automations" title={t("automations.quietTitle")} line={t("automations.quietLine")} />
+      </WidgetCard>
+    );
+  }
+  if (quiet) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetEmpty
