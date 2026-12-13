@@ -185,7 +185,7 @@ export default function DepartmentsContainer() {
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
 
   const { data: tree = [], isLoading, error } = useDepartmentTree(includeArchived);
-  const { data: summary } = useDepartmentSummary(includeArchived);
+  const { data: summary, isLoading: summaryLoading } = useDepartmentSummary(includeArchived);
   const { data: people = [], isLoading: peopleLoading } = useDepartmentPeople(canSeePeople);
   const membership = useDepartmentMembership(people);
   const activateDept = useActivateDepartment();
@@ -510,7 +510,8 @@ export default function DepartmentsContainer() {
   const noUnitMatches = searchActive && unitSearch.matchIds.length === 0;
 
   const renderCanvasArea = () => {
-    if (isLoading) return <CanvasLoading label={t("container.loading")} />;
+    // The company card's head count comes from the summary: drawn before it, the card would read 0.
+    if (isLoading || summaryLoading) return <CanvasLoading label={t("container.loading")} />;
     if (error) return <CanvasMessage tone="error">{t("container.loadFailed")}</CanvasMessage>;
     if (tree.length === 0) {
       return (

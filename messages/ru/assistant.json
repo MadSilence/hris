@@ -6,6 +6,7 @@
     "shortcutPc": "Ctrl J"
   },
   "panel": {
+    "earlierYou": "Вы",
     "label": "noddo",
     "newChat": "Новый чат",
     "yourChats": "Ваши чаты",
@@ -369,6 +370,7 @@
       "orgChart": "Открыть оргструктуру",
       "people": "Открыть в Людях"
     },
+    "picked": "{shown} из {total}",
     "showAll": "Показать всех ({count}) в Людях",
     "hidden": "{count, plural, one {Ещё # — вам не видно} few {Ещё # — вам не видно} many {Ещё # — вам не видно} other {Ещё # — вам не видно}}",
     "person": {
@@ -480,6 +482,9 @@
         "save": "Отчёт сохранён",
         "apply": "Применено"
       },
+      "openInEditor": "Открыть в редакторе",
+      "openedInEditor": "Открыт в редакторе отчёта",
+      "openAgain": "Открыть снова",
       "dismiss": "Отменить",
       "dismissed": "Отменено — ничего не отправлено",
       "failed": "Не получилось: {reason} Ничего не изменилось.",

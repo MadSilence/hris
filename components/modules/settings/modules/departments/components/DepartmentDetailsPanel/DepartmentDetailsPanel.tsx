@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
 import { Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, InformationCircleIcon, PencilEdit02Icon, Target02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { Button } from "@/components/desact/button";
 import {
   Tabs, TabsList, TabsTrigger, TabsContent,
 } from "@/components/desact/tabs";
@@ -16,6 +17,7 @@ import type { DepartmentTreeNode } from "@/models/departments";
 import { DepartmentPeopleTab } from "@/components/modules/settings/modules/departments/components/DepartmentPeopleTab/DepartmentPeopleTab";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { displayName } from "@/models/user/personName";
 
@@ -84,6 +86,9 @@ export function DepartmentDetailsPanel({
     if (peopleFocus) setActiveTab("people");
   }, [peopleFocus]);
   const isArchived = department.status === "ARCHIVED";
+  // Every item is gated: with none permitted the kebab would open an empty menu.
+  const canEdit = useCanAccess("ORG.DEPARTMENT", "EDIT");
+  const canManage = useCanAccess("ORG.DEPARTMENT", "MANAGE");
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-5 p-6">
@@ -106,16 +111,19 @@ export function DepartmentDetailsPanel({
         </div>
 
         <div className="flex flex-none items-center gap-1">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onRecenter}
             aria-label={tShared("centerOnChart")}
             title={tShared("centerOnChart")}
-            className="flex h-8 w-8 items-center justify-center rounded-control text-tertiary hover:bg-mist hover:text-secondary"
+            className="text-tertiary hover:text-secondary"
           >
             <Icon icon={Target02Icon} size="sm" />
-          </button>
+          </Button>
 
+          {(canEdit || canManage) && (
           <RowActionsMenu label={t("details.actions")}>
             <PermissionGate resource="ORG.DEPARTMENT" action="EDIT">
               {!isArchived && (
@@ -139,6 +147,7 @@ export function DepartmentDetailsPanel({
               </RowActionDestructive>
             </PermissionGate>
           </RowActionsMenu>
+          )}
         </div>
       </div>
 

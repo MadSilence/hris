@@ -114,9 +114,11 @@ function Ruler({ layout }: { layout: Layout }) {
             key={c.id}
             className="absolute top-0 flex h-full flex-col items-center justify-center overflow-hidden whitespace-nowrap border-l border-divider px-1 text-center"
             style={{ left, width }}
+            title={c.label}
           >
-            <span className={cn("text-hint font-medium", c.id === dayOne.id ? "text-primary" : "text-secondary")}>{c.label}</span>
-            {c.caption && width > 60 && <span className="text-hint text-tertiary">{c.caption}</span>}
+            {/* Centred in a narrow column a long label loses both ends; cut at its end it still reads. */}
+            <span className={cn("max-w-full truncate text-hint font-medium", c.id === dayOne.id ? "text-primary" : "text-secondary")}>{c.label}</span>
+            {c.caption && width > 60 && <span className="max-w-full truncate text-hint text-tertiary">{c.caption}</span>}
           </div>
         );
       })}

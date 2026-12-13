@@ -1,7 +1,8 @@
 "use client";
 
 import { Skeleton } from "@/components/desact/skeleton";
-import { showError } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -99,6 +100,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   // Asked while the editor is open, so the count is on the Review step before the save.
   const editImpactQuery = useTimeOffPolicyEditImpact(policyId, isEditOpen);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const editInitialValues = useMemo(() => {
@@ -164,6 +167,16 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   };
 
 
+  const handleArchive = async () => {
+    if (!policy) return;
+    try {
+      await archiveMutation.mutateAsync({ id: policy.id });
+      setIsArchiveOpen(false);
+    } catch (error) {
+      setArchiveError(messageForError(error));
+    }
+  };
+
   const handleDelete = async () => {
     if (!policy) return;
     try {
@@ -224,7 +237,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
                 variant="secondary"
                 size="sm"
                 className="gap-1.5"
-                onClick={() => archiveMutation.mutateAsync({ id: policy.id }).catch(showError)}
+                onClick={() => setIsArchiveOpen(true)}
               >
                 <Icon icon={Archive02Icon} size="sm" />
                 {tCommon("actions.archive")}
@@ -285,6 +298,20 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
         // name is taken).
         onSubmitAction={handleEditSave}
         onCancelAction={() => setIsEditOpen(false)}
+      />
+
+      <ConfirmActionModal
+        isOpen={isArchiveOpen}
+        title={t("policies.archive.title", { name: policy.name })}
+        description={t("policies.archive.description")}
+        confirmLabel={tCommon("actions.archive")}
+        isLoading={archiveMutation.isPending}
+        errorMessage={archiveError}
+        onConfirmAction={handleArchive}
+        onCancelAction={() => {
+          setIsArchiveOpen(false);
+          setArchiveError(null);
+        }}
       />
 
       <DeleteTimeOffPolicyModal

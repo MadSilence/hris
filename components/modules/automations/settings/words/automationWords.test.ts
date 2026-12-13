@@ -42,6 +42,16 @@ describe("the words of an automation", () => {
     expect(nb(words.stepSubtitle(step) ?? "")).toBe("No answer in 3 days: ask their manager");
   });
 
+  it("reads a field in any titled step as the editor's word for it, never its key", () => {
+    expect(words.stepTitle({ id: "d1", type: "SIGN_DOCUMENT", title: "Contract for {firstName}" })).toBe("Contract for First name");
+    expect(words.stepTitle({ id: "q1", type: "SPLIT", question: "Where does {firstName} work?" })).toBe("Where does First name work?");
+    expect(words.stepTitle({ id: "v1", type: "SEND_SURVEY", survey: "{firstName}'s pulse" })).toBe("First name's pulse");
+    const wait: StepSpec = { id: "w1", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "d1" };
+    expect(
+      words.stepTitle(wait, { steps: [{ id: "d1", type: "SIGN_DOCUMENT", title: "Contract for {firstName}" }, wait] }),
+    ).toBe("Contract for First name is signed");
+  });
+
   it("names a task by its title, its assignee and due date, and its timing and condition", () => {
     const step: StepSpec = {
       id: "s1",
@@ -131,6 +141,23 @@ describe("the words of an automation", () => {
     );
     expect(parts.filter((p) => p.stepId).map((p) => p.stepId)).toEqual(["s1", "s2", "s3"]);
     expect(parts.find((p) => p.stepId === "s3")?.chip).toBe(true);
+  });
+
+  it("puts a time-off trigger's conditions in the sentence, as their own chip", () => {
+    const definition = definitionFixture({
+      trigger: {
+        type: "EVENT",
+        event: "TIME_OFF_REQUESTED",
+        eventConditions: { kind: "ALL", children: [{ kind: "MATCH", field: "days", op: "gt", value: "10" }] },
+      },
+      steps: [{ id: "s1", type: "NOTIFY", recipients: [{ kind: "ROLE", roleId: "r-hr" }] }],
+    });
+    const parts = words.sentence(definition);
+    expect(nb(parts.map((p) => p.text).join(""))).toBe("When time off is requested where Days more than 10, noddo tells Admin.");
+    expect(parts.find((p) => p.text === "Days more than 10")?.chip).toBe(true);
+    // No conditions, no "where".
+    const bare = words.sentence({ ...definition, trigger: { type: "EVENT", event: "TIME_OFF_REQUESTED" } });
+    expect(nb(bare.map((p) => p.text).join(""))).toBe("When time off is requested, noddo tells Admin.");
   });
 
   it("says in the sentence that a wait on a signing waits until the document is signed", () => {

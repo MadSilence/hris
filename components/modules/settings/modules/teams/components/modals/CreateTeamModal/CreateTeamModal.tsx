@@ -10,6 +10,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { useCreateTeam } from "@/components/modules/settings/modules/teams/hooks/useCreateTeam/useCreateTeam";
@@ -76,48 +77,67 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); formik.handleSubmit(); }
   };
 
-  return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent onKeyDown={handleKeyDown}>
-        <DialogHeader><DialogTitle>{t("create.title")}</DialogTitle></DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <RequiredLabel htmlFor="team-name" required>{tCommon("fields.name")}</RequiredLabel>
-            <Input id="team-name" name="name" value={formik.values.name} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-            {formik.touched.name && formik.errors.name && <FieldError>{formik.errors.name}</FieldError>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="team-code">{tShared("code")}<OptionalMark /></Label>
-            <Input id="team-code" name="code" value={formik.values.code} onChange={formik.handleChange} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="team-description">{tCommon("fields.description")}<OptionalMark /></Label>
-            <Input id="team-description" name="description" value={formik.values.description} onChange={formik.handleChange} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="team-parent">{t("labels.parent")}</Label>
-            <SearchableSelect
-              id="team-parent"
-              options={[{ value: ROOT_VALUE, label: tCommon("values.none") }, ...parentOptions.filter((t) => t.status === "ACTIVE").map((n) => ({ value: n.id, label: n.name }))]}
-              value={formik.values.parentId || ROOT_VALUE}
-              onChange={(v) => formik.setFieldValue("parentId", !v || v === ROOT_VALUE ? "" : v)}
-              clearable={false}
-            />
-          </div>
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const dirty = formik.dirty || lead !== null;
+  const requestClose = () => {
+    if (createTeam.isPending) return;
+    if (dirty) setConfirmDiscardOpen(true);
+    else onClose();
+  };
 
-          <div className="space-y-1.5">
-            <Label>{t("labels.lead")}<OptionalMark /></Label>
-            <UserPickerField value={lead} onChange={setLead} placeholder={tShared("searchPerson")} />
+  return (
+    <>
+      <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
+        <DialogContent onKeyDown={handleKeyDown}>
+          <DialogHeader><DialogTitle>{t("create.title")}</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <RequiredLabel htmlFor="team-name" required>{tCommon("fields.name")}</RequiredLabel>
+              <Input id="team-name" name="name" value={formik.values.name} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+              {formik.touched.name && formik.errors.name && <FieldError>{formik.errors.name}</FieldError>}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="team-code">{tShared("code")}<OptionalMark /></Label>
+              <Input id="team-code" name="code" value={formik.values.code} onChange={formik.handleChange} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="team-description">{tCommon("fields.description")}<OptionalMark /></Label>
+              <Input id="team-description" name="description" value={formik.values.description} onChange={formik.handleChange} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="team-parent">{t("labels.parent")}</Label>
+              <SearchableSelect
+                id="team-parent"
+                options={[{ value: ROOT_VALUE, label: tCommon("values.none") }, ...parentOptions.filter((t) => t.status === "ACTIVE").map((n) => ({ value: n.id, label: n.name }))]}
+                value={formik.values.parentId || ROOT_VALUE}
+                onChange={(v) => formik.setFieldValue("parentId", !v || v === ROOT_VALUE ? "" : v)}
+                clearable={false}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t("labels.lead")}<OptionalMark /></Label>
+              <UserPickerField value={lead} onChange={setLead} placeholder={tShared("searchPerson")} />
+            </div>
+            <FormError message={createTeam.error ? messageForError(createTeam.error) : null} />
           </div>
-          <FormError message={createTeam.error ? messageForError(createTeam.error) : null} />
-        </div>
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={createTeam.isPending}>{tCommon("actions.cancel")}</Button>
-          <Button type="button" onClick={() => formik.handleSubmit()} disabled={createTeam.isPending}>
-            {createTeam.isPending ? tShared("adding") : tCommon("actions.add")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={createTeam.isPending}>{tCommon("actions.cancel")}</Button>
+            <Button type="button" onClick={() => formik.handleSubmit()} disabled={createTeam.isPending}>
+              {createTeam.isPending ? tShared("adding") : tCommon("actions.add")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal
+        isOpen={confirmDiscardOpen}
+        onCancelAction={() => setConfirmDiscardOpen(false)}
+        onConfirmAction={() => {
+          setConfirmDiscardOpen(false);
+          onClose();
+        }}
+      />
+    </>
   );
 }

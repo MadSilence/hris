@@ -12,7 +12,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import {
-  formatDayAmount,
+  useDayAmount,
   TimeOffPolicyUnit,
   type EmployeeTimeOffBalance,
   type TimeOffPolicy,
@@ -120,6 +120,7 @@ const RequestRow: React.FC<{ request: TimeOffRequest }> = ({ request }) => {
  */
 export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
+  const { format: formatDayAmount } = useDayAmount();
   const leaveHref = useLeaveRequestHref();
   const { userId } = useCurrentUser();
   const settings = useUserSettings();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { formatShortDate, useCompanyDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter } from "@/lib/date";
+import { formatShortDate, useCompanyDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter, parseMoment } from "@/lib/date";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -29,9 +29,7 @@ export const useWhen = () => {
   ): string => {
     if (!value) return "";
     const hasTime = !/^\d{4}-\d{2}-\d{2}$/.test(value.trim());
-    // A moment without a zone is the backend's UTC wall clock (`models/automations/moment.ts`), not local time.
-    const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value.trim());
-    const date = new Date(hasTime && !hasZone ? `${value.trim()}Z` : value);
+    const date = parseMoment(value);
     if (Number.isNaN(date.getTime())) return "";
     const days = daysBetween(date, now);
     if (hasTime && (days === 0 || days === 1)) {

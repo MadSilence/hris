@@ -52,7 +52,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const data = query.data;
   const assignees = useKeepPicked(data?.assignees, assignee);
 
-  const personFirst = person?.firstName ?? "";
+  const personFirst = person ? givenName(person) : "";
   const personName = person ? displayName(person) : "";
   const viewerPerson: AddTaskPerson | null = viewer
     ? { id: viewer.id, name: displayName(viewer), firstName: givenName(viewer), avatarUrl: viewer.avatarUrl }

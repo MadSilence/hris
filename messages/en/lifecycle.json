@@ -91,7 +91,6 @@
     "field": "Field",
     "file": "File",
     "selectPlaceholder": "Select…",
-    "somethingWentWrong": "Something went wrong.",
     "done": "Done",
     "doneBy": "Done by",
     "kind": "Kind",
@@ -147,7 +146,7 @@
     "columnPerson": "Person",
     "columnProcess": "Process",
     "columnStarts": "Starts",
-    "columnManager": "Onboarding manager",
+    "columnManager": "Process manager",
     "columnTasks": "Tasks",
     "dueCount": "{count} due"
   },

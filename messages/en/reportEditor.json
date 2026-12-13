@@ -131,6 +131,20 @@
     "max": "Highest"
   },
   "fieldMeasure": "{field}, {aggregate}",
+  "columnMeasures": {
+    "count": "People",
+    "share": "Share",
+    "active_share": "Still here",
+    "bradford_factor": "Bradford factor",
+    "pending_requests": "Requests awaiting a decision",
+    "people_away": "People away",
+    "avg_final_rating": "Final rating, average",
+    "avg_manager_rating": "Manager rating, average",
+    "reviews_shared": "Reviews shared",
+    "avg_hourly_rate": "Hourly rate, average",
+    "avg_raise_percent": "Raise, average"
+  },
+  "periodColumn": "Date",
   "fields": {
     "department": "Department",
     "team": "Team",

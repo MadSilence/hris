@@ -1,5 +1,6 @@
 "use client";
 
+import { freeCopyName } from "@/lib/copyName";
 import { useCanManagePublicHolidayCalendars } from "../../hooks/useCanManagePublicHolidayCalendars";
 import { usePublicHolidayCalendarDeleteImpact } from "../../hooks/usePublicHolidayCalendarDeleteImpact";
 import { FC, type ReactNode, useMemo, useRef, useState } from "react";
@@ -59,6 +60,8 @@ import {
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { showError } from "@/lib/errors/errorToast";
+import { reportError } from "@/lib/monitoring/reportError";
 
 type Props = {
   calendars: PublicHolidayCalendar[];
@@ -112,7 +115,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
       await triggerExportDownload("/api/public-holiday/calendars/export", format);
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export holiday calendars:", error);
+      reportError(error, "holidayCalendarsExport");
+      showError(error);
     }
   };
 
@@ -174,7 +178,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const handleCreateManually = () => router.push("/settings/time/public-holidays/new");
 
   const openDuplicate = (c: PublicHolidayCalendar) => {
-    setDuplicateName(t("publicHolidays.list.copyName", { name: c.name }));
+    setDuplicateName(freeCopyName(t("publicHolidays.list.copyName", { name: c.name }), calendars.map((cal) => cal.name)));
     setDuplicateTried(false);
     setDuplicateTarget(c);
   };

@@ -12,6 +12,8 @@ import {
   formatTime,
   formatTimeOfDay,
   isoToDate,
+  momentDay,
+  parseMoment,
   parseTypedDate,
   resetDisplayPreferences,
   setDisplayPreferences,
@@ -363,5 +365,25 @@ describe("parseTypedDate", () => {
     expect(iso(parseTypedDate("14 Mar", { language: "en", today }))).toBe("2026-03-14");
     expect(parseTypedDate("31.02.2031", { language: "en" })).toBeNull();
     expect(parseTypedDate("soon", { language: "en" })).toBeNull();
+  });
+});
+
+describe("a moment from the API", () => {
+  it("reads a zoneless timestamp as UTC, not as local time", () => {
+    expect(parseMoment("2026-12-11T23:43:55.09").toISOString()).toBe("2026-12-11T23:43:55.090Z");
+  });
+
+  it("keeps a zone that is written", () => {
+    expect(parseMoment("2026-12-11T23:43:55+02:00").toISOString()).toBe("2026-12-11T21:43:55.000Z");
+  });
+
+  it("leaves a calendar date on its own day", () => {
+    expect(dateToISO(parseMoment("2026-12-11"))).toBe("2026-12-11");
+    expect(momentDay("2026-12-11")).toBe("2026-12-11");
+  });
+
+  it("names the reader's day of a moment", () => {
+    const at = new Date(Date.UTC(2026, 11, 11, 23, 43));
+    expect(momentDay("2026-12-11T23:43:00")).toBe(dateToISO(at));
   });
 });

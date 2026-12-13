@@ -29,7 +29,7 @@ import {
   triggerLineIcon,
 } from "@/components/modules/automations/shared";
 import type { AutomationSummary } from "@/models/automations";
-import { formatShortDate, useCompanyDateStyle, useDisplayLanguage } from "@/lib/date";
+import { formatShortDate, useCompanyDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
@@ -183,7 +183,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
     case "DRAFT":
       label = t("card.draftLabel");
       at = automation.updatedAt
-        ? t("card.draftEdited", { days: Math.max(0, daysBetween(new Date(automation.updatedAt), new Date())) })
+        ? t("card.draftEdited", { days: Math.max(0, daysBetween(parseMoment(automation.updatedAt), new Date())) })
         : null;
       break;
     case "PAUSED":

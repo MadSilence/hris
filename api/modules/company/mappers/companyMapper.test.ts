@@ -79,9 +79,11 @@ describe("companyMapper", () => {
       website: null,
       workingDays: ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"],
       weekStartDay: "SUNDAY",
+      timeZone: "Asia/Jerusalem",
     });
 
     expect(result.workingDays).toEqual(["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"]);
     expect(result.weekStartDay).toBe("SUNDAY");
+    expect(result.timeZone).toBe("Asia/Jerusalem");
   });
 });

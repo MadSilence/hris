@@ -134,6 +134,10 @@ export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: 
   };
 };
 
+/** A report card opens its editor on the chat it was drafted in. */
+const withConversation = (block: Extract<AnswerBlock, { kind: "change" }>, conversationId: string | null | undefined) =>
+  block.edit?.kind === "report" ? { ...block, edit: { ...block.edit, conversationId: conversationId ?? null } } : block;
+
 /** The refusals that mean "no assistant here" rather than "not this question". */
 const NOT_HERE = new Set(["AST00002"]);
 
@@ -260,7 +264,7 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
                 state: "draft",
                 conversationId: conversation,
               }
-            : proposalBlock(event.proposal),
+            : withConversation(proposalBlock(event.proposal), conversation),
         );
         break;
       case "agent":

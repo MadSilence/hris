@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
@@ -77,9 +78,11 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
   const hasLeaveTypes = leaveTypes.length > 0;
 
   const addButton = (
-    <Button glyph="add" type="button" onClick={onCreateAction}>
-      {t("leaveTypes.list.add")}
-    </Button>
+    <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
+      <Button glyph="add" type="button" onClick={onCreateAction}>
+        {t("leaveTypes.list.add")}
+      </Button>
+    </PermissionGate>
   );
 
   return (
@@ -114,6 +117,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
             title={t("leaveTypes.list.emptyTitle")}
             description={t("leaveTypes.list.emptyDescription")}
             onCreate={onCreateAction}
+            createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES" }}
             createLabel={t("leaveTypes.list.add")}
             className="min-h-72 flex-1"
           />
@@ -143,6 +147,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                         description={t("leaveTypes.list.emptyDescription")}
                         archivedDescription={t("leaveTypes.list.archivedDescription")}
                         onCreate={onCreateAction}
+                        createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES" }}
                         createLabel={t("leaveTypes.list.add")}
                       />
                     </TableCell>
@@ -176,6 +181,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                         </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <div className="flex justify-end">
+                            <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
                             <RowActionsMenu label={t("leaveTypes.list.rowActions")}>
                               <RowAction
                                 icon={<Icon icon={PencilEdit02Icon} size="sm" />}
@@ -201,6 +207,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                                 </RowAction>
                               )}
                             </RowActionsMenu>
+                            </PermissionGate>
                           </div>
                         </TableCell>
                       </TableRow>

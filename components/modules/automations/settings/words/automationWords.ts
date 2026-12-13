@@ -379,7 +379,7 @@ export const automationWords = (d: WordsDeps) => {
     return on?.type === "SIGN_DOCUMENT" ? on : null;
   };
 
-  const signingTitle = (on: StepSpec): string => on.title?.trim() || t("wait.untitledDocument");
+  const signingTitle = (on: StepSpec): string => words(on.title) || t("wait.untitledDocument");
 
   /**
    * A wait on a task or a signing, said of what it waits for: "The task is done", "Offer letter is signed". Without
@@ -437,11 +437,11 @@ export const automationWords = (d: WordsDeps) => {
       case "START_REVIEW":
         return names.form(step.formId) ?? stepKind(step);
       case "SIGN_DOCUMENT":
-        return step.title?.trim() || stepKind(step);
+        return words(step.title) || stepKind(step);
       case "SEND_SURVEY":
-        return step.survey?.trim() || stepKind(step);
+        return words(step.survey) || stepKind(step);
       case "SPLIT":
-        return step.question?.trim() || stepKind(step);
+        return words(step.question) || stepKind(step);
       default:
         return stepKind(step);
     }
@@ -592,6 +592,11 @@ export const automationWords = (d: WordsDeps) => {
         chip: true,
         placeholder: false,
       });
+      const eventWhere = trigger.type === "EVENT" ? eventConditionsText(trigger.eventConditions) : null;
+      if (eventWhere) {
+        text(t("words.sentence.eventWhere"));
+        out.push({ text: eventWhere, stepId: null, chip: true, placeholder: false });
+      }
     }
     if (who && trigger?.type !== "JOINS_SEGMENT") {
       text(t("words.sentence.for"));

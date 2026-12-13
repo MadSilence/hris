@@ -77,7 +77,8 @@ export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks"
 export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear";
 
 export type DataBlock =
-  | { kind: "people"; rows: PeopleRow[]; total: number; hidden: number; place?: Place | null }
+  /** `of`: the whole result, when the model showed only some of it. */
+  | { kind: "people"; rows: PeopleRow[]; total: number; of?: number; hidden: number; place?: Place | null }
   | {
       kind: "person";
       id: string;

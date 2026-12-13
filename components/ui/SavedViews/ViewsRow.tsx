@@ -28,8 +28,11 @@ type Props<V extends SavedViewItem> = {
   /** The reader's own views, in their order. */
   views: V[];
   activeId: string | null;
-  /** The people each view shows, by view id; a view without one shows its name alone. */
-  counts?: Record<string, number>;
+  /**
+   * The people each view shows, by view id; a view without one shows its name alone. Null while it is being counted:
+   * the pill keeps a place for the number so it does not widen and push the row when the number lands.
+   */
+  counts?: Record<string, number | null>;
   onPick: (id: string) => void;
   onSave: (name: string) => void;
   onRename: (view: V, name: string) => void;
@@ -170,7 +173,9 @@ export function ViewsRow<V extends SavedViewItem>({
   const [renaming, setRenaming] = useState<V | null>(null);
 
   const count = (id: string): ReactNode =>
-    counts[id] === undefined ? null : (
+    counts[id] === undefined ? null : counts[id] === null ? (
+      <span aria-hidden className="inline-block h-3 w-5 shimmer rounded-pill bg-mist" />
+    ) : (
       <span className="font-normal text-tertiary tabular-nums">{counts[id]}</span>
     );
 
@@ -258,7 +263,7 @@ export function ViewsRow<V extends SavedViewItem>({
                     }}
                   >
                     {p.name}
-                    {counts[p.id] !== undefined ? <span className="ml-1.5 text-label text-tertiary tabular-nums">{counts[p.id]}</span> : null}
+                    {counts[p.id] != null ? <span className="ml-1.5 text-label text-tertiary tabular-nums">{counts[p.id]}</span> : null}
                   </button>
                   {p.saved ? (
                     <ViewMenu

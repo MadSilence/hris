@@ -5,6 +5,10 @@ import type { InputSchema, Operation } from "../operation";
 export const SHOWN =
   "Shown to the person as a card. Nothing has changed: it happens only if they press Apply, within 30 minutes.";
 
+/** A report is saved from its editor, never from the card: there is no Apply to name. */
+export const SHOWN_FOR_THE_EDITOR =
+  "Shown to the person as a card. Nothing is saved: they open it in the report editor and save it there.";
+
 /** What an outside client reads back: the change waits for its person inside noddo, at the link. */
 export const WAITING_IN_NODDO =
   "Nothing has changed. Give the person the link: the change happens only if they open it in noddo and apply it there, within 30 minutes.";
@@ -44,7 +48,7 @@ export const proposing = <A extends Record<string, unknown>>(
     const edit = kind.edit ? await kind.edit(args) : null;
     return {
       proposal: { id: proposal.id, summary, card: cardOf(preview), ...(edit ? { edit } : {}) },
-      note: SHOWN,
+      note: edit?.kind === "report" ? SHOWN_FOR_THE_EDITOR : SHOWN,
     };
   },
 });

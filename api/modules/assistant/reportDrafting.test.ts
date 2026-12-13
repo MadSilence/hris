@@ -76,6 +76,7 @@ describe("draftReport", () => {
     expect(cache_control).toEqual({ type: "ephemeral" });
     expect(system).toContain('"department":[{"id":"dep-eng","name":"Engineering"}]');
     expect(system).toContain("takes the id from the references below, never the name");
+    expect(system).toContain("already takes every department under it");
   });
 
   it("gives up after the repair, rather than handing the editor a report it cannot run", async () => {

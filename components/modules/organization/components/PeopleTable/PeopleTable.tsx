@@ -51,6 +51,11 @@ export const PeopleGrid: React.FC<{
   overlay?: React.ReactNode;
   /** The rows' data: a new one measures the columns afresh; the same one only lets them grow. */
   measureKey?: unknown;
+  /**
+   * Skeleton rows instead of people: the columns keep their likely widths, since the titles alone measure narrower
+   * than the rows that replace them and every column would jump when they land.
+   */
+  loading?: boolean;
   children?: React.ReactNode;
 }> = ({
   visibleColumns,
@@ -63,6 +68,7 @@ export const PeopleGrid: React.FC<{
   scrollRef,
   overlay,
   measureKey,
+  loading = false,
   children,
 }) => {
   const t = useTranslations("organization");
@@ -98,7 +104,7 @@ export const PeopleGrid: React.FC<{
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
   const widths = useMeasuredColumns(ownRef, [{ id: "", fixed: CHECK_TRACK.css }, ...ids.map((id) => ({ id }))], measureKey, children);
-  const template = gridTemplate(ids, widths);
+  const template = gridTemplate(ids, loading ? undefined : widths);
   // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
@@ -318,6 +324,7 @@ export default function PeopleTable({
       scrollRef={scrollRef}
       overlay={isLoading ? undefined : overlay}
       measureKey={data}
+      loading={isLoading}
     >
       {isLoading ? (
         Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)

@@ -76,9 +76,10 @@ describe("list_whos_out", () => {
       filters: ["sys:department:in:d1"],
     })) as Result;
 
-    const filters = [{ field: "sys:department", op: "in", values: ["d1"] }];
+    // A department is asked for with the units under it.
+    const filters = [{ field: "sys:department", op: "in_subtree", value: null, values: ["d1"] }];
     expect(people).toHaveBeenCalledWith(expect.objectContaining({ filters }));
-    expect(new URL(out.calendarHref, "http://x").searchParams.get("f")).toBe(JSON.stringify(filters));
+    expect(new URL(out.calendarHref, "http://x").searchParams.get("f")).toBe(JSON.stringify([{ field: "sys:department", op: "in_subtree", values: ["d1"], value: null }]));
   });
 
   it("withholds sick leave's kind from a model unless the company allowed health data", async () => {

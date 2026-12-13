@@ -87,7 +87,10 @@ describe("FlowDraftCard", () => {
     render(<FlowDraftCard block={block({ state: "opened", automationId: "a1" })} onChange={jest.fn()} />);
     expect(screen.getByText("On")).toBeInTheDocument();
     // A later edit moves the last change, not the moment it was turned on.
-    expect(screen.getByText(/^Turned on .*09:05/)).toBeInTheDocument();
+    // The API's moment is UTC; the card shows it on the reader's clock.
+    const local = new Date(Date.UTC(2026, 11, 12, 9, 5));
+    const hhmm = `${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`;
+    expect(screen.getByText(new RegExp(`^Turned on .*${hhmm}`))).toBeInTheDocument();
     expect(screen.queryByText("Draft")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open in editor" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open" }));

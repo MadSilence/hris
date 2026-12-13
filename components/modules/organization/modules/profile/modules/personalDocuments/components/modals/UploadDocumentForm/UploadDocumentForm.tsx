@@ -2,7 +2,7 @@
 
 import { DatePicker } from "@/components/ui/DatePicker";
 
-import { FC, FormEvent, useRef, useState } from "react";
+import { FC, FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Alert02Icon,
@@ -73,6 +73,7 @@ export interface UploadDocumentFormProps {
   onSubmitAction: (values: UploadDocumentFormValues) => void | Promise<void>;
   /** "Hidden from Reza" / "Visible to Reza"; absent on one's own tab. */
   personFirstName?: string | null;
+  onDirtyChangeAction?: (isDirty: boolean) => void;
 }
 
 const ROOT_FOLDER_ID = "root";
@@ -89,6 +90,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   onCancelAction,
   onSubmitAction,
   personFirstName,
+  onDirtyChangeAction,
 }) => {
   const t = useTranslations("organization");
   const tSigning = useTranslations("signing");
@@ -105,6 +107,11 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   // A name while the Folder field makes a new folder; null while it picks an existing one.
   const [newFolder, setNewFolder] = useState<string | null>(null);
   const [folderError, setFolderError] = useState<string | null>(null);
+  const dirty = files.length > 0 || folderId !== (defaultFolderId ?? ROOT_FOLDER_ID) || categoryId !== NO_CATEGORY_ID
+    || visibility !== defaultVisibility || expiresOn !== "" || newFolder !== null;
+  useEffect(() => {
+    onDirtyChangeAction?.(dirty);
+  }, [dirty, onDirtyChangeAction]);
   const needsDate = categories.find((c) => c.id === categoryId)?.requiresExpiry === true;
   // Past a few files the drop area is one row and the list takes the room.
   const compactZone = files.length > 3;

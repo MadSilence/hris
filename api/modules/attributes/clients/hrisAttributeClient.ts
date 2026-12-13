@@ -54,7 +54,7 @@ class HrisAttributeClient {
   }
 
   public async getAttributeImpact(id: string): Promise<AttributeDeleteImpact> {
-    return hrisApiClient.get<AttributeDeleteImpact>(`${this.BASE_PATH}/${id}/impact`);
+    return hrisApiClient.get<AttributeDeleteImpact>(`${this.BASE_PATH}/${id}/delete-impact`);
   }
 }
 

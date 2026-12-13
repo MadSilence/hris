@@ -46,6 +46,7 @@ export const useAnswerWords = () => {
             lines.push([r.name, r.line, r.leftOn ? t("person.left", { date: dates.date(r.leftOn, { weekday: true }) }) : null, value(r.value)].filter(Boolean).join(" · "));
           }
           if (block.hidden) lines.push(hidden(block.hidden));
+          if (block.of) lines.push(t("picked", { shown: block.total, total: block.of }));
           if (block.total > PEOPLE_SHOWN) lines.push(t("showAll", { count: block.total }));
           break;
         case "person":

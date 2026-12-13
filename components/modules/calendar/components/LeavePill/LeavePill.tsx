@@ -6,7 +6,7 @@ import { Clock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { leaveVars } from "@/lib/theme/leave";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import type { PillSuffix } from "@/components/modules/calendar/lib/leaveText";
@@ -39,6 +39,7 @@ export const useLeaveName = () => {
 /** The pill's second part in words — "9 days", "back Mon 4 Jan", "Wed 18 – Thu 19 Nov", "Wed 18 Nov afternoon – Thu 19 Nov". */
 export const usePillSuffixText = () => {
   const t = useTranslations("calendar");
+  const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();
   return (suffix: PillSuffix): string | null => {

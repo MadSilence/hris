@@ -40,13 +40,15 @@ type Props = {
   idPrefix: string;
   /** Editing one entry edits its one range: no rows are added. */
   allowAdd?: boolean;
+  /** The server's refusal of the start time (an overlap), under the first From. */
+  fromError?: string | null;
 };
 
 /**
  * From – To rows, "+ Add time" under them, × on every row but the first. No limit on the rows: a day split by breaks is
  * several pieces, and the gap between two is the break.
  */
-export const TimeRanges: FC<Props> = ({ ranges, onChange, firstRemovable = false, tried, idPrefix, allowAdd = true }) => {
+export const TimeRanges: FC<Props> = ({ ranges, onChange, firstRemovable = false, tried, idPrefix, allowAdd = true, fromError }) => {
   const t = useTranslations("attendance");
   const formatTime = useTimeFormatter();
   const set = (index: number, patch: Partial<TimeRange>) =>
@@ -67,7 +69,7 @@ export const TimeRanges: FC<Props> = ({ ranges, onChange, firstRemovable = false
               <div className="flex flex-col gap-2">
                 <Label htmlFor={`${idPrefix}-from-${index}`}>{t("person.from")}</Label>
                 <TimePicker id={`${idPrefix}-from-${index}`} value={range.from} onChange={(from) => set(index, { from })} />
-                <FieldError>{error === "from" ? t("log.fromRequired") : null}</FieldError>
+                <FieldError>{error === "from" ? t("log.fromRequired") : index === 0 ? fromError ?? null : null}</FieldError>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor={`${idPrefix}-to-${index}`}>{t("person.to")}</Label>

@@ -2,6 +2,7 @@
 
 import { useMessages, useTranslations } from "next-intl";
 import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
+import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
 
@@ -29,6 +30,31 @@ export const toInstant = (value: string | null | undefined): Date | null => {
   const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value);
   const date = new Date(hasZone ? value : `${value}Z`);
   return Number.isNaN(date.getTime()) ? null : date;
+};
+
+/**
+ * The calendar day of a moment in a zone, as `YYYY-MM-DD`; in the browser's zone without one. A zone the browser does
+ * not know reads as the browser's too.
+ */
+export const dayIn = (date: Date, timeZone: string | null | undefined): string => {
+  if (!timeZone) return dateToISO(date);
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  } catch {
+    return dateToISO(date);
+  }
+};
+
+const knownZone = (timeZone: string | null | undefined): string | undefined => {
+  if (!timeZone) return undefined;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone });
+    return timeZone;
+  } catch {
+    return undefined;
+  }
 };
 
 const str = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value : null);
@@ -87,21 +113,32 @@ export const useRunWords = () => {
   const dates = useShortDates();
   const formatTime = useTimeFormatter();
   const fieldChange = useFieldChangeLine();
+  // The company's zone, the one the lists count days in; outside the app shell, the browser's.
+  const zone = knownZone(useOptionalCompanyData()?.company?.timeZone);
 
   /** In the company's clock — 12-hour for a company in the US on an English page, 24-hour otherwise. */
   const time = (value: string | Date | null | undefined, withZone = false): string => {
     const date = value instanceof Date ? value : toInstant(value);
     if (!date) return "";
-    return formatTime(date, { withZone });
+    return formatTime(date, { withZone, timeZone: zone });
+  };
+
+  /** A day for a moment or a calendar date: a moment's day is the company's; a calendar date stays as it is. */
+  const date = (value: string | null | undefined): string => {
+    if (!value) return "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return dates.date(value);
+    const instant = toInstant(value);
+    return instant ? dates.date(dayIn(instant, zone)) : "";
   };
 
   const relative = (date: Date): "today" | "yesterday" | null => {
-    const today = new Date();
-    const yesterday = new Date();
-    yesterday.setDate(today.getDate() - 1);
-    const iso = dateToISO(date);
-    if (iso === dateToISO(today)) return "today";
-    if (iso === dateToISO(yesterday)) return "yesterday";
+    const now = new Date();
+    const iso = dayIn(date, zone);
+    const today = dayIn(now, zone);
+    if (iso === today) return "today";
+    const yesterday = new Date(`${today}T12:00:00Z`);
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+    if (iso === yesterday.toISOString().slice(0, 10)) return "yesterday";
     return null;
   };
 
@@ -111,7 +148,7 @@ export const useRunWords = () => {
     const near = relative(date);
     if (near === "today") return tr("row.today");
     if (near === "yesterday") return tr("row.yesterday");
-    return dates.date(date);
+    return dates.date(dayIn(date, zone));
   };
 
   const moment = (value: string | null | undefined, withZone = false): string => {
@@ -121,14 +158,14 @@ export const useRunWords = () => {
     const near = relative(date);
     if (near === "today") return tr("row.todayAt", { time: at });
     if (near === "yesterday") return tr("row.yesterdayAt", { time: at });
-    return tr("row.dateAt", { date: dates.date(date), time: at });
+    return tr("row.dateAt", { date: dates.date(dayIn(date, zone)), time: at });
   };
 
   /** "Today, 14:20" for today and yesterday, the bare day before that: "28 Oct". */
   const recent = (value: string | null | undefined): string => {
     const date = toInstant(value);
     if (!date) return "";
-    return relative(date) ? moment(value) : dates.date(date);
+    return relative(date) ? moment(value) : dates.date(dayIn(date, zone));
   };
 
   const status = (s: AutomationRunStatus): string => t(`runStatus.${s}`);
@@ -174,7 +211,7 @@ export const useRunWords = () => {
     return t(`reason.${code}`);
   };
 
-  return { status, about, title, late, reason, day, moment, recent, time };
+  return { status, about, title, late, reason, day, date, moment, recent, time };
 };
 
 export type RunWords = ReturnType<typeof useRunWords>;

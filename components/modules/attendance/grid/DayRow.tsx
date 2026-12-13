@@ -290,7 +290,9 @@ export const DayRow: FC<DayRowProps> = ({
                     <div key={cell.days[0].date} className="h-13 pt-1.25">{band(cell)}</div>
                   ) : band(cell);
                 }
-                if (cell.look === "off") return offBlock(cell, index);
+                // A day off is a square too where days can be picked: a worked Saturday is logged, ranged and copied to
+                // like any other day.
+                if (cell.look === "off" && !clickable) return offBlock(cell, index);
                 return dayCell(cell, index);
               })}
             </div>

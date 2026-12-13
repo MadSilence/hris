@@ -12,6 +12,8 @@ import { Icon } from "@/components/desact/icon";
 import { useRolePermissions } from "@/components/modules/settings/modules/roles/hooks/useRolePermissions";
 import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { AccessAction, RESOURCE_GROUPS, ResourceCode } from "@/models/access";
 import {
   buildRolePermissionsBody,
@@ -133,6 +135,7 @@ export default function RolePermissionsContainer({ roleId }: { roleId: string })
   };
 
   const showFooter = !readOnly && isDirty;
+  const leaveGuard = useUnsavedChangesGuard(!readOnly && isDirty);
 
   return (
     <Card className="border-0 gap-3 px-0 pt-2">
@@ -220,6 +223,12 @@ export default function RolePermissionsContainer({ roleId }: { roleId: string })
         changes={changes}
         onCancelAction={() => setReviewOpen(false)}
         onConfirmAction={handleSave}
+      />
+
+      <ConfirmCancelModal
+        isOpen={leaveGuard.pendingHref !== null}
+        onCancelAction={leaveGuard.stay}
+        onConfirmAction={leaveGuard.leave}
       />
     </Card>
   );

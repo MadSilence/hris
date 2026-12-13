@@ -17,6 +17,28 @@ export const dateToISO = (date: Date): string =>
 /** `yyyy-MM-dd` → local midnight. */
 export const isoToDate = (iso: string): Date => new Date(`${iso}T00:00:00`);
 
+const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const HAS_ZONE = /(?:[zZ]|[+-]\d{2}:?\d{2})$/;
+
+/**
+ * A moment from the API as a `Date`. The backend's `LocalDateTime` is a UTC wall-clock written with no zone, which
+ * `new Date` would read as local time — hours early east of Greenwich and, near midnight, on the day before.
+ */
+export const parseMoment = (value: string | Date): Date => {
+  if (value instanceof Date) return value;
+  const text = value.trim();
+  if (CALENDAR_DATE.test(text)) return isoToDate(text);
+  return new Date(HAS_ZONE.test(text) || !text.includes("T") ? text : `${text}Z`);
+};
+
+/** The reader's `yyyy-MM-dd` of a moment from the API; a bare calendar date comes back as it was. */
+export const momentDay = (value: string): string => {
+  const text = value.trim();
+  if (CALENDAR_DATE.test(text)) return text;
+  const date = parseMoment(text);
+  return Number.isNaN(date.getTime()) ? text.slice(0, 10) : dateToISO(date);
+};
+
 /** `yyyy-MM-dd` from separate numbers (the month as in `Date`, zero-based). */
 export const partsToISO = (year: number, monthIndex: number, day: number): string =>
   `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
@@ -141,8 +163,8 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
 
   // A bare `yyyy-MM-dd` is a calendar date, not an instant: parsing it through `new Date` reads it
   // as midnight UTC and shows the previous day to anyone west of Greenwich.
-  const isCalendarDate = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim());
-  const date = isCalendarDate ? isoToDate((value as string).trim()) : new Date(value);
+  const isCalendarDate = typeof value === "string" && CALENDAR_DATE.test(value.trim());
+  const date = parseMoment(value);
 
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
 
@@ -280,8 +302,7 @@ export type ShortDateOptions = {
   dateStyle?: CompanyDateStyle;
 };
 
-const toCalendarDate = (value: string | Date): Date =>
-  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim()) ? isoToDate(value.trim()) : new Date(value);
+const toCalendarDate = parseMoment;
 
 const monthName = (date: Date, locale: string, width: "short" | "long" = "short") =>
   threeLetterMonths(new Intl.DateTimeFormat(locale, { month: width }).format(date).replace(/\.$/, ""));
@@ -435,7 +456,7 @@ export type AgoLabels = {
 /**
  * A moment as a widget's corner says it: "5m ago" under an hour,
  * "15h ago" under a day, "Yesterday" for the calendar day before, the weekday ("Mon") inside the last week, and the
- * short date past that. A backend `LocalDateTime` has no zone suffix and is UTC wall-clock, so a string without one is read as UTC, never as local time.
+ * short date past that.
  */
 export const formatAgo = (
   value: string | Date | null | undefined,
@@ -443,10 +464,7 @@ export const formatAgo = (
   options?: { now?: Date; language?: string; dateStyle?: CompanyDateStyle },
 ): string => {
   if (value == null || value === "") return "";
-  let at: Date;
-  if (value instanceof Date) at = value;
-  else if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) at = isoToDate(value.trim());
-  else at = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value.trim()) ? value.trim() : `${value.trim()}Z`);
+  const at = parseMoment(value);
   if (Number.isNaN(at.getTime())) return "";
   const now = options?.now ?? new Date();
   const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
@@ -470,7 +488,7 @@ export const twelveHourClock = (options?: { language?: string; dateStyle?: Compa
 
 export const formatTime = (value: string | Date | null | undefined, options?: TimeOptions): string => {
   if (value == null || value === "") return "";
-  const date = value instanceof Date ? value : new Date(value);
+  const date = parseMoment(value);
   if (Number.isNaN(date.getTime())) return "";
   const twelve = twelveHourClock(options);
   const zone = options?.timeZone ?? undefined;

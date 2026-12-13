@@ -51,13 +51,13 @@ const IconMenu: React.FC<{ icon: string | null; trigger: TriggerSpec | null; onP
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-2">
         <div role="radiogroup" aria-label={t("header.icon")} className="grid grid-cols-4 gap-1">
-          {codes.map((code, i) => (
+          {codes.map((code) => (
             <button
               key={code}
               type="button"
               role="radio"
               aria-checked={current === code}
-              aria-label={t("header.iconOption", { number: i + 1 })}
+              aria-label={t(`header.iconNames.${code}`)}
               onClick={() => {
                 onPick(code);
                 setOpen(false);

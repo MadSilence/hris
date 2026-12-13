@@ -13,8 +13,15 @@ const baseProps = {
 };
 
 describe("CatalogImpactModal", () => {
-  it("leads with how many people lose the position", () => {
-    render(<CatalogImpactModal {...baseProps} affectedPeople={3} />);
+  it("on archive, says the people holding the position keep it", () => {
+    render(<CatalogImpactModal {...baseProps} action="archive" affectedPeople={3} />);
+
+    expect(screen.getByText(/3 people hold/)).toBeInTheDocument();
+    expect(screen.queryByText(/will lose their position/)).toBeNull();
+  });
+
+  it("on delete, leads with how many people lose the position", () => {
+    render(<CatalogImpactModal {...baseProps} action="delete" affectedPeople={3} />);
 
     expect(screen.getByText(/3 people/)).toBeInTheDocument();
     expect(screen.getByText(/will lose their position/)).toBeInTheDocument();

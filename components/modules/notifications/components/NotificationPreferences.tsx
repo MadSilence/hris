@@ -11,7 +11,8 @@ import { Label } from "@/components/desact/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { Skeleton } from "@/components/desact/skeleton";
 import type { NotificationChannel, NotificationPreference } from "@/models/notifications";
-import { Illustration } from "@/components/illustrations";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";
 import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
@@ -128,7 +129,7 @@ const DigestHour: FC = () => {
 
 export const NotificationPreferences: FC = () => {
   const t = useTranslations("notifications");
-  const { data: preferences, isLoading } = useNotificationPreferences();
+  const { data: preferences, isLoading, error } = useNotificationPreferences();
   const setPreference = useSetNotificationPreference();
 
   const pendingCategory = setPreference.isPending
@@ -147,11 +148,10 @@ export const NotificationPreferences: FC = () => {
             <div key={i} className="h-20 shimmer rounded-control border border-divider bg-subtle" />
           ))}
         </div>
+      ) : error && !preferences ? (
+        <ErrorState error={error} />
       ) : !preferences || preferences.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-divider px-4 py-16 text-center">
-          <Illustration scene="notifications" />
-          <p className="text-body text-tertiary">{t("preferences.empty")}</p>
-        </div>
+        <EmptyState scene="notifications" title={t("preferences.empty")} description="" />
       ) : (
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-[1fr_96px_96px] gap-4 px-4 text-label text-tertiary">

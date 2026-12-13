@@ -35,18 +35,18 @@ const has = (v: unknown): "yes" | "no" => (str(v).trim() ? "yes" : "no");
 const yesNo = (b: boolean): "yes" | "no" => (b ? "yes" : "no");
 
 /** The arguments of an inline `{count, plural, … {{amount} days}}`: the plural by the number, the number as people write it. */
-const dayArgs = (amount: string): { count: number; amount: string } => {
+const dayArgs = (amount: string, language?: string): { count: number; amount: string } => {
   const n = Number(amount);
   if (!Number.isFinite(n)) return { count: 0, amount };
-  return { count: n, amount: formatDayAmount(n) };
+  return { count: n, amount: formatDayAmount(n, language) };
 };
 
 type Params = Record<string, unknown>;
 
-const signedDays = (t: NotificationsTranslator, amount: string): string => {
+const signedDays = (t: NotificationsTranslator, amount: string, language?: string): string => {
   const n = Number(amount);
   if (!Number.isFinite(n) || amount === "") return t("presenter.anAmount");
-  return t("presenter.signedDays", { sign: n > 0 ? "+" : "", ...dayArgs(amount) });
+  return t("presenter.signedDays", { sign: n > 0 ? "+" : "", ...dayArgs(amount, language) });
 };
 
 /**
@@ -85,8 +85,8 @@ const leave = (p: Params) => ({ hasPolicy: has(p.policyName), policy: str(p.poli
 const by = (p: Params) => ({ hasActor: has(p.actorName), actor: str(p.actorName) });
 
 /** The days a cancellation gave back. */
-const returned = (p: Params) => {
-  const restored = dayArgs(str(p.restoredAmount));
+const returned = (p: Params, language?: string) => {
+  const restored = dayArgs(str(p.restoredAmount), language);
   return { hasRestored: yesNo(Number(p.restoredAmount) > 0), restoredCount: restored.count, restored: restored.amount };
 };
 
@@ -180,7 +180,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         // A delegate's copy says whom they are answering for ("for Anna").
         message: t("presenter.approvalRequested.message", {
           requester: str(p.requesterName) || t("fallback.anEmployee"),
-          ...dayArgs(str(p.amount)),
+          ...dayArgs(str(p.amount), language),
           dates: dates(p, t, language),
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
@@ -243,7 +243,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
     case "TIMEOFF_CANCELLATION_APPROVED":
       return {
         title: t("presenter.cancellationApproved.title"),
-        message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p) }),
+        message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p, language) }),
         icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
@@ -259,7 +259,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.leaveCancelled.title"),
         message: withReason(
           t,
-          t("presenter.leaveCancelled.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p) }),
+          t("presenter.leaveCancelled.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p, language) }),
           p.reason,
         ),
         icon: CancelCircleIcon,
@@ -309,7 +309,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/preferences",
       };
     case "TIMEOFF_BALANCE_ADJUSTED": {
-      const args = { ...leave(p), amount: signedDays(t, str(p.amount)) };
+      const args = { ...leave(p), amount: signedDays(t, str(p.amount), language) };
       return {
         title: t("presenter.balanceAdjusted.title"),
         message: withReason(
@@ -324,13 +324,13 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "TIMEOFF_REQUEST_REPRICED": {
-      const previous = dayArgs(str(p.previousAmount));
+      const previous = dayArgs(str(p.previousAmount), language);
       return {
         title: t("presenter.requestRepriced.title"),
         message: t("presenter.requestRepriced.message", {
           ...leave(p),
           dates: dates(p, t, language),
-          ...dayArgs(str(p.amount)),
+          ...dayArgs(str(p.amount), language),
           hasPrevious: has(p.previousAmount),
           previousCount: previous.count,
           previous: previous.amount,
@@ -1194,7 +1194,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.carryoverExpiring.title"),
         message: t("presenter.carryoverExpiring.message", {
           ...leave(p),
-          ...dayArgs(str(p.amount)),
+          ...dayArgs(str(p.amount), language),
           date: sentenceDate(p.expiresOn, language),
         }),
         icon: CalendarLock01Icon,

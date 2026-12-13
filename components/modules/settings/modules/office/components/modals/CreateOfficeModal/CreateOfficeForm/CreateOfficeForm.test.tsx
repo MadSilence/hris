@@ -46,7 +46,7 @@ describe("CreateOfficeForm", () => {
     expect(screen.getByLabelText(/post code/i)).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /create/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeInTheDocument();
   });
 
   it("shows validation errors when required fields are empty", async () => {
@@ -55,7 +55,7 @@ describe("CreateOfficeForm", () => {
 
     renderForm({ onSubmitAction });
 
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(onSubmitAction).not.toHaveBeenCalled();
 
@@ -85,7 +85,7 @@ describe("CreateOfficeForm", () => {
     await user.type(screen.getByLabelText(/street/i), "Baker Street");
     await user.type(screen.getByLabelText(/post code/i), "NW1");
 
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(
       await screen.findByText(/please enter a building number/i),
@@ -106,7 +106,7 @@ describe("CreateOfficeForm", () => {
     // No asterisk on the address once the office is remote.
     expect(screen.getByLabelText(/street/i)).not.toBeRequired();
 
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     await waitFor(() => {
       expect(onSubmitAction).toHaveBeenCalledWith(
@@ -133,7 +133,7 @@ describe("CreateOfficeForm", () => {
     await user.type(screen.getByLabelText(/^name$/i), "Berlin");
     await user.type(screen.getByLabelText(/^country/i), "Germany");
     await user.click(screen.getByRole("checkbox", { name: /remote/i }));
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(await screen.findByText(/please enter a city/i)).toBeInTheDocument();
     expect(onSubmitAction).not.toHaveBeenCalled();
@@ -158,7 +158,7 @@ describe("CreateOfficeForm", () => {
     await user.type(screen.getByLabelText(/city/i), "London");
     await user.type(screen.getByLabelText(/email/i), "wrong-email");
 
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(onSubmitAction).not.toHaveBeenCalled();
 
@@ -183,7 +183,7 @@ describe("CreateOfficeForm", () => {
     await user.type(screen.getByLabelText(/building/i), " 221B ");
     await user.type(screen.getByLabelText(/post code/i), " NW1 ");
 
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     await waitFor(() => {
       expect(onSubmitAction).toHaveBeenCalledWith({
@@ -298,10 +298,10 @@ describe("CreateOfficeForm", () => {
     expect(screen.getByLabelText(/post code/i)).toBeDisabled();
 
     expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /create/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: /cancel/i }));
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /^add$/i }));
 
     expect(onCancelAction).not.toHaveBeenCalled();
     expect(onSubmitAction).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 "use client";
 
+import { freeCopyName } from "@/lib/copyName";
 import { useTranslations } from "next-intl";
 import React, { useMemo, useState } from "react";
 import { useJobFamily } from "@/components/modules/settings/modules/jobcatalog/hooks/JobFamily/useJobFamily";
@@ -330,7 +331,7 @@ export default function JobFamilyContainer() {
           mode={familyDialog.mode}
           existingNames={otherFamilyNames}
           errorMessage={errorMessage}
-          initialValues={familyInitialValues(familyDialog, t)}
+          initialValues={familyInitialValues(familyDialog, t, otherFamilyNames)}
           onConfirmAction={submitFamily}
           onRequestCloseAction={closeDialogs}
         />
@@ -346,7 +347,7 @@ export default function JobFamilyContainer() {
           isLevelsLoading={isLevelsLoading}
           takenCodes={otherJobCodes}
           errorMessage={errorMessage}
-          initialValues={jobInitialValues(jobDialog, t)}
+          initialValues={jobInitialValues(jobDialog, t, families)}
           onConfirmAction={submitJob}
           onRequestCloseAction={closeDialogs}
         />
@@ -389,15 +390,20 @@ type JobCatalogTranslator = ReturnType<typeof useTranslations<"structure.jobCata
 const familyInitialValues = (
   dialog: FamilyDialog,
   t: JobCatalogTranslator,
+  taken: string[],
 ): Partial<JobFamilyFormValues> | undefined => {
   if (!dialog.family) return undefined;
 
   // A duplicate opens with a name that is free, so the inline uniqueness check passes on sight.
-  const name = dialog.mode === "duplicate" ? t("copyName", { name: dialog.family.name }) : dialog.family.name;
+  const name = dialog.mode === "duplicate" ? freeCopyName(t("copyName", { name: dialog.family.name }), taken) : dialog.family.name;
   return { name, description: dialog.family.description ?? "" };
 };
 
-const jobInitialValues = (dialog: JobDialog, t: JobCatalogTranslator): Partial<JobFormValues> | undefined => {
+const jobInitialValues = (
+  dialog: JobDialog,
+  t: JobCatalogTranslator,
+  families: JobFamily[],
+): Partial<JobFormValues> | undefined => {
   if (dialog.mode === "create") {
     return dialog.family ? { familyId: dialog.family.id } : undefined;
   }
@@ -406,7 +412,10 @@ const jobInitialValues = (dialog: JobDialog, t: JobCatalogTranslator): Partial<J
   const job = dialog.job;
   return {
     // A duplicate carries everything over except the code, which is unique per company.
-    name: dialog.mode === "duplicate" ? t("copyName", { name: job.name }) : job.name,
+    name:
+      dialog.mode === "duplicate"
+        ? freeCopyName(t("copyName", { name: job.name }), families.find((f) => f.id === job.familyId)?.jobs.map((j) => j.name) ?? [])
+        : job.name,
     familyId: job.familyId ?? "",
     levelId: job.level?.id ?? NO_LEVEL,
     code: dialog.mode === "duplicate" ? "" : job.code ?? "",

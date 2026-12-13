@@ -31,7 +31,7 @@ import { useDuplicateAttributeAction } from "@/components/modules/settings/modul
 import { useUpdateAttributeAction } from "@/components/modules/settings/modules/attributes/hooks/Attribute/useUpdateAttributeAction";
 import { useUpdateAttributeOptionsAction } from "@/components/modules/settings/modules/attributes/hooks/Attribute/useUpdateAttributeOptionsAction";
 import { AttributeGroupsComponent } from "@/components/modules/settings/modules/attributes/components/AttributeGroupsComponent";
-import { Loader } from "@/components/ui/Loader";
+import { AttributeGroupsSkeleton } from "./AttributeGroupsSkeleton";
 
 export default function AttributeGroupsContainer() {
   const t = useTranslations("settings.attributes.duplicate");
@@ -235,9 +235,7 @@ export default function AttributeGroupsContainer() {
 
   if (loading) {
     return (
-      <div className="flex h-full w-full items-center justify-center py-10">
-        <Loader/>
-      </div>
+      <AttributeGroupsSkeleton/>
     );
   }
 

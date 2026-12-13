@@ -46,7 +46,7 @@ import type {
   TestSent,
 } from "@/models/automations";
 import { initialsOf } from "./runWords";
-import { SegmentedControl, useAutomationWords } from "./seams";
+import { SegmentedControl, tokensAsWords, useAutomationWords, usePlaceholderLabel } from "./seams";
 
 const PICKS: ApprovalPick[] = ["APPROVES", "DECLINES", "NO_ANSWER"];
 
@@ -529,8 +529,11 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
   const dates = useShortDates();
   const locale = useDisplayLocale();
   const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  const placeholderLabel = usePlaceholderLabel();
 
-  return (step: TestRunStep): string[] => {
+  return (given: TestRunStep): string[] => {
+    // A placeholder the case had no value for comes back as `{name}`: it reads as the field the editor's chip names.
+    const step = given.title ? { ...given, title: tokensAsWords(given.title, placeholderLabel) } : given;
     const names = step.recipients.map((r) => r.name).filter((n): n is string => Boolean(n));
     const main = ((): string | null => {
       switch (step.outcome) {

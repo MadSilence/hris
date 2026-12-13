@@ -25,6 +25,8 @@ jest.mock("./seams", () => ({
     stepTitle: (step: { id: string }) => `Step ${step.id}`,
   }),
   SegmentedControl: jest.requireActual("@/components/ui/SegmentedControl").SegmentedControl,
+  tokensAsWords: jest.requireActual("@/components/modules/automations/settings/tokens/tokens").tokensAsWords,
+  usePlaceholderLabel: jest.requireActual("@/components/modules/automations/settings/tokens/TokenTextField").usePlaceholderLabel,
 }));
 
 const definition: AutomationDefinition = {
@@ -179,6 +181,29 @@ describe("the test run window", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run test" })));
     expect(await screen.findByText("We couldn’t run the test. Nothing was sent.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("reads a placeholder the case had no value for as the field's name, never its key", async () => {
+    (automationTestRunAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.SUCCESS,
+      data: {
+        ...result,
+        steps: [
+          {
+            ...result.steps[2],
+            actionType: "CREATE_TASK",
+            outcome: "WOULD_CREATE",
+            title: "Book a chat with {managerName}",
+            missingPlaceholders: ["managerName"],
+          },
+        ],
+      },
+    });
+    show();
+    await screen.findByLabelText("Try it on");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run test" })));
+    expect(await screen.findByText("Would be created: Book a chat with Manager")).toBeInTheDocument();
+    expect(screen.queryByText(/\{managerName\}/)).not.toBeInTheDocument();
   });
 
   it("offers a made-up person when there is no real case", async () => {

@@ -1,4 +1,5 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { ForbiddenError } from "@/components/clients/exceptions";
 import { partialMock } from "@/test/types";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
@@ -48,5 +49,24 @@ describe("BoardRequestTimeOff — whose request", () => {
     jest.mocked(useCurrentUser).mockReturnValue(partialMock({ userId: "jack" }));
     render(<BoardRequestTimeOff request={request} onClose={jest.fn()} />);
     expect(modal.mock.calls[0][0].forName).toBeUndefined();
+  });
+});
+
+/** A refusal is not a failed load: it says why and offers no retry, which would only be refused again. */
+describe("BoardRequestTimeOff — refused", () => {
+  it("names the refusal and offers no retry", () => {
+    jest.mocked(useCurrentUser).mockReturnValue(partialMock({ userId: "hr" }));
+    jest.mocked(useEmployeeTimeOffBalancesByUser).mockReturnValue(
+      partialMock<ReturnType<typeof useEmployeeTimeOffBalancesByUser>>({
+        data: undefined,
+        isLoading: false,
+        isError: true,
+        error: new ForbiddenError("no"),
+        refetch: jest.fn(),
+      }),
+    );
+    render(<BoardRequestTimeOff request={request} onClose={jest.fn()} />);
+    expect(screen.getByText("You cannot see Jack White's time off, so you cannot request it for them.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /try again|retry/i })).toBeNull();
   });
 });

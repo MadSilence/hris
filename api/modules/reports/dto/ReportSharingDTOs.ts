@@ -36,6 +36,8 @@ export type ReportShareDTO = {
   subtitle?: string | null;
   /** For a team, department or role: how many people the share reaches today; null for a person. */
   memberCount?: number | null;
+  /** A person's photo today; null for a group or a person without one. */
+  avatarUrl?: string | null;
 };
 
 /** How many recipients may see a field of the report on nobody — it is left out of their result. */

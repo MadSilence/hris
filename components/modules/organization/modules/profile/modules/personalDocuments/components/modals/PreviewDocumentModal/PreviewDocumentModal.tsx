@@ -198,7 +198,18 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
               // Our own viewer: the same in every browser, and readable on a phone.
               <PdfViewer src={objectUrl} title={document.name} className="h-[70vh] w-full" />
             ) : (
-              <iframe src={objectUrl} title={document.name} className="h-[70vh] w-full"/>
+              <iframe
+                src={objectUrl}
+                title={document.name}
+                className="h-[70vh] w-full"
+                // A key pressed inside the frame stays in the frame's own document, so Esc would never reach the
+                // dialog. The blob is ours (same origin), so its window can be listened to.
+                onLoad={(event) => {
+                  event.currentTarget.contentWindow?.addEventListener("keydown", (key) => {
+                    if (key.key === "Escape") onCloseAction();
+                  });
+                }}
+              />
             )
           )}
         </div>

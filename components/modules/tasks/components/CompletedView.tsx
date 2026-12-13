@@ -11,6 +11,7 @@ import type { CompletedTasksPage, Ref, Task } from "@/models/lifecycle";
 import { groupByMonth } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { DoneTick, Face, SOURCE_ICON, useSourceLabel } from "./TaskPieces";
+import { momentDay } from "@/lib/date";
 
 export type CompletedColumn = "doneBy" | "person";
 
@@ -121,7 +122,7 @@ export const CompletedView: React.FC<{
                   {columns.map((c) => (
                     <PersonCell key={c} person={c === "doneBy" ? task.completedBy ?? null : task.subject} />
                   ))}
-                  <span className="text-body text-tertiary">{task.completedAt ? dates.plain(task.completedAt.slice(0, 10)) : ""}</span>
+                  <span className="text-body text-tertiary">{task.completedAt ? dates.plain(momentDay(task.completedAt)) : ""}</span>
                 </div>
               );
             })}

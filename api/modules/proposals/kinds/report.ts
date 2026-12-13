@@ -43,6 +43,11 @@ export const reportKind: ProposalKind<ReportProposalArgs> = {
       fingerprint: JSON.stringify({ name: args.name, definition: built.definition }),
     };
   },
+  // A report is drafted in the chat and saved in the editor: the card opens it there, unsaved.
+  edit: async (args) => {
+    const built = reportDefinitionOf(args);
+    return "problem" in built ? null : { kind: "report", name: args.name, definition: built.definition };
+  },
   apply: async (args) => {
     const built = reportDefinitionOf(args);
     if ("problem" in built) throw new Error(built.problem);

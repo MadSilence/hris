@@ -24,6 +24,8 @@ export type FieldDTO = {
   // Scopes at which the caller can VIEW this field. Filtering/columns need "COMPANY".
   viewScopes?: string[] | null;
   options?: OptionDTO[] | null;
+  /** NUMBER only: the decimals it is stored and read with. */
+  decScale?: number | null;
   // Section the field belongs to: a registry group for system fields ("Account", "Employment",
   // "Organization"), the attribute group's name for custom ones.
   group?: string | null;

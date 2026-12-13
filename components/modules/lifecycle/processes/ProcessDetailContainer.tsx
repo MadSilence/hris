@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, CalendarLock01Icon, CancelCircleIcon, Delete02Icon, Link01Icon, Unlink01Icon, UserSettings01Icon } from "@hugeicons/core-free-icons";
@@ -76,7 +77,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const leavingArg = leaving ? "yes" : "no";
   const act = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>, success?: string) => {
     const res = await result;
-    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("shared.somethingWentWrong");
+    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? fallbackErrorMessage();
     await invalidate();
     if (success) showSuccess(success);
     return null;
@@ -119,7 +120,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                 {t("processDetail.markComplete")}
               </Button>
             )}
-            <RowActionsMenu label={t("processDetail.actions")} className="w-56">
+            <RowActionsMenu label={t("processDetail.actions")}>
               {open && (
                 <RowAction icon={<Icon icon={UserSettings01Icon} size="sm" className="text-tertiary" />} onClick={() => { setManager(null); setDialog("manager"); }}>
                   {t("processDetail.changeManager", { leaving: leavingArg })}

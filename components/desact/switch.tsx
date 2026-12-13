@@ -15,6 +15,8 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
         "transition-colors duration-(--duration-hover)",
         "before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']",
         "data-[state=checked]:bg-accent data-[state=unchecked]:bg-strong",
+        // One step darker on hover, as a button deepens: the pill otherwise gives no sign it can be pressed.
+        "enabled:hover:data-[state=checked]:bg-accent-hover enabled:hover:data-[state=unchecked]:bg-disabled",
         "disabled:cursor-not-allowed disabled:data-[state=checked]:bg-accent-ring disabled:data-[state=unchecked]:bg-field",
         className,
       )}

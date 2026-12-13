@@ -16,7 +16,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import type { AgreedPerson, AgreementTab } from "@/models/hub";
 import { cn } from "@/lib/cn";
-import { dateToISO } from "@/lib/date";
+import { dateToISO, parseMoment } from "@/lib/date";
 import { useWhoAgreed } from "../hooks";
 import { HubBreadcrumbs, HubLoadError, HubPage, HubSegmented, HubTitle, LoadingBlock, PersonAvatar, ProgressBar, SkeletonRows, TruncatedTitle, useHubDates } from "../shared";
 import { useRemind } from "./remind";
@@ -27,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Reminded in the last 24 h: Remind is disabled for them, "Reminded today". */
 export const remindedRecently = (person: Pick<AgreedPerson, "remindedAt">, now: number = Date.now()): boolean =>
-  Boolean(person.remindedAt) && now - new Date(person.remindedAt as string).getTime() < DAY_MS;
+  Boolean(person.remindedAt) && now - parseMoment(person.remindedAt as string).getTime() < DAY_MS;
 
 type Filters = { department: string | null; office: string | null; q: string };
 
@@ -107,7 +107,8 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
 
   const rows = filterPeople(data?.rows ?? [], filters);
   const shown = rows.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE);
-  const remindable = shown.filter((r) => !remindedRecently(r));
+  // Selection serves Ask noddo on both tabs; Remind takes only the selected who still owe it and were not reminded today.
+  const selectedToRemind = (tab === "NOT_YET" ? rows : []).filter((r) => selected.has(r.userId) && !remindedRecently(r)).map((r) => r.userId);
   const departments = Array.from(new Set((data?.rows ?? []).map((r) => r.department).filter((v): v is string => Boolean(v)))).sort();
   const offices = Array.from(new Set((data?.rows ?? []).map((r) => r.office).filter((v): v is string => Boolean(v)))).sort();
   const notYetTab = tab === "NOT_YET";
@@ -230,18 +231,18 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                 count={selected.size}
                 onClear={() => setSelected(new Set())}
                 onAskNoddo={askAboutSelected}
-                actions={[
+                actions={selectedToRemind.length > 0 ? [
                   {
                     key: "remind",
-                    label: t("agreed.remindPeople", { count: selected.size }),
+                    label: t("agreed.remindPeople", { count: selectedToRemind.length }),
                     icon: SentIcon,
                     onClick: () => {
-                      const ids = Array.from(selected);
+                      const ids = selectedToRemind;
                       setSelected(new Set());
                       remind(id, ids, ids.length, () => void query.refetch());
                     },
                   },
-                ]}
+                ] : []}
               />
             </div>
           )}
@@ -263,16 +264,13 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
               <table className="w-full text-body [&_td]:px-3 [&_th]:px-3">
                 <thead>
                   <tr className="h-[37px] border-b border-divider text-left text-hint text-tertiary [&>th]:font-medium">
-                    {notYetTab && (
-                      <th className="w-10">
-                        <Checkbox
-                          aria-label={t("agreed.selectAll")}
-                          checked={remindable.length > 0 && remindable.every((r) => selected.has(r.userId))}
-                          disabled={remindable.length === 0}
-                          onCheckedChange={(v) => setSelected(v === true ? new Set(remindable.map((r) => r.userId)) : new Set())}
-                        />
-                      </th>
-                    )}
+                    <th className="w-10">
+                      <Checkbox
+                        aria-label={t("agreed.selectAll")}
+                        checked={shown.length > 0 && shown.every((r) => selected.has(r.userId))}
+                        onCheckedChange={(v) => setSelected(v === true ? new Set(shown.map((r) => r.userId)) : new Set())}
+                      />
+                    </th>
                     <th>{t("agreed.columns.name")}</th>
                     <th>{t("agreed.columns.department")}</th>
                     <th>{t("agreed.columns.office")}</th>
@@ -288,25 +286,11 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                 </thead>
                 <tbody>
                   {shown.map((row) => {
-                    const recent = remindedRecently(row);
                     return (
                       <tr key={row.userId} className="h-[45px] border-b border-divider last:border-b-0 hover:bg-row-hover">
-                        {notYetTab && (
-                          <td>
-                            {recent ? (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <span>
-                                    <Checkbox aria-label={row.name} disabled checked={false} />
-                                  </span>
-                                </TooltipTrigger>
-                                <TooltipContent>{t("agreed.remindedToday")}</TooltipContent>
-                              </Tooltip>
-                            ) : (
-                              <Checkbox aria-label={row.name} checked={selected.has(row.userId)} onCheckedChange={() => toggle(row.userId)} />
-                            )}
-                          </td>
-                        )}
+                        <td>
+                          <Checkbox aria-label={row.name} checked={selected.has(row.userId)} onCheckedChange={() => toggle(row.userId)} />
+                        </td>
                         <td className="max-w-64">
                           <Link href={`/organization/people/${row.userId}/personal`} className="flex min-w-0 items-center gap-2 text-primary no-underline hover:underline">
                             <PersonAvatar person={{ name: row.name, avatarUrl: row.avatarUrl }} />
@@ -320,7 +304,9 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                             <td className="text-secondary tabular-nums">
                               {row.lastAgreed ? t("agreed.lastAgreed", { version: row.lastAgreed.versionNo, date: dates.short(row.lastAgreed.at) }) : "—"}
                             </td>
-                            <td className="text-secondary tabular-nums">{row.remindedAt ? dates.short(row.remindedAt) : "—"}</td>
+                            <td className="text-secondary tabular-nums">
+                              {row.remindedAt && remindedRecently(row) ? t("agreed.remindedToday") : row.remindedAt ? dates.short(row.remindedAt) : "—"}
+                            </td>
                           </>
                         ) : (
                           <td className="text-secondary tabular-nums">{row.agreedAt ? `${dates.long(row.agreedAt)}, ${dates.time(row.agreedAt)}` : "—"}</td>

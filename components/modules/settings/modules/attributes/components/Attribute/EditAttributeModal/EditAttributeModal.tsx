@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useRef } from "react";
+import { FC, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Attribute, AttributePatch } from "@/models/attribute/Attribute";
 import { AttributeGroup } from "@/models/attribute/AttributeGroup";
 import { AttributeOptions } from "@/components/modules/settings/modules/attributes/components/AttributeOptions";
@@ -47,62 +48,72 @@ export const EditAttributeModal: FC<EditAttributeModalProps> = ({
   const t = useTranslations("settings.attributes.editModal");
   const draftRef = useRef<AttributePatch>({});
 
-  const requestClose = () => {
-    if (isSaving) return;
-    draftRef.current = {};
-    onRequestCloseAction();
-  };
+  const [isDirty, setIsDirty] = useState(false);
+  const discard = useConfirmDiscard({
+    dirty: isDirty,
+    busy: isSaving,
+    onClose: () => {
+      draftRef.current = {};
+      onRequestCloseAction();
+    },
+  });
+  const requestClose = discard.requestClose;
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) requestClose();
-      }}
-    >
-      <DialogContent
-        hideClose
-        className="flex h-[min(85vh,44rem)] flex-col gap-4 overflow-hidden sm:max-w-2xl"
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) requestClose();
+        }}
       >
-        <DialogHeader>
-          <div className="flex items-center gap-3 text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-popover bg-mist text-secondary">
-              <Icon icon={PencilEdit02Icon} />
-            </span>
-            <div className="space-y-1">
-              <DialogTitle>{t("title")}</DialogTitle>
-              <DialogDescription>
-                {attribute ? attribute.name : t("description")}
-              </DialogDescription>
+        <DialogContent
+          hideClose
+          className="flex h-[min(85vh,44rem)] flex-col gap-4 overflow-hidden sm:max-w-2xl"
+        >
+          <DialogHeader>
+            <div className="flex items-center gap-3 text-left">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-popover bg-mist text-secondary">
+                <Icon icon={PencilEdit02Icon} />
+              </span>
+              <div className="space-y-1">
+                <DialogTitle>{t("title")}</DialogTitle>
+                <DialogDescription>
+                  {attribute ? attribute.name : t("description")}
+                </DialogDescription>
+              </div>
             </div>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
 
-        {errorMessage && <FormError message={errorMessage} />}
+          {errorMessage && <FormError message={errorMessage} />}
 
-        {attribute && (
-          <AttributeOptions
-            key={attribute.id}
-            attribute={attribute}
-            groups={groups}
-            isPreset={!!attribute.isSystem}
-            isSaving={isSaving}
-            onChange={(patch) => {
-              // The editor hands over its whole patch on every save. Replaced, not merged: after a
-              // refused save a field put back to its original value must not ride along from the
-              // previous attempt.
-              draftRef.current = patch;
-            }}
-            onSave={async () => {
-              const saved = await onSaveAction(attribute.id, draftRef.current);
-              if (saved === false) return;
-              draftRef.current = {};
-              onRequestCloseAction();
-            }}
-            onCancel={requestClose}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
+          {attribute && (
+            <AttributeOptions
+              key={attribute.id}
+              attribute={attribute}
+              groups={groups}
+              isPreset={!!attribute.isSystem}
+              isSaving={isSaving}
+              onChange={(patch) => {
+                // The editor hands over its whole patch on every save. Replaced, not merged: after a
+                // refused save a field put back to its original value must not ride along from the
+                // previous attempt.
+                draftRef.current = patch;
+              }}
+              onSave={async () => {
+                const saved = await onSaveAction(attribute.id, draftRef.current);
+                if (saved === false) return;
+                draftRef.current = {};
+                onRequestCloseAction();
+              }}
+              onCancel={requestClose}
+              onDirtyChange={setIsDirty}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

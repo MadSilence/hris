@@ -257,7 +257,7 @@
       "duplicate": {
         "title": "Duplicate calendar",
         "name": "New calendar name",
-        "hint": "Creates an inactive copy with all holiday days from “{name}”.",
+        "hint": "Creates a copy with all holiday days from “{name}”. Nobody is assigned to it yet.",
         "pending": "Duplicating…"
       },
       "archive": {
@@ -299,9 +299,9 @@
       "description": "An archived leave type cannot be used for new requests. Existing requests keep it, and you can unarchive it at any time."
     },
     "create": {
-      "title": "Create leave type",
+      "title": "Add leave type",
       "description": "Add a new category of time off. You'll define its policies next.",
-      "submit": "Create type"
+      "submit": "Add"
     },
     "edit": {
       "title": "Edit leave type",
@@ -500,7 +500,7 @@
       }
     },
     "editTitle": "Edit policy",
-    "createTitle": "Create policy",
+    "createTitle": "Add policy",
     "inLeaveType": "in {name}",
     "stepOf": "Step {current} of {total}",
     "saveFailed": "Something went wrong. Please try again.",
@@ -697,7 +697,7 @@
     },
     "restrictions": {
       "blackout": "Nobody away on these dates",
-      "coverageCap": "No more than N people away at once",
+      "coverageCap": "No more than N people away at once, the requester included",
       "intro": "When leave cannot be taken — fixed dates, or too many people away at once.",
       "empty": "No restrictions. Requests are allowed all year, however many people are away.",
       "remove": "Remove restriction",

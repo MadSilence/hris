@@ -190,7 +190,7 @@ export default function TeamsContainer() {
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
 
   const { data: tree = [], isLoading, error } = useTeamTree(includeArchived);
-  const { data: summary } = useTeamSummary(includeArchived);
+  const { data: summary, isLoading: summaryLoading } = useTeamSummary(includeArchived);
   const { data: people = [], isLoading: peopleLoading } = useTeamPeople(canSeePeople);
   const membership = useTeamMembership(people);
   const activateDept = useActivateTeam();
@@ -518,7 +518,8 @@ export default function TeamsContainer() {
   const noUnitMatches = searchActive && unitSearch.matchIds.length === 0;
 
   const renderCanvasArea = () => {
-    if (isLoading) return <CanvasLoading label={t("container.loading")} />;
+    // The company card's head count comes from the summary: drawn before it, the card would read 0.
+    if (isLoading || summaryLoading) return <CanvasLoading label={t("container.loading")} />;
     if (error) return <CanvasMessage tone="error">{t("container.loadFailed")}</CanvasMessage>;
     if (tree.length === 0) {
       return (

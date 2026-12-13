@@ -274,7 +274,7 @@ const RunSteps: React.FC<RunStepsProps> = ({
 
         let time: string;
         if (state === "WAITING") {
-          time = t("run.since", { date: dates.date(step.runAt ?? step.effectiveDate) });
+          time = t("run.since", { date: words.date(step.runAt ?? step.effectiveDate) });
         } else if (state === "NOT_STARTED") {
           const day = step.effectiveDate ?? step.plannedDate;
           time = blocked || !day ? t("run.afterThat") : dates.date(day);
@@ -407,7 +407,7 @@ const WaitingReason: React.FC<{
     if (deadline) second = t("run.givesUpOn", { date: dates.date(deadline) });
   } else if (until === "TIME" && step.runAt) {
     // A step held for its time of day.
-    first = t("run.waitingTime", { time: words.time(step.runAt), date: dates.date(step.runAt) });
+    first = t("run.waitingTime", { time: words.time(step.runAt), date: words.date(step.runAt) });
   } else if (until === "PATH") {
     first = t("run.waitingPath");
   } else {

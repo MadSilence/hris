@@ -18,6 +18,7 @@ import {
 } from "@/components/desact/table";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Badge } from "@/components/desact/badge";
+import type { ActivityCatalog } from "@/models/activityLog";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
@@ -34,10 +35,20 @@ export const LogsTable: React.FC<{
   isLoadingMore: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
+  /** The module and object words in the reader's language; the code, made readable, until it arrives. */
+  catalog?: ActivityCatalog;
   query: string;
-}> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, query }) => {
+}> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, query, catalog }) => {
   const t = useTranslations("settings.logs.table");
   const shortDates = useShortDates();
+  const words = React.useMemo(() => {
+    const modules = new Map((catalog?.modules ?? []).map((m) => [m.code, m.label]));
+    const entities = new Map((catalog?.entities ?? []).map((e) => [e.code, e.label]));
+    return {
+      module: (code: string) => modules.get(code) ?? humanise(code),
+      entity: (code: string | null) => (code && entities.get(code)) || humanise(code),
+    };
+  }, [catalog]);
   const time = useTimeFormatter();
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
   const scroller = React.useRef<HTMLDivElement | null>(null);
@@ -118,7 +129,7 @@ export const LogsTable: React.FC<{
                       <span className="text-body text-primary">{row.actionLabel}</span>
                       {row.module && (
                         <Badge variant="neutral" className="ml-2 font-normal">
-                          {humanise(row.module)}
+                          {words.module(row.module)}
                         </Badge>
                       )}
                     </TableCell>
@@ -127,13 +138,13 @@ export const LogsTable: React.FC<{
                       {row.objectName ? (
                         <span className="text-primary">{row.objectName}</span>
                       ) : (
-                        <span className="text-tertiary">{humanise(row.objectType)}</span>
+                        <span className="text-tertiary">{words.entity(row.objectType)}</span>
                       )}
                     </TableCell>
 
                     <TableCell>
                       {row.targetUserId || row.targetUserName ? (
-                        <UserChip id={row.targetUserId} name={row.targetUserName ?? t("deletedPerson")}/>
+                        <UserChip id={row.targetUserId} name={row.targetUserName ?? t("deletedPerson")} avatarUrl={row.targetAvatarUrl}/>
                       ) : (
                         <span className="text-body text-tertiary">—</span>
                       )}
@@ -214,7 +225,7 @@ const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
 
   return (
     <div className="min-w-0">
-      <UserChip id={row.actorUserId} name={row.actorName ?? t("deletedPerson")}/>
+      <UserChip id={row.actorUserId} name={row.actorName ?? t("deletedPerson")} avatarUrl={row.actorAvatarUrl}/>
       {/* Decided by a person, applied by a process — the same shape impersonation uses. */}
       {row.source && (
         <div className="pl-8 text-hint text-tertiary">{t("appliedBy", { source: sourceLabel(row.source) })}</div>

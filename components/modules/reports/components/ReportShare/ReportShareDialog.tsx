@@ -102,6 +102,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
   const reportId = givenId ?? copy?.id ?? null;
   const report = useReport(open ? reportId : null);
   const isOwner = report.data?.level === "OWNER";
+  const { user: currentUser } = useCurrentUser();
   const canPublish = useCanAccess("REPORTS.REPORT", "MANAGE");
   const shares = useReportShares(open && isOwner ? reportId : null);
   const [confirming, setConfirming] = React.useState(false);
@@ -165,6 +166,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
       key: "owner",
       kind: "PERSON",
       name: report.data?.ownerName ?? "",
+      avatarUrl: isOwner ? (currentUser?.avatarUrl ?? null) : null,
       role: "OWNER",
       you: true,
     },
@@ -172,6 +174,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
       key: s.id,
       kind: s.granteeType,
       name: s.granteeName ?? "",
+      avatarUrl: s.avatarUrl ?? null,
       subtitle: s.subtitle ?? (s.memberCount != null ? t("memberCount", { count: s.memberCount }) : null),
       role: s.permission,
     })),

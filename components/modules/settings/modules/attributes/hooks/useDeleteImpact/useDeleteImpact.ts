@@ -17,7 +17,7 @@ export const useAttributeDeleteImpact = (attributeId: string | null) => {
   return useQuery<AttributeDeleteImpact>({
     queryKey: ["ATTRIBUTE_DELETE_IMPACT", attributeId],
     queryFn: () =>
-      internalApiClient.get<AttributeDeleteImpact>(`/attributes/${attributeId}/impact`),
+      internalApiClient.get<AttributeDeleteImpact>(`/attributes/${attributeId}/delete-impact`),
     enabled: !!attributeId,
     staleTime: 0,
     retry: IMPACT_RETRY,
@@ -30,7 +30,7 @@ export const useGroupDeleteImpact = (groupId: string | null) => {
   return useQuery<GroupDeleteImpact>({
     queryKey: ["GROUP_DELETE_IMPACT", groupId],
     queryFn: () =>
-      internalApiClient.get<GroupDeleteImpact>(`/groups/${groupId}/impact`),
+      internalApiClient.get<GroupDeleteImpact>(`/groups/${groupId}/delete-impact`),
     enabled: !!groupId,
     staleTime: 0,
     retry: IMPACT_RETRY,

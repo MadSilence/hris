@@ -23,7 +23,7 @@ class HrisJobsClient {
   }
 
   public async activateJob({ id }: JobIdRequest) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/activate`);
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`);
   }
 
   public async deleteJob({ id }: JobIdRequest) {

@@ -1,3 +1,4 @@
+import type { ReportDefinition } from "@/api/modules/reports/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 
 export type ProposalStatus = "PROPOSED" | "APPLYING" | "APPLIED" | "FAILED" | "DISMISSED" | "EXPIRED" | "STALE";
@@ -40,7 +41,8 @@ export type ProposalPreview = {
 
 /**
  * How a drafted card can be changed before it is applied: the request opened in the request window with the draft's
- * values, the person's profile, or the comment a decision carries — typed into the card itself.
+ * values, the person's profile, the comment a decision carries — typed into the card itself — or a report opened in
+ * the report editor, unsaved, where Save report is its first write.
  */
 export type ProposalEdit =
   | {
@@ -55,7 +57,9 @@ export type ProposalEdit =
       reason?: string;
     }
   | { kind: "profile"; personId: string }
-  | { kind: "comment"; text: string };
+  | { kind: "comment"; text: string }
+  /** `conversationId`: the chat it was drafted in, which the editor's noddo AI goes on with. */
+  | { kind: "report"; name: string; definition: ReportDefinition; conversationId?: string | null };
 
 /** What the person adds at Apply, beside the stored arguments. */
 export type ApplyInput = { comment?: string };

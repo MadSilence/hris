@@ -35,6 +35,7 @@ const CATALOGUE_CHARS = 40_000;
 const instructions = (catalogue: string, references: string): string => `You change a noddo report that is open in the report editor. You answer with JSON only, matching the schema you were given.
 - reportJson is the whole report as JSON text, in the arguments propose_report takes, without the name: {"dataset"?, "filters"?, "shape"?, "measures": [{"id", "field"?}], "groupBy"?: [{"field", "bucket"?}], "asOf"? | "from"? + "to"? + "step"?, "compareTo"?}. Start from the current report when there is one and change only what the request asks.
 - A filter on a reference field (office, team, department, job) takes the id from the references below, never the name: a name matches nobody.
+- A department filter already takes every department under it: never tell the person to add sub-departments.
 - Use only datasets, measures and fields from the catalogue below. If the request needs something the catalogue lacks, set outcome "cantDo", keep the closest report you can, and say in message what is missing.
 - message is one or two plain sentences to the person, in their language: what the report now shows, or what it cannot show.
 - name is a short name for the report, in the person's language.

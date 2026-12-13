@@ -24,6 +24,12 @@ import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
  */
 const renewals = new Map<string, Promise<string | null>>();
 
+/**
+ * The 401s a renewal answers: an expired token, and one minted before the person's own access changed — a role edit or
+ * an assignment that includes them. The session is fine in both; a fresh token carries the new permissions.
+ */
+const RENEWABLE = new Set(["TOKEN_INVALID", "PERM_HASH_MISMATCH", "PERM_HASH_LEGACY"]);
+
 /** One cookie's value out of a `Set-Cookie` header — the refresh token the backend hands back. */
 const setCookieValue = (response: Response, name: string): string | undefined => {
   const header = response.headers.get("set-cookie");
@@ -219,7 +225,7 @@ export class HrisApiClient {
     const sent = new Headers(init.headers);
     if (!sent.get("Authorization")) return response;
     const code = await response.clone().json().then((b: { code?: string }) => b?.code).catch(() => undefined);
-    if (code !== "TOKEN_INVALID") return response;
+    if (!code || !RENEWABLE.has(code)) return response;
     const renewed = await this.renewSession();
     if (!renewed) return response;
     sent.set("Authorization", `Bearer ${renewed}`);

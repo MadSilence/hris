@@ -10,6 +10,7 @@ jest.mock("@/components/modules/settings/modules/roles/hooks/useRoleDeleteImpact
 jest.mock("@/components/auth/PermissionGate", () => ({
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 // The dropdown renders its content inline here; what matters is the React tree.
 jest.mock("@/components/desact/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

@@ -7,6 +7,12 @@ import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import { formatDisplayDate } from "@/lib/date";
 import { partialMock } from "@/test/types";
 import { SystemFieldGroup } from "./SystemFieldGroup";
+import { systemDraftOf } from "./systemDraft";
+
+jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
+jest.mock("@/components/hooks/useReferenceOptions", () => ({
+  useReferenceOptions: () => ({ options: [{ id: "analyst", label: "Analyst" }], isLoading: false }),
+}));
 
 const user = partialMock<User>({
   id: "u1",
@@ -72,5 +78,30 @@ describe("SystemFieldGroup — a field that is going to change", () => {
     renderGroup([]);
 
     expect(screen.queryByTestId("pending-change")).not.toBeInTheDocument();
+  });
+});
+
+describe("SystemFieldGroup — editing a position that was archived", () => {
+  it("keeps the position the person holds selected, though it is no longer offered", () => {
+    const holder = partialMock<User>({
+      ...user,
+      jobId: "generalist",
+      jobName: "HR Generalist",
+      fieldAccess: { "sys:job": "EDIT" },
+    });
+    render(
+      <SystemFieldGroup
+        user={holder}
+        fields={[partialMock<FieldDTO>({ id: "sys:job", label: "Job title" })]}
+        title="Organization"
+        isEdit
+        draft={systemDraftOf(holder)}
+        onDraftChange={jest.fn()}
+      />,
+    );
+
+    const picker = screen.getByRole("combobox");
+    expect(picker).toHaveValue("generalist");
+    expect(screen.getByRole("option", { name: "HR Generalist" })).toBeInTheDocument();
   });
 });

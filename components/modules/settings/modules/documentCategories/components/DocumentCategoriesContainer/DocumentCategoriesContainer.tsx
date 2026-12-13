@@ -56,7 +56,7 @@ export const DocumentCategoriesContainer: FC = () => {
   const tPages = useTranslations("settings.pages.documents");
   const tMenu = useTranslations("settings.menu.groups");
   const tNav = useTranslations("navigation");
-  const { data: categories, isLoading } = useDocumentCategories();
+  const { data: categories, isLoading, error } = useDocumentCategories();
   const save = useSaveDocumentCategory();
 
   const [editing, setEditing] = useState<DocumentCategoryDTO | null>(null);
@@ -86,6 +86,8 @@ export const DocumentCategoriesContainer: FC = () => {
 
       {isLoading ? (
         <DocumentCategoriesSkeleton/>
+      ) : error ? (
+        <ErrorState error={error} />
       ) : all.length === 0 ? (
         <ListEmptyState
           scene="documents"

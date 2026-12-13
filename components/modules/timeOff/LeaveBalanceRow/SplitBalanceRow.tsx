@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates } from "@/lib/date";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { balanceUnit, lengthOf, type LeaveUnit } from "@/components/modules/timeOff/lib/leaveWords";
 import { LeaveBalanceRow } from "./LeaveBalanceRow";
 
@@ -16,7 +16,7 @@ const yearOf = (p: Pick<SplitPart, "periodStart" | "periodEnd">): string | null 
   return p.periodStart === `${year}-01-01` && p.periodEnd === `${year}-12-31` ? year : null;
 };
 
-const signed = (n: number) => (n < 0 ? `−${formatDayAmount(-n)}` : formatDayAmount(n));
+const signed = (n: number, format: (value: number) => string) => (n < 0 ? `−${format(-n)}` : format(n));
 
 /**
  * A request across the period boundary is one row: the whole change on the left, how much of it the next period gives
@@ -32,6 +32,7 @@ export const SplitBalanceRow: React.FC<{
   className?: string;
 }> = ({ change, current, next, unit, noLimit, className }) => {
   const t = useTranslations("leave");
+  const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const bUnit = balanceUnit(unit);
   const nextYear = yearOf(next);
@@ -53,7 +54,7 @@ export const SplitBalanceRow: React.FC<{
       note={note}
       noLimit={noLimit}
       short={current.short || next.short}
-      value={signed(current.after)}
+      value={signed(current.after, formatDayAmount)}
       unit={
         current.short
           ? t("unitWord", { unit: bUnit, count: Math.abs(current.after) })

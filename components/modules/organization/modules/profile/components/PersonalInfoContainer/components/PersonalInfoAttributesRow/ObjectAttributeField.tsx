@@ -7,6 +7,7 @@ import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Button } from "@/components/desact/button";
 import { AttributeType } from "@/models/attribute";
@@ -16,9 +17,7 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
 
 function inputType(t: AttributeType): string {
-  if (t === AttributeType.NUMBER) return "number";
-  if (t === AttributeType.DATE) return "date";
-  return "text";
+  return t === AttributeType.DATE ? "date" : "text";
 }
 
 function asRecords(value: unknown): ObjectRecord[] {
@@ -50,6 +49,8 @@ const RecordFieldsEditor: FC<{
               placeholder={t("profile.fields.selectPlaceholder")}
               clearable={false}
             />
+          ) : f.type === AttributeType.NUMBER ? (
+            <DecimalInput value={cur} onValueChange={(v) => onChange({ ...record, [f.key]: v })} />
           ) : (
             <Input
               type={inputType(f.type)}

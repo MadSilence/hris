@@ -7,6 +7,9 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useUrlState } from "@/components/utils/useUrlState";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { Building03Icon, Download01Icon, Location01Icon, Mail01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
@@ -46,6 +49,7 @@ import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { reportError } from "@/lib/monitoring/reportError";
 
 const SCROLL_OFFSET = "calc(100cqh - 390px)";
 
@@ -117,6 +121,11 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
   const office = useMemo(
     () => (data ?? []).find((item) => item.id === officeId),
     [data, officeId],
+  );
+  const { params, setParams } = useUrlState();
+  const tab = params.get("tab") === "assigned" ? "assigned" : "general";
+  const leaveGuard = useUnsavedChangesGuard(
+    isEditing && values !== null && !!office && JSON.stringify(values) !== JSON.stringify(mapOffice(office)),
   );
 
   useEffect(() => {
@@ -217,7 +226,8 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
       await triggerExportDownload(`/api/offices/${office.id}/export`, format);
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export office:", error);
+      reportError(error, "officeExport");
+      showError(error);
     }
   };
 
@@ -228,7 +238,7 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
         backHref="/settings/general/offices"
       />
 
-      <Tabs defaultValue="general" className="w-full">
+      <Tabs value={tab} onValueChange={(next) => setParams({ tab: next === "general" ? null : next })} className="w-full">
         <TabsList>
           <TabsTrigger value="general" className="flex items-center gap-2">
             <Icon icon={Building03Icon} size="sm" />
@@ -491,9 +501,13 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
       <ArchiveOfficeModal
         isOpen={isArchiveOpen}
         isLoading={archiveAction.isPending}
+        errorMessage={archiveAction.data?.status === ActionStatus.ERROR ? archiveAction.data.errorMessage : null}
         office={office}
         onConfirmAction={handleArchive}
-        onRequestCloseAction={() => setIsArchiveOpen(false)}
+        onRequestCloseAction={() => {
+          setIsArchiveOpen(false);
+          archiveAction.reset();
+        }}
       />
 
       <ExportDataModal
@@ -503,6 +517,12 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
         includedText={t("details.exportIncluded")}
         onCancelAction={() => setIsExportOpen(false)}
         onConfirmAction={handleExport}
+      />
+
+      <ConfirmCancelModal
+        isOpen={leaveGuard.pendingHref !== null}
+        onCancelAction={leaveGuard.stay}
+        onConfirmAction={leaveGuard.leave}
       />
     </div>
   );

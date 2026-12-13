@@ -35,7 +35,7 @@ import {
 
 import {
   RenameDocumentsFolderModal,
-} from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/RenameDoucmentsFolderModal";
+} from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/RenameDocumentsFolderModal";
 import {
   DeleteDocumentsFolderModal,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/DeleteDocumentsFolderModal";
@@ -637,7 +637,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   ) : (
                     <EmptyState
                       scene="documents"
-                      title={t(viewCounts.ALL === 0 && folders.length === 0
+                      title={t(viewCounts.ALL === 0
                         ? "documents.container.blankTitle"
                         : "documents.container.looseEmptyTitle")}
                       description={canEdit ? t("documents.container.emptyFolderDescription") : ""}

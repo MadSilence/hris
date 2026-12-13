@@ -19,8 +19,8 @@ import { useEndTimeOffPolicyAssignment } from "@/components/modules/settings/mod
 import { getTimeOffPolicyAssignmentsQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
 import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
-import { FieldError } from "@/components/desact/field-error";
-import { Illustration } from "@/components/illustrations";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { useDateFormatter } from "@/lib/date";
 
 type Props = {
@@ -182,15 +182,17 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
 
   if (!isLoading && !error && active.length === 0 && ended.length === 0) {
     return withModals(
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-card border border-dashed px-6 py-12 text-center">
-          <Illustration scene="people-s" size="s" className="mb-4" />
-          <h3 className="text-body font-semibold text-primary">{t("policies.assignments.emptyTitle")}</h3>
-          <p className="mt-2 max-w-md text-body text-tertiary">
-            {t("policies.assignments.emptyHint")}
-          </p>
-          {assignButton && <div className="mt-5">{assignButton}</div>}
-          <HistoryToggle showing={showHistory} onChange={setShowHistory} className="mt-3" />
-        </div>,
+      <EmptyState
+        scene="people-s"
+        title={t("policies.assignments.emptyTitle")}
+        description={t("policies.assignments.emptyHint")}
+        action={
+          <div className="flex flex-col items-center gap-3">
+            {assignButton}
+            <HistoryToggle showing={showHistory} onChange={setShowHistory} />
+          </div>
+        }
+      />,
     );
   }
 
@@ -236,7 +238,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
             ))}
           </div>
         ) : error ? (
-          <FieldError className="py-6 text-center">{t("policies.assignments.loadFailed")}</FieldError>
+          <ErrorState error={error} />
         ) : (
           <div className="flex flex-col">
             {shown.map((assignment) => (

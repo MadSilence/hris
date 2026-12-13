@@ -10,6 +10,8 @@ export type CompanyDTO = {
   weekStartDay?: string;
   /** `US` or `EUROPEAN`, from the company's country — see `models/company/Company.ts`. */
   dateStyle?: "US" | "EUROPEAN";
+  /** The company's IANA time zone — see `models/company/Company.ts`. */
+  timeZone?: string;
   /** The company row's version — the profile fields only; the working week has its own, on settings. */
   version?: number;
 };

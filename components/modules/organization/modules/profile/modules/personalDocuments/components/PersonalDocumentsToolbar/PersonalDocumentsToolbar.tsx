@@ -61,7 +61,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
               </Button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onUploadFromLocal} className="cursor-pointer">
                 <Icon icon={Upload01Icon} size="sm" />
                 {t("documents.container.uploadFiles")}

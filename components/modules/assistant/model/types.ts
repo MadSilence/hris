@@ -95,6 +95,8 @@ export type AnswerBlock =
       edit?: ProposalEdit;
       /** Once a request is sent: the approver it went to, when one is known. */
       sentTo?: string | null;
+      /** HH:mm, once a drafted report was opened in its editor — the card then only opens it again. */
+      openedAt?: string;
     }
   /** Facts drawn from what the tools returned. */
   | { kind: "data"; block: DataBlock }

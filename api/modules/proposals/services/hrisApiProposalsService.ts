@@ -18,18 +18,36 @@ export class HrisApiProposalsService {
 
   get = (id: string) => hrisApiProposalsClient.get(id);
 
-  dismiss = (id: string) => hrisApiProposalsClient.dismiss(id);
+  /** Dismissing one applied or dismissed elsewhere answers with what it is now. */
+  dismiss = async (id: string): Promise<ProposalDTO> => {
+    try {
+      return await hrisApiProposalsClient.dismiss(id);
+    } catch (error) {
+      const now = await hrisApiProposalsClient.get(id).catch(() => null);
+      if (now && SETTLED.has(now.status)) return now;
+      throw error;
+    }
+  };
 
   /**
    * Applies a proposal. A second tab, a dismissed or expired one is refused by the claim. When the preview computed now
    * differs from the one the person saw, nothing is written and the proposal is STALE. A refusal of the write itself
    * is recorded as FAILED with its code, and thrown on. A comment typed on the card goes only to a kind that takes one.
+   * One already applied or dismissed — in another window, whose stored chat this one has not seen — comes back as it
+   * is, so the card shows what happened instead of a refusal.
    */
   apply = async (id: string, input: ApplyInput = {}): Promise<ProposalDTO> => {
     const proposal = await hrisApiProposalsClient.get(id);
+    if (SETTLED.has(proposal.status)) return proposal;
     const kind = kindOf(proposal.operation);
     if (!kind) throw new UnknownProposalError(proposal.operation);
-    await hrisApiProposalsClient.claim(id);
+    try {
+      await hrisApiProposalsClient.claim(id);
+    } catch (error) {
+      const now = await hrisApiProposalsClient.get(id).catch(() => null);
+      if (now && SETTLED.has(now.status)) return now;
+      throw error;
+    }
     let fresh: ProposalPreview;
     try {
       fresh = await kind.preview(proposal.args);
@@ -54,6 +72,8 @@ export class HrisApiProposalsService {
     }
   };
 }
+
+const SETTLED: ReadonlySet<string> = new Set(["APPLIED", "DISMISSED"]);
 
 /** As long as the comment the decline window takes. */
 const COMMENT_MAX = 1000;

@@ -71,7 +71,8 @@ export function assignmentSkippedEverything(
 
 /**
  * Skips counted by reason — what a preview returns as `skippedByReason` — as lines in a fixed order,
- * largest first, so "N will be assigned, M skipped" can say why without listing anybody.
+ * largest first, so "N will be assigned, M skipped" can say why without listing anybody. A line stands alone, so it
+ * names its people ("2 people — another rule sets this for them"): a bare number before a reason reads as nonsense.
  */
 export function skipCountLines(
   counts: Partial<Record<AssignmentSkipReason, number>> | null | undefined,
@@ -83,7 +84,7 @@ export function skipCountLines(
     .sort((a, b) => b.count - a.count)
     .map((line) => ({
       ...line,
-      text: t("audience.skips.countLine", { count: line.count, reason: skipReasonText(line.reason, t) }),
+      text: t("audience.skips.reasonLine", { count: line.count, reason: skipReasonText(line.reason, t) }),
     }));
 }
 

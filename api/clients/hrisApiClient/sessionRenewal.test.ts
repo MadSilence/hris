@@ -66,6 +66,18 @@ describe("renewing an expired access token inside a server call", () => {
     expect(jar.get(REFRESH_COOKIE)).toBe("refresh-2");
   });
 
+  it("renews a token minted before the person's own access changed, so a poll keeps going", async () => {
+    // A refresh token of its own: one renewal per token is shared for a few seconds.
+    jar.set(REFRESH_COOKIE, "refresh-perm");
+    fetchMock
+      .mockResolvedValueOnce(json(401, { code: "PERM_HASH_MISMATCH" }))
+      .mockResolvedValueOnce(json(200, { accessToken: "new-access" }, { "set-cookie": `${REFRESH_COOKIE}=refresh-2; Path=/; HttpOnly` }))
+      .mockResolvedValueOnce(json(200, { status: "RUNNING" }));
+
+    await expect(hrisApiClient.get<{ status: string }>("/assignment/jobs/job-1")).resolves.toEqual({ status: "RUNNING" });
+    expect(new Headers(fetchMock.mock.calls[2][1].headers).get("Authorization")).toBe("Bearer new-access");
+  });
+
   it("where cookies cannot be written, trades nothing and answers the 401", async () => {
     writable = false;
     fetchMock.mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }));

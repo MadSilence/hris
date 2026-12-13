@@ -36,7 +36,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
         },
         "filters": {
           "items": {
-            "description": "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte, is_empty, is_not_empty. A reference field (manager, office, team, department, job) takes ids, never names. is_empty and is_not_empty take no value: people without a manager is sys:manager:is_empty.",
+            "description": "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte, is_empty, is_not_empty. A reference field (manager, office, team, department, job) takes ids, never names. A department means it and every department under it. is_empty and is_not_empty take no value: people without a manager is sys:manager:is_empty.",
             "maxLength": 500,
             "type": "string",
           },
@@ -1103,7 +1103,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_attendance_entry",
   },
   {
-    "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. Nothing is saved until the person presses Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
+    "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. The person opens it in the report editor and saves it there — never say Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
     "doors": [
       "panel",
       "mcp",

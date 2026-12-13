@@ -54,8 +54,8 @@ export type HeaderButton = "testRun" | "discard" | "turnOn" | "turnOff" | "saveC
 
 /**
  * The header's buttons on the right: Test run, then by status. A draft saves by itself, so it has no save button; a
- * live one with changes kept beside it offers Discard instead of Turn off. Read mode shows Edit alone after Test run; a
- * viewer sees none, and Edit is not offered on an archived or a system automation.
+ * live one offers Save changes only while changes are kept beside it, and then Discard instead of Turn off. Read mode
+ * shows Edit alone after Test run; a viewer sees none, and Edit is not offered on an archived or a system automation.
  */
 export const headerButtons = ({
   status,
@@ -78,9 +78,9 @@ export const headerButtons = ({
     case "DRAFT":
       return ["testRun", "turnOn"];
     case "ACTIVE":
-      return changed ? ["testRun", "discard", "saveChanges"] : ["testRun", "turnOff", "saveChanges"];
+      return changed ? ["testRun", "discard", "saveChanges"] : ["testRun", "turnOff"];
     case "PAUSED":
-      return changed ? ["testRun", "discard", "turnOn", "saveChanges"] : ["testRun", "turnOn", "saveChanges"];
+      return changed ? ["testRun", "discard", "turnOn", "saveChanges"] : ["testRun", "turnOn"];
     case "ARCHIVED":
       return [];
   }
@@ -173,11 +173,16 @@ export type NeedsKey =
   | "field"
   | "documents"
   | "survey"
+  | "placeholder"
   | "other";
+
+const UNKNOWN_PLACEHOLDER_CODE = "AU00005";
 
 /** The "Add …" / "Choose …" line a card shows for a problem, by the field the check names. */
 export const needsKey = (problem: AutomationProblem, step: StepSpec | null): NeedsKey => {
   if (!problem.stepId) return "trigger";
+  // The text is there; a field in it is not one the flow knows, so "Add a title" would send the author looking for a hole.
+  if (problem.code === UNKNOWN_PLACEHOLDER_CODE) return "placeholder";
   switch (problem.field) {
     case "assignee":
       return step?.type === "REQUEST_APPROVAL" ? "approver" : "assignee";

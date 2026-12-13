@@ -322,7 +322,9 @@ describe("AutomationEditor — read mode", () => {
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a step" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+    // Nothing is kept beside the live version yet, so there is nothing to save.
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a step" })).toBeInTheDocument();
     expect(screen.getByText("This flow is on. Your changes go live for runs that start after you save them.")).toBeInTheDocument();
   });

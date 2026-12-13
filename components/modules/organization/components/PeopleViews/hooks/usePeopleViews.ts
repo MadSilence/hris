@@ -83,7 +83,8 @@ export const usePeopleViewMutations = () => {
  * the number matches what the view opens to. One read per distinct set of filters; a count the server refuses is
  * simply not shown.
  */
-export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[]): Record<string, number> => {
+/** Each view's count by id; null while it is asked, so the pill keeps its place. A count that failed is left out. */
+export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[]): Record<string, number | null> => {
   const { internalApiClient } = useAppDataContext();
   const results = useQueries({
     queries: views.map((view) => {
@@ -95,10 +96,11 @@ export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[
       };
     }),
   });
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number | null> = {};
   views.forEach((view, i) => {
     const total = results[i]?.data?.count;
     if (typeof total === "number") counts[view.id] = total;
+    else if (results[i]?.isPending) counts[view.id] = null;
   });
   return counts;
 };

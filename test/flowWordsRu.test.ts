@@ -1,6 +1,6 @@
 /**
- * A flow is «сценарий» and an agent «агент» — both masculine — so a word about one of them agrees in the masculine.
- * The older word «автоматизация» was feminine and left its endings behind.
+ * In Russian a flow and an agent are both masculine nouns, so a word about either agrees in the masculine; a feminine
+ * ending left in the catalogue reads as a wrong agreement.
  */
 import ru from "@/messages/ru";
 

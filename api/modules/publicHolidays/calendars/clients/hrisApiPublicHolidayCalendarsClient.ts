@@ -83,7 +83,7 @@ export class HrisApiPublicHolidayCalendarsClient {
 
   public async restore(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/restore`
+      `${this.BASE_PATH}/${id}/unarchive`
     );
   }
 

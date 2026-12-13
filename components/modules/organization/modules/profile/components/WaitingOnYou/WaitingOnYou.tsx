@@ -10,7 +10,7 @@ import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWait
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useMyReviews } from "@/components/modules/reviews/hooks";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
@@ -39,6 +39,7 @@ const readNotNow = (): string[] => {
  */
 export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId, firstName }) => {
   const t = useTranslations("organization");
+  const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();
   // The one list of what waits on the reader, narrowed to this person — Home and the inbox read the same list.
@@ -93,7 +94,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           : t("profile.waiting.reviewNoDue", { name: firstName, cycle: a.cycleName }),
       }));
     return [...decisions, ...inputs].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t]);
+  }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t, formatDayAmount]);
 
   if (!inBrowser) return null;
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));

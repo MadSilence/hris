@@ -648,6 +648,7 @@ const PeopleTableContainer: React.FC = () => {
             onToggleAll={(checked) => toggleAll(loadedIds, checked)}
             headerDisabled={loadedIds.length === 0}
             overlay={loading ? undefined : overlay}
+            loading={loading}
           >
             {loading ? (
               Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={shownColumns} />)

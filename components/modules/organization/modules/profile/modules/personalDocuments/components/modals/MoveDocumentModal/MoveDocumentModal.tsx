@@ -1,8 +1,9 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import {
   MoveDocumentFolderOption,
@@ -40,41 +41,44 @@ export const MoveDocumentModal: FC<MoveDocumentModalProps> = ({
 }) => {
   const t = useTranslations("organization");
 
-  const requestClose = () => {
-    if (isLoading) return;
-
-    onCancelAction();
-  };
+  const [isDirty, setIsDirty] = useState(false);
+  const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction });
+  const requestClose = discard.requestClose;
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) requestClose();
-      }}
-    >
-      <DialogContent hideClose className="sm:max-w-lg">
-        <DialogHeader>
-          {/* "Move 3 files" / "Pick where they go"; one file says its own name. */}
-          <DialogTitle className="truncate">
-            {count === 1 && documentName
-              ? t("documents.moveDocument.titleOne", { name: documentName })
-              : t("documents.moveDocument.titleFiles", { count })}
-          </DialogTitle>
-          <DialogDescription>{t("documents.moveDocument.pick")}</DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) requestClose();
+        }}
+      >
+        <DialogContent hideClose className="sm:max-w-lg">
+          <DialogHeader>
+            {/* "Move 3 files" / "Pick where they go"; one file says its own name. */}
+            <DialogTitle className="truncate">
+              {count === 1 && documentName
+                ? t("documents.moveDocument.titleOne", { name: documentName })
+                : t("documents.moveDocument.titleFiles", { count })}
+            </DialogTitle>
+            <DialogDescription>{t("documents.moveDocument.pick")}</DialogDescription>
+          </DialogHeader>
 
-        <FormError message={errorMessage} />
+          <FormError message={errorMessage} />
 
-        <MoveDocumentForm
-          isLoading={isLoading}
-          folders={folders}
-          currentFolderId={currentFolderId}
-          onCancelAction={requestClose}
-          onSubmitAction={onConfirmAction}
-          onNewFolderAction={onNewFolderAction}
-        />
-      </DialogContent>
-    </Dialog>
+          <MoveDocumentForm
+            isLoading={isLoading}
+            folders={folders}
+            currentFolderId={currentFolderId}
+            onCancelAction={requestClose}
+            onDirtyChangeAction={setIsDirty}
+            onSubmitAction={onConfirmAction}
+            onNewFolderAction={onNewFolderAction}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

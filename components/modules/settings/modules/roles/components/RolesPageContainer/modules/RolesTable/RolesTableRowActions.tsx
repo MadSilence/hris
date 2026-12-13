@@ -6,6 +6,7 @@ import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, PencilEdit
 import { Icon } from "@/components/desact/icon";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useCanAccess } from "@/components/auth/useAccess";
 
 export interface RolesTableRowActionsProps {
   onRename: () => void;
@@ -29,7 +30,11 @@ export default function RolesTableRowActions({
 }: RolesTableRowActionsProps) {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
-  // A locked (system) role offers only what works on it: no greyed Rename, Archive or Delete (NEVER-DISABLED).
+  const canEdit = useCanAccess("ROLES.ROLE", "EDIT");
+  const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
+  // With no item permitted the kebab would open an empty menu, so there is none.
+  if (!canEdit && !(canManage && !locked)) return null;
+  // A locked (system) role offers only what works on it: no greyed Rename, Archive or Delete.
   return (
     <RowActionsMenu label={t("roles.table.rowActions")}>
       <PermissionGate resource="ROLES.ROLE" action="EDIT">

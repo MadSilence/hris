@@ -1,5 +1,6 @@
 "use client";
 
+import { freeCopyName } from "@/lib/copyName";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -136,9 +137,11 @@ export default function RolesTable({
 
   const initialNameForModal = useMemo(() => {
     if (!nameModalRole?.name) return "";
-    if (nameModalMode === "duplicate") return t("roles.table.copyName", { name: nameModalRole.name });
+    if (nameModalMode === "duplicate") {
+      return freeCopyName(t("roles.table.copyName", { name: nameModalRole.name }), (roleRows ?? []).map((r) => r.name));
+    }
     return nameModalRole.name;
-  }, [nameModalMode, nameModalRole?.name, t]);
+  }, [nameModalMode, nameModalRole?.name, roleRows, t]);
 
   return (
     <>

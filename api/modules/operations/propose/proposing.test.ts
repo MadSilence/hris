@@ -1,6 +1,6 @@
 import type { ProposalDTO, ProposalKind } from "@/api/modules/proposals";
 import { hrisApiProposalsService } from "@/api/modules/proposals";
-import { proposing, SHOWN, WAITING_IN_NODDO } from "./proposing";
+import { proposing, SHOWN, SHOWN_FOR_THE_EDITOR, WAITING_IN_NODDO } from "./proposing";
 
 jest.mock("@/api/modules/proposals/services", () => ({
   hrisApiProposalsService: { propose: jest.fn() },
@@ -45,6 +45,17 @@ describe("a propose tool", () => {
       warnings: ["Already logged: 08:00–09:00."],
     });
     expect(result.proposal.edit).toEqual({ kind: "profile", personId: "u1" });
+  });
+
+  it("tells the model a report is saved in its editor, since its card has no Apply", async () => {
+    propose.mockResolvedValue(stored("assistant"));
+    const report = proposing(
+      { ...kind, edit: async () => ({ kind: "report", name: "Headcount", definition: { measures: [] } }) } as unknown as ProposalKind<{ day: string }>,
+      { description: "d", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+    );
+    const result = (await report.handler({ day: "2026-07-13" })) as { note: string };
+    expect(result.note).toBe(SHOWN_FOR_THE_EDITOR);
+    expect(result.note).not.toContain("Apply");
   });
 
   it("gives an outside client the English words and the link its person applies it at, and no card", async () => {

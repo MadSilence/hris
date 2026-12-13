@@ -25,7 +25,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { hubIcon } from "@/components/modules/hub/shared";
 import { cn } from "@/lib/cn";
-import { useDisplayLocale, useShortDates } from "@/lib/date";
+import { useDisplayLocale, useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { dayAmountArgs, type TimeOffRequest } from "@/models/timeOff";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
@@ -488,7 +488,7 @@ const DecisionCard: React.FC<{
   } else if (card.kind === "SIGN") {
     // Signing is never done on Home: the document has to be read first, on its own screen.
     const envelope = card.envelope;
-    const lastDay = envelope.expiresAt ? envelope.expiresAt.slice(0, 10) : null;
+    const lastDay = envelope.expiresAt ? momentDay(envelope.expiresAt) : null;
     // Its sender by name; the product never says "HR".
     header = (
       <CardHeader

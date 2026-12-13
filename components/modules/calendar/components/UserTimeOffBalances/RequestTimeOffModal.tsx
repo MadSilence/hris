@@ -1,7 +1,7 @@
 "use client";
 
 import { dateToISO, isoToDate, useDateFormatter } from "@/lib/date";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { InlineAlert } from "@/components/desact/alert";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
@@ -83,6 +84,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   onCloseAction,
 }) => {
   const t = useTranslations("leave");
+  const { format: formatDayAmount } = useDayAmount();
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
@@ -144,6 +146,15 @@ export const RequestTimeOffModal: FC<Props> = ({
   const [fieldErrors, setFieldErrors] = useState<{ policy?: string; dates?: string }>({});
   /** Set once the request has been filed and the coverage cap wants the person to know. */
   const [coverageWarning, setCoverageWarning] = useState<string[] | null>(null);
+  // The draft as the window opened, so closing asks only when something was changed in it.
+  const draftNow = JSON.stringify({ assignmentId, startDate, endDate, reason, parts });
+  const [draftAtOpen] = useState(draftNow);
+  const discard = useConfirmDiscard({
+    // A filed request that came back with a coverage warning has nothing left to lose.
+    dirty: coverageWarning === null && draftNow !== draftAtOpen,
+    busy: sending,
+    onClose: onCloseAction,
+  });
 
   const selected = useMemo(
     () =>
@@ -365,150 +376,154 @@ export const RequestTimeOffModal: FC<Props> = ({
   })();
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onCloseAction(); }}>
-      {/* The policy select opens closed: the window takes the focus itself, not its first field. */}
-      <DialogContent aria-describedby={undefined} frame="simple" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHeader>
-          <DialogTitle>
-            {editing
-              ? t("request.editTitle")
-              : forName
-                ? t("request.titleFor", { name: forName })
-                : t("request.title")}
-          </DialogTitle>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={(open) => { if (!open) discard.requestClose(); }}>
+        {/* The policy select opens closed: the window takes the focus itself, not its first field. */}
+        <DialogContent aria-describedby={undefined} frame="simple" onOpenAutoFocus={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle>
+              {editing
+                ? t("request.editTitle")
+                : forName
+                  ? t("request.titleFor", { name: forName })
+                  : t("request.title")}
+            </DialogTitle>
+          </DialogHeader>
 
-        <div className="mt-5">
-          {editing ? (
-            <p className="flex h-9 items-center gap-2 text-body font-medium text-primary">
-              <PolicyMarker color={policy?.color} />
-              <span className="truncate">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
-            </p>
-          ) : (
-          <SearchableSelect
-            options={selectable.map((b) => {
-              const p = policyMap.get(b.policyId);
-              return {
-                value: b.assignmentId,
-                label: p?.name ?? tCalendar("balances.fallbackName"),
-                icon: <PolicyMarker color={p?.color} />,
-              };
-            })}
-            value={assignmentId || null}
-            onChange={(v) => {
-              setAssignmentId(v ?? "");
-              setFieldErrors((f) => ({ ...f, policy: undefined }));
-              setError(null);
-            }}
-            placeholder={t("request.selectPolicy")}
-            disabled={sending}
-            clearable={false}
-          />
-          )}
-          <FieldError>{fieldErrors.policy}</FieldError>
-        </div>
-
-        <div className="mt-4">
-          <LeaveMonthGrid
-            year={cursor.year}
-            month={cursor.month}
-            range={shownRange}
-            preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
-            holidays={holidays}
-            isNonWorking={isNonWorking}
-            onStep={step}
-            onDayClick={sending ? undefined : pickDay}
-            onDayHover={awaitingEnd ? setHovered : undefined}
-            sixRows
-          />
-          <FieldError>{fieldErrors.dates}</FieldError>
-        </div>
-
-        {offerHalves && startDate ? (
-          <div className="mt-3">
-            <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
-          </div>
-        ) : null}
-
-        <div className="mt-3">{balanceRow}</div>
-        {halfDays.length > 0 ? (
-          <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
-            {t("request.halfDayHoliday", {
-              count: halfDays.length,
-              dates: halfDays.map((d) => shortDates.date(d, { hideYear: true })).join(", "),
-            })}
-          </InlineAlert>
-        ) : null}
-
-        <div className="mt-4">
-          <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-            {t("request.note")}<OptionalMark />
-          </Label>
-          <Textarea
-            id="req-reason"
-            className="min-h-14"
-            placeholder={t("request.notePlaceholder")}
-            value={reason}
-            onChange={(e) => setReason(e.currentTarget.value)}
-            rows={2}
-            disabled={sending}
-          />
-        </div>
-
-        {error ? <FormError message={error} className="mt-4" /> : null}
-
-        {coverageWarning && (
-          <div className="mt-4 rounded-tint bg-status-pending-bg px-4 py-3">
-            <p className="text-body font-medium text-status-pending-text">{tCalendar("request.coverage.submitted")}</p>
-            <p className="mt-1 text-hint text-status-pending-text">
-              {tCalendar("request.coverage.warning", {
-                count: coverageWarning.length,
-                days: coverageWarning.map((d) => formatDisplayDate(d, { style: "medium" })).join(", "),
+          <div className="mt-5">
+            {editing ? (
+              <p className="flex h-9 items-center gap-2 text-body font-medium text-primary">
+                <PolicyMarker color={policy?.color} />
+                <span className="truncate">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
+              </p>
+            ) : (
+            <SearchableSelect
+              options={selectable.map((b) => {
+                const p = policyMap.get(b.policyId);
+                return {
+                  value: b.assignmentId,
+                  label: p?.name ?? tCalendar("balances.fallbackName"),
+                  icon: <PolicyMarker color={p?.color} />,
+                };
               })}
-            </p>
+              value={assignmentId || null}
+              onChange={(v) => {
+                setAssignmentId(v ?? "");
+                setFieldErrors((f) => ({ ...f, policy: undefined }));
+                setError(null);
+              }}
+              placeholder={t("request.selectPolicy")}
+              disabled={sending}
+              clearable={false}
+            />
+            )}
+            <FieldError>{fieldErrors.policy}</FieldError>
           </div>
-        )}
 
-        <div className="mt-6 flex items-center justify-end gap-2">
-          {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
-          {firstApprover && !coverageWarning && (
-            <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
-              <Avatar className="size-5">
-                {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
-                <AvatarFallback name={firstApprover.name}>{firstApprover.name.slice(0, 1)}</AvatarFallback>
-              </Avatar>
-              <span className="truncate">
-                {t.rich(moreApprovers > 0 ? "request.goesToMore" : "request.goesTo", {
-                  name: firstApprover.name,
-                  count: moreApprovers,
-                  b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
+          <div className="mt-4">
+            <LeaveMonthGrid
+              year={cursor.year}
+              month={cursor.month}
+              range={shownRange}
+              preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
+              holidays={holidays}
+              isNonWorking={isNonWorking}
+              onStep={step}
+              onDayClick={sending ? undefined : pickDay}
+              onDayHover={awaitingEnd ? setHovered : undefined}
+              sixRows
+            />
+            <FieldError>{fieldErrors.dates}</FieldError>
+          </div>
+
+          {offerHalves && startDate ? (
+            <div className="mt-3">
+              <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
+            </div>
+          ) : null}
+
+          <div className="mt-3">{balanceRow}</div>
+          {halfDays.length > 0 ? (
+            <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
+              {t("request.halfDayHoliday", {
+                count: halfDays.length,
+                dates: halfDays.map((d) => shortDates.date(d, { hideYear: true })).join(", "),
+              })}
+            </InlineAlert>
+          ) : null}
+
+          <div className="mt-4">
+            <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
+              {t("request.note")}<OptionalMark />
+            </Label>
+            <Textarea
+              id="req-reason"
+              className="min-h-14"
+              placeholder={t("request.notePlaceholder")}
+              value={reason}
+              onChange={(e) => setReason(e.currentTarget.value)}
+              rows={2}
+              disabled={sending}
+            />
+          </div>
+
+          {error ? <FormError message={error} className="mt-4" /> : null}
+
+          {coverageWarning && (
+            <div className="mt-4 rounded-tint bg-status-pending-bg px-4 py-3">
+              <p className="text-body font-medium text-status-pending-text">{tCalendar("request.coverage.submitted")}</p>
+              <p className="mt-1 text-hint text-status-pending-text">
+                {tCalendar("request.coverage.warning", {
+                  count: coverageWarning.length,
+                  days: coverageWarning.map((d) => formatDisplayDate(d, { style: "medium" })).join(", "),
                 })}
-              </span>
-            </p>
+              </p>
+            </div>
           )}
-          {coverageWarning ? (
-            <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
-          ) : (
-            <>
-              <Button type="button" variant="ghost" onClick={onCloseAction} disabled={sending}>
-                {tCommon("actions.cancel")}
-              </Button>
-              <Button type="button" onClick={handleSubmit} loading={sending}>
-                {editing
-                  ? sending
-                    ? tCommon("actions.saving")
-                    : tCommon("actions.save")
-                  : sending
-                  ? t("request.sending")
-                  : days > 0
-                    ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
-                    : t("request.title")}
-              </Button>
-            </>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+
+          <div className="mt-6 flex items-center justify-end gap-2">
+            {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
+            {firstApprover && !coverageWarning && (
+              <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
+                <Avatar className="size-5">
+                  {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
+                  <AvatarFallback name={firstApprover.name}>{firstApprover.name.slice(0, 1)}</AvatarFallback>
+                </Avatar>
+                <span className="truncate">
+                  {t.rich(moreApprovers > 0 ? "request.goesToMore" : "request.goesTo", {
+                    name: firstApprover.name,
+                    count: moreApprovers,
+                    b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
+                  })}
+                </span>
+              </p>
+            )}
+            {coverageWarning ? (
+              <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
+            ) : (
+              <>
+                <Button type="button" variant="ghost" onClick={discard.requestClose} disabled={sending}>
+                  {tCommon("actions.cancel")}
+                </Button>
+                <Button type="button" onClick={handleSubmit} loading={sending}>
+                  {editing
+                    ? sending
+                      ? tCommon("actions.saving")
+                      : tCommon("actions.save")
+                    : sending
+                    ? t("request.sending")
+                    : days > 0
+                      ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
+                      : t("request.title")}
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };
 

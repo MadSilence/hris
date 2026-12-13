@@ -13,6 +13,8 @@ export type ActivityLogEntry = {
    */
   actorUserId: string | null;
   actorName: string | null;
+  /** The actor's photo as it is today; null without one. Never kept on the row. */
+  actorAvatarUrl?: string | null;
   actorRole: string | null;
   actorType: string | null;
   /** The background process that applied a decision somebody else made. */
@@ -23,6 +25,7 @@ export type ActivityLogEntry = {
   objectName: string | null;
   targetUserId: string | null;
   targetUserName: string | null;
+  targetAvatarUrl?: string | null;
   ipAddress: string | null;
   userAgent: string | null;
   traceId: string | null;

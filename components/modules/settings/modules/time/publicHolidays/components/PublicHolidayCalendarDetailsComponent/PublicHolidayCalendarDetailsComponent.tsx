@@ -63,6 +63,9 @@ import {
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
 import { FormError } from "@/components/feedback/FormError";
+import { reportError } from "@/lib/monitoring/reportError";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 
 type Props = {
   calendar: PublicHolidayCalendar;
@@ -128,7 +131,8 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
       );
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export holiday calendar:", error);
+      reportError(error, "holidayCalendarExport");
+      showError(error);
     }
   };
 
@@ -146,6 +150,18 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
   const [nameError, setNameError] = useState("");
   const [holidayErrors, setHolidayErrors] = useState<DraftHolidayErrors>({});
   const [generalError, setGeneralError] = useState("");
+
+  const dirty =
+    isEditing &&
+    JSON.stringify([editedName, editedCountry, editedRegion, editedSubstitution, editedHolidays]) !==
+      JSON.stringify([
+        calendar.name,
+        calendar.sourceCountryCode ?? "",
+        calendar.sourceRegionCode ?? "",
+        calendar.weekendSubstitution,
+        holidaysToDraft(holidays),
+      ]);
+  const leaveGuard = useUnsavedChangesGuard(dirty);
 
   const [holidaySearch, setHolidaySearch] = useState("");
   const [fillMessage, setFillMessage] = useState("");
@@ -678,6 +694,12 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
         includedText={t("publicHolidays.details.exportIncluded")}
         onCancelAction={() => setIsExportOpen(false)}
         onConfirmAction={handleExport}
+      />
+
+      <ConfirmCancelModal
+        isOpen={leaveGuard.pendingHref !== null}
+        onCancelAction={leaveGuard.stay}
+        onConfirmAction={leaveGuard.leave}
       />
     </div>
   );

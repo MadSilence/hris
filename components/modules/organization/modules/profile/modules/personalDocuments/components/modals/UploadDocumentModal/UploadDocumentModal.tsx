@@ -1,8 +1,9 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
 import {
@@ -51,39 +52,46 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
 }) => {
   const t = useTranslations("organization");
 
-  // Cancel stays live while files go up — what is in stays in, the rest is not sent.
-  const requestClose = () => onCancelAction();
+  const [isDirty, setIsDirty] = useState(false);
+  const discard = useConfirmDiscard({ dirty: isDirty, onClose: onCancelAction });
+  // Cancel stays live while files go up — what is in stays in, the rest is not sent; only a draft not yet sent asks.
+  const requestClose = isLoading ? onCancelAction : discard.requestClose;
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) requestClose();
-      }}
-    >
-      <DialogContent className="sm:max-w-[800px]">
-        <DialogHeader>
-          <DialogTitle>{t("documents.upload.title")}</DialogTitle>
-          <DialogDescription>
-            {personName ? t("documents.upload.toPerson", { name: personName }) : t("documents.upload.toOwn")}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) requestClose();
+        }}
+      >
+        <DialogContent className="sm:max-w-[800px]">
+          <DialogHeader>
+            <DialogTitle>{t("documents.upload.title")}</DialogTitle>
+            <DialogDescription>
+              {personName ? t("documents.upload.toPerson", { name: personName }) : t("documents.upload.toOwn")}
+            </DialogDescription>
+          </DialogHeader>
 
-        <FormError message={errorMessage} />
+          <FormError message={errorMessage} />
 
-        <UploadDocumentForm
-          isLoading={isLoading}
-          folders={folders}
-          categories={categories}
-          defaultFolderId={defaultFolderId}
-          defaultVisibility={defaultVisibility}
-          initialFiles={initialFiles}
-          statuses={statuses}
-          personFirstName={personFirstName}
-          onCancelAction={requestClose}
-          onSubmitAction={onConfirmAction}
-        />
-      </DialogContent>
-    </Dialog>
+          <UploadDocumentForm
+            isLoading={isLoading}
+            folders={folders}
+            categories={categories}
+            defaultFolderId={defaultFolderId}
+            defaultVisibility={defaultVisibility}
+            initialFiles={initialFiles}
+            statuses={statuses}
+            personFirstName={personFirstName}
+            onCancelAction={requestClose}
+            onDirtyChangeAction={setIsDirty}
+            onSubmitAction={onConfirmAction}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

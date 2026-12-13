@@ -32,6 +32,12 @@ jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => canManage 
 const search = jest.fn<Promise<SearchResponse>, [unknown]>();
 jest.mock("@/components/modules/search/services", () => ({ searchService: { search: (p: unknown) => search(p) } }));
 
+// jsdom never loads an image, so Radix would keep the initials; the photo is drawn as soon as it is given.
+jest.mock("@/components/desact/avatar", () => ({
+  Avatar: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+  AvatarImage: ({ src }: { src?: string }) => <img src={src} alt="" />,
+  AvatarFallback: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+}));
 jest.mock("@/components/desact/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -175,6 +181,12 @@ describe("Share a report — people", () => {
     // Each role menu lists both roles, so the trigger's word is one more of the row's own.
     expect(within(dialog).getAllByText("Can view")).toHaveLength(3);
     expect(within(dialog).getAllByText("Can edit")).toHaveLength(3);
+  });
+
+  it("shows a person's photo, not their initials, when they have one", () => {
+    state.shares = [shareOf({ id: "s2", granteeType: "PERSON", granteeId: "u2", granteeName: "Aino Mäkinen", avatarUrl: "/uploads/aino.png" })];
+    renderDialog();
+    expect(screen.getByRole("dialog").querySelector('img[src="/uploads/aino.png"]')).not.toBeNull();
   });
 
   it("says under each grantee their job title, or how many people a group reaches", () => {

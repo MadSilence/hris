@@ -20,7 +20,7 @@ class HrisLegalEntityClient {
   }
 
   public async restoreLegalEntity(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/restore`)
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`)
   }
 
   public async createLegalEntity(payload: CreateLegalEntityRequest) {

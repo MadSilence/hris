@@ -39,6 +39,8 @@ interface AttributeOptionsProps {
   onChange: (patch: AttributePatch) => void;
   onSave?: () => void;
   onCancel?: () => void;
+  /** Told whether anything differs from the attribute as loaded, so the window around it can ask before closing. */
+  onDirtyChange?: (dirty: boolean) => void;
   isPreset?: boolean;
   /** A save is in flight — Save is held off so a second click cannot race the first. */
   isSaving?: boolean;
@@ -68,6 +70,7 @@ export const AttributeOptions: React.FC<AttributeOptionsProps> = ({
   onChange,
   onSave,
   onCancel,
+  onDirtyChange,
   isPreset = false,
   isSaving = false,
 }) => {
@@ -171,6 +174,33 @@ export const AttributeOptions: React.FC<AttributeOptionsProps> = ({
     [groups]
   );
 
+  const snapshot = JSON.stringify({
+    name, groupId, uniqueId, sensitive, hideYear, decScale, config,
+    objectFields: serializeObjectFields(objectFields),
+    options: editorOptions.map((o) => [o.id ?? null, o.value, o.color, o.sortOrder]),
+  });
+  const baseline = React.useMemo(
+    () => JSON.stringify({
+      name: attribute.name,
+      groupId: attribute.groupId,
+      uniqueId: attribute.isUnique ?? false,
+      sensitive: attribute.sensitive ?? false,
+      hideYear: (attribute as { dateHideYear?: boolean }).dateHideYear ?? false,
+      decScale: attribute.decScale ?? null,
+      config: readConfig(attribute),
+      objectFields: serializeObjectFields(parseObjectFields((attribute as { objectFields?: string | null }).objectFields)),
+      options: (Array.isArray(attribute.options) ? attribute.options : [])
+        .slice()
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map((o) => [o.id ?? null, o.value ?? "", o.color ?? TAG_COLOR_SEQUENCE[0], o.sortOrder ?? 0]),
+    }),
+    [attribute],
+  );
+  const dirty = snapshot !== baseline;
+  React.useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
   const save = () => {
     // An empty name already says so under the field.
     if (!name.trim()) return;
@@ -211,6 +241,12 @@ export const AttributeOptions: React.FC<AttributeOptionsProps> = ({
   };
 
   const cancel = () => {
+    // The window around the editor decides whether a draft is dropped; resetting here first would lose it on
+    // "Keep editing".
+    if (onCancel) {
+      onCancel();
+      return;
+    }
     setName(attribute.name);
     setGroupId(attribute.groupId);
     setUniqueId(attribute.isUnique ?? false);
@@ -218,7 +254,6 @@ export const AttributeOptions: React.FC<AttributeOptionsProps> = ({
     setHideYear((attribute as { dateHideYear?: boolean }).dateHideYear ?? false);
     setDecScale(attribute.decScale ?? null);
     setOptions(initialOptions);
-    onCancel?.();
   };
 
   return (

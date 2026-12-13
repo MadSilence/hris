@@ -67,3 +67,26 @@ describe("applying a proposal", () => {
     expect((await hrisApiProposalsService.apply("p1")).result).toEqual({ id: "new", approverName: "Sarah Wilson" });
   });
 });
+
+describe("a proposal settled in another window", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("comes back applied without claiming it again", async () => {
+    get.mockResolvedValue({ ...stored, status: "APPLIED" });
+    expect((await hrisApiProposalsService.apply("p1")).status).toBe("APPLIED");
+    expect(claim).not.toHaveBeenCalled();
+  });
+
+  it("reads the status when the claim loses the race", async () => {
+    get.mockResolvedValueOnce({ ...stored, status: "PROPOSED" }).mockResolvedValueOnce({ ...stored, status: "DISMISSED" });
+    claim.mockRejectedValueOnce(new Error("PROP00001"));
+    expect((await hrisApiProposalsService.apply("p1")).status).toBe("DISMISSED");
+    expect(apply).not.toHaveBeenCalled();
+  });
+
+  it("still refuses one that ran out", async () => {
+    get.mockResolvedValue({ ...stored, status: "EXPIRED" });
+    claim.mockRejectedValueOnce(new Error("PROP00001"));
+    await expect(hrisApiProposalsService.apply("p1")).rejects.toThrow("PROP00001");
+  });
+});

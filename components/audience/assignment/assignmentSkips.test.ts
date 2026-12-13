@@ -1,9 +1,10 @@
 import {
   assignmentSkippedEverything,
   describeSkips,
+  skipCountLines,
   skipReasonText,
 } from "./assignmentSkips";
-import { translatorFor } from "@/test/nextIntl";
+import { translatorFor, withTestLocale } from "@/test/nextIntl";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
 import type {
   AssignmentApplyDTO,
@@ -41,6 +42,20 @@ describe("skipReasonText", () => {
     expect(skipReasonText("DOMAIN_ERROR", t)).toBe("rejected by the system");
     expect(skipReasonText("HAND_OVERRIDE", t)).toBe("set by hand to something else");
     expect(skipReasonText("RULE_CONFLICT", t)).toBe("another rule sets this for them");
+  });
+});
+
+describe("skipCountLines", () => {
+  it("counts the people of each reason, largest first, and leaves out a reason nobody has", () => {
+    expect(skipCountLines({ DUPLICATE: 1, RULE_CONFLICT: 3, USER_ARCHIVED: 0 }, t).map((l) => l.text)).toEqual([
+      "3 people — another rule sets this for them",
+      "1 person — already there",
+    ]);
+  });
+
+  it("is empty when nothing would be skipped", () => {
+    expect(skipCountLines({}, t)).toEqual([]);
+    expect(skipCountLines(null, t)).toEqual([]);
   });
 });
 
@@ -96,5 +111,17 @@ describe("assignmentSkippedEverything", () => {
   it("stays quiet on a clean apply and on a missing result", () => {
     expect(assignmentSkippedEverything(applyResult(), t)).toBeNull();
     expect(assignmentSkippedEverything(undefined, t)).toBeNull();
+  });
+});
+
+describe("describeSkips in Russian", () => {
+  const ru = withTestLocale("ru", () => translatorFor("access")) as unknown as AccessTranslator;
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, i) => skipped({ userId: `u-${i}`, reason: "RULE_CONFLICT" }));
+
+  it("counts people with the Russian plural forms", () => {
+    expect(describeSkips(many(2), ru)).toContain("2 сотрудника");
+    expect(describeSkips(many(5), ru)).toContain("5 сотрудников");
+    expect(describeSkips(many(2), ru)).toContain("это задаёт другое правило");
   });
 });

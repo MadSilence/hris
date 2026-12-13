@@ -59,9 +59,25 @@ describe("LeaverDecisionsStep", () => {
     expect(within(requests).getByText("Unchosen, they go to the Admin role, the policy's fallback.")).toBeInTheDocument();
     const tasks = screen.getByTestId("leaver-group-tasksTo");
     expect(within(tasks).getByText("Sign the welcome pack · for Jo Joiner")).toBeInTheDocument();
-    expect(within(tasks).getByText("Unchosen, each goes to its onboarding manager.")).toBeInTheDocument();
+    expect(within(tasks).getByText("Unchosen, a task in a process goes to that process's manager, any other to Dave Departing's manager.")).toBeInTheDocument();
     // A group with nothing in it is not shown at all.
     expect(screen.queryByTestId("leaver-group-policiesTo")).not.toBeInTheDocument();
+  });
+
+  it("names the one person every task goes to, a task outside any process included", () => {
+    render(
+      <LeaverDecisionsStep
+        fullName="Dave Departing"
+        decisions={{
+          ...decisions,
+          requests: [],
+          tasks: [{ taskId: "t2", title: "Collect the documents", subject: null, defaultAssignee: { id: "mia", name: "Mia Manager" } }],
+        }}
+        value={NO_REASSIGNMENT}
+        onChange={jest.fn()}
+      />,
+    );
+    expect(within(screen.getByTestId("leaver-group-tasksTo")).getByText("Unchosen, it goes to Mia Manager.")).toBeInTheDocument();
   });
 
   it("reassigns one group without touching the others", () => {

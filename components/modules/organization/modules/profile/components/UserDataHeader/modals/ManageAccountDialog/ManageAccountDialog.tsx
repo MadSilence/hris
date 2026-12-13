@@ -14,7 +14,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast";
-import { useShortDates, useTimeFormatter } from "@/lib/date";
+import { useShortDates, useTimeFormatter, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -129,7 +129,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
     t("profile.manageAccount.dateTime", { date: dates.date(value), time: time(value) });
 
   const seenWhen = (session: PersonSessionDTO): string => {
-    const seen = new Date(session.lastSeenAt);
+    const seen = parseMoment(session.lastSeenAt);
     const now = new Date();
     if (now.getTime() - seen.getTime() < ACTIVE_NOW_MS) return t("profile.manageAccount.sessions.activeNow");
     if (seen.toDateString() === now.toDateString()) {

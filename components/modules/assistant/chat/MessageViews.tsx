@@ -276,14 +276,25 @@ type NoddoMessageProps = {
   onNavigate?: () => void;
 };
 
-/** The one way out an answer carries, under its cards: the place its first block lives. */
-const placeOf = (blocks: AnswerBlock[]): Place | null => {
-  if (blocks.some((b) => b.kind === "data" && b.block.kind === "page")) return null;
+const firstPlace = (blocks: AnswerBlock[]): Place | null => {
   for (const b of blocks) {
     if (b.kind !== "data" || !("place" in b.block) || !b.block.place) continue;
     return b.block.place;
   }
   return null;
+};
+
+const pathOf = (href: string) => href.split("?")[0];
+
+/** A page card to the page the facts already link to, only less exactly — the list's own link wins. */
+const isEchoOf = (block: DataBlock, place: Place | null): boolean =>
+  block.kind === "page" && place !== null && pathOf(block.href) === pathOf(place.href);
+
+/** The one way out an answer carries, under its cards: the place its first block lives, unless a page card leads elsewhere. */
+const placeOf = (blocks: AnswerBlock[]): Place | null => {
+  const place = firstPlace(blocks);
+  if (blocks.some((b) => b.kind === "data" && b.block.kind === "page" && !isEchoOf(b.block, place))) return null;
+  return place;
 };
 
 /**
@@ -311,9 +322,11 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
     .join("\n\n");
   const answered = message.blocks.some((b) => b.kind === "text" || b.kind === "people" || b.kind === "data" || b.kind === "partial");
   const place = placeOf(message.blocks);
-  const lastData = data.length ? message.blocks.findLastIndex((b) => b.kind === "data") : -1;
+  const listPlace = firstPlace(message.blocks);
+  const lastData = data.length ? message.blocks.findLastIndex((b) => b.kind === "data" && !isEchoOf(b.block, listPlace)) : -1;
 
   const dataView = (block: DataBlock, i: number) => {
+    if (isEchoOf(block, listPlace)) return null;
     if (block.kind === "page") return <PageCard key={i} block={block} onNavigate={onNavigate} />;
     if (block.kind === "choices") return <ChoiceButtons key={i} block={block} onChoose={onSay} />;
     return <DataBlockView key={i} block={block} onHelp={setHelp} onNavigate={onNavigate} />;

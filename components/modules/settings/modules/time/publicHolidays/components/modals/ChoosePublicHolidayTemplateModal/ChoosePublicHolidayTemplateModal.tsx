@@ -5,6 +5,7 @@ import * as React from "react";
 import { FC, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useDisplayLocale } from "@/lib/date";
 import { Calendar03Icon, Globe02Icon, LanguageSkillIcon, Location01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
@@ -207,6 +208,7 @@ type TemplateSummaryProps = {
 
 const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
   const t = useTranslations("timeOff");
+  const locale = useDisplayLocale();
   if (!template) {
     return (
       <div className="flex min-h-64 flex-col items-center justify-center rounded-card border border-dashed px-6 py-10 text-center">
@@ -269,7 +271,7 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
         <SummaryRow
           icon={<Icon icon={LanguageSkillIcon} size="sm" />}
           label={t("publicHolidays.chooseTemplate.language")}
-          value={template.languageCode.toUpperCase()}
+          value={languageName(template.languageCode, locale)}
         />
 
         <SummaryRow
@@ -280,6 +282,17 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
       </div>
     </div>
   );
+};
+
+/** A template's language named in the reader's language — "French", "Французский"; the code only where the runtime knows no name. */
+const languageName = (code: string, locale: string | undefined): string => {
+  try {
+    const name = new Intl.DisplayNames(locale ? [locale] : undefined, { type: "language" }).of(code);
+    if (name && name.toLowerCase() !== code.toLowerCase()) return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  } catch {
+    // An invalid code falls through to itself.
+  }
+  return code.toUpperCase();
 };
 
 type SummaryRowProps = {

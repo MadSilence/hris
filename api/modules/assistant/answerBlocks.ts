@@ -120,8 +120,11 @@ const failed = (v: unknown) => "error" in obj(v);
 const PEOPLE = "/organization/people";
 const profileHref = (id: string) => `${PEOPLE}/${encodeURIComponent(id)}`;
 
-const peopleHref = (filters: unknown): string => {
-  const parsed = arr(filters).map((f) => (typeof f === "string" ? parseFilter(f) : null)).filter(Boolean);
+/** The filters the search ran, else the ones the model wrote: a department the search took as its branch, so does the list. */
+const peopleHref = (filters: unknown, applied?: unknown): string => {
+  const parsed = Array.isArray(applied)
+    ? applied
+    : arr(filters).map((f) => (typeof f === "string" ? parseFilter(f) : null)).filter(Boolean);
   return parsed.length ? `${PEOPLE}?f=${encodeURIComponent(JSON.stringify(parsed))}` : PEOPLE;
 };
 
@@ -133,6 +136,13 @@ const picked = <T>(rows: T[], idOf: (row: T) => (string | null | undefined)[], i
   const wanted = new Set(ids);
   return rows.filter((row) => idOf(row).some((id) => id != null && wanted.has(id)));
 };
+
+/**
+ * A list's count, and — when the model picked some rows of a longer result — the whole result's, so the block says
+ * "5 of 7" instead of letting the sentence's count and the rows disagree.
+ */
+const counted = (shown: number, whole: number | null, ids?: string[]) =>
+  ids?.length ? { total: shown, ...(whole !== null && whole > shown ? { of: whole } : {}) } : { total: whole ?? shown };
 
 const uniqueBy = <T>(rows: T[], key: (row: T) => string) => {
   const seen = new Set<string>();
@@ -174,8 +184,8 @@ const peopleFromSearch = (runs: ToolRun[], ids?: string[]): DataBlock | null => 
     }))
     .filter((p) => p.name);
   if (rows.length === 0) return null;
-  const total = ids?.length ? rows.length : (num(value.total) ?? rows.length);
-  return { kind: "people", rows, total, hidden: 0, place: { kind: "people", href: peopleHref(obj(last.input).filters) } };
+  const whole = num(value.total) ?? arr(value.people).length;
+  return { kind: "people", rows, ...counted(rows.length, whole, ids), hidden: 0, place: { kind: "people", href: peopleHref(obj(last.input).filters, value.appliedFilters) } };
 };
 
 const peopleFromRequests = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
@@ -227,8 +237,8 @@ const peopleFromWhosOut = (runs: ToolRun[], ids?: string[]): DataBlock | null =>
     });
   }
   if (people.length === 0) return null;
-  const total = ids?.length ? people.length : (num(value.total) ?? people.length);
-  return { kind: "people", rows: people, total, hidden: 0, place: { kind: "calendar", href: str(value.calendarHref) ?? "/calendar" } };
+  const whole = num(value.total) ?? arr(value.items).length;
+  return { kind: "people", rows: people, ...counted(people.length, whole, ids), hidden: 0, place: { kind: "calendar", href: str(value.calendarHref) ?? "/calendar" } };
 };
 
 const personBlocks = (runs: ToolRun[], ids?: string[]): DataBlock[] => {
@@ -399,7 +409,7 @@ const expiringBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
       value: day(d.expiresOn) ? { kind: "dates", start: day(d.expiresOn) as string } : null,
     }));
   if (rows.length === 0) return null;
-  return { kind: "people", rows, total: ids?.length ? rows.length : (num(value.total) ?? rows.length), hidden: 0 };
+  return { kind: "people", rows, ...counted(rows.length, num(value.total) ?? arr(value.items).length, ids), hidden: 0 };
 };
 
 /** One person's documents: each by its name and its category or folder, with its expiry when it has one. */
@@ -419,7 +429,7 @@ const personDocumentsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null
   return {
     kind: "people",
     rows,
-    total: ids?.length ? rows.length : (num(value.total) ?? rows.length),
+    ...counted(rows.length, num(value.total) ?? arr(value.items).length, ids),
     hidden: 0,
     place: personId ? { kind: "profile", href: `${profileHref(personId)}/documents` } : null,
   };
@@ -454,7 +464,7 @@ const runsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
       value: day(r.startedAt) ? { kind: "dates", start: day(r.startedAt) as string } : null,
     }));
   if (rows.length === 0) return null;
-  return { kind: "people", rows, total: ids?.length ? rows.length : (num(value.total) ?? rows.length), hidden: 0 };
+  return { kind: "people", rows, ...counted(rows.length, num(value.total) ?? arr(value.items).length, ids), hidden: 0 };
 };
 
 /** Each asked person's latest review cycle — one row per person, the day it was shared. */

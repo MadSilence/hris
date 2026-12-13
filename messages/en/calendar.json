@@ -86,6 +86,7 @@
   },
   "boardRequest": {
     "loadFailed": "Time off for {name} could not be loaded.",
+    "noAccess": "You cannot see {name}'s time off, so you cannot request it for them.",
     "noPolicy": "{name} has no time-off policy assigned, so there is nothing to request against."
   },
   "userCalendar": {

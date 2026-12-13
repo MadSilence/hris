@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { ApiError } from "@/components/clients/exceptions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -36,6 +37,7 @@ import {
   SummaryFace,
   hoursWords,
   runsOf,
+  type FormRefusal,
   type Preset,
 } from "./AttendanceSideCard";
 import type { TimeRange } from "./TimeRanges";
@@ -167,7 +169,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const [picked, setPicked] = useState<string[]>([]);
   const [ranges, setRanges] = useState<TimeRange[]>([]);
   const [note, setNote] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FormRefusal>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   // Picked days that already hold time: kept (the write lands on the empty ones) unless the reader says replace.
   const [replace, setReplace] = useState(false);
@@ -213,8 +215,13 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     if (day) openForm([day]);
   }, [openLog, canLog, log.data, initialDay, today, byDate, openForm]);
 
-  const refusal = (caught: unknown) =>
-    caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
+  const refusal = (caught: unknown): FormRefusal => {
+    const message =
+      caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
+    const code = caught instanceof AttendanceActionError ? caught.result.code : caught instanceof ApiError ? caught.code : undefined;
+    // An overlap is about the times typed, so it belongs to the From field.
+    return { message, onFrom: code === "ATD00002" };
+  };
 
   // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────
   const picking = face.kind === "log" || face.kind === "copy";

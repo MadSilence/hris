@@ -344,7 +344,8 @@
       },
       "one": "{name} не добавлен — {reason}.",
       "several": "Не добавлено: {count, plural, one {# сотрудник} few {# сотрудника} many {# сотрудников} other {# сотрудника}} — {parts}.",
-      "countLine": "{count} — {reason}"
+      "countLine": "{count} — {reason}",
+      "reasonLine": "{count, plural, one {# сотрудник} few {# сотрудника} many {# сотрудников} other {# сотрудника}} — {reason}"
     },
     "history": {
       "verbs": {

@@ -47,6 +47,16 @@ const fallbackDefault = (t: OrgTranslator, names: (string | null)[]): string => 
 };
 
 /**
+ * Where the tasks go unchosen: one person when every task has the same default; otherwise the rule, since a task in a
+ * process goes to its manager and one outside any process to the leaver's own manager.
+ */
+const tasksHint = (t: OrgTranslator, tasks: LeaverDecisionsDTO["tasks"], fullName: string): string => {
+  const first = tasks[0]?.defaultAssignee;
+  const same = first?.name && tasks.every((task) => task.defaultAssignee?.id === first.id);
+  return same ? t("profile.leaver.tasksHintTo", { count: tasks.length, assignee: first.name! }) : t("profile.leaver.tasksHint", { name: fullName });
+};
+
+/**
  * The leaver's-decisions step of a termination: what was waiting on the person — leave requests they
  * were to approve, lifecycle tasks assigned to them, policy steps naming them, processes they manage — with *Reassign To…* per
  * group. Applied with the termination's effects, on the day after the last working day, to whatever is
@@ -74,7 +84,7 @@ export const LeaverDecisionsStep: FC<{
       title: t("profile.leaver.tasksTitle", { count: decisions.tasks.length }),
       items: decisions.tasks.map((task) =>
         (task.subject?.name ? t("profile.leaver.taskItem", { title: task.title, name: task.subject.name }) : task.title)),
-      hint: t("profile.leaver.tasksHint"),
+      hint: tasksHint(t, decisions.tasks, fullName),
     },
     decisions.policies.length > 0 && {
       key: "policiesTo" as const,

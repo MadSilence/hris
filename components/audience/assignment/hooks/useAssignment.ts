@@ -87,8 +87,7 @@ export const useAssignmentJob = (basePath: string, id: string, jobId: string | n
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       if (status && isTerminalJobStatus(status)) return false;
-      /* A poll that errors is not a job still running: assigning a role to an audience that includes you
-         rotates your own `perm_hash`, so every later poll answers 401. */
+      // A poll that errors is not a job still running; keep polling a failure and it is retried forever.
       if (query.state.status === "error") return false;
       return 1500;
     },

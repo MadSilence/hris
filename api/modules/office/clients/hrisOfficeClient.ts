@@ -20,7 +20,7 @@ class HrisOfficeClient {
   }
 
   public async restoreOffice(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/restore`)
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`)
   }
 
   public async createOffice(payload: CreateOfficeRequest) {

@@ -89,8 +89,8 @@ describe("AssignPeopleModal — picked people", () => {
 
     const preview = await screen.findByTestId("assignment-preview");
     expect(preview).toHaveTextContent("1 person will be assigned, 2 skipped.");
-    expect(preview).toHaveTextContent("1 set by hand to something else");
-    expect(preview).toHaveTextContent("1 already there");
+    expect(preview).toHaveTextContent("1 person — set by hand to something else");
+    expect(preview).toHaveTextContent("1 person — already there");
     expect(preview).toHaveTextContent("These people are assigned by hand, once.");
     expect(assignmentApplyAction).not.toHaveBeenCalled();
 
@@ -124,7 +124,7 @@ describe("AssignPeopleModal — everyone who matches", () => {
     fireEvent.click(screen.getByRole("button", { name: "Review 40 people" }));
     const preview = await screen.findByTestId("assignment-preview");
     expect(preview).toHaveTextContent("35 people will be assigned, 5 skipped.");
-    expect(preview).toHaveTextContent("2 another rule sets this for them");
+    expect(preview).toHaveTextContent("2 people — another rule sets this for them");
     expect(preview).toHaveTextContent("1 person already has a calendar from another live rule");
     expect(preview).toHaveTextContent("This creates a live rule — everyone who matches now, and anyone who matches later.");
 

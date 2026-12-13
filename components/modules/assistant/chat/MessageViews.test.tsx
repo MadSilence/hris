@@ -85,6 +85,18 @@ describe("a noddo message", () => {
     expect(screen.queryByText(/Show all/)).toBeNull();
   });
 
+  it("keeps a list's own link over a page card to the same page, which would lose the filter", () => {
+    const rows = [{ id: "u1", name: "Anna Lee", avatarUrl: null }];
+    render(
+      noddo([
+        { kind: "data", block: { kind: "people", rows, total: 33, hidden: 0, place: { kind: "people", href: "/organization/people?f=x" } } },
+        { kind: "data", block: { kind: "page", page: "people", view: null, href: "/organization/people" } },
+      ]),
+    );
+    expect(screen.getByRole("link", { name: "Open in People" })).toHaveAttribute("href", "/organization/people?f=x");
+    expect(screen.queryByRole("link", { name: /Go/ })).toBeNull();
+  });
+
   it("draws a balance from the data, with one link to where it lives", () => {
     render(
       noddo([

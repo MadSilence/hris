@@ -33,7 +33,7 @@ class HrisApiRolesClient {
   }
 
   public async getRoleDeleteImpact(roleId: string): Promise<RoleDeleteImpactDTO> {
-    return hrisApiClient.get<RoleDeleteImpactDTO>(`${this.BASE_PATH}/${roleId}/impact`);
+    return hrisApiClient.get<RoleDeleteImpactDTO>(`${this.BASE_PATH}/${roleId}/delete-impact`);
   }
 
   public async archiveRole(id: string) {
@@ -41,7 +41,7 @@ class HrisApiRolesClient {
   }
 
   public async restoreRole(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/restore`);
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`);
   }
 
   public async getRolePermissions(roleId: string): Promise<RolePermissionsDTO> {

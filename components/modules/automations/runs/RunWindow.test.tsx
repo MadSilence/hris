@@ -37,11 +37,21 @@ jest.mock("./seams", () => ({
     signingWaitedOnTitle: (step: { taskStepId?: string | null }, def?: { steps: { id: string; type: string; title?: string | null }[] } | null) =>
       def?.steps.find((s) => s.id === step.taskStepId && s.type === "SIGN_DOCUMENT")?.title ?? null,
   }),
+  PersonOptionBody: jest.requireActual("@/components/modules/automations/settings/people/PeoplePicker").PersonOptionBody,
+  PEOPLE_EXTRAS: ["office", "job"],
 }));
 
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
   useSegmentResolve: () => ({
-    items: [{ id: "u-9", firstName: "Jonas", lastName: "Petrauskas", email: null }],
+    items: [
+      {
+        id: "u-9",
+        firstName: "Jonas",
+        lastName: "Petrauskas",
+        email: null,
+        extras: { job: { id: "j-1", name: "People partner" }, office: { id: "o-1", name: "Vilnius" } },
+      },
+    ],
     isLoading: false,
     hasNextPage: false,
     isFetchingNextPage: false,
@@ -120,6 +130,8 @@ describe("the run window", () => {
   it("gives a failed task step to the person picked", async () => {
     show(runOf("FAILED", [step("s2", "FAILED", { reason: "NO_ASSIGNEE" })]));
     fireEvent.click(screen.getByRole("button", { name: "Choose an owner" }));
+    // The option reads as every person picker's: the name, then "job · office" under it.
+    expect(await screen.findByText("People partner · Vilnius")).toBeInTheDocument();
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: /Jonas Petrauskas/ })));
     expect(actions.reassignAutomationStepAction).toHaveBeenCalledWith({ runId: "run-1", stepId: "row-s2", userId: "u-9" });
     expect(showSuccess).toHaveBeenCalledWith("Owner chosen. The step runs again.");

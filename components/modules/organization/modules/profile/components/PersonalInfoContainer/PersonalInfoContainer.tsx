@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { fieldGroupLabel } from "@/models/user/fieldLabels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -24,7 +25,7 @@ import { useAttributeGroups } from "@/components/modules/settings/modules/attrib
 import { sortBySortOrder } from "@/components/modules/settings/modules/attributes/hooks/utils/useReorderAction";
 import { useActiveSectionScroll } from "@/components/modules/organization/modules/profile/hooks/useActiveSectionScroll";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
-import { Loader } from "@/components/ui/Loader";
+import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
 import { Card } from "@/components/desact/card";
 import { Button } from "@/components/desact/button";
 import { ProfileSectionCard, SectionEditButton } from "./components/ProfileSectionCard";
@@ -392,7 +393,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         await mutate(`/api/users/${user.id}`);
       } else {
         // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
-        setSaveError(res.errorMessage ?? t("profile.saveBar.failed"));
+        setSaveError(res.errorMessage ?? fallbackErrorMessage());
       }
     } finally {
       setIsSaving(false);
@@ -427,9 +428,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   // sidebar, so painting before it lands shows a profile that looks like it has neither.
   if (isLoading || isCatalogueLoading) {
     return (
-      <div className="flex items-center justify-center w-full h-full">
-        <Loader/>
-      </div>
+      <PersonalInfoSkeleton/>
     );
   }
 
@@ -443,9 +442,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center w-full h-full">
-        <Loader/>
-      </div>
+      <PersonalInfoSkeleton/>
     );
   }
 

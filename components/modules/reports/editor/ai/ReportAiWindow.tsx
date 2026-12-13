@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { AiMagicIcon, Alert02Icon, SparklesIcon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { AiField, AnswerActions, useControlledAiFieldState } from "@/components/modules/assistant";
+import { AiField, AnswerActions, EarlierLines, useControlledAiFieldState, type EchoLine } from "@/components/modules/assistant";
 import type { ReportAiReply, ReportAiTurn } from "./reportAiDraft";
 
 /** "Drafted by AI — review before saving". */
@@ -68,9 +68,11 @@ const ReplyView: React.FC<{ reply: ReportAiReply; undone?: boolean; onUndo: () =
 export const ReportAiWindow: React.FC<{
   turns: ReportAiTurn[];
   fromChat: boolean;
+  /** The chat it was opened from, replayed above "Opened from Chat". */
+  earlier?: EchoLine[];
   onSubmit: (prompt: string) => void;
   onUndo: (turnId: number) => void;
-}> = ({ turns, fromChat, onSubmit, onUndo }) => {
+}> = ({ turns, fromChat, earlier = [], onSubmit, onUndo }) => {
   const t = useTranslations("reportEditor.ai");
   const endRef = React.useRef<HTMLDivElement>(null);
   // A block body: an effect that returns scrollIntoView's Promise breaks the page on unmount.
@@ -78,7 +80,7 @@ export const ReportAiWindow: React.FC<{
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [turns.length]);
 
-  if (turns.length === 0) {
+  if (turns.length === 0 && !fromChat) {
     return (
       <div className="flex min-h-full flex-col justify-end gap-4">
         <span className="flex size-14 items-center justify-center rounded-card bg-accent-subtle">
@@ -106,7 +108,14 @@ export const ReportAiWindow: React.FC<{
 
   return (
     <div className="flex min-h-full flex-col gap-4">
-      {fromChat && <p className="text-hint text-tertiary">{t("openedFromChat")}</p>}
+      {fromChat && <EarlierLines lines={earlier} />}
+      {fromChat && (
+        <div className="flex items-center gap-3" data-slot="opened-from-chat">
+          <span aria-hidden className="h-px flex-1 bg-divider" />
+          <span className="text-hint text-tertiary">{t("openedFromChat")}</span>
+          <span aria-hidden className="h-px flex-1 bg-divider" />
+        </div>
+      )}
       <ol className="flex flex-col gap-4" aria-live="polite">
         {turns.map((turn) => (
           <li key={turn.id} className="flex flex-col gap-2">

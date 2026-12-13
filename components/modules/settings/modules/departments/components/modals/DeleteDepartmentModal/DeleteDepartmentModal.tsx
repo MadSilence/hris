@@ -2,16 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/desact/dialog";
-import { Button } from "@/components/desact/button";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { Label } from "@/components/desact/label";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { useDeleteDepartment } from "@/components/modules/settings/modules/departments/hooks/useDeleteDepartment/useDeleteDepartment";
 import type { DepartmentTreeNode } from "@/models/departments";
 import type { DepartmentChildrenStrategy, DepartmentMembersStrategy } from "@/models/departments/DeleteDepartmentPayload";
-import { FormError } from "@/components/feedback/FormError";
 import {
   AssignmentRulesNotice,
   branchImpact,
@@ -62,113 +59,108 @@ export function DeleteDepartmentModal({ open, onClose, department, allDepartment
     (cascading && subMembersCount > 0 && effectiveSubMembersStrategy === "MOVE_TO");
 
   const handleDelete = async () => {
-    await deleteDepartment.mutateAsync({
-      id: department.id,
-      childrenStrategy,
-      membersStrategy: effectiveMembersStrategy,
-      subMembersStrategy: cascading ? effectiveSubMembersStrategy : undefined,
-      targetId: wantsMove && parent ? parent.id : null,
-    });
+    try {
+      await deleteDepartment.mutateAsync({
+        id: department.id,
+        childrenStrategy,
+        membersStrategy: effectiveMembersStrategy,
+        subMembersStrategy: cascading ? effectiveSubMembersStrategy : undefined,
+        targetId: wantsMove && parent ? parent.id : null,
+      });
+    } catch {
+      // The refusal stays in the dialog, read from the mutation.
+      return;
+    }
     onDeleted();
     onClose();
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("delete.title", { name: department.name })}</DialogTitle>
-        </DialogHeader>
+    <ConfirmActionModal
+      isOpen={open}
+      title={t("delete.title", { name: department.name })}
+      description={t("delete.intro")}
+      confirmLabel={tCommon("actions.delete")}
+      destructive
+      isLoading={deleteDepartment.isPending}
+      errorMessage={deleteDepartment.isError ? messageForError(deleteDepartment.error) : null}
+      onConfirmAction={handleDelete}
+      onCancelAction={onClose}
+    >
+      <div className="space-y-5 text-body text-secondary">
+        <AssignmentRulesNotice {...branchImpact(impact.data, cascading)} className="m-0" />
 
-        <div className="space-y-5 py-2 text-body text-secondary">
-          <p>{t("delete.intro")}</p>
-          <AssignmentRulesNotice {...branchImpact(impact.data, cascading)} className="m-0" />
-
-          {hasChildren && (
-            <div className="space-y-2">
-              <Label>{t("labels.subUnits")}</Label>
-              <RadioGroup
-                value={childrenStrategy}
-                onValueChange={(v) => setChildrenStrategy(v as DepartmentChildrenStrategy)}
-              >
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="PROMOTE" id="cs-promote" />
-                  <Label htmlFor="cs-promote" className="mb-0 cursor-pointer font-normal">
-                    {tShared("promoteToParent")}
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="DELETE_CASCADE" id="cs-cascade" />
-                  <Label htmlFor="cs-cascade" className="mb-0 cursor-pointer font-normal">
-                    {t("delete.deleteAllSub")}
-                  </Label>
-                </div>
-              </RadioGroup>
-            </div>
-          )}
-
+        {hasChildren && (
           <div className="space-y-2">
-            <Label>{tShared("members")}</Label>
+            <Label>{t("labels.subUnits")}</Label>
             <RadioGroup
-              value={effectiveMembersStrategy}
-              onValueChange={(v) => setMembersStrategy(v as DepartmentMembersStrategy)}
+              value={childrenStrategy}
+              onValueChange={(v) => setChildrenStrategy(v as DepartmentChildrenStrategy)}
             >
               <div className="flex items-center gap-2">
-                <RadioGroupItem value="UNASSIGN" id="ms-unassign" />
-                <Label htmlFor="ms-unassign" className="mb-0 cursor-pointer font-normal">
-                  {t("delete.unassign")}
+                <RadioGroupItem value="PROMOTE" id="cs-promote" />
+                <Label htmlFor="cs-promote" className="mb-0 cursor-pointer font-normal">
+                  {tShared("promoteToParent")}
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="DELETE_CASCADE" id="cs-cascade" />
+                <Label htmlFor="cs-cascade" className="mb-0 cursor-pointer font-normal">
+                  {t("delete.deleteAllSub")}
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <Label>{tShared("members")}</Label>
+          <RadioGroup
+            value={effectiveMembersStrategy}
+            onValueChange={(v) => setMembersStrategy(v as DepartmentMembersStrategy)}
+          >
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value="UNASSIGN" id="ms-unassign" />
+              <Label htmlFor="ms-unassign" className="mb-0 cursor-pointer font-normal">
+                {t("delete.unassign")}
+              </Label>
+            </div>
+            {parent && (
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="MOVE_TO" id="ms-move" />
+                <Label htmlFor="ms-move" className="mb-0 cursor-pointer font-normal">
+                  {tShared("promoteToParentNamed", { parent: parent.name })}
+                </Label>
+              </div>
+            )}
+          </RadioGroup>
+        </div>
+
+        {cascading && subMembersCount > 0 && (
+          <div className="space-y-2">
+            <Label>{t("labels.subMembers")}</Label>
+            <RadioGroup
+              value={effectiveSubMembersStrategy}
+              onValueChange={(v) => setSubMembersStrategy(v as DepartmentMembersStrategy)}
+            >
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="UNASSIGN" id="sms-unassign" />
+                <Label htmlFor="sms-unassign" className="mb-0 cursor-pointer font-normal">
+                  {t("delete.unassignSub")}
                 </Label>
               </div>
               {parent && (
                 <div className="flex items-center gap-2">
-                  <RadioGroupItem value="MOVE_TO" id="ms-move" />
-                  <Label htmlFor="ms-move" className="mb-0 cursor-pointer font-normal">
-                    {tShared("promoteToParentNamed", { parent: parent.name })}
+                  <RadioGroupItem value="MOVE_TO" id="sms-move" />
+                  <Label htmlFor="sms-move" className="mb-0 cursor-pointer font-normal">
+                    {t("labels.promoteSubMembers", { parent: parent.name })}
                   </Label>
                 </div>
               )}
             </RadioGroup>
           </div>
-
-          {cascading && subMembersCount > 0 && (
-            <div className="space-y-2">
-              <Label>{t("labels.subMembers")}</Label>
-              <RadioGroup
-                value={effectiveSubMembersStrategy}
-                onValueChange={(v) => setSubMembersStrategy(v as DepartmentMembersStrategy)}
-              >
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="UNASSIGN" id="sms-unassign" />
-                  <Label htmlFor="sms-unassign" className="mb-0 cursor-pointer font-normal">
-                    {t("delete.unassignSub")}
-                  </Label>
-                </div>
-                {parent && (
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="MOVE_TO" id="sms-move" />
-                    <Label htmlFor="sms-move" className="mb-0 cursor-pointer font-normal">
-                      {t("labels.promoteSubMembers", { parent: parent.name })}
-                    </Label>
-                  </div>
-                )}
-              </RadioGroup>
-            </div>
-          )}
-
-          {deleteDepartment.isError && (
-            <FormError message={(deleteDepartment.error as Error)?.message ?? tShared("errorOccurred")} />
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={deleteDepartment.isPending}>
-            {tCommon("actions.cancel")}
-          </Button>
-          <Button type="button" variant="destructive" onClick={handleDelete} disabled={deleteDepartment.isPending}>
-            {deleteDepartment.isPending ? tCommon("actions.deleting") : tCommon("actions.delete")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        )}
+      </div>
+    </ConfirmActionModal>
   );
 }

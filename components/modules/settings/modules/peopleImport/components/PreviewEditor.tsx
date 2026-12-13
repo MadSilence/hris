@@ -1,6 +1,6 @@
 "use client";
 
-import { useDisplayLocale } from "@/lib/date";
+import { useDisplayLocale, parseMoment } from "@/lib/date";
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
@@ -108,7 +108,7 @@ export const PreviewEditor: React.FC<Props> = ({ anImport }) => {
             <p className="text-hint text-tertiary">
               {t("preview.lastEdited", {
                 name: anImport.lastEditedByName,
-                when: new Date(anImport.lastEditedAt).toLocaleString(locale),
+                when: parseMoment(anImport.lastEditedAt).toLocaleString(locale),
               })}
             </p>
           )}

@@ -118,14 +118,14 @@ export const CatalogImpactModal: FC<Props> = ({
                 )}
 
                 {affectedPeople > 0 ? (
-                  <p>{t.rich("impact.peopleLose", { count: affectedPeople, b: strong })}</p>
+                  <p>{t.rich(isDelete ? "impact.peopleLose" : "impact.peopleKeep", { count: affectedPeople, b: strong })}</p>
                 ) : (
                   <p>{t("impact.nobody")}</p>
                 )}
 
                 {isDelete && <AssignmentRulesNotice count={assignmentRuleCount} automations={automations} className="m-0" />}
 
-                <p>{t("impact.history")}</p>
+                {isDelete && affectedPeople > 0 && <p>{t("impact.history")}</p>}
               </div>
             </div>
           </div>

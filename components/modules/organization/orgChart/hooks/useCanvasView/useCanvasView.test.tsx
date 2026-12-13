@@ -25,9 +25,12 @@ beforeAll(() => {
 });
 
 let seen = { w: 0, h: 0 };
-function Probe() {
+const record = (size: { w: number; h: number }) => {
+  seen = size;
+};
+function Probe({ onSize = record }: { onSize?: (size: { w: number; h: number }) => void }) {
   const view = useCanvasView();
-  seen = view.size;
+  onSize(view.size);
   return <div ref={view.ref} />;
 }
 

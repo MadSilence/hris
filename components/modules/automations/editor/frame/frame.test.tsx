@@ -46,9 +46,9 @@ describe("EditorHeader", () => {
     expect(onButton).toHaveBeenCalledWith("turnOn");
   });
 
-  it("shows Turn off and Save changes on an active one, Turn on on a paused one", () => {
+  it("shows Turn off on an active one with nothing kept to save", () => {
     header("ACTIVE");
-    expect(buttonNames()).toEqual(["Test run", "Turn off", "Save changes"]);
+    expect(buttonNames()).toEqual(["Test run", "Turn off"]);
   });
 
   it("offers Discard on an active one with changes kept, and says they are not live yet", () => {
@@ -75,14 +75,18 @@ describe("EditorHeader", () => {
   it("changes the icon from a small menu under the tile", () => {
     const { onIcon } = header("DRAFT");
     fireEvent.click(screen.getByRole("button", { name: "Icon" }));
-    expect(screen.getByRole("radio", { name: "Icon 1", checked: true })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: "Icon 3" }));
+    expect(screen.getByRole("radio", { name: "New person", checked: true })).toBeInTheDocument();
+    // Every option reads as what it shows, each in its own words.
+    const names = screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"));
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.every((name) => name && !/^Icon \d+$/.test(name) && !name.includes("iconNames"))).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Calendar" }));
     expect(onIcon).toHaveBeenCalledWith("calendar");
   });
 
-  it("shows Turn on and Save changes on a paused one", () => {
+  it("shows Turn on on a paused one, and Save changes only once something is kept to save", () => {
     header("PAUSED");
-    expect(buttonNames()).toEqual(["Test run", "Turn on", "Save changes"]);
+    expect(buttonNames()).toEqual(["Test run", "Turn on"]);
   });
 
   it("offers Edit in read mode, and the name is not a button there", () => {

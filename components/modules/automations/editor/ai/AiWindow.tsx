@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Alert02Icon, SparklesIcon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
+import { AiField, EarlierLines, useControlledAiFieldState, type EchoLine } from "@/components/modules/assistant";
 import type { AiReply, AiTurn } from "./noddoAiDraft";
 
 /** "Drafted by AI — review before turning on". */
@@ -72,9 +72,11 @@ export const AiWindow: React.FC<{
   turns: AiTurn[];
   /** Opened from a draft card: the conversation goes on under "Opened from Chat". */
   fromChat?: boolean;
+  /** The chat it was opened from, replayed above the divider. */
+  earlier?: EchoLine[];
   onSubmit: (prompt: string) => void;
   onUndo: (turnId: number) => void;
-}> = ({ turns, fromChat = false, onSubmit, onUndo }) => {
+}> = ({ turns, fromChat = false, earlier = [], onSubmit, onUndo }) => {
   const t = useTranslations("automationsEditor");
   const endRef = React.useRef<HTMLDivElement>(null);
   // A block body, not an expression: Chromium's `scrollIntoView` now returns a Promise, and an effect that returns
@@ -85,6 +87,7 @@ export const AiWindow: React.FC<{
 
   return (
     <div className="flex min-h-full flex-col gap-4">
+      {fromChat && <EarlierLines lines={earlier} />}
       {fromChat && (
         <div className="flex items-center gap-3" data-slot="opened-from-chat">
           <span aria-hidden className="h-px flex-1 bg-divider" />

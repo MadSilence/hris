@@ -1,8 +1,9 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import {
   UpsertRoleNameForm,
@@ -51,46 +52,49 @@ export const UpsertRoleNameModal: FC<UpsertRoleNameModalProps> = ({
   const tCommon = useTranslations("common");
   const content = copyByMode(t, tCommon)[mode];
 
-  const requestClose = () => {
-    if (isLoading) return;
-
-    onCancelAction();
-  };
+  const [isDirty, setIsDirty] = useState(false);
+  const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction });
+  const requestClose = discard.requestClose;
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) requestClose();
-      }}
-    >
-      <DialogContent hideClose className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{content.title}</DialogTitle>
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) requestClose();
+        }}
+      >
+        <DialogContent hideClose className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{content.title}</DialogTitle>
 
-          <DialogDescription>
-            {content.description}
-          </DialogDescription>
-        </DialogHeader>
+            <DialogDescription>
+              {content.description}
+            </DialogDescription>
+          </DialogHeader>
 
-        {errorMessage && (
-          <FormError message={errorMessage} />
-        )}
+          {errorMessage && (
+            <FormError message={errorMessage} />
+          )}
 
-        <UpsertRoleNameForm
-          isLoading={isLoading}
-          initialName={initialName}
-          initialDescription={initialDescription}
-          // A duplicate carries the source description over untouched, so the field is only
-          // offered when editing an existing role.
-          showDescription={mode === "rename"}
-          takenNames={takenNames}
-          blockUnchanged={mode === "rename"}
-          submitText={content.submitText}
-          onCancelAction={requestClose}
-          onSubmitAction={onConfirmAction}
-        />
-      </DialogContent>
-    </Dialog>
+          <UpsertRoleNameForm
+            isLoading={isLoading}
+            initialName={initialName}
+            initialDescription={initialDescription}
+            // A duplicate carries the source description over untouched, so the field is only
+            // offered when editing an existing role.
+            showDescription={mode === "rename"}
+            takenNames={takenNames}
+            blockUnchanged={mode === "rename"}
+            submitText={content.submitText}
+            onCancelAction={requestClose}
+            onDirtyChangeAction={setIsDirty}
+            onSubmitAction={onConfirmAction}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

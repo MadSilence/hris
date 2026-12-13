@@ -33,6 +33,7 @@ import {
 import { NotificationActions } from "@/components/modules/notifications/components/NotificationActions";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import {
   INBOX_FILTERS,
   INBOX_FILTER_LABEL_KEYS,
@@ -378,6 +379,8 @@ export const NotificationsInbox: FC = () => {
             <div key={i} className="h-20 shimmer rounded-control border border-divider bg-subtle" />
           ))}
         </div>
+      ) : pages.isError && all.length === 0 ? (
+        <ErrorState error={pages.error} />
       ) : filtered.length === 0 ? (
         // A search that missed is the magnifier; a search narrowed by a status or a category too, the funnel.
         query.trim() ? (

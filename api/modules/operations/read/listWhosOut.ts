@@ -6,6 +6,7 @@ import type { FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { healthDataAllowed, WITHHELD } from "../healthScope";
 import { cut, type Operation } from "../operation";
+import { withDepartmentBranches } from "./departmentBranches";
 import { filterProblem, parseFilter } from "./searchPeople";
 
 type Args = { from: string; to: string; filters?: string[] };
@@ -85,7 +86,7 @@ export const listWhosOut: Operation<Args> = {
     const parsed = (texts ?? []).map((text) => ({ text, filter: parseFilter(text) }));
     const problem = filterProblem(parsed);
     if (problem) return problem;
-    const filters = parsed.length ? parsed.map((f) => f.filter as FilterDTO) : null;
+    const filters = parsed.length ? await withDepartmentBranches(parsed.map((f) => f.filter as FilterDTO)) : null;
 
     const [{ users, cut: rosterCut }, health] = await Promise.all([roster(filters), healthPolicyNames()]);
     const byId = new Map(users.map((u) => [u.id, u]));

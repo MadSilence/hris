@@ -13,6 +13,7 @@ import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, Pinne
 import { useFeedScope } from "./HomeParts";
 import { FeedScopeSwitch } from "./HubHomeContainer";
 import BackLink from "@/components/layout/BackLink";
+import { parseMoment } from "@/lib/date";
 
 type MonthGroup = { key: string; posts: PostCard[] };
 
@@ -20,7 +21,7 @@ type MonthGroup = { key: string; posts: PostCard[] };
 export const groupByMonth = (posts: PostCard[]): MonthGroup[] => {
   const groups: MonthGroup[] = [];
   for (const post of posts) {
-    const date = post.publishedAt ? new Date(post.publishedAt) : null;
+    const date = post.publishedAt ? parseMoment(post.publishedAt) : null;
     const key = date && !Number.isNaN(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` : "unknown";
     const last = groups[groups.length - 1];
     if (last && last.key === key) last.posts.push(post);

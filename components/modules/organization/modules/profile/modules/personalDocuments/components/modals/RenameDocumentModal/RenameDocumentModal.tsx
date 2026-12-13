@@ -6,6 +6,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 
@@ -39,6 +40,7 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
   }, [isOpen, documentName]);
 
   const trimmed = name.trim();
+  const discard = useConfirmDiscard({ dirty: name !== (documentName ?? ""), busy: isLoading, onClose: onCancelAction });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -54,48 +56,52 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open && !isLoading) onCancelAction();
-      }}
- >
-      <DialogContent hideClose className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("documents.renameDocument.title")}</DialogTitle>
-          <DialogDescription>
-            {t("documents.renameDocument.description")}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) discard.requestClose();
+        }}
+   >
+        <DialogContent hideClose className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("documents.renameDocument.title")}</DialogTitle>
+            <DialogDescription>
+              {t("documents.renameDocument.description")}
+            </DialogDescription>
+          </DialogHeader>
 
-        <FormError message={errorMessage} />
+          <FormError message={errorMessage} />
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="space-y-2">
-            <RequiredLabel htmlFor="document-name" required>{tCommon("fields.name")}</RequiredLabel>
-            <Input
-              id="document-name"
-              autoFocus
-              value={name}
-              disabled={isLoading}
-              onChange={(e) => setName(e.currentTarget.value)}
-            />
-            <FieldError>{tried && !trimmed ? tCommon("validation.enterName") : null}</FieldError>
-          </div>
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="space-y-2">
+              <RequiredLabel htmlFor="document-name" required>{tCommon("fields.name")}</RequiredLabel>
+              <Input
+                id="document-name"
+                autoFocus
+                value={name}
+                disabled={isLoading}
+                onChange={(e) => setName(e.currentTarget.value)}
+              />
+              <FieldError>{tried && !trimmed ? tCommon("validation.enterName") : null}</FieldError>
+            </div>
 
-          <DialogFooter className="mt-8">
-            <Button type="button" variant="secondary" disabled={isLoading} onClick={onCancelAction}>
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
- >
-              {tCommon("actions.rename")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <DialogFooter className="mt-8">
+              <Button type="button" variant="secondary" disabled={isLoading} onClick={discard.requestClose}>
+                {tCommon("actions.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                disabled={isLoading}
+   >
+                {tCommon("actions.rename")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

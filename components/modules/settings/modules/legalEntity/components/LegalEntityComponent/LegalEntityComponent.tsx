@@ -18,7 +18,7 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError } from "@/lib/errors/errorToast";
+import { showActionError, showError } from "@/lib/errors/errorToast";
 import {
   useArchiveLegalEntityAction,
   useRestoreLegalEntityAction,
@@ -33,6 +33,7 @@ import {
   ExportDataFormValues,
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
+import { reportError } from "@/lib/monitoring/reportError";
 
 type Props = {
   initialEntities: LegalEntity[];
@@ -99,8 +100,7 @@ export const LegalEntityComponent: React.FC<Props> = ({
       { id: archiving.id, assignedUsersStrategy: strategy },
       {
         onSuccess: (result) => {
-          setArchiving(null);
-          if (result.status === ActionStatus.ERROR) showActionError(result);
+          if (result.status !== ActionStatus.ERROR) setArchiving(null);
         },
       },
     );
@@ -119,7 +119,8 @@ export const LegalEntityComponent: React.FC<Props> = ({
       await triggerExportDownload("/api/legal-entities/export", format);
       setIsExportModalOpen(false);
     } catch (error) {
-      console.error("Failed to export legal entities:", error);
+      reportError(error, "legalEntitiesExport");
+      showError(error);
     }
   };
 
@@ -297,9 +298,13 @@ export const LegalEntityComponent: React.FC<Props> = ({
         <ArchiveLegalEntityModal
           isOpen
           isLoading={archiveAction.isPending}
+          errorMessage={archiveAction.data?.status === ActionStatus.ERROR ? archiveAction.data.errorMessage : null}
           entity={archiving}
           onConfirmAction={handleArchive}
-          onRequestCloseAction={() => setArchiving(null)}
+          onRequestCloseAction={() => {
+            setArchiving(null);
+            archiveAction.reset();
+          }}
         />
       )}
 

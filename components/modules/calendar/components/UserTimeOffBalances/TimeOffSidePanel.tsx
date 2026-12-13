@@ -13,7 +13,7 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto"
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
@@ -100,6 +100,7 @@ const CutName: FC<{ name: string }> = ({ name }) => {
 
 const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ standing, onOpen }) => {
   const t = useTranslations("leave");
+  const { format: formatDayAmount } = useDayAmount();
   const unit = standing.unit === TimeOffPolicyUnit.Hours ? "hours" : "days";
   const value = standing.unlimited ? standing.used : standing.left;
   return (
@@ -141,7 +142,8 @@ export const TimeOffSidePanel: FC<{
   onOpenAll: () => void;
 }> = ({ balances, balancesLoading, requests, policyMap, todayISO, onOpenBalance, onOpenRequest, onOpenAll }) => {
   const t = useTranslations("leave");
-  const tCalendar = useTranslations("calendar");  const spanText = useLeaveSpanText();
+  const tCalendar = useTranslations("calendar");
+  const spanText = useLeaveSpanText();
   const fallbackName = tCalendar("balances.fallbackName");
   const ordered = useMemo(
     () => panelOrder(standingsOf(balances ?? [], policyMap, todayISO, fallbackName)),

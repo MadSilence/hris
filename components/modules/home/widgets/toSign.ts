@@ -1,4 +1,5 @@
 import type { WaitingOnMe } from "@/models/notifications/WaitingOnMe";
+import { momentDay } from "@/lib/date";
 
 /** One document waiting for the reader's signature, from either of the two places `/me/actions` lists them. */
 export type ToSignRow = { envelopeId: string; title: string; dueOn: string | null; /** Who sent it, by name (never "HR"). */ from: string | null };
@@ -19,7 +20,7 @@ export const toSignOf = (waiting: WaitingOnMe | undefined): ToSignRow[] => {
   for (const envelope of waiting.envelopes ?? []) {
     if (seen.has(envelope.id)) continue;
     seen.add(envelope.id);
-    rows.push({ envelopeId: envelope.id, title: envelope.title, dueOn: envelope.expiresAt ? envelope.expiresAt.slice(0, 10) : null, from: envelope.sentByName ?? null });
+    rows.push({ envelopeId: envelope.id, title: envelope.title, dueOn: envelope.expiresAt ? momentDay(envelope.expiresAt) : null, from: envelope.sentByName ?? null });
   }
   return rows.sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"));
 };

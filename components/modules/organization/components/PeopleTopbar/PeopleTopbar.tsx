@@ -43,7 +43,7 @@ const Folded: React.FC<{ folded: boolean; label: string; children: React.ReactEl
     children
   );
 
-export type FieldMeta = Pick<FieldDTO, "id" | "key" | "label" | "type" | "isSystem" | "options" | "sortable">;
+export type FieldMeta = Pick<FieldDTO, "id" | "key" | "label" | "type" | "isSystem" | "options" | "sortable" | "decScale">;
 
 const PINNED_COLUMN_ID = "sys:first_name";
 

@@ -14,6 +14,8 @@ import {
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
 import type { Office } from "@/models/office";
+import { showError } from "@/lib/errors/errorToast";
+import { reportError } from "@/lib/monitoring/reportError";
 
 const BASE_PATH = "/offices";
 
@@ -33,7 +35,8 @@ export default function OfficeAssignedUsersTab({ office }: { office: Office }) {
       await triggerExportDownload(`/api/offices/${office.id}/export`, format);
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export office:", error);
+      reportError(error, "officeExport");
+      showError(error);
     }
   };
 

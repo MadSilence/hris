@@ -127,6 +127,7 @@ const PeopleView: React.FC<{ block: Extract<DataBlock, { kind: "people" }>; w: A
       ))}
     </ul>
     {block.hidden > 0 && <HiddenRow text={w.hidden(block.hidden)} />}
+    {block.of ? <p className="mt-2 text-hint text-tertiary">{w.t("picked", { shown: block.total, total: block.of })}</p> : null}
   </AnswerCard>
 );
 

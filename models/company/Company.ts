@@ -18,6 +18,11 @@ export type Company = {
    * `lib/date` (`useCompanyDateStyle`), never by a component; nobody chooses it.
    */
   dateStyle?: "US" | "EUROPEAN";
+  /**
+   * The company's time zone (IANA), the one its days are counted in — a screen showing a moment beside a count by day
+   * shows both in it. Optional: the provider can be mid-flight, and a page outside it reads the browser's zone.
+   */
+  timeZone?: string;
 
   /** The company row's version, sent back by the profile form. Versions the profile fields only. */
   version?: number;

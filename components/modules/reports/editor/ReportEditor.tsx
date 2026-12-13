@@ -38,6 +38,7 @@ import {
   type MeasureFacts,
 } from "./editorModel";
 import { ReportAiComposer, ReportAiWindow, reportAiDraft, type ReportAiTurn } from "./ai";
+import { useChatEcho } from "@/components/modules/assistant";
 import { EditorSettingsPanel } from "./EditorSettingsPanel";
 import { ReportSentence } from "./ReportSentence";
 import { useEditorDatasets } from "./useEditorDatasets";
@@ -49,7 +50,9 @@ export type EditorSource =
   | { kind: "scratch"; aiPrompt?: string }
   /** `copy`: Edit on a ready report — the reader's own copy of it, not a new draft. */
   | { kind: "template"; report: ReadyReport; dropped?: string[]; copy?: boolean }
-  | { kind: "saved"; id: string };
+  | { kind: "saved"; id: string }
+  /** A report drafted in the chat: unsaved until Save report, its noddo AI going on with that chat. */
+  | { kind: "drafted"; key: string; name: string; definition: ReportDefinition; conversationId: string | null };
 
 /** Nothing for the first two seconds, then the skeletons: a quick load never flashes a shape. */
 const useAfter = (ms: number) => {
@@ -116,7 +119,9 @@ export const ReportEditor: React.FC<{
                 ? source.id
                 : source.kind === "template"
                   ? source.report.key
-                  : "scratch"
+                  : source.kind === "drafted"
+                    ? `drafted:${source.key}`
+                    : "scratch"
             }
             source={source}
             onClose={onClose}
@@ -153,13 +158,17 @@ const EditorBody: React.FC<{
       ? source.report.definition
       : source.kind === "saved"
         ? (saved.data?.definition ?? null)
-        : null);
+        : source.kind === "drafted"
+          ? source.definition
+          : null);
   const startName =
     source.kind === "template"
       ? source.report.name
       : source.kind === "saved"
         ? (saved.data?.name ?? null)
-        : null;
+        : source.kind === "drafted"
+          ? source.name
+          : null;
   const ready = !data.isLoading && (source.kind !== "saved" || Boolean(saved.data));
 
   const [settings, setSettings] = React.useState<EditorSettings | null>(null);
@@ -167,7 +176,9 @@ const EditorBody: React.FC<{
   const [named, setNamed] = React.useState(false);
   const [renaming, setRenaming] = React.useState(false);
   const firstPrompt = source.kind === "scratch" ? (source.aiPrompt ?? null) : null;
-  const [tool, setTool] = React.useState<"ai" | "settings" | null>(firstPrompt ? "ai" : "settings");
+  const fromChat = source.kind === "drafted" ? source.conversationId : null;
+  const chat = useChatEcho(fromChat);
+  const [tool, setTool] = React.useState<"ai" | "settings" | null>(firstPrompt || fromChat ? "ai" : "settings");
   const [leaving, setLeaving] = React.useState(false);
   const snapshot = React.useRef<string | null>(null);
   const saving = create.isPending || update.isPending;
@@ -204,7 +215,7 @@ const EditorBody: React.FC<{
   const [aiValue, setAiValue] = React.useState("");
   const [aiTurns, setAiTurns] = React.useState<ReportAiTurn[]>([]);
   const [aiBusy, setAiBusy] = React.useState(false);
-  const conversation = React.useRef<string | null>(null);
+  const conversation = React.useRef<string | null>(fromChat);
   const aiUndo = React.useRef(
     new Map<number, { settings: EditorSettings; drafted: ReportDefinition | null }>(),
   );
@@ -224,6 +235,7 @@ const EditorBody: React.FC<{
         setSettings(fromDefinition(reply.definition, today));
       }
       setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply } : turn)));
+      if (reply.kind === "draft" || reply.kind === "cantDo") chat.echo(prompt, reply.message);
     } catch {
       setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply: { kind: "error" } } : turn)));
     } finally {
@@ -340,7 +352,7 @@ const EditorBody: React.FC<{
                 />
               </button>
             )}
-            {source.kind === "scratch" || (source.kind === "template" && !source.copy) ? (
+            {source.kind === "scratch" || source.kind === "drafted" || (source.kind === "template" && !source.copy) ? (
               <StatusBadge status="draft" label={t("header.draft")} />
             ) : null}
           </div>
@@ -444,7 +456,7 @@ const EditorBody: React.FC<{
               >
                 <ToolWindowHeader title={t("tools.ai")} onClose={() => setTool(null)} closeLabel={t("tools.closeAi")} />
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-                  <ReportAiWindow turns={aiTurns} fromChat={false} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
+                  <ReportAiWindow turns={aiTurns} fromChat={Boolean(fromChat)} earlier={chat.earlier} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
                 </div>
                 <ReportAiComposer
                   value={aiValue}

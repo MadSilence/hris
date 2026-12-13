@@ -64,6 +64,29 @@ const placeOf = (u: UserRefDTO): string =>
     .filter(Boolean)
     .join(" · ");
 
+/**
+ * A person as a picker's option reads them: the photo, the name, and "job · office" under it. Read with
+ * `PEOPLE_EXTRAS`, or the second line stays empty.
+ */
+export const PersonOptionBody: React.FC<{ person: UserRefDTO; query?: string }> = ({ person, query = "" }) => {
+  const name = fullName(person);
+  const place = placeOf(person);
+  return (
+    <>
+      <Avatar className="size-7 shrink-0">
+        {person.avatarUrl ? <AvatarImage src={person.avatarUrl} alt="" /> : null}
+        <AvatarFallback name={name}>{initials(name)}</AvatarFallback>
+      </Avatar>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate">
+          <Bolded text={name} query={query} />
+        </span>
+        {place && <span className="truncate text-hint text-tertiary">{place}</span>}
+      </span>
+    </>
+  );
+};
+
 /** A recipient's name, as a chip and as a list row. */
 export const useRecipientLabel = (catalog: Pick<AutomationCatalog, "roles">) => {
   const tA = useTranslations("automations");
@@ -268,8 +291,6 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
             ) : (
               found.map((u) => {
                 const key = `USER:${u.id}`;
-                const name = fullName(u);
-                const place = placeOf(u);
                 return (
                   <div
                     key={key}
@@ -283,16 +304,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
                       key === activeKey ? "bg-accent-subtle" : "hover:bg-accent-subtle",
                     )}
                   >
-                    <Avatar className="size-7 shrink-0">
-                      {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-                      <AvatarFallback name={name}>{initials(name)}</AvatarFallback>
-                    </Avatar>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate">
-                        <Bolded text={name} query={query} />
-                      </span>
-                      {place && <span className="truncate text-hint text-tertiary">{place}</span>}
-                    </span>
+                    <PersonOptionBody person={u} query={query} />
                   </div>
                 );
               })

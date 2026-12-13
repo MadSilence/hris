@@ -344,7 +344,8 @@
       },
       "one": "{name} was not added — {reason}.",
       "several": "{count, plural, one {# person was} other {# people were}} not added: {parts}.",
-      "countLine": "{count} {reason}"
+      "countLine": "{count} {reason}",
+      "reasonLine": "{count, plural, one {# person} other {# people}} — {reason}"
     },
     "history": {
       "verbs": {

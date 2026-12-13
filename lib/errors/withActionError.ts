@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { type AppLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import { fallbackErrorMessage, hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
+import { reportError } from "@/lib/monitoring/reportError";
 
 /**
  * What every server action answers with. `code` lets a caller branch on the reason, `fieldErrors` puts a message
@@ -80,14 +81,14 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
   if (error instanceof UnauthorizedError && error.code && SESSION_GONE.has(error.code)) await sessionEndedRedirect();
   const locale = await requestLocale();
   if (error instanceof ApiError) {
-    // The log line is the technical half — the backend's own wording plus the request id, which is
-    // the same id printed on the backend side through %X{traceId}. The user gets the dictionary.
-    console.error(
-      `${context ?? "action"} failed:`,
-      error.code ?? error.name,
-      error.message,
-      error.requestId ? `requestId=${error.requestId}` : "",
-    );
+    // A 4xx is a refusal the backend meant and the user reads; only a failure on the far side is a fault worth
+    // reporting. The user gets the dictionary either way.
+    if (error instanceof BackendUnavailableError || (error.status ?? 500) >= 500) {
+      reportError(error, context ?? "action");
+      // Sentry is off without a DSN; the server log keeps the request id the backend printed as its traceId.
+      console.error(`${context ?? "action"} failed:`, error.code ?? error.name, error.message,
+        error.requestId ? `requestId=${error.requestId}` : "");
+    }
 
     return {
       status: ActionStatus.ERROR,
@@ -102,6 +103,7 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
 
   // Not an ApiError at all: a bug in our own code, a bad JSON parse, a thrown string. There is no
   // code to look up and nothing useful to tell the user beyond the generic sentence.
+  reportError(error, context ?? "action");
   console.error(`${context ?? "action"} failed with a non-API error:`, error);
   return { status: ActionStatus.ERROR, errorMessage: fallbackErrorMessage(locale) };
 };

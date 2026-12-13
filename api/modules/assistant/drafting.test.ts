@@ -39,6 +39,8 @@ describe("draftDefinition", () => {
     await draftDefinition(call(client), "a task when someone joins", null);
     const [system] = (create.mock.calls[0][0] as { system: { text: string; cache_control?: unknown }[] }).system;
     expect(system.text).toContain("A delay is when, never a field of its own");
+    expect(system.text).toContain('eventConditions: one condition, never a list and never "filters"');
+    expect(system.text).toContain("is written in braces, {fullName} or {leaveStart}");
     expect(system.cache_control).toEqual({ type: "ephemeral" });
   });
 

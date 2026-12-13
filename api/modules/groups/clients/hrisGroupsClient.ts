@@ -44,7 +44,7 @@ class HrisGroupsClient {
   }
 
   public async getGroupImpact(id: string): Promise<GroupDeleteImpact> {
-    return hrisApiClient.get<GroupDeleteImpact>(`${this.BASE_PATH}/${id}/impact`);
+    return hrisApiClient.get<GroupDeleteImpact>(`${this.BASE_PATH}/${id}/delete-impact`);
   }
 }
 

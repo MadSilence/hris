@@ -20,6 +20,7 @@ import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { withTurn } from "./turnScope";
 import { replayable, withoutThinking } from "./history";
 import { assistantTurns, type ModelUsage, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
+import { withoutFaces } from "./answerOnly";
 
 /** Why an answer ended before the model finished it — the panel says each in its own words. */
 export type StopReason =
@@ -121,13 +122,6 @@ const agentIn = (value: unknown): AgentCard | null => {
   return a && typeof a.name === "string" && typeof a.watches === "string" && typeof a.tellsWhen === "string" && Array.isArray(a.tellsIn)
     ? { name: a.name, watches: a.watches, tellsWhen: a.tellsWhen, tellsIn: a.tellsIn }
     : null;
-};
-
-/** A photo's address is for the drawn answer: the model has no use for it and every row would pay for it. */
-const withoutFaces = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(withoutFaces);
-  if (typeof value !== "object" || value === null) return value;
-  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "avatarUrl").map(([key, v]) => [key, withoutFaces(v)]));
 };
 
 /** The model reads a proposal in English words; the card's keys and the edit are the panel's. */

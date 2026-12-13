@@ -14,6 +14,8 @@ import {
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
 import type { LegalEntity } from "@/models/legalEntity";
+import { showError } from "@/lib/errors/errorToast";
+import { reportError } from "@/lib/monitoring/reportError";
 
 const BASE_PATH = "/legal-entities";
 
@@ -33,7 +35,8 @@ export default function LegalEntityAssignedUsersTab({ entity }: { entity: LegalE
       await triggerExportDownload(`/api/legal-entities/${entity.id}/export`, format);
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export legal entity:", error);
+      reportError(error, "legalEntityExport");
+      showError(error);
     }
   };
 

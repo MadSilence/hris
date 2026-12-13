@@ -247,6 +247,12 @@ export const DayFace: FC<{
 
 export type Preset = "fullDay" | "halfDay" | "oneHour";
 
+/** A refused write; `onFrom` when the refusal is about the start time — an overlap — so it shows under From. */
+export type FormRefusal = { message: string; onFrom?: boolean } | null;
+
+const formLine = (error: FormRefusal, hasFrom: boolean): string | null => (error && !(hasFrom && error.onFrom) ? error.message : null);
+const fromLine = (error: FormRefusal): string | null => (error?.onFrom ? error.message : null);
+
 export const LogFace: FC<{
   dates: string[];
   /** Some picked day has no norm — a weekend, a holiday — so the head counts days, not working days. */
@@ -263,7 +269,7 @@ export const LogFace: FC<{
   onReplace: (replace: boolean) => void;
   /** Time off inside the picked range, left out of it: "Annual leave 23 – 27 Nov is left out". */
   leftOut: string[];
-  error: string | null;
+  error: FormRefusal;
   busy: boolean;
   onSubmit: () => void;
   onCancel: () => void;
@@ -310,7 +316,7 @@ export const LogFace: FC<{
             </ChoiceChip>
           ))}
         </div>
-        <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} idPrefix="attendance-log" />
+        <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} idPrefix="attendance-log" fromError={fromLine(error)} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="attendance-note">{t("log.note")}<OptionalMark /></Label>
           <Textarea id="attendance-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
@@ -322,7 +328,7 @@ export const LogFace: FC<{
         {notice && (
           <p className="rounded-control bg-status-pending-bg px-3 py-2 text-label font-normal text-status-pending-text" role="status">{notice}</p>
         )}
-        <FormError message={error} />
+        <FormError message={formLine(error, true)} />
         <div className="flex flex-col gap-2">
           <Button type="submit" className="w-full" loading={busy} disabled={written === 0}>
             {total ? t("tab.form.log", { hours: hoursWords(total, t) }) : t("log.logTitle")}
@@ -340,7 +346,7 @@ export const AddTimeForm: FC<{
   onRanges: (ranges: TimeRange[]) => void;
   note: string;
   onNote: (note: string) => void;
-  error: string | null;
+  error: FormRefusal;
   busy: boolean;
   onSubmit: () => void;
   onCancel: () => void;
@@ -360,12 +366,12 @@ export const AddTimeForm: FC<{
         onSubmit();
       }}
     >
-      <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} firstRemovable idPrefix="attendance-add" />
+      <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} firstRemovable idPrefix="attendance-add" fromError={fromLine(error)} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="attendance-add-note">{t("log.note")}<OptionalMark /></Label>
         <Textarea id="attendance-add-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
       </div>
-      <FormError message={error} />
+      <FormError message={formLine(error, true)} />
       <div className="flex flex-col gap-2">
         <Button type="submit" className="w-full" loading={busy}>
           {minutes ? t("tab.form.add", { time: formatMinutes(minutes) }) : t("tab.form.addTime")}
@@ -386,7 +392,7 @@ export const CopyFace: FC<{
   hasHours: AttendanceLogDay[];
   replace: boolean;
   onReplace: (replace: boolean) => void;
-  error: string | null;
+  error: FormRefusal;
   busy: boolean;
   onSubmit: () => void;
   onCancel: () => void;
@@ -421,7 +427,7 @@ export const CopyFace: FC<{
         onReplace={onReplace}
         replaceLine={spans ? t("tab.form.replaceLine", { spans }) : null}
       />
-      <FormError message={error} />
+      <FormError message={formLine(error, false)} />
       <div className="flex flex-col gap-2">
         {changing > 0 && (
           <Button type="button" className="w-full" loading={busy} onClick={onSubmit}>
@@ -443,7 +449,7 @@ export const EditFace: FC<{
   note: string;
   onNote: (note: string) => void;
   notice: string | null;
-  error: string | null;
+  error: FormRefusal;
   busy: boolean;
   onSave: () => void;
   onDelete: () => void;
@@ -477,6 +483,7 @@ export const EditFace: FC<{
           tried={tried}
           idPrefix="attendance-edit"
           allowAdd={false}
+          fromError={fromLine(error)}
         />
         <div className="flex flex-col gap-2">
           <Label htmlFor="attendance-edit-note">{t("log.note")}<OptionalMark /></Label>
@@ -485,7 +492,7 @@ export const EditFace: FC<{
         {notice && (
           <p className="rounded-control bg-status-pending-bg px-3 py-2 text-label font-normal text-status-pending-text" role="status">{notice}</p>
         )}
-        <FormError message={error} />
+        <FormError message={formLine(error, true)} />
         <div className="flex gap-2">
           <Button type="button" variant="secondary" className="flex-1" onClick={onCancel}>{tCommon("actions.cancel")}</Button>
           <Button type="submit" className="flex-1" loading={busy}>{tCommon("actions.save")}</Button>

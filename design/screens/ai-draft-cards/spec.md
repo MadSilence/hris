@@ -73,12 +73,14 @@ None.
   noddo AI under "Opened from Chat"; each prompt there joins the same conversation on the server. Turn on stays in the
   editor. Back in the chat the card reads the flow as it is now — its name and map — and once it is on, a green "On"
   and "Turned on today at 14:20" (the moment it was turned on, not its last edit), one button Open.
-- **Not built yet:** **reports (RD-01, RD-02)** wait on `NEED_TO_DISCUSS.md` § 86 — whether Open in editor saves the
-  report or hands the editor an unsaved draft; until then a report drafted in the chat keeps its change card.
-  **Lifecycle templates (LT-01)** wait on the Lifecycle package (`DECISIONS.md` § "Lifecycle processes") — the template
+- **Reports (RD-01, RD-02), built, not yet walked:** the chat's report card keeps its rows and offers Dismiss · Open in
+  editor →, never Save report. Open in editor opens the report editor over Reports with the drafted report, unsaved —
+  Save report there is its first write — and noddo AI open under "Opened from Chat". Back in the chat the card is one
+  line, "Opened in the report editor · 14:20", with Open again.
+- **Not built yet:** **Lifecycle templates (LT-01)** wait on the Lifecycle package (`DECISIONS.md` § "Lifecycle processes") — the template
   editor they open in is not built.
-- **Differs from the design:** the editor's noddo AI does not replay the chat's earlier messages above the divider, and
-  the chat does not show the prompts asked in the editor (`NEED_TO_DISCUSS.md` § 87). "On" sits in the card's footer
+- **Differs from the design:** the chat's earlier messages above the divider are its words only — the cards and blocks
+  stay in the chat. "On" sits in the card's footer
   beside the turned-on line, not after the name. The card has the kit's shadow, not a hairline. The editor's window
   keeps its own header and "Ask for a change" box, without the frame's spark and Save draft. The page sits under the
   demo company's banner.

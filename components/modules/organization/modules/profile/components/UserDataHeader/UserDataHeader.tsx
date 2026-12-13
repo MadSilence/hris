@@ -540,10 +540,12 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               ? t("profile.confidentialTermination.note", {
                 recordedBy: heldTermination.recordedBy.name,
                 name: firstName,
+                lastDay: shortDates.date(heldTermination.lastWorkingDay),
                 date: shortDates.date(heldTermination.effectiveOn),
               })
               : t("profile.confidentialTermination.noteNoRecorder", {
                 name: firstName,
+                lastDay: shortDates.date(heldTermination.lastWorkingDay),
                 date: shortDates.date(heldTermination.effectiveOn),
               })}
             {heldTermination.accessEnded ? ` ${t("profile.confidentialTermination.accessEnded")}` : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
@@ -63,7 +64,7 @@ export function LifecycleTemplatesContainer({ type }: Props) {
 
   const run = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>) => {
     const res = await result;
-    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("shared.somethingWentWrong");
+    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? fallbackErrorMessage();
     await invalidate();
     return null;
   };

@@ -82,7 +82,7 @@ describe("CreateOfficeModal", () => {
     renderModal();
 
     expect(
-      screen.getByRole("heading", { name: /create office/i }),
+      screen.getByRole("heading", { name: /add office/i }),
     ).toBeInTheDocument();
 
     expect(
@@ -96,7 +96,7 @@ describe("CreateOfficeModal", () => {
     renderModal({ isOpen: false });
 
     expect(
-      screen.queryByRole("heading", { name: /create office/i }),
+      screen.queryByRole("heading", { name: /add office/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -185,7 +185,7 @@ describe("CreateOfficeModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
 
     expect(
-      screen.getByRole("heading", { name: /create office/i }),
+      screen.getByRole("heading", { name: /add office/i }),
     ).toBeInTheDocument();
 
     expect(

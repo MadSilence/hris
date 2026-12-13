@@ -1,6 +1,42 @@
-import { renderHook } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { withTestLocale } from "@/test/nextIntl";
-import { exportFacts, failureSentence, useSourceLabel } from "./LogsTable";
+import type { ActivityLogEntry } from "@/models/activityLog";
+import { exportFacts, failureSentence, LogsTable, useSourceLabel } from "./LogsTable";
+
+const chips: Array<{ name: string; avatarUrl?: string | null }> = [];
+jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
+  __esModule: true,
+  default: (props: { name: string; avatarUrl?: string | null }) => {
+    chips.push(props);
+    return null;
+  },
+}));
+
+const entry = (over: Partial<ActivityLogEntry>): ActivityLogEntry => ({
+  id: "r1", createdAt: "2026-12-01T09:00:00", module: null, action: "USER_UPDATED", actionLabel: "Updated a person",
+  verb: null, actorUserId: null, actorName: null, actorRole: null, actorType: "USER", source: null,
+  impersonatedBy: null, objectType: null, objectId: null, objectName: null, targetUserId: null, targetUserName: null,
+  ipAddress: null, userAgent: null, traceId: null, metadata: null, ...over,
+});
+
+describe("LogsTable people", () => {
+  it("shows the actor's and the person's photos rather than their initials", () => {
+    chips.length = 0;
+    render(
+      <LogsTable
+        items={[entry({
+          actorUserId: "a", actorName: "Anna Smith", actorAvatarUrl: "/uploads/anna.png",
+          targetUserId: "b", targetUserName: "Boris Ivanov", targetAvatarUrl: "/uploads/boris.png",
+        })]}
+        isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
+      />,
+    );
+    expect(chips).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "Anna Smith", avatarUrl: "/uploads/anna.png" }),
+      expect.objectContaining({ name: "Boris Ivanov", avatarUrl: "/uploads/boris.png" }),
+    ]));
+  });
+});
 
 describe("exportFacts", () => {
   it("reads an export's format, its main rows and the other sheets in file order", () => {

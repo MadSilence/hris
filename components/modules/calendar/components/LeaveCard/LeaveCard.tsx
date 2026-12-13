@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { useShortDates } from "@/lib/date";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { useLeaveName } from "@/components/modules/calendar/components/LeavePill/LeavePill";
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
@@ -37,6 +37,7 @@ type Props = {
  */
 export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, shortBalance }) => {
   const t = useTranslations("calendar");
+  const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const name = useLeaveName()(absence);
   const spanText = useLeaveSpanText();

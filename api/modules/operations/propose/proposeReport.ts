@@ -4,7 +4,7 @@ import { proposing } from "./proposing";
 
 export const proposeReport = proposing(reportKind, {
   description:
-    "Proposes saving a report under a name, and shows it as a card with a few of its figures. Nothing is saved until the person presses Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
+    "Proposes saving a report under a name, and shows it as a card with a few of its figures. The person opens it in the report editor and saves it there — never say Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
   inputSchema: {
     type: "object",
     properties: {

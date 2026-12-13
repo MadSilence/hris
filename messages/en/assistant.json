@@ -6,6 +6,7 @@
     "shortcutPc": "Ctrl J"
   },
   "panel": {
+    "earlierYou": "You",
     "label": "noddo",
     "newChat": "New chat",
     "yourChats": "Your chats",
@@ -369,6 +370,7 @@
       "orgChart": "Open org chart",
       "people": "Open in People"
     },
+    "picked": "{shown} of {total}",
     "showAll": "Show all {count} in People",
     "hidden": "{count, plural, one {# more you can’t see} other {# more you can’t see}}",
     "person": {
@@ -480,6 +482,9 @@
         "save": "Report saved",
         "apply": "Applied"
       },
+      "openInEditor": "Open in editor",
+      "openedInEditor": "Opened in the report editor",
+      "openAgain": "Open again",
       "dismiss": "Dismiss",
       "dismissed": "Dismissed — nothing was sent",
       "failed": "We couldn’t do it: {reason} Nothing was changed.",

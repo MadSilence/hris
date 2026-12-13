@@ -257,13 +257,14 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
     return localGroups
       .map((group) => {
         const groupMatches = group.name.toLowerCase().includes(needle);
-        const attributes = groupMatches
-          ? group.attributes
-          : (group.attributes ?? []).filter(
-              (attr) =>
-                attr.name.toLowerCase().includes(needle) ||
-                tSettings(attributeTypeLabelKey(attr.type)).toLowerCase().includes(needle),
-            );
+        const matching = (group.attributes ?? []).filter(
+          (attr) =>
+            attr.name.toLowerCase().includes(needle) ||
+            tSettings(attributeTypeLabelKey(attr.type)).toLowerCase().includes(needle),
+        );
+        // A section's name matching lists its whole content only when none of its fields match on their own: a
+        // search for "Office" in a section named after offices must not list its Date of birth.
+        const attributes = matching.length > 0 || !groupMatches ? matching : group.attributes;
 
         return { ...group, attributes };
       })

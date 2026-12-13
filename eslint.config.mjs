@@ -20,6 +20,8 @@ const eslintConfig = [
       "build/**",
       "coverage/**",
       "next-env.d.ts",
+      // The designers' own measuring scripts arrive with each round; they run in Node, outside the app.
+      "design/handoffs/**/tools/**",
     ],
   },
   {

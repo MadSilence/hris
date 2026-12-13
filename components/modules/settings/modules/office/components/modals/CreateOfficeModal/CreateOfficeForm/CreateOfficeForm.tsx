@@ -359,7 +359,7 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
         </Button>
 
         <Button type="submit" disabled={isLoading}>
-          {tCommon("actions.create")}
+          {tCommon("actions.add")}
         </Button>
       </DialogFooter>
     </form>

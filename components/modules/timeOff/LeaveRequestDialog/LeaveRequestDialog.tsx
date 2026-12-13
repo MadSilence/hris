@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { TimeOffDecisionContext, TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffRequestStatus, type TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
@@ -142,6 +142,7 @@ const LeaveRequestBody: React.FC<{
   onBack?: () => void;
 }> = ({ requestId, onClose, onBack }) => {
   const t = useTranslations("leave");
+  const { format: formatDayAmount } = useDayAmount();
   const tCalendar = useTranslations("calendar");
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();

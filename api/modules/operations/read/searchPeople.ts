@@ -1,3 +1,4 @@
+import { withDepartmentBranches } from "./departmentBranches";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import { LIST_LIMIT, type Operation } from "../operation";
@@ -42,7 +43,7 @@ export const searchPeople: Operation<Args> = {
           type: "string",
           maxLength: 500,
           description:
-            "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte, is_empty, is_not_empty. A reference field (manager, office, team, department, job) takes ids, never names. is_empty and is_not_empty take no value: people without a manager is sys:manager:is_empty.",
+            "A filter as field:op:value[,value…], e.g. sys:office:in:<id>,<id>. op is one of eq, neq, contains, starts_with, in, has_any, not_in, not_has_any, before, after, between (two values), gt, gte, lt, lte, is_empty, is_not_empty. A reference field (manager, office, team, department, job) takes ids, never names. A department means it and every department under it. is_empty and is_not_empty take no value: people without a manager is sys:manager:is_empty.",
         },
       },
       sortField: { type: "string", maxLength: 100 },
@@ -60,11 +61,12 @@ export const searchPeople: Operation<Args> = {
     const problem = filterProblem(filters);
     if (problem) return problem;
     const selected = args.fields?.length ? args.fields : DEFAULT_FIELDS;
+    const applied = filters.length ? await withDepartmentBranches(filters.map((f) => f.filter as FilterDTO)) : null;
     const request: UsersSearchRequest = {
       limit: LIST_LIMIT,
       q: args.query ?? null,
       selectedFields: selected,
-      filters: filters.length ? filters.map((f) => f.filter as FilterDTO) : null,
+      filters: applied,
       sortField: args.sortField ?? null,
       sortDir: args.sortDir ?? null,
       ...(args.includeNotStarted ? { drafts: "INCLUDE" as const } : {}),
@@ -86,7 +88,8 @@ export const searchPeople: Operation<Args> = {
       // The face is for the drawn answer; the loop keeps it from the model.
       return { id: item.id, name: displayName(item), avatarUrl: item.avatarUrl ?? null, ...values };
     });
-    return { people, total: count.count, truncated: count.count > people.length };
+    // The answer's "Open in People" shows the same people: a department there is its branch too.
+    return { people, total: count.count, truncated: count.count > people.length, ...(applied ? { appliedFilters: applied } : {}) };
   },
 };
 

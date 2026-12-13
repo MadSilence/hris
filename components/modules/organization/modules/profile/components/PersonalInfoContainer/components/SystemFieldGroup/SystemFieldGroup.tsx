@@ -214,6 +214,7 @@ export const SystemFieldGroup: React.FC<Props> = ({
         return (
           <ReferenceSelect
             source="jobs"
+            held={user.jobId ? { id: user.jobId, name: user.jobName ?? "" } : null}
             value={d.jobId}
             onChange={(jobId) => set({ jobId })}
           />
@@ -222,6 +223,7 @@ export const SystemFieldGroup: React.FC<Props> = ({
         return (
           <ReferenceSelect
             source="offices"
+            held={user.office}
             value={d.officeId}
             onChange={(officeId) => set({ officeId })}
           />
@@ -230,6 +232,7 @@ export const SystemFieldGroup: React.FC<Props> = ({
         return (
           <ReferenceSelect
             source="legalEntities"
+            held={user.legalEntity}
             value={d.legalEntityId}
             onChange={(legalEntityId) => set({ legalEntityId })}
           />
@@ -286,17 +289,21 @@ export const SystemFieldGroup: React.FC<Props> = ({
 /** Picker for a single-valued reference, backed by the shared catalogue hook. */
 const ReferenceSelect: React.FC<{
   source: ReferenceValueSource;
+  /** What the person holds now. An archived one is no longer offered, yet they keep it, so it stays pickable. */
+  held?: { id: string; name: string } | null;
   value: string;
   onChange: (value: string) => void;
-}> = ({ source, value, onChange }) => {
+}> = ({ source, held, value, onChange }) => {
   const tCommon = useTranslations("common");
   const { options, isLoading } = useReferenceOptions(source);
+  const offered = options.map((option) => ({ value: option.id, label: option.label }));
+  if (held && !offered.some((o) => o.value === held.id)) offered.push({ value: held.id, label: held.name });
 
   return (
     <SearchableSelect
       options={[
         { value: NONE, label: tCommon(NONE_LABEL_KEY) },
-        ...options.map((option) => ({ value: option.id, label: option.label })),
+        ...offered,
       ]}
       value={value || null}
       onChange={(v) => onChange(v ?? NONE)}

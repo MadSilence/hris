@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, FormEvent, useState } from "react";
+import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FolderAddIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -31,6 +31,7 @@ export interface MoveDocumentFormProps {
   onSubmitAction: (values: MoveDocumentFormValues) => void | Promise<void>;
   /** "New folder" on the left of the footer; absent for a reader who may not make one. */
   onNewFolderAction?: () => void;
+  onDirtyChangeAction?: (isDirty: boolean) => void;
 }
 
 const ROOT_FOLDER_ID = "root";
@@ -46,11 +47,16 @@ export const MoveDocumentForm: FC<MoveDocumentFormProps> = ({
   onCancelAction,
   onSubmitAction,
   onNewFolderAction,
+  onDirtyChangeAction,
 }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const current = currentFolderId ?? ROOT_FOLDER_ID;
   const [picked, setPicked] = useState(current);
+
+  useEffect(() => {
+    onDirtyChangeAction?.(picked !== current);
+  }, [picked, current, onDirtyChangeAction]);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

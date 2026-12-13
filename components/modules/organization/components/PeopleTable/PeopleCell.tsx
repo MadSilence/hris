@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAttributeNumber } from "@/models/attribute/formatAttributeNumber";
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -212,7 +213,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
       return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label={meta.label ?? colId} />;
     case "NUMBER": {
       const n = typeof val === "number" ? val : Number(val);
-      return val == null || Number.isNaN(n) ? null : <Text value={Intl.NumberFormat(locale).format(n)} />;
+      return val == null || Number.isNaN(n) ? null : <Text value={formatAttributeNumber(n, meta?.decScale, locale)} />;
     }
     case "DATE":
       return date(typeof val === "string" ? val : null);

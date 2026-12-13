@@ -91,7 +91,6 @@
     "field": "Поле",
     "file": "Файл",
     "selectPlaceholder": "Выберите…",
-    "somethingWentWrong": "Что-то пошло не так.",
     "done": "Выполнено",
     "doneBy": "Исполнитель",
     "kind": "Вид",
@@ -147,7 +146,7 @@
     "columnPerson": "Сотрудник",
     "columnProcess": "Процесс",
     "columnStarts": "Начало",
-    "columnManager": "Руководитель онбординга",
+    "columnManager": "Руководитель процесса",
     "columnTasks": "Задачи",
     "dueCount": "Просрочено: {count}"
   },

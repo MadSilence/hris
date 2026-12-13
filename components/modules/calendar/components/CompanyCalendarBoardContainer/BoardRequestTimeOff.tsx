@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/desact/dialog";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { ForbiddenError } from "@/components/clients/exceptions";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -57,7 +58,7 @@ export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
             <DialogTitle>{t("request.title")}</DialogTitle>
             <DialogDescription>
               {isError
-                ? t("boardRequest.loadFailed", { name: request.name })
+                ? t(error instanceof ForbiddenError ? "boardRequest.noAccess" : "boardRequest.loadFailed", { name: request.name })
                 : t("boardRequest.noPolicy", { name: request.name })}
             </DialogDescription>
           </DialogHeader>

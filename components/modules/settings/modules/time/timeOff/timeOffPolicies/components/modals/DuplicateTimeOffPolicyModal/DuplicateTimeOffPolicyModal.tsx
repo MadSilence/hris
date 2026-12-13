@@ -1,5 +1,6 @@
 "use client";
 
+import { freeCopyName } from "@/lib/copyName";
 import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
@@ -14,6 +15,8 @@ export interface DuplicateTimeOffPolicyModalProps {
   isLoading?: boolean;
   /** The policy being copied; the copy's name starts as "<its name> (copy)". */
   sourceName?: string;
+  /** Names its siblings already have: the offered name is the first copy name that is free. */
+  takenNames?: string[];
   errorMessage?: string | null;
   onCancelAction: () => void;
   onConfirmAction: (name: string) => void;
@@ -24,13 +27,14 @@ export const DuplicateTimeOffPolicyModal: FC<DuplicateTimeOffPolicyModalProps> =
   isOpen,
   isLoading = false,
   sourceName,
+  takenNames = [],
   errorMessage,
   onCancelAction,
   onConfirmAction,
 }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
-  const initial = sourceName ? t("policies.duplicate.copyName", { name: sourceName }) : "";
+  const initial = sourceName ? freeCopyName(t("policies.duplicate.copyName", { name: sourceName }), takenNames) : "";
   const [name, setName] = useState(initial);
   const [tried, setTried] = useState(false);
 

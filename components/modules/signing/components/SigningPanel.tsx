@@ -21,7 +21,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StepList, type StepListState, type StepListTone } from "@/components/ui/StepList";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
-import { useDisplayLocale, useShortDates, useTimeFormatter } from "@/lib/date";
+import { useDisplayLocale, useShortDates, useTimeFormatter, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { EnvelopeDTO, EnvelopeSignerDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import { cancelSigningAction, remindSigningAction } from "../actions";
@@ -96,8 +96,8 @@ export function SigningPanel({
   const [reminding, setReminding] = React.useState(false);
   const history = useSigningHistory(view === "history" || envelope.status === "CANCELLED" ? envelope.sourceDocumentId : null);
 
-  const sent = new Date(envelope.sentAt).getTime();
-  const due = new Date(envelope.expiresAt).getTime();
+  const sent = parseMoment(envelope.sentAt).getTime();
+  const due = parseMoment(envelope.expiresAt).getTime();
   const now = Date.now();
   const daysLeft = Math.max(0, Math.ceil((due - now) / DAY));
   const share = Math.min(1, Math.max(0, (now - sent) / Math.max(1, due - sent)));

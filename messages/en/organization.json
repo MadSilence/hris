@@ -48,8 +48,7 @@
     },
     "saveBar": {
       "region": "Unsaved changes",
-      "count": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
-      "failed": "Failed to save changes."
+      "count": "{count, plural, one {# unsaved change} other {# unsaved changes}}"
     },
     "system": {
       "firstName": "First name",
@@ -249,7 +248,8 @@
       "aColleague": "A colleague",
       "tasksTitle": "Tasks assigned to them ({count})",
       "taskItem": "{title} · for {name}",
-      "tasksHint": "Unchosen, each goes to its onboarding manager.",
+      "tasksHint": "Unchosen, a task in a process goes to that process's manager, any other to {name}'s manager.",
+      "tasksHintTo": "Unchosen, {count, plural, one {it goes} other {they go}} to {assignee}.",
       "policiesTitle": "Leave policies naming them ({count})",
       "policyItem": "{policy} · step {step}",
       "aPolicy": "A policy",
@@ -436,8 +436,8 @@
       "done": "Invitation canceled"
     },
     "confidentialTermination": {
-      "note": "Recorded in confidence by {recordedBy}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date} at the latest.",
-      "noteNoRecorder": "Recorded in confidence. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date} at the latest.",
+      "note": "Recorded in confidence by {recordedBy}, last day {lastDay}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date}, the day after, at the latest.",
+      "noteNoRecorder": "Recorded in confidence, last day {lastDay}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date}, the day after, at the latest.",
       "accessEnded": "Sign-in ended when it was recorded."
     },
     "announceTermination": {
@@ -671,7 +671,7 @@
     "value": "Value",
     "confirmStatus": "This changes the status of {target} to <b>{status}</b>. Click Confirm to proceed.",
     "backToSelection": "Back to selection",
-    "applyAllowed": "Apply to {count} allowed",
+    "applyAllowed": "Apply to {count, plural, one {# allowed person} other {# allowed people}}",
     "selectStatus": "Select status",
     "selectValue": "Select value",
     "selectRole": "Select role",

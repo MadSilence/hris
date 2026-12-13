@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { readReportDraft } from "@/lib/reportDraftHandoff";
 import { useReportTemplates } from "../hooks";
 import { useReadyReports } from "../ready";
 import { ReportWindowProvider, useReportWindow } from "../window";
@@ -19,7 +21,47 @@ export const ReportsWorkspace: React.FC<{ children: React.ReactNode }> = ({ chil
     <ReportWindowProvider onEdit={canMake ? setEditing : undefined}>
       {children}
       <EditHost id={editing} onDone={() => setEditing(null)} />
+      <DraftHost />
     </ReportWindowProvider>
+  );
+};
+
+/**
+ * `?draft=`: a report drafted in the chat, opened in the editor unsaved. Saving it opens the report saved; closing
+ * leaves Reports as it was.
+ */
+const DraftHost: React.FC = () => {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const control = useReportWindow();
+  const key = params.get("draft");
+  const savedAs = React.useRef<string | null>(null);
+  const source: EditorSource | null = React.useMemo(() => {
+    if (!key) return null;
+    const draft = readReportDraft(key);
+    return draft ? { kind: "drafted", key, ...draft } : null;
+  }, [key]);
+  return (
+    <ReportEditor
+      open={source !== null}
+      source={source}
+      onSaved={(saved) => {
+        savedAs.current = saved;
+      }}
+      onClose={() => {
+        const back = savedAs.current;
+        savedAs.current = null;
+        if (!back) {
+          router.replace(pathname);
+          return;
+        }
+        // Synchronously, before the report window remembers where to go back to: router.replace lands later, and the
+        // window would return to the drafted address and open the draft again.
+        window.history.replaceState(null, "", pathname);
+        control?.open(back);
+      }}
+    />
   );
 };
 

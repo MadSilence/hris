@@ -1,11 +1,13 @@
 export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState, useWithheldPage } from "./state/AssistantProvider";
 export { useChatSession } from "./state/useChatSession";
+export { useChatEcho, type EchoLine } from "./state/useChatEcho";
 export { useAssistantAbsent, useAssistantShown } from "./state/useAssistantStatus";
 export { AiPanel } from "./panel/AiPanel";
 export { AiEdgeTab } from "./panel/AiEdgeTab";
 export { AiField, AttachButton, MicButton, ContextChip, FileChip, useAiFieldState, useControlledAiFieldState, VoiceControls, type AiFieldSize } from "./field/AiField";
 export { useVoice } from "./field/useVoice";
 export { ChatThread } from "./chat/ChatThread";
+export { EarlierLines } from "./chat/EarlierLines";
 export { AnswerActions } from "./chat/MessageViews";
 export { AgentDraftCard, KindMark } from "./chat/AgentDraftCard";
 export { useContextLabel, useIdeas, usePageName } from "./chat/contextWords";

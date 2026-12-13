@@ -131,6 +131,20 @@
     "max": "Наибольшее"
   },
   "fieldMeasure": "{field}, {aggregate}",
+  "columnMeasures": {
+    "count": "Люди",
+    "share": "Доля",
+    "active_share": "Остались",
+    "bradford_factor": "Фактор Брэдфорда",
+    "pending_requests": "Заявки, ждущие решения",
+    "people_away": "Отсутствуют",
+    "avg_final_rating": "Итоговая оценка, в среднем",
+    "avg_manager_rating": "Оценка руководителя, в среднем",
+    "reviews_shared": "Показанные оценки",
+    "avg_hourly_rate": "Часовая ставка, в среднем",
+    "avg_raise_percent": "Повышение, в среднем"
+  },
+  "periodColumn": "Дата",
   "fields": {
     "department": "Отдел",
     "team": "Команда",

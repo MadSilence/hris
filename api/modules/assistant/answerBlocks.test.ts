@@ -6,6 +6,19 @@ import { blocksFor, partialOf, type ToolRun } from "./answerBlocks";
 const ctx = { personId: "me", today: "2026-12-10" };
 
 describe("an answer's blocks", () => {
+  it("opens People on the people the search found: a department there is its branch, as the search took it", () => {
+    const branch = [{ field: "sys:department", op: "in_subtree", values: ["eng"], value: null }];
+    const runs: ToolRun[] = [
+      {
+        name: "search_people",
+        input: { filters: ["sys:department in eng"] },
+        value: { people: [{ id: "p1", name: "Anna Lee" }], total: 24, truncated: true, appliedFilters: branch },
+      },
+    ];
+    const [block] = blocksFor({ blocks: [{ source: "search_people" }] }, runs, ctx);
+    expect(block).toMatchObject({ place: { kind: "people", href: `/organization/people?f=${encodeURIComponent(JSON.stringify(branch))}` } });
+  });
+
   it("draws a person's requests with their name from the search that found them, and counts a withheld one", () => {
     const runs: ToolRun[] = [
       { name: "search_people", input: {}, value: { people: [{ id: "p1", name: "Anna Lee", avatarUrl: "https://x/anna.png" }], total: 1, truncated: false } },

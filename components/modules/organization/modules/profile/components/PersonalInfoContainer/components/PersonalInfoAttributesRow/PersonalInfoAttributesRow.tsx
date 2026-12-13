@@ -1,4 +1,5 @@
 import * as React from "react";
+import { formatAttributeNumber } from "@/models/attribute/formatAttributeNumber";
 import { useTranslations } from "next-intl";
 import { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute/AttributeType";
@@ -11,7 +12,7 @@ import {
   parsePersonValue,
 } from "@/models/attribute/attributeValue";
 import { rowLayout } from "./rowLayout";
-import { type DateFormatter, useDateFormatter, useDisplayLanguage } from "@/lib/date";
+import { type DateFormatter, useDateFormatter, useDisplayLanguage, useDisplayLocale } from "@/lib/date";
 import {
   UserPickerField,
   type PickedUser,
@@ -26,6 +27,7 @@ import {
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Textarea } from "@/components/desact/textarea";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
@@ -115,6 +117,7 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   const language = useDisplayLanguage();
+  const locale = useDisplayLocale();
   const t = attribute.type;
 
   if (
@@ -200,9 +203,7 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
     case AttributeType.NUMBER: {
       const n = Number(rawValue);
       if (!Number.isFinite(n)) return <span>{String(rawValue)}</span>;
-      // `decScale` decides how the value reads as well as where it is stored: a salary declared to two decimals
-      // reads 1200.50, not 1200.5.
-      return <span>{attribute.decScale != null ? n.toFixed(attribute.decScale) : String(n)}</span>;
+      return <span>{formatAttributeNumber(n, attribute.decScale, locale)}</span>;
     }
 
     case AttributeType.CHECKBOX:
@@ -256,31 +257,26 @@ function EditValue({
     case AttributeType.URL:
     case AttributeType.EMAIL:
     case AttributeType.PHONE:
-    case AttributeType.NUMBER: {
-      const isNum = t === AttributeType.NUMBER;
       return (
         <Input
-          type={
-            isNum
-              ? "number"
-              : t === AttributeType.EMAIL
-                ? "email"
-                : t === AttributeType.PHONE
-                  ? "tel"
-                  : "text"
-          }
+          type={t === AttributeType.EMAIL ? "email" : t === AttributeType.PHONE ? "tel" : "text"}
           value={rawValue == null ? "" : String(rawValue)}
           placeholder={attribute.defaultValue ?? undefined}
           onChange={(e) => onChange(e.target.value)}
-          min={isNum ? attribute.minValue ?? undefined : undefined}
-          max={isNum ? attribute.maxValue ?? undefined : undefined}
-          step={isNum ? (attribute.decScale != null ? String(Math.pow(10, -attribute.decScale)) : "1") : undefined}
-          minLength={!isNum ? attribute.minLength ?? undefined : undefined}
-          maxLength={!isNum ? attribute.maxLength ?? undefined : undefined}
-          pattern={!isNum ? attribute.regex ?? undefined : undefined}
+          minLength={attribute.minLength ?? undefined}
+          maxLength={attribute.maxLength ?? undefined}
+          pattern={attribute.regex ?? undefined}
         />
       );
-    }
+
+    case AttributeType.NUMBER:
+      return (
+        <DecimalInput
+          value={rawValue == null ? "" : String(rawValue)}
+          placeholder={attribute.defaultValue ?? undefined}
+          onValueChange={onChange}
+        />
+      );
 
     case AttributeType.LONG_TEXT:
       return (

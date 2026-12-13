@@ -80,6 +80,21 @@ describe("picked days that already have hours", () => {
   });
 });
 
+const fromField = () => document.querySelector('label[for="attendance-log-from-0"]')?.parentElement ?? null;
+
+describe("a refused write", () => {
+  it("puts an overlap under From, not in the form's line", () => {
+    render(logFace({ error: { message: "This overlaps time already logged.", onFrom: true } }));
+    const line = screen.getByText("This overlaps time already logged.");
+    expect(fromField()).toContainElement(line);
+  });
+
+  it("keeps any other refusal in the form's line", () => {
+    render(logFace({ error: { message: "Could not save." } }));
+    expect(fromField()).not.toContainElement(screen.getByText("Could not save."));
+  });
+});
+
 describe("copying a day", () => {
   const source = { ...day("2026-11-17"), loggedMinutes: 480, entries: [entry("2026-11-17", "09:00", "13:00", 240), entry("2026-11-17", "13:30", "17:30", 240)] };
   const copyFace = (replace: boolean) => (

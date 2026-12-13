@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, FormEvent, useCallback, useMemo } from "react";
+import { FC, FormEvent, useCallback, useEffect, useMemo } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { useTranslations } from "next-intl";
@@ -33,6 +33,7 @@ export interface UpsertRoleNameFormProps {
   submitText: string;
   onCancelAction: () => void;
   onSubmitAction: (values: UpsertRoleNameFormValues) => void | Promise<void>;
+  onDirtyChangeAction?: (isDirty: boolean) => void;
 }
 
 const buildSchema = (takenNames: string[], t: ReturnType<typeof useTranslations<"settings">>) => {
@@ -63,6 +64,7 @@ export const UpsertRoleNameForm: FC<UpsertRoleNameFormProps> = ({
   submitText,
   onCancelAction,
   onSubmitAction,
+  onDirtyChangeAction,
 }) => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
@@ -94,6 +96,13 @@ export const UpsertRoleNameForm: FC<UpsertRoleNameFormProps> = ({
     blockUnchanged
     && formik.values.name.trim() === initialName.trim()
     && (formik.values.description ?? "").trim() === initialDescription.trim();
+
+  const dirty =
+    formik.values.name.trim() !== initialName.trim()
+    || (formik.values.description ?? "").trim() !== initialDescription.trim();
+  useEffect(() => {
+    onDirtyChangeAction?.(dirty);
+  }, [dirty, onDirtyChangeAction]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

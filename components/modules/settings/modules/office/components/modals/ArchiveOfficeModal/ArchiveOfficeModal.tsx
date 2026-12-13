@@ -2,23 +2,17 @@
 
 import { useTranslations } from "next-intl";
 import React from "react";
-import { Archive02Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/desact/dialog";
-import { Button } from "@/components/desact/button";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { Office } from "@/models/office";
 import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
+import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
+import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
 
 type Props = {
   isOpen: boolean;
   isLoading?: boolean;
+  /** A refusal of the archive, shown inside the dialog, which stays open. */
+  errorMessage?: string | null;
   office: Office;
   onConfirmAction: (strategy: AssignedUsersStrategy) => void;
   onRequestCloseAction: () => void;
@@ -27,6 +21,7 @@ type Props = {
 export const ArchiveOfficeModal: React.FC<Props> = ({
   isOpen,
   isLoading = false,
+  errorMessage,
   office,
   onConfirmAction,
   onRequestCloseAction,
@@ -35,35 +30,26 @@ export const ArchiveOfficeModal: React.FC<Props> = ({
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
   const count = office?.assignedUsersCount ?? 0;
+  // Archiving pauses the flows acting on the office, as deleting does; the delete's impact names them.
+  const impact = useDetachedPeopleImpact("offices", office?.id ?? null, isOpen);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onRequestCloseAction()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Icon icon={Archive02Icon} />
-            {tPlaces("archiveTitle", { name: office?.name ?? "" })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("archive.description")}
-          </DialogDescription>
-        </DialogHeader>
-
-        {count > 0 && (
-          <p className="text-body text-tertiary">
-            {t("archive.assignedNote", { count })}
-          </p>
-        )}
-
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => !isLoading && onRequestCloseAction()} disabled={isLoading}>
-            {tCommon("actions.cancel")}
-          </Button>
-          <Button type="button" onClick={() => !isLoading && onConfirmAction("KEEP")} disabled={isLoading}>
-            {isLoading ? tPlaces("archiving") : tCommon("actions.archive")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmActionModal
+      isOpen={isOpen}
+      title={tPlaces("archiveTitle", { name: office?.name ?? "" })}
+      description={t("archive.description")}
+      confirmLabel={tCommon("actions.archive")}
+      isLoading={isLoading}
+      errorMessage={errorMessage}
+      onConfirmAction={() => onConfirmAction("KEEP")}
+      onCancelAction={onRequestCloseAction}
+    >
+      {count > 0 && (
+        <p className="text-body text-tertiary">
+          {t("archive.assignedNote", { count })}
+        </p>
+      )}
+      <AssignmentRulesNotice automations={impact.data?.automations} className="m-0 text-body text-tertiary" />
+    </ConfirmActionModal>
   );
 };

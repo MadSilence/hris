@@ -106,10 +106,12 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   }
 
   const data: ChartData | null = "data" in chart ? chart.data : null;
-  const axisLabel = result.columns.find((c) => c.kind === "DIMENSION")?.label ?? "";
+  const axisColumn = result.columns.find((c) => c.kind === "DIMENSION");
+  const axisLabel = axisColumn ? measureLabel(axisColumn) : "";
 
   if (data && (chart.kind === "MULTI_LINE" || chart.kind === "HEAT_MAP")) {
-    const seriesLabel = result.columns.filter((c) => c.kind === "DIMENSION").find((c) => c.label !== axisLabel)?.label ?? "";
+    const seriesColumn = result.columns.filter((c) => c.kind === "DIMENSION").find((c) => c !== axisColumn);
+    const seriesLabel = seriesColumn ? measureLabel(seriesColumn) : "";
     const firstAt = 0;
     const lastAt = data.categories.length - 1;
     if (chart.kind === "MULTI_LINE") {
@@ -223,7 +225,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   });
 
   const headers = [
-    ...dims.map((d) => d.label),
+    ...dims.map((d) => measureLabel(d)),
     ...measures.map((m) => measureLabel(m)),
     ...(withShare ? [tc("share")] : []),
     ...(hasCompare ? [compareHeader] : []),

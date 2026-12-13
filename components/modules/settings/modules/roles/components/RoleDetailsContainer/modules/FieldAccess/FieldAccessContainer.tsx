@@ -13,6 +13,8 @@ import { useAttributeGroups } from "@/components/modules/settings/modules/attrib
 import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
 import { useRoleFieldAccess } from "@/components/modules/settings/modules/roles/hooks/useRoleFieldAccess";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import {
   buildFieldAccessBody,
   buildFieldAccessPayload,
@@ -96,6 +98,7 @@ export default function FieldAccessContainer({ roleId }: { roleId: string }) {
   const error = fieldsError ?? accessError;
   const allExpanded = openGroups.length > 0;
   const showActions = !readOnly && isDirty;
+  const leaveGuard = useUnsavedChangesGuard(!readOnly && isDirty);
 
   const handleChange = (fieldId: string, scope: FieldScope, level: FieldActionLevel) => {
     setDraft((current) => ({
@@ -186,6 +189,12 @@ export default function FieldAccessContainer({ roleId }: { roleId: string }) {
         changes={changes}
         onCancelAction={() => setReviewOpen(false)}
         onConfirmAction={handleSave}
+      />
+
+      <ConfirmCancelModal
+        isOpen={leaveGuard.pendingHref !== null}
+        onCancelAction={leaveGuard.stay}
+        onConfirmAction={leaveGuard.leave}
       />
     </Card>
   );

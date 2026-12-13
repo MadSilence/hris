@@ -8,6 +8,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { useCreateDepartment } from "@/components/modules/settings/modules/departments/hooks/useCreateDepartment/useCreateDepartment";
@@ -80,78 +81,97 @@ export function CreateDepartmentModal({ open, onClose, parentOptions, defaultPar
   const activeOptions = parentOptions.filter((d) => d.status === "ACTIVE");
   const busy = createDepartment.isPending;
 
-  return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("create.title")}</DialogTitle>
-        </DialogHeader>
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const dirty = formik.dirty || lead !== null;
+  const requestClose = () => {
+    if (createDepartment.isPending) return;
+    if (dirty) setConfirmDiscardOpen(true);
+    else onClose();
+  };
 
-        <div className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <RequiredLabel htmlFor="dept-name" required>{tCommon("fields.name")}</RequiredLabel>
-            <Input
-              id="dept-name"
-              name="name"
-              value={formik.values.name}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-            />
-            {formik.touched.name && formik.errors.name && (
-              <FieldError>{formik.errors.name}</FieldError>
+  return (
+    <>
+      <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
+        <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("create.title")}</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <RequiredLabel htmlFor="dept-name" required>{tCommon("fields.name")}</RequiredLabel>
+              <Input
+                id="dept-name"
+                name="name"
+                value={formik.values.name}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+              />
+              {formik.touched.name && formik.errors.name && (
+                <FieldError>{formik.errors.name}</FieldError>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dept-code">{tShared("code")}<OptionalMark /></Label>
+              <Input
+                id="dept-code"
+                name="code"
+                value={formik.values.code}
+                onChange={formik.handleChange}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dept-description">{tCommon("fields.description")}<OptionalMark /></Label>
+              <Input
+                id="dept-description"
+                name="description"
+                value={formik.values.description}
+                onChange={formik.handleChange}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dept-parent">{t("labels.parent")}</Label>
+              <SearchableSelect
+                id="dept-parent"
+                options={[{ value: ROOT_VALUE, label: tCommon("values.none") }, ...activeOptions.map((n) => ({ value: n.id, label: n.name }))]}
+                value={formik.values.parentId || ROOT_VALUE}
+                onChange={(v) => formik.setFieldValue("parentId", !v || v === ROOT_VALUE ? "" : v)}
+                clearable={false}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t("labels.lead")}<OptionalMark /></Label>
+              <UserPickerField value={lead} onChange={setLeadUser} placeholder={tShared("searchPerson")} />
+            </div>
+
+            {createDepartment.isError && (
+              <FormError message={(createDepartment.error as Error)?.message ?? tShared("errorOccurred")} />
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="dept-code">{tShared("code")}<OptionalMark /></Label>
-            <Input
-              id="dept-code"
-              name="code"
-              value={formik.values.code}
-              onChange={formik.handleChange}
-            />
-          </div>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
+              {tCommon("actions.cancel")}
+            </Button>
+            <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
+              {busy ? tShared("adding") : tCommon("actions.add")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="dept-description">{tCommon("fields.description")}<OptionalMark /></Label>
-            <Input
-              id="dept-description"
-              name="description"
-              value={formik.values.description}
-              onChange={formik.handleChange}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="dept-parent">{t("labels.parent")}</Label>
-            <SearchableSelect
-              id="dept-parent"
-              options={[{ value: ROOT_VALUE, label: tCommon("values.none") }, ...activeOptions.map((n) => ({ value: n.id, label: n.name }))]}
-              value={formik.values.parentId || ROOT_VALUE}
-              onChange={(v) => formik.setFieldValue("parentId", !v || v === ROOT_VALUE ? "" : v)}
-              clearable={false}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>{t("labels.lead")}<OptionalMark /></Label>
-            <UserPickerField value={lead} onChange={setLeadUser} placeholder={tShared("searchPerson")} />
-          </div>
-
-          {createDepartment.isError && (
-            <FormError message={(createDepartment.error as Error)?.message ?? tShared("errorOccurred")} />
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
-            {tCommon("actions.cancel")}
-          </Button>
-          <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
-            {busy ? tShared("adding") : tCommon("actions.add")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <ConfirmCancelModal
+        isOpen={confirmDiscardOpen}
+        onCancelAction={() => setConfirmDiscardOpen(false)}
+        onConfirmAction={() => {
+          setConfirmDiscardOpen(false);
+          onClose();
+        }}
+      />
+    </>
   );
 }

@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
   AiMagicIcon,
   Alert02Icon,
+  ArrowRight02Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Clock01Icon,
@@ -19,6 +21,7 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
+import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
 import { AnswerCard } from "./AnswerCard";
@@ -77,6 +80,8 @@ export const ActionCard: React.FC<{
   const [editing, setEditing] = React.useState(false);
   const [comment, setComment] = React.useState(block.edit?.kind === "comment" ? block.edit.text : "");
   const verb: ChangeVerb = block.verb ?? "apply";
+  const router = useRouter();
+  const report = block.edit?.kind === "report" ? block.edit : null;
   const expired = useExpired(createdAt, block.state === "draft" || block.state === "failed");
 
   const run = async (dismiss: boolean) => {
@@ -98,6 +103,21 @@ export const ActionCard: React.FC<{
     if (status === "APPLIED") onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo });
     else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
     else onChange({ ...block, state: "failed", failure: tDraft("stale") });
+  };
+
+  // A report is saved in its editor, never from the card: the proposal is withdrawn and the card keeps the draft, so
+  // it can open it again.
+  const openReport = () => {
+    if (!report) return;
+    const href = reportDraftHref(block.proposalId ?? block.id, {
+      name: report.name,
+      definition: report.definition,
+      conversationId: report.conversationId ?? null,
+    });
+    if (block.proposalId && !block.openedAt) void dismissProposalAction(block.proposalId);
+    onChange({ ...block, openedAt: block.openedAt ?? hhmm() });
+    onNavigate?.();
+    router.push(href);
   };
 
   // Sent through the request window instead: the draft is withdrawn so its own button cannot file it a second time.
@@ -122,6 +142,19 @@ export const ActionCard: React.FC<{
     );
   }
   if (block.state === "dismissed") return <p className="text-body text-secondary">{t("dismissed")}</p>;
+  if (report && block.openedAt) {
+    return (
+      <p className="flex flex-wrap items-center gap-2 text-body">
+        <Icon icon={CheckmarkCircle02Icon} size="md" className="shrink-0 text-success" />
+        <span className="font-medium text-primary">{t("openedInEditor")}</span>
+        <span className="text-tertiary">· {block.openedAt}</span>
+        <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={openReport}>
+          {t("openAgain")}
+          <Icon icon={ArrowRight02Icon} size="sm" />
+        </Button>
+      </p>
+    );
+  }
 
   const mainSecondary = verb === "decline";
   return (
@@ -220,10 +253,19 @@ export const ActionCard: React.FC<{
                 size="sm"
                 loading={busy}
                 className="gap-1.5"
-                onClick={() => void run(false)}
+                onClick={() => (report ? openReport() : void run(false))}
               >
-                <Icon icon={MAIN_ICON[verb]} size="sm" />
-                {block.state === "failed" ? t("tryAgain") : t(`button.${verb}`)}
+                {report ? (
+                  <>
+                    {t("openInEditor")}
+                    <Icon icon={ArrowRight02Icon} size="sm" />
+                  </>
+                ) : (
+                  <>
+                    <Icon icon={MAIN_ICON[verb]} size="sm" />
+                    {block.state === "failed" ? t("tryAgain") : t(`button.${verb}`)}
+                  </>
+                )}
               </Button>
             </span>
           </div>

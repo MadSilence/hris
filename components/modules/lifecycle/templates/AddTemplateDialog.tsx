@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -64,7 +65,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
       const res = await saveTemplateAction({ id: null, body: { type, name: name.trim(), description: null, items: [] } });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.fieldErrors?.name) setNameError(res.fieldErrors.name);
-        else setError(res.errorMessage ?? t("shared.somethingWentWrong"));
+        else setError(res.errorMessage ?? fallbackErrorMessage());
         return;
       }
       onAddedAction(res.data);

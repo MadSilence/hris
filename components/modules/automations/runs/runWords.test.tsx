@@ -1,8 +1,10 @@
+import * as React from "react";
 import { renderHook } from "@testing-library/react";
+import { CompanyDataContext, type CompanyDataContextValue } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun } from "@/models/automations";
 import { partialMock } from "@/test/types";
 import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
-import { parseReason, useRunWords } from "./runWords";
+import { dayIn, parseReason, useRunWords } from "./runWords";
 import { useVersionWords } from "./VersionsWindow";
 import { versionChanges } from "./versionSummary";
 
@@ -125,5 +127,35 @@ describe("a step skipped as its author chose", () => {
       "It failed and was skipped, as the step is set to: the run went on without it.",
     );
     expect(w.reason("DEPENDS_ON_SKIPPED")).toBe("It was skipped: the step it waits for was skipped.");
+  });
+});
+
+describe("a moment in the company's zone", () => {
+  const inZone = (timeZone: string | undefined) => {
+    const value = partialMock<CompanyDataContextValue>({
+      company: { id: "c", name: "Acme", subdomain: "acme", companyLogo: null, description: null, website: null, timeZone },
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <CompanyDataContext.Provider value={value}>{children}</CompanyDataContext.Provider>
+    );
+    return renderHook(() => useRunWords(), { wrapper }).result.current;
+  };
+
+  it("shows the time and the day as the company lives them, whatever the browser's zone", () => {
+    // 22:30 UTC: already the next morning in Tokyo, still the afternoon in Los Angeles.
+    expect(inZone("Asia/Tokyo").moment("2020-03-05T22:30:00")).toBe("6 Mar 2020, 07:30");
+    expect(inZone("America/Los_Angeles").moment("2020-03-05T22:30:00")).toBe("5 Mar 2020, 14:30");
+    expect(inZone("Asia/Tokyo").day("2020-03-05T22:30:00")).toBe("6 Mar 2020");
+  });
+
+  it("falls back to the browser's zone with no company, or a zone it does not know", () => {
+    expect(inZone("Not/AZone").moment("2020-03-05T22:30:00")).toBe(words().moment("2020-03-05T22:30:00"));
+    expect(inZone(undefined).moment("2020-03-05T22:30:00")).toBe(words().moment("2020-03-05T22:30:00"));
+  });
+
+  it("reads the calendar day of a moment in a zone", () => {
+    const moment = new Date("2020-03-05T22:30:00Z");
+    expect(dayIn(moment, "Asia/Tokyo")).toBe("2020-03-06");
+    expect(dayIn(moment, "America/Los_Angeles")).toBe("2020-03-05");
   });
 });

@@ -27,7 +27,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
 import { dateToISO, useShortDates } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffBalanceTransactionType, type EmployeeTimeOffBalanceTransactionDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
@@ -73,6 +73,7 @@ export const BalanceHistoryDialog: FC<{
   onClose: () => void;
 }> = ({ userId, policy, balances, current, requests, canAdjust, firstName, onClose }) => {
   const t = useTranslations("leave");
+  const { format: formatDayAmount } = useDayAmount();
   const tCalendar = useTranslations("calendar");
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();

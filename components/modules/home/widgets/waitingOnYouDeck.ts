@@ -4,6 +4,7 @@ import type { AutomationsWeekRun } from "@/models/home";
 import type { AgreementRow } from "@/models/hub";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import type { WaitingHours } from "@/models/notifications/WaitingOnMe";
+import { momentDay } from "@/lib/date";
 
 /**
  * One card of *Waiting on you*: leave, its cancellations and an automation's approval to **decide**; tasks and review
@@ -62,7 +63,7 @@ const dueOf = (card: DeckCard): string | null =>
   card.kind === "AGREE"
     ? card.agreement.dueOn
     : card.kind === "SIGN"
-      ? card.envelope.expiresAt?.slice(0, 10) ?? null
+      ? (card.envelope.expiresAt ? momentDay(card.envelope.expiresAt) : null)
       : card.kind === "TASK" || card.kind === "REVIEW"
         ? card.task.dueDate
         : card.kind === "HOURS"

@@ -46,7 +46,15 @@ export function TotalsByCurrencyDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent frame="simple" className="flex flex-col gap-4">
+      <DialogContent
+        frame="simple"
+        className="flex flex-col gap-4"
+        // A window to read: focus goes to the window itself, not to its first control, the Hide amounts switch.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+      >
         <SalaryDialogHeader title={t("page.totalsTitle")} />
         <DialogDescription className="text-label font-normal text-tertiary">{subtitle}</DialogDescription>
         <SearchBox searchIn="currencies" value={query} onChange={setQuery} fullWidth size="md" aria-label={t("currency.search")} />

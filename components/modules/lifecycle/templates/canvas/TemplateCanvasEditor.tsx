@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, ArrowLeft01Icon, LeftToRightListBulletIcon, Tick02Icon, TimelineIcon, ViewIcon } from "@hugeicons/core-free-icons";
@@ -247,7 +248,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
       const res = await saveTemplateAction({ id: templateId, body: draftToWrite(type, sent, version) });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         setSaveState("failed");
-        setSaveError(res.errorMessage ?? t("shared.somethingWentWrong"));
+        setSaveError(res.errorMessage ?? fallbackErrorMessage());
         return;
       }
       setBaseline(sent);
@@ -258,7 +259,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
     } finally {
       saving.current = false;
     }
-  }, [templateId, type, version, invalidate, t]);
+  }, [templateId, type, version, invalidate]);
 
   // Saves itself a moment after the last change. A draft the server would refuse waits, saying why; a failed
   // save is tried again on the next change, not in a loop.
@@ -280,7 +281,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
     setArchiveError(null);
     const res = await archiveTemplateAction(templateId);
     if (res.status !== ActionStatus.SUCCESS) {
-      setArchiveError(res.errorMessage ?? t("shared.somethingWentWrong"));
+      setArchiveError(res.errorMessage ?? fallbackErrorMessage());
       return;
     }
     setConfirmArchive(false);

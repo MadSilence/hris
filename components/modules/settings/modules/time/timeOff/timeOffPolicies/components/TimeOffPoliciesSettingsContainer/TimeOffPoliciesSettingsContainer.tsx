@@ -206,6 +206,7 @@ export default function TimeOffPoliciesSettingsContainer({
         isOpen={duplicating !== null}
         isLoading={duplicateMutation.isPending}
         sourceName={duplicating?.name}
+        takenNames={(policies ?? []).filter((p) => p.leaveTypeId === duplicating?.leaveTypeId).map((p) => p.name)}
         errorMessage={duplicateError}
         onCancelAction={() => setDuplicating(null)}
         onConfirmAction={(name) => void confirmDuplicate(name)}

@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
-import { useShortDates } from "@/lib/date";
+import { useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { Task } from "@/models/lifecycle";
 import { lifecycleQueryKeys, useMyTasks } from "@/components/modules/lifecycle/hooks";
@@ -134,13 +134,13 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
 
   const all = query.data ?? [];
   const isDone = (task: Task) => task.status === "DONE" || ticking.has(task.id);
-  const doneToday = (task: Task) => isDone(task) && (ticking.has(task.id) || (task.completedAt ?? today).slice(0, 10) === today);
+  const doneToday = (task: Task) => isDone(task) && (ticking.has(task.id) || momentDay(task.completedAt ?? today) === today);
   const open = all.filter((task) => (task.status === "OPEN" || task.status === "WAITING") && !ticking.has(task.id)).sort(byDue);
   const shown = [...open, ...all.filter(doneToday)];
   // Today's tasks only — an overdue one is not "due today".
   const dueToday = open.filter((task) => task.dueDate === today).length;
   const overdue = open.filter((task) => isOverdueTask(task, today)).length;
-  const doneThisWeek = all.filter((task) => isDone(task) && ((task.completedAt ?? today).slice(0, 10) >= weekAgo)).length;
+  const doneThisWeek = all.filter((task) => isDone(task) && (momentDay(task.completedAt ?? today) >= weekAgo)).length;
 
   if (shown.length === 0) {
     return (

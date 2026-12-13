@@ -6,10 +6,35 @@ import { useCreateOfficeAction } from "@/components/modules/settings/modules/off
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/modules/settings/modules/office/hooks/useCreateOfficeAction");
-// The row menu's archive and unarchive: not what these tests are about.
+let mockArchive: { mutate: jest.Mock; reset: jest.Mock; isPending: boolean; data?: unknown } = {
+  mutate: jest.fn(),
+  reset: jest.fn(),
+  isPending: false,
+};
 jest.mock("@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction", () => ({
-  useArchiveOfficeAction: () => ({ mutate: jest.fn(), isPending: false }),
+  useArchiveOfficeAction: () => mockArchive,
   useRestoreOfficeAction: () => ({ mutate: jest.fn(), isPending: false }),
+}));
+// The menu's items rendered flat: Radix's menu does not open under jsdom.
+jest.mock("@/components/ui/RowActionsMenu", () => ({
+  RowActionsMenu: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  RowAction: ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => (
+    <button type="button" onClick={onClick}>{children}</button>
+  ),
+}));
+jest.mock("../modals/ArchiveOfficeModal", () => ({
+  ArchiveOfficeModal: ({
+    errorMessage,
+    onConfirmAction,
+  }: {
+    errorMessage?: string | null;
+    onConfirmAction: (strategy: "KEEP") => void;
+  }) => (
+    <div data-test="archive-modal">
+      {errorMessage && <span data-test="archive-error">{errorMessage}</span>}
+      <button type="button" onClick={() => onConfirmAction("KEEP")}>confirm archive</button>
+    </div>
+  ),
 }));
 jest.mock("@/components/auth/PermissionGate", () => ({
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -89,5 +114,30 @@ describe("OfficeComponent — a refused create", () => {
     rerender(<OfficeComponent initialOffices={[]} isLoading={false}/>);
 
     expect(screen.queryByTestId("create-modal")).not.toBeInTheDocument();
+  });
+});
+
+/** A refused archive is the dialog's to say, like a refused create: closing it into a card loses which office it was. */
+describe("OfficeComponent — a refused archive", () => {
+  const office = { id: "o1", name: "Remote", isSystem: false, archived: false, country: "DE" };
+
+  it("keeps the dialog open and shows the reason inside it", () => {
+    mockAction();
+    mockArchive = {
+      mutate: jest.fn((_input, options: { onSuccess: (r: unknown) => void }) =>
+        options.onSuccess({ status: ActionStatus.ERROR, errorMessage: "This office is in use." })),
+      reset: jest.fn(),
+      isPending: false,
+    };
+    const { rerender } = render(<OfficeComponent initialOffices={[office]} isLoading={false}/>);
+
+    fireEvent.click(screen.getByRole("button", { name: /^archive$/i }));
+    fireEvent.click(screen.getByRole("button", { name: "confirm archive" }));
+
+    mockArchive = { ...mockArchive, data: { status: ActionStatus.ERROR, errorMessage: "This office is in use." } };
+    rerender(<OfficeComponent initialOffices={[office]} isLoading={false}/>);
+
+    expect(screen.getByTestId("archive-modal")).toBeInTheDocument();
+    expect(screen.getByTestId("archive-error")).toHaveTextContent("This office is in use.");
   });
 });

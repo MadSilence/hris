@@ -35,10 +35,12 @@ const CATALOGUE_CHARS = 40_000;
 const SHAPE = `The shape (every field optional unless the step type needs it; omit what does not apply):
 - trigger: {type, field, attributeId, date, direction: BEFORE|ON|AFTER, days, everyYear, from, to, when, event, eventConditions, anchor, process, frequency, weekdays, weekOfMonth, dayOfMonth, monthOfPeriod, at, timeZone, onLeave}. DATE_OFFSET names its date in "field" (a dateFields id) with "days" and "direction".
 - conditions: {filters: [{field, op, value, values, valueTo}], excludeUserIds: []}
+- eventConditions: one condition, never a list and never "filters": a leaf {"kind": "MATCH", "field", "op", "value"} — field from the event's own fields in the catalogue, op eq|neq|gt|gte|lt|lte|in, value a string ("in" comma-separated); several leaves go under {"kind": "ALL" or "ANY", "children": [...]}, and {"kind": "NOT", "children": [one]}.
 - step: {id, type, when, skipped, condition, recipients, text, subject, body, assignee, title, description, dueDays, assignableType, assignableId, relation, policyId, formId, until, taskStepId, field, maxDays, onTimeout, tell, ifNoAnswer, remindDaily, approved, declined, question, paths, otherwise, documents, survey, ifFails}. id is unique, e.g. "s1".
 - when (a step's timing): {mode: RIGHT_AWAY|LATER, days, direction: BEFORE|AFTER, countedFrom: "PREVIOUS_STEP" or a dateFields id, at: "HH:mm"}. A delay is when, never a field of its own.
 - a recipient, assignee or tell entry: {kind: PERSON|MANAGER|ONBOARDING_MANAGER|ROLE|USER|DEPARTMENT_HEAD|MANAGERS_MANAGER|APPROVER, userId, roleId}
-- a split path: {id, name, condition, steps}`;
+- a split path: {id, name, condition, steps}
+- a person's or the event's field inside a text, subject, body, title or description is written in braces, {fullName} or {leaveStart}, with a name from the catalogue's placeholders — never @fullName, which nothing fills in.`;
 
 const instructions = (catalogue: string): string => {
   const article = helpArticle("automations");
@@ -94,6 +96,12 @@ const definitionOf = (answer: DraftAnswer): AutomationDefinition | null => {
   }
 };
 
+/** Why a draft came to nothing, for the server's log: the chat only says it could not be drafted. Never the request. */
+const gaveUp = (why: string, draft: Draft | null): Draft | null => {
+  console.warn(`Flow drafting gave up: ${why}`);
+  return draft;
+};
+
 /**
  * Drafts an automation from the person's words: one call to the drafting model, the result checked by Java the way
  * the builder checks it, and sent back once for repair when it has problems. Each call is reserved on the turn.
@@ -127,10 +135,12 @@ export const draftDefinition = async (
       output_config: { format: { type: "json_schema", schema: ANSWER_SCHEMA } },
     });
     await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
-    if (reply.stop_reason === "refusal") return null;
+    if (reply.stop_reason === "refusal") return gaveUp("the model refused", null);
     const answer = answerOf(reply);
     const definition = answer && definitionOf(answer);
-    if (!answer || !definition) return draft;
+    if (!answer || !definition) {
+      return gaveUp(`an answer it could not read (stop: ${reply.stop_reason}, attempt ${attempt + 1})`, draft);
+    }
     const check = await hrisApiAutomationsService.check({ definition }).catch(() => undefined);
     draft = { outcome: answer.outcome, name: answer.name, message: answer.message, definition, check: check ?? null };
     // A refused check is a definition Java could not read at all — usually a field name it does not know.
@@ -141,7 +151,7 @@ export const draftDefinition = async (
         : null;
     if (!problems) break;
     // Still unreadable after the repair: nothing the card or the editor could show.
-    if (attempt === 1) return check === undefined ? null : draft;
+    if (attempt === 1) return check === undefined ? gaveUp(`a definition the builder could not read: ${problems}`, null) : draft;
     messages.push(
       { role: "assistant", content: reply.content.map((b) => (b.type === "text" ? { type: "text" as const, text: b.text } : null)).filter((b) => b !== null) },
       { role: "user", content: `The builder found problems. Fix them and answer again:\n${problems}` },

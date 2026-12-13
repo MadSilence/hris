@@ -2,10 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { DragDropVerticalIcon, LockIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { DragDropVerticalIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
-import { Input } from "@/components/desact/input";
+import { SearchBox } from "@/components/ui/SearchBox";
 import { Checkbox } from "@/components/desact/checkbox";
 
 import { ReorderableList } from "@/components/utils/ReorderableList/ReorderableList";
@@ -30,7 +30,6 @@ type ColumnsManagerProps = {
  */
 export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChange, pinnedId }) => {
   const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const [q, setQ] = useState("");
 
   const toggle = (id: string, checked: boolean) =>
@@ -98,15 +97,8 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
   return (
     <div className="flex w-full flex-col gap-1">
       <div className="px-2.5 pt-2 pb-1 text-hint font-medium text-tertiary">{t("columns.title")}</div>
-      <div className="relative px-1">
-        <Icon icon={Search01Icon} size="sm" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={tCommon("actions.search")}
-          className="h-9 pl-8"
-          aria-label={t("columns.search")}
-        />
+      <div className="px-1">
+        <SearchBox value={q} onChange={setQ} searchIn="fields" fullWidth aria-label={t("columns.search")} />
       </div>
 
       <div className="max-h-[320px] overflow-y-auto">

@@ -5,7 +5,7 @@ import { RoleDeleteImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO
 import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
 
 const getImpact = async (apiClient: InternalApiClient, roleId: string): Promise<RoleDeleteImpactDTO> =>
-  apiClient.get<RoleDeleteImpactDTO>(`/roles/${roleId}/impact`);
+  apiClient.get<RoleDeleteImpactDTO>(`/roles/${roleId}/delete-impact`);
 
 /**
  * Fetched only while the delete dialog is open — the numbers are a snapshot taken at the moment

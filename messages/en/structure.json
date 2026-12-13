@@ -86,7 +86,7 @@
       "unassignSub": "Unassign from all sub-teams"
     },
     "create": {
-      "title": "Create team"
+      "title": "Add team"
     },
     "edit": {
       "title": "Edit {name}"
@@ -194,7 +194,7 @@
       "unassignSub": "Unassign from all sub-departments"
     },
     "create": {
-      "title": "Create department"
+      "title": "Add department"
     },
     "edit": {
       "title": "Edit {name}"
@@ -334,7 +334,7 @@
       "bodyAnyone": "This office will be permanently removed from the system. This action cannot be undone. Anyone currently assigned to this office will lose that assignment."
     },
     "create": {
-      "title": "Create office",
+      "title": "Add office",
       "description": "Add office details and address information.",
       "detailsTitle": "Office details",
       "detailsHint": "Basic information about this office location.",
@@ -455,6 +455,7 @@
       "jobsDeleted": "<b>{count}</b> {count, plural, one {position} other {positions}} in this family will be deleted too.",
       "jobsArchived": "<b>{count}</b> {count, plural, one {position} other {positions}} in this family will be archived too.",
       "peopleLose": "<b>{count, plural, one {# person} other {# people}}</b> will lose their position. Their profile will show no job until you assign a new one.",
+      "peopleKeep": "<b>{count, plural, one {# person holds} other {# people hold}}</b> this position and {count, plural, one {keeps} other {keep}} it; it is only no longer offered to anyone new.",
       "nobody": "Nobody currently holds this position.",
       "history": "The change is recorded in each person's job history."
     },

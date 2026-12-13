@@ -16,7 +16,7 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError } from "@/lib/errors/errorToast";
+import { showActionError, showError } from "@/lib/errors/errorToast";
 import {
   useArchiveOfficeAction,
   useRestoreOfficeAction,
@@ -31,6 +31,7 @@ import {
   ExportDataFormValues,
   triggerExportDownload,
 } from "@/components/modules/settings/shared/ExportDataModal";
+import { reportError } from "@/lib/monitoring/reportError";
 
 type Props = {
   initialOffices: Office[];
@@ -98,8 +99,7 @@ export const OfficeComponent: FC<Props> = ({
       { id: archiving.id, assignedUsersStrategy: strategy },
       {
         onSuccess: (result) => {
-          setArchiving(null);
-          if (result.status === ActionStatus.ERROR) showActionError(result);
+          if (result.status !== ActionStatus.ERROR) setArchiving(null);
         },
       },
     );
@@ -118,7 +118,8 @@ export const OfficeComponent: FC<Props> = ({
       await triggerExportDownload("/api/offices/export", format);
       setIsExportOpen(false);
     } catch (error) {
-      console.error("Failed to export offices:", error);
+      reportError(error, "officesExport");
+      showError(error);
     }
   };
 
@@ -294,9 +295,13 @@ export const OfficeComponent: FC<Props> = ({
         <ArchiveOfficeModal
           isOpen
           isLoading={archiveAction.isPending}
+          errorMessage={archiveAction.data?.status === ActionStatus.ERROR ? archiveAction.data.errorMessage : null}
           office={archiving}
           onConfirmAction={handleArchive}
-          onRequestCloseAction={() => setArchiving(null)}
+          onRequestCloseAction={() => {
+            setArchiving(null);
+            archiveAction.reset();
+          }}
         />
       )}
 

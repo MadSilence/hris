@@ -58,6 +58,7 @@ import type {
 import { AutomationCanvas, type CanvasInsets, type WindowSpan } from "./canvas/AutomationCanvas";
 import { AiComposer, AiWindow } from "./ai/AiWindow";
 import { noddoAiDraft, type AiTurn } from "./ai/noddoAiDraft";
+import { useChatEcho } from "@/components/modules/assistant";
 import { RunsGoingDialog } from "./dialogs/RunsGoingDialog";
 import { TurnOnDialog, type WaitingKind } from "./dialogs/TurnOnDialog";
 import { CanvasBanner } from "./frame/CanvasBanner";
@@ -844,6 +845,7 @@ export const AutomationEditor: React.FC<{
   const [aiBusy, setAiBusy] = React.useState(false);
   const aiUndo = React.useRef(new Map<number, AutomationDefinition>());
   const aiConversation = React.useRef({ id: initial.fromChat ?? null });
+  const chat = useChatEcho(initial.fromChat);
   const askAi = React.useCallback(
     async (prompt: string) => {
       const turnId = Date.now();
@@ -861,6 +863,7 @@ export const AutomationEditor: React.FC<{
         setAiTurns((turns) =>
           turns.map((turn) => (turn.id === turnId ? { ...turn, reply } : turn)),
         );
+        if (reply.kind === "draft" || reply.kind === "cantDo") chat.echo(prompt, reply.message);
       } catch {
         setAiTurns((turns) =>
           turns.map((turn) => (turn.id === turnId ? { ...turn, reply: { kind: "error" } } : turn)),
@@ -869,7 +872,7 @@ export const AutomationEditor: React.FC<{
         setAiBusy(false);
       }
     },
-    [setDefinition],
+    [setDefinition, chat],
   );
   const undoAi = (turnId: number) => {
     const before = aiUndo.current.get(turnId);
@@ -976,7 +979,7 @@ export const AutomationEditor: React.FC<{
               />
             }
           >
-            <AiWindow turns={aiTurns} fromChat={Boolean(initial.fromChat)} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
+            <AiWindow turns={aiTurns} fromChat={Boolean(initial.fromChat)} earlier={chat.earlier} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
           </ToolWindowFrame>
         );
       case "add":

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -96,7 +97,11 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
     setConfirmingCancel(false);
   }, [open, process, task]);
 
-  const patch = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }));
+  // A change answers the complaint it was made for ("Pick a document"), so the old one does not linger beside it.
+  const patch = (p: Partial<Form>) => {
+    setError(null);
+    setForm((f) => ({ ...f, ...p }));
+  };
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const requestClose = () => {
     if (busy) return;
@@ -148,7 +153,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
           },
         });
       if (res.status !== ActionStatus.SUCCESS) {
-        setError(res.errorMessage ?? t("shared.somethingWentWrong"));
+        setError(res.errorMessage ?? fallbackErrorMessage());
         return;
       }
       await onSavedAction();

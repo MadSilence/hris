@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, FormEvent, useCallback, useMemo } from "react";
+import { FC, FormEvent, useCallback, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
@@ -18,6 +18,7 @@ export interface RenameDocumentsFolderFormProps {
   isLoading?: boolean;
   folderName?: string;
   onCancelAction: () => void;
+  onDirtyChangeAction?: (isDirty: boolean) => void;
   onSubmitAction: (
     values: RenameDocumentsFolderFormValues,
   ) => void | Promise<void>;
@@ -50,6 +51,7 @@ export const RenameDocumentsFolderForm: FC<
   folderName,
   onCancelAction,
   onSubmitAction,
+  onDirtyChangeAction,
 }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
@@ -72,6 +74,10 @@ export const RenameDocumentsFolderForm: FC<
     validateOnChange: false,
     onSubmit: handleFormSubmission,
   });
+
+  useEffect(() => {
+    onDirtyChangeAction?.(formik.dirty);
+  }, [formik.dirty, onDirtyChangeAction]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
