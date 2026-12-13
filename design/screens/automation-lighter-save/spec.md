@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: automation-lighter-save
 owner: Ulia
 updated: 2026-12-11
@@ -61,8 +61,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Sidebar › Agents & flows › open or start a flow. Code: `components/modules/automations/editor/` (`AutomationEditor.tsx` — saving by itself and leaving; `frame/EditorHeader.tsx` — the name, the icon menu, "Saved", "Changes not live yet").
+- **Differs from the design:** The suggested name comes from what starts the flow (its trigger), not from its steps. × first sends whatever is not yet saved, then leaves; if that save fails, the editor stays, with the save-error toast and Try again.
+- **Images of the real screen:** in `built/`: AU1 at 1440 and 1470.

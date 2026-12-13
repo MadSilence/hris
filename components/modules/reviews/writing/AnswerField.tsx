@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
+import { DecimalNumberInput } from "@/components/ui/DecimalInput";
 import { Textarea } from "@/components/desact/textarea";
 import { Checkbox } from "@/components/desact/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
@@ -57,9 +58,8 @@ export function AnswerField({ question: q, scale, value, disabled, invalid, onCh
       return <Input id={id} aria-label={q.label} aria-invalid={invalid ? true : undefined} className="max-w-lg"
         value={typeof value.value === "string" ? value.value : ""} disabled={disabled} onChange={(e) => set(e.target.value)} />;
     case "NUMBER":
-      return <Input id={id} type="number" aria-label={q.label} aria-invalid={invalid ? true : undefined} className="max-w-xs"
-        value={value.value === null || value.value === undefined ? "" : String(value.value)} disabled={disabled}
-        onChange={(e) => set(e.target.value === "" ? null : Number(e.target.value))} />;
+      return <DecimalNumberInput id={id} aria-label={q.label} aria-invalid={invalid ? true : undefined} className="max-w-xs"
+        value={typeof value.value === "number" ? value.value : null} disabled={disabled} onValueChange={set} />;
     case "DATE":
       return <DatePicker id={id} ariaLabel={q.label} className="max-w-xs" value={typeof value.value === "string" ? value.value : ""}
         disabled={disabled} clearable invalid={invalid} onChange={(v) => set(v || null)} />;

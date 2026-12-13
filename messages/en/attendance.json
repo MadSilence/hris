@@ -198,6 +198,7 @@
   },
   "grid": {
     "timeOff": "Time off",
+    "joined": "Joined {date}",
     "tip": {
       "logged": "{time} logged",
       "noHours": "No hours",

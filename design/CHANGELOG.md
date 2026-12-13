@@ -4,6 +4,12 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-13** — **The round of 11 Dec signed off in the specs:** nine are `built`, each "Built" says what differs;
+  `chat-folders` stays `building` until its picture with a named folder is taken. The defaults taken on the way are
+  questions back to you in `QUESTIONS.md` Q-80. **Attendance writes "Joined {d Mmm}"** over the days before someone's
+  first day (C12). **Number fields that take a fraction write it the page's way** («1,5» in Russian) — the shared
+  `DecimalInput`. Automations' texts have a new token, **Time off policy** (`{leavePolicy}`), the policy's name as the
+  screens show it, beside Leave type.
 - **2026-12-12** — **Your fixes of 11 Dec and the owners' answers, in the code** (walked by the assistant; pictures in each spec's `built/`). **`SearchBox` names
   what it searches** — every list's placeholder is "Search in {thing}", Russian «Поиск: {thing}»
   (`rules/ACTIONS_AND_MENUS.md`). **The field menu of every condition builder is Most used, a hairline, All fields A–Z**

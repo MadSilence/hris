@@ -176,3 +176,30 @@ export const withoutEntries = (days: AttendanceLogDay[], ids: ReadonlySet<string
     return { ...day, entries: kept, loggedMinutes, overtimeMinutes: Math.max(0, loggedMinutes - day.normMinutes) };
   });
 };
+
+/** Fewer days than this are narrower than the words "Joined 23 Nov". */
+const JOINED_MIN_DAYS = 3;
+
+/**
+ * Where "Joined {date}" sits in a row of someone whose first day falls inside the period: over the longest run of
+ * weekdays before it, or over everything before it when no run is wide enough for the words. Counted in days from the
+ * period's start; null when the person was already employed on its first day.
+ */
+export const joinedSpan = (
+  days: AttendanceLogDay[],
+): { joined: string; lead: number; start: number; span: number } | null => {
+  const lead = days.findIndex((d) => d.employed);
+  if (lead <= 0) return null;
+  let best = { start: 0, span: 0 };
+  let run = { start: 0, span: 0 };
+  for (let i = 0; i < lead; i++) {
+    if (isWeekend(days[i].date)) {
+      run = { start: i + 1, span: 0 };
+      continue;
+    }
+    run = { start: run.start, span: run.span + 1 };
+    if (run.span > best.span) best = run;
+  }
+  const fits = best.span >= JOINED_MIN_DAYS;
+  return { joined: days[lead].date, lead, start: fits ? best.start : 0, span: fits ? best.span : lead };
+};

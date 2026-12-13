@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Textarea } from "@/components/desact/textarea";
 import { Checkbox } from "@/components/desact/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
@@ -72,8 +73,8 @@ export function QuestionnaireForm({ taskId, questions, onSubmit, preview }: {
             return (
               <div key={q.id} className="space-y-1.5">
                 {label}
-                <Input id={id} type="number" value={typeof value === "string" ? value : ""}
-                  onChange={(e) => set(q.id, e.target.value)} disabled={busy} />
+                <DecimalInput id={id} value={typeof value === "string" ? value : ""}
+                  onValueChange={(v) => set(q.id, v)} disabled={busy} />
               </div>
             );
           case "DATE":

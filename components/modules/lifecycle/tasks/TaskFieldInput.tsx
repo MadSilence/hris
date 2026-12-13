@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Checkbox } from "@/components/desact/checkbox";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -89,13 +90,20 @@ export function TaskFieldInput({ field, value, onChange, disabled }: {
           <DatePicker id={id} value={typeof value === "string" ? value : ""} onChange={onChange} disabled={disabled} ariaLabel={name} clearable={!field.isRequired} />
         </div>
       );
+    case "NUMBER":
+      return (
+        <div className="space-y-1.5">
+          {label}
+          <DecimalInput id={id} value={typeof value === "string" ? value : ""} onValueChange={onChange} disabled={disabled} />
+        </div>
+      );
     default:
       return (
         <div className="space-y-1.5">
           {label}
           <Input
             id={id}
-            type={field.type === "NUMBER" ? "number" : field.type === "EMAIL" ? "email"
+            type={field.type === "EMAIL" ? "email"
               : field.type === "URL" ? "url" : field.type === "PHONE" ? "tel" : "text"}
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value)}

@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: profile-waiting-on-you
 owner: Ulia
 updated: 2026-12-11
@@ -54,8 +54,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Someone else's profile, between the header and the tabs, while something about them waits on you. Code: `components/modules/organization/modules/profile/components/WaitingOnYou/`, placed by `UserDataHeader`.
+- **Differs from the design:** Never on your own profile. A review to write about the person is a strip too ("Review · …", with Give input in place of Approve); decisions come first, the oldest first. Not now hides an item for the browser session, not only until the next visit. Approve is held with Undo.
+- **Images of the real screen:** in `built/`: W1 at 1440 and 1470.

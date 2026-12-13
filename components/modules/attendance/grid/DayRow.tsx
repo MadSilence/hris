@@ -11,6 +11,8 @@ import {
   cellSpan,
   daysOfWeek,
   holidayRun,
+  isWeekend,
+  joinedSpan,
   offersPlus,
   workweekSpan,
   type Cell,
@@ -63,6 +65,8 @@ export type DayRowProps = {
   bandTip: (cell: Extract<Cell, { kind: "band" }>) => string;
   /** The hover of a holiday: the dates of its run and their names. */
   holidayTip: (run: { from: string; to: string; names: string[] }) => string;
+  /** The page's words over the days before someone's first day; without it those days are drawn faded. */
+  joinedLabel?: (date: string) => string;
   onDayClick?: (day: AttendanceLogDay) => void;
   onDayPointerDown?: (day: AttendanceLogDay, event: { shiftKey: boolean }) => void;
   onDayPointerEnter?: (day: AttendanceLogDay) => void;
@@ -90,12 +94,6 @@ const square = (
 };
 
 /**
- * A day not worked by the calendar — the weekend, a holiday — drawn as the grey behind the row; one with hours keeps the
- * grey, its square on it.
- */
-const isOff = (cell: Cell | undefined): boolean => cell?.kind === "day" && cell.day.employed && !cell.day.workingDay;
-
-/**
  * One row of days: a square per day, a band over a leave, the hours of each week under its working days. The page's
  * grid draws one per person; the profile's strip draws one.
  */
@@ -111,6 +109,7 @@ export const DayRow: FC<DayRowProps> = ({
   bandLabel,
   bandTip,
   holidayTip,
+  joinedLabel,
   dayName,
   onDayClick,
   onDayPointerDown,
@@ -123,6 +122,19 @@ export const DayRow: FC<DayRowProps> = ({
   const allDays = weeks.flatMap(daysOfWeek);
   const allCells = weeks.flatMap((week) => week.cells);
   const clickable = Boolean(onDayClick || onDayPointerDown);
+  const joined = row && joinedLabel ? joinedSpan(allDays) : null;
+  const lead = joined?.lead ?? 0;
+
+  /**
+   * A day not worked by the calendar — the weekend, a holiday — drawn as the grey behind the row; one with hours keeps
+   * the grey, its square on it. Before someone's first day only the weekend is grey: the rest is where the label goes.
+   */
+  const isOff = (at: number): boolean => {
+    const cell = allCells[at];
+    if (cell?.kind !== "day") return false;
+    if (at < lead) return isWeekend(cell.day.date);
+    return cell.day.employed && !cell.day.workingDay;
+  };
 
   const holidayHover = (day: AttendanceLogDay, body: ReactNode) => {
     const run = holidayRun(allDays, day.date);
@@ -172,8 +184,8 @@ export const DayRow: FC<DayRowProps> = ({
     const { day } = cell;
     if (row) {
       // The weekend and holidays are one grey block behind their days, rounded only where the block ends.
-      const joinsBefore = isOff(allCells[at - 1]);
-      const joinsAfter = isOff(allCells[at + 1]);
+      const joinsBefore = isOff(at - 1);
+      const joinsAfter = isOff(at + 1);
       return (
         <Fragment key={day.date}>
           {holidayHover(
@@ -199,7 +211,7 @@ export const DayRow: FC<DayRowProps> = ({
 
   const dayCell = (cell: Extract<Cell, { kind: "day" }>, at: number) => {
     const { day, look } = cell;
-    const onGrey = isOff(cell);
+    const onGrey = isOff(at);
     const isPicked = picked?.has(day.date) ?? false;
     const isRinged = ringed?.has(day.date) ?? false;
     const showsPlus = plus && !isPicked && offersPlus(look) && variant === "hours";
@@ -249,8 +261,8 @@ export const DayRow: FC<DayRowProps> = ({
           key={day.date}
           className={cn(
             "flex h-13 justify-center bg-subtle pt-1.25",
-            !isOff(allCells[at - 1]) && "rounded-l-control",
-            !isOff(allCells[at + 1]) && "rounded-r-control",
+            !isOff(at - 1) && "rounded-l-control",
+            !isOff(at + 1) && "rounded-r-control",
           )}
           style={{ width: column }}
         >
@@ -272,12 +284,17 @@ export const DayRow: FC<DayRowProps> = ({
     );
   };
 
+  // Cells, not days: a band is one cell over several days, and the grey blocks look up their neighbouring cells.
   let at = 0;
+  let dayAt = 0;
   return (
-    <div className="flex">
+    <div className="relative flex">
       {weeks.map((week, w) => {
         const days = week.cells.reduce((n, cell) => n + cellSpan(cell), 0);
-        const workweek = weekLabel ? workweekSpan(week) : null;
+        // A week wholly before someone's first day has no hours to sum: the label says why.
+        const beforeJoining = dayAt + days <= lead;
+        dayAt += days;
+        const workweek = weekLabel && !beforeJoining ? workweekSpan(week) : null;
         const label = workweek && weekLabel ? weekLabel(week) : null;
         return (
           <div key={w} className={cn("relative flex flex-col", !row && "gap-2")} style={{ width: days * column }}>
@@ -285,13 +302,17 @@ export const DayRow: FC<DayRowProps> = ({
               {week.cells.map((cell) => {
                 const index = at++;
                 if (cell.kind === "band") {
-                  at += cell.days.length - 1;
                   return row ? (
                     <div key={cell.days[0].date} className="h-13 pt-1.25">{band(cell)}</div>
                   ) : band(cell);
                 }
                 // A day off is a square too where days can be picked: a worked Saturday is logged, ranged and copied to
                 // like any other day.
+                if (index < lead) {
+                  return isWeekend(cell.day.date)
+                    ? offBlock(cell, index)
+                    : <div key={cell.day.date} className="h-13" style={{ width: column }} />;
+                }
                 if (cell.look === "off" && !clickable) return offBlock(cell, index);
                 return dayCell(cell, index);
               })}
@@ -322,6 +343,14 @@ export const DayRow: FC<DayRowProps> = ({
           </div>
         );
       })}
+      {joined && joinedLabel && (
+        <span
+          className="pointer-events-none absolute top-1.25 flex h-6.5 items-center justify-center whitespace-nowrap text-hint text-tertiary"
+          style={{ left: joined.start * column, width: joined.span * column }}
+        >
+          {joinedLabel(joined.joined)}
+        </span>
+      )}
     </div>
   );
 };

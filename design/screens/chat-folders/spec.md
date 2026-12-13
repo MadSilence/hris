@@ -58,8 +58,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Sidebar › Chat, the chats column, Folders. Code: `components/modules/assistant/chatScreen/ChatsColumn.tsx` (`FolderRow` — the field and the ⋯ menu), `ChatScreen.tsx` (Delete folder with Undo), `store/chatStore.ts`.
+- **Differs from the design:** A new folder is made from a chat's ⋯ › Move to folder › New folder, with that chat in it; the Folders header has no button of its own, and Folders shows only once a folder exists.
+- **Images of the real screen:** none yet — the picture with a named folder (CF1, CF2) is still owed.

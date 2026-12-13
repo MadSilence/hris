@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: account-menu
 owner: Ulia
 updated: 2026-12-11
@@ -62,8 +62,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Sidebar › your name at the bottom. Code: `components/layout/Sidebar/Sidebar.tsx` (the menu), `app/(app)/AppShell.tsx` (which items show).
+- **Differs from the design:** My time off shows only to a reader who may see time off; My attendance only to one who may see attendance and whose hours are tracked. "Finish your profile" sits after My attendance while the welcome left a field blank (never while logged in as someone).
+- **Images of the real screen:** in `built/`: AM2 (the menu open) at 1440 and 1470.

@@ -616,6 +616,7 @@ const PLACEHOLDER_KEYS = {
   office: true,
   department: true,
   leaveType: true,
+  leavePolicy: true,
   leaveStart: true,
   leaveEnd: true,
   leaveDays: true,

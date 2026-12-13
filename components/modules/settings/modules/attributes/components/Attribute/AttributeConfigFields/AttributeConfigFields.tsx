@@ -3,6 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
+import { DecimalNumberInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { AttributeType, hasDefaultValueSupport, isTextConstrainedType } from "@/models/attribute";
@@ -94,22 +95,20 @@ export const AttributeConfigFields: React.FC<Props> = ({ type, value, onChange, 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="attr-cfg-min">{t("min")}</Label>
-              <Input
-                type="number"
+              <DecimalNumberInput
                 id="attr-cfg-min"
-                value={value.minValue ?? ""}
+                value={value.minValue ?? null}
                 disabled={disabled}
-                onChange={(e) => onChange({ minValue: num(e.currentTarget.value) })}
+                onValueChange={(v) => onChange({ minValue: v })}
               />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="attr-cfg-max">{t("max")}</Label>
-              <Input
-                type="number"
+              <DecimalNumberInput
                 id="attr-cfg-max"
-                value={value.maxValue ?? ""}
+                value={value.maxValue ?? null}
                 disabled={disabled}
-                onChange={(e) => onChange({ maxValue: num(e.currentTarget.value) })}
+                onValueChange={(v) => onChange({ maxValue: v })}
               />
             </div>
           </div>

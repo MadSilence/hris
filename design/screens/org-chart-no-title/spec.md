@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: org-chart-no-title
 owner: Ulia
 updated: 2026-12-11
@@ -51,8 +51,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Sidebar › Organization › Org chart, people view. Code: `components/modules/organization/orgChart/components/PersonCard/`.
+- **Differs from the design:** Nothing.
+- **Images of the real screen:** in `built/`: OF1 at 1440 and 1470.

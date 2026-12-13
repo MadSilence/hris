@@ -144,6 +144,7 @@
     "office": "Office",
     "department": "Department",
     "leaveType": "Leave type",
+    "leavePolicy": "Time off policy",
     "leaveStart": "First day off",
     "leaveEnd": "Last day off",
     "leaveDays": "Days off",

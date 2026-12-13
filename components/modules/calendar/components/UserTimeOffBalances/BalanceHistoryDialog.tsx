@@ -16,6 +16,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FieldError } from "@/components/desact/field-error";
@@ -324,8 +325,7 @@ const AdjustForm: FC<{
                 { value: "deduct", label: <span aria-label={t("history.deduct")}>−</span> },
               ]}
             />
-            <Input id="adjust-days" type="number" min={0} step="0.5" className="w-18" value={amount}
-                   onChange={(e) => setAmount(e.currentTarget.value)} disabled={adjust.isPending} />
+            <DecimalInput id="adjust-days" className="w-18" value={amount} onValueChange={setAmount} disabled={adjust.isPending} />
           </div>
           <FieldError>{tried && !valid ? t("history.amountRequired") : null}</FieldError>
         </div>

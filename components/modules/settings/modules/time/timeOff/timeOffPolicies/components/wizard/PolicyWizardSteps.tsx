@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Switch } from "@/components/desact/switch";
 import {
@@ -287,12 +288,10 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
           htmlFor="wiz-quota"
           hint={t("policyWizard.entitlement.quotaHint", { unit: values.unit })}
         >
-          <Input
+          <DecimalInput
             id="wiz-quota"
-            type="number"
-            min={0}
             value={values.yearlyQuota}
-            onChange={(e) => set("yearlyQuota", e.currentTarget.value)}
+            onValueChange={(v) => set("yearlyQuota", v)}
           />
         </Field>
       </Reveal>
@@ -397,12 +396,10 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
       <Reveal>
         {values.carryoverType === TimeOffPolicyCarryoverType.Limited && (
           <Field label={t("policyWizard.carryover.limit")} htmlFor="wiz-colimit" hint={t("policyWizard.carryover.limitHint")}>
-            <Input
+            <DecimalInput
               id="wiz-colimit"
-              type="number"
-              min={0}
               value={values.carryoverLimit}
-              onChange={(e) => set("carryoverLimit", e.currentTarget.value)}
+              onValueChange={(v) => set("carryoverLimit", v)}
             />
           </Field>
         )}
@@ -462,11 +459,10 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
       {values.allowNegativeBalance && (
         <Reveal>
           <Field label={t("policyWizard.carryover.maxNegative")} htmlFor="wiz-negbal" hint={t("policyWizard.carryover.maxNegativeHint")}>
-            <Input
+            <DecimalInput
               id="wiz-negbal"
-              type="number"
               value={values.maxNegativeBalance}
-              onChange={(e) => set("maxNegativeBalance", e.currentTarget.value)}
+              onValueChange={(v) => set("maxNegativeBalance", v)}
             />
           </Field>
           <ToggleField
@@ -488,11 +484,10 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
         {values.allowNegativeCarryover && (
           <Reveal>
             <Field label={t("policyWizard.carryover.negativeCarryoverLimit")} htmlFor="wiz-negco">
-              <Input
+              <DecimalInput
                 id="wiz-negco"
-                type="number"
                 value={values.negativeCarryoverLimit}
-                onChange={(e) => set("negativeCarryoverLimit", e.currentTarget.value)}
+                onValueChange={(v) => set("negativeCarryoverLimit", v)}
               />
             </Field>
           </Reveal>
@@ -560,12 +555,10 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
       {/* "Certificate / attachment" is not offered: leave has no attachments, so nothing enforced it. The stored
           value still round-trips untouched. */}
       <Field label={t("policyWizard.requests.minDuration")} htmlFor="wiz-mindur" hint={t("policyWizard.requests.minDurationHint")}>
-        <Input
+        <DecimalInput
           id="wiz-mindur"
-          type="number"
-          min={0}
           value={values.reqMinDurationPerRequest}
-          onChange={(e) => set("reqMinDurationPerRequest", e.currentTarget.value)}
+          onValueChange={(v) => set("reqMinDurationPerRequest", v)}
         />
       </Field>
     </div>
@@ -581,12 +574,10 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t("policyWizard.requests.maxDuration")} htmlFor="wiz-maxdur">
-        <Input
+        <DecimalInput
           id="wiz-maxdur"
-          type="number"
-          min={0}
           value={values.reqMaxDurationPerRequest}
-          onChange={(e) => set("reqMaxDurationPerRequest", e.currentTarget.value)}
+          onValueChange={(v) => set("reqMaxDurationPerRequest", v)}
         />
       </Field>
       <Field label={t("policyWizard.requests.minGap")} htmlFor="wiz-mingap">
@@ -599,12 +590,10 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
         />
       </Field>
       <Field label={t("policyWizard.requests.maxPerYear")} htmlFor="wiz-maxyear" hint={t("policyWizard.requests.maxPerYearHint")}>
-        <Input
+        <DecimalInput
           id="wiz-maxyear"
-          type="number"
-          min={0}
           value={values.reqMaxRequestDaysPerYear}
-          onChange={(e) => set("reqMaxRequestDaysPerYear", e.currentTarget.value)}
+          onValueChange={(v) => set("reqMaxRequestDaysPerYear", v)}
         />
       </Field>
     </div>
@@ -1037,26 +1026,18 @@ export const AccrualStep: FC<StepProps> = ({ values, set }) => {
 
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("policyWizard.accrual.amount")} htmlFor="wiz-accrual-amount" hint={t("policyWizard.accrual.amountHint")}>
-          <Input
+          <DecimalInput
             id="wiz-accrual-amount"
-            type="number"
-            min={0}
-            step="0.01"
-            inputMode="decimal"
             value={values.accrualAmount}
-            onChange={(e) => set("accrualAmount", e.target.value)}
+            onValueChange={(v) => set("accrualAmount", v)}
           />
         </Field>
 
         <Field label={t("policyWizard.accrual.cap")} htmlFor="wiz-accrual-cap" hint={t("policyWizard.accrual.capHint")}>
-          <Input
+          <DecimalInput
             id="wiz-accrual-cap"
-            type="number"
-            min={0}
-            step="0.01"
-            inputMode="decimal"
             value={values.accrualCap}
-            onChange={(e) => set("accrualCap", e.target.value)}
+            onValueChange={(v) => set("accrualCap", v)}
           />
         </Field>
       </div>
@@ -1136,14 +1117,10 @@ export const TenureStep: FC<StepProps> = ({ values, set }) => {
             <span className="pb-2 text-body text-tertiary">{t("policyWizard.tenure.grant")}</span>
             <div className="space-y-1">
               <Label className="text-hint">{t("policyWizard.tenure.bonus")}</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                inputMode="decimal"
+              <DecimalInput
                 className="w-28"
                 value={row.bonusDays}
-                onChange={(e) => patchRow(index, { bonusDays: e.target.value })}
+                onValueChange={(v) => patchRow(index, { bonusDays: v })}
               />
             </div>
             <button

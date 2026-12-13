@@ -198,6 +198,7 @@
   },
   "grid": {
     "timeOff": "Отсутствие",
+    "joined": "В компании с {date}",
     "tip": {
       "logged": "Записано {time}",
       "noHours": "Нет часов",

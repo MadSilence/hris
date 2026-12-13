@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: draft-badge
 owner: Ulia
 updated: 2026-12-11
@@ -52,8 +52,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Agents & flows (a draft's card, the flow editor's header), the report editor (a new report), Company hub › Handbook and Manage hub › Pages and Posts; also the noddo AI draft cards in Chat. Code: `components/ui/StatusBadge/` (the `draft` tone); flows through `components/modules/automations/shared/AutomationStatusBadge.tsx`.
+- **Differs from the design:** Lifecycle templates show no Draft badge: their drafts come with the Lifecycle package. The same dashed badge also marks a flow step "Not connected" on the canvas.
+- **Images of the real screen:** in `built/`: DR1 at 1440 and 1470.

@@ -1,5 +1,5 @@
 import type { AttendanceLogDay } from "@/models/attendance";
-import { dayLook, holidayRun, offersPlus, weeksOf, withoutEntries, workingDaysIn, workweekSpan } from "./dayCells";
+import { dayLook, holidayRun, joinedSpan, offersPlus, weeksOf, withoutEntries, workingDaysIn, workweekSpan } from "./dayCells";
 
 const day = (date: string, over: Partial<AttendanceLogDay> = {}): AttendanceLogDay => ({
   date,
@@ -144,5 +144,32 @@ describe("offersPlus", () => {
     expect(offersPlus("future")).toBe(false);
     expect(offersPlus("logged")).toBe(false);
     expect(offersPlus("off")).toBe(false);
+  });
+});
+
+describe("joinedSpan", () => {
+  const before = (date: string) => day(date, { employed: false });
+
+  it("sits over the longest weekday run before the first day", () => {
+    // Sun 15 Nov, Mon 16 – Fri 20, Sat 21, Sun 22, joined Mon 23.
+    const days = [
+      before("2026-11-15"),
+      ...["16", "17", "18", "19", "20"].map((d) => before(`2026-11-${d}`)),
+      before("2026-11-21"),
+      before("2026-11-22"),
+      day("2026-11-23"),
+    ];
+    expect(joinedSpan(days)).toEqual({ joined: "2026-11-23", lead: 8, start: 1, span: 5 });
+  });
+
+  it("spreads over everything before the first day when no run is wide enough", () => {
+    // Sat 14, Sun 15, Mon 16, joined Tue 17.
+    const days = [before("2026-11-14"), before("2026-11-15"), before("2026-11-16"), day("2026-11-17")];
+    expect(joinedSpan(days)).toEqual({ joined: "2026-11-17", lead: 3, start: 0, span: 3 });
+  });
+
+  it("is nothing for someone employed from the period's first day, or never in it", () => {
+    expect(joinedSpan([day("2026-11-16"), day("2026-11-17")])).toBeNull();
+    expect(joinedSpan([before("2026-11-16")])).toBeNull();
   });
 });

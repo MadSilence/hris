@@ -124,6 +124,7 @@ const Row: FC<{
             what: cell.name ?? t("grid.timeOff"),
           })}
           holidayTip={(run) => t("grid.tip.dated", { days: dates.range(run.from, run.to, { weekday: true }), what: run.names.join(", ") })}
+          joinedLabel={(date) => t("grid.joined", { date: dates.date(date) })}
           dayName={(day) => dates.date(day.date, { weekday: true })}
           tip={(day) => {
             const when = dates.date(day.date, { weekday: true });

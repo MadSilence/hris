@@ -40,6 +40,7 @@ const KNOWN = [
   "office",
   "department",
   "leaveType",
+  "leavePolicy",
   "leaveStart",
   "leaveEnd",
   "leaveDays",
