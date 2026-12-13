@@ -29,6 +29,8 @@ export type SelectionAction = {
 
 /** Past this many the rest go into "⋯". */
 const MAX_VISIBLE = 4;
+/** On a narrow bar an action shows its icon only; the label stays for screen readers and as the tooltip. */
+const NARROW_LABEL = "@max-[640px]:sr-only";
 
 /**
  * The bar a list shows while rows are selected — **right above the list it acts on**, never a dark floating bar. It
@@ -46,7 +48,9 @@ export const SelectionBar: React.FC<{
   lead?: "close" | "checkbox";
   /** "Ask noddo" after the actions: the panel opens about exactly these rows. */
   onAskNoddo?: () => void;
-}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo }) => {
+  /** Laid over a table's header row where the list has no row of its own to give it: it takes the header's height. */
+  overHeader?: boolean;
+}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo, overHeader = false }) => {
   const t = useTranslations("common");
   const bar = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -84,16 +88,16 @@ export const SelectionBar: React.FC<{
     const body = (
       <>
         <Icon icon={action.icon} size="sm" className={action.danger ? "text-status-declined-icon" : undefined} />
-        {action.label}
+        <span className={NARROW_LABEL}>{action.label}</span>
       </>
     );
     const className = "h-8 gap-1.5 px-2 text-label text-primary hover:bg-mist";
     return action.href ? (
-      <Button key={action.key} asChild variant="ghost" className={className}>
+      <Button key={action.key} asChild variant="ghost" className={className} title={action.label}>
         <a href={action.href} download className="no-underline">{body}</a>
       </Button>
     ) : (
-      <Button key={action.key} type="button" variant="ghost" className={className} onClick={action.onClick}>
+      <Button key={action.key} type="button" variant="ghost" className={className} title={action.label} onClick={action.onClick}>
         {body}
       </Button>
     );
@@ -106,7 +110,8 @@ export const SelectionBar: React.FC<{
         role="region"
         aria-label={t("selection.selected", { count })}
         className={cn(
-          "sticky top-0 z-20 flex h-12 items-center gap-1 rounded-popover border bg-card transition-shadow",
+          "@container sticky top-0 z-20 flex items-center gap-1 rounded-popover border bg-card transition-shadow",
+          overHeader ? "h-9" : "h-12",
           "border-accent-ring shadow-selection",
           lead === "checkbox" ? "pr-2 pl-4" : "px-2",
           stuck && "shadow-popover",
@@ -120,11 +125,11 @@ export const SelectionBar: React.FC<{
             <Icon icon={Cancel01Icon} size="sm" />
           </Button>
         )}
-        <span className={cn("text-primary tabular-nums", lead === "checkbox" ? "ml-2.5 text-body font-medium" : "text-label")}>
+        <span className={cn("whitespace-nowrap text-primary tabular-nums", lead === "checkbox" ? "ml-2.5 text-body font-medium" : "text-label")}>
           {label ?? t("selection.selected", { count })}
         </span>
         {extra && lead === "checkbox" ? <span aria-hidden className="mx-2 h-5 w-px bg-divider" /> : null}
-        {extra ? <span className={cn("flex items-center gap-2", lead === "close" && "ml-2")}>{extra}</span> : null}
+        {extra ? <span className={cn("flex items-center gap-2 whitespace-nowrap", lead === "close" && "ml-2")}>{extra}</span> : null}
         <span className="flex-1" />
         <div className="flex items-center gap-1">
           {shown.map((action) => (
@@ -160,9 +165,10 @@ export const SelectionBar: React.FC<{
           {onAskNoddo && (
             <>
               <span aria-hidden className="mx-1 h-5 w-px bg-divider" />
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle" onClick={onAskNoddo}>
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle"
+                      title={t("selection.askNoddo")} onClick={onAskNoddo}>
                 <Icon icon={AiMagicIcon} size="sm" className="text-accent" />
-                {t("selection.askNoddo")}
+                <span className={NARROW_LABEL}>{t("selection.askNoddo")}</span>
               </Button>
             </>
           )}

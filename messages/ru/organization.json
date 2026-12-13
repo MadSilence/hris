@@ -91,45 +91,6 @@
         "familyDeleted": "Семейство должностей удалено"
       }
     },
-    "scheduled": {
-      "entry": "Запланированные изменения ({count})",
-      "title": "Запланированные изменения",
-      "description": "Что изменится для этого сотрудника и когда.",
-      "lastDayAndEffect": "Последний рабочий день {lastDay}, вступает в силу {date}",
-      "takesEffect": "Вступает в силу {date}",
-      "scheduledBy": "Запланировал(а): {name}",
-      "scheduledByProcess": "Запланировано процессом",
-      "changeDate": "Изменить дату",
-      "cancelTitle": "Отменить запланированное изменение",
-      "cancelDescription": "«{change}» {date} не произойдёт.",
-      "cancelConfirm": "Отменить изменение",
-      "pendingStep": "→ {value} с {date}",
-      "lastWorkingDay": "Последний рабочий день",
-      "sendOn": "Дата отправки",
-      "kind": {
-        "termination": "Окончание трудоустройства",
-        "employmentStart": "Начало трудоустройства",
-        "invitation": "Отправка приглашения",
-        "taskDue": "Срок задачи",
-        "taskDueSubject": "Срок задачи: {subject}"
-      },
-      "things": {
-        "office": "Офис",
-        "legalEntity": "Юрлицо",
-        "department": "Отдел",
-        "team": "Команда",
-        "job": "Должность",
-        "role": "Роль",
-        "holidayCalendar": "Календарь праздников",
-        "assignment": "Назначение"
-      },
-      "assignment": {
-        "starts": "{thing} — начало",
-        "startsNamed": "{thing} — начало: {name}",
-        "ends": "{thing} — окончание",
-        "endsNamed": "{thing} — окончание: {name}"
-      }
-    },
     "header": {
       "unnamed": "Без имени",
       "teams": "{count, plural, one {Команда} few {Команды} many {Команды} other {Команды}}",
@@ -693,13 +654,6 @@
       "role": "Роль",
       "timeOffPolicies": "Политики отсутствий"
     }
-  },
-  "employmentType": {
-    "fullTime": "Полная занятость",
-    "partTime": "Частичная занятость",
-    "contractor": "Подрядчик",
-    "intern": "Стажёр",
-    "temporary": "Временный сотрудник"
   },
   "objectFields": {
     "line1": "Адрес, строка 1",

@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   PersonalDocumentsContainer,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/PersonalDocumentsContainer/PersonalDocumentsContainer";

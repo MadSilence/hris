@@ -90,6 +90,19 @@ type PersonalDocumentsContainerProps = {
 const messageOf = (error: unknown): string | null =>
   error ? messageForError(error) : null;
 
+/**
+ * Where no tabs row is there to take (inside a folder, while searching), the bar lies over the table's header row
+ * instead of pushing the list down; the column's gap below it is taken back. It still sticks while the list scrolls.
+ */
+const SelectionSlot: React.FC<{ over: boolean; children: React.ReactNode }> = ({ over, children }) =>
+  over ? (
+    <div className="sticky top-0 z-20 -mb-6 h-0">
+      <div className="absolute inset-x-0 top-0">{children}</div>
+    </div>
+  ) : (
+    <>{children}</>
+  );
+
 export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProps> = ({
   userId,
 }) => {
@@ -587,7 +600,9 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
 
                 {/* The bar takes the view tabs' row while rows are selected, so the list does not move under the pointer. */}
                 {selectedIds.length > 0 ? (
+                  <SelectionSlot over={!(atRoot && !isFiltered)}>
                   <SelectionBar
+                    overHeader={!(atRoot && !isFiltered)}
                     count={selectedIds.length}
                     onClear={clearSelection}
                     onAskNoddo={askAboutSelected}
@@ -603,6 +618,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                       ...(canManage ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),
                     ]}
                   />
+                  </SelectionSlot>
                 ) : atRoot && !isFiltered ? (
                   // Each count in its pill, Starred and Expiring with their icons; Expiring is always there
                   // ("Expiring 0"), and the switch stays in every view while the person has any file at all.

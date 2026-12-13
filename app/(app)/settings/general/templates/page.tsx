@@ -28,6 +28,7 @@ function TemplatesSettings() {
   const kindParam = useSearchParams().get("kind");
   const kind = KINDS.find((k) => k === kindParam);
   const t = useTranslations("settings");
+  const tNav = useTranslations("navigation");
 
   return (
     <PageGate
@@ -40,7 +41,7 @@ function TemplatesSettings() {
     >
       <div className="space-y-6 pb-10">
         <div className="space-y-4">
-          <SettingsPageHeader title={t("menu.items.templates")} backHref="/settings"/>
+          <SettingsPageHeader title={tNav("settingsMenu.items.templates")} backHref="/settings"/>
           <PageDescription className="text-body text-tertiary/90">
             {t("templates.description")}
           </PageDescription>

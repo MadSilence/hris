@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ShareViewButton } from "@/components/ui/SavedViews";
 import { showError, showSuccess } from "@/lib/errors/errorToast";

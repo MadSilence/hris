@@ -27,7 +27,6 @@ type Props = {
  * (`canDecideAnyway`); the backend checks again and journals it as an override.
  */
 export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, short = false }) => {
-  const t = useTranslations("timeOff");
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
   const [declineOpen, setDeclineOpen] = useState(false);
@@ -46,8 +45,8 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
     <>
       <p className="w-full text-label font-normal text-secondary">
         {waitingOn?.trim()
-          ? t("decision.anyway.waitingOn", { name: waitingOn.trim() })
-          : t("decision.anyway.waitingOnPlain")}
+          ? tLeave("full.waitingOn", { name: waitingOn.trim() })
+          : tLeave("full.waitingOnPlain")}
       </p>
       <span className="ml-auto flex items-center gap-2">
         <Button type="button" variant="secondary" disabled={decide.isPending} onClick={() => setDeclineOpen(true)}>

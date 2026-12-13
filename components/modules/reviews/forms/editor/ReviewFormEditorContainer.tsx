@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Heading01Icon } from "@hugeicons/core-free-icons";

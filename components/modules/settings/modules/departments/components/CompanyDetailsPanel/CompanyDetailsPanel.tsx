@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React from "react";
 import { Building03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 

@@ -277,7 +277,7 @@
   },
   "confirmCancel": {
     "title": "Discard changes?",
-    "description": "You have unsaved changes. Are you sure you want to close this modal?"
+    "description": "What you changed here will be lost."
   },
   "commandDialog": {
     "description": "Search for people, pages and actions"
@@ -399,5 +399,57 @@
     "fewerThanFive": "Fewer than 5 people",
     "why": "We hide figures for small groups so no one can be identified.",
     "fewerThanFiveAnswered": "Fewer than 5 people answered"
+  },
+  "scheduledChanges": {
+    "entry": "Scheduled changes ({count})",
+    "title": "Scheduled changes",
+    "description": "What is going to change for this person, and when.",
+    "lastDayAndEffect": "Last working day {lastDay}, takes effect {date}",
+    "takesEffect": "Takes effect {date}",
+    "scheduledBy": "Scheduled by {name}",
+    "scheduledByProcess": "Scheduled by a process",
+    "changeDate": "Change date",
+    "cancelTitle": "Cancel scheduled change",
+    "cancelDescription": "{change} on {date} will not happen.",
+    "cancelConfirm": "Cancel change",
+    "pendingStep": "→ {value} from {date}",
+    "lastWorkingDay": "Last working day",
+    "sendOn": "Send on",
+    "kind": {
+      "termination": "Employment ends",
+      "employmentStart": "Employment starts",
+      "invitation": "Invitation goes out",
+      "taskDue": "Task due",
+      "taskDueSubject": "Task due: {subject}"
+    },
+    "things": {
+      "office": "Office",
+      "legalEntity": "Legal entity",
+      "department": "Department",
+      "team": "Team",
+      "job": "Job",
+      "role": "Role",
+      "holidayCalendar": "Holiday calendar",
+      "assignment": "Assignment"
+    },
+    "assignment": {
+      "starts": "{thing} Starts",
+      "startsNamed": "{thing} Starts: {name}",
+      "ends": "{thing} Ends",
+      "endsNamed": "{thing} Ends: {name}"
+    }
+  },
+  "employmentType": {
+    "fullTime": "Full-time",
+    "partTime": "Part-time",
+    "contractor": "Contractor",
+    "intern": "Intern",
+    "temporary": "Temporary"
+  },
+  "userPicker": {
+    "placeholder": "Select a person",
+    "clear": "Clear",
+    "empty": "No people found.",
+    "loadingMore": "Loading more…"
   }
 }

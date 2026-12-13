@@ -45,7 +45,7 @@ export function useFittedTable(
   useLayoutEffect(() => {
     const cols = JSON.parse(columnsKey) as TableColumn[];
     const table = el?.querySelector("table");
-    if (!table) return;
+    if (!el || !table) return;
     const heads = Array.from(table.querySelectorAll<HTMLElement>("thead tr:first-child > th"));
     if (heads.length !== cols.length) return;
     if (seen.current.key !== measureKey) seen.current = { key: measureKey, widths: [] };
@@ -68,6 +68,8 @@ export function useFittedTable(
       h.style.width = keptHeads[i];
     });
     if (cols.some((_, i) => naturals[i] !== next[i])) setNaturals([...next]);
+    // Rows arriving can bring the page's scrollbar, and the observer has been seen to miss that narrowing.
+    setAvailable(el.clientWidth);
   }, [el, columnsKey, measureKey, naturals, drawn]);
 
   return useMemo(() => {

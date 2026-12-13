@@ -84,10 +84,9 @@ describe("pendingSteps", () => {
 
 describe("labelOfChange", () => {
   it("names each kind", () => {
-    const t = translatorFor("organization") as unknown as ReturnType<typeof useTranslations<"organization">>;
-    expect(labelOfChange(t, tCommon, change({}))).toBe("Office Starts: Paris");
-    expect(labelOfChange(t, tCommon, change({ kind: "TERMINATION" }))).toBe("Employment ends");
-    expect(labelOfChange(t, tCommon, change({ kind: "TASK_DUE", subject: "Laptop", fieldId: null, value: null }))).toBe(
+    expect(labelOfChange(tCommon, change({}))).toBe("Office Starts: Paris");
+    expect(labelOfChange(tCommon, change({ kind: "TERMINATION" }))).toBe("Employment ends");
+    expect(labelOfChange(tCommon, change({ kind: "TASK_DUE", subject: "Laptop", fieldId: null, value: null }))).toBe(
       "Task due: Laptop",
     );
   });

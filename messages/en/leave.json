@@ -108,7 +108,9 @@
       "line": "{role} · {status}",
       "you": "You",
       "nobody": "Nobody"
-    }
+    },
+    "waitingOn": "{name} hasn’t answered yet. You can decide instead.",
+    "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead."
   },
   "status": {
     "pending": "Pending",

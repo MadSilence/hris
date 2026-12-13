@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { emptyDefinition, newStep } from "@/components/modules/automations/model/tree";
 import type { AutomationDefinition, StepSpec } from "@/models/automations";

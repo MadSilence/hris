@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/desact/textarea";
 import { Label } from "@/components/desact/label";

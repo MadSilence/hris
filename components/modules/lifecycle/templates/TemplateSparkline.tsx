@@ -1,4 +1,3 @@
-import React from "react";
 
 type Props = {
   /** Each task's day relative to the start day; null = "by the start day". */

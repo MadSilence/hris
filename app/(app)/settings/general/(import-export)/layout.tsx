@@ -12,6 +12,7 @@ export default async function SettingsImportExportLayout({
   children,
 }: SettingsImportExportLayoutProps) {
   const t = await getTranslations("settings");
+  const tNav = await getTranslations("navigation");
   const tabs = [
     { id: "import", label: t("importExport.tabs.import"), href: "import" },
     { id: "export", label: t("importExport.tabs.export"), href: "export" },
@@ -19,7 +20,7 @@ export default async function SettingsImportExportLayout({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <SettingsPageHeader title={t("menu.items.importExport")} backHref="/settings"/>
+      <SettingsPageHeader title={tNav("settingsMenu.items.importExport")} backHref="/settings"/>
 
       <nav className="pb-5">
         <div className="flex gap-1 border-b border-divider">

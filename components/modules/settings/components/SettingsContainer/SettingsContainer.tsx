@@ -9,13 +9,14 @@ import { useTranslations } from "next-intl";
 const SettingsContainer: React.FC = () => {
   const { access } = useAccess();
   const t = useTranslations("settings");
+  const tNav = useTranslations("navigation");
 
   const visibleGroups = settingsGroups
     .map((group) => ({
       ...group,
       items: group.items
         .filter((item) => canSeeSettingsItem(access, item))
-        .map(({ labelKey, href, external }) => ({ label: t(labelKey), href, external })),
+        .map(({ labelKey, href, external }) => ({ label: tNav(labelKey), href, external })),
     }))
     .filter((group) => group.items.length > 0);
 
@@ -39,7 +40,7 @@ const SettingsContainer: React.FC = () => {
           {visibleGroups.map((group) => (
             <SettingsCard
               key={group.id}
-              title={t(group.titleKey)}
+              title={tNav(group.titleKey)}
               icon={group.icon}
               items={group.items}
             />

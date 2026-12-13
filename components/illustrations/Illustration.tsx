@@ -1,4 +1,3 @@
-import * as React from "react";
 
 import { cn } from "@/lib/cn";
 import { SCENE_LABELS, SCENES, type Scene } from "./scenes";

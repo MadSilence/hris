@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React from "react";
 import { useParams } from "next/navigation";
 import { PageGate } from "@/components/auth/PageGate";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";

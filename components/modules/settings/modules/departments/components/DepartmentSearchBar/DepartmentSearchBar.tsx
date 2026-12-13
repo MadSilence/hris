@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React from "react";
 
 import { SearchField } from "@/components/ui/SearchField";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";

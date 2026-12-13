@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import type { AutomationsWeek } from "@/models/home";
 import { AutomationsWidget } from "./AutomationsWidget";

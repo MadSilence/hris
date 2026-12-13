@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";

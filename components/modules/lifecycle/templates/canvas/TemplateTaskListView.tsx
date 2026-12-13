@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, HourglassIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";

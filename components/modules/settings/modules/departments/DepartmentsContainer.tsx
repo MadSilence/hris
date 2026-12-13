@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { CanvasLoading, CanvasMessage } from "@/components/ui/Canvas";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft01Icon, ArrowRight01Icon, Download01Icon, GridViewIcon, HierarchyIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {

@@ -152,7 +152,9 @@ From the designers' home round (`hris/design/handoffs/2026-11-11-home/PRODUCT-RU
   hairline on Name's right edge while something is under it. A cut value says itself whole in the light tooltip
   (`TruncatedText`). The rule is `components/ui/FittedColumns`: `useMeasuredColumns` for the grid tables (People,
   Salary), `useFittedTable` for a `DataTable` (Documents, all four views); `stickyColumn("check" | "name")` marks the
-  held columns. The profile's documents and trash still have set widths and move to it when next touched. **No negative margin inside
+  held columns. The width to share is read from the frame each time the columns are measured as well as by the
+  resize observer: rows arriving bring the page's scrollbar, and the observer was seen to miss that narrowing, which
+  left the table 15 px wider than its frame. The profile's documents and trash still have set widths and move to it when next touched. **No negative margin inside
   a shrinking cell:** a hover pill that reaches past the text is drawn by `::before` — it cut every name 12 px
   short (`UserChip`, `DocumentName`). A row's hover actions are always visible on touch and never copied into
   its ⋯ (ACTIONS_AND_MENUS.md § 11).

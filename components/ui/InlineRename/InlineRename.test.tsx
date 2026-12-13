@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { InlineRename, isEditingInline, splitExtension } from "./InlineRename";

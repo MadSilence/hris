@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ConfirmEmailContainer } from "./ConfirmEmailContainer";

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Doc01Icon, File01Icon, Image01Icon, Pdf01Icon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 

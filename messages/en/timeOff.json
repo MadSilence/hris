@@ -10,12 +10,6 @@
     "rejected": "Rejected",
     "cancelled": "Canceled"
   },
-  "decision": {
-    "anyway": {
-      "waitingOn": "{name} hasn’t answered yet. You can decide instead.",
-      "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead."
-    }
-  },
   "delegations": {
     "onLeave": {
       "label": "Delegate my approvals while I'm on leave",

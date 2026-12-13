@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Attachment01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";

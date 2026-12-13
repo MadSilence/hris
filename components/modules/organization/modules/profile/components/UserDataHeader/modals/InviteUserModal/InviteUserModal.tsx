@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { useTranslations } from "next-intl";
 import * as Yup from "yup";
@@ -164,7 +164,7 @@ export function InviteUserModal({
                     onChange={(v) => formik.setFieldValue("sendOn", v)}
                     min={tomorrowISO()}
                     disabled={busy}
-                    ariaLabel={t("profile.scheduled.sendOn")}
+                    ariaLabel={tCommon("scheduledChanges.sendOn")}
                     invalid={Boolean(formik.touched.sendOn && formik.errors.sendOn)}
                   />
                   {formik.touched.sendOn && formik.errors.sendOn && (

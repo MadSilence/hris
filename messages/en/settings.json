@@ -400,12 +400,6 @@
         "subDepartments": "Choose which archived sub-departments come back with {name}.",
         "subTeams": "Choose which archived sub-teams come back with {name}."
       }
-    },
-    "userPicker": {
-      "placeholder": "Select a person",
-      "clear": "Clear",
-      "empty": "No people found.",
-      "loadingMore": "Loading more…"
     }
   },
   "attributes": {
@@ -751,42 +745,6 @@
         "departmentId": "Department",
         "roleId": "Role"
       }
-    }
-  },
-  "menu": {
-    "groups": {
-      "general": "General",
-      "people": "People",
-      "time": "Time & time-off",
-      "automation": "Automation",
-      "tech": "Tech",
-      "admin": "Admin"
-    },
-    "items": {
-      "company": "Company",
-      "appearance": "Appearance",
-      "legalEntitiesOffices": "Legal entities & offices",
-      "departments": "Departments",
-      "teams": "Teams",
-      "jobCatalog": "Job catalog",
-      "importExport": "Import & export",
-      "templates": "Templates",
-      "employeeInformation": "Person information",
-      "rolesAccess": "Employee roles & access",
-      "documents": "Documents",
-      "timeOff": "Time off",
-      "publicHolidays": "Public holidays",
-      "attendance": "Attendance",
-      "automations": "Agents & flows",
-      "lifecycle": "Preboarding, onboarding & offboarding",
-      "approvals": "Approvals",
-      "notifications": "Notifications",
-      "integrations": "Integrations",
-      "api": "API",
-      "loginSso": "Login & SSO",
-      "logs": "Logs",
-      "subscription": "Subscription management",
-      "support": "Support"
     }
   },
   "hub": {

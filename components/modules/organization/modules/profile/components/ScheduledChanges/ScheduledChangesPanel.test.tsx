@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import type { ScheduledChange } from "@/models/user/ScheduledChange";

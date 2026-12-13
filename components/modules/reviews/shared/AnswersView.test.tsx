@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { translatorFor } from "@/test/nextIntl";
 import type { AnswersBlock, CommonT, ScalePoint } from "@/models/reviews";

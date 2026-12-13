@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import type { ProcessStatus } from "@/models/lifecycle";

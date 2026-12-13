@@ -378,7 +378,6 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
 
 /** Reads a system field's value off the user object. The one place that knows the mapping. */
 const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, field }) => {
-  const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   switch (field.id) {
@@ -391,7 +390,7 @@ const SystemFieldValue: React.FC<{ user: User; field: FieldDTO }> = ({ user, fie
     case "sys:hire_date":
       return <>{formatDate(user.hireDate, formatDisplayDate) ?? <NotSet />}</>;
     case "sys:employment_type":
-      return <>{formatEmploymentType(t, user.employmentType) ?? <NotSet />}</>;
+      return <>{formatEmploymentType(tCommon, user.employmentType) ?? <NotSet />}</>;
     case "sys:probation_end":
       return <>{formatDate(user.probationEnd, formatDisplayDate) ?? <NotSet />}</>;
     case "sys:contract_end":

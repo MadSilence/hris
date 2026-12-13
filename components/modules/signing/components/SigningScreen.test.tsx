@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";

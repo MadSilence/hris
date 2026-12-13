@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TemplateCanvas, type CanvasProps } from "./TemplateCanvas";
 import { deriveLanes, type DraftItem } from "./draft";

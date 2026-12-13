@@ -252,5 +252,41 @@
   },
   "meta": {
     "description": "HR on templates — for teams of every size."
+  },
+  "settingsMenu": {
+    "groups": {
+      "general": "General",
+      "people": "People",
+      "time": "Time & time-off",
+      "automation": "Automation",
+      "tech": "Tech",
+      "admin": "Admin"
+    },
+    "items": {
+      "company": "Company",
+      "appearance": "Appearance",
+      "legalEntitiesOffices": "Legal entities & offices",
+      "departments": "Departments",
+      "teams": "Teams",
+      "jobCatalog": "Job catalog",
+      "importExport": "Import & export",
+      "templates": "Templates",
+      "employeeInformation": "Person information",
+      "rolesAccess": "Employee roles & access",
+      "documents": "Documents",
+      "timeOff": "Time off",
+      "publicHolidays": "Public holidays",
+      "attendance": "Attendance",
+      "automations": "Agents & flows",
+      "lifecycle": "Preboarding, onboarding & offboarding",
+      "approvals": "Approvals",
+      "notifications": "Notifications",
+      "integrations": "Integrations",
+      "api": "API",
+      "loginSso": "Login & SSO",
+      "logs": "Logs",
+      "subscription": "Subscription management",
+      "support": "Support"
+    }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import { useState } from "react";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { Label } from "@/components/desact/label";

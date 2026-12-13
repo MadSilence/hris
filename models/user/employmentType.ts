@@ -12,10 +12,10 @@ export const EMPLOYMENT_TYPES = [
 
 export type EmploymentTypeId = (typeof EMPLOYMENT_TYPES)[number]["id"];
 
-type OrganizationT = (key: (typeof EMPLOYMENT_TYPES)[number]["labelKey"]) => string;
+type CommonT = (key: (typeof EMPLOYMENT_TYPES)[number]["labelKey"]) => string;
 
 /** The type's label in the reader's language; an unknown stored value is shown as it is. */
-export function formatEmploymentType(t: OrganizationT, value?: string | null): string | null {
+export function formatEmploymentType(t: CommonT, value?: string | null): string | null {
   if (!value) return null;
   const type = EMPLOYMENT_TYPES.find((e) => e.id === value);
   return type ? t(type.labelKey) : value;

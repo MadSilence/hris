@@ -91,45 +91,6 @@
         "familyDeleted": "Job family deleted"
       }
     },
-    "scheduled": {
-      "entry": "Scheduled changes ({count})",
-      "title": "Scheduled changes",
-      "description": "What is going to change for this person, and when.",
-      "lastDayAndEffect": "Last working day {lastDay}, takes effect {date}",
-      "takesEffect": "Takes effect {date}",
-      "scheduledBy": "Scheduled by {name}",
-      "scheduledByProcess": "Scheduled by a process",
-      "changeDate": "Change date",
-      "cancelTitle": "Cancel scheduled change",
-      "cancelDescription": "{change} on {date} will not happen.",
-      "cancelConfirm": "Cancel change",
-      "pendingStep": "→ {value} from {date}",
-      "lastWorkingDay": "Last working day",
-      "sendOn": "Send on",
-      "kind": {
-        "termination": "Employment ends",
-        "employmentStart": "Employment starts",
-        "invitation": "Invitation goes out",
-        "taskDue": "Task due",
-        "taskDueSubject": "Task due: {subject}"
-      },
-      "things": {
-        "office": "Office",
-        "legalEntity": "Legal entity",
-        "department": "Department",
-        "team": "Team",
-        "job": "Job",
-        "role": "Role",
-        "holidayCalendar": "Holiday calendar",
-        "assignment": "Assignment"
-      },
-      "assignment": {
-        "starts": "{thing} Starts",
-        "startsNamed": "{thing} Starts: {name}",
-        "ends": "{thing} Ends",
-        "endsNamed": "{thing} Ends: {name}"
-      }
-    },
     "header": {
       "unnamed": "Unnamed",
       "teams": "{count, plural, one {Team} other {Teams}}",
@@ -693,13 +654,6 @@
       "role": "Role",
       "timeOffPolicies": "Time off policies"
     }
-  },
-  "employmentType": {
-    "fullTime": "Full-time",
-    "partTime": "Part-time",
-    "contractor": "Contractor",
-    "intern": "Intern",
-    "temporary": "Temporary"
   },
   "objectFields": {
     "line1": "Address line 1",

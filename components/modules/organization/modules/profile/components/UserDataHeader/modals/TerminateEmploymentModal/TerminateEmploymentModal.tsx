@@ -189,7 +189,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <RequiredLabel htmlFor="last-working-day" required>{t("profile.scheduled.lastWorkingDay")}</RequiredLabel>
+                <RequiredLabel htmlFor="last-working-day" required>{tCommon("scheduledChanges.lastWorkingDay")}</RequiredLabel>
                 <DatePicker clearable={false}
                   id="last-working-day"
                   value={lastWorkingDay}

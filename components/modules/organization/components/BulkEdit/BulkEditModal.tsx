@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
@@ -85,8 +85,9 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
         (r: ResourceCode) => canAccess({ access, resource: r, action: "EDIT" }),
         (r: ResourceCode) => canAccess({ access, resource: r, action: "MANAGE" }),
         t,
+        tCommon,
       ),
-    [fields, access, t],
+    [fields, access, t, tCommon],
   );
 
   const [fieldKey, setFieldKey] = useState<string>("");

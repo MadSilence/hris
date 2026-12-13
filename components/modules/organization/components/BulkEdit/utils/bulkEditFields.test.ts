@@ -18,12 +18,13 @@ const policyField = (level: FieldDTO["level"]): FieldDTO => ({
 });
 
 const t = translatorFor("organization") as unknown as Parameters<typeof buildEditableFields>[3];
+const tCommon = translatorFor("common") as unknown as Parameters<typeof buildEditableFields>[4];
 
 const rights = (...held: ResourceCode[]) => (r: ResourceCode) => held.includes(r);
 
 describe("buildEditableFields — sys:policy", () => {
   it("offers Add and Remove of a policy to a reader with the field's EDIT and the policies right", () => {
-    const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t);
+    const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t, tCommon);
 
     expect(out.find((f) => f.key === "sys:policy")).toEqual(
       expect.objectContaining({ kind: "association", operations: ["ADD", "REMOVE"], valueSource: "policies" }),
@@ -31,13 +32,13 @@ describe("buildEditableFields — sys:policy", () => {
   });
 
   it("does not offer it without the field's own EDIT grant — who holds a policy is sensitive", () => {
-    const out = buildEditableFields([policyField("READ")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t);
+    const out = buildEditableFields([policyField("READ")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t, tCommon);
 
     expect(out.some((f) => f.key === "sys:policy")).toBe(false);
   });
 
   it("does not offer it without the right to manage policies", () => {
-    const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.PROFILE"), rights(), t);
+    const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.PROFILE"), rights(), t, tCommon);
 
     expect(out.some((f) => f.key === "sys:policy")).toBe(false);
   });

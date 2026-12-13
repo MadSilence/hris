@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { Checkbox } from "@/components/desact/checkbox";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { JobLevel as JobLevelModel, JobLevelGroup } from "@/models/job";
 import { ActionStatus } from "@/components/models/ActionStatus";

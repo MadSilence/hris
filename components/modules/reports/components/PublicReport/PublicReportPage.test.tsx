@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { PublicReportPage } from "./PublicReportPage";
 import type { ReportPublicDTO, ReportResult } from "@/api/modules/reports/dto";

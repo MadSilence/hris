@@ -1,4 +1,3 @@
-import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { AutomationDefinition, AutomationRun, AutomationRunStep, StepSpec } from "@/models/automations";
 import { partialMock } from "@/test/types";

@@ -19,7 +19,7 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useMfaStatus } from "@/components/modules/mfa/hooks";
 import { stepUpAction } from "@/components/modules/mfa/actions";
-import { CodeField } from "@/components/modules/mfa/components";
+import { CodeField } from "@/components/modules/mfa/pieces";
 import { registerStepUpDialog } from "./stepUp";
 import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";

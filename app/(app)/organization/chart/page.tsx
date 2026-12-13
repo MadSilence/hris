@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 
 import OrgChartContainer from "@/components/modules/organization/orgChart/OrgChartContainer";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";

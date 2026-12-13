@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";

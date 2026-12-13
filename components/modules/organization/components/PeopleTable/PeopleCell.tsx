@@ -142,7 +142,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
       case "hire_date":
         return date(row.hireDate);
       case "employment_type":
-        return <Text value={formatEmploymentType(t, row.employmentType)} />;
+        return <Text value={formatEmploymentType(tCommon, row.employmentType)} />;
       case "probation_end":
         return date(row.probationEnd);
       case "contract_end":

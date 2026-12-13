@@ -39,7 +39,7 @@ import {
 } from "@/components/modules/mfa/actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { BackupCodesSheet, CodeField, TotpEnrolment } from "./MfaPieces";
+import { BackupCodesSheet, CodeField, TotpEnrolment } from "@/components/modules/mfa/pieces";
 
 type Dialogs = "setup" | "disable" | "codes" | null;
 

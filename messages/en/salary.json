@@ -114,8 +114,7 @@
   },
   "error": {
     "title": "We couldn’t load the salary",
-    "description": "Nothing is lost. Try again in a moment.",
-    "retry": "Try again"
+    "description": "Nothing is lost. Try again in a moment."
   },
   "change": {
     "title": "Change salary",
@@ -241,7 +240,6 @@
     "emptyNoDate": "{name}’s first pay period ends at the end of this one.",
     "error": "We couldn’t load the pay periods",
     "errorDescription": "Nothing is lost. Try again in a moment.",
-    "retry": "Try again",
     "openAttendance": "Open attendance",
     "openSalary": "Open salary"
   },
@@ -285,7 +283,6 @@
     "noMatch": "No people match",
     "error": "We couldn’t load salaries",
     "errorDescription": "Nothing is lost. Try again in a moment.",
-    "retry": "Try again",
     "noAccess": "Not available to you",
     "noAccessDescription": "Ask an admin of your company for access.",
     "exported": "Export ready"

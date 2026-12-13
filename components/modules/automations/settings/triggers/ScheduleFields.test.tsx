@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import type { TriggerSpec } from "@/models/automations";
 import { automationCatalogFixture, definitionFixture } from "@/test/fixtures/automationCatalog";

@@ -68,7 +68,8 @@ button becomes a red outline. The root layout reads it on the server and puts `d
 derived inputs in `style` — on `<html>`, so the first frame is already in the company's colour. A
 custom colour is made readable the way the package's `accent.js` does it; `accent.ts` is that code in
 TypeScript and its test proves it reproduces every preset the package carries. Java has the same derivation
-(`AccentColors`), for what the server paints itself — an email's button.
+(`AccentColors`), for what the server paints itself — an email's button. A custom colour counts as close to a
+status colour when its hue is within 25° and its lightness within 0.15.
 
 **The accent changes everything accent and nothing else** (SPEC § 2): the primary and Approve buttons,
 links, focus, selection, the active navigation item, the selected row and tab, toggles, the illustration
@@ -201,7 +202,9 @@ package's own values.
 - **The bulk-selection bar sits right above the list it acts on** (Ulia, product-wide): white, 48 high, radius 10, a hairline, and **its border and shadow tinted with the company colour** — an
   exception to SPEC § 7's "shadows are never tinted" as well as to § 13.5's dark floating bar. Inside: checkbox ·
   "3 selected" · a short divider · "Select all 7" … the actions on the right · a divider before the destructive one ·
-  × at the end. Selected rows are accent-subtle. **Documents first**; every other list moves to it when it is next touched (`ui/SelectionBar` is the older shape — Mist, 40 px, in the toolbar's place).
+  × at the end. Selected rows are accent-subtle. Where the list has no row of its own to give the bar (a folder's table),
+  it lies over the table's header at the header's height (`overHeader`), so the rows do not jump. Below 640 px of its
+  own width an action shows its icon only, its label kept as the tooltip and for screen readers. **Documents first**; every other list moves to it when it is next touched (`ui/SelectionBar` is the older shape — Mist, 40 px, in the toolbar's place).
 - **A list of records has no frame** (the same round): no card border or shadow around a table — only the column
   header and hairlines between rows. Documents first; other lists when they are next touched.
 - **Dialogs are white**; the request time off dialog is the package's L (800) with 13/500 labels and a 16 px card.

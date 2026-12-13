@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import { isSuppressed } from "@/api/modules/reports/dto";
 import { SuppressedHint, SuppressedValue } from "./SuppressedValue";

@@ -41,7 +41,6 @@ const medium = (iso: string | null | undefined, formatDisplayDate: DateFormatter
  * act on — an entry opening an empty panel is a control that cannot work.
  */
 export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChangedAction }) => {
-  const t = useTranslations("organization");
   const formatDisplayDate = useDateFormatter();
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -87,30 +86,30 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
         onClick={() => setOpen(true)}
       >
         <Icon icon={CalendarLock01Icon} size="sm" />
-        {t("profile.scheduled.entry", { count: changes.length })}
+        {tCommon("scheduledChanges.entry", { count: changes.length })}
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>{t("profile.scheduled.title")}</SheetTitle>
-            <SheetDescription>{t("profile.scheduled.description")}</SheetDescription>
+            <SheetTitle>{tCommon("scheduledChanges.title")}</SheetTitle>
+            <SheetDescription>{tCommon("scheduledChanges.description")}</SheetDescription>
           </SheetHeader>
 
-          <ul className="m-0 list-none divide-y divide-divider px-4" aria-label={t("profile.scheduled.title")}>
+          <ul className="m-0 list-none divide-y divide-divider px-4" aria-label={tCommon("scheduledChanges.title")}>
             {changes.map((change) => (
               <li key={change.id} className="flex items-start justify-between gap-4 py-3.5">
                 <div className="min-w-0">
-                  <p className="m-0 text-body font-medium text-primary">{labelOfChange(t, tCommon, change)}</p>
+                  <p className="m-0 text-body font-medium text-primary">{labelOfChange(tCommon, change)}</p>
                   <p className="m-0 mt-0.5 text-body text-tertiary">
                     {change.kind === "TERMINATION" && change.rescheduleDate
-                      ? t("profile.scheduled.lastDayAndEffect", { lastDay: medium(change.rescheduleDate, formatDisplayDate), date: medium(change.effectiveAt, formatDisplayDate) })
-                      : t("profile.scheduled.takesEffect", { date: medium(change.effectiveAt, formatDisplayDate) })}
+                      ? tCommon("scheduledChanges.lastDayAndEffect", { lastDay: medium(change.rescheduleDate, formatDisplayDate), date: medium(change.effectiveAt, formatDisplayDate) })
+                      : tCommon("scheduledChanges.takesEffect", { date: medium(change.effectiveAt, formatDisplayDate) })}
                   </p>
                   <p className="m-0 mt-0.5 text-hint text-tertiary">
                     {change.scheduledBy
-                      ? t("profile.scheduled.scheduledBy", { name: change.scheduledBy.name })
-                      : t("profile.scheduled.scheduledByProcess")}
+                      ? tCommon("scheduledChanges.scheduledBy", { name: change.scheduledBy.name })
+                      : tCommon("scheduledChanges.scheduledByProcess")}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -123,7 +122,7 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
                         setMoving(change);
                       }}
                     >
-                      {t("profile.scheduled.changeDate")}
+                      {tCommon("scheduledChanges.changeDate")}
                     </Button>
                   )}
                   {change.canCancel && (
@@ -140,13 +139,13 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
 
       <ConfirmActionModal
         isOpen={cancelling !== null}
-        title={t("profile.scheduled.cancelTitle")}
+        title={tCommon("scheduledChanges.cancelTitle")}
         description={
           cancelling
-            ? t("profile.scheduled.cancelDescription", { change: labelOfChange(t, tCommon, cancelling), date: medium(cancelling.effectiveAt, formatDisplayDate) })
+            ? tCommon("scheduledChanges.cancelDescription", { change: labelOfChange(tCommon, cancelling), date: medium(cancelling.effectiveAt, formatDisplayDate) })
             : ""
         }
-        confirmLabel={t("profile.scheduled.cancelConfirm")}
+        confirmLabel={tCommon("scheduledChanges.cancelConfirm")}
         isLoading={busy}
         errorMessage={error}
         onCancelAction={close}
@@ -157,8 +156,8 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
 
       <ConfirmActionModal
         isOpen={moving !== null}
-        title={t("profile.scheduled.changeDate")}
-        description={moving ? labelOfChange(t, tCommon, moving) : ""}
+        title={tCommon("scheduledChanges.changeDate")}
+        description={moving ? labelOfChange(tCommon, moving) : ""}
         confirmLabel={tCommon("actions.save")}
         isLoading={busy}
         errorMessage={error}
@@ -172,12 +171,12 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
         {moving && (
           <div className="grid gap-1.5">
             {/* Pre-filled and cannot be emptied, so no mark. */}
-            <RequiredLabel htmlFor="scheduled-change-date" required>{rescheduleDateLabelOf(t, moving)}</RequiredLabel>
+            <RequiredLabel htmlFor="scheduled-change-date" required>{rescheduleDateLabelOf(tCommon, moving)}</RequiredLabel>
             <DatePicker
               id="scheduled-change-date"
               value={date}
               clearable={false}
-              ariaLabel={rescheduleDateLabelOf(t, moving)}
+              ariaLabel={rescheduleDateLabelOf(tCommon, moving)}
               onChange={setDate}
             />
           </div>

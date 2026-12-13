@@ -54,7 +54,7 @@ const messageOf = (error: unknown): string | null =>
 export const DocumentCategoriesContainer: FC = () => {
   const t = useTranslations("settings.documentCategories");
   const tPages = useTranslations("settings.pages.documents");
-  const tMenu = useTranslations("settings.menu.groups");
+  const tMenu = useTranslations("navigation.settingsMenu.groups");
   const tNav = useTranslations("navigation");
   const { data: categories, isLoading, error } = useDocumentCategories();
   const save = useSaveDocumentCategory();

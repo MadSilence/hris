@@ -252,5 +252,41 @@
   },
   "meta": {
     "description": "HR на шаблонах — для команд любого размера."
+  },
+  "settingsMenu": {
+    "groups": {
+      "general": "Общие",
+      "people": "Сотрудники",
+      "time": "Время и отсутствия",
+      "automation": "Автоматизация",
+      "tech": "Технические",
+      "admin": "Администрирование"
+    },
+    "items": {
+      "company": "Компания",
+      "appearance": "Оформление",
+      "legalEntitiesOffices": "Юрлица и офисы",
+      "departments": "Отделы",
+      "teams": "Команды",
+      "jobCatalog": "Справочник должностей",
+      "importExport": "Импорт и выгрузка",
+      "templates": "Шаблоны",
+      "employeeInformation": "Данные сотрудника",
+      "rolesAccess": "Роли и доступ",
+      "documents": "Документы",
+      "timeOff": "Отсутствия",
+      "publicHolidays": "Праздничные дни",
+      "attendance": "Учёт времени",
+      "automations": "Агенты и сценарии",
+      "lifecycle": "Пребординг, онбординг и оффбординг",
+      "approvals": "Согласования",
+      "notifications": "Уведомления",
+      "integrations": "Интеграции",
+      "api": "API",
+      "loginSso": "Вход и SSO",
+      "logs": "Журнал",
+      "subscription": "Управление подпиской",
+      "support": "Поддержка"
+    }
   }
 }

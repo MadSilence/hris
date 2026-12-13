@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { BarsChart } from "./BarsChart";
 import type { ChartData } from "./chartModel";

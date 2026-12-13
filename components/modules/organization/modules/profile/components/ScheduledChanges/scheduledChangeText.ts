@@ -3,18 +3,17 @@ import { formatUserStatus } from "@/models/user/status";
 import { NONE_LABEL_KEY } from "@/models/select";
 import type { useTranslations } from "next-intl";
 
-type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 type CommonTranslator = ReturnType<typeof useTranslations<"common">>;
 
-/** What a dated assignment touches, as a label names it — a key under `profile.scheduled.things`. */
+/** What a dated assignment touches, as a label names it — a key under `scheduledChanges.things`. */
 const ASSIGNABLE_LABELS = {
-  OFFICE: "profile.scheduled.things.office",
-  LEGAL_ENTITY: "profile.scheduled.things.legalEntity",
-  DEPARTMENT: "profile.scheduled.things.department",
-  TEAM: "profile.scheduled.things.team",
-  JOB: "profile.scheduled.things.job",
-  ROLE: "profile.scheduled.things.role",
-  PUBLIC_HOLIDAY_CALENDAR: "profile.scheduled.things.holidayCalendar",
+  OFFICE: "scheduledChanges.things.office",
+  LEGAL_ENTITY: "scheduledChanges.things.legalEntity",
+  DEPARTMENT: "scheduledChanges.things.department",
+  TEAM: "scheduledChanges.things.team",
+  JOB: "scheduledChanges.things.job",
+  ROLE: "scheduledChanges.things.role",
+  PUBLIC_HOLIDAY_CALENDAR: "scheduledChanges.things.holidayCalendar",
 } as const;
 
 /** The value a change carries, as a reader reads it: a status by its word, a reference by its name. */
@@ -25,32 +24,32 @@ export const valueLabelOf = (tCommon: CommonTranslator, change: ScheduledChange)
 };
 
 /** One line naming the change — a label, so sentence case. */
-export const labelOfChange = (t: OrgTranslator, tCommon: CommonTranslator, change: ScheduledChange): string => {
+export const labelOfChange = (t: CommonTranslator, change: ScheduledChange): string => {
   switch (change.kind) {
     case "TERMINATION":
-      return t("profile.scheduled.kind.termination");
+      return t("scheduledChanges.kind.termination");
     case "EMPLOYMENT_START":
-      return t("profile.scheduled.kind.employmentStart");
+      return t("scheduledChanges.kind.employmentStart");
     case "INVITATION":
-      return t("profile.scheduled.kind.invitation");
+      return t("scheduledChanges.kind.invitation");
     case "TASK_DUE":
       return change.subject
-        ? t("profile.scheduled.kind.taskDueSubject", { subject: change.subject })
-        : t("profile.scheduled.kind.taskDue");
+        ? t("scheduledChanges.kind.taskDueSubject", { subject: change.subject })
+        : t("scheduledChanges.kind.taskDue");
     case "ASSIGNMENT_START":
     case "ASSIGNMENT_END": {
       const type = change.labelKey.split(".")[1] ?? "";
       const thingKey = ASSIGNABLE_LABELS[type as keyof typeof ASSIGNABLE_LABELS];
-      const thing = thingKey ? t(thingKey) : t("profile.scheduled.things.assignment");
-      const name = valueLabelOf(tCommon, change);
+      const thing = thingKey ? t(thingKey) : t("scheduledChanges.things.assignment");
+      const name = valueLabelOf(t, change);
       if (change.kind === "ASSIGNMENT_START") {
         return name
-          ? t("profile.scheduled.assignment.startsNamed", { thing, name })
-          : t("profile.scheduled.assignment.starts", { thing });
+          ? t("scheduledChanges.assignment.startsNamed", { thing, name })
+          : t("scheduledChanges.assignment.starts", { thing });
       }
       return name
-        ? t("profile.scheduled.assignment.endsNamed", { thing, name })
-        : t("profile.scheduled.assignment.ends", { thing });
+        ? t("scheduledChanges.assignment.endsNamed", { thing, name })
+        : t("scheduledChanges.assignment.ends", { thing });
     }
     default:
       return change.labelKey;
@@ -58,8 +57,8 @@ export const labelOfChange = (t: OrgTranslator, tCommon: CommonTranslator, chang
 };
 
 /** What Change Date edits, by kind — the day a person reads it as, not the engine's effective day. */
-export const rescheduleDateLabelOf = (t: OrgTranslator, change: ScheduledChange): string =>
-  change.kind === "TERMINATION" ? t("profile.scheduled.lastWorkingDay") : t("profile.scheduled.sendOn");
+export const rescheduleDateLabelOf = (t: CommonTranslator, change: ScheduledChange): string =>
+  change.kind === "TERMINATION" ? t("scheduledChanges.lastWorkingDay") : t("scheduledChanges.sendOn");
 
 /** The fields that hold several values; every other field holds one. */
 const MULTI_VALUED = new Set(["sys:role", "sys:team", "sys:calendar"]);

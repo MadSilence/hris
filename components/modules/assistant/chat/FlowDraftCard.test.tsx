@@ -1,4 +1,3 @@
-import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { AnswerBlock } from "../model/types";

@@ -13,11 +13,10 @@ export const useUserFields = () => {
   const { internalApiClient } = useAppDataContext();
   const tAccess = useTranslations("access");
   const tCommon = useTranslations("common");
-  const tOrg = useTranslations("organization");
   // The cache keeps the backend's answer; every reader gets the product's own words in its language.
   const select = useCallback(
-    (fields: FieldDTO[]) => fields.map((f) => localizeField(f, tAccess, tCommon, tOrg)),
-    [tAccess, tCommon, tOrg],
+    (fields: FieldDTO[]) => fields.map((f) => localizeField(f, tAccess, tCommon)),
+    [tAccess, tCommon],
   );
 
   return useQuery<FieldDTO[]>({

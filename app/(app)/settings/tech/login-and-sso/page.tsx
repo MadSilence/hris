@@ -13,10 +13,11 @@ import { useTranslations } from "next-intl";
  */
 export default function LoginSsoSettingsPage() {
   const t = useTranslations("settings");
+  const tNav = useTranslations("navigation");
   const canIdentity = useCanAccess("SETTINGS.IDENTITY", "MANAGE");
   return (
     <div className="flex flex-col gap-6">
-      <SettingsPageHeader title={t("menu.items.loginSso")} backHref="/settings" />
+      <SettingsPageHeader title={tNav("settingsMenu.items.loginSso")} backHref="/settings" />
       <PageDescription>{t("loginSso.description")}</PageDescription>
       <section className="space-y-4">
         <h2 className="text-section-title text-primary">{t("loginSso.signInSecurity")}</h2>

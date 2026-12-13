@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Switch } from "@/components/desact/switch";
 
 /** One on/off setting row in the attribute modals: label and optional hint on the left, switch on the right. */

@@ -62,7 +62,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   const { access } = useAccess();
   const t = useTranslations("search");
   const tCommon = useTranslations("common");
-  const tSettings = useTranslations("settings");
+  const tSettings = useTranslations("navigation");
 
   const debounced = useDebouncedValue(term, DEBOUNCE_MS);
   const search = useGlobalSearch(debounced, expanded);

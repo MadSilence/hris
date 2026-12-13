@@ -8,7 +8,7 @@ import type { PendingStep } from "./scheduledChangeText";
  * is not yet true is muted. With no steps it is the current value, untouched.
  */
 export const PendingValue: React.FC<{ steps: PendingStep[]; children: React.ReactNode }> = ({ steps, children }) => {
-  const t = useTranslations("organization");
+  const t = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   if (steps.length === 0) return <>{children}</>;
   return (
@@ -16,7 +16,7 @@ export const PendingValue: React.FC<{ steps: PendingStep[]; children: React.Reac
       {children}
       {steps.map((step) => (
         <span key={step.date} className="text-body text-tertiary" data-test="pending-change">
-          {t("profile.scheduled.pendingStep", { value: step.label, date: formatDisplayDate(step.date, { style: "medium" }) })}
+          {t("scheduledChanges.pendingStep", { value: step.label, date: formatDisplayDate(step.date, { style: "medium" }) })}
         </span>
       ))}
     </span>

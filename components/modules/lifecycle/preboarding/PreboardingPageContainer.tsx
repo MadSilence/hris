@@ -2,7 +2,7 @@
 
 import { Illustration } from "@/components/illustrations/Illustration";
 import { Progress } from "@/components/desact/progress";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon, CircleIcon, Message01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";

@@ -9,7 +9,6 @@ import { formatGender } from "@/models/user/gender";
 
 type AccessT = ReturnType<typeof useTranslations<"access">>;
 type CommonT = ReturnType<typeof useTranslations<"common">>;
-type OrganizationT = ReturnType<typeof useTranslations<"organization">>;
 
 /**
  * The product's own names for its system fields, in the reader's language. `GET /users/fields` sends the backend
@@ -59,7 +58,6 @@ const has = <T extends object>(map: T, key: string): key is Extract<keyof T, str
 const localizeOptions = (
   field: FieldDTO,
   tCommon: CommonT,
-  tOrg: OrganizationT,
 ): FieldDTO["options"] => {
   if (!field.options) return field.options;
   if (field.id === "sys:status") {
@@ -79,7 +77,7 @@ const localizeOptions = (
   if (field.id === "sys:employment_type") {
     return field.options.map((o) => {
       const type = EMPLOYMENT_TYPES.find((e) => e.id === o.value);
-      return type ? { ...o, label: tOrg(type.labelKey) } : o;
+      return type ? { ...o, label: tCommon(type.labelKey) } : o;
     });
   }
   return field.options;
@@ -97,12 +95,11 @@ export const localizeField = (
   field: FieldDTO,
   tAccess: AccessT,
   tCommon: CommonT,
-  tOrg: OrganizationT,
 ): FieldDTO => {
   if (!field.isSystem) return field;
   return {
     ...field,
     label: has(SYSTEM_FIELD_KEYS, field.id) ? tAccess(SYSTEM_FIELD_KEYS[field.id]) : field.label,
-    options: localizeOptions(field, tCommon, tOrg),
+    options: localizeOptions(field, tCommon),
   };
 };

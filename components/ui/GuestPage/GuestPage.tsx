@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /** Whose page a guest is on: the company's name and logo, nothing of the app around it. */

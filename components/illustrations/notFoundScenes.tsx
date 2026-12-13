@@ -5,7 +5,6 @@
  * MOVING plays once (SMIL, 3.6 s, `fill="freeze"`): five balls fall from one point, bounce, roll apart and stay.
  * STILL is the same picture at rest, for reduced motion. Lines match the page's own.
  */
-import * as React from "react";
 
 export const NOT_FOUND_MOVING = (
   <>

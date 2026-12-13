@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import Link from "next/link";
 import { useTranslations } from "next-intl";

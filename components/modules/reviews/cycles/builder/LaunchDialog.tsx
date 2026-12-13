@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, UnavailableIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";

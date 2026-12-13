@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useReviewCycle } from "@/components/modules/reviews/hooks";

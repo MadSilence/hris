@@ -1,4 +1,3 @@
-import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { AutomationTemplate } from "@/models/automations";
 import { NewAutomationDialog, TemplatesTab } from "./NewAutomationDialog";

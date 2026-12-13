@@ -31,7 +31,7 @@ describe("ConfirmCancelModal", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/you have unsaved changes/i),
+      screen.getByText(/what you changed here will be lost/i),
     ).toBeInTheDocument();
 
     expect(

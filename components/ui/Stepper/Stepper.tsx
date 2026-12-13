@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 

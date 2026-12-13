@@ -25,7 +25,6 @@ const todayIso = () => {
  */
 export const useAnswerWords = () => {
   const t = useTranslations("assistant.answers");
-  const tOrg = useTranslations("organization");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
 
@@ -33,7 +32,7 @@ export const useAnswerWords = () => {
     const value = (v: RowValue | null | undefined) =>
       !v ? "" : v.kind === "text" ? v.text : dates.range(v.start, v.end ?? v.start, { weekday: !v.end || v.end === v.start });
     const place = (p: Place) => (p.kind === "theirTimeOff" ? t("link.theirTimeOff", { name: p.name ?? "" }) : t(`link.${p.kind}`));
-    const change = (row: ChangeRow) => labelOfChange(tOrg, tCommon, row as unknown as ScheduledChange);
+    const change = (row: ChangeRow) => labelOfChange(tCommon, row as unknown as ScheduledChange);
     const lateBy = (due: string) => Math.max(1, daysBetween(due, todayIso()));
     const hidden = (count: number) => t("hidden", { count });
     const days = (amount: number) => ({ count: amount, amount: formatDayAmount(amount) });
@@ -111,7 +110,7 @@ export const useAnswerWords = () => {
     };
 
     return { t, dates, value, place, change, lateBy, hidden, days, plainOf };
-  }, [t, tOrg, tCommon, dates]);
+  }, [t, tCommon, dates]);
 };
 
 export type AnswerWords = ReturnType<typeof useAnswerWords>;

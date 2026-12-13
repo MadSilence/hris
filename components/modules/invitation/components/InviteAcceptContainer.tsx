@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/desact/button";

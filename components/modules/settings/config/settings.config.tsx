@@ -13,13 +13,13 @@ import { Icon } from "@/components/desact/icon";
 /** A right that shows a settings item — for the items a VIEW does not describe. */
 export type SettingsGrant = { resource: ResourceCode; action: AccessAction; scope?: AccessScope };
 
-/** A key of the settings menu in the `settings` catalogue (`menu.items.*`, `menu.groups.*`). */
-export type SettingsMenuItemKey = `menu.items.${keyof Messages["settings"]["menu"]["items"] & string}`;
-export type SettingsMenuGroupKey = `menu.groups.${keyof Messages["settings"]["menu"]["groups"] & string}`;
+/** A key of the settings menu in the `navigation` catalogue (`settingsMenu.items.*`, `settingsMenu.groups.*`). */
+export type SettingsMenuItemKey = `settingsMenu.items.${keyof Messages["navigation"]["settingsMenu"]["items"] & string}`;
+export type SettingsMenuGroupKey = `settingsMenu.groups.${keyof Messages["navigation"]["settingsMenu"]["groups"] & string}`;
 
 /**
  * An entry of the menu. It holds the **key** of its label, not the label: whoever renders it translates
- * (`useTranslations("settings")`), since this module runs outside React.
+ * with the navigation catalogue, since this module runs outside React.
  */
 type SettingsMenuEntry = {
   labelKey: SettingsMenuItemKey;
@@ -52,33 +52,33 @@ type SettingsMenuGroup = {
 export const settingsGroups: SettingsMenuGroup[] = [
   {
     id: "general",
-    titleKey: "menu.groups.general",
+    titleKey: "settingsMenu.groups.general",
     icon: <Icon icon={Building03Icon} />,
     items: [
-      { labelKey: "menu.items.company", href: "/settings/general/company", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "menu.items.appearance", href: "/settings/general/customisation", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.company", href: "/settings/general/company", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.appearance", href: "/settings/general/customisation", resources: ["SETTINGS.GENERAL"] },
       {
-        labelKey: "menu.items.legalEntitiesOffices",
+        labelKey: "settingsMenu.items.legalEntitiesOffices",
         href: "/settings/general/legal-entities",
         resources: ["ORG.LEGAL_ENTITY", "ORG.OFFICE"],
       },
       {
-        labelKey: "menu.items.departments",
+        labelKey: "settingsMenu.items.departments",
         href: "/settings/general/departments",
         resources: ["ORG.DEPARTMENT"],
       },
       {
-        labelKey: "menu.items.teams",
+        labelKey: "settingsMenu.items.teams",
         href: "/settings/general/teams",
         resources: ["ORG.TEAM"],
       },
       {
-        labelKey: "menu.items.jobCatalog",
+        labelKey: "settingsMenu.items.jobCatalog",
         href: "/settings/general/job-catalog",
         resources: ["JOBS.FAMILY", "JOBS.LEVEL_GROUP", "JOBS.LEVEL", "JOBS.TITLE"],
       },
       {
-        labelKey: "menu.items.importExport",
+        labelKey: "settingsMenu.items.importExport",
         href: "/settings/general/import",
         // The rights of the three import kinds: whoever may run one finds the page.
         grants: [
@@ -89,7 +89,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
         ],
       },
       {
-        labelKey: "menu.items.templates",
+        labelKey: "settingsMenu.items.templates",
         href: "/settings/general/templates",
         resources: ["ROLES.ROLE", "PEOPLE.ATTRIBUTES", "PEOPLE.LIFECYCLE_TEMPLATES"],
       },
@@ -97,64 +97,64 @@ export const settingsGroups: SettingsMenuGroup[] = [
   },
   {
     id: "people",
-    titleKey: "menu.groups.people",
+    titleKey: "settingsMenu.groups.people",
     icon: <Icon icon={UserGroupIcon} />,
     items: [
-      { labelKey: "menu.items.employeeInformation", href: "/settings/people/attributes", resources: ["PEOPLE.ATTRIBUTES"] },
-      { labelKey: "menu.items.rolesAccess", href: "/settings/people/roles", resources: ["ROLES.ROLE"] },
-      { labelKey: "menu.items.documents", href: "/settings/people/documents", resources: ["PEOPLE.DOCUMENT_CATEGORIES"] },
+      { labelKey: "settingsMenu.items.employeeInformation", href: "/settings/people/attributes", resources: ["PEOPLE.ATTRIBUTES"] },
+      { labelKey: "settingsMenu.items.rolesAccess", href: "/settings/people/roles", resources: ["ROLES.ROLE"] },
+      { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", resources: ["PEOPLE.DOCUMENT_CATEGORIES"] },
     ],
   },
   {
     id: "time",
-    titleKey: "menu.groups.time",
+    titleKey: "settingsMenu.groups.time",
     icon: <Icon icon={Calendar03Icon} />,
     items: [
-      { labelKey: "menu.items.timeOff", href: "/settings/time/leave-type", resources: ["PEOPLE.TIME_OFF_POLICIES"] },
+      { labelKey: "settingsMenu.items.timeOff", href: "/settings/time/leave-type", resources: ["PEOPLE.TIME_OFF_POLICIES"] },
       {
-        labelKey: "menu.items.publicHolidays",
+        labelKey: "settingsMenu.items.publicHolidays",
         href: "/settings/time/public-holidays",
         resources: ["ORG.PUBLIC_HOLIDAY_CALENDAR", "ORG.PUBLIC_HOLIDAY_TEMPLATE"],
       },
-      { labelKey: "menu.items.attendance", href: "/settings/time/attendance", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.attendance", href: "/settings/time/attendance", resources: ["SETTINGS.GENERAL"] },
     ],
   },
   {
     id: "automation",
-    titleKey: "menu.groups.automation",
+    titleKey: "settingsMenu.groups.automation",
     icon: <Icon icon={WorkflowSquare03Icon} />,
     // Automations themselves left for the main navigation (`/automations`).
     items: [
       {
-        labelKey: "menu.items.lifecycle",
+        labelKey: "settingsMenu.items.lifecycle",
         href: "/settings/automation/preboarding",
         resources: ["PEOPLE.LIFECYCLE_TEMPLATES", "SETTINGS.GENERAL"],
       },
-      { labelKey: "menu.items.approvals", href: "/settings/automation/approvals", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "menu.items.notifications", href: "/settings/automation/notifications", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "menu.items.integrations", href: "/settings/automation/integrations", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.approvals", href: "/settings/automation/approvals", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.notifications", href: "/settings/automation/notifications", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.integrations", href: "/settings/automation/integrations", resources: ["SETTINGS.GENERAL"] },
     ],
   }, {
     id: "tech",
-    titleKey: "menu.groups.tech",
+    titleKey: "settingsMenu.groups.tech",
     icon: <Icon icon={Settings01Icon} />,
     items: [
-      { labelKey: "menu.items.api", href: "/settings/tech/api", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "menu.items.loginSso", href: "/settings/tech/login-and-sso", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.api", href: "/settings/tech/api", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.loginSso", href: "/settings/tech/login-and-sso", resources: ["SETTINGS.GENERAL"] },
     ],
   }, {
     id: "admin",
-    titleKey: "menu.groups.admin",
+    titleKey: "settingsMenu.groups.admin",
     icon: <Icon icon={ShieldUserIcon} />,
     items: [
-      { labelKey: "menu.items.logs", href: "/settings/admin/logs", resources: ["SETTINGS.AUDIT_LOG"] },
+      { labelKey: "settingsMenu.items.logs", href: "/settings/admin/logs", resources: ["SETTINGS.AUDIT_LOG"] },
       // Going live from the demo or the trial (no payment provider in the MVP).
       {
-        labelKey: "menu.items.subscription",
+        labelKey: "settingsMenu.items.subscription",
         href: "/settings/admin/subscription",
         grants: [{ resource: "SETTINGS.BILLING", action: "MANAGE" }],
       },
-      { labelKey: "menu.items.support", href: "/settings/admin/support", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.support", href: "/settings/admin/support", resources: ["SETTINGS.GENERAL"] },
     ],
   },
 ];

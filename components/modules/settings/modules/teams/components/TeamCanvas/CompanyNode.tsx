@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowUp01Icon, Building03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";

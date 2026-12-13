@@ -6,6 +6,7 @@ import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
 import type { useTranslations } from "next-intl";
 
 type OrganizationT = ReturnType<typeof useTranslations<"organization">>;
+type CommonT = ReturnType<typeof useTranslations<"common">>;
 
 export type EditFieldKind = "status" | "association" | "role" | "attr" | "systemScalar";
 export type EditValueSource = "status" | "attribute" | ReferenceValueSource;
@@ -40,6 +41,7 @@ export function buildEditableFields(
   canEdit: (resource: ResourceCode) => boolean,
   canManage: (resource: ResourceCode) => boolean,
   t: OrganizationT,
+  tCommon: CommonT,
 ): EditField[] {
   const out: EditField[] = [];
 
@@ -59,7 +61,7 @@ export function buildEditableFields(
       operations: dateOps,
       valueSource: "attribute",
       attrType: AttributeType.SELECT,
-      options: EMPLOYMENT_TYPES.map((type) => ({ id: type.id, label: t(type.labelKey) })),
+      options: EMPLOYMENT_TYPES.map((type) => ({ id: type.id, label: tCommon(type.labelKey) })),
     });
   }
 

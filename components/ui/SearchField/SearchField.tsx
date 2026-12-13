@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { TableCell, TableRow } from "@/components/desact/table";
 import { Skeleton } from "@/components/desact/skeleton";
 

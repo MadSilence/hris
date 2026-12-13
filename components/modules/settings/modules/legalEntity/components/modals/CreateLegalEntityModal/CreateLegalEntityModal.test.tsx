@@ -161,7 +161,7 @@ describe("CreateLegalEntityModal", () => {
       screen.getByRole("heading", { name: /discard changes/i }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/you have unsaved changes/i)).toBeInTheDocument();
+    expect(screen.getByText(/what you changed here will be lost/i)).toBeInTheDocument();
   });
 
   it("keeps modal open when confirm cancel is cancelled", () => {
