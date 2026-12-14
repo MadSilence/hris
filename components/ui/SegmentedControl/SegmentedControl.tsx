@@ -129,7 +129,8 @@ export function SegmentedControl<T extends string>({
               off && "cursor-not-allowed text-disabled hover:text-disabled",
             )}
           >
-            {option.label}
+            {/* A flex box does not ellipsise its own text, so a label too long for its share is cut mid-letter. */}
+            <span className="min-w-0 truncate">{option.label}</span>
           </button>
         );
       })}

@@ -111,7 +111,7 @@
       "title": "Your photo is in",
       "fromPhone": "It came from your phone. You can change it any time.",
       "fromFile": "You can change it any time.",
-      "chooseAnother": "Choose another file"
+      "chooseAnother": "Choose a different photo"
     },
     "expired": {
       "title": "The code has expired",
@@ -125,7 +125,6 @@
     "greetingNoName": "Hi",
     "lead": "Pick a photo for your profile at {company}.",
     "choose": "Choose a photo",
-    "fromGallery": "From your gallery.",
     "uploading": {
       "title": "Uploading…",
       "body": "Keep this page open for a moment."

@@ -3,7 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
-import { DecimalNumberInput } from "@/components/ui/DecimalInput";
+import { DecimalInput, DecimalNumberInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { AttributeType, hasDefaultValueSupport, isTextConstrainedType } from "@/models/attribute";
@@ -46,7 +46,6 @@ export const AttributeConfigFields: React.FC<Props> = ({ type, value, onChange, 
   const t = useTranslations("settings.attributes.config");
   const tCommon = useTranslations("common");
 
-  const defaultInputType = isNumber ? "number" : isDate ? "date" : "text";
 
   return (
     <div className="space-y-4">
@@ -80,13 +79,28 @@ export const AttributeConfigFields: React.FC<Props> = ({ type, value, onChange, 
       {hasDefault && (
         <div className="space-y-1.5">
           <Label htmlFor="attr-cfg-default">{t("defaultValue")}</Label>
-          <Input
-            id="attr-cfg-default"
-            type={defaultInputType}
-            value={value.defaultValue ?? ""}
-            disabled={disabled}
-            onChange={(e) => onChange({ defaultValue: e.currentTarget.value })}
-          />
+          {isNumber ? (
+            <DecimalInput
+              id="attr-cfg-default"
+              value={value.defaultValue ?? ""}
+              disabled={disabled}
+              onValueChange={(v) => onChange({ defaultValue: v })}
+            />
+          ) : isDate ? (
+            <DatePicker
+              id="attr-cfg-default"
+              value={value.defaultValue ?? ""}
+              disabled={disabled}
+              onChange={(v) => onChange({ defaultValue: v })}
+            />
+          ) : (
+            <Input
+              id="attr-cfg-default"
+              value={value.defaultValue ?? ""}
+              disabled={disabled}
+              onChange={(e) => onChange({ defaultValue: e.currentTarget.value })}
+            />
+          )}
         </div>
       )}
 

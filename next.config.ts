@@ -4,8 +4,19 @@ import createNextIntlPlugin from "next-intl/plugin";
 /** The request config `next-intl` reads the locale and catalogue from. */
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
+// The dev server answers its own resources only to localhost; a stack opened from a phone through
+// `<ip>.nip.io` gets a page that never hydrates unless its company hosts are allowed.
+const rootHost = process.env.APP_ROOT_DOMAIN?.split(":")[0];
+
 const nextConfig: NextConfig = {
   distDir: ".next-dev",
+  allowedDevOrigins: rootHost && rootHost !== "localhost" ? [rootHost, `*.${rootHost}`] : undefined,
+  // Uploads travel through server actions and `proxy.ts`, whose defaults (1 MB, 10 MB) are below what the backend
+  // accepts. Both follow its multipart ceiling, so the size refusal is the backend's, per kind of file.
+  experimental: {
+    serverActions: { bodySizeLimit: "26mb" },
+    proxyClientMaxBodySize: "26mb",
+  },
   // The image (Dockerfile) runs the traced server in `<distDir>/standalone`, not `next start` over node_modules.
   output: "standalone",
   poweredByHeader: false,

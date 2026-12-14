@@ -23,7 +23,7 @@ describe("MobileAvatarUpload", () => {
     expect(screen.getByRole("heading", { name: "Hi, Anna" })).toBeInTheDocument();
     expect(screen.getByText("Pick a photo for your profile at Acme.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Choose a photo" })).toBeInTheDocument();
-    expect(screen.getByText("From your gallery.")).toBeInTheDocument();
+    expect(screen.queryByText("From your gallery.")).not.toBeInTheDocument();
     expect(container.querySelector("input[type=file]")).not.toHaveAttribute("capture");
   });
 
@@ -39,12 +39,21 @@ describe("MobileAvatarUpload", () => {
     expect(await screen.findByRole("heading", { name: "That’s your photo" })).toBeInTheDocument();
   });
 
-  it("a failed upload asks for a new code", async () => {
-    upload.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No." });
+  it("a refused upload says why on the page and asks for a new code", async () => {
+    upload.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "The photo is larger than 5 MB." });
     const { container } = render(<MobileAvatarUpload token="t" firstName="Anna" company="Acme" />);
 
     pickFile(container);
     expect(await screen.findByRole("heading", { name: "That didn’t work" })).toBeInTheDocument();
+    expect(screen.getByText("The photo is larger than 5 MB.")).toBeInTheDocument();
     expect(screen.getByText("Show a new code on your computer and scan it again.")).toBeInTheDocument();
+  });
+
+  it("an upload that never reaches the action ends as failed, not as a bar that never finishes", async () => {
+    upload.mockRejectedValue(new Error("Body exceeded 1 MB limit."));
+    const { container } = render(<MobileAvatarUpload token="t" firstName="Anna" company="Acme" />);
+
+    pickFile(container);
+    expect(await screen.findByRole("heading", { name: "That didn’t work" })).toBeInTheDocument();
   });
 });

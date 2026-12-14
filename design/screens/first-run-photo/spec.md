@@ -15,9 +15,9 @@ Computer: the photo step of `first-run-welcome` (W2), the drop zone turns into t
 
 ## Layout
 - **P2 (computer)** the drop zone holds the QR (168, white tile) + "Scan the code with your phone" + "You’ll pick a photo on your phone and it will appear here. The code works once, for the next 15 minutes." + link "Choose a file instead". No "waiting…" line, no "Hide code". "Skip" under it.
-- **P3 (computer)** the photo appears by itself (short fade-in) with a check badge · "Your photo is in" · "It came from your phone. You can change it any time." · "Choose another file" / "Upload from my phone" · "Continue" · "Skip".
+- **P3 (computer)** the photo appears by itself (short fade-in) with a check badge · "Your photo is in" · "It came from your phone. You can change it any time." · one button "Choose a different photo", which brings back "Choose a file" / "Upload from my phone" with the photo kept until another replaces it · "Continue" · "Skip". (The owners' call: two buttons there read as two different things, and the phone one dropped the photo.)
 - **P4 (computer)** "The code has expired" · "Codes work once, for 15 minutes. Press “Show a new code” and scan it again." · "Choose a file" / "Show a new code".
-- **P6 (phone)** "Hi, Anna" · "Pick a photo for your profile at Acme." · one big button in thumb reach "Choose a photo" · "From your gallery." (the gallery, not the camera).
+- **P6 (phone)** "Hi, Anna" · "Pick a photo for your profile at Acme." · one big button in thumb reach "Choose a photo" (the gallery, not the camera; no line under it — the owners dropped "From your gallery."). The avatar and the text sit in the middle of the space above the button; every other phone state (uploading, done, failed, expired) is centred the same way.
 - **P7** "Uploading…" · "Keep this page open for a moment." · progress bar; the avatar keeps the initials until the upload is done.
 - **P8** "That’s your photo" · "It’s already on your profile. You can close this page and go back to your computer."
 - **P9** "That didn’t work" · "Show a new code on your computer and scan it again."

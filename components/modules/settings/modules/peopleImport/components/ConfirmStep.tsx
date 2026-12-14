@@ -68,6 +68,7 @@ export const ConfirmStep: React.FC<Props> = ({ anImport }) => {
       {anImport.canInvite && withEmail > 0 && (
         <label className="flex items-start gap-3 text-body">
           <Checkbox
+            className="mt-0.5"
             checked={anImport.inviteAfter}
             disabled={busy}
             onCheckedChange={(checked) => onInvite(checked === true)}

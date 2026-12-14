@@ -211,6 +211,7 @@ function ResetTwoStepWindow({
         <div className="flex items-start gap-2">
           <Checkbox
             id="reset-mfa-verified"
+            className="mt-px"
             checked={verified}
             aria-invalid={tickError ? true : undefined}
             onCheckedChange={(v) => {

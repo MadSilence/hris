@@ -59,6 +59,9 @@ export function PhotoStep({
   const [over, setOver] = React.useState(false);
   const [refused, setRefused] = React.useState<string | null>(null);
   const [cameFrom, setCameFrom] = React.useState<"phone" | "file" | null>(null);
+  // A photo that has arrived offers one way on; the file and the phone come back only when asked for, and the photo
+  // stays until another replaces it.
+  const [replacing, setReplacing] = React.useState(false);
 
   // The code retires itself when its fifteen minutes are up rather than staying on screen to be scanned.
   React.useEffect(() => {
@@ -78,6 +81,7 @@ export function PhotoStep({
   React.useEffect(() => {
     if (mode.kind === "qr" && (avatarUrl ?? "") !== mode.avatarWhenShown) {
       setCameFrom("phone");
+      setReplacing(false);
       setMode({ kind: "pick" });
     }
   }, [mode, avatarUrl]);
@@ -109,12 +113,14 @@ export function PhotoStep({
       return;
     }
     setCameFrom("file");
+    setReplacing(false);
     setMode({ kind: "pick" });
     onRefreshAction();
   };
 
   const choose = () => fileInput.current?.click();
   const hasPhoto = Boolean(avatarUrl);
+  const arrived = hasPhoto && !replacing;
 
   const avatar = (
     <span className="relative inline-flex">
@@ -175,7 +181,7 @@ export function PhotoStep({
         ) : (
           <>
             {avatar}
-            {hasPhoto ? (
+            {arrived ? (
               <>
                 <p className="text-card-title font-medium text-primary">{t("photo.arrived.title")}</p>
                 <p className="text-body text-secondary">
@@ -192,17 +198,34 @@ export function PhotoStep({
               </>
             )}
             {/* A computer: a file or the phone. A phone: its own picker, one button. */}
-            <div className="hidden flex-wrap justify-center gap-3 md:flex">
-              <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
-                {hasPhoto ? t("photo.arrived.chooseAnother") : t("photo.chooseFile")}
-              </Button>
-              <Button type="button" variant="secondary" onClick={showCode} loading={issuing}>{t("photo.fromPhone")}</Button>
-            </div>
-            <div className="md:hidden">
-              <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
-                {t("photo.uploadPhoto")}
-              </Button>
-            </div>
+            {arrived ? (
+              <>
+                <div className="hidden md:block">
+                  <Button type="button" variant="secondary" onClick={() => setReplacing(true)}>
+                    {t("photo.arrived.chooseAnother")}
+                  </Button>
+                </div>
+                <div className="md:hidden">
+                  <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
+                    {t("photo.arrived.chooseAnother")}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="hidden flex-wrap justify-center gap-3 md:flex">
+                  <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
+                    {t("photo.chooseFile")}
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={showCode} loading={issuing}>{t("photo.fromPhone")}</Button>
+                </div>
+                <div className="md:hidden">
+                  <Button type="button" variant="secondary" onClick={choose} loading={uploading} loadingLabel={t("photo.uploading")}>
+                    {t("photo.uploadPhoto")}
+                  </Button>
+                </div>
+              </>
+            )}
           </>
         )}
         <FieldError>{refused}</FieldError>

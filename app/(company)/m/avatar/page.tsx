@@ -35,7 +35,7 @@ export default async function MobileAvatarPage({ searchParams }: Props) {
   return (
     <WelcomeFrame company={company}>
       {!token || !person ? (
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
           <h1 className="text-auth-title text-primary">{t("mobileAvatar.expired.title")}</h1>
           <p className="text-auth-lead text-secondary">{t("mobileAvatar.expired.body")}</p>
         </div>

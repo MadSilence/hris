@@ -36,6 +36,7 @@ import { PermissionGate } from "@/components/auth/PermissionGate";
 import { AttributeGroup } from "@/models/attribute/AttributeGroup";
 import { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute";
+import { useDisplayLocale } from "@/lib/date";
 import { sortBySortOrder } from "@/components/modules/settings/modules/attributes/hooks/utils/useReorderAction";
 import { attributeTypeLabelKey } from "@/components/modules/settings/modules/attributes/utils/attributeTypeUtils";
 import { AttributeTypeChip } from "@/components/modules/settings/modules/attributes/components/AttributeTypeChip/AttributeTypeChip";
@@ -72,7 +73,7 @@ const DROP_PREFIX = "dropzone:";
 /** Compact summary of the most important type-specific settings, shown in the Details column. */
 type DetailsTranslator = ReturnType<typeof useTranslations<"settings.attributes.details">>;
 
-function attributeDetails(a: Attribute, t: DetailsTranslator): string {
+function attributeDetails(a: Attribute, t: DetailsTranslator, locale: string | undefined): string {
   const x = a as unknown as Record<string, unknown>;
   const parts: string[] = [];
 
@@ -85,6 +86,11 @@ function attributeDetails(a: Attribute, t: DetailsTranslator): string {
     return null;
   };
   const asIs = (v: unknown) => String(v);
+  // A bound is a number in the page's language: 1,5 on a Russian page.
+  const asNumber = (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n.toLocaleString(locale, { maximumFractionDigits: 20 }) : String(v);
+  };
   const asYear = (v: unknown) => {
     const d = new Date(String(v));
     return Number.isNaN(d.getTime()) ? String(v) : String(d.getFullYear());
@@ -93,7 +99,7 @@ function attributeDetails(a: Attribute, t: DetailsTranslator): string {
 
   switch (a.type) {
     case AttributeType.NUMBER: {
-      const r = range(x.minValue, x.maxValue, asIs);
+      const r = range(x.minValue, x.maxValue, asNumber);
       if (r) parts.push(r);
       if (x.onlyPositive) parts.push(t("positive"));
       if (x.decScale === 0) parts.push(t("integer"));
@@ -770,7 +776,7 @@ const SortableAttributeRow: FC<SortableAttributeRowProps> = ({
   const tDetails = useTranslations("settings.attributes.details");
   const tCommon = useTranslations("common");
   const isPreset = !!attribute.isSystem;
-  const details = attributeDetails(attribute, tDetails);
+  const details = attributeDetails(attribute, tDetails, useDisplayLocale());
 
   const { setNodeRef, attributes: dragAttrs, listeners, transform, transition, isDragging } =
     useSortable({ id: attribute.id, disabled: !dndEnabled });

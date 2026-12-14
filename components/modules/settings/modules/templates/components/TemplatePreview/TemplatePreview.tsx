@@ -188,6 +188,7 @@ const PartSection: React.FC<{
       <div className="flex items-start gap-3 rounded-control bg-subtle px-4 py-3">
         <Checkbox
           id={`include-${part.key}`}
+          className="mt-0.5"
           checked={part.included}
           onCheckedChange={(v) => onToggle(Boolean(v))}
           aria-label={t("templates.preview.include", { title: part.title })}

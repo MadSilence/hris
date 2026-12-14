@@ -379,7 +379,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       {/* A pinned provider's address is the organisation's own and is trusted anyway; a SAML assertion always is. */}
       {!shared && provider === "OTHER" && protocol === "OIDC" && (
         <div className="flex items-start gap-2">
-          <Checkbox id="idp-trust-email" checked={draft.trustEmail} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustEmail", Boolean(v)))} />
+          <Checkbox id="idp-trust-email" className="mt-px" checked={draft.trustEmail} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustEmail", Boolean(v)))} />
           <div className="space-y-0.5">
             <Label htmlFor="idp-trust-email" className="font-normal">{t("identity.sso.trustEmail")}</Label>
             <p className="text-hint text-tertiary">{t("identity.sso.trustEmailHint")}</p>
@@ -388,7 +388,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       )}
 
       <div className="flex items-start gap-2">
-        <Checkbox id="idp-trust-mfa" checked={draft.trustIdpMfa} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustIdpMfa", Boolean(v)))} />
+        <Checkbox id="idp-trust-mfa" className="mt-px" checked={draft.trustIdpMfa} onCheckedChange={(v) => (locked ? ownerOnly() : set("trustIdpMfa", Boolean(v)))} />
         <div className="space-y-0.5">
           <Label htmlFor="idp-trust-mfa" className="font-normal">{t("identity.sso.trustIdpMfa")}</Label>
           <p className="text-hint text-tertiary">{t("identity.sso.trustIdpMfaHint")}</p>
