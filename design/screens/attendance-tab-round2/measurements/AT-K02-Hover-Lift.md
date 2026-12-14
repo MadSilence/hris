@@ -1,6 +1,6 @@
 # attendance-tab-round2 / AT-K02-Hover-Lift
 
-Board title: AT-K02-Hover-Lift · 7 · hover B “Lift”: the day rises 3 px with the level-1 shadow, 100 ms — a change to SPEC § 7 and § 11. Hover any day. 17 Nov drawn hovered
+Board title: Day squares as they are today, with hover B “Lift”: the day rises 3 px with the level-1 shadow, 100 ms — a change to SPEC § 7 and § 11. Hover any day. 17 Nov drawn hovered
 
 Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/attendance-tab-round2/AT-K02-Hover-Lift@2x.png` and `screens/attendance-tab-round2/images/AT-K02-Hover-Lift.png`.
 
@@ -9,8 +9,8 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 1 | `main.c-main > a.q-lk` | Attendance | 288,24 | 91×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 4px |  |
 | 2 | `main.c-main > a.q-lk > svg` (icon: ArrowRightIcon) |  | 288,25 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 3 | `main.c-main > div.r0.r3 > span.av.t-bronze` | OH | 288,58 | 96×96 | Inter 32px/20px 600 | rgb(88, 60, 12) (--tag-bronze-text) | rgb(239, 234, 226) (--tag-bronze-bg) |  | 999px |  |  |  |
-| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 120×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
-| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 120×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 132×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 132×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 6 | `div.r0-fs > div.r0-f.r0-i > span.av.t-plum.r0-ia` | MJ | 952,88 | 36×36 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) | rgb(236, 230, 239) (--tag-plum-bg) |  | 999px |  |  |  |
 | 7 | `div.r0-f.r0-i > div > span` | Manager | 1000,87 | 96×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 8 | `div.r0-f.r0-i > div > b` | Mary Johnson | 1000,105 | 96×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
@@ -43,7 +43,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 35 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 681,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 36 | `div.uc > div.uc-h > button.btn.gh.ico.sm` |  | 709,287 | 32×32 |  |  |  | 1px solid rgba(0, 0, 0, 0) | 8px |  | 8px |  |
 | 37 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 717,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
-| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 124×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 135×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 39 | `div.uc > div.u1 > span.uh` | S | 673,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 40 | `div.u1 > span.uh > b` | 15 | 680,349 | 13×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 41 | `div.uc > div.u1 > span.ud.we` |  | 673,375 | 28×44 |  |  | rgb(247, 247, 248) (--surface-subtle) |  | 10px |  |  |  |
@@ -189,7 +189,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 181 | `div.q-card > button.btn.pri.q-reqw > svg.i16` (icon: AddIcon) |  | 412,301 | 16×16 |  | rgb(255, 255, 255) (--text-inverse) stroke 1.75 |  |  |  |  |  |  |
 | 182 | `div.q-card > div > div.q-lab` | Logged this period | 309,347 | 298×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 183 | `div.q-card > div > div.sc-n` | 91:00 | 309,367 | 298×40 | Inter Tight 34px/40px 600 ls -0.68px | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
-| 184 | `div > div.sc-n > small` | of 96:00 | 408,384 | 57×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 184 | `div > div.sc-n > small` | of 96:00 | 411,384 | 57×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 185 | `div.q-side > div.q-card > div.sc-bar` |  | 309,423 | 298×6 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px |  |  |  |
 | 186 | `div.q-card > div.sc-bar > i` |  | 309,423 | 283×6 |  |  | rgb(110, 22, 48) (--accent) |  | 999px |  |  |  |
 | 187 | `div.q-side > div.q-card > div.sc-l` | 1 day with no hours | 309,445 | 298×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 10px |  |
@@ -199,8 +199,8 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 191 | `div.q-side > div.q-card > div.sc-ws` | Mon–Fri · 8:00 a day | 309,517 | 298×51 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 12px 0px 0px | 2px |  |
 | 192 | `div.q-card > div.sc-ws > span` | Work schedule | 309,530 | 298×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 193 | `div.q-body > div.q-side > button.btn.gh.sm.q-asgb.qa-gh` | Change schedule | 288,597 | 158×32 | Inter 13px/20px 500 | rgb(110, 22, 48) (--accent) |  | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 12px | 8px |  |
-| 194 | `div.q-side > button.btn.gh.sm.q-asgb.qa-gh > svg` (icon: custom) |  | 301,605 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 194 | `div.q-side > button.btn.gh.sm.q-asgb.qa-gh > svg` (icon: PencilEdit02Icon) |  | 301,605 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 195 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
-| 196 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 196 | `button.ap-ear > svg` (icon: SparklesIcon) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 197 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
-| 198 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 198 | `button.ap-sup > svg` (icon: HelpCircleIcon) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |

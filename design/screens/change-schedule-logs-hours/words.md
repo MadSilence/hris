@@ -1,0 +1,227 @@
+# Words — Change schedule — "{First name} logs hours"
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## AT1-LogsHoursOn
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 24:00
+- 16:00
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- 8:00
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 120:00
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver works Mon–Fri, 8:00 a day now.
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Hours a day
+- 6:00
+- Set hours for each day
+- From
+- Tue, 15 Dec 2026
+- Oliver logs hours
+- Cancel
+- Save schedule
+
+## AT1-LogsHoursOff
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 24:00
+- 16:00
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- 8:00
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 120:00
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Oliver works Mon–Fri, 8:00 a day now.
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Hours a day
+- 6:00
+- Set hours for each day
+- From
+- Tue, 15 Dec 2026
+- Oliver logs hours
+- Cancel
+- Save schedule

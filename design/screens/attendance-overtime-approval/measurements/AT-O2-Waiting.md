@@ -1,6 +1,6 @@
 # attendance-overtime-approval / AT-O2-Waiting
 
-Board title: AT-O2-Waiting · 10 · The person’s tab while overtime waits: the day looks like a normal logged day — only approved overtime turns dark. The card tells the two apart: “+1:30 overtime” (approved) and, in grey with an hourglass, “+1:30 waiting for approval”; Logged days says the same, without naming anyone. Until approved, only the day’s 8:00 counts for pay
+Board title: The person’s tab while overtime waits: the day looks like a normal logged day — only approved overtime turns dark. The card tells the two apart: “+1:30 overtime” (approved) and, in grey with an hourglass, “+1:30 waiting for approval”; Logged days says the same, without naming anyone. Until approved, only the day’s 8:00 counts for pay
 
 Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/attendance-overtime-approval/AT-O2-Waiting@2x.png` and `screens/attendance-overtime-approval/images/AT-O2-Waiting.png`.
 
@@ -9,8 +9,8 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 1 | `main.c-main > a.q-lk` | Attendance | 288,24 | 91×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 4px |  |
 | 2 | `main.c-main > a.q-lk > svg` (icon: ArrowRightIcon) |  | 288,25 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 3 | `main.c-main > div.r0.r3 > span.av.t-bronze` | OH | 288,58 | 96×96 | Inter 32px/20px 600 | rgb(88, 60, 12) (--tag-bronze-text) | rgb(239, 234, 226) (--tag-bronze-bg) |  | 999px |  |  |  |
-| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 120×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
-| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 120×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 132×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 132×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 6 | `div.r0-fs > div.r0-f.r0-i > span.av.t-plum.r0-ia` | MJ | 952,88 | 36×36 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) | rgb(236, 230, 239) (--tag-plum-bg) |  | 999px |  |  |  |
 | 7 | `div.r0-f.r0-i > div > span` | Manager | 1000,87 | 96×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 8 | `div.r0-f.r0-i > div > b` | Mary Johnson | 1000,105 | 96×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
@@ -43,7 +43,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 35 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 681,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 36 | `div.uc > div.uc-h > button.btn.gh.ico.sm` |  | 709,287 | 32×32 |  |  |  | 1px solid rgba(0, 0, 0, 0) | 8px |  | 8px |  |
 | 37 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 717,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
-| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 124×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 135×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 39 | `span > span > svg` (icon: InformationCircleIcon) |  | 1619,295 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.5 |  |  |  |  |  |  |
 | 40 | `div.uc > div.u1 > span.uh` | S | 673,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 41 | `div.u1 > span.uh > b` | 15 | 680,349 | 13×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
@@ -116,7 +116,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 108 | `div.uc > div.u1 > span.uh` | W | 1451,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 109 | `div.u1 > span.uh > b` | 9 | 1461,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 110 | `div.uc > div.u1 > span.ud.ms` |  | 1451,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 111 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 111 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 112 | `div.uc > div.u1 > span.uh.td` | T | 1483,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 113 | `div.u1 > span.uh.td > b` | 10 | 1490,349 | 14×18 | Inter 13px/18px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
 | 114 | `div.uc > div.u1 > span.ud.today` |  | 1483,375 | 28×44 |  |  |  | 1px solid rgb(110, 22, 48) (--accent) | 10px |  |  |  |
@@ -199,7 +199,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 191 | `div.q-card > button.btn.pri.q-reqw > svg.i16` (icon: AddIcon) |  | 412,301 | 16×16 |  | rgb(255, 255, 255) (--text-inverse) stroke 1.75 |  |  |  |  |  |  |
 | 192 | `div.q-card > div > div.q-lab` | Logged this period | 309,347 | 298×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 193 | `div.q-card > div > div.sc-n` | 91:00 | 309,367 | 298×40 | Inter Tight 34px/40px 600 ls -0.68px | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
-| 194 | `div > div.sc-n > small` | of 96:00 | 408,384 | 57×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 194 | `div > div.sc-n > small` | of 96:00 | 411,384 | 57×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 195 | `div.q-side > div.q-card > div.sc-bar` |  | 309,423 | 298×6 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px |  |  |  |
 | 196 | `div.q-card > div.sc-bar > i` |  | 309,423 | 283×6 |  |  | rgb(110, 22, 48) (--accent) |  | 999px |  |  |  |
 | 197 | `div.q-side > div.q-card > div.sc-l` | 1 day with no hours | 309,445 | 298×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 10px |  |
@@ -211,8 +211,8 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 203 | `div.q-side > div.q-card > div.sc-ws` | Mon–Fri · 8:00 a day | 309,553 | 298×51 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 12px 0px 0px | 2px |  |
 | 204 | `div.q-card > div.sc-ws > span` | Work schedule | 309,566 | 298×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 205 | `div.q-body > div.q-side > button.btn.gh.sm.q-asgb.qa-gh` | Change schedule | 288,633 | 158×32 | Inter 13px/20px 500 | rgb(110, 22, 48) (--accent) |  | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 12px | 8px |  |
-| 206 | `div.q-side > button.btn.gh.sm.q-asgb.qa-gh > svg` (icon: custom) |  | 301,641 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 206 | `div.q-side > button.btn.gh.sm.q-asgb.qa-gh > svg` (icon: PencilEdit02Icon) |  | 301,641 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 207 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
-| 208 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 208 | `button.ap-ear > svg` (icon: SparklesIcon) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 209 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
-| 210 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 210 | `button.ap-sup > svg` (icon: HelpCircleIcon) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |

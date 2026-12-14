@@ -1,5 +1,5 @@
 {
- "title": "AT-P03-Tab · 2 · The tab at rest: no legend in the card — an (i) in the card’s top right corner holds it. + on days with no hours; hover lifts the day — try it",
+ "title": "The tab at rest: no legend in the card — an (i) in the card’s top right corner holds it. + on days with no hours; hover lifts the day — try it",
  "els": [
   {
    "sel": "main.c-main > a.q-lk",
@@ -39,7 +39,7 @@
    "sel": "div.r0-id > div.q-nmE > h2",
    "x": 408,
    "y": 71,
-   "w": 120,
+   "w": 132,
    "h": 38,
    "text": "Oliver Hill",
    "font": "Inter Tight 30px/38px 600",
@@ -50,7 +50,7 @@
    "sel": "div.r0.r3 > div.r0-id > span.r0-jt",
    "x": 408,
    "y": 117,
-   "w": 120,
+   "w": 132,
    "h": 24,
    "text": "UX researcher",
    "font": "Inter 16px/24px 400",
@@ -420,7 +420,7 @@
    "sel": "div.uc > div.uc-h > h2",
    "x": 749,
    "y": 290,
-   "w": 124,
+   "w": 135,
    "h": 26,
    "text": "15 Nov – 14 Dec",
    "font": "Inter Tight 18px/26px 600",
@@ -1135,8 +1135,8 @@
   {
    "sel": "div.uc > div.u1 > span.ud.ms::after",
    "pseudo": true,
-   "box": "left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute",
-   "text": "content: \"+\""
+   "box": "left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute",
+   "bg": "rgb(122, 72, 0) (--status-pending-text)"
   },
   {
    "sel": "div.uc > div.u1 > span.uh.td",
@@ -1907,7 +1907,7 @@
   },
   {
    "sel": "div > div.sc-n > small",
-   "x": 408,
+   "x": 411,
    "y": 384,
    "w": 57,
    "h": 20,
@@ -2019,9 +2019,9 @@
    "w": 16,
    "h": 16,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "PencilEdit02Icon",
    "color": "rgb(110, 22, 48) (--accent)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   },
   {
    "sel": "button.ap-ear",
@@ -2041,9 +2041,9 @@
    "w": 18,
    "h": 18,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "SparklesIcon",
    "color": "rgb(110, 22, 48) (--accent)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   },
   {
    "sel": "button.ap-sup",
@@ -2063,9 +2063,9 @@
    "w": 20,
    "h": 20,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "HelpCircleIcon",
    "color": "rgb(69, 69, 74) (--text-secondary)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   }
  ]
 }

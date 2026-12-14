@@ -16,7 +16,7 @@ Sidebar, click on your name at the bottom.
 ## Frames
 | Frame | Size | What it shows (board title, word for word) |
 |---|---|---|
-| `AM2-AccountMenuProposed` — `export/AM2-AccountMenuProposed.html`, `images/AM2-AccountMenuProposed.png` | 1710×1112 | 4 · Account menu — APPROVED: My profile · My time off (opens Time off in your profile) · My attendance (opens Attendance in your profile; only when attendance is on for you or the company) | My preferences · Log out (accent text + icon, not red). When an admin is logged in as someone: "Back to my account" above Log out. Change password goes — it lives in My preferences → Ways to log in |
+| `AM2-AccountMenu` — `export/AM2-AccountMenu.html`, `images/AM2-AccountMenu.png` | 1710×1112 | 4 · Account menu — APPROVED: My profile · My time off (opens Time off in your profile) · My attendance (opens Attendance in your profile; only when attendance is on for you or the company) | My preferences · Log out (accent text + icon, not red). When an admin is logged in as someone: "Back to my account" above Log out. Change password goes — it lives in My preferences → Ways to log in |
 
 ## Layout
 Menu (SPEC § 13, 216 wide, opens above the account row, 12 from the sidebar edge). Items, icon 16 + label: My profile (User) · My time off (Beach) · My attendance (Clock01) — then a hairline — My preferences (SlidersHorizontal) · Log out (Logout01) in --accent-text, icon too (not red).
@@ -33,7 +33,7 @@ States this change does not touch stay exactly as the built screen and its appro
 |---|---|---|
 | Attendance off | No My attendance | — |
 | Logged in as someone | + Back to my account | — |
-| Normal | AM2 | AM2-AccountMenuProposed |
+| Normal | AM2 | AM2-AccountMenu |
 
 ## Actions
 | Action | Where | What happens | Confirms? |

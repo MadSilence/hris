@@ -207,24 +207,6 @@ sixteen on Reports (DR-1–DR-16), each with what is built meanwhile. The screen
 what differs.
 **Blocks:** nothing
 
-## Q-77 — Everything open for Ulia on 10 Dec · attendance-*, profile-attendance, home-widget-my-time, reports-*, org-chart, several · from code · 2026-12-10
-Written out in `handoffs/2026-12-10-questions-to-design/QUESTIONS-2026-12-10.md` — one document for the day: the
-Attendance round taken in (what the owners decided on it, and AT-1 – AT-7: who is tracked, where the pay period's
-first day is set, "Logged by", the over-norm line, the reminder, the 12-hour clock, the package's old chart tokens),
-Q-76's Reports and Org chart questions gathered in, and nine from today's builds and walks (C-1 – C-9).
-**Blocks:** nothing — the Attendance screens are built around the defaults named there
-
-## Q-78 — Attendance built; three questions back · attendance-reminder, profile-attendance, home-widget-my-time · from code · 2026-12-11
-1. **The reminder email's picture has no words.** R01's sheet writes "No hours" in its pills; a word in a picture needs
-   one image per language, so the built picture puts a clock in each pending pill. Is a clock right, or would you rather
-   draw it another way that carries no text?
-2. **"‹ Attendance" sits at the top of the tab**, over the left card, not over the profile's header: the header belongs
-   to every profile tab. Fine there, or should every tab reached from a list get the back link over the header?
-3. **My time for a person whose hours are not counted.** Until the catalogue can tell, such a person who adds the
-   widget sees the empty state "Your hours aren't counted" · "Nothing is expected of you here." Do you want to draw it,
-   or is it enough that the widget will not be offered to them?
-**Blocks:** nothing — each is built with the default named
-
 ## Q-79 — A donut of ten parts has six colours · reports-report, reports-card, home-widget-report · from code · 2026-12-12
 A donut now shows up to ten parts in the opened report (six on a card, four on a Home widget), the rest folded into a
 grey "Other". The chart palette has six colours, so parts seven to ten repeat the first colours. Options: (a) as built —
@@ -232,22 +214,13 @@ repeat, the legend tells them apart; (b) four more chart colours in the next SPE
 colours suffice. Recommended (b): repeated colours on one ring read as the same thing.
 **Blocks:** nothing
 
-## Q-80 — The round of 11 Dec built; defaults taken on the way · attendance-tab-round2, attendance-holidays, draft-badge, account-menu, reports-*, org-chart, several · from code · 2026-12-13
-Your fixes of 11 Dec are in the code and walked (each spec's "Built" says what differs). Each point below is built
-with the default first; tell us if it should be the other way.
-1. **Holiday in the legend** only on Timesheets, not on Missing hours (MH-1 lists four). The hover lift is on the
-   page's squares too, not only the tab's.
-2. **Where FIXES and SPEC disagree on a colour, SPEC's token is used:** placeholders tertiary, not #9C9CA3; the draft
-   badge's pencil #6B6B70 (the token), not the frame's #45454A; AI-3's button border accent-muted (FIXES), not the
-   field border; Chat's leave line: type secondary, dates tertiary (the frame), not all #6B6B70.
-3. **The draft flow card's words:** the frame says "Only you can see it until it’s turned on." and "· edited 9 Dec";
-   built: "Not turned on yet." and "edited 2 days ago" — a draft is not visible only to its author today.
-4. **The icon menu** shows all 24 icons at 20 px (the frame draws 8 at 18; the kit has 16 and 20).
-5. **"Finish your profile"** stays in the account menu while a field is blank; the frame leaves it out.
-6. **Reports:** the accent bar values only on the opened report and the editor, not on cards or Home; nine groups show
-   all nine rather than 8 + "Other · 1"; no toast when Share makes the copy (the window's line says it).
-7. **The org chart of a 500-person company does not fit.** Every branch expanded, Fit to screen stops at its 20 %
-   floor and the chart runs past the edge; the minimap and dragging cover the rest. Options: (a) as built; (b) a lower
-   floor for Fit to screen only; (c) Fit to screen shows the first two levels collapsed when the whole would be
-   smaller than 20 % — recommended, cards at 10 % cannot be read anyway.
-**Blocks:** nothing
+## Q-81 — Three left open after your package of 14 Dec · hub-page-editor, date picking, reports-* · from code · 2026-12-14
+Your package answers everything else (taken in: `handoffs/2026-12-14-round/`). Three questions it does not mention:
+1. **A hub page without versions** (`hub-page-editor`): where does asking readers to agree again live, now that
+   "Publish version N?" is gone? (a) Publish changes always keeps agreements, asking again is its own action —
+   recommended; (b) Publish always asks again. Do readers and Who agreed lose "version N" too?
+2. **Two range looks** — the date-picking rule of 8 Dec draws a picked range as a 42-high capsule reaching 4 px past
+   the end circles; the field rules and DR1 of 10 Dec draw the band centre to centre, the circles' height, no rounded
+   ends. Built: centre to centre. Which stands?
+3. **Q-79 still stands:** a donut of ten parts has six chart colours.
+**Blocks:** `hub-page-editor` only

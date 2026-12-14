@@ -1,0 +1,201 @@
+# Words — Attendance page — legend and hover
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## Q3-Timesheets
+
+- Attendance
+- Share
+- Export
+- Timesheets
+- Missing hours
+- 4
+- Everyone
+- 12
+- My team
+- 5
+- Design
+- 3
+- Part-time
+- 1
+- Save as a view
+- Search
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Day off
+- Today
+- November
+- 2026
+- December
+- Person
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 2
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 13
+- 14
+- AM
+- Anna Miller
+- 40:00
+- 24:00
+- 144:00
+- of 144:00
+- AB
+- Anouk Bakker
+- · St Andrew’s Day, National Day
+- Mon, 30 Nov – Tue, 1 Dec
+- 128:00
+- of 128:00
+- DC
+- Maximilian Alexander von Hohenberg-Lichtenstein
+- EB
+- Emma Brown
+- 41:30
+- 145:30
+- +1:30
+- IR
+- Inga Ruiz
+- Annual leave
+- —
+- 104:00
+- of 104:00
+- JT
+- John Taylor
+- 25:30
+- KW
+- Kate Wilson
+- 88:00
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- 16:00
+- 136:00
+- of 136:00
+- OH
+- Oliver Hill
+- 120:00
+- 3 missing
+- SL
+- Sofia Lind
+- 0:00
+- 32:00
+- of 88:00
+- Joined 23 Nov
+
+## Q3-MissingHours
+
+- Attendance
+- Share
+- Export
+- Hours
+- Missing hours
+- 4
+- Everyone
+- 12
+- My team
+- 5
+- Design
+- 3
+- Part-time
+- 1
+- Save as a view
+- Search
+- Filter
+- Group
+- Pay period
+- 15 Nov – 14 Dec
+- No hours
+- Logged
+- Time off
+- Day off
+- Today
+- November
+- 2026
+- December
+- Person
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 2
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 13
+- 14
+- Remind all
+- OH
+- Oliver Hill
+- 24:00
+- of 40:00
+- 16:00
+- of 24:00
+- 120:00
+- of 144:00
+- Remind
+- KW
+- Kate Wilson
+- Annual leave
+- 88:00
+- of 104:00
+- MV
+- Marius Vaitkus
+- 128:00
+- DC
+- David Clark
+- 32:00
+- 136:00

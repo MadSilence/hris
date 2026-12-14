@@ -1,0 +1,117 @@
+# Words — Home — no My time for a person who doesn’t log hours
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## Q2-Home
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- Waiting on you
+- Inbox
+- 1 of 3
+- LN
+- Lena Novak
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- RJ
+- Rūta from Design is out on 12 Nov too
+- Skip
+- Decline
+- Approve
+- Time off
+- My time off
+- 14.5
+- vacation days
+- Personal
+- days left
+- 2
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- +2
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- 9
+- Tue
+- 10
+- Wed
+- 11
+- Thu
+- 12
+- Fri
+- 13
+- Rūta · vacation
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- Next time off
+- Dec
+- 4
+- 24
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- 10:00
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- 3
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- Automations
+- 128
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home

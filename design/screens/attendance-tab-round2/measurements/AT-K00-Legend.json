@@ -1,16 +1,8 @@
 {
- "title": "AT-K00-Legend · 1 · Legend · what every day square on the Attendance tab means (round 2: + on no-hours days, picked = filled)",
+ "title": "Legend · what every day square on the Attendance tab means (today’s squares, unchanged)",
  "els": [
   {
-   "sel": "body",
-   "x": 0,
-   "y": 0,
-   "w": 1020,
-   "h": 891,
-   "bg": "rgb(255, 255, 255) (--surface-page)"
-  },
-  {
-   "sel": "body > div > b",
+   "sel": "div > b",
    "x": 72,
    "y": 56,
    "w": 856,
@@ -20,7 +12,7 @@
    "color": "rgb(11, 11, 12) (--text-primary)"
   },
   {
-   "sel": "body > div > span",
+   "sel": "div > span",
    "x": 72,
    "y": 94,
    "w": 856,
@@ -30,7 +22,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 158,
    "w": 856,
@@ -69,7 +61,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 231,
    "w": 856,
@@ -108,7 +100,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 304,
    "w": 856,
@@ -123,12 +115,20 @@
    "y": 316,
    "w": 28,
    "h": 44,
-   "text": "+",
-   "font": "Inter 16px/16px 500",
-   "color": "rgb(122, 72, 0) (--status-pending-text)",
    "bg": "rgb(255, 255, 255) (--surface-page)",
    "border": "1px dashed color(srgb 0.687059 0.569412 0.4)",
    "radius": "10px"
+  },
+  {
+   "sel": "span > span > svg",
+   "x": 79,
+   "y": 331,
+   "w": 14,
+   "h": 14,
+   "icon": true,
+   "iconName": "PlusSignIcon",
+   "color": "rgb(122, 72, 0) (--status-pending-text)",
+   "stroke": "1.75"
   },
   {
    "sel": "div > div > b",
@@ -151,7 +151,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 373,
    "w": 856,
@@ -191,7 +191,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 446,
    "w": 856,
@@ -231,7 +231,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 519,
    "w": 856,
@@ -270,7 +270,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 592,
    "w": 856,
@@ -313,7 +313,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 677,
    "w": 856,
@@ -352,7 +352,7 @@
    "color": "rgb(69, 69, 74) (--text-secondary)"
   },
   {
-   "sel": "body > div > div",
+   "sel": "div > div",
    "x": 72,
    "y": 762,
    "w": 856,

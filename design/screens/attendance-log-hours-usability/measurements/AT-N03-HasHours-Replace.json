@@ -1,5 +1,5 @@
 {
- "title": "AT-N03-HasHours-Replace · 3 · Same, “Replace them” picked: one line says what happens to those days; Log writes all 8 days",
+ "title": "3 · Same, “Replace them” picked: one line says what happens to those days; Log writes all 8 days",
  "els": [
   {
    "sel": "main.c-main > a.q-lk",
@@ -39,7 +39,7 @@
    "sel": "div.r0-id > div.q-nmE > h2",
    "x": 408,
    "y": 71,
-   "w": 120,
+   "w": 132,
    "h": 38,
    "text": "Oliver Hill",
    "font": "Inter Tight 30px/38px 600",
@@ -50,7 +50,7 @@
    "sel": "div.r0.r3 > div.r0-id > span.r0-jt",
    "x": 408,
    "y": 117,
-   "w": 120,
+   "w": 132,
    "h": 24,
    "text": "UX researcher",
    "font": "Inter 16px/24px 400",
@@ -420,7 +420,7 @@
    "sel": "div.uc > div.uc-h > h2",
    "x": 749,
    "y": 290,
-   "w": 124,
+   "w": 135,
    "h": 26,
    "text": "15 Nov – 14 Dec",
    "font": "Inter Tight 18px/26px 600",
@@ -1665,9 +1665,9 @@
    "w": 16,
    "h": 16,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "Cancel01Icon",
    "color": "rgb(69, 69, 74) (--text-secondary)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   },
   {
    "sel": "div.lf2 > div.lch > span.on",
@@ -1933,9 +1933,9 @@
    "w": 18,
    "h": 18,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "SparklesIcon",
    "color": "rgb(110, 22, 48) (--accent)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   },
   {
    "sel": "button.ap-sup",
@@ -1955,9 +1955,9 @@
    "w": 20,
    "h": 20,
    "icon": true,
-   "iconName": "custom",
+   "iconName": "HelpCircleIcon",
    "color": "rgb(69, 69, 74) (--text-secondary)",
-   "stroke": "1.75"
+   "stroke": "1.5"
   }
  ]
 }

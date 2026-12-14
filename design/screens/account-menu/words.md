@@ -2,7 +2,7 @@
 
 Every visible string, in order of appearance, sidebar left out (it is the product sidebar — see FIXES § Sidebar for its order). Sample names, dates and numbers are sample data; the rest is product copy, word for word. US English, sentence case, toasts without a period.
 
-## AM2-AccountMenuProposed
+## AM2-AccountMenu
 
 - Organization
 - Share

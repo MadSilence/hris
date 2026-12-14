@@ -1,0 +1,404 @@
+{
+ "title": "E-3 retention · the list HR checks before anything is deleted",
+ "els": [
+  {
+   "sel": "div.app.w1710",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "main.c-main > div > a",
+   "x": 272,
+   "y": 32,
+   "w": 125,
+   "h": 18,
+   "text": "Data and privacy",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div > a > svg.i",
+   "x": 272,
+   "y": 33,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowLeftIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div > div.qx-row > h1.qx-pt",
+   "x": 272,
+   "y": 63,
+   "w": 236,
+   "h": 40,
+   "text": "Due for deletion",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.64px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div.qx-row > button.btn.pri",
+   "x": 1055,
+   "y": 65,
+   "w": 177,
+   "h": 36,
+   "text": "Delete 3 people’s files",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "align": "center",
+   "bg": "rgb(196, 43, 28) (--danger)",
+   "border": "1px solid rgb(196, 43, 28) (--danger)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  },
+  {
+   "sel": "main.c-main > div > p.qx-cap",
+   "x": 272,
+   "y": 111,
+   "w": 960,
+   "h": 20,
+   "text": "They left more than 6 years ago. Check each one, then delete. This can’t be undone.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "main.c-main > div > div",
+   "x": 272,
+   "y": 155,
+   "w": 960,
+   "h": 36,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "gap": "normal 16px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 272,
+   "y": 164,
+   "w": 18,
+   "h": 18,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 275,
+   "y": 167,
+   "w": 12,
+   "h": 12,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "2.5"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 316,
+   "y": 165,
+   "w": 304,
+   "h": 16,
+   "text": "Person",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 636,
+   "y": 165,
+   "w": 234,
+   "h": 16,
+   "text": "Last day",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 886,
+   "y": 165,
+   "w": 160,
+   "h": 16,
+   "text": "What goes",
+   "font": "Inter 12px/16px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "main.c-main > div > div",
+   "x": 272,
+   "y": 191,
+   "w": 960,
+   "h": 60,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "gap": "normal 16px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 272,
+   "y": 212,
+   "w": 18,
+   "h": 18,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 275,
+   "y": 215,
+   "w": 12,
+   "h": 12,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "2.5"
+  },
+  {
+   "sel": "div > span.qx-row > span.av.av32.t-plum",
+   "x": 316,
+   "y": 205,
+   "w": 32,
+   "h": 32,
+   "text": "TW",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "999px"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > b",
+   "x": 358,
+   "y": 203,
+   "w": 84,
+   "h": 20,
+   "text": "Tom White",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > span.qx-cap",
+   "x": 358,
+   "y": 223,
+   "w": 84,
+   "h": 16,
+   "text": "Sales manager",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 636,
+   "y": 211,
+   "w": 234,
+   "h": 20,
+   "text": "30 Nov 2020",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span.qx-cap",
+   "x": 886,
+   "y": 213,
+   "w": 160,
+   "h": 16,
+   "text": "Profile, documents, pay",
+   "font": "Inter 13px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > a",
+   "x": 1107,
+   "y": 212,
+   "w": 125,
+   "h": 18,
+   "text": "Keep one more year",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "main.c-main > div > div",
+   "x": 272,
+   "y": 251,
+   "w": 960,
+   "h": 60,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "gap": "normal 16px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 272,
+   "y": 272,
+   "w": 18,
+   "h": 18,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 275,
+   "y": 275,
+   "w": 12,
+   "h": 12,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "2.5"
+  },
+  {
+   "sel": "div > span.qx-row > span.av.av32.t-plum",
+   "x": 316,
+   "y": 265,
+   "w": 32,
+   "h": 32,
+   "text": "SB",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "999px"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > b",
+   "x": 358,
+   "y": 263,
+   "w": 59,
+   "h": 20,
+   "text": "Sara Bell",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > span.qx-cap",
+   "x": 358,
+   "y": 283,
+   "w": 59,
+   "h": 16,
+   "text": "Designer",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 636,
+   "y": 271,
+   "w": 234,
+   "h": 20,
+   "text": "14 Oct 2020",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span.qx-cap",
+   "x": 886,
+   "y": 273,
+   "w": 160,
+   "h": 16,
+   "text": "Profile, documents, pay",
+   "font": "Inter 13px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > a",
+   "x": 1107,
+   "y": 272,
+   "w": 125,
+   "h": 18,
+   "text": "Keep one more year",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "main.c-main > div > div",
+   "x": 272,
+   "y": 311,
+   "w": 960,
+   "h": 60,
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "gap": "normal 16px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 272,
+   "y": 332,
+   "w": 18,
+   "h": 18,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 275,
+   "y": 335,
+   "w": 12,
+   "h": 12,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "2.5"
+  },
+  {
+   "sel": "div > span.qx-row > span.av.av32.t-plum",
+   "x": 316,
+   "y": 325,
+   "w": 32,
+   "h": 32,
+   "text": "DK",
+   "font": "Inter 12px/20px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "999px"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > b",
+   "x": 358,
+   "y": 323,
+   "w": 68,
+   "h": 20,
+   "text": "David Kim",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "span.qx-row > span.qx-col > span.qx-cap",
+   "x": 358,
+   "y": 343,
+   "w": 68,
+   "h": 16,
+   "text": "Support",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 636,
+   "y": 331,
+   "w": 234,
+   "h": 20,
+   "text": "2 Sep 2020",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span.qx-cap",
+   "x": 886,
+   "y": 333,
+   "w": 160,
+   "h": 16,
+   "text": "Profile, documents, pay",
+   "font": "Inter 13px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > a",
+   "x": 1107,
+   "y": 332,
+   "w": 125,
+   "h": 18,
+   "text": "Keep one more year",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(110, 22, 48) (--accent)"
+  }
+ ]
+}

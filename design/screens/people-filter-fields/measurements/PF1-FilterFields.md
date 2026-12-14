@@ -1,12 +1,12 @@
 # people-filter-fields / PF1-FilterFields
 
-Board title: PF1-FilterFields · 2 · People filter — "Pick a field" opens with the usual fields first: Most used (Department · Team · Manager · Status · Office), a hairline, then All fields A–Z. The field itself is the search: typing narrows both lists
+Board title: 2 · People filter — "Pick a field" opens with the usual fields first: Most used (Department · Team · Manager · Status · Office), a hairline, then All fields A–Z. The field itself is the search: typing narrows both lists
 
 Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/people-filter-fields/PF1-FilterFields@2x.png` and `screens/people-filter-fields/images/PF1-FilterFields.png`.
 
 | # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `div.k-top > div.dsh > h1` | Organization | 272,30 | 133×32 | Inter Tight 24px/32px 600 ls -0.48px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 1 | `div.k-top > div.dsh > h1` | Organization | 272,30 | 143×32 | Inter Tight 24px/32px 600 ls -0.48px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 2 | `main.k-main > div.k-top > button.btn.sec` | Share | 1394,28 | 93×36 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 14px | 8px |  |
 | 3 | `div.k-top > button.btn.sec > svg.i16` (icon: Link01Icon) |  | 1409,38 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
 | 4 | `div.k-top > span.anc > button.btn.sec.ico` |  | 1498,28 | 36×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px |  | 8px |  |

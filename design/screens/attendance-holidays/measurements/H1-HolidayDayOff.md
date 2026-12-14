@@ -1,16 +1,16 @@
 # attendance-holidays / H1-HolidayDayOff
 
-Board title: H1-HolidayDayOff · Holidays · A: a holiday is a day off — the day is grey like a weekend, no text in the row; its name on hover (here 30 Nov – 1 Dec). The legend gets “Holiday”
+Board title: Holidays · A: a holiday is a day off — the day is grey like a weekend, no text in the row; its name on hover (here 30 Nov – 1 Dec). The legend gets “Holiday”
 
 Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/attendance-holidays/H1-HolidayDayOff@2x.png` and `screens/attendance-holidays/images/H1-HolidayDayOff.png`.
 
 | # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `div.k-top > div.dsh > h1` | Attendance | 288,30 | 121×32 | Inter Tight 24px/32px 600 ls -0.48px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 1 | `div.k-top > div.dsh > h1` | Attendance | 288,30 | 129×32 | Inter Tight 24px/32px 600 ls -0.48px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 2 | `main.k-main > div.k-top > button.btn.sec` | Share | 1461,28 | 93×36 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 14px | 8px |  |
 | 3 | `div.k-top > button.btn.sec > svg.i16` (icon: Link01Icon) |  | 1476,38 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
 | 4 | `main.k-main > div.k-top > button.btn.sec` | Export | 1566,28 | 96×36 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 14px | 6px |  |
-| 5 | `div.k-top > button.btn.sec > svg` (icon: custom) |  | 1581,38 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
+| 5 | `div.k-top > button.btn.sec > svg` (icon: Upload04Icon) |  | 1581,38 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 1.5 |  |  |  |  |  |  |
 | 6 | `main.k-main > div.ptabs > span.orgtabs` |  | 288,78 | 221×36 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px | 4px | 4px |  |
 | 7 | `div.ptabs > span.orgtabs > span.on` | Hours | 292,82 | 68×28 | Inter 14px/20px 500 | rgb(110, 22, 48) (--accent) | color(srgb 0.914706 0.862941 0.878235) (--accent-muted) |  | 999px | 0px 14px | 6px |  |
 | 8 | `div.ptabs > span.orgtabs > span` | Missing hours | 364,82 | 141×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 14px | 6px |  |
@@ -53,12 +53,12 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 45 | `main.k-main > div.aq-lg > span` | Today | 744,246 | 58×18 | Inter 13px/18px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 6px |  |
 | 46 | `div.aq-lg > span > i` |  | 744,248 | 14×14 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
 | 47 | `div.cg > div.cg-r.h > span` | November | 518,286 | 551×20 | Inter Tight 14px/20px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  | 0px 0px 0px 8px |  |  |
-| 48 | `div.cg-r.h > span > span` | 2026 | 598,287 | 32×17 | Inter Tight 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 48 | `div.cg-r.h > span > span` | 2026 | 602,287 | 35×17 | Inter Tight 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 49 | `div.cg > div.cg-r.h > span` | December | 1069,286 | 483×20 | Inter Tight 14px/20px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  | 0px 0px 0px 8px |  | rgb(201, 201, 206) 1.5px 0px 0px 0px inset |
-| 50 | `div.cg-r.h > span > span` | 2026 | 1149,287 | 32×17 | Inter Tight 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 50 | `div.cg-r.h > span > span` | 2026 | 1153,287 | 35×17 | Inter Tight 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 51 | `main.k-main > div.cg > div.cg-r.h` |  | 288,318 | 1374×46 |  |  |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  |  |  |  |
 | 52 | `div.cg > div.cg-r.h > span` | Person | 288,338 | 230×26 | Inter 13px/18px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  | 0px 0px 8px | 6px |  |
-| 53 | `div.cg-r.h > span > svg.i14` (icon: custom) |  | 288,340 | 14×14 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.5 |  |  |  |  |  |  |
+| 53 | `div.cg-r.h > span > svg.i14` (icon: UserIcon) |  | 288,340 | 14×14 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.5 |  |  |  |  |  |  |
 | 54 | `div.cg-r.h > div.k-dn.we > span.w` | S | 532,318 | 6×12 | Inter 10px/12px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 55 | `div.cg-r.h > div.k-dn.we > span.n` | 15 | 523,332 | 24×24 | Inter 12px/16px 500 | rgb(156, 156, 163) (--text-disabled) |  |  | 999px |  |  |  |
 | 56 | `div.cg-r.h > div.k-dn > span.w` | M | 565,318 | 9×12 | Inter 10px/12px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
@@ -542,6 +542,6 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 534 | `div.cg-r.x.b > span.aq-t > span` | of 88:00 | 1614,1108 | 48×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 535 | `div.cg > div.cg-r.x.b > span` | Joined 23 Nov | 552,1085 | 172×26 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 536 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
-| 537 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 537 | `button.ap-ear > svg` (icon: SparklesIcon) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 538 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
-| 539 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 539 | `button.ap-sup > svg` (icon: HelpCircleIcon) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |

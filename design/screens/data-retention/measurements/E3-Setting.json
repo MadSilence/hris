@@ -1,0 +1,166 @@
+{
+ "title": "E-3 retention · Settings › Data and privacy — how long to keep files of people who left",
+ "els": [
+  {
+   "sel": "div.app.w1710",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "main.c-main > div > a",
+   "x": 272,
+   "y": 32,
+   "w": 71,
+   "h": 18,
+   "text": "Settings",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div > a > svg.i",
+   "x": 272,
+   "y": 33,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowLeftIcon",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div > div.qx-row > h1.qx-pt",
+   "x": 272,
+   "y": 63,
+   "w": 250,
+   "h": 40,
+   "text": "Data and privacy",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.64px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.c-main > div > div",
+   "x": 272,
+   "y": 131,
+   "w": 960,
+   "h": 291,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "padding": "24px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > div.qx-col > span",
+   "x": 297,
+   "y": 156,
+   "w": 910,
+   "h": 24,
+   "text": "Files of people who left",
+   "font": "Inter 16px/24px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div.qx-col > span.qx-cap",
+   "x": 297,
+   "y": 184,
+   "w": 910,
+   "h": 20,
+   "text": "After this time, noddo lists them for you to delete. Nothing is deleted on its own.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div.qx-col > span",
+   "x": 297,
+   "y": 224,
+   "w": 910,
+   "h": 18,
+   "text": "Keep them for",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.qx-col > div.qx-row > span",
+   "x": 297,
+   "y": 250,
+   "w": 96,
+   "h": 44,
+   "text": "6",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "10px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.qx-col > div.qx-row > span",
+   "x": 405,
+   "y": 261,
+   "w": 162,
+   "h": 22,
+   "text": "years after the last day",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div.qx-col > span.qx-cap",
+   "x": 297,
+   "y": 302,
+   "w": 910,
+   "h": 16,
+   "text": "Countries set their own minimum, often 3 to 10 years. Check yours.",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 297,
+   "y": 338,
+   "w": 910,
+   "h": 1,
+   "bg": "rgb(234, 234, 236) (--border-divider)"
+  },
+  {
+   "sel": "div.qx-row > div.qx-col > span",
+   "x": 297,
+   "y": 359,
+   "w": 287,
+   "h": 20,
+   "text": "Due for deletion now",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.qx-row > div.qx-col > span.qx-cap",
+   "x": 297,
+   "y": 381,
+   "w": 287,
+   "h": 16,
+   "text": "3 people · admins get a task when someone is due",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div > div.qx-row > button.btn.sec",
+   "x": 1119,
+   "y": 360,
+   "w": 88,
+   "h": 36,
+   "text": "See who",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "align": "center",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "8px"
+  }
+ ]
+}

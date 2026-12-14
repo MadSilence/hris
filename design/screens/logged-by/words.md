@@ -1,0 +1,86 @@
+# Words — Attendance — "Logged by {full name}"
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## AT3-LoggedBy
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 0:00
+- Logged days
+- Day
+- Hours
+- Note
+- Fri, 20 Nov
+- 8:00
+- —
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Logged by Mary Johnson
+- Mon, 16 Nov
+- Logged
+- 09:00 – 13:00
+- 4:00
+- 13:30 – 17:30
+- Add time
+- Copy to other days

@@ -1,6 +1,6 @@
 # attendance-tab-round2 / AT-P02-Copy
 
-Board title: AT-P02-Copy · 5 · Copying a day: the day you copy from keeps its fill and shows the copy icon; the days you copy to are picked — filled with the accent and a tick · Days to copy to are picked by click or by dragging across them (the same drag-select as Log hours); dragged-over days get the tick as the pointer passes
+Board title: Copying a day: the day you copy from keeps its fill and shows the copy icon; the days you copy to are picked — filled with the accent and a tick
 
 Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/attendance-tab-round2/AT-P02-Copy@2x.png` and `screens/attendance-tab-round2/images/AT-P02-Copy.png`.
 
@@ -9,8 +9,8 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 1 | `main.c-main > a.q-lk` | Attendance | 288,24 | 91×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 4px |  |
 | 2 | `main.c-main > a.q-lk > svg` (icon: ArrowRightIcon) |  | 288,25 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 3 | `main.c-main > div.r0.r3 > span.av.t-bronze` | OH | 288,58 | 96×96 | Inter 32px/20px 600 | rgb(88, 60, 12) (--tag-bronze-text) | rgb(239, 234, 226) (--tag-bronze-bg) |  | 999px |  |  |  |
-| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 120×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
-| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 120×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `div.r0-id > div.q-nmE > h2` | Oliver Hill | 408,71 | 132×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 5 | `div.r0.r3 > div.r0-id > span.r0-jt` | UX researcher | 408,117 | 132×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 6 | `div.r0-fs > div.r0-f.r0-i > span.av.t-plum.r0-ia` | MJ | 952,88 | 36×36 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) | rgb(236, 230, 239) (--tag-plum-bg) |  | 999px |  |  |  |
 | 7 | `div.r0-f.r0-i > div > span` | Manager | 1000,87 | 96×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 8 | `div.r0-f.r0-i > div > b` | Mary Johnson | 1000,105 | 96×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
@@ -43,7 +43,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 35 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 681,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 36 | `div.uc > div.uc-h > button.btn.gh.ico.sm` |  | 709,287 | 32×32 |  |  |  | 1px solid rgba(0, 0, 0, 0) | 8px |  | 8px |  |
 | 37 | `div.uc-h > button.btn.gh.ico.sm > svg` (icon: ArrowRightIcon) |  | 717,295 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
-| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 124×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 38 | `div.uc > div.uc-h > h2` | 15 Nov – 14 Dec | 749,290 | 135×26 | Inter Tight 18px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 39 | `span > span > svg` (icon: InformationCircleIcon) |  | 1619,295 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.5 |  |  |  |  |  |  |
 | 40 | `div.uc > div.u1 > span.uh` | S | 673,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 41 | `div.u1 > span.uh > b` | 15 | 680,349 | 13×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
@@ -81,7 +81,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 73 | `div.uc > div.u1 > span.uh` | T | 1029,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 74 | `div.u1 > span.uh > b` | 26 | 1035,349 | 16×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 75 | `div.uc > div.u1 > span.ud.ms` |  | 1029,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 76 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.4062px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 76 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 77 | `div.uc > div.u1 > span.uh` | F | 1062,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 78 | `div.u1 > span.uh > b` | 27 | 1068,349 | 15×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 79 | `div.uc > div.u1 > span.ud.sel` |  | 1062,375 | 28×44 |  |  | rgb(110, 22, 48) (--accent) |  | 10px |  |  |  |
@@ -94,23 +94,23 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 86 | `div.uc > div.u1 > span.uh` | M | 1159,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 87 | `div.u1 > span.uh > b` | 30 | 1165,349 | 17×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 88 | `div.uc > div.u1 > span.ud.ms` |  | 1159,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 89 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.4062px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 89 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 90 | `div.uc > div.u1 > span.uh` | T | 1191,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 91 | `div.u1 > span.uh > b` | 1 | 1203,349 | 5×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 92 | `div.uc > div.u1 > span.ud.ms` |  | 1191,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 93 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.4062px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 93 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 94 | `div.uc > div.u1 > span.uh` | W | 1224,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 95 | `div.u1 > span.uh > b` | 2 | 1234,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 96 | `div.uc > div.u1 > span.ud.ms` |  | 1224,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 97 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 97 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 98 | `div.uc > div.u1 > span.uh` | T | 1256,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 99 | `div.u1 > span.uh > b` | 3 | 1266,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 100 | `div.uc > div.u1 > span.ud.ms` |  | 1256,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 101 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.4062px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 101 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 102 | `div.uc > div.u1 > span.uh` | F | 1289,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 103 | `div.u1 > span.uh > b` | 4 | 1299,349 | 9×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 104 | `div.uc > div.u1 > span.ud.ms` |  | 1289,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 105 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 105 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 106 | `div.uc > div.u1 > span.uh` | S | 1321,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 107 | `div.u1 > span.uh > b` | 5 | 1331,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 108 | `div.uc > div.u1 > span.ud.we` |  | 1321,375 | 28×44 |  |  | rgb(247, 247, 248) (--surface-subtle) |  | 10px |  |  |  |
@@ -120,15 +120,15 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 112 | `div.uc > div.u1 > span.uh` | M | 1386,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 113 | `div.u1 > span.uh > b` | 7 | 1396,349 | 7×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 114 | `div.uc > div.u1 > span.ud.ms` |  | 1386,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 115 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 115 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 116 | `div.uc > div.u1 > span.uh` | T | 1418,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 117 | `div.u1 > span.uh > b` | 8 | 1428,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 118 | `div.uc > div.u1 > span.ud.ms` |  | 1418,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 119 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.4062px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 119 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 120 | `div.uc > div.u1 > span.uh` | W | 1451,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 121 | `div.u1 > span.uh > b` | 9 | 1461,349 | 8×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 122 | `div.uc > div.u1 > span.ud.ms` |  | 1451,375 | 28×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px dashed color(srgb 0.687059 0.569412 0.4) | 10px |  |  |  |
-| 123 | `div.uc > div.u1 > span.ud.ms::after` | content: "+" | left 0px top 0px right 0px bottom 0px · 26.3906px×42px · position absolute |  |  |  |  |  |  |  |  |  |
+| 123 | `div.uc > div.u1 > span.ud.ms::after` |  | left 0px top 0px right 0px bottom 0px · 14px×14px · position absolute |  |  |  | rgb(122, 72, 0) (--status-pending-text) |  |  |  |  |  |
 | 124 | `div.uc > div.u1 > span.uh.td` | T | 1483,335 | 28×32 | Inter 11px/14px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 125 | `div.u1 > span.uh.td > b` | 10 | 1490,349 | 14×18 | Inter 13px/18px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
 | 126 | `div.uc > div.u1 > span.ud.today` |  | 1483,375 | 28×44 |  |  |  | 1px solid rgb(110, 22, 48) (--accent) | 10px |  |  |  |
@@ -187,7 +187,7 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 179 | `div.lf2-t > div > b` | Tue, 17 Nov | 309,309 | 266×28 | Inter Tight 20px/28px 600 ls -0.2px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 180 | `div.lf2-t > div > em` | 09:00 – 13:00 · 13:30 – 17:30 · 8:00 | 309,339 | 266×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
 | 181 | `div.lf2 > div.lf2-t > button.btn.gh.ico.sm` |  | 575,291 | 32×32 |  |  |  | 1px solid rgba(0, 0, 0, 0) | 8px |  | 8px |  |
-| 182 | `div.lf2-t > button.btn.gh.ico.sm > svg` (icon: custom) |  | 583,299 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 182 | `div.lf2-t > button.btn.gh.ico.sm > svg` (icon: Cancel01Icon) |  | 583,299 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |
 | 183 | `div.lf2 > div > span` | Copy to | 309,379 | 298×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
 | 184 | `div.lf2 > div > span` | 18 – 27 Nov | 309,397 | 298×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
 | 185 | `div.lf2 > div > span` | 7 working days, picked on the right | 309,419 | 298×18 | Inter 13px/18px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
@@ -199,6 +199,6 @@ Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left 
 | 191 | `div.lf2 > div > button.btn.pri` | Copy to 4 days | 309,587 | 298×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
 | 192 | `div.lf2 > div > button.btn.gh` | Cancel | 309,631 | 298×36 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
 | 193 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
-| 194 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 194 | `button.ap-ear > svg` (icon: SparklesIcon) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.5 |  |  |  |  |  |  |
 | 195 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
-| 196 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 196 | `button.ap-sup > svg` (icon: HelpCircleIcon) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.5 |  |  |  |  |  |  |

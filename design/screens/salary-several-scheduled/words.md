@@ -1,0 +1,166 @@
+# Words — Salary — several scheduled changes
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## C1-TwoScheduled
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- on 1 Apr 2026
+- 10.5%
+- · last change
+- 2 scheduled
+- · next €4,500 from 1 Apr 2027
+- Change salary
+- On top of salary
+- 7
+- a year
+- €8,020
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes
+
+## C1-TwoScheduledMenu
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Hide amounts
+- Month
+- Year
+- Hour
+- €4,200
+- a month
+- on 1 Apr 2026
+- 10.5%
+- · last change
+- 2 scheduled
+- €4,500
+- from 1 Apr 2027
+- +7.1% from €4,200
+- Cancel this change
+- €4,800
+- from 1 Oct 2027
+- +6.7% from €4,500
+- · next €4,500 from 1 Apr 2027
+- Change salary
+- On top of salary
+- 7
+- a year
+- €8,020
+- Add
+- Annual bonus
+- Up to 10% of the year · paid in March
+- €3,900
+- last year
+- Home office
+- Everyone at Acme · with salary
+- €150
+- a quarter
+- Lunch card
+- Pluxee · topped up monthly
+- €120
+- Learning budget
+- Courses and books
+- €1,000
+- Sport
+- Gym or classes
+- €40
+- Phone
+- Up to €30 a month · with salary
+- €30
+- Health insurance
+- Family plan · paid by Acme
+- €90
+- Current pay period
+- 1–30 Nov
+- Monthly salary
+- 2 days missing
+- Thu 12, Fri 13 Nov
+- −€420
+- 4 h overtime
+- 4 h × €24.25
+- +€97
+- To be paid
+- €3,877
+- Salary history
+- All changes

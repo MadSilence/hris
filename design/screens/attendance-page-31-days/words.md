@@ -1,0 +1,109 @@
+# Words — Attendance page — a 31-day period fits
+
+Every string in the frames, as drawn (sidebar left out). Sample names, dates and numbers are example data; the product copy is in `spec.md` › Words.
+
+## D1-Month31
+
+- Attendance
+- Share
+- Export
+- Timesheets
+- Missing hours
+- 4
+- Everyone
+- 12
+- My team
+- 5
+- Design
+- 3
+- Part-time
+- 1
+- Save as a view
+- Search
+- Filter
+- Group
+- Pay period
+- 1 Dec – 31 Dec
+- Logged
+- Overtime
+- No hours
+- Time off
+- Holiday
+- Today
+- December
+- 2026
+- Person
+- T
+- W
+- 2
+- F
+- S
+- 6
+- M
+- 7
+- 8
+- 9
+- 10
+- 11
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- AM
+- Anna Miller
+- 32:00
+- 40:00
+- 0:00
+- 144:00
+- of 144:00
+- AB
+- Anouk Bakker
+- 128:00
+- of 128:00
+- DC
+- Maximilian Alexander von Hohenberg-Lichtenstein
+- EB
+- Emma Brown
+- 24:00
+- 145:30
+- +1:30
+- IR
+- Inga Ruiz
+- 104:00
+- of 104:00
+- JT
+- John Taylor
+- KW
+- Kate Wilson
+- 88:00
+- 2 missing
+- LB
+- Lucija Babić
+- MV
+- Marius Vaitkus
+- MJ
+- Mary Johnson
+- 136:00
+- of 136:00
+- OH
+- Oliver Hill
+- 120:00
+- 3 missing
+- SL
+- Sofia Lind
+- of 88:00
