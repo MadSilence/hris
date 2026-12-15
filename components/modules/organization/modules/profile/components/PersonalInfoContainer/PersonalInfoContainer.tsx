@@ -34,6 +34,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { PositionHistoryPanel } from "@/components/modules/organization/modules/profile/components/PositionHistoryPanel";
+import { EmploymentHistoryPanel } from "@/components/modules/organization/modules/profile/components/EmploymentHistoryPanel";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useAssignmentProvenance } from "@/components/modules/automations/hooks";
@@ -299,8 +300,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   // App Router cannot block — hence the shared guard the tab bar reads.
   const hasUnsavedDraft = changeCount > 0;
 
+  const saveRef = useRef<() => Promise<boolean>>(async () => false);
   useEffect(() => {
-    setGuardDirty(hasUnsavedDraft);
+    setGuardDirty(hasUnsavedDraft, () => saveRef.current());
     return () => setGuardDirty(false);
   }, [hasUnsavedDraft, setGuardDirty]);
 
@@ -359,9 +361,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     closeAll();
   };
 
-  const onSave = async () => {
+  const onSave = async (): Promise<boolean> => {
     // Save is never greyed out: a field that is wrong already says so beside itself, and the save waits.
-    if (!user?.id || hasErrors) return;
+    if (!user?.id || hasErrors) return false;
 
     const attributes: Record<string, unknown> = {};
     for (const attrId of changedAttrIds) {
@@ -371,7 +373,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
     if (Object.keys(attributes).length === 0 && Object.keys(system).length === 0) {
       closeAll();
-      return;
+      return true;
     }
 
     setIsSaving(true);
@@ -391,14 +393,16 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         setInitialValues(draftValues);
         closeAll();
         await mutate(`/api/users/${user.id}`);
-      } else {
-        // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
-        setSaveError(res.errorMessage ?? fallbackErrorMessage());
+        return true;
       }
+      // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
+      setSaveError(res.errorMessage ?? fallbackErrorMessage());
+      return false;
     } finally {
       setIsSaving(false);
     }
   };
+  saveRef.current = onSave;
 
   /**
    * The header of one block: its pencil while closed; Cancel while open and unchanged. An open block
@@ -470,7 +474,15 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           groups={visibleGroups}
           leadingSections={leadingIds.flatMap(({ id }) => {
             if (id === POSITION_HISTORY_SECTION_ID) {
-              return [{ id, content: <PositionHistoryPanel userId={user.id} user={user}/> }];
+              return [{
+                id,
+                content: (
+                  <div className="flex flex-col gap-7">
+                    <PositionHistoryPanel userId={user.id} user={user}/>
+                    <EmploymentHistoryPanel user={user}/>
+                  </div>
+                ),
+              }];
             }
             if (id === AUTOMATION_RUNS_SECTION_ID) {
               return [{

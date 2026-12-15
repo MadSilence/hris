@@ -42,7 +42,7 @@ export type SalaryRowDTO = {
   version: number;
 };
 
-/** The change ahead: a row, plus its kind and percentage against the current salary. */
+/** A change ahead: a row, plus its kind and percentage against the salary just before it. */
 export type SalaryScheduledDTO = SalaryRowDTO & { kind: SalaryChangeKind; percent: number | null };
 
 export type SalaryLastChangeDTO = { effectiveFrom: string; kind: SalaryChangeKind; percent: number | null };
@@ -78,8 +78,9 @@ export type SalaryExtraDTO = {
 };
 
 /**
- * `GET /users/{id}/salary`. `view` FULL with the right, OWN for oneself without it — then `lastChange`, `scheduled` and
- * `defaultCurrency` are null, `extras`, `extrasYearly` and `currentPeriod` empty, and `history` has no scheduled point.
+ * `GET /users/{id}/salary`. `view` FULL with the right, OWN for oneself without it — then `lastChange` and
+ * `defaultCurrency` are null, `scheduled`, `extras`, `extrasYearly` and `currentPeriod` empty, and `history` has no
+ * scheduled point.
  */
 export type SalaryOverviewDTO = {
   view: "FULL" | "OWN";
@@ -92,7 +93,8 @@ export type SalaryOverviewDTO = {
   /** Offered for an hourly person, or a salaried one with a work schedule of their own. */
   hourly: Money | null;
   lastChange: SalaryLastChangeDTO | null;
-  scheduled: SalaryScheduledDTO | null;
+  /** Every change ahead, soonest first — one per date. */
+  scheduled: SalaryScheduledDTO[];
   history: SalaryHistoryPointDTO[];
   extras: SalaryExtraDTO[];
   extrasYearly: Money[];
@@ -118,7 +120,7 @@ export type SalaryChangeItemDTO = {
   createdAt: string | null;
 };
 
-/** `GET /users/{id}/salary/changes?year=`: newest first, the scheduled change first. */
+/** `GET /users/{id}/salary/changes?year=`: newest first, so the scheduled changes first. */
 export type SalaryChangesDTO = { years: number[]; now: SalaryRowDTO | null; items: SalaryChangeItemDTO[] };
 
 /** Change salary, Add salary (no reason on the first), schedule a change. */
@@ -129,12 +131,10 @@ export type SalaryChangeWrite = {
   effectiveFrom: string;
   reason: SalaryReason | null;
   note: string | null;
-  /** Sent after the window's warning that a change is already scheduled (SAL00008). */
-  replaceScheduled?: boolean;
 };
 
-/** Edit the scheduled change: partial — what is left out stays; an empty note clears it. */
-export type SalaryChangeUpdate = Partial<Omit<SalaryChangeWrite, "replaceScheduled">> & { version: number };
+/** Edit a scheduled change: partial — what is left out stays; an empty note clears it. */
+export type SalaryChangeUpdate = Partial<SalaryChangeWrite> & { version: number };
 
 export type SalaryChangeResult = { change: SalaryRowDTO; scheduled: boolean };
 

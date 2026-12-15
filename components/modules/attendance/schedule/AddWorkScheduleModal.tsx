@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -17,7 +17,7 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { parseDuration } from "@/components/modules/attendance/lib";
@@ -72,6 +72,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
   const tCommon = useTranslations("common");
   const schema = useMemo(() => buildSchema(t), [t]);
   const [serverError, setServerError] = useState<string | null>(null);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const formik = useFormik<FormValues>({
@@ -108,7 +109,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) requestClose(); }}>
-        <DialogContent hideClose className="sm:max-w-xl">
+        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("schedule.add")}</DialogTitle>
             <DialogDescription>{t("schedule.modal.description")}</DialogDescription>
@@ -174,6 +175,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmCancel}
         onCancelAction={() => setConfirmCancel(false)}
         onConfirmAction={() => {

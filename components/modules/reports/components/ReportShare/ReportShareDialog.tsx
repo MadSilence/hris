@@ -177,6 +177,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
       avatarUrl: s.avatarUrl ?? null,
       subtitle: s.subtitle ?? (s.memberCount != null ? t("memberCount", { count: s.memberCount }) : null),
       role: s.permission,
+      note: s.granteeType === "PERSON" && s.seesLess ? tReports("seesLess", { name: s.firstName || s.granteeName || "" }) : null,
     })),
   ];
 

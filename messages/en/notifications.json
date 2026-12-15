@@ -158,7 +158,8 @@
     "yourCycle": "your cycle",
     "aReviewer": "A reviewer",
     "oneOfYourPeople": "One of your people",
-    "anApp": "an app"
+    "anApp": "an app",
+    "aForm": "a form"
   },
   "presenter": {
     "withReason": "{message} Reason: {reason}",
@@ -307,6 +308,14 @@
       "title": "Document requested",
       "message": "{who} asks you to upload {what}{hasDue, select, yes { by {due}} other {}}."
     },
+    "formSent": {
+      "title": "Form to fill in",
+      "message": "Please fill in {form}{hasDue, select, yes { by {due}} other {}}."
+    },
+    "formReminded": {
+      "title": "Reminder: form",
+      "message": "{form} is still waiting for your answers{hasDue, select, yes { — due {due}} other {}}."
+    },
     "documentExpired": {
       "title": "Document expired",
       "message": "{hasPerson, select, yes {{person}: {file}} other {Your {file}}} has expired{hasDue, select, yes { on {due}} other {}}. Upload the new one."
@@ -355,7 +364,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -538,6 +547,7 @@
     },
     "hoursReminded": {
       "title": "Log your hours",
+      "kind": "Reminder",
       "message": "{count, plural, one {You have no hours on {days}.} other {You have # days with no hours, {days}.}} Log them before the period closes."
     }
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { PlayListAddIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -9,7 +9,7 @@ import {
   CreateAttributeForm,
   CreateAttributeFormValues,
 } from "@/components/modules/settings/modules/attributes/components/Attribute/CreateAttributeForm";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { InlineAlert } from "@/components/desact/alert";
 
 type CreateAttributeModalProps = {
@@ -33,6 +33,7 @@ export const CreateAttributeModal: FC<CreateAttributeModalProps> = ({
 }) => {
   const t = useTranslations("settings.attributes.createModal");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -59,7 +60,7 @@ export const CreateAttributeModal: FC<CreateAttributeModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose className="flex h-[min(85vh,44rem)] flex-col gap-4 overflow-hidden sm:max-w-2xl">
+        <DialogContent ref={leaveFormRef} hideClose className="flex h-[min(85vh,44rem)] flex-col gap-4 overflow-hidden sm:max-w-2xl">
           <DialogHeader>
             <div className="flex items-center gap-3 text-left">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-popover bg-mist text-secondary">
@@ -91,6 +92,7 @@ export const CreateAttributeModal: FC<CreateAttributeModalProps> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

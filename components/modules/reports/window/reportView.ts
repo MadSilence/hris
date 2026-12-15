@@ -36,11 +36,13 @@ export type ReportView = {
   split?: string | null;
   date?: DateChoice | null;
   range?: RangeChoice | null;
+  /** Count everyone rather than the people the report was narrowed to. */
+  everyone?: boolean | null;
   /** Which currency money is drawn in — it changes no number, so it does not count as a changed view. */
   currency?: string | null;
 };
 
-export const isViewChanged = (view: ReportView): boolean => Boolean(view.split || view.date || view.range);
+export const isViewChanged = (view: ReportView): boolean => Boolean(view.split || view.date || view.range || view.everyone);
 
 /** The dimension a split replaces: the first one that is not a period or a band. */
 export const splitIndex = (definition: ReportDefinition): number =>
@@ -92,6 +94,7 @@ export const applyView = (definition: ReportDefinition, view: ReportView, today:
     next = { ...next, groupBy };
   }
   if (view.date || view.range) next = { ...next, time: timeOf(definition.time, view, today) };
+  if (view.everyone && definition.population) next = { ...next, population: { ...definition.population, filters: [] } };
   return next;
 };
 
@@ -104,7 +107,7 @@ export const runPlan = (
   view: ReportView,
   today: string,
 ): { kind: "SAVED"; time: ReportTime | null } | { kind: "UNSAVED"; definition: ReportDefinition } => {
-  if (view.split) return { kind: "UNSAVED", definition: applyView(definition, view, today) };
+  if (view.split || view.everyone) return { kind: "UNSAVED", definition: applyView(definition, view, today) };
   if (view.date || view.range) return { kind: "SAVED", time: timeOf(definition.time, view, today) ?? null };
   return { kind: "SAVED", time: null };
 };
@@ -132,7 +135,7 @@ export const quickChanges = (
   definition: ReportDefinition,
   result: ReportResult | undefined,
   dataset: ReportDatasetDTO | undefined,
-): { split: ReportFieldDTO[]; date: boolean; range: boolean; currencies: string[] } => {
+): { split: ReportFieldDTO[]; date: boolean; range: boolean; currencies: string[]; somePeople: boolean } => {
   const mode = definition.time?.mode ?? "LIVE";
   const measureKey = result ? measureColumns(result)[0]?.key ?? "" : "";
   const list = result ? currencies(result, measureKey) : [];
@@ -141,6 +144,7 @@ export const quickChanges = (
     date: mode !== "RANGE" && result?.shape !== "TABLE",
     range: mode === "RANGE",
     currencies: list.length > 1 ? orderCurrencies(list, result ? mainCurrency(result, measureKey) : null) : [],
+    somePeople: (definition.population?.filters?.length ?? 0) > 0,
   };
 };
 

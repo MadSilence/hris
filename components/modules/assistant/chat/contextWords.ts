@@ -5,7 +5,7 @@ import type { ChatContext, ChatOrigin } from "../model/types";
 
 const PAGES: ChatOrigin[] = [
   "chat", "home", "people", "profile", "calendar", "attendance", "salary", "documents",
-  "hub", "lifecycle", "reviews", "reports", "agents", "tasks", "inbox", "settings",
+  "forms", "hub", "lifecycle", "reviews", "reports", "agents", "tasks", "inbox", "settings",
 ];
 
 /** A tab's name as the panel says it: "People", "Agents & flows". */

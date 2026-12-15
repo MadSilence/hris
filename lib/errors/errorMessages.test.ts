@@ -94,7 +94,7 @@ describe("dates and decimals in an error", () => {
 describe("money in an error", () => {
   it("is written as everywhere, not as the backend stores it", () => {
     const text = messageForCode("SAL00008", undefined, ["1234.00 EUR", "2026-12-10"], "en");
-    expect(text).toContain("A change of €1,234 is already scheduled from 10 Dec 2026");
+    expect(text).toContain("A change to €1,234 is already scheduled on 10 Dec 2026");
   });
 
   it("keeps cents only when there are some", () => {

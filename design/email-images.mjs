@@ -190,22 +190,87 @@ const signed = paper((x, y) => {
 });
 
 /**
- * The attendance reminder's sheet: a timesheet — a title line, three rows of grey lines, the last two ending in a
- * dashed pending pill with a clock. The drawn frame wrote "No hours" in the pill; a clock instead keeps one image for
- * every language.
+ * The attendance reminder's picture: a white card rising from the band, and across it five days of the Attendance tab —
+ * two logged (the accent's tint, a tick), the empty one lifted (dashed in the pending colour, a clock with a plus), two
+ * ahead. No words, dates or numbers, so one image serves every language and week start; the tint is drawn per preset,
+ * a company's own HEX gets the neutral one. The card runs out of the image at its foot, onto the band's bottom edge.
  */
 const PENDING_TEXT = '#7A4800';
-const missingHours = paper((x, y) => {
-  const rows = [0, 1, 2].map((i) => {
-    const ry = y + 96 + i * 22;
-    const line = `<rect x="${x + 28}" y="${ry - 3}" width="${i === 0 ? 180 : 120}" height="6" rx="3" fill="${MIST}"/>`;
-    if (i === 0) return line;
-    const px = x + PAPER_W - 28 - 56;
-    return `${line}<rect x="${px}" y="${ry - 8}" width="56" height="16" rx="8" fill="${WHITE}" stroke="${mix(WHITE, PENDING_TEXT, 0.6)}" stroke-width="1" stroke-dasharray="3 2"/>
-      <g transform="translate(${px + 22} ${ry - 6}) scale(0.5)" stroke="${PENDING_TEXT}" ${STROKE}>${ICONS.clock}</g>`;
-  });
-  return rows.join('');
-});
+const DIVIDER = '#EAEAEC';
+const DAYS_W = 376;
+const DAYS_H = 166;
+const DAYS_PAD = 24;
+const TICK = '<path d="M5 14L8.5 17.5L19 6.5"/>';
+const CLOCK_ADD =
+  '<path d="M12 7V12L15 14"/><path d="M18.995 2V8M22 4.995L16 4.995"/><path d="M21.8 10C21.9311 10.6462 22 11.3151 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C12.6849 2 13.3538 2.06886 14 2.20004"/>';
+const missingHours = (accent) => {
+  const w = DAYS_W + DAYS_PAD * 2;
+  const h = DAYS_H + DAYS_PAD;
+  const x = DAYS_PAD;
+  const y = DAYS_PAD;
+  const round = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  const logged = (tx) =>
+    `<rect x="${x + tx}" y="${y + 40}" width="74" height="88" rx="14" fill="${mix(WHITE, accent, 0.13)}"/>
+     <g transform="translate(${x + tx + 27} ${y + 74}) scale(${20 / 24})" stroke="${mix(WHITE, accent, 0.55)}" stroke-width="${2.4}" ${round}>${TICK}</g>`;
+  const ahead = (tx) =>
+    `<rect x="${x + tx + 0.5}" y="${y + 40.5}" width="73" height="87" rx="13.5" fill="${WHITE}" stroke="${DIVIDER}" stroke-width="1"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    <defs>
+      <filter id="card" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="lift" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope="0.13"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="edge"><path d="M${x} ${y + 12}a12 12 0 0 1 12 -12h${DAYS_W - 24}a12 12 0 0 1 12 12v${DAYS_H}h-${DAYS_W}z"/></clipPath>
+    </defs>
+    <path filter="url(#card)" d="M${x} ${y + 12}a12 12 0 0 1 12 -12h${DAYS_W - 24}a12 12 0 0 1 12 12v${DAYS_H}h-${DAYS_W}z" fill="${WHITE}"/>
+    <g clip-path="url(#edge)">
+      ${logged(-26)}${logged(60)}
+      <rect filter="url(#lift)" x="${x + 146.5}" y="${y + 28.5}" width="83" height="103" rx="15.5" fill="${WHITE}" stroke="${mix(WHITE, PENDING_TEXT, 0.6)}" stroke-width="1" stroke-dasharray="4 3"/>
+      <g transform="translate(${x + 174} ${y + 66}) scale(${28 / 24})" stroke="${PENDING_TEXT}" stroke-width="1.5" ${round}>${CLOCK_ADD}</g>
+      ${ahead(242)}${ahead(328)}
+    </g></svg>`;
+};
+
+/**
+ * A form's picture: a white sheet rising from the band, an accent strip across its top with the form icon on a white
+ * tile over it, a grey title line, and five answer circles, the fourth chosen. The same for every form and language.
+ */
+const FORM_W = 376;
+const FORM_H = 176;
+const FORM_PAD = 24;
+const TASK =
+  '<path d="M14.4961 2.00027H9.49609C8.66767 2.00027 7.99609 2.67185 7.99609 3.50027C7.99609 4.3287 8.66767 5.00027 9.49609 5.00027H14.4961C15.3245 5.00027 15.9961 4.3287 15.9961 3.50027C15.9961 2.67185 15.3245 2.00027 14.4961 2.00027Z"/><path d="M7.99609 15.0003H11.4247M7.99609 11.0003H15.9961"/><path d="M15.9961 3.50027C17.5496 3.54709 18.4761 3.72035 19.1174 4.36164C19.9961 5.24032 19.9961 6.65451 19.9961 9.4829L19.9961 15.9997C19.9961 18.8282 19.9961 20.2424 19.1174 21.1211C18.2387 21.9997 16.8245 21.9997 13.9961 21.9997L9.99609 21.9997C7.16767 21.9997 5.75346 21.9997 4.87478 21.1211C3.9961 20.2424 3.9961 18.8282 3.99609 15.9998L3.99611 9.48296C3.9961 6.65453 3.9961 5.24031 4.87478 4.36163C5.51606 3.72034 6.44261 3.54708 7.99599 3.50027"/>';
+const formSheet = (accent) => {
+  const w = FORM_W + FORM_PAD * 2;
+  const h = FORM_H + FORM_PAD;
+  const x = FORM_PAD;
+  const y = FORM_PAD;
+  const round = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  const sheet = `M${x} ${y + 16}a16 16 0 0 1 16 -16h${FORM_W - 32}a16 16 0 0 1 16 16v${FORM_H}h-${FORM_W}z`;
+  const cy = y + 128;
+  const gap = (FORM_W - 48 - 48) / 4;
+  const circles = [0, 1, 2, 3, 4]
+    .map((i) => {
+      const cx = x + 24 + 24 + gap * i;
+      if (i !== 3) return `<circle cx="${cx}" cy="${cy}" r="23.5" fill="${WHITE}" stroke="${GRAY_200}" stroke-width="1"/>`;
+      return `<g filter="url(#pick)" transform="translate(${cx} ${cy - 4}) scale(1.12)"><circle r="24" fill="${accent}"/>
+        <g transform="translate(-11 -11) scale(${22 / 24})" stroke="${WHITE}" stroke-width="2" ${round}>${TICK}</g></g>`;
+    })
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    <defs>
+      <filter id="card" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="tile" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="pick" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="${accent}" flood-opacity="0.3"/></filter>
+      <clipPath id="edge"><path d="${sheet}"/></clipPath>
+    </defs>
+    <path filter="url(#card)" d="${sheet}" fill="${WHITE}"/>
+    <g clip-path="url(#edge)">
+      <rect x="${x}" y="${y}" width="${FORM_W}" height="52" fill="${mix(WHITE, accent, 0.12)}"/>
+      <rect filter="url(#tile)" x="${x + 24}" y="${y + 24}" width="52" height="52" rx="14" fill="${WHITE}"/>
+      <g transform="translate(${x + 24 + 13} ${y + 24 + 13}) scale(${26 / 24})" stroke="${accentText(accent)}" stroke-width="1.75" ${round}>${TASK}</g>
+      <rect x="${x + 92}" y="${y + 62}" width="132" height="8" rx="4" fill="${GRAY_200}"/>
+      ${circles}
+    </g></svg>`;
+};
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'rings'), { recursive: true });
@@ -247,6 +312,16 @@ for (const [key, accent] of Object.entries(PRESETS)) {
 }
 await png('paper/ask-neutral.png', ask(GRAPHITE), PAPER_W + PAD * 2, PAPER_H + PAD);
 await png('paper/signed.png', signed, PAPER_W + PAD * 2, PAPER_H + PAD);
-await png('paper/missing-hours.png', missingHours, PAPER_W + PAD * 2, PAPER_H + PAD);
+// The attendance reminder's days, in each preset's tint (Wine for noddo's own) and a neutral one for a company's own HEX.
+for (const [key, accent] of Object.entries(PRESETS)) {
+  await png(`paper/missing-hours-${key}.png`, missingHours(accent), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+}
+await png('paper/missing-hours-neutral.png', missingHours(GRAPHITE), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+
+// A form sent or reminded: the chosen circle in each preset's accent, a neutral one for a company's own HEX.
+for (const [key, accent] of Object.entries(PRESETS)) {
+  await png(`paper/form-${key}.png`, formSheet(accent), FORM_W + FORM_PAD * 2, FORM_H + FORM_PAD);
+}
+await png('paper/form-neutral.png', formSheet(GRAPHITE), FORM_W + FORM_PAD * 2, FORM_H + FORM_PAD);
 
 console.log(`Wrote ${out}`);

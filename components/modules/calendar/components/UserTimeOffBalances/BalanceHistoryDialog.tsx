@@ -11,6 +11,8 @@ import {
   PencilEdit02Icon,
   Cancel01Icon,
   ArrowTurnBackwardIcon,
+  MinusSignIcon,
+  PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -321,8 +323,8 @@ const AdjustForm: FC<{
               value={sign}
               onChange={setSign}
               options={[
-                { value: "add", label: <span aria-label={t("history.add")}>+</span> },
-                { value: "deduct", label: <span aria-label={t("history.deduct")}>−</span> },
+                { value: "add", label: <Icon icon={PlusSignIcon} size="sm" label={t("history.add")} /> },
+                { value: "deduct", label: <Icon icon={MinusSignIcon} size="sm" label={t("history.deduct")} /> },
               ]}
             />
             <DecimalInput id="adjust-days" className="w-18" value={amount} onValueChange={setAmount} disabled={adjust.isPending} />

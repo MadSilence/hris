@@ -191,6 +191,24 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: PERSONAL_SCOPES,
       },
       {
+        code: "FORMS.FORM",
+        messageKey: "formsForm",
+        supportedActions: ALL_ACTIONS,
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
+        code: "FORMS.ANSWERS",
+        messageKey: "formsAnswers",
+        supportedActions: ["VIEW"],
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
+        code: "PEOPLE.FORMS",
+        messageKey: "peopleForms",
+        supportedActions: ["VIEW"],
+        supportedScopes: PERSONAL_SCOPES,
+      },
+      {
         code: "PEOPLE.ATTENDANCE",
         messageKey: "peopleAttendance",
         supportedActions: ALL_ACTIONS,

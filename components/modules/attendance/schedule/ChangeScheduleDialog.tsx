@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { Switch } from "@/components/desact/switch";
 import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
@@ -13,7 +14,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { AttendanceActionError, useAddWorkSchedule } from "@/components/modules/attendance/hooks";
+import { AttendanceActionError, useAddWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { parseDuration } from "@/components/modules/attendance/lib";
 
 /** The next schedule after a day, if one is set from a later date. */
@@ -49,6 +50,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const add = useAddWorkSchedule();
+  const setLogsHours = useSetLogsHours();
 
   const start = current ?? { ...ZERO, mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8 };
   const [days, setDays] = useState<Set<WeekdayHoursKey>>(new Set());
@@ -58,6 +60,8 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
   const [from, setFrom] = useState(nextDay(today));
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The window lives on the Attendance tab, which only a person whose hours are counted has: it always opens on.
+  const [logsHours, setLogs] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -70,6 +74,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
     setFrom(nextDay(today));
     setTried(false);
     setError(null);
+    setLogs(true);
     // The window starts from what is in force each time it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -96,9 +101,12 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
       body[field.key] = days.has(field.key) ? Math.round(((parseDuration(text ?? "") ?? 0) / 60) * 100) / 100 : 0;
     }
     setError(null);
+    // Turning hours off with the schedule as it was writes only the switch: a copy of the schedule would be noise.
+    const unchanged = current !== null && WEEKDAY_FIELDS.every((field) => Number(current[field.key]) === body[field.key]);
     try {
-      await add.mutateAsync({ userId, body });
-      showSuccess(t("changeSchedule.saved"));
+      if (logsHours || !unchanged) await add.mutateAsync({ userId, body });
+      if (!logsHours) await setLogsHours.mutateAsync({ userId, logsHours: false });
+      showSuccess(t(logsHours ? "changeSchedule.saved" : "changeSchedule.savedOff", { name: firstName }));
       onOpenChange(false);
     } catch (caught) {
       setError(caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught));
@@ -185,10 +193,17 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
             <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>
           </div>
 
+          <div className="flex items-center justify-between gap-4 border-t border-divider pt-4">
+            <Label htmlFor="schedule-logs-hours" className="text-body text-primary">
+              {t("changeSchedule.logsHours", { name: firstName })}
+            </Label>
+            <Switch id="schedule-logs-hours" checked={logsHours} onCheckedChange={setLogs} />
+          </div>
+
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tCommon("actions.cancel")}</Button>
-            <Button type="submit" loading={add.isPending}>{t("changeSchedule.save")}</Button>
+            <Button type="submit" loading={add.isPending || setLogsHours.isPending}>{t("changeSchedule.save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

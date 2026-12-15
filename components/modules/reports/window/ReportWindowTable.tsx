@@ -20,6 +20,7 @@ import {
   type ChartData,
   type ChartValue,
   useCategoryLabel,
+  useGroupDetail,
   usePeriodLabel,
 } from "../charts";
 
@@ -27,13 +28,16 @@ import {
 export type DrillTarget = { key: NonNullable<ReportRow["key"]>; group: string; count: number | null };
 
 type Cell =
-  | { kind: "text"; text: string; strong?: boolean }
-  | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean; main?: boolean }
+  | { kind: "text"; text: string; strong?: boolean; detail?: string }
+  | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean; days?: boolean; main?: boolean }
   | { kind: "person"; name: string };
 
 type Table = { headers: string[]; rows: { key: string; cells: Cell[] }[]; total?: { label: string; cells: Cell[] } };
 
 const DAY = 86_400_000;
+
+/** Measures counted in days, written "12 days" rather than a bare number. */
+const DAY_MEASURES = new Set(["max_days_overdue"]);
 
 const nearYear = (a: string, b: string) => {
   const days = Math.abs(Date.parse(b) - Date.parse(a)) / DAY;
@@ -52,6 +56,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   const format = useNumberFormat();
   const category = useCategoryLabel();
   const period = usePeriodLabel();
+  const groupDetail = useGroupDetail();
 
   const text = (value: string, strong = false): Cell => ({ kind: "text", text: value, strong });
   const plain = (n: number | null): ChartValue => ({ value: n, suppressed: false });
@@ -177,8 +182,10 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   const timeAxis = chart.kind === "LINE" || chart.kind === "COLUMNS";
   const totalValue = result.totals ? valueOf(result.totals, first.key, currency) : null;
   // A result that carries its own share already says it; a second column would repeat it.
+  // Beside a second figure a share would not say which of the two it is a share of.
   const withShare =
     dims.length === 1 &&
+    measures.length === 1 &&
     isAdditive(first.key) &&
     !measures.some((m) => m.percent) &&
     totalValue?.value != null &&
@@ -207,12 +214,13 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
     const drill: DrillTarget | undefined =
       drillable && row.key && main.value !== null && !main.suppressed ? { key: row.key, group, count: row.people ?? null } : undefined;
     const cells: Cell[] = [
-      ...dims.map((_, i) => text(label(row, i))),
+      ...dims.map((_, i): Cell => ({ kind: "text", text: label(row, i), detail: groupDetail(row.dimensions?.[i]?.detail) || undefined })),
       ...measures.map((m, i): Cell => ({
         kind: "value",
         value: valueOf(row, m.key, mainCurrency(result, m.key)),
         drill: i === 0 ? drill : undefined,
         percent: ownUnit(m),
+        days: DAY_MEASURES.has(m.key),
         main: i === 0,
       })),
     ];
@@ -246,6 +254,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
               kind: "value",
               value: valueOf(result.totals, m.key, mainCurrency(result, m.key)),
               percent: ownUnit(m),
+              days: DAY_MEASURES.has(m.key),
             })),
             ...(withShare && totalValue?.value ? [text(format.share(totalValue.value, totalValue.value))] : []),
             ...(hasCompare ? [text(totalChange(result.totals))] : []),
@@ -264,6 +273,7 @@ const CellView: React.FC<{
   first: boolean;
   accent: boolean;
 }> = ({ cell, write: writeMain, writePercent, onDrill, first, accent }) => {
+  const t = useTranslations("reports.window.table");
   if (cell.kind === "person") {
     return (
       <span className="flex min-w-0 items-center gap-2.5">
@@ -274,9 +284,23 @@ const CellView: React.FC<{
       </span>
     );
   }
-  const write = cell.kind === "value" && cell.percent ? writePercent : writeMain;
+  const write =
+    cell.kind === "value" && cell.days
+      ? (n: number) => t("days", { count: n })
+      : cell.kind === "value" && cell.percent
+        ? writePercent
+        : writeMain;
   if (cell.kind === "text") {
-    return <TruncatedText text={cell.text} className={cn("block text-body", first || cell.strong ? "text-primary" : "text-secondary")} />;
+    const tone = first || cell.strong ? "text-primary" : "text-secondary";
+    if (cell.detail) {
+      return (
+        <span className="flex min-w-0 items-baseline gap-1 text-body">
+          <TruncatedText text={cell.text} className={cn("min-w-0", tone)} />
+          <span className="shrink-0 truncate text-secondary">· {cell.detail}</span>
+        </span>
+      );
+    }
+    return <TruncatedText text={cell.text} className={cn("block text-body", tone)} />;
   }
   if (cell.drill && onDrill) {
     const target = cell.drill;

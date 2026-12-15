@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import AssignedUsersTableSkeleton from "./AssignedUsersTableSkeleton";
 import RemoveAssignedUserDialog from "./modals/RemoveAssignedUserDialog";
@@ -115,7 +117,7 @@ export default function AssignedUsersTableContent({
                           title={t("roles.assigned.defaultCannotRemove")}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          ✕
+                          <Icon icon={Cancel01Icon} size="sm" />
                         </Button>
                       ) : (
                         <RemoveAssignedUserDialog
@@ -129,7 +131,7 @@ export default function AssignedUsersTableContent({
                               aria-label={t("roles.assigned.removeUser")}
                               onClick={(e) => e.stopPropagation()}
                             >
-                              ✕
+                              <Icon icon={Cancel01Icon} size="sm" />
                             </Button>
                           }
                           onConfirm={() => onRemoveUser(u.id)}

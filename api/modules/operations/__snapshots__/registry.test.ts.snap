@@ -436,6 +436,64 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_person_reviews",
   },
   {
+    "description": "Lists the company's forms (questionnaires and surveys HR sends to people): each with its name, category, how many questions it asks and how many times it was sent. Use list_form_sendings for who was asked and how many answered.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_forms",
+  },
+  {
+    "description": "Lists the times forms were sent, newest first: each with its name, to whom (everyone, one person or a group), how many people were asked and how many answered, the due date, when it was sent and closed, and whether it is anonymous. Narrow it to one form with formId, or to the ones still taking answers with open: true.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "formId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "open": {
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_form_sendings",
+  },
+  {
+    "description": "Sums up the answers to one sending of a form, question by question: counts for yes/no and choices, the average of a scale or number, the lowest and highest, and a few written answers. An anonymous sending never says who answered — do not guess. When fewer people answered than the anonymity minimum, the answers are held back and heldBack is true.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "sendingId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "sendingId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_form_answers",
+  },
+  {
     "description": "Lists your open tasks: what each asks, whom it is about, and when it is due.",
     "doors": [
       "panel",
@@ -863,6 +921,105 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "draft_agent",
+  },
+  {
+    "description": "Drafts a form — a questionnaire or survey people fill in ("make a welcome survey for new joiners", "a feedback form after the offsite"). Use it when the person asks for a form, questionnaire, survey or checklist of questions to send to people. Shown as a card the person opens in the form editor; nothing is saved until they save it there. Write every text in the person's language, short and plain: name (a few words), category, an optional description of one sentence, and the questions in order. Each question: label (the question as the person filling it in reads it), type, options for SINGLE_CHOICE and MULTIPLE_CHOICE (at least two), required (true unless the person said optional), an optional description (a short hint), and for SCALE a style (NUMBERS from 1 to 5 with optional end labels, or STARS). A draft asks for no files: when the person wants an attachment, tell them to add a file question in the editor. Answers that belong in the profile (an office, a T-shirt size) are asked as ordinary questions; the person links them to profile fields in the editor.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "ONBOARDING",
+            "OFFBOARDING",
+            "FEEDBACK",
+            "REQUESTS",
+            "EVENTS",
+            "PERSONAL",
+          ],
+          "type": "string",
+        },
+        "description": {
+          "maxLength": 2000,
+          "type": "string",
+        },
+        "name": {
+          "maxLength": 200,
+          "type": "string",
+        },
+        "questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "maxLength": 500,
+                "type": "string",
+              },
+              "label": {
+                "maxLength": 500,
+                "type": "string",
+              },
+              "options": {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string",
+                },
+                "maxItems": 20,
+                "type": "array",
+              },
+              "required": {
+                "type": "boolean",
+              },
+              "scaleHigh": {
+                "maxLength": 60,
+                "type": "string",
+              },
+              "scaleLow": {
+                "maxLength": 60,
+                "type": "string",
+              },
+              "scaleStyle": {
+                "enum": [
+                  "NUMBERS",
+                  "STARS",
+                ],
+                "type": "string",
+              },
+              "type": {
+                "enum": [
+                  "SHORT_TEXT",
+                  "LONG_TEXT",
+                  "NUMBER",
+                  "DATE",
+                  "YES_NO",
+                  "SINGLE_CHOICE",
+                  "MULTIPLE_CHOICE",
+                  "SCALE",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "label",
+              "type",
+            ],
+            "type": "object",
+          },
+          "maxItems": 30,
+          "type": "array",
+        },
+      },
+      "required": [
+        "name",
+        "category",
+        "questions",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_form",
   },
   {
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",

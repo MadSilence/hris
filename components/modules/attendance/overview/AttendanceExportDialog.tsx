@@ -2,53 +2,40 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/desact/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/desact/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
+import { Button } from "@/components/desact/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Skeleton } from "@/components/desact/skeleton";
+import { FilterChip } from "@/components/ui/FilterChip";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { type DateFormatter, useDateFormatter } from "@/lib/date";
-import {
-  ExportDataForm,
-  type ExportDataFormValues,
-} from "@/components/modules/settings/shared/ExportDataModal/ExportDataForm";
+import { useShortDates } from "@/lib/date";
+import { cn } from "@/lib/cn";
 import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
-import { useCanAccess } from "@/components/auth/useAccess";
-import type { AttendanceExportRequest, AttendancePeriod, AttendanceReportRow } from "@/models/attendance";
-import type { FieldDTO, FilterDTO } from "@/models/user/fields";
-import { ATTENDANCE_COLUMNS, personName, type AttendanceColumnLabelKey } from "./columns";
-import { FilterBadge } from "./FilterBadge";
+import { useAttendanceExportPreview } from "@/components/modules/attendance/hooks";
+import { formatMinutes, type AttendanceExportRequest, type AttendanceExportRow, type AttendancePeriod } from "@/models/attendance";
+import type { FilterDTO } from "@/models/user/fields";
 
-const PREVIEW_ROWS = 5;
+type Format = "xlsx" | "csv";
 
-type FileColumn = { key: string; labelKey: AttendanceColumnLabelKey; value: (r: AttendanceReportRow) => string; numeric?: boolean };
-type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;
-
-/** The file's word for a status — `AttendanceExportService.statusLabel`, which is not the directory's. */
-const fileStatus = (status: string | null, t: AttendanceTranslator) => {
-  switch (status) {
-    case "ACTIVE": return t("export.fileStatus.ACTIVE");
-    case "ARCHIVED": return t("export.fileStatus.ARCHIVED");
-    case "PROSPECTIVE": return t("export.fileStatus.PROSPECTIVE");
-    default: return status ?? "";
-  }
+type Column = {
+  key: string;
+  labelKey: "name" | "team" | "date" | "from" | "to" | "hours" | "overtime" | "note";
+  width: string;
+  value: (row: AttendanceExportRow, day: (iso: string) => string) => string;
 };
 
-/**
- * The summary sheet's columns before the money, in the file's order — `AttendanceExportService.summaryColumns`; the file
- * adds Email and Status to what the page shows.
- */
-const fileColumns = (t: AttendanceTranslator): FileColumn[] => [
-  { key: "email", labelKey: "columns.email", value: (r) => r.person.email ?? "" },
-  { key: "status", labelKey: "columns.status", value: (r) => fileStatus(r.person.status, t) },
-  ...ATTENDANCE_COLUMNS.map((column) => ({ ...column, numeric: true })),
+/** The file's columns, in its order; the widths keep the eight in the window without a scroll. */
+const COLUMNS: readonly Column[] = [
+  { key: "name", labelKey: "name", width: "w-30", value: (r) => r.name },
+  { key: "team", labelKey: "team", width: "w-20", value: (r) => r.team },
+  { key: "date", labelKey: "date", width: "w-24", value: (r, day) => day(r.date) },
+  { key: "from", labelKey: "from", width: "w-15", value: (r) => r.from },
+  { key: "to", labelKey: "to", width: "w-15", value: (r) => r.to },
+  { key: "hours", labelKey: "hours", width: "w-15", value: (r) => formatMinutes(r.minutes) },
+  { key: "overtime", labelKey: "overtime", width: "w-18", value: (r) => (r.overtimeMinutes ? formatMinutes(r.overtimeMinutes) : "") },
+  { key: "note", labelKey: "note", width: "min-w-0 flex-1", value: (r) => r.note ?? "" },
 ];
 
 type Props = {
@@ -57,27 +44,22 @@ type Props = {
   period: AttendancePeriod;
   query: string;
   filters: FilterDTO[];
-  fields: FieldDTO[];
-  /** How many people the file will carry — the report's own count. */
-  total: number | null;
-  /** The first rows the table already holds: the file's summary sheet starts with exactly these. */
-  rows: AttendanceReportRow[];
+  /** The saved view the page is on, "Everyone", or null for a search or filters of the reader's own. */
+  viewName: string | null;
 };
 
-const periodLabel = (from: string, to: string, formatDisplayDate: DateFormatter) =>
-  `${formatDisplayDate(from, { style: "medium" })} – ${formatDisplayDate(to, { style: "medium" })}`;
-
 /**
- * Export what the overview shows. Before the file is made, the dialog says what it will be made from: the period, the
- * search and every filter as read-only chips, how many people, and the first summary rows exactly as in the file.
+ * Export the hours the page is looking at: one row for each logged time, no pay. The preview is the file's first rows,
+ * read from the server that writes it.
  */
-export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period, query, filters, fields, total, rows }) => {
+export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period, query, filters, viewName }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
-  const formatDisplayDate = useDateFormatter();
-  const canSeeSalary = useCanAccess("PEOPLE.SALARY", "VIEW");
+  const shortDates = useShortDates();
+  const [format, setFormat] = useState<Format>("xlsx");
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const preview = useAttendanceExportPreview({ ...period, q: query, filters }, open);
 
   const close = () => {
     if (busy) return;
@@ -85,7 +67,7 @@ export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period,
     onClose();
   };
 
-  const onConfirm = async ({ format: fileFormat }: ExportDataFormValues) => {
+  const download = async () => {
     setBusy(true);
     setErrorMessage(null);
     try {
@@ -94,7 +76,7 @@ export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period,
         q: query.trim().length >= 2 ? query.trim() : null,
         filters: filters.length ? filters : null,
       };
-      await triggerExportPostDownload("/api/attendance/export", fileFormat, body);
+      await triggerExportPostDownload("/api/attendance/export", format, body);
       onClose();
     } catch (error) {
       // A refusal is already on screen (`hris:forbidden`); anything else stays beside the button.
@@ -105,88 +87,74 @@ export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period,
     }
   };
 
-  const search = query.trim().length >= 2 ? query.trim() : null;
-  const preview = rows.slice(0, PREVIEW_ROWS);
-  // The file carries Amount and Currency when the reader's salary VIEW reaches anybody — the server's own rule. The
-  // page's rows carry no money, so the preview prints the file's other columns and the line says the money is in it.
-  const money = canSeeSalary;
-  const columns = fileColumns(t);
+  const day = (iso: string) => shortDates.date(iso, { weekday: true, hideYear: true });
+  const subtitle = t("export.subtitle", {
+    period: shortDates.range(period.from, period.to),
+    view: viewName ?? t("export.filtered"),
+    count: preview.data?.peopleCount ?? 0,
+  });
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
-      <DialogContent hideClose className="sm:max-w-3xl">
-        <DialogHeader>
+      <DialogContent hideClose size="lg" className="gap-5 px-8 py-7">
+        <DialogHeader className="gap-1 pr-0">
           <DialogTitle>{t("export.title")}</DialogTitle>
-          <DialogDescription>{t("export.description")}</DialogDescription>
+          <DialogDescription className="text-body text-secondary">
+            {preview.data ? subtitle : <Skeleton className="h-5 w-64" />}
+          </DialogDescription>
         </DialogHeader>
 
-        <FormError message={errorMessage}/>
+        <div className="flex flex-col gap-2">
+          <span id="export-format" className="text-label font-medium text-primary">{t("export.format")}</span>
+          <div role="group" aria-labelledby="export-format" className="flex gap-2">
+            {(["xlsx", "csv"] as const).map((option) => (
+              <FilterChip key={option} tone="accent" noCheck selected={format === option} onClick={() => setFormat(option)}>
+                {option === "xlsx" ? t("export.excel") : t("export.csv")}
+              </FilterChip>
+            ))}
+          </div>
+        </div>
 
-        <dl className="space-y-2 text-body">
-          <div className="flex flex-wrap items-center gap-2">
-            <dt className="w-20 text-tertiary">{t("export.period")}</dt>
-            <dd><Badge variant="neutral">{periodLabel(period.from, period.to, formatDisplayDate)}</Badge></dd>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <dt className="w-20 text-tertiary">{t("export.search")}</dt>
-            <dd>{search ? <Badge variant="neutral">{search}</Badge> : <span className="text-tertiary">{tCommon("values.none")}</span>}</dd>
-          </div>
-          <div className="flex flex-wrap items-start gap-2">
-            <dt className="w-20 pt-0.5 text-tertiary">{t("export.filters")}</dt>
-            <dd className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-              {filters.length
-                ? filters.map((filter, index) => (
-                  <FilterBadge key={index} filter={filter} fields={fields} />
-                ))
-                : <span className="text-tertiary">{t("export.noFilters")}</span>}
-            </dd>
-          </div>
-        </dl>
-
-        {preview.length > 0 && (
-          <div className="overflow-x-auto rounded-control border border-divider">
-            <Table className="text-hint">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("columns.name")}</TableHead>
-                  {columns.map((column) => (
-                    <TableHead key={column.key} className={column.numeric ? "text-right" : undefined}>
-                      {t(column.labelKey)}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {preview.map((row) => (
-                  <TableRow key={row.person.id} className="hover:bg-transparent">
-                    <TableCell className="whitespace-nowrap">{personName(row.person)}</TableCell>
-                    {columns.map((column) => (
-                      <TableCell
-                        key={column.key}
-                        className={column.numeric ? "whitespace-nowrap text-right tabular-nums" : "whitespace-nowrap"}
-                      >
-                        {column.value(row)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
+        <div className="flex flex-col gap-2">
+          <span className="text-label font-medium text-primary">{t("export.inFile")}</span>
+          {preview.error ? (
+            <ErrorState error={preview.error} compact onRetry={() => void preview.refetch()} />
+          ) : (
+            <div className="rounded-tint border border-divider px-4 py-0.5">
+              <div className="flex gap-3 border-b border-divider py-2.5">
+                {COLUMNS.map((column) => (
+                  <span key={column.key} className={cn("shrink-0 truncate text-hint font-medium text-tertiary", column.width)}>
+                    {t(`export.columns.${column.labelKey}`)}
+                  </span>
                 ))}
-              </TableBody>
-            </Table>
-            {total !== null && total > preview.length && (
-              <p className="border-t border-divider px-3 py-2 text-hint text-tertiary">
-                {t("export.more", { count: total - preview.length })}
-              </p>
-            )}
-          </div>
-        )}
+              </div>
+              {preview.isLoading || !preview.data ? (
+                <div className="flex flex-col gap-2 py-2.5">
+                  <Skeleton className="h-4.5 w-full" />
+                  <Skeleton className="h-4.5 w-full" />
+                  <Skeleton className="h-4.5 w-full" />
+                </div>
+              ) : (
+                preview.data.rows.map((row, index) => (
+                  <div key={index} className="flex gap-3 border-b border-divider py-2.5 last:border-b-0">
+                    {COLUMNS.map((column) => (
+                      <span key={column.key} className={cn("shrink-0 truncate text-label text-primary tabular-nums", column.width)}>
+                        {column.value(row, day)}
+                      </span>
+                    ))}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+          <p className="text-label text-tertiary">{t("export.line")}</p>
+        </div>
 
-        <ExportDataForm
-          isLoading={busy}
-          includedText={money ? t("export.includedWithMoney") : t("export.included")}          rowCount={total ?? undefined}
-          rowKind="people"
-          onCancelAction={close}
-          onSubmitAction={onConfirm}
-        />
+        <FormError message={errorMessage} />
+        <DialogFooter>
+          <Button type="button" variant="secondary" onClick={close}>{tCommon("actions.cancel")}</Button>
+          <Button type="button" loading={busy} onClick={() => void download()}>{tCommon("actions.export")}</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

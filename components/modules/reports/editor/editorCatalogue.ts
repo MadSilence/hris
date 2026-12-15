@@ -69,6 +69,7 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:person": "eachPerson",
   "sys:termination_reason": "reasonForLeaving",
   "sys:termination_regrettable": "regrettable",
+  "lifecycle:doer": "whoDoesIt",
 } as const;
 export type SystemFieldKey = (typeof SYSTEM_FIELD_KEYS)[keyof typeof SYSTEM_FIELD_KEYS];
 

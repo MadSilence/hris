@@ -29,7 +29,7 @@ describe("AddTemplateDialog", () => {
     fireEvent.change(screen.getByLabelText(/Name/), { target: { value: "Engineers" } });
     fireEvent.keyDown(screen.getByLabelText(/Name/), { key: "Escape" });
 
-    expect(await screen.findByText("Discard changes?")).toBeInTheDocument();
+    expect(await screen.findByText("Save your changes?")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -37,12 +37,12 @@ describe("AddTemplateDialog", () => {
     expect(screen.getByLabelText(/Name/)).toHaveValue("Engineers");
   });
 
-  it("closes once the discard is confirmed", async () => {
+  it("closes on Don’t save", async () => {
     const { onClose } = renderDialog();
     fireEvent.change(screen.getByLabelText(/Name/), { target: { value: "Engineers" } });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Don’t save" }));
     expect(onClose).toHaveBeenCalled();
   });
 });

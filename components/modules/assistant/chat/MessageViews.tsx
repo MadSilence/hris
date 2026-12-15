@@ -31,6 +31,7 @@ import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel
 import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
+import { FormDraftCard } from "./FormDraftCard";
 import { Markdown, plainOfMarkdown } from "./Markdown";
 import {
   ActionCard,
@@ -388,6 +389,8 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
                   <FlowDraftCard block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />
                 </React.Suspense>
               );
+            case "formDraft":
+              return <FormDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "noAccess":
               return <QuietLine key={i} icon={SquareLock02Icon} text={block.text} />;
             case "cannotDo":

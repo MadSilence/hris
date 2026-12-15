@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -36,9 +38,12 @@ export function TaskFieldInput({ field, value, onChange, disabled }: {
   const t = useTranslations("lifecycle");
   const id = `field-${field.id}`;
   const name = field.name ?? t("shared.field");
+  const filledMark = field.isFilled ? (
+    <Icon icon={Tick02Icon} size="sm" label={t("shared.filled")} className="ml-1 inline-block size-3.5 align-middle text-success" />
+  ) : null;
   const label = (
     <RequiredLabel htmlFor={id} required={field.isRequired}>
-      {name}{field.isFilled ? " ✓" : ""}
+      {name}{filledMark}
     </RequiredLabel>
   );
 
@@ -80,7 +85,7 @@ export function TaskFieldInput({ field, value, onChange, disabled }: {
       return (
         <label className="flex items-center gap-2 text-body">
           <Checkbox id={id} checked={value === true} disabled={disabled} onCheckedChange={(c) => onChange(c === true)} />
-          {name}{field.isFilled ? " ✓" : ""}
+          {name}{filledMark}
         </label>
       );
     case "DATE":

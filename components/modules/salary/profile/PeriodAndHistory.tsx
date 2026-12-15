@@ -116,18 +116,28 @@ export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; us
 /** The chart's points: the salary in its current currency and basis — the axis is one currency's (never converted). */
 export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
   const done = history.filter((p) => !p.scheduled);
+  const ahead = history.filter((p) => p.scheduled);
   const last = done[done.length - 1];
+  // Every change ahead is its own dashed step, while they stay in the run's currency and basis: the axis is one's.
+  const sameRun = (run: SalaryHistoryPointDTO) => {
+    const end = ahead.findIndex((p) => p.currency !== run.currency || p.basis !== run.basis);
+    return end < 0 ? ahead : ahead.slice(0, end);
+  };
   if (!last) {
-    // A first salary dated ahead: the chart is its dashed step alone.
-    const first = history.find((p) => p.scheduled);
-    return first
-      ? [{ date: first.effectiveFrom, amount: first.amount, currency: first.currency, percent: null, scheduled: true }]
-      : [];
+    // A first salary dated ahead: the chart is its dashed steps alone.
+    return ahead.length === 0
+      ? []
+      : sameRun(ahead[0]).map((p, i) => ({
+          date: p.effectiveFrom,
+          amount: p.amount,
+          currency: p.currency,
+          percent: i === 0 ? null : p.percent,
+          scheduled: true,
+        }));
   }
   let from = done.length - 1;
   while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
-  const scheduled = history.find((p) => p.scheduled && p.currency === last.currency && p.basis === last.basis);
-  return [...done.slice(from), ...(scheduled ? [scheduled] : [])].map((p, i) => ({
+  return [...done.slice(from), ...sameRun(last)].map((p, i) => ({
     date: p.effectiveFrom,
     amount: p.amount,
     currency: p.currency,

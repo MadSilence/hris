@@ -13,8 +13,9 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { dateToISO } from "@/lib/date";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
-import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
+import type { SalaryExtraDTO, SalaryOverviewDTO, SalaryScheduledDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
+import { salaryBefore } from "../lib/scheduled";
 import { useDeleteSalaryChange, useDeleteSalaryExtra, useSalaryOverview } from "../hooks/useSalaryQueries";
 import { PayPeriodsDialog } from "../payPeriods/PayPeriodsDialog";
 import { AllChangesDialog } from "./AllChangesDialog";
@@ -62,11 +63,13 @@ function SalaryTabBody({
   const [changeMode, setChangeMode] = useState<ChangeMode | null>(null);
   const [extraDialog, setExtraDialog] = useState<{ extra: SalaryExtraDTO | null } | null>(null);
   const [removing, setRemoving] = useState<SalaryExtraDTO | null>(null);
-  const [cancelling, setCancelling] = useState(false);
+  const [cancelling, setCancelling] = useState<SalaryScheduledDTO | null>(null);
   const [allChanges, setAllChanges] = useState(false);
   const [payPeriods, setPayPeriods] = useState(false);
   const deleteChange = useDeleteSalaryChange(userId);
   const deleteExtra = useDeleteSalaryExtra(userId);
+  // What is paid from the cancelled change's date on instead: the change scheduled before it, or the current salary.
+  const keeps = cancelling ? salaryBefore(overview, cancelling.effectiveFrom) : null;
 
   const dialogs = (
     <>
@@ -78,7 +81,7 @@ function SalaryTabBody({
           firstName={firstName}
           mode={changeMode}
           current={overview.current}
-          scheduled={overview.scheduled}
+          scheduled={overview.scheduled ?? []}
           defaultCurrency={overview.defaultCurrency}
           extras={overview.extras ?? []}
         />
@@ -104,43 +107,42 @@ function SalaryTabBody({
           setAllChanges(false);
           setChangeMode({ kind: "new" });
         }}
-        onEditScheduled={() => {
-          if (!overview.scheduled) return;
+        scheduled={overview.scheduled ?? []}
+        onEditScheduled={(change) => {
           setAllChanges(false);
-          setChangeMode({ kind: "edit", change: overview.scheduled });
+          setChangeMode({ kind: "edit", change });
         }}
-        onCancelScheduled={() => {
+        onCancelScheduled={(change) => {
           setAllChanges(false);
-          setCancelling(true);
+          setCancelling(change);
         }}
       />
       <PayPeriodsDialog open={payPeriods} onOpenChange={setPayPeriods} userId={userId} firstName={firstName} />
-      {overview.scheduled ? (
+      {cancelling ? (
         <ConfirmActionModal
-          isOpen={cancelling}
+          isOpen
           destructive
           title={t("cancelScheduled.title")}
           description={
-            overview.current
+            keeps
               ? t("cancelScheduled.description", {
                   name: firstName,
-                  amount: money({ amount: overview.current.amount, currency: overview.current.currency }),
-                  date: formatDate(overview.scheduled.effectiveFrom),
+                  amount: money({ amount: keeps.amount, currency: keeps.currency }),
+                  date: formatDate(cancelling.effectiveFrom),
                 })
-              : t("cancelScheduled.descriptionFirst", { name: firstName, date: formatDate(overview.scheduled.effectiveFrom) })
+              : t("cancelScheduled.descriptionFirst", { name: firstName, date: formatDate(cancelling.effectiveFrom) })
           }
           confirmLabel={t("cancelScheduled.confirm")}
           isLoading={deleteChange.isPending}
           errorMessage={deleteChange.error?.message ?? null}
           onCancelAction={() => {
             deleteChange.reset();
-            setCancelling(false);
+            setCancelling(null);
           }}
           onConfirmAction={async () => {
-            if (!overview.scheduled) return;
             try {
-              await deleteChange.mutateAsync({ userId, changeId: overview.scheduled.id });
-              setCancelling(false);
+              await deleteChange.mutateAsync({ userId, changeId: cancelling.id });
+              setCancelling(null);
               showSuccess(t("cancelScheduled.toast"));
             } catch {
               // The refusal stays in the dialog (errorMessage) — ConfirmActionModal keeps it open.
@@ -175,7 +177,7 @@ function SalaryTabBody({
   );
 
   // No salary yet — the payroll illustration and, for whoever may, Add salary. A first salary dated ahead is a salary.
-  if (!overview.current && !overview.scheduled) {
+  if (!overview.current && !overview.scheduled?.length) {
     return (
       <>
         <EmptyState
@@ -191,7 +193,7 @@ function SalaryTabBody({
     );
   }
 
-  const hourly = (overview.current ?? overview.scheduled)?.basis === "HOUR";
+  const hourly = (overview.current ?? overview.scheduled?.[0])?.basis === "HOUR";
   // Somebody not counted against attendance keeps the card too: their salary and what is paid with it.
   const periods = own ? [] : overview.currentPeriod ?? [];
   const history = (
@@ -204,8 +206,8 @@ function SalaryTabBody({
         overview={overview}
         own={own}
         onChangeSalary={() => setChangeMode({ kind: "new" })}
-        onEditScheduled={() => overview.scheduled && setChangeMode({ kind: "edit", change: overview.scheduled })}
-        onCancelScheduled={() => setCancelling(true)}
+        onEditScheduled={(change) => setChangeMode({ kind: "edit", change })}
+        onCancelScheduled={setCancelling}
         onAddExtra={() => setExtraDialog({ extra: null })}
         onEditExtra={(extra) => setExtraDialog({ extra })}
         onRemoveExtra={setRemoving}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FC, FormEvent, useCallback, useEffect, useState } from "react";
+import { FC, FormEvent, useCallback, useEffect, useState, useRef } from "react";
 import { Layers01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { setNestedObjectValues, useFormik } from "formik";
@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { FieldError } from "@/components/desact/field-error";
 import { InlineAlert } from "@/components/desact/alert";
 
@@ -59,6 +59,7 @@ export const JobLevelNameModal: FC<Props> = ({
   const t = useTranslations("structure.jobLevels");
   const tCommon = useTranslations("common");
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
 
   const taken = new Set(
     existingNames
@@ -124,7 +125,7 @@ export const JobLevelNameModal: FC<Props> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose className="gap-5 sm:max-w-lg">
+        <DialogContent ref={leaveFormRef} hideClose className="gap-5 sm:max-w-lg">
           <DialogHeader>
             <div className="flex items-center gap-3 text-left">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-popover bg-mist text-secondary">
@@ -177,6 +178,7 @@ export const JobLevelNameModal: FC<Props> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={() => {

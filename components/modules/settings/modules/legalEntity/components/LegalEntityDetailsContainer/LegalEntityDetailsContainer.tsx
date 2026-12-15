@@ -185,14 +185,14 @@ export default function LegalEntityDetailsContainer({
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    updateAction.mutate({
+  const save = () =>
+    updateAction.mutateAsync({
       id: entity.id,
       isSystem: entity.isSystem,
       ...current,
       version: openedVersion,
     });
-  };
+  const handleSave = () => void save().catch(() => undefined);
 
   const handleCancel = () => {
     updateAction.reset();
@@ -482,6 +482,8 @@ export default function LegalEntityDetailsContainer({
         isOpen={leaveGuard.pendingHref !== null}
         onCancelAction={leaveGuard.stay}
         onConfirmAction={leaveGuard.leave}
+        onSaveAction={async () => (await save()).status === ActionStatus.SUCCESS}
+        changedName={entity.name}
       />
     </div>
   );

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { SparklesIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import type { EchoLine } from "../state/useChatEcho";
 import { Markdown } from "./Markdown";
@@ -21,7 +21,7 @@ export const EarlierLines: React.FC<{ lines: EchoLine[] }> = ({ lines }) => {
           </li>
         ) : (
           <li key={line.id} className="flex items-start gap-2">
-            <Icon icon={SparklesIcon} size="sm" className="mt-0.5 shrink-0 text-tertiary" />
+            <Icon icon={AiMagicIcon} size="sm" className="mt-0.5 shrink-0 text-tertiary" />
             <Markdown text={line.text} className="text-secondary" />
           </li>
         ),

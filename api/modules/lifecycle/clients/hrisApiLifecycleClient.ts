@@ -7,8 +7,8 @@ import type {
   PersonTasks,
   TasksPage,
   TasksView,
+  JoinerForm,
   PreboardingPage,
-  QuestionnaireResponse,
   TaskAddRequest,
   TaskComment,
   TaskUpdateRequest,
@@ -147,9 +147,6 @@ export class HrisApiLifecycleClient {
   moveTaskDue(id: string, dueDate: string) {
     return hrisApiClient.patch<Task>(`/tasks/${id}/due`, { dueDate });
   }
-  answerQuestionnaire(id: string, answers: Record<string, unknown>) {
-    return hrisApiClient.post<Task>(`/tasks/${id}/questionnaire`, { answers });
-  }
   taskComments(id: string) {
     return hrisApiClient.get<TaskComment[]>(`/tasks/${id}/comments`);
   }
@@ -165,9 +162,6 @@ export class HrisApiLifecycleClient {
   }
   downloadFile(id: string): Promise<Response> {
     return hrisApiClient.fetch(`/lifecycle/files/${id}/download`, "*/*");
-  }
-  questionnaires(userId: string) {
-    return hrisApiClient.get<QuestionnaireResponse[]>(`/lifecycle/users/${userId}/questionnaires`);
   }
 
   // the preboarding page — unauthenticated; the token is the credential and travels in the body
@@ -185,6 +179,16 @@ export class HrisApiLifecycleClient {
     form.append("token", token);
     form.append("file", file);
     return hrisApiClient.postForm<PreboardingPage>(`/public/preboarding/tasks/${taskId}/document`, form);
+  }
+  preboardingFormFile(token: string, taskId: string, file: File) {
+    const form = new FormData();
+    form.append("token", token);
+    form.append("file", file);
+    return hrisApiClient.postForm<{ id: string; name: string; size: number }>(
+      `/public/preboarding/tasks/${taskId}/questionnaire/files`, form);
+  }
+  preboardingForm(token: string, taskId: string) {
+    return hrisApiClient.post<JoinerForm>(`/public/preboarding/tasks/${taskId}/questionnaire/view`, { token });
   }
   preboardingAnswer(token: string, taskId: string, answers: Record<string, unknown>) {
     return hrisApiClient.post<PreboardingPage>(`/public/preboarding/tasks/${taskId}/questionnaire`, { token, answers });

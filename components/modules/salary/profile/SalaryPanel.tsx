@@ -9,13 +9,15 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
-import type { SalaryExtraDTO, SalaryOverviewDTO } from "@/models/salary";
+import type { SalaryExtraDTO, SalaryOverviewDTO, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
 import { OnTopCard } from "./OnTopCard";
+import { TrendArrow } from "../components/TrendArrow";
 
 export type SalaryUnit = "MONTH" | "YEAR" | "HOUR";
 
@@ -24,7 +26,7 @@ export const unitsFor = (
   overview: Pick<SalaryOverviewDTO, "current" | "hourly"> & Partial<Pick<SalaryOverviewDTO, "scheduled">>,
   own: boolean,
 ): SalaryUnit[] => {
-  const hourly = (overview.current ?? overview.scheduled)?.basis === "HOUR";
+  const hourly = (overview.current ?? overview.scheduled?.[0])?.basis === "HOUR";
   if (own && !hourly) return ["MONTH", "YEAR"];
   if (hourly) return ["HOUR", "MONTH", "YEAR"];
   return overview.hourly ? ["MONTH", "YEAR", "HOUR"] : ["MONTH", "YEAR"];
@@ -34,8 +36,8 @@ type Props = {
   overview: SalaryOverviewDTO;
   own: boolean;
   onChangeSalary: () => void;
-  onEditScheduled: () => void;
-  onCancelScheduled: () => void;
+  onEditScheduled: (change: SalaryScheduledDTO) => void;
+  onCancelScheduled: (change: SalaryScheduledDTO) => void;
   onAddExtra: () => void;
   onEditExtra: (extra: SalaryExtraDTO) => void;
   onRemoveExtra: (extra: SalaryExtraDTO) => void;
@@ -63,7 +65,9 @@ export function SalaryPanel({
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);
   const picked = units.includes(unit) ? unit : units[0];
   const value = picked === "MONTH" ? overview.monthly : picked === "YEAR" ? overview.yearly : overview.hourly;
-  const { lastChange, scheduled, canEdit, canAdd } = overview;
+  const { lastChange, canEdit, canAdd } = overview;
+  const scheduled = overview.scheduled ?? [];
+  const next = scheduled[0];
   const full = !own && overview.view === "FULL";
   const extras = overview.extras ?? [];
   const withCard = full && extras.length > 0;
@@ -94,7 +98,8 @@ export function SalaryPanel({
               <p className="flex flex-wrap items-center gap-2 text-body text-primary">
                 {lastChange.percent !== null && (lastChange.kind === "RAISE" || lastChange.kind === "CUT") ? (
                   <Chip>
-                    {lastChange.kind === "RAISE" ? "↑" : "↓"} {percent(lastChange.percent)}
+                    <TrendArrow up={lastChange.kind === "RAISE"} />
+                    {percent(lastChange.percent)}
                   </Chip>
                 ) : lastChange.kind === "NEW_CURRENCY" ? (
                   <Chip>{t("panel.newCurrency")}</Chip>
@@ -105,18 +110,34 @@ export function SalaryPanel({
             ) : null}
             {/* The room for a scheduled change is always kept, so the panel does not jump. */}
             <div className="flex min-h-7 flex-wrap items-center gap-2 text-body">
-              {scheduled ? (
+              {scheduled.length === 1 ? (
                 <>
                   <ScheduledPill
                     label={t("panel.scheduledOn", {
-                      amount: money({ amount: scheduled.amount, currency: scheduled.currency }),
-                      date: formatDate(scheduled.effectiveFrom),
+                      amount: money({ amount: next.amount, currency: next.currency }),
+                      date: formatDate(next.effectiveFrom),
                     })}
+                    canEdit={canEdit}
+                    onEdit={() => onEditScheduled(next)}
+                    onCancel={() => onCancelScheduled(next)}
+                  />
+                  <span className="text-tertiary">{t("panel.scheduled")}</span>
+                </>
+              ) : scheduled.length > 1 ? (
+                <>
+                  <ScheduledListPill
+                    scheduled={scheduled}
+                    current={overview.current}
                     canEdit={canEdit}
                     onEdit={onEditScheduled}
                     onCancel={onCancelScheduled}
                   />
-                  <span className="text-tertiary">{t("panel.scheduled")}</span>
+                  <span className="text-tertiary">
+                    {t("panel.nextScheduled", {
+                      amount: money({ amount: next.amount, currency: next.currency }),
+                      date: formatDate(next.effectiveFrom),
+                    })}
+                  </span>
                 </>
               ) : null}
             </div>
@@ -213,6 +234,79 @@ function ScheduledPill({ label, canEdit, onEdit, onCancel }: { label: string; ca
           <Icon icon={Delete02Icon} size="sm" />
           {t("panel.cancelScheduled")}
         </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Several changes ahead: one pill "2 scheduled" that opens them all, soonest first — each with its amount, date and
+ * change from the one before, and, with the right, its own Edit and Cancel.
+ */
+function ScheduledListPill({
+  scheduled,
+  current,
+  canEdit,
+  onEdit,
+  onCancel,
+}: {
+  scheduled: SalaryScheduledDTO[];
+  current: SalaryRowDTO | null;
+  canEdit: boolean;
+  onEdit: (change: SalaryScheduledDTO) => void;
+  onCancel: (change: SalaryScheduledDTO) => void;
+}) {
+  const t = useTranslations("salary");
+  const formatDate = useSalaryDate();
+  const { money, percent } = useMoney();
+  const change = (c: SalaryScheduledDTO, before: SalaryRowDTO | null): string | null => {
+    if (c.kind === "NEW_CURRENCY") return t("panel.newCurrency");
+    if (c.percent === null || !before) return null;
+    return t("panel.scheduledPercent", {
+      percent: c.percent < 0 ? percent(c.percent) : `+${percent(c.percent)}`,
+      amount: money({ amount: before.amount, currency: before.currency }),
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={t("panel.scheduledListMenu")}
+          className="inline-flex h-6.5 items-center gap-1.5 rounded-pill bg-card px-2.5 text-label font-medium text-primary shadow-card outline-none hover:shadow-raised focus-visible:shadow-focus data-[state=open]:ring-2 data-[state=open]:ring-accent-ring"
+        >
+          <Icon icon={Calendar03Icon} size="sm" className="size-3.5" />
+          {t("panel.scheduledCount", { count: scheduled.length })}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" sideOffset={10} className="w-62 gap-0 p-1.5">
+        {scheduled.map((c, i) => {
+          const line = change(c, i === 0 ? current : scheduled[i - 1]);
+          return (
+            <div key={c.id} className="flex flex-col">
+              {i > 0 ? <DropdownMenuSeparator className="mx-0.5 my-2" /> : null}
+              <div className="flex flex-col px-2.5 pt-1.5 pb-1">
+                <span className="truncate text-body font-semibold text-primary tabular-nums">
+                  {money({ amount: c.amount, currency: c.currency })}{" "}
+                  <span className="font-normal text-secondary">{t("panel.scheduledFrom", { date: formatDate(c.effectiveFrom) })}</span>
+                </span>
+                {line ? <span className="truncate text-hint text-tertiary tabular-nums">{line}</span> : null}
+              </div>
+              {canEdit ? (
+                <>
+                  <DropdownMenuItem onSelect={() => onEdit(c)}>
+                    <Icon icon={PencilEdit02Icon} size="sm" />
+                    {t("panel.editThis")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" className="rounded-none border-t border-divider" onSelect={() => onCancel(c)}>
+                    <Icon icon={Delete02Icon} size="sm" />
+                    {t("panel.cancelThis")}
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </div>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );

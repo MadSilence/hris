@@ -98,17 +98,17 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
   return (
     <>
-      {/* One working view: on a wide window the tab fits it and never scrolls — the card
-          scrolls inside, with the fade, and the month's weeks share the height that is left. Beside noddo's panel the
+      {/* One working view: on a wide page the tab fits the window and never scrolls — the card
+          scrolls inside, with the fade, and the month's weeks share the height that is left. On a narrower page the
           side column narrows; where the month would then be too narrow to read, the two stack and the tab scrolls. */}
       <div
         className={cn(
-          "grid grid-cols-1 items-start gap-8 lg:h-full lg:grid-cols-[340px_minmax(0,1fr)] lg:items-stretch",
-          "panel-open:lg:grid-cols-[324px_minmax(0,1fr)] panel-open:lg:gap-5",
-          "panel-open:max-[1400px]:h-auto! panel-open:max-[1400px]:grid-cols-1! panel-open:max-[1400px]:items-start!",
+          "grid grid-cols-1 items-start gap-8",
+          "@min-[700px]/page:h-full @min-[700px]/page:grid-cols-[324px_minmax(0,1fr)] @min-[700px]/page:items-stretch @min-[700px]/page:gap-5",
+          "@min-[1000px]/page:grid-cols-[340px_minmax(0,1fr)] @min-[1000px]/page:gap-8",
         )}
       >
-        <ScrollFade className="flex flex-col gap-5 lg:min-h-0">
+        <ScrollFade className="flex flex-col gap-5 @min-[700px]/page:min-h-0">
           <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5">
             {!loadingCard && !balancesQuery.error && !hasBalances ? (
               <NoPolicy firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />

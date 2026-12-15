@@ -4,6 +4,7 @@ import { UserDataHeader } from "@/components/modules/organization/modules/profil
 import { ProfileTabsNav } from "@/components/modules/organization/modules/profile/components/ProfileTabsNav/ProfileTabsNav";
 import { ProfileEditGuardProvider } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { ProfileNoteLinkGate } from "@/components/modules/notes";
+import { BackToAttendance } from "@/components/modules/attendance/profile/BackToAttendance";
 
 type Props = {
   userId: string;
@@ -18,7 +19,8 @@ export function ProfileShell({ userId, user, children }: Props) {
     {/* The guard wraps tabs *and* content so a tab click can ask about an unsaved draft below it. */}
     <ProfileEditGuardProvider>
       <div className="flex h-(--page-fill-height) min-h-0 w-full min-w-0 flex-col">
-        <div className="flex-none">
+        <div className="flex flex-none flex-col">
+          <BackToAttendance/>
           <header>
             <UserDataHeader userId={userId} user={user}/>
           </header>

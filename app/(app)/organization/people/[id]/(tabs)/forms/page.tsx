@@ -1,6 +1,6 @@
-import { PersonFormsTab } from "@/components/modules/lifecycle/questionnaires/PersonFormsTab";
+import { PersonFormsTab } from "@/components/modules/forms/profile";
 
-/** The person's answered questionnaires. */
+/** The forms the person was sent, and their answers. */
 export default async function FormsTabPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return <PersonFormsTab userId={id}/>;

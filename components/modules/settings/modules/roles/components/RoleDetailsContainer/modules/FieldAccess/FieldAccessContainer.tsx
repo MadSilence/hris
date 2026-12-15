@@ -195,6 +195,8 @@ export default function FieldAccessContainer({ roleId }: { roleId: string }) {
         isOpen={leaveGuard.pendingHref !== null}
         onCancelAction={leaveGuard.stay}
         onConfirmAction={leaveGuard.leave}
+        // Save goes through the review, as the page's own Save does: an access change is read before it is sent.
+        onSaveAction={() => setReviewOpen(true)}
       />
     </Card>
   );

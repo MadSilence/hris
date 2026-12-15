@@ -182,7 +182,7 @@ export const ReportsOverview: React.FC<{ onNewReport?: () => void }> = ({ onNewR
             onChange={setQuery}
             aria-label={t("search.label")}
             size="md"
-            className="w-[260px] panel-open:w-[200px]"
+            className="w-[260px] @max-[1000px]/page:w-[200px]"
           />
         </div>
         <TabsContent value="overview" className="mt-5">

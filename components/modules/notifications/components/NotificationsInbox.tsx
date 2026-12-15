@@ -58,7 +58,7 @@ const NotificationRow: FC<{
   const t = useTranslations("notifications");
   const language = useDisplayLanguage();
   const tCommon = useTranslations("common");
-  const { title, message, icon, href } = presentNotification(notification, t, language);
+  const { title, message, icon, href, kind } = presentNotification(notification, t, language);
   const clickable = href !== null || !notification.read;
 
   return (
@@ -83,9 +83,9 @@ const NotificationRow: FC<{
         {message && <p className="mt-0.5 text-body whitespace-pre-line text-tertiary">{message}</p>}
         <div className="mt-1 flex items-center gap-2">
           <p className="text-hint text-tertiary">{timeAgo(notification.createdAt, t, language)}</p>
-          {notification.category && (
+          {(kind || notification.category) && (
             <span className="rounded-pill bg-mist px-2 py-0.5 text-hint font-medium text-secondary">
-              {categoryLabel(notification.category, t)}
+              {kind ?? categoryLabel(notification.category, t)}
             </span>
           )}
         </div>

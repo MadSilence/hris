@@ -13,9 +13,4 @@ export type WelcomeDTO = {
   lastName: string | null;
   avatarUrl: string | null;
   completed: boolean;
-  /**
-   * Something is still worth doing — no photo, or a field of their own left blank. Separate from `completed`: skipping
-   * is an answer and the gate never fires again, but the user menu still offers a way back.
-   */
-  outstanding: boolean;
 };

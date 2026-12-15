@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Clock01Icon, Layers01Icon, SparklesIcon, AddSquareIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Clock01Icon, Layers01Icon, AiMagicIcon, AddSquareIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
@@ -13,7 +13,7 @@ export type ToolId = "ai" | "add" | "who" | "runs" | "versions" | "trigger" | "t
 export type BlockTool = Extract<ToolId, "ai" | "add" | "who" | "runs" | "versions">;
 
 const TOOLS: { id: BlockTool; icon: IconSvgElement }[] = [
-  { id: "ai", icon: SparklesIcon },
+  { id: "ai", icon: AiMagicIcon },
   { id: "add", icon: AddSquareIcon },
   { id: "who", icon: UserGroupIcon },
   { id: "runs", icon: Clock01Icon },

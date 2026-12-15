@@ -5,14 +5,14 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
-import type { Material, ProcessType, Question, TaskKind } from "@/models/lifecycle";
+import type { Material, ProcessType, TaskKind } from "@/models/lifecycle";
 import { MaterialsEditor } from "@/components/modules/lifecycle/shared/MaterialsEditor";
-import { QuestionsEditor } from "@/components/modules/lifecycle/shared/QuestionsEditor";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Combobox } from "@/components/ui/Combobox";
 import { FieldError } from "@/components/desact/field-error";
 import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
 import type { DocumentTemplateDTO } from "@/api/modules/signing/dto";
+import { QuestionnaireFormField } from "./QuestionnaireFormField";
 
 /** Field types the preboarding page cannot show — the backend refuses them there too. */
 const NOT_ON_PREBOARDING_PAGE = new Set(["PERSON", "REFERENCE", "OBJECT", "ADDRESS", "MONEY"]);
@@ -24,7 +24,8 @@ type Props = {
   attributeIds: string[];
   categoryId: string | null;
   materials: Material[];
-  questions: Question[];
+  /** QUESTIONNAIRE: the form. */
+  formId?: string | null;
   /** SIGN: the document template. */
   templateId?: string | null;
   disabled?: boolean;
@@ -32,23 +33,23 @@ type Props = {
     attributeIds?: string[];
     categoryId?: string | null;
     materials?: Material[];
-    questions?: Question[];
+    formId?: string | null;
     templateId?: string | null;
   }) => void;
 };
 
 /**
  * What a task of each kind needs: which fields, which document category, whether a to-do requires a file,
- * the questions of a questionnaire — and the material any task may carry.
+ * the form a questionnaire sends — and the material any task may carry.
  * Shared by the template's side panel and a task added to a running process.
  */
 export function TaskKindConfigFields(props: Props) {
-  const { idPrefix, kind, materials, questions, disabled, onChange } = props;
+  const { idPrefix, kind, materials, formId, disabled, onChange } = props;
   return (
     <div className="space-y-5">
       <KindFields {...props} />
       {kind === "QUESTIONNAIRE" && (
-        <QuestionsEditor idPrefix={idPrefix} questions={questions} disabled={disabled} onChange={(q) => onChange({ questions: q })} />
+        <QuestionnaireFormField idPrefix={idPrefix} formId={formId ?? null} disabled={disabled} onChange={(id) => onChange({ formId: id })} />
       )}
       {/* A Sign task's material is its document: the block is not asked, unless the task already carries some. */}
       {(kind !== "SIGN" || materials.length > 0) && (

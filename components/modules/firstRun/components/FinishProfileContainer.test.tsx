@@ -40,7 +40,6 @@ const welcomeData = {
   lastName: "Berg",
   avatarUrl: null,
   completed: true,
-  outstanding: true,
 };
 let mockWelcome = welcomeData;
 
@@ -83,7 +82,7 @@ describe("FinishProfileContainer", () => {
   });
 
   it("with nothing to finish goes back instead of showing an empty form", async () => {
-    mockWelcome = { ...welcomeData, values: { "attr:nick": "Jo", "attr:phone": "+370 600 00000" }, outstanding: false };
+    mockWelcome = { ...welcomeData, values: { "attr:nick": "Jo", "attr:phone": "+370 600 00000" } };
     show();
 
     await waitFor(() => expect(back.mock.calls.length + push.mock.calls.length).toBe(1));

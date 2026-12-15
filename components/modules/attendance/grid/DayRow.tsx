@@ -2,7 +2,7 @@
 
 import type { FC, ReactNode } from "react";
 import { Fragment } from "react";
-import { Add01Icon, Calendar03Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Copy01Icon, PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
@@ -23,7 +23,7 @@ import {
 /** The width a day keeps when the days scroll sideways rather than fit. */
 export const COLUMN = 34;
 /** Narrower than this, the squares stop reading as squares: the days keep this width and scroll instead. */
-export const MIN_COLUMN = 26;
+export const MIN_COLUMN = 20;
 /** The least space between two squares. */
 const GAP = 4;
 
@@ -225,7 +225,8 @@ export const DayRow: FC<DayRowProps> = ({
           "flex items-center justify-center rounded-control transition-colors",
           row ? "h-6.5" : onGrey ? "h-10" : "h-11",
           square(look, variant, isPicked, isRinged),
-          clickable ? "att-lift cursor-pointer" : "cursor-default",
+          // The lift says "this day can be edited": only the profile's strip edits, the page opens the person.
+          clickable ? cn("cursor-pointer", !row && "att-lift") : "cursor-default",
         )}
         style={{ width: onGrey && !row ? squareWidth - 4 : squareWidth }}
         onClick={onDayClick ? (event) => {
@@ -244,7 +245,7 @@ export const DayRow: FC<DayRowProps> = ({
         ) : copying === day.date ? (
           <Icon icon={Copy01Icon} size="sm" className="size-3.5 text-accent-text" />
         ) : showsPlus ? (
-          <Icon icon={Add01Icon} size="sm" className="size-3.5 text-tertiary" />
+          <Icon icon={PlusSignIcon} size="sm" className="size-3.5 text-status-pending-text" />
         ) : null}
       </button>
     );

@@ -1,5 +1,5 @@
 import { ComponentProps } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ConfirmCancelModal } from "./ConfirmCancelModal";
 
 const renderModal = (
@@ -86,5 +86,51 @@ describe("ConfirmCancelModal", () => {
     expect(
       screen.queryByRole("heading", { name: /discard changes/i }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("when the form can be saved from here", () => {
+    it("asks to save, names what changed, and sets Don’t save apart", () => {
+      renderModal({ onSaveAction: jest.fn(), changedName: "Engineering" });
+
+      expect(screen.getByRole("heading", { name: "Save your changes?" })).toBeInTheDocument();
+      expect(screen.getByText("You changed Engineering. Save the changes before you leave.")).toBeInTheDocument();
+      const [dontSave, keepEditing, save] = screen.getAllByRole("button");
+      expect(dontSave).toHaveAccessibleName("Don’t save");
+      expect(keepEditing).toHaveAccessibleName("Keep editing");
+      expect(save).toHaveAccessibleName("Save");
+    });
+
+    it("Don’t save leaves without saving", () => {
+      const onSaveAction = jest.fn();
+      const { props } = renderModal({ onSaveAction });
+
+      fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
+
+      expect(props.onConfirmAction).toHaveBeenCalledTimes(1);
+      expect(onSaveAction).not.toHaveBeenCalled();
+    });
+
+    it("hands Save to the form's own submit and closes the question", () => {
+      const onSaveAction = jest.fn();
+      const { props } = renderModal({ onSaveAction });
+
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(onSaveAction).toHaveBeenCalledTimes(1);
+      expect(props.onCancelAction).toHaveBeenCalledTimes(1);
+      expect(props.onConfirmAction).not.toHaveBeenCalled();
+    });
+
+    it("leaves once a save that answers is through, and goes back to the form when it is refused", async () => {
+      const saved = renderModal({ onSaveAction: () => Promise.resolve(true) });
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+      expect(saved.props.onConfirmAction).toHaveBeenCalledTimes(1);
+      saved.unmount();
+
+      const refused = renderModal({ onSaveAction: () => Promise.reject(new Error("refused")) });
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+      expect(refused.props.onConfirmAction).not.toHaveBeenCalled();
+      expect(refused.props.onCancelAction).toHaveBeenCalledTimes(1);
+    });
   });
 });

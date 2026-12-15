@@ -23,6 +23,8 @@ type Props = {
   groups: GridGroup[];
   variant: "hours" | "missing";
   isLoading: boolean;
+  /** Another period (or search) is on its way: the rows stay, their totals shimmer until it arrives. */
+  refreshing?: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   onLoadMore: () => void;
@@ -51,9 +53,17 @@ const PINNED = cn(
 const FADE_START = "group-data-[fade=start]/grid:after:opacity-100 group-data-[fade=both]/grid:after:opacity-100";
 const FADE_END = "group-data-[fade=end]/grid:after:opacity-100 group-data-[fade=both]/grid:after:opacity-100";
 
-const Totals: FC<{ row: AttendanceReportRow; variant: "hours" | "missing" }> = ({ row, variant }) => {
+const Totals: FC<{ row: AttendanceReportRow; variant: "hours" | "missing"; refreshing: boolean }> = ({ row, variant, refreshing }) => {
   const t = useTranslations("attendance");
   const { totals } = row;
+  if (refreshing) {
+    return (
+      <div className="flex flex-col items-end gap-1.5" aria-busy>
+        <span className="shimmer h-3.5 w-12 rounded-control" />
+        <span className="shimmer h-3 w-14 rounded-control" />
+      </div>
+    );
+  }
   const missing = totals.missingDays ?? 0;
   return (
     <div className="flex flex-col items-end">
@@ -81,7 +91,8 @@ const Row: FC<{
   onLogDay?: (day: AttendanceLogDay) => void;
   onRemind?: () => void;
   reminding: boolean;
-}> = ({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding }) => {
+  refreshing: boolean;
+}> = ({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding, refreshing }) => {
   const t = useTranslations("attendance");
   const dates = useShortDates();
   const name = [row.person.preferredName || row.person.firstName, row.person.lastName].filter(Boolean).join(" ")
@@ -151,7 +162,7 @@ const Row: FC<{
         className={cn(PINNED, "right-0 ml-auto justify-end gap-3 pl-3 after:right-full after:bg-linear-to-l", FADE_END)}
         style={{ width: totalW }}
       >
-        <Totals row={row} variant={variant} />
+        <Totals row={row} variant={variant} refreshing={refreshing} />
         {variant === "missing" && (
           <span className="flex w-25 justify-end" onClick={(event) => event.stopPropagation()}>
             {row.remindedToday ? (
@@ -188,7 +199,7 @@ const SkeletonRows: FC<{ days: number; column: number }> = ({ days, column }) =>
  * it, the period's total on the right. Names and totals stay in view while the days scroll sideways.
  */
 export const AttendanceGrid: FC<Props> = ({
-  dates, today, groups, variant, isLoading, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay, canLogFor,
+  dates, today, groups, variant, isLoading, refreshing = false, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay, canLogFor,
   onRemind, onRemindAll, reminding, empty,
 }) => {
   const t = useTranslations("attendance");
@@ -273,6 +284,7 @@ export const AttendanceGrid: FC<Props> = ({
                   onLogDay={onLogDay && (canLogFor?.(row) ?? true) ? (day) => onLogDay(row, day) : undefined}
                   onRemind={onRemind ? () => onRemind(row) : undefined}
                   reminding={reminding?.has(row.person.id) ?? false}
+                  refreshing={refreshing}
                 />
               ))}
             </Fragment>

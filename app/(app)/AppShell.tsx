@@ -16,6 +16,7 @@ import {
   Megaphone01Icon,
   Settings01Icon,
   StarIcon,
+  Task01Icon,
   File01Icon,
   UserGroupIcon,
   WorkflowSquare03Icon,
@@ -38,7 +39,7 @@ import CompanyDataProvider, { useCompanyData } from "@/components/providers/Comp
 import { useUnreadNotificationsCount } from "@/components/modules/notifications/hooks/useUnreadNotificationsCount";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
-import { useUserSettings, useWelcome } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { OpenSearchFromLink, QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
@@ -65,7 +66,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const { user } = useCurrentUser();
   const { company } = useCompanyData();
   const { data: unreadCount } = useUnreadNotificationsCount();
-  const { data: welcome } = useWelcome();
   const { isImpersonating } = useImpersonationContext();
   const stopImpersonation = useStopImpersonation();
   const userSettings = useUserSettings();
@@ -130,6 +130,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     // Everyone's documents only for those whose view of people's documents reaches past
     // themselves; an employee's own are on their profile.
     { label: t("menu.documents"), href: "/documents", icon: File01Icon, resources: ["PEOPLE.DOCUMENTS"], widerThanSelf: true, group: "company" },
+    { label: t("menu.forms"), href: "/forms", icon: Task01Icon, resources: ["FORMS.FORM"], group: "company" },
     { label: t("menu.processes"), href: "/processes", icon: WorkflowSquare03Icon, resources: ["PEOPLE.LIFECYCLE_PROCESSES"], group: "company" },
     // Everyone's pay: the salary right, reaching past oneself — one's own salary is on one's profile.
     { label: t("menu.salary"), href: "/salary", icon: Money03Icon, resources: ["PEOPLE.SALARY"], widerThanSelf: true, group: "company" },
@@ -156,7 +157,9 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const top = allTopItems.filter(filterItem);
+  // A company with Attendance off has no Attendance page to offer.
+  const attendanceOff = userSettings.data?.attendanceOn === false;
+  const top = allTopItems.filter((item) => filterItem(item) && !(attendanceOff && item.href === "/attendance"));
   const bottom = allBottomItems.filter(filterItem);
   // The window's "Go to" list starts from what the sidebar already offers this reader.
   const appPages: SearchPage[] = top.map((item) => ({ label: item.label, href: item.href }));
@@ -176,7 +179,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   return (
     // The shell is exactly the window: a banner on top, then the sidebar + main row filling
     // the rest. Only `main` scrolls, and only when its page is taller — a banner never makes the window scroll.
-    <div className="flex h-dvh flex-col overflow-hidden bg-page" data-ai-panel={panelOpen ? "open" : undefined}>
+    <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <ImpersonationBanner/>
       <OwnerEmailBanner/>
       <DemoBanner/>
@@ -198,8 +201,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         // Only for a person whose hours are counted: otherwise the tab has nothing of theirs to show.
         showAttendance={canAccess({ access, resource: "PEOPLE.ATTENDANCE", action: "VIEW" }) && userSettings.data?.attendanceTracked !== false}
         onBackToMyAccount={isImpersonating ? () => stopImpersonation.mutate() : undefined}
-        // Skipping the welcome never asks again; this is the offer to come back to a field left blank.
-        showFinishProfile={Boolean(welcome?.outstanding) && !isImpersonating}
       />
 
         {/* `main` is a size container: a page filling the area under the banners measures it in `cqh`
@@ -210,13 +211,14 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
             bleed ? "overflow-hidden" : "overflow-auto",
           )}
         >
-          {/* Page margins; none on a canvas page. One element either way, so switching the mode never remounts the page. */}
+          {/* Page margins; none on a canvas page. One element either way, so switching the mode never remounts the page.
+              It is the `page` container: a page adapts to the width left inside the margins (`@max-[1000px]/page:`),
+              which a narrow window and the open AI panel change alike. */}
           <div
-            className={
-              bleed
-                ? "h-full"
-                : "px-(--page-padding-narrow) py-(--page-padding-y) xl:px-(--page-padding)"
-            }
+            className={cn(
+              "@container/page",
+              bleed ? "h-full" : "px-(--page-padding-narrow) py-(--page-padding-y) xl:px-(--page-padding)",
+            )}
           >
             {children}
           </div>

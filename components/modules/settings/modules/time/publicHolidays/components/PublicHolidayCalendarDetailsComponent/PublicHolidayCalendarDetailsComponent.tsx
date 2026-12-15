@@ -291,8 +291,8 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
     return valid;
   }, [editedName, editedHolidays, t]);
 
-  const handleSave = async () => {
-    if (!validate()) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (!validate()) return false;
 
     setIsSaving(true);
     setSaveError("");
@@ -328,7 +328,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
         // A refusal (E00409 included) keeps the editor open and stops before the year is saved.
         if (metaResult.status === ActionStatus.ERROR) {
           setSaveError(metaResult.errorMessage || t("publicHolidays.details.saveFailed"));
-          return;
+          return false;
         }
         version = metaResult.data?.version ?? version;
         // Kept for a retry: if the year is refused below, the editor stays open, and the next Save
@@ -356,13 +356,15 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
         // something the editor cannot see on its own, since it only holds one year.
         setHolidayErrors(mapServerFieldErrors(result.fieldErrors, editedHolidays));
         setSaveError(result.errorMessage || t("publicHolidays.details.saveFailed"));
-        return;
+        return false;
       }
 
       invalidate();
       setIsEditing(false);
+      return true;
     } catch {
       setSaveError(t("publicHolidays.details.saveFailed"));
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -700,6 +702,8 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
         isOpen={leaveGuard.pendingHref !== null}
         onCancelAction={leaveGuard.stay}
         onConfirmAction={leaveGuard.leave}
+        onSaveAction={handleSave}
+        changedName={calendar.name}
       />
     </div>
   );

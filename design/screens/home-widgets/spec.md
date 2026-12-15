@@ -295,3 +295,8 @@ Built from `design-fixes-home-widgets-1` (2026-11-19, walked where the seed had 
   a day, no time (as built); W12 shows no pages or minutes (as built).
 - DQ-22: W15 a must-read page never agreed to has no second line; "was updated" stays for an update to a page agreed to
   before. Not walked.
+- Answers of 14 Dec, 7 b — **"Finish your profile"** is a Waiting on you card while some of the reader's own fields are
+  blank: title "Finish your profile", the main line "{n} fields left", **Start** opens `/profile/finish`; it leaves when
+  nothing is left. Not drawn, so it takes the deck's own card: the `user-edit-01` tile, no second line under the title,
+  undated, last of the Do cards; Start is the action every other Do card without its own verb uses. Never shown while
+  logged in as someone. Not walked.

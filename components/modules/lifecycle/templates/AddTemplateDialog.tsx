@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import {
@@ -10,7 +10,7 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { ProcessType, Template } from "@/models/lifecycle";
@@ -29,6 +29,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
   const t = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   const [name, setName] = useState("");
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,7 +78,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent ref={leaveFormRef} className="sm:max-w-md">
           <form onSubmit={submit} className="space-y-4">
             <DialogHeader>
               <DialogTitle>{t("addTemplate.title", { type })}</DialogTitle>
@@ -104,6 +105,7 @@ export function AddTemplateDialog({ open, type, onCloseAction, onAddedAction }: 
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmingCancel}
         onCancelAction={() => setConfirmingCancel(false)}
         onConfirmAction={() => {

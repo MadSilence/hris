@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, SparklesIcon, Undo02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, AiMagicIcon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { AiField, EarlierLines, useControlledAiFieldState, type EchoLine } from "@/components/modules/assistant";
@@ -13,7 +13,7 @@ export const DraftedByAiLabel: React.FC = () => {
   const t = useTranslations("automationsEditor");
   return (
     <span className="inline-flex items-center gap-1 rounded-tag bg-accent-subtle px-1.5 py-0.5 text-hint text-accent-text">
-      <Icon icon={SparklesIcon} size="sm" className="size-3.5" />
+      <Icon icon={AiMagicIcon} size="sm" className="size-3.5" />
       {t("ai.draftedLabel")}
     </span>
   );
@@ -103,7 +103,7 @@ export const AiWindow: React.FC<{
             <p className="self-end rounded-popover bg-mist px-3 py-2 text-body text-primary whitespace-pre-line">{turn.prompt}</p>
             {turn.reply && (
               <div className="flex items-start gap-2">
-                <Icon icon={SparklesIcon} size="sm" className="mt-0.5 shrink-0 text-accent-text" />
+                <Icon icon={AiMagicIcon} size="sm" className="mt-0.5 shrink-0 text-accent-text" />
                 <AiReplyView reply={turn.reply} undone={turn.undone} onUndo={() => onUndo(turn.id)} onRetry={() => onSubmit(turn.prompt)} />
               </div>
             )}

@@ -22,6 +22,7 @@ export const reportQueryKeys = {
   runs: ["REPORTS", "RUN"] as const,
   run: (definition: ReportDefinition, cursor?: string | null) =>
     ["REPORTS", "RUN", "UNSAVED", definition, cursor ?? null] as const,
+  runPages: (definition: ReportDefinition) => ["REPORTS", "RUN", "UNSAVED_PAGES", definition] as const,
   savedRuns: (id: string) => ["REPORTS", "RUN", "SAVED", id] as const,
   runSaved: (id: string, request: ReportRunRequest) => ["REPORTS", "RUN", "SAVED", id, request] as const,
   drilldown: (request: ReportDrilldownRequest) => ["REPORTS", "RUN", "DRILLDOWN", request] as const,

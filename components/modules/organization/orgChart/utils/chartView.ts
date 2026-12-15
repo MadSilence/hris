@@ -22,6 +22,14 @@ export const chartViewHref = (
   return query ? `${pathname}?${query}` : pathname;
 };
 
-/** "See all" on a unit's card: People on that unit and every unit under it. */
+/**
+ * "See all" on a unit's card: People on that unit and every unit under it, and on Active — the card counts headcount,
+ * so the list says the same number. Both are ordinary filters the reader can take off.
+ */
 export const unitPeopleHref = (field: "sys:department" | "sys:team", id: string): string =>
-  `/organization/people?f=${encodeURIComponent(JSON.stringify([{ field, op: "in_subtree", values: [id] }]))}`;
+  `/organization/people?f=${encodeURIComponent(
+    JSON.stringify([
+      { field, op: "in_subtree", values: [id] },
+      { field: "sys:status", op: "eq", value: "ACTIVE" },
+    ]),
+  )}`;

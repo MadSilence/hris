@@ -1,5 +1,6 @@
 import { hrisApiLifecycleClient } from "@/api/modules/lifecycle/clients/hrisApiLifecycleClient";
 import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
+import type { FileAnswer } from "@/models/forms";
 import type {
   CompletedTasksPage,
   CreateTaskRequest,
@@ -79,13 +80,11 @@ export class HrisApiLifecycleService {
     completedWithPhotos(await hrisApiLifecycleClient.completedTasks(args));
   createTask = (body: CreateTaskRequest) => hrisApiLifecycleClient.createTask(body);
   moveTaskDue = async (id: string, dueDate: string) => taskWithPhotos(await hrisApiLifecycleClient.moveTaskDue(id, dueDate));
-  answerQuestionnaire = (id: string, answers: Record<string, unknown>) => hrisApiLifecycleClient.answerQuestionnaire(id, answers);
   taskComments = (id: string) => hrisApiLifecycleClient.taskComments(id);
   addTaskComment = (id: string, body: string) => hrisApiLifecycleClient.addTaskComment(id, body);
 
   uploadFile = (file: File) => hrisApiLifecycleClient.uploadFile(file);
   downloadFile = (id: string) => hrisApiLifecycleClient.downloadFile(id);
-  questionnaires = (userId: string) => hrisApiLifecycleClient.questionnaires(userId);
 
   preboardingView = (token: string) => hrisApiLifecycleClient.preboardingView(token);
   preboardingComplete = (token: string, taskId: string) => hrisApiLifecycleClient.preboardingComplete(token, taskId);
@@ -93,6 +92,11 @@ export class HrisApiLifecycleService {
     hrisApiLifecycleClient.preboardingFields(token, taskId, values);
   preboardingDocument = (token: string, taskId: string, file: File) =>
     hrisApiLifecycleClient.preboardingDocument(token, taskId, file);
+  preboardingFormFile = async (token: string, taskId: string, file: File): Promise<FileAnswer> => {
+    const f = await hrisApiLifecycleClient.preboardingFormFile(token, taskId, file);
+    return { fileId: f.id, name: f.name, size: f.size };
+  };
+  preboardingForm = (token: string, taskId: string) => hrisApiLifecycleClient.preboardingForm(token, taskId);
   preboardingAnswer = (token: string, taskId: string, answers: Record<string, unknown>) =>
     hrisApiLifecycleClient.preboardingAnswer(token, taskId, answers);
   preboardingComments = (token: string, taskId: string) => hrisApiLifecycleClient.preboardingComments(token, taskId);

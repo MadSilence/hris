@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Copy01Icon, DashboardSquareAddIcon, DashboardSquareRemoveIcon, Csv01Icon, Delete02Icon, Download01Icon, Image01Icon, PinIcon, PinOffIcon, Share08Icon, Xls01Icon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, DashboardSquareAddIcon, DashboardSquareRemoveIcon, Csv01Icon, Delete02Icon, Download01Icon, Image01Icon, PinIcon, PinOffIcon, Share05Icon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/desact/dropdown-menu";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
@@ -69,7 +69,7 @@ export const ReportCardMenu: React.FC<{ actions: ReportCardActions; reportName: 
         </RowAction>
       ) : null}
       {actions.onShare ? (
-        <RowAction icon={<Icon icon={Share08Icon} size="sm" />} onClick={actions.onShare}>
+        <RowAction icon={<Icon icon={Share05Icon} size="sm" />} onClick={actions.onShare}>
           {t("share")}
         </RowAction>
       ) : null}

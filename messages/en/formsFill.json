@@ -1,0 +1,45 @@
+{
+  "due": "Due {date}",
+  "back": "Back",
+  "yourAnswer": "Your answer",
+  "number": "Number",
+  "datePlaceholder": "Day, month, year",
+  "scaleOf": "{value} of {max}",
+  "file": {
+    "drop": "Drop a file here or <choose>choose one</choose>",
+    "choose": "Choose a file",
+    "remove": "Remove {name}",
+    "uploading": "Uploading {name}"
+  },
+  "submit": "Submit",
+  "submitting": "Submitting…",
+  "problem": {
+    "required": "Answer this question to submit the form",
+    "notANumber": "Type a number",
+    "fileTooBig": "This file is too big. Files can be up to {max} MB."
+  },
+  "summary": {
+    "missing": "{count, plural, one {# question still needs an answer} other {# questions still need an answer}}",
+    "lookAgain": "{count, plural, one {# question needs another look} other {# questions need another look}}"
+  },
+  "done": {
+    "title": "Thanks, your answers are in",
+    "preview": "This was a preview, so nothing was saved.",
+    "fillAgain": "Fill in again"
+  },
+  "closed": {
+    "title": "This form is closed",
+    "description": "It stopped taking answers on {date}."
+  },
+  "loadError": "We couldn’t load the form",
+  "preview": {
+    "tag": "Preview",
+    "line": "This is how people see the form. Nothing you fill in is saved.",
+    "edit": "Edit form"
+  },
+  "joiner": {
+    "title": "Fill in a form",
+    "back": "Back to your tasks",
+    "madeWith": "Made with"
+  }
+}

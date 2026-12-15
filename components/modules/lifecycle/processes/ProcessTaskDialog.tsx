@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -15,7 +15,7 @@ import {
 } from "@/components/desact/select";
 import { RequiredLabel, OptionalMark } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
 import { InlineAlert } from "@/components/desact/alert";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -28,7 +28,6 @@ import {
   EDITABLE_TASK_KINDS,
   type Material,
   type Process,
-  type Question,
   type Task,
   type TaskKind,
   type TemplateAssigneeKind,
@@ -53,7 +52,7 @@ type Form = {
   attributeIds: string[];
   categoryId: string | null;
   materials: Material[];
-  questions: Question[];
+  formId: string | null;
   /** SIGN: the template made and sent when the task is added. */
   templateId: string | null;
 };
@@ -69,7 +68,7 @@ const formOf = (process: Process, task: Task | null): Form => ({
   attributeIds: [],
   categoryId: null,
   materials: [],
-  questions: [],
+  formId: null,
   templateId: null,
 });
 
@@ -83,6 +82,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
   const tCommon = useTranslations("common");
   const adding = task === null;
   const [form, setForm] = useState<Form>(() => formOf(process, task));
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [initial, setInitial] = useState<Form>(form);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,7 +136,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
               attributeIds: form.attributeIds,
               categoryId: form.categoryId,
               materials: form.materials.length ? form.materials : null,
-              questions: form.kind === "QUESTIONNAIRE" ? form.questions : null,
+              formId: form.kind === "QUESTIONNAIRE" ? form.formId : null,
               ...(form.kind === "SIGN" ? { templateId: form.templateId } : {}),
             },
           },
@@ -165,7 +165,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent ref={leaveFormRef} className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <form onSubmit={submit} className="space-y-4">
             <DialogHeader>
               <DialogTitle>{adding ? t("shared.addTask") : t("processTask.editTask")}</DialogTitle>
@@ -189,7 +189,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
                 <div className="space-y-1.5">
                   <Label htmlFor="process-task-kind">{t("shared.kind")}</Label>
                   <Select value={form.kind} disabled={busy}
-                    onValueChange={(v) => patch({ kind: v as TaskKind, categoryId: null, attributeIds: [], questions: [], templateId: null })}>
+                    onValueChange={(v) => patch({ kind: v as TaskKind, categoryId: null, attributeIds: [], formId: null, templateId: null })}>
                     <SelectTrigger id="process-task-kind"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {/* Sign too — its document is sent as soon as it is added. */}
@@ -206,7 +206,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
                   attributeIds={form.attributeIds}
                   categoryId={form.categoryId}
                   materials={form.materials}
-                  questions={form.questions}
+                  formId={form.formId}
                   templateId={form.templateId}
                   disabled={busy}
                   onChange={(p) => patch(p)}
@@ -248,6 +248,7 @@ export function ProcessTaskDialog({ process, task, open, onCloseAction, onSavedA
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmingCancel}
         onCancelAction={() => setConfirmingCancel(false)}
         onConfirmAction={() => {

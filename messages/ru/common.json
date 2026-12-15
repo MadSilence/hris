@@ -24,8 +24,7 @@
     "restore": "Восстановить",
     "discard": "Не сохранять",
     "keepEditing": "Продолжить редактирование",
-    "saveAndLeave": "Сохранить и выйти",
-    "leaveWithoutSaving": "Выйти без сохранения",
+    "dontSave": "Не сохранять",
     "clear": "Очистить",
     "reset": "Сбросить",
     "submit": "Отправить",
@@ -135,8 +134,7 @@
   "errorState": {
     "notFound": "Ничего не нашлось",
     "didNotLoad": "Не удалось загрузить",
-    "errorId": "Код ошибки {reference}",
-    "notInPlan": "Нет в тарифе компании"
+    "errorId": "Код ошибки {reference}"
   },
   "emptyState": {
     "nothingArchived": "В архиве пусто",
@@ -178,8 +176,9 @@
     "clearRange": "Очистить период"
   },
   "timePicker": {
-    "hour": "Час",
-    "minute": "Минута"
+    "half": "До или после полудня",
+    "am": "AM",
+    "pm": "PM"
   },
   "searchableSelect": {
     "empty": "Ничего не найдено"
@@ -274,6 +273,11 @@
       "black": "Чёрный",
       "graphite": "Графит"
     }
+  },
+  "leaveDialog": {
+    "title": "Сохранить изменения?",
+    "line": "Вы изменили «{name}». Сохраните изменения, прежде чем уйти.",
+    "lineUnnamed": "Сохраните изменения, прежде чем уйти."
   },
   "confirmCancel": {
     "title": "Отменить изменения?",
@@ -412,7 +416,7 @@
     "cancelTitle": "Отменить запланированное изменение",
     "cancelDescription": "«{change}» {date} не произойдёт.",
     "cancelConfirm": "Отменить изменение",
-    "pendingStep": "→ {value} с {date}",
+    "pendingStep": "{value} с {date}",
     "lastWorkingDay": "Последний рабочий день",
     "sendOn": "Дата отправки",
     "kind": {

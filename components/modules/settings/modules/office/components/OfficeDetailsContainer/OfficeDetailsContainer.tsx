@@ -197,14 +197,14 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    updateAction.mutate({
+  const save = () =>
+    updateAction.mutateAsync({
       id: office.id,
       isSystem: office.isSystem,
       ...current,
       version: openedVersion,
     });
-  };
+  const handleSave = () => void save().catch(() => undefined);
 
   const handleCancel = () => {
     updateAction.reset();
@@ -523,6 +523,8 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
         isOpen={leaveGuard.pendingHref !== null}
         onCancelAction={leaveGuard.stay}
         onConfirmAction={leaveGuard.leave}
+        onSaveAction={async () => (await save()).status === ActionStatus.SUCCESS}
+        changedName={office.name}
       />
     </div>
   );

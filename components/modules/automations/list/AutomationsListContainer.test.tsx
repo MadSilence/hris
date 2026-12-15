@@ -37,10 +37,11 @@ jest.mock("@/components/modules/automations/actions/automationActions", () => ({
 type Envelope = { status: string; data?: unknown; errorMessage?: string };
 let list: AutomationSummary[] = [];
 let archivedCount = 0;
+let archivedList: AutomationSummary[] | null = null;
 let listState: { isLoading: boolean; error: Error | null } = { isLoading: false, error: null };
 
 jest.mock("@/components/modules/automations/hooks", () => ({
-  useAutomations: () => ({ data: list, ...listState, refetch: jest.fn() }),
+  useAutomations: (archived?: boolean) => ({ data: archived && archivedList ? archivedList : list, ...listState, refetch: jest.fn() }),
   useArchivedAutomationsCount: () => ({ data: archivedCount }),
   useAutomationMutation: <TInput,>(action: (input: TInput) => Promise<Envelope>) => {
     const run = async (input: TInput) => {
@@ -137,6 +138,7 @@ beforeEach(() => {
   push.mockReset();
   ask.mockReset();
   archivedCount = 0;
+  archivedList = null;
   listState = { isLoading: false, error: null };
   list = [
     summary({ id: "a1", name: "New hire: first week", status: "ACTIVE", runs: 312, lastRun: { runId: null, at: "2026-03-01", failed: false } }),
@@ -148,7 +150,7 @@ beforeEach(() => {
       pause: { reason: "OWNER_LEFT", by: null, at: null, detail: null, stepId: null },
       waiting: 3,
     }),
-    summary({ id: "a3", name: "Sick day notice", status: "DRAFT", updatedAt: null }),
+    summary({ id: "a3", name: "Sick day notice", status: "DRAFT", updatedAt: "2026-12-09T10:00:00" }),
     summary({ id: "a4", name: "Equipment return", status: "ACTIVE", runs: 27, lastRun: { runId: "r9", at: "2026-11-04", failed: true } }),
     summary({
       id: "a5",
@@ -174,7 +176,9 @@ describe("the cards", () => {
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
     expect(within(cardOf("Sick day notice")).getAllByText("Draft")).toHaveLength(2);
-    expect(within(cardOf("Sick day notice")).getByText("Not turned on yet.")).toBeInTheDocument();
+    expect(within(cardOf("Sick day notice")).getByText("Only you can see it until it’s turned on.")).toBeInTheDocument();
+    // The last edit is a date, not a count of days.
+    expect(within(cardOf("Sick day notice")).getByText(/^· edited 9 Dec/)).toBeInTheDocument();
     expect(menuOf("Sick day notice")).toEqual(["Edit", "Duplicate", "Change owner", "Delete"]);
 
     expect(within(cardOf("Equipment return")).getByText(/^· failed on/)).toBeInTheDocument();
@@ -235,7 +239,7 @@ describe("the filters", () => {
     expect(screen.getByRole("button", { name: "Status" })).toBeInTheDocument();
   });
 
-  it("offer the archive by a quiet link, and lead back by the pill", () => {
+  it("offer the archive by a quiet chip, and lead back by pressing it again", () => {
     archivedCount = 2;
     renderList();
 
@@ -243,7 +247,8 @@ describe("the filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "Archived 2" }));
     expect(screen.queryByRole("button", { name: "Agents" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Status" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Back to agents and flows" }));
+    expect(screen.getByRole("button", { name: "Archived 2" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Archived 2" }));
     expect(screen.getByRole("button", { name: "Agents" })).toBeInTheDocument();
   });
 });
@@ -294,6 +299,15 @@ describe("the states", () => {
     expect(screen.queryByRole("textbox", { name: "Search in Agents & flows" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(onOpenNew).toHaveBeenCalledWith(false);
+  });
+
+  it("Mine empty with something of the reader's archived — the archive is still reachable", () => {
+    list = [summary({ id: "o", name: "Others'" })];
+    archivedList = [summary({ id: "a", name: "Old welcome email", owner: { id: "viewer", name: "Me" } })];
+    render(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" companyHasSome />);
+
+    expect(screen.getByText("You have no agents or flows yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Archived 1" })).toBeInTheDocument();
   });
 
   it("the owner's face on Company only", () => {

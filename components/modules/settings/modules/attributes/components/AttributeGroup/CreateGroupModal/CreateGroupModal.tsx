@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Layers01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -9,7 +9,7 @@ import {
   CreateGroupForm,
   CreateGroupFormValues,
 } from "@/components/modules/settings/modules/attributes/components/AttributeGroup/CreateGroupForm";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { InlineAlert } from "@/components/desact/alert";
 
 type CreateGroupModalProps = {
@@ -33,6 +33,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
 }) => {
   const t = useTranslations("settings.attributes.createSection");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -59,7 +60,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent
+        <DialogContent ref={leaveFormRef}
           hideClose
           className="gap-5 sm:max-w-xl"
         >
@@ -94,6 +95,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

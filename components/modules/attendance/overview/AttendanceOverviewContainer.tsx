@@ -19,6 +19,8 @@ import { ListToolbar } from "@/components/ui/ListToolbar/ListToolbar";
 import PageTitle from "@/components/layout/PageTitle";
 import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, shareChipClass, type ViewPill } from "@/components/ui/SavedViews";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useShortDates } from "@/lib/date";
 import { profileTab } from "@/components/modules/salary/page/SalaryTable";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
@@ -27,7 +29,7 @@ import {
   useAttendanceViewMutations,
   useAttendanceViews,
   usePayPeriod,
-  useRemindAttendance,
+  useInvalidateAttendance,
 } from "@/components/modules/attendance/hooks";
 import { AttendanceGrid, type GridGroup } from "@/components/modules/attendance/grid";
 import type { AttendanceRemindRequest, AttendanceReportRow, AttendanceView as SavedView } from "@/models/attendance";
@@ -102,8 +104,6 @@ export const AttendanceOverviewContainer: React.FC = () => {
 
   const question = { ...(payWindow ?? { from: "", to: "", expectedUntil: null }), q: view.query, filters: view.filters };
   const report = useAttendanceReport({ ...question, missingOnly: view.tab === "missing" }, Boolean(payWindow));
-  // The count on the Missing hours tab comes with the Hours tab's first page; on its own tab, from its own total.
-  const hoursReport = useAttendanceReport({ ...question, missingOnly: false }, Boolean(payWindow) && view.tab === "missing");
   const rows = useMemo(() => (report.data?.pages ?? []).flatMap((page) => page.items), [report.data]);
   const firstPage = report.data?.pages[0];
   const missingTotal = view.tab === "missing" ? firstPage?.total ?? null : firstPage?.missingTotal ?? null;
@@ -130,31 +130,39 @@ export const AttendanceOverviewContainer: React.FC = () => {
   const payload = () => ({ tab: view.tab, q: view.query, filters: view.filters, group: view.group });
 
   // ── Remind ───────────────────────────────────────────────────────────────────────────────────────────────────────
-  const remind = useRemindAttendance();
+  // Held on the server, not sent at once: the toast offers Undo until the server sends the reminders. Remind all is
+  // held against the company, Remind against the person, so each press is one hold.
+  const invalidateAttendance = useInvalidateAttendance();
+  const { company } = useCompanyData();
   const sendReminders = async (userIds: string[] | null, single: AttendanceReportRow | null) => {
     if (!payWindow) return;
+    const targetId = single ? single.person.id : company?.id;
+    if (!targetId) return;
     const body: AttendanceRemindRequest = {
       ...payWindow,
       q: view.query.trim().length >= 2 ? view.query.trim() : null,
       filters: view.filters.length ? view.filters : null,
       userIds,
     };
-    setReminding(new Set(userIds ?? rows.map((r) => r.person.id)));
+    // Who Remind all reaches: everyone with a missing day not reminded today; past the loaded page, the tab's count.
+    const waiting = rows.filter((r) => (r.totals.missingDays ?? 0) > 0 && !r.remindedToday);
+    const count = report.hasNextPage ? missingTotal ?? waiting.length : waiting.length;
+    if (!single && count === 0) {
+      showSuccess(t("remind.everyoneAlready"));
+      return;
+    }
+    const onlyName = single
+      ? single.person.preferredName || single.person.firstName || ""
+      : count === 1 ? waiting[0]?.person.preferredName || waiting[0]?.person.firstName || undefined : undefined;
+    setReminding(new Set(userIds ?? waiting.map((r) => r.person.id)));
     try {
-      const result = await remind.mutateAsync(body);
-      // One person reminded reads the same whether Remind or Remind all sent it: by their name.
-      const onlyName = single
-        ? single.person.preferredName || single.person.firstName || ""
-        : result.reminded === 1 ? result.remindedNames?.[0] : undefined;
-      if (onlyName !== undefined) {
-        showSuccess(t("remind.sentOne", { name: onlyName }));
-      } else if (result.reminded > 0) {
-        showSuccess(t("remind.sentMany", { count: result.reminded }));
-      } else {
-        showSuccess(t("remind.everyoneAlready"));
-      }
-    } catch (caught) {
-      showError(caught);
+      await holdWithUndo({
+        kind: "ATTENDANCE_REMIND",
+        targetId,
+        payload: body as unknown as Record<string, unknown>,
+        message: onlyName !== undefined ? t("remind.sentOne", { name: onlyName }) : t("remind.sentMany", { count }),
+        invalidate: invalidateAttendance,
+      });
     } finally {
       setReminding(new Set());
     }
@@ -315,6 +323,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
           groups={groups}
           variant={view.tab}
           isLoading={report.isLoading || period.isLoading}
+          refreshing={report.isPlaceholderData || period.isPlaceholderData}
           hasNextPage={Boolean(report.hasNextPage)}
           isFetchingNextPage={report.isFetchingNextPage}
           onLoadMore={() => void report.fetchNextPage()}
@@ -334,9 +343,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
           period={payWindow}
           query={view.query}
           filters={view.filters}
-          fields={fields.data ?? []}
-          total={view.tab === "hours" ? firstPage?.total ?? null : hoursReport.data?.pages[0]?.total ?? null}
-          rows={view.tab === "hours" ? rows : (hoursReport.data?.pages ?? []).flatMap((p) => p.items)}
+          viewName={activeName}
         />
       )}
     </div>

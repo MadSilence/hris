@@ -36,10 +36,13 @@ describe("the chart's view in the address", () => {
 });
 
 describe("See all on a unit card", () => {
-  it("opens People on the unit and the units under it, in a link People reads back unchanged", () => {
+  it("opens People on the unit, the units under it and Active, in a link People reads back unchanged", () => {
     const href = unitPeopleHref("sys:department", "d-1");
     const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
-    const filters = [{ field: "sys:department", op: "in_subtree", values: ["d-1"] }];
+    const filters = [
+      { field: "sys:department", op: "in_subtree", values: ["d-1"] },
+      { field: "sys:status", op: "eq", value: "ACTIVE" },
+    ];
 
     expect(decodeTableState(params).filters).toEqual(filters);
     const again = encodeTableState(
@@ -53,6 +56,7 @@ describe("See all on a unit card", () => {
     const href = unitPeopleHref("sys:team", "t-1");
     expect(decodeTableState(new URLSearchParams(href.slice(href.indexOf("?") + 1))).filters).toEqual([
       { field: "sys:team", op: "in_subtree", values: ["t-1"] },
+      { field: "sys:status", op: "eq", value: "ACTIVE" },
     ]);
   });
 });

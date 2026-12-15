@@ -173,9 +173,7 @@ export const ActionCard: React.FC<{
                 {change.from ? (
                   <>
                     <span className="text-tertiary">{say(change.from)}</span>
-                    <span aria-hidden className="text-tertiary">
-                      →
-                    </span>
+                    <Icon icon={ArrowRight02Icon} size="sm" className="size-3.5 text-tertiary" />
                     <span className="font-semibold">{say(change.to)}</span>
                   </>
                 ) : (

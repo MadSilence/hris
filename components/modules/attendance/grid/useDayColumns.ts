@@ -1,19 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAssistant, useAssistantShown } from "@/components/modules/assistant";
 import { COLUMN, MIN_COLUMN } from "./DayRow";
 
 export type Fade = "none" | "start" | "end" | "both";
 
 /**
- * One day's width: the period fits the space left beside what is pinned; with the AI panel open the days keep their
- * width and scroll sideways instead, as they do when the space is too narrow to fit them.
+ * One day's width: the days share what is left beside what is pinned, to the fraction of a pixel — a whole-pixel width
+ * lets a 31-day period overflow by its rounding. Only where the share would be narrower than a day can be do the days
+ * keep that width and scroll sideways.
  */
-export const columnFor = (width: number, days: number, reserved: number, panelOpen: boolean): number => {
-  if (panelOpen || days === 0 || width === 0) return COLUMN;
-  const fitted = Math.floor((width - reserved) / days);
-  return Math.max(MIN_COLUMN, Math.min(fitted, 2 * COLUMN));
+export const columnFor = (width: number, days: number, reserved: number): number => {
+  if (days === 0 || width === 0) return COLUMN;
+  return Math.max(MIN_COLUMN, (width - reserved) / days);
 };
 
 const fadeOf = (el: HTMLElement): Fade => {
@@ -27,9 +26,6 @@ const fadeOf = (el: HTMLElement): Fade => {
  * `reserved` is what the box holds beside the days (pinned names and totals, padding).
  */
 export const useDayColumns = <T extends HTMLElement>(days: number, reserved: number) => {
-  const assistant = useAssistant();
-  const assistantShown = useAssistantShown();
-  const panelOpen = assistantShown && assistant.open;
   const box = useRef<T | null>(null);
   const [width, setWidth] = useState(0);
   const [fade, setFade] = useState<Fade>("none");
@@ -55,5 +51,5 @@ export const useDayColumns = <T extends HTMLElement>(days: number, reserved: num
     };
   }, [measure]);
 
-  return { box, column: columnFor(width, days, reserved, panelOpen), fade };
+  return { box, column: columnFor(width, days, reserved), fade };
 };

@@ -99,11 +99,6 @@ export async function deleteProcessAction(id: string): Promise<ActionResult<void
 export async function completeMyTaskAction(input: { id: string; documentId?: string | null }): Promise<ActionResult<Task>> {
   return run("completeMyTaskAction", () => hrisApiLifecycleService.completeMyTask(input.id, input.documentId));
 }
-export async function answerQuestionnaireAction(
-  input: { id: string; answers: Record<string, unknown> },
-): Promise<ActionResult<Task>> {
-  return run("answerQuestionnaireAction", () => hrisApiLifecycleService.answerQuestionnaire(input.id, input.answers));
-}
 // The Tasks tab and page
 export async function createTaskAction(input: CreateTaskRequest): Promise<ActionResult<{ id: string }>> {
   return run("createTaskAction", () => hrisApiLifecycleService.createTask(input));

@@ -1,0 +1,61 @@
+"use server";
+
+// Every export is an explicit `async function`: Next refuses anything else in a "use server" file.
+
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { hrisApiFormsService } from "@/api/modules/forms/services";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import type { Answers, AudiencePreview, Form, FormAudience, FormWrite } from "@/models/forms";
+
+async function run<T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await body() };
+  } catch (error) {
+    return toActionError(error, context);
+  }
+}
+
+export async function createFormAction(write: FormWrite): Promise<ActionResult<Form>> {
+  return run("createFormAction", () => hrisApiFormsService.create(write));
+}
+
+export async function updateFormAction(input: { id: string; write: FormWrite }): Promise<ActionResult<Form>> {
+  return run("updateFormAction", () => hrisApiFormsService.update(input.id, input.write));
+}
+
+export async function duplicateFormAction(id: string): Promise<ActionResult<Form>> {
+  return run("duplicateFormAction", () => hrisApiFormsService.duplicate(id));
+}
+
+export async function deleteFormAction(id: string): Promise<ActionResult<void>> {
+  return run("deleteFormAction", () => hrisApiFormsService.remove(id));
+}
+
+export async function archiveFormAction(id: string): Promise<ActionResult<Form>> {
+  return run("archiveFormAction", () => hrisApiFormsService.archive(id));
+}
+
+export async function unarchiveFormAction(id: string): Promise<ActionResult<Form>> {
+  return run("unarchiveFormAction", () => hrisApiFormsService.unarchive(id));
+}
+
+/** "{n} people get the form" — a read that carries a filter, so it is a POST. */
+export async function previewFormAudienceAction(to: FormAudience): Promise<ActionResult<AudiencePreview>> {
+  return run("previewFormAudienceAction", () => hrisApiFormsService.audience(to));
+}
+
+export async function closeSendingAction(id: string): Promise<ActionResult<void>> {
+  return run("closeSendingAction", () => hrisApiFormsService.close(id));
+}
+
+export async function reopenSendingAction(id: string): Promise<ActionResult<void>> {
+  return run("reopenSendingAction", () => hrisApiFormsService.reopen(id));
+}
+
+export async function saveFormDraftAction(input: { recipientId: string; answers: Answers }): Promise<ActionResult<void>> {
+  return run("saveFormDraftAction", () => hrisApiFormsService.draft(input.recipientId, input.answers));
+}
+
+export async function submitFormAction(input: { recipientId: string; answers: Answers }): Promise<ActionResult<void>> {
+  return run("submitFormAction", () => hrisApiFormsService.submit(input.recipientId, input.answers));
+}

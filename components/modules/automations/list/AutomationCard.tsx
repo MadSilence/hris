@@ -34,7 +34,7 @@ import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { KindLine } from "./KindLine";
-import { daysBetween, useWhen } from "./format";
+import { useWhen } from "./format";
 
 export type CardAction = MenuItem | PauseFix | "seeWhy";
 
@@ -166,7 +166,7 @@ export const AutomationCard: React.FC<{
   );
 };
 
-/** The box's first line, label and day on one line: "Last run · Wed, 2 Dec", "Draft · edited 2 days ago". */
+/** The box's first line, label and day on one line: "Last run · Wed, 2 Dec", "Draft · edited 9 Dec". */
 const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {
   const t = useTranslations("automationsList");
   const language = useDisplayLanguage();
@@ -183,7 +183,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
     case "DRAFT":
       label = t("card.draftLabel");
       at = automation.updatedAt
-        ? t("card.draftEdited", { days: Math.max(0, daysBetween(parseMoment(automation.updatedAt), new Date())) })
+        ? t("card.draftEdited", { date: formatShortDate(parseMoment(automation.updatedAt), { language, dateStyle }) })
         : null;
       break;
     case "PAUSED":
@@ -222,7 +222,7 @@ const PauseSentence: React.FC<{ automation: AutomationSummary; viewerId?: string
   return <p className="line-clamp-2 text-body text-primary">{text}</p>;
 };
 
-/** The box's second line: who archived it, that a draft is not on, or how often it ran — with "See why" on a failure. */
+/** The box's second line: who archived it, that a draft is its owner's alone, or how often it ran — with "See why" on a failure. */
 const LastLine: React.FC<{ automation: AutomationSummary; canManage: boolean; onSeeWhy: () => void }> = ({
   automation,
   canManage,

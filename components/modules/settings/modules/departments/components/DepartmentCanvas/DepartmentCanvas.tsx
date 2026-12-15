@@ -1,13 +1,12 @@
 "use client";
 
 import "@xyflow/react/dist/style.css";
-import { useFlowAriaLabels } from "@/components/ui/Canvas";
+import { FlowZoomControls, useFlowAriaLabels } from "@/components/ui/Canvas";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
-  Controls,
   ReactFlow,
   ReactFlowProvider,
   useNodesState,
@@ -151,7 +150,7 @@ function DepartmentCanvasInner({
         className="bg-transparent"
       >
         <Background variant={BackgroundVariant.Dots} gap={16} size={1.5} color="var(--canvas-dot)" />
-        <Controls showInteractive={false} className="!rounded-control !border !border-divider !bg-card !shadow-card" />
+        <FlowZoomControls />
       </ReactFlow>
       <style>{`.react-flow__node:not(.dragging) { transition: transform 300ms ease; }`}</style>
     </DepartmentCanvasProvider>

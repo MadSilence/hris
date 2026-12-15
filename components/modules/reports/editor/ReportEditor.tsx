@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, PencilEdit02Icon, SlidersHorizontalIcon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, PencilEdit02Icon, SlidersHorizontalIcon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
@@ -428,7 +428,7 @@ const EditorBody: React.FC<{
             >
               {(
                 [
-                  ["ai", SparklesIcon, t("tools.ai")],
+                  ["ai", AiMagicIcon, t("tools.ai")],
                   ["settings", SlidersHorizontalIcon, t("tools.settings")],
                 ] as const
               ).map(([key, glyph, label]) => (
@@ -526,7 +526,7 @@ const EditorBody: React.FC<{
                       <p className="text-body text-tertiary">{t("scratch.shows")}</p>
                       <p className="mt-2 text-body text-tertiary">{t("scratch.or")}</p>
                       <Button type="button" variant="secondary" className="mt-2" onClick={() => setTool("ai")}>
-                        <Icon icon={SparklesIcon} />
+                        <Icon icon={AiMagicIcon} />
                         {t("scratch.describe")}
                       </Button>
                     </div>
@@ -554,15 +554,12 @@ const EditorBody: React.FC<{
 
       <SaveBeforeLeavingDialog
         open={leaving}
-        title={t("leave.title")}
-        description={t("leave.line", { name: shownName })}
+        name={shownName}
         saving={saving}
         onKeepEditing={() => setLeaving(false)}
-        onSaveAndLeave={() => {
-          setLeaving(false);
-          save();
-        }}
-        onLeaveWithoutSaving={() => {
+        // Open until the save is through: the editor closes on success, and a failure's toast shows over it.
+        onSave={() => save(() => setLeaving(false))}
+        onDontSave={() => {
           setLeaving(false);
           onClose();
         }}

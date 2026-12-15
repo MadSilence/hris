@@ -1,12 +1,12 @@
 "use client";
 
-import { FC, FormEvent, useEffect, useState } from "react";
+import { FC, FormEvent, useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 
@@ -30,6 +30,7 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const [name, setName] = useState(documentName ?? "");
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [tried, setTried] = useState(false);
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
           if (!open) discard.requestClose();
         }}
    >
-        <DialogContent hideClose className="sm:max-w-lg">
+        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t("documents.renameDocument.title")}</DialogTitle>
             <DialogDescription>
@@ -101,7 +102,7 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
         </DialogContent>
       </Dialog>
 
-      <ConfirmCancelModal {...discard.confirmProps} />
+      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
     </>
   );
 };

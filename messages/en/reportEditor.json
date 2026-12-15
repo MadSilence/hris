@@ -142,7 +142,8 @@
     "avg_manager_rating": "Manager rating, average",
     "reviews_shared": "Reviews shared",
     "avg_hourly_rate": "Hourly rate, average",
-    "avg_raise_percent": "Raise, average"
+    "avg_raise_percent": "Raise, average",
+    "max_days_overdue": "Oldest"
   },
   "periodColumn": "Date",
   "fields": {
@@ -161,7 +162,8 @@
     "gender": "Gender",
     "eachPerson": "Each person",
     "reasonForLeaving": "Reason for leaving",
-    "regrettable": "Regrettable or not"
+    "regrettable": "Regrettable or not",
+    "whoDoesIt": "Who does it"
   },
   "time": {
     "MONTH": "Month",
@@ -244,10 +246,6 @@
     "shows": "The report shows up here.",
     "or": "or",
     "describe": "Describe it to noddo AI"
-  },
-  "leave": {
-    "title": "Save your changes?",
-    "line": "You changed {name}. Save the changes before you leave."
   },
   "saved": "Report saved",
   "saveFailed": "We couldn’t save the report. Your changes are kept",

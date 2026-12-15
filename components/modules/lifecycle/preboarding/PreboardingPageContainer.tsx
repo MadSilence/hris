@@ -22,6 +22,7 @@ import {
   preboardingCompleteAction,
   preboardingDocumentAction,
   preboardingFieldsAction,
+  preboardingFormFileAction,
 } from "@/components/modules/lifecycle/actions/preboardingActions";
 import { requiresFile, type Material, type PreboardingPage } from "@/models/lifecycle";
 import { describeDue, isFixedDue } from "@/components/modules/lifecycle/i18n";
@@ -29,7 +30,7 @@ import { TaskFieldInput } from "@/components/modules/lifecycle/tasks/TaskFieldIn
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
 import { TaskMaterials, saveBlob } from "@/components/modules/lifecycle/tasks/TaskMaterials";
 import { TaskComments } from "@/components/modules/lifecycle/tasks/TaskComments";
-import { QuestionnaireForm } from "@/components/modules/lifecycle/tasks/QuestionnaireForm";
+import { FormFill } from "@/components/modules/forms/fill";
 
 type PageTask = PreboardingPage["tasks"][number];
 
@@ -169,20 +170,42 @@ function TaskBody({ token, task, onPageAction, preview }: {
     );
   }
 
+  // A form opens on its own page on the same token; a preview of the page shows it here, where nothing is sent.
   if (task.kind === "QUESTIONNAIRE") {
+    if (!task.form) return null;
+    if (!preview) {
+      return (
+        <div className="pl-8">
+          <Button asChild size="sm">
+            <a href={`/preboarding/form/${task.id}?token=${encodeURIComponent(token)}`}>{t("preboarding.fillInForm")}</a>
+          </Button>
+        </div>
+      );
+    }
     return (
-      <div className="pl-8">
-        <QuestionnaireForm taskId={task.id} questions={task.questions ?? []} preview={preview}
-          onSubmit={async (answers) => {
-            const res = await preboardingAnswerAction({ token, taskId: task.id, answers });
-            if (res.status === ActionStatus.SUCCESS && res.data) {
-              onPageAction(res.data);
-              return null;
-            }
-            return res.errorMessage ?? t("shared.answersNotSent");
-          }}
-        />
-      </div>
+      <FormFill
+        form={task.form}
+        mode={preview ? "preview" : "answer"}
+        layout="inline"
+        headerImageUrl={() => null}
+        onUpload={async (file) => {
+          const form = new FormData();
+          form.set("token", token);
+          form.set("taskId", task.id);
+          form.set("file", file);
+          const res = await preboardingFormFileAction(form);
+          if (res.status === ActionStatus.SUCCESS && res.data) return res.data;
+          throw new Error(res.errorMessage ?? t("shared.answersNotSent"));
+        }}
+        onSubmit={async (answers) => {
+          const res = await preboardingAnswerAction({ token, taskId: task.id, answers });
+          if (res.status === ActionStatus.SUCCESS && res.data) {
+            onPageAction(res.data);
+            return null;
+          }
+          return res.errorMessage ?? t("shared.answersNotSent");
+        }}
+      />
     );
   }
 

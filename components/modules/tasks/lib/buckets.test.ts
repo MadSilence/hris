@@ -20,7 +20,7 @@ const task = (id: string, dueDate: string | null, over: Partial<Task> = {}): Tas
   completedAt: null,
   waitingFor: [],
   materials: [],
-  questions: null,
+  formRecipientId: null,
   commentCount: 0,
   ...over,
 });

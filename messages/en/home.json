@@ -95,9 +95,7 @@
       "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
       "allLogged": "All hours logged",
       "log": "Log hours",
-      "couldNotLoad": "Couldn’t load your time",
-      "notTrackedTitle": "Your hours aren’t counted",
-      "notTrackedLine": "Nothing is expected of you here."
+      "couldNotLoad": "Couldn’t load your time"
     }
   },
   "sizes": {
@@ -150,10 +148,6 @@
     "drag": "Drag {name}",
     "remove": "Remove {name}",
     "add": "Add {name}",
-    "discardTitle": "Discard your changes?",
-    "discardLine": "Your home stays as it was.",
-    "keepEditing": "Keep editing",
-    "discard": "Discard changes",
     "toasts": {
       "added": "“{name}” added",
       "removed": "“{name}” removed",
@@ -224,7 +218,15 @@
       "reminder": "Reminder",
       "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
       "log": "Log hours"
-    }
+    },
+    "profile": {
+      "title": "Finish your profile",
+      "fieldsLeft": "{count, plural, one {# field left} other {# fields left}}"
+    },
+    "fillInForm": "Fill in a form",
+    "formQuestions": "{count, plural, one {# question} other {# questions}}",
+    "formDue": "Due {date}",
+    "open": "Open"
   },
   "timeOff": {
     "link": "My time off",
@@ -271,7 +273,7 @@
     "emptyLine": "No one on your team is away.",
     "emptyLineEveryone": "No one is away.",
     "pending": "Pending",
-    "lane": "{name} · {type}{runsOff, select, yes {, back {back} →} other {}}",
+    "lane": "{name} · {type}{runsOff, select, yes {, back {back}} other {}}",
     "onlyToday": "today",
     "typeHalf": "{type} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}",
     "laneHalf": "{name} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}"

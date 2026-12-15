@@ -3,6 +3,7 @@
 import { useQueries } from "@tanstack/react-query";
 import type { ReportDataset, ReportDatasetDTO } from "@/api/modules/reports/dto";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { reportQueryKeys } from "../hooks";
 import type { EditorDataset } from "./editorCatalogue";
 
@@ -15,8 +16,10 @@ export const EDITOR_DATASETS: readonly ReportDataset[] = ["PEOPLE", "TIME_OFF", 
  */
 export const useEditorDatasets = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
+  // A company with Attendance off offers nothing of it to count.
+  const attendanceOn = useUserSettings().data?.attendanceOn !== false;
   return useQueries({
-    queries: EDITOR_DATASETS.map((dataset) => ({
+    queries: EDITOR_DATASETS.filter((dataset) => attendanceOn || dataset !== "ATTENDANCE").map((dataset) => ({
       queryKey: reportQueryKeys.datasets(dataset),
       queryFn: () => internalApiClient.get<ReportDatasetDTO>(`/reports/datasets?dataset=${dataset}`),
       enabled,

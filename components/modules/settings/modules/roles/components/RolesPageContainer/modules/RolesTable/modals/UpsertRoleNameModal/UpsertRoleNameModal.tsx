@@ -1,9 +1,9 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import {
   UpsertRoleNameForm,
@@ -53,6 +53,7 @@ export const UpsertRoleNameModal: FC<UpsertRoleNameModalProps> = ({
   const content = copyByMode(t, tCommon)[mode];
 
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction });
   const requestClose = discard.requestClose;
 
@@ -64,7 +65,7 @@ export const UpsertRoleNameModal: FC<UpsertRoleNameModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose className="sm:max-w-xl">
+        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{content.title}</DialogTitle>
 
@@ -94,7 +95,7 @@ export const UpsertRoleNameModal: FC<UpsertRoleNameModalProps> = ({
         </DialogContent>
       </Dialog>
 
-      <ConfirmCancelModal {...discard.confirmProps} />
+      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
     </>
   );
 };

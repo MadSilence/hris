@@ -170,14 +170,6 @@ export type AttendanceRemindRequest = AttendancePeriod & {
   userIds?: string[] | null;
 };
 
-export type AttendanceRemindResult = {
-  reminded: number;
-  alreadyReminded: number;
-  nothingMissing: number;
-  /** The names the people reminded now go by, in the list's order. */
-  remindedNames?: string[];
-};
-
 /** Home's My time: the reader's own week. */
 export type AttendanceMyWeek = {
   tracked: boolean;
@@ -228,6 +220,39 @@ export type AttendanceReportRequest = AttendancePeriod & {
 export type AttendanceExportRequest = AttendancePeriod & {
   q?: string | null;
   filters?: FilterDTO[] | null;
+};
+
+/** One row of the export file: a logged piece of time. */
+export type AttendanceExportRow = {
+  name: string;
+  team: string;
+  date: string;
+  from: string;
+  to: string;
+  minutes: number;
+  /** The day's overtime, on its last piece only; null on the others and on a day without any. */
+  overtimeMinutes: number | null;
+  note: string | null;
+};
+
+/** The export window's preview: the file's first rows and its size. */
+export type AttendanceExportPreview = {
+  rows: AttendanceExportRow[];
+  rowCount: number;
+  peopleCount: number;
+};
+
+/** A person whose hours are not counted — Settings › Attendance. */
+export type AttendanceNotLogging = {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  preferredName: string | null;
+  avatarUrl: string | null;
+  /** Null for a reader who may not see jobs. */
+  jobTitle: string | null;
+  /** The reader may turn this person's Attendance back on. */
+  canTurnOn: boolean;
 };
 
 /** Hours per weekday, in force from a date. Zero hours: not a working day. */

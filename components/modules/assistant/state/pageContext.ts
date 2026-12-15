@@ -15,6 +15,7 @@ const ROUTES: { prefix: string; origin: ChatOrigin }[] = [
   { prefix: "/salary", origin: "salary" },
   { prefix: "/hub", origin: "hub" },
   { prefix: "/documents", origin: "documents" },
+  { prefix: "/forms", origin: "forms" },
   { prefix: "/processes", origin: "lifecycle" },
   { prefix: "/reviews", origin: "reviews" },
   { prefix: "/reports", origin: "reports" },

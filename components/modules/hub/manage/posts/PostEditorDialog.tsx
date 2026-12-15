@@ -399,11 +399,9 @@ export const PostForm: React.FC<{
         onApply={(audience: typeof draft.audience, _resolved: AudienceResolved | undefined) => set("audience", audience)}
       />
       <ConfirmCancelModal
+        onSaveAction={() => void submit("DRAFT")}
+        changedName={draft.title.trim() || undefined}
         isOpen={confirmDiscard}
-        title={t("post.discardTitle")}
-        description={t("post.discardLine")}
-        cancelText={t("actions.keepEditing")}
-        confirmText={t("actions.discard")}
         onCancelAction={() => setConfirmDiscard(false)}
         onConfirmAction={() => {
           setConfirmDiscard(false);

@@ -21,6 +21,19 @@ export const OptionalMark: React.FC<{ className?: string }> = ({ className }) =>
 };
 
 /**
+ * The star after a required field's label, for the form where nearly every field is optional and saying "Optional"
+ * on each would be noise. Always Wine, whatever the company's accent: it marks a rule of the form, not the brand.
+ */
+export const RequiredMark: React.FC<{ className?: string }> = ({ className }) => {
+  const t = useTranslations("common");
+  return (
+    <span aria-label={t("fields.required")} className={cn("ml-1 font-semibold text-required-mark", className)}>
+      *
+    </span>
+  );
+};
+
+/**
  * A field label that marks **optional** fields with a quiet "Optional"; a required one carries no mark. A pre-filled
  * field that cannot be emptied is `required` too.
  *

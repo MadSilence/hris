@@ -6,6 +6,20 @@ import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay } from "@/models/attendance";
 
+/**
+ * Everybody other than the person who logged time on the day, once each, in the order they first appear. A writer
+ * since deleted has no name and is still somebody else.
+ */
+export const othersWhoLogged = (day: AttendanceLogDay, unknown: string): string[] => {
+  const names = new Map<string, string>();
+  for (const entry of day.entries) {
+    const by = entry.loggedBy;
+    if (!by || by.id === entry.userId || names.has(by.id)) continue;
+    names.set(by.id, by.fullName ?? unknown);
+  }
+  return [...new Set(names.values())];
+};
+
 /** Every logged day of the period, newest first: the day, its hours (overtime beside them), its notes. */
 export const LoggedDays: FC<{
   days: AttendanceLogDay[];
@@ -30,6 +44,7 @@ export const LoggedDays: FC<{
         {logged.map((day) => {
           const notes = day.entries.map((e) => e.description).filter((d): d is string => Boolean(d));
           const marked = day.date === open;
+          const others = othersWhoLogged(day, t("log.loggedByUnknown"));
           return (
             <button
               key={day.date}
@@ -52,7 +67,12 @@ export const LoggedDays: FC<{
                   <span className="ml-2 text-accent-text">+{formatMinutes(day.overtimeMinutes)}</span>
                 )}
               </span>
-              <span role="cell" className="truncate text-secondary">{notes.length ? notes.join(" · ") : "—"}</span>
+              <span role="cell" className="truncate text-secondary">
+                {notes.length ? notes.join(" · ") : "—"}
+                {others.length > 0 && (
+                  <span className="ml-4 text-tertiary">{t("log.loggedBy", { name: others.join(", ") })}</span>
+                )}
+              </span>
             </button>
           );
         })}

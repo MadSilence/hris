@@ -4,9 +4,22 @@ import { useState } from "react";
 
 /**
  * The close path of a dialog holding a draft: a clean form closes, a dirty one asks first through
- * `ConfirmCancelModal`, and nothing closes while a save is running.
+ * `ConfirmCancelModal`, and nothing closes while a save is running. With `onSave` the question offers Save beside
+ * Don't save; without it, only to discard.
  */
-export function useConfirmDiscard({ dirty, busy = false, onClose }: { dirty: boolean; busy?: boolean; onClose: () => void }) {
+export function useConfirmDiscard({
+  dirty,
+  busy = false,
+  onClose,
+  onSave,
+  changedName,
+}: {
+  dirty: boolean;
+  busy?: boolean;
+  onClose: () => void;
+  onSave?: () => void | Promise<boolean>;
+  changedName?: string;
+}) {
   const [asking, setAsking] = useState(false);
   return {
     requestClose: () => {
@@ -21,6 +34,8 @@ export function useConfirmDiscard({ dirty, busy = false, onClose }: { dirty: boo
         setAsking(false);
         onClose();
       },
+      onSaveAction: onSave,
+      changedName,
     },
   };
 }

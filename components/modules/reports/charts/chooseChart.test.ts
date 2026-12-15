@@ -63,6 +63,29 @@ describe("chart data", () => {
     expect(data.categories[5]).toMatchObject({ key: "__other", folded: 4 });
   });
 
+  it("folds into Other only when it would hide two or more groups, in bars and in donuts", () => {
+    const bars = (n: number) => buildChart({}, headcountByDepartment(n), "window");
+    const nine = bars(9);
+    expect(nine.kind === "BARS" && nine.data.categories.map((c) => c.key)).not.toContain("__other");
+    const ten = bars(10);
+    if (ten.kind !== "BARS") throw new Error(ten.kind);
+    expect(ten.data.categories.at(-1)).toMatchObject({ key: "__other", folded: 2 });
+    const donut = (n: number) => buildChart({ chart: { type: "DONUT" } }, headcountByDepartment(n), "window");
+    const ten2 = donut(10);
+    expect(ten2.kind === "DONUT" && ten2.data.categories.map((c) => c.key)).not.toContain("__other");
+    const eleven = donut(11);
+    if (eleven.kind !== "DONUT") throw new Error(eleven.kind);
+    expect(eleven.data.categories.at(-1)).toMatchObject({ key: "__other", folded: 2 });
+  });
+
+  it("carries a group's second line from the result into the chart", () => {
+    const result = headcountByDepartment(2);
+    result.rows[0].dimensions = [{ ...result.rows[0].dimensions?.[0], detail: ["TARGET"] }];
+    const data = pivot(result, { axis: 0 });
+    expect(data.categories[0].detail).toEqual(["TARGET"]);
+    expect(data.categories[1].detail).toBeUndefined();
+  });
+
   it("cuts a rate to the biggest instead of adding it up", () => {
     const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, "turnover_rate");
     expect(data.categories.map((c) => c.key)).not.toContain("__other");

@@ -32,6 +32,17 @@ describe("BarsChart", () => {
     expect(barOf("Other · 10")).toHaveClass("bg-chart-neutral");
   });
 
+  it("writes a doer's part in the tasks under their name", () => {
+    render(
+      <BarsChart
+        data={{ ...data, categories: [{ key: "u1", label: "John Lee", detail: ["LINE_MANAGER", "SPECIFIC_USER"] }], series: [{ ...data.series[0], values: [{ value: 8, suppressed: false }] }] }}
+        size="window"
+      />,
+    );
+    expect(screen.getByText("John Lee")).toBeInTheDocument();
+    expect(screen.getByText("Manager, Named in the task")).toHaveClass("text-tertiary");
+  });
+
   it("writes the opened report's values in the accent", () => {
     render(<BarsChart data={data} size="window" />);
     expect(screen.getByText("40")).toHaveClass("text-accent-text", "font-medium");

@@ -135,7 +135,7 @@ export function TaskSidePanel({ item, items, type, readOnly, onChange, onRemove,
           attributeIds={item.attributeIds}
           categoryId={item.categoryId}
           materials={item.materials}
-          questions={item.questions}
+          formId={item.formId}
           templateId={item.templateId ?? null}
           disabled={readOnly}
           onChange={onChange}

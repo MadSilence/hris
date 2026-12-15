@@ -25,16 +25,16 @@ export const ErrorState: React.FC<{
   message?: string;
 }> = ({ error, title, compact = false, onRetry, message: override }) => {
   const t = useTranslations("common");
-  // A module the company's plan does not give is not a failed load: a caller's "try again" would be untrue.
-  const notInPlan = error instanceof NotEntitledError;
-  const message = notInPlan ? messageForError(error) : override ?? messageForError(error);
+  // A commercial refusal is not a failed load: a caller's "try again" would be untrue.
+  const notEntitled = error instanceof NotEntitledError;
+  const message = notEntitled ? messageForError(error) : override ?? messageForError(error);
   const apiError = error instanceof ApiError ? error : undefined;
 
   // The code is shown only when the sentence says nothing specific — then it is what support can match on.
   // The request id is never shown; it stays in the log.
   const reference = isFallbackErrorMessage(message) ? apiError?.code : undefined;
 
-  const heading = notInPlan ? t("errorState.notInPlan") : title ?? t(defaultHeading(error));
+  const heading = title ?? t(defaultHeading(error));
 
   return (
     <div
@@ -64,8 +64,8 @@ export const ErrorState: React.FC<{
         </p>
       )}
 
-      {/* A refusal of rights or of the plan answers the same however often it is asked, so no retry. */}
-      {!(error instanceof ForbiddenError) && !notInPlan && (
+      {/* A refusal of rights or a commercial one answers the same however often it is asked, so no retry. */}
+      {!(error instanceof ForbiddenError) && !notEntitled && (
         <Button type="button" variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
           <Icon icon={Refresh01Icon} size="sm" />
           {t("actions.retry")}

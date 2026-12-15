@@ -31,5 +31,7 @@ export type WaitingOnMe = {
   drifts: WaitingDrift[];
   /** The latest reminder to log hours while any of its days is still empty. */
   hours?: WaitingHours | null;
+  /** The reader's own fields still blank: one "Finish your profile" card while above zero; never while acting as them. */
+  profileFieldsLeft?: number;
   count: number;
 };

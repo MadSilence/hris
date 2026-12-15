@@ -2,7 +2,7 @@
 
 import { forwardRef, type ButtonHTMLAttributes, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { Clock01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
@@ -110,7 +110,12 @@ export const LeavePill = forwardRef<HTMLButtonElement, Props>(function LeavePill
       {words ? (
         <span className="min-w-0 truncate">
           {name}
-          {suffix ? <span className="font-normal">{` · ${suffix}`}{continuesRight ? " →" : ""}</span> : null}
+          {suffix ? (
+            <span className="font-normal">
+              {` · ${suffix}`}
+              {continuesRight ? <Icon icon={ArrowRight02Icon} size="sm" className="ml-1 inline-block size-3.5 align-middle" /> : null}
+            </span>
+          ) : null}
         </span>
       ) : null}
     </button>

@@ -10,7 +10,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createTaskAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
@@ -69,6 +69,7 @@ export const AddTaskDialog: React.FC<{
     [own, subject, viewer],
   );
   const [fields, setFields] = React.useState<Fields>(initial);
+  const leaveFormRef = React.useRef<HTMLDivElement>(null);
   const [errors, setErrors] = React.useState<AddTaskErrors>({});
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -128,7 +129,7 @@ export const AddTaskDialog: React.FC<{
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
-        <DialogContent frame="simple" className="p-6" aria-describedby={undefined}>
+        <DialogContent ref={leaveFormRef} frame="simple" className="p-6" aria-describedby={undefined}>
           <form onSubmit={submit} noValidate className="flex flex-col gap-5">
             <DialogTitle className="pr-8">{title}</DialogTitle>
 
@@ -200,6 +201,7 @@ export const AddTaskDialog: React.FC<{
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirming}
         onCancelAction={() => setConfirming(false)}
         onConfirmAction={() => {

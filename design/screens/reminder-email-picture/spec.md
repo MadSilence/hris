@@ -1,6 +1,6 @@
 # Email "Reminder: log your hours" — the picture
 
-status: ready
+status: building
 answers: 14 Dec · 1
 approved by Ulia: 12–14 Dec 2026
 frames: Q1-ReminderEmail — drawn at 1440 × 1000
@@ -47,3 +47,12 @@ None.
 
 ## Needs from the backend
 None.
+
+---
+
+## Built
+- **Where to see it:** The "Reminder: log your hours" email: `hris/design/email-images.mjs` draws `public/email/paper/missing-hours-{preset}.png`; `EmailImages.paper` and `LoginEmailLayout` place it.
+- **Differs from the design:**
+  - One picture per accent preset (the tiles' tint); a company's own HEX gets a neutral grey one, as the signing emails' sheet does.
+  - The dashed edge of the lifted day is drawn 4–3, the email can't take CSS.
+- **Images of the real screen:** not yet — owed by the walk of the round.

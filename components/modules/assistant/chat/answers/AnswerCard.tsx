@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight01Icon,
+  ArrowRight02Icon,
   Clock01Icon,
   File01Icon,
   SquareLock02Icon,
@@ -128,6 +129,17 @@ const PeopleView: React.FC<{ block: Extract<DataBlock, { kind: "people" }>; w: A
     </ul>
     {block.hidden > 0 && <HiddenRow text={w.hidden(block.hidden)} />}
     {block.of ? <p className="mt-2 text-hint text-tertiary">{w.t("picked", { shown: block.total, total: block.of })}</p> : null}
+    {/* Who is out across a period is a calendar question: the rest of the list is the calendar on that period. */}
+    {block.total > PEOPLE_SHOWN && block.place?.kind === "calendar" && (
+      <Link
+        href={block.place.href}
+        onClick={onNavigate}
+        className="mt-1 flex h-8 items-center justify-center gap-1.5 rounded-control text-label font-medium text-accent-text no-underline outline-none hover:bg-subtle focus-visible:shadow-focus"
+      >
+        {w.t("showAllInCalendar", { count: block.total })}
+        <Icon icon={ArrowRight02Icon} size="sm" />
+      </Link>
+    )}
   </AnswerCard>
 );
 

@@ -59,7 +59,8 @@
     "DOCUMENT_REQUEST": "Documents",
     "APPROVAL": "Approval",
     "REVIEW": "Review",
-    "AUTOMATION": "Flow"
+    "AUTOMATION": "Flow",
+    "RETENTION": "Data and privacy"
   },
   "completed": {
     "title": "Completed",

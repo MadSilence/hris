@@ -22,6 +22,8 @@ export type DeckCard =
   | { key: string; group: "DO"; kind: "SIGN"; envelope: EnvelopeDTO }
   /** Somebody reminded the reader to log hours; it leaves once every day in it has hours. */
   | { key: string; group: "DO"; kind: "HOURS"; hours: WaitingHours; userId: string }
+  /** The reader's own fields left blank; it leaves once none is. */
+  | { key: string; group: "DO"; kind: "PROFILE"; fieldsLeft: number }
   | { key: string; group: "READ"; kind: "FAILED_RUN"; run: AutomationsWeekRun };
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
@@ -34,6 +36,7 @@ export const cardKey = {
   agreement: (pageId: string) => `agree:${pageId}`,
   envelope: (id: string) => `sign:${id}`,
   hours: (reminderId: string) => `hours:${reminderId}`,
+  profile: "profile",
 };
 
 /**
@@ -99,6 +102,8 @@ export const buildDeck = (input: {
   /** A reminder to log hours (`/me/actions`, its `hours`), with the reader's id its tab is addressed by. */
   hours?: WaitingHours | null;
   userId?: string | null;
+  /** The reader's own blank fields (`/me/actions`, its `profileFieldsLeft`). */
+  profileFieldsLeft?: number;
   skipped: readonly string[];
 }): DeckCard[] => {
   const decide: DeckCard[] = [
@@ -131,7 +136,11 @@ export const buildDeck = (input: {
   const hoursCards: DeckCard[] = input.hours && input.userId && input.hours.days.length
     ? [{ key: cardKey.hours(input.hours.reminderId), group: "DO", kind: "HOURS", hours: input.hours, userId: input.userId }]
     : [];
-  const doing = mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards);
+  // Undated, so it follows everything with a date to keep.
+  const profileCards: DeckCard[] = input.profileFieldsLeft
+    ? [{ key: cardKey.profile, group: "DO", kind: "PROFILE", fieldsLeft: input.profileFieldsLeft }]
+    : [];
+  const doing = [...mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards), ...profileCards];
   const read = new Set(input.skipped.filter(isReadKey));
   const reading: DeckCard[] = input.failedRuns.filter((run) => !read.has(readKey(cardKey.run(run.id)))).map((run): DeckCard => ({ key: cardKey.run(run.id), group: "READ", kind: "FAILED_RUN", run }));
 

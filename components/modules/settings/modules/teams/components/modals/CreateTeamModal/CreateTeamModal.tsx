@@ -131,6 +131,7 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => formik.handleSubmit()}
         isOpen={confirmDiscardOpen}
         onCancelAction={() => setConfirmDiscardOpen(false)}
         onConfirmAction={() => {

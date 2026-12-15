@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, InformationCircleIcon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon } from "@/components/desact/icon";
 import { fieldClasses } from "@/components/desact/input";
@@ -32,6 +32,8 @@ export type ShareGrantee = {
   role: ShareRole | "OWNER";
   /** The reader's own row: "You". */
   you?: boolean;
+  /** A quiet line under the row, lined up with the name: what this grantee will not see. */
+  note?: string | null;
 };
 
 /** Something the field found. */
@@ -218,17 +220,25 @@ const ShareGranteeRow: React.FC<{
   const t = useTranslations("share");
   const line = grantee.you ? t("you") : grantee.subtitle || t(`kinds.${grantee.kind}`);
   return (
-    <li className="flex h-13 items-center gap-3">
-      <GranteeAvatar name={grantee.name} avatarUrl={grantee.avatarUrl} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <b className="truncate text-body font-medium text-primary">{grantee.name}</b>
-        <span className="truncate text-hint text-tertiary">{line}</span>
+    <li className="flex flex-col">
+      <span className="flex h-13 items-center gap-3">
+        <GranteeAvatar name={grantee.name} avatarUrl={grantee.avatarUrl} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <b className="truncate text-body font-medium text-primary">{grantee.name}</b>
+          <span className="truncate text-hint text-tertiary">{line}</span>
+        </span>
+        {grantee.role === "OWNER" ? (
+          <span className="shrink-0 text-label font-normal text-secondary">{t("owner")}</span>
+        ) : (
+          <ShareRoleMenu grantee={grantee} role={grantee.role} onRoleChange={onRoleChange} onRemove={onRemove} />
+        )}
       </span>
-      {grantee.role === "OWNER" ? (
-        <span className="shrink-0 text-label font-normal text-secondary">{t("owner")}</span>
-      ) : (
-        <ShareRoleMenu grantee={grantee} role={grantee.role} onRoleChange={onRoleChange} onRemove={onRemove} />
-      )}
+      {grantee.note ? (
+        <p data-slot="share-grantee-note" className="mb-2 ml-11 flex items-start gap-2 rounded-popover bg-mist px-3 py-2.5 text-label font-normal text-secondary">
+          <Icon icon={InformationCircleIcon} size="sm" className="mt-px shrink-0 text-secondary" />
+          {grantee.note}
+        </p>
+      ) : null}
     </li>
   );
 };

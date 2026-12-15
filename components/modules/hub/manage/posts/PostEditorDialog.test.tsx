@@ -80,10 +80,10 @@ describe("New post", () => {
     const onClose = renderForm();
     fireEvent.change(screen.getByLabelText("Text body"), { target: { value: "Tickets are open" } });
     fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" });
-    expect(screen.getByText("Discard this post?")).toBeInTheDocument();
-    expect(screen.getByText("What you wrote will be lost.")).toBeInTheDocument();
+    expect(screen.getByText("Save your changes?")).toBeInTheDocument();
+    expect(screen.getByText("Save the changes before you leave.")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
     expect(onClose).toHaveBeenCalled();
   });
 

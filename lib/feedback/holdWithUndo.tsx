@@ -65,6 +65,7 @@ export const holdWithUndo = async ({
   message,
   invalidate,
   quietRefusal = false,
+  onRefused,
   onUndone,
 }: {
   kind: HeldActionKind;
@@ -78,6 +79,8 @@ export const holdWithUndo = async ({
   invalidate: Invalidate;
   /** The caller shows a refusal itself (a window with its own red line), so no card slides in. */
   quietRefusal?: boolean;
+  /** The server refused it: the refusal, for a caller that words it on its own line. */
+  onRefused?: (result: ActionResult<unknown>) => void;
   /** Undo was pressed: a caller that hid the answered item brings it back. */
   onUndone?: () => void;
 }): Promise<boolean> => {
@@ -85,6 +88,7 @@ export const holdWithUndo = async ({
   if (held === null) return false;
   if (held.status !== ActionStatus.SUCCESS || !held.data) {
     if (!quietRefusal) showActionError(held);
+    onRefused?.(held);
     return false;
   }
   const { id, windowMs } = held.data;

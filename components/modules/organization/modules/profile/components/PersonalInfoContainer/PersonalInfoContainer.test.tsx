@@ -36,6 +36,9 @@ jest.mock("@/components/auth/useAccess", () => ({
 jest.mock("@/components/modules/organization/modules/profile/components/PositionHistoryPanel", () => ({
   PositionHistoryPanel: () => <div>Position timeline</div>,
 }));
+jest.mock("@/components/modules/organization/modules/profile/components/EmploymentHistoryPanel", () => ({
+  EmploymentHistoryPanel: () => null,
+}));
 
 const attribute = (over: Partial<Attribute>): Attribute =>
   partialMock<Attribute>({
@@ -299,11 +302,11 @@ describe("PersonalInfoContainer — one draft, one Save", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
     expect(screen.queryByRole("region", { name: "Unsaved changes" })).not.toBeInTheDocument();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(false);
+    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
 
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
     expect(screen.getByText("1 unsaved change")).toBeInTheDocument();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(true);
+    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
   });
 
   it("keeps the first block's changes when a second one is opened, and saves both in one request", async () => {

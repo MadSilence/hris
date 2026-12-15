@@ -50,7 +50,8 @@ export const SearchBox: React.FC<{
       }}
       className={cn(
         size === "sm" ? "h-8 pr-8 pl-8.5 text-label font-normal leading-5" : "h-9 pr-9 pl-9.5",
-        fullWidth ? "w-full" : size === "sm" ? "w-60" : "w-65",
+        // The box sets the width, so a caller that narrows it narrows the field too.
+        "w-full",
       )}
       placeholder={placeholder}
       aria-label={ariaLabel ?? placeholder}

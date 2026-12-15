@@ -262,7 +262,7 @@
       "generic": "Users assigned to this role may lose access to systems and workflows.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
       "lastRole": "<b>{count}</b> of them would be left with the default role only.",
-      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be restored, though the people who held it lose it either way."
+      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be unarchived, though the people who held it lose it either way."
     },
     "table": {
       "columnName": "Name",
@@ -1089,5 +1089,44 @@
     "inUse": "This account is already connected to someone else in this company.",
     "accountLineUsed": "{email} · connected {connected} · last used {used}",
     "hiddenWhileActing": "Not shown while you act as somebody else."
+  },
+  "dataPrivacy": {
+    "title": "Data and privacy",
+    "saved": "Saved.",
+    "saveFailed": "Could not save. Try again.",
+    "yearsInvalid": "Enter a number of years from 1 to 100.",
+    "leavers": {
+      "title": "Files of people who left",
+      "description": "After this time, noddo lists them for you to erase. Nothing is erased on its own.",
+      "keepFor": "Keep them for",
+      "yearsAfter": "years after the last day",
+      "hint": "Countries set their own minimum, often 3 to 10 years. Check yours.",
+      "dueNow": "Due for erasure now",
+      "dueCount": "{n, plural, one {# person} other {# people}} · admins get a task when someone is due",
+      "seeWho": "See who"
+    },
+    "due": {
+      "title": "Due for erasure",
+      "lead": "They left more than {years, plural, one {# year} other {# years}} ago. Check each one, then erase. This can't be undone.",
+      "deleteButton": "Erase {n, plural, one {# person} other {# people}}",
+      "columns": {
+        "person": "Person",
+        "lastDay": "Last day",
+        "whatGoes": "What goes"
+      },
+      "whatGoes": "Name, contacts, documents, pay, leave, notes",
+      "keepOneMoreYear": "Keep one more year",
+      "keepFailed": "Could not keep the files. Try again.",
+      "confirmTitle": "Erase {n, plural, one {# person} other {# people}}?",
+      "confirmButton": "Erase",
+      "confirmDescription": "Everything that names them goes: their profile's details, documents (to the trash for 30 days), pay, leave, hours and notes. What stays is a record without a name — their dates, department and job — so past headcount and turnover do not change. This can't be undone.",
+      "deleteFailed": "Could not erase. Try again.",
+      "deleted": "{n, plural, one {# person was} other {# people were}} erased.",
+      "refusedTitle": "{n, plural, one {# person was} other {# people were}} not erased:",
+      "refusedLine": "{name}: {reason}",
+      "refusedNoReason": "You can no longer erase this person, or they are no longer due.",
+      "emptyTitle": "Nobody is due",
+      "emptyDescription": "When someone's files have been kept for the years you set, they appear here."
+    }
   }
 }

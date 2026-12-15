@@ -1,0 +1,120 @@
+# forms-home-card — every word on the screens
+
+Text as drawn, per frame (sample names and numbers included; the sidebar is left out). Words already listed for an earlier frame are not repeated. Rules: English, US spelling, sentence case, toasts without a period.
+
+## H1-Home-card
+- UT
+- My profile
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- Ask, search or tell noddo what to do
+- Request time off
+- Waiting on you
+- Inbox
+- 1 of 3
+- Fill in a form
+- 7 questions
+- 2h ago
+- Welcome survey
+- Due Fri, 18 Dec
+- Skip
+- Open
+- Time off
+- My time off
+- 14.5
+- vacation days
+- Personal
+- 2
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- +2
+- My time
+- My attendance
+- 16:00
+- of 40:00 this week
+- 2 days with no hours
+- Log hours
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- 9
+- Tue
+- 10
+- Wed
+- 11
+- Thu
+- 12
+- Fri
+- 13
+- RJ
+- Rūta · vacation
+- LN
+- Lena · vacation
+- TP
+- Tomas
+- MV
+- Marius · parental leave, back 4 Jan
+- Next time off
+- Dec
+- 4
+- 24
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- 10:00
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- 3
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- Automations
+- 128
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home

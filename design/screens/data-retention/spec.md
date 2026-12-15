@@ -64,3 +64,8 @@ None.
 
 ## Needs from the backend
 New: the retention setting (years), the "due" list (last day + years < today), "keep one more year" per person, the delete job (profile, documents, pay), the admin task when someone becomes due.
+
+## Built
+- **Where to see it:** Settings › People › Data and privacy, and its page Due for deletion (`/settings/people/data-privacy/due`). Code: `components/modules/settings/modules/dataPrivacy/`.
+- **Differs from the design:** the interim states are the product's standard ones — the empty list, skeleton rows, the error with Retry, and `ConfirmActionModal` before Delete. The "Due for deletion now" row and its list show only to someone who may delete profiles. A person the delete refuses stays on the list with the reason above it; the others are deleted. The number field saves with a Save button that appears once it changes.
+- **Images of the real screen:** none yet — not walked.

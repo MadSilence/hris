@@ -3,11 +3,11 @@
 import { useEffect, type FC } from "react";
 import { useTranslations } from "next-intl";
 import {
-  Add01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Copy01Icon,
   InformationCircleIcon,
+  PlusSignIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -45,7 +45,7 @@ type Props = {
 const LEGEND = [
   { key: "logged", look: "att-logged" },
   { key: "overtime", look: "att-over" },
-  { key: "noHours", look: "att-missing", icon: Add01Icon, tone: "text-tertiary" },
+  { key: "noHours", look: "att-missing", icon: PlusSignIcon, tone: "text-status-pending-text" },
   { key: "timeOff", look: "w-5 rounded-pill border border-field bg-card" },
   { key: "weekendOrHoliday", look: "bg-subtle" },
   { key: "today", look: "att-today" },

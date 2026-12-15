@@ -1,6 +1,6 @@
 # Org chart — Fit to screen
 
-status: ready
+status: built
 answers: DO-2
 approved by Ulia: 12–14 Dec 2026
 frames: DO2-FitTwoLevels — drawn at 1710 × 1112
@@ -43,3 +43,10 @@ None.
 
 ## Needs from the backend
 None.
+
+---
+
+## Built
+- **Where to see it:** `/organization/chart`, the rail's Fit to screen. Code: `components/modules/organization/orgChart/OrgChartContainer.tsx`, `utils/chartFit.ts`.
+- **Differs from the design:** Fit frames the top person and their reports at up to 100 %; other roots and the No manager group stay where they stand, off the frame. The branch pill counts everyone under a person (any depth) everywhere on the People chart, not only at Fit. The minimap shows whenever a branch is folded or the chart does not fit; it draws the whole company laid out open, so its mark is the cards on screen found in that layout, not the screen's exact rectangle; a press on it opens the way to the nearest card and centres it rather than panning. In Departments / Teams the pill still counts sub-units. The rail's hint now reads "The top two levels; the map shows the rest."
+- **Images of the real screen:** none — not run live yet.

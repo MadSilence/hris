@@ -168,6 +168,29 @@ export const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
+    name: "form",
+    matches: has("survey", "questionnaire", "make a form", "create a form", "draft a form", "анкет", "опросник", "сделай форму", "создай форму"),
+    play: (t) => {
+      const drafted = t.results.find((r) => r.name === "draft_form");
+      if (!drafted) {
+        return call("draft_form", {
+          name: "Welcome survey",
+          category: "ONBOARDING",
+          description: "A few questions before your first day, so everything is ready for you.",
+          questions: [
+            { label: "What name do you go by?", type: "SHORT_TEXT" },
+            { label: "What’s your T-shirt size?", type: "SINGLE_CHOICE", options: ["XS", "S", "M", "L", "XL"] },
+            { label: "Which office will you work from?", type: "SINGLE_CHOICE", options: ["Vilnius", "Berlin", "Lisbon", "Remote"] },
+            { label: "How excited are you to start?", type: "SCALE", scaleStyle: "NUMBERS", scaleLow: "A little", scaleHigh: "Very" },
+            { label: "Anything we should know before your first day?", type: "LONG_TEXT", required: false },
+          ],
+        });
+      }
+      if (drafted.isError) return say(`That couldn’t be drafted: ${errorText(drafted.content)}`);
+      return say("Here’s a draft form.");
+    },
+  },
+  {
     name: "expiring-documents",
     matches: has("expire soon", "expiring soon", "documents expire", "истекают"),
     play: readThenSay("list_expiring_documents", () => ({}), (c) => `**${countOf(c) ?? 0} documents** expire soon or have expired.`),

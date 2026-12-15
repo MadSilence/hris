@@ -1,0 +1,143 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { FilterChip } from "@/components/ui/FilterChip";
+import { SearchBox } from "@/components/ui/SearchBox";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { showActionError } from "@/lib/errors/errorToast";
+import { useDisplayLocale, useShortDates } from "@/lib/date";
+import type { SendingRow } from "@/models/forms";
+import { closeSendingAction, reopenSendingAction } from "../actions";
+import { useInvalidateForms, useSendings } from "../hooks";
+import { SentRow } from "./SentRow";
+import { filterSendings, groupByMonth, isOpen, statusOf, type SentFilter } from "./sentRows";
+
+export const sendingHref = (id: string) => `/forms/sent/${id}`;
+
+/** Every sending, by the month it went out; a row opens its answers. */
+export function SentContainer() {
+  const t = useTranslations("forms");
+  const router = useRouter();
+  const locale = useDisplayLocale();
+  const dates = useShortDates();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<SentFilter>("ALL");
+
+  const { data, isLoading, error, refetch } = useSendings();
+  const invalidate = useInvalidateForms();
+  const canEdit = useCanAccess("FORMS.FORM", "EDIT");
+
+  const all = useMemo(() => data ?? [], [data]);
+  const openCount = all.filter(isOpen).length;
+  const groups = useMemo(() => groupByMonth(filterSendings(all, filter, query)), [all, filter, query]);
+  const today = new Date();
+
+  // Russian writes the month in lower case on its own; a heading starts with a capital.
+  const monthTitle = (month: string) => {
+    const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  };
+  const nameOf = (row: SendingRow) =>
+    row.repeated
+      ? t("sendingName", {
+          name: row.name,
+          month: new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(row.sentAt)),
+        })
+      : row.name;
+  const formatDate = (iso: string, weekday = false) => dates.date(iso, { weekday });
+
+  const remind = (row: SendingRow) =>
+    void holdWithUndo({
+      kind: "FORM_REMIND",
+      targetId: row.id,
+      message:
+        row.to === "PERSON" && row.person
+          ? t("sent.remindedOne", { name: row.person.name.split(/\s+/)[0] })
+          : t("sent.remindedMany", { count: row.remindable }),
+      invalidate,
+    });
+
+  const close = async (row: SendingRow) => {
+    const res = await closeSendingAction(row.id);
+    if (res.status !== ActionStatus.SUCCESS) {
+      showActionError(res);
+      return;
+    }
+    await invalidate();
+    showUndoToast({
+      message: t("sent.closedToast", { name: nameOf(row) }),
+      onUndo: async () => {
+        const back = await reopenSendingAction(row.id);
+        if (back.status !== ActionStatus.SUCCESS) showActionError(back);
+        await invalidate();
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox searchIn={{ name: t("layout.tabs.sent").toLocaleLowerCase() }} value={query} onChange={setQuery} className="mr-1" />
+        <FilterChip selected={filter === "ALL"} tone="accent" onClick={() => setFilter("ALL")}>
+          {t("page.all")}
+        </FilterChip>
+        <FilterChip selected={filter === "OPEN"} tone="accent" count={openCount} onClick={() => setFilter("OPEN")}>
+          {t("sent.open")}
+        </FilterChip>
+        <FilterChip selected={filter === "CLOSED"} tone="accent" count={all.length - openCount} onClick={() => setFilter("CLOSED")}>
+          {t("sent.closed")}
+        </FilterChip>
+      </div>
+
+      {error ? (
+        <ErrorState error={error} title={t("sent.error")} onRetry={() => void refetch()} />
+      ) : isLoading ? (
+        <ul className="space-y-1" aria-busy="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <li key={i} className="flex h-14 items-center gap-4 border-b border-divider px-2">
+              <div className="size-8 shimmer rounded-tag bg-mist" />
+              <div className="h-4 w-48 shimmer rounded-tag bg-mist" />
+              <div className="ml-auto h-3 w-28 shimmer rounded-tag bg-mist" />
+            </li>
+          ))}
+        </ul>
+      ) : all.length === 0 ? (
+        <EmptyState scene="forms" title={t("sent.empty.title")} description={t("sent.empty.description")} />
+      ) : groups.length === 0 ? (
+        query.trim() ? (
+          <NoResults title={t("sent.noResults.title", { query: query.trim() })} hint={t("sent.noResults.description")} />
+        ) : (
+          <NoResults title={t("sent.noResults.filterTitle")} hint={t("sent.noResults.filterDescription")} />
+        )
+      ) : (
+        groups.map((group) => (
+          <section key={group.month} className="space-y-2">
+            <h2 className="text-section-title text-primary">{monthTitle(group.month)}</h2>
+            <ul>
+              {group.rows.map((row) => (
+                <SentRow
+                  key={row.id}
+                  row={row}
+                  name={nameOf(row)}
+                  status={statusOf(row, today)}
+                  formatDate={formatDate}
+                  canEdit={canEdit}
+                  onOpen={() => router.push(sendingHref(row.id))}
+                  onRemind={() => remind(row)}
+                  onClose={() => void close(row)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
+  );
+}

@@ -156,6 +156,40 @@ describe("ReportWindow", () => {
     expect(onSaveCopy).toHaveBeenCalled();
   });
 
+  it("keeps the quick changes hidden at rest and out while the view is changed", () => {
+    const { unmount } = renderWindow({ quick: <button type="button">Split by department</button> });
+    const quick = document.querySelector("[data-slot='report-quick']");
+    expect(quick?.closest("[data-slot='report-window-header']")).not.toBeNull();
+    expect(quick).toHaveClass("hidden", "group-hover/header:block", "group-focus-within/header:block", "pointer-coarse:block");
+    unmount();
+    renderWindow({ quick: <button type="button">Split by department</button>, quickPinned: true });
+    expect(document.querySelector("[data-slot='report-quick']")).not.toHaveClass("hidden");
+  });
+
+  it("writes the people's part and days late in the table: one row per person", () => {
+    const result = {
+      shape: "AGGREGATE" as const,
+      columns: [
+        { key: "lifecycle:doer", label: "Who does it", kind: "DIMENSION" as const, type: "REF" },
+        { key: "overdue_tasks", label: "Overdue tasks", kind: "MEASURE" as const, type: "NUMBER" },
+        { key: "max_days_overdue", label: "Oldest overdue, days", kind: "MEASURE" as const, type: "NUMBER" },
+      ],
+      rows: [
+        { key: ["u1"], dimensions: [{ value: "u1", label: "John Lee", detail: ["LINE_MANAGER"] }], values: { overdue_tasks: 8, max_days_overdue: 12 }, people: 3 },
+        { key: ["u2"], dimensions: [{ value: "u2", label: "Mia Clark", detail: ["ONBOARDING_MANAGER"] }], values: { overdue_tasks: 6, max_days_overdue: 1 }, people: 2 },
+      ],
+      totals: { values: { overdue_tasks: 14, max_days_overdue: 12 }, people: 5 },
+    };
+    renderWindow({ body: chartBody(result) });
+    const table = document.querySelector("[data-slot='report-window-table']") as HTMLElement;
+    expect(within(table).getByText("Who does it")).toBeInTheDocument();
+    expect(within(table).getByText("Oldest")).toBeInTheDocument();
+    expect(within(table).getByText("· Manager")).toHaveClass("text-secondary");
+    expect(within(table).getByText("12 days")).toBeInTheDocument();
+    expect(within(table).getByText("1 day")).toBeInTheDocument();
+    expect(within(table).queryByText("Share")).not.toBeInTheDocument();
+  });
+
   it("writes the engine's lines under the header", () => {
     renderWindow({
       notes: [

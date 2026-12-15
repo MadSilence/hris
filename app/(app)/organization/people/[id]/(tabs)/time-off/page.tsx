@@ -12,9 +12,9 @@ export default function TimeOffPage() {
 
   return (
     <ProfileCapabilityGate userId={userId} resource="PEOPLE.TIME_OFF">
-      {/* The profile shell clips. On a narrow window the tab scrolls here; on a wide one it is one working view that
+      {/* The profile shell clips. On a narrow page the tab scrolls here; on a wide one it is one working view that
           fits the window, 40 above its bottom — only its inner parts scroll. */}
-      <div className="h-full w-full overflow-y-auto pb-2 lg:overflow-hidden panel-open:max-[1400px]:overflow-y-auto!">
+      <div className="h-full w-full overflow-y-auto pb-2 @min-[700px]/page:overflow-hidden">
         <UserTimeOffCalendar userId={userId}/>
       </div>
     </ProfileCapabilityGate>

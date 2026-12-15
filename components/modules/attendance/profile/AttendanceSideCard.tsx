@@ -16,6 +16,24 @@ import { TimeRanges, rangeError, rangesMinutes, type TimeRange } from "./TimeRan
 
 type T = ReturnType<typeof useTranslations<"attendance">>;
 
+/** What the form says about time going past a day's norm: a title for one day, lines for several. */
+export type LogNotice = { title?: string; lines: string[] } | null;
+
+/** The quiet block over the form's buttons: the time is logged whatever it says. */
+const NoticeBlock: FC<{ notice: LogNotice }> = ({ notice }) =>
+  notice ? (
+    <div className="flex flex-col gap-0.5 rounded-tint bg-subtle p-3.5" role="status">
+      {notice.title && <span className="text-body font-semibold text-primary">{notice.title}</span>}
+      {notice.lines.map((line) => (
+        <span key={line} className="text-label font-normal text-secondary">{line}</span>
+      ))}
+    </div>
+  ) : null;
+
+/** "Log 4 hours" for whole hours, "Log 9:30 hours" otherwise. */
+const logLabel = (minutes: number, t: T): string =>
+  minutes % 60 === 0 ? t("tab.form.log", { hours: hoursWords(minutes, t) }) : t("tab.form.logTime", { time: formatMinutes(minutes) });
+
 /** "104 hours" for whole hours, "7:30" otherwise — how a count of time is said on a button or a toast. */
 export const hoursWords = (minutes: number, t: T): string =>
   minutes % 60 === 0 ? t("tab.hoursCount", { count: minutes / 60 }) : formatMinutes(minutes);
@@ -120,7 +138,7 @@ export const SummaryFace: FC<{
 }> = ({ canLog, loggedMinutes, expectedMinutes, missingDays, overtimeMinutes, schedule, nextSchedule, loading, onLog }) => {
   const t = useTranslations("attendance");
   const dates = useShortDates();
-  const share = expectedMinutes > 0 ? Math.min(1, loggedMinutes / expectedMinutes) : 0;
+  const share = !loading && expectedMinutes > 0 ? Math.min(1, loggedMinutes / expectedMinutes) : 0;
   return (
     <Shell>
       {canLog && (
@@ -143,7 +161,9 @@ export const SummaryFace: FC<{
           <span className="block h-full rounded-pill bg-accent" style={{ width: `${share * 100}%` }} />
         </span>
       </div>
-      {(missingDays > 0 || overtimeMinutes > 0) && (
+      {loading ? (
+        <span className="shimmer h-4 w-40 rounded-control" />
+      ) : (missingDays > 0 || overtimeMinutes > 0) && (
         <div className="flex flex-col gap-1.5">
           {missingDays > 0 && (
             <span className="flex items-center gap-2 text-body text-primary">
@@ -207,7 +227,7 @@ export const DayFace: FC<{
               {entry.description && <span className="truncate text-label font-normal text-secondary">{entry.description}</span>}
               {/* Somebody else wrote it; a writer since deleted is still somebody else, unnamed. */}
               {entry.loggedBy && entry.loggedBy.id !== entry.userId && (
-                <span className="truncate text-hint text-tertiary">
+                <span className="truncate text-label font-normal text-tertiary">
                   {t("log.loggedBy", { name: entry.loggedBy.fullName ?? t("log.loggedByUnknown") })}
                 </span>
               )}
@@ -262,7 +282,7 @@ export const LogFace: FC<{
   onRanges: (ranges: TimeRange[]) => void;
   note: string;
   onNote: (note: string) => void;
-  notice: string | null;
+  notice: LogNotice;
   /** The picked days that already hold time, and whether the write replaces it. */
   hasHours: AttendanceLogDay[];
   replace: boolean;
@@ -305,7 +325,9 @@ export const LogFace: FC<{
         <Head
           label={t("log.logTitle")}
           title={title}
-          sub={t(offDays ? "tab.form.days" : "tab.form.workingDays", { count: dates.length })}
+          sub={offDays && dates.length === 1
+            ? t("tab.form.notWorkingDay")
+            : t(offDays ? "tab.form.days" : "tab.form.workingDays", { count: dates.length })}
           onClose={onCancel}
           closeLabel={tCommon("actions.close")}
         />
@@ -325,13 +347,11 @@ export const LogFace: FC<{
           <p key={line} className="text-label font-normal text-secondary">{line}</p>
         ))}
         <HasHours days={hasHours} replace={replace} onReplace={onReplace} replaceLine={spans ? t("tab.form.replaceLine", { spans }) : null} />
-        {notice && (
-          <p className="rounded-control bg-status-pending-bg px-3 py-2 text-label font-normal text-status-pending-text" role="status">{notice}</p>
-        )}
+        <NoticeBlock notice={notice} />
         <FormError message={formLine(error, true)} />
         <div className="flex flex-col gap-2">
           <Button type="submit" className="w-full" loading={busy} disabled={written === 0}>
-            {total ? t("tab.form.log", { hours: hoursWords(total, t) }) : t("log.logTitle")}
+            {total ? logLabel(total, t) : t("log.logTitle")}
           </Button>
           <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>{tCommon("actions.cancel")}</Button>
         </div>
@@ -448,7 +468,7 @@ export const EditFace: FC<{
   onRange: (range: TimeRange) => void;
   note: string;
   onNote: (note: string) => void;
-  notice: string | null;
+  notice: LogNotice;
   error: FormRefusal;
   busy: boolean;
   onSave: () => void;
@@ -489,9 +509,7 @@ export const EditFace: FC<{
           <Label htmlFor="attendance-edit-note">{t("log.note")}<OptionalMark /></Label>
           <Textarea id="attendance-edit-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
         </div>
-        {notice && (
-          <p className="rounded-control bg-status-pending-bg px-3 py-2 text-label font-normal text-status-pending-text" role="status">{notice}</p>
-        )}
+        <NoticeBlock notice={notice} />
         <FormError message={formLine(error, true)} />
         <div className="flex gap-2">
           <Button type="button" variant="secondary" className="flex-1" onClick={onCancel}>{tCommon("actions.cancel")}</Button>

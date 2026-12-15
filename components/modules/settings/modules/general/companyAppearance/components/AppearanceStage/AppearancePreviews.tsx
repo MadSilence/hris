@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight02Icon, ArrowUp02Icon, Calendar03Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, ArrowUp02Icon, Calendar03Icon, AiMagicIcon } from "@hugeicons/core-free-icons";
 
 import { NoddoWordmark } from "@/components/brand";
 import { buttonVariants } from "@/components/desact/button";
@@ -228,7 +228,7 @@ export function AppPreview({ companyName, logoUrl, background, address, viewerNa
                 </h2>
               </div>
               <span className="flex h-12 w-[462px] shrink-0 items-center gap-2.5 rounded-ai-box bg-card pr-2 pl-4.5 shadow-ai-box">
-                <Icon icon={SparklesIcon} size="md" className="shrink-0 text-accent" />
+                <Icon icon={AiMagicIcon} size="md" className="shrink-0 text-accent" />
                 <span className="flex-1 truncate text-card-title font-normal text-tertiary">{tHome("ai.placeholder")}</span>
                 <span className="rounded-pill border border-field px-2.5 text-hint font-medium text-secondary">{tHome("ai.chips.requestTimeOff")}</span>
                 <span className="flex size-9 items-center justify-center rounded-tint bg-accent text-on-accent">

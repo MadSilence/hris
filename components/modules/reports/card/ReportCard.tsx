@@ -48,7 +48,7 @@ export type ReportCardProps = {
   className?: string;
 };
 
-/** A name of up to two lines, then "…" — and only then its whole text in the light tooltip. */
+/** A name on one line, cut with "…" — and only then its whole text in the light tooltip. */
 const CardTitle: React.FC<{ text: string }> = ({ text }) => {
   const ref = React.useRef<HTMLSpanElement>(null);
   const [open, setOpen] = React.useState(false);
@@ -57,11 +57,11 @@ const CardTitle: React.FC<{ text: string }> = ({ text }) => {
       open={open}
       onOpenChange={(next) => {
         const el = ref.current;
-        setOpen(next && Boolean(el && el.scrollHeight > el.clientHeight + 0.5));
+        setOpen(next && Boolean(el && el.scrollWidth > el.clientWidth + 0.5));
       }}
     >
       <TooltipTrigger asChild>
-        <span ref={ref} className="line-clamp-2 text-report-title text-primary">
+        <span ref={ref} className="truncate text-report-title text-primary">
           {text}
         </span>
       </TooltipTrigger>

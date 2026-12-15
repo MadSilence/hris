@@ -37,7 +37,7 @@ const YearAgoCaption: React.FC<{ figure: ReportOverviewFigure | undefined; id: R
         ? t("points", { delta })
         : t("count", { delta });
   const down = change.second === null && change.first < 0;
-  return <span className={cn("text-hint whitespace-nowrap", down ? "text-chart-down" : "text-tertiary")}>{text}</span>;
+  return <span className={cn("max-w-full truncate text-hint", down ? "text-chart-down" : "text-tertiary")}>{text}</span>;
 };
 
 const NumberCell: React.FC<{ figure: ReportOverviewFigure | undefined; id: ReportOverviewNumber; countedOn: string | null; loading: boolean }> = ({
@@ -65,8 +65,8 @@ const NumberCell: React.FC<{ figure: ReportOverviewFigure | undefined; id: Repor
       {loading ? (
         <Skeleton className="h-10 w-24" />
       ) : (
-        <span className="flex items-baseline gap-2 panel-open:flex-col panel-open:items-start panel-open:gap-0">
-          <span className="text-report-plaque text-primary">
+        <span className="flex min-w-0 flex-col items-start @min-[1024px]:flex-row @min-[1024px]:items-baseline @min-[1024px]:gap-2">
+          <span className="text-report-plaque whitespace-nowrap text-primary">
             {first === null ? "—" : write(first)}
             {second !== null ? <span className="text-deck-line text-tertiary">{t("slash", { value: write(second) })}</span> : null}
           </span>
@@ -145,7 +145,8 @@ const NumbersMenu: React.FC<{
 
 /**
  * The plaque over Overview: four numbers in a row with hairlines between, the Live date and the menu that picks them.
- * The numbers are the server's, counted once a day. Beside noddo's panel the date goes.
+ * The numbers are the server's, counted once a day. The plaque picks its form by its own width: where four numbers
+ * with their changes beside them do not fit, each change goes under its value and the date goes.
  */
 export const ReportNumbers: React.FC = () => {
   const t = useTranslations("reports.numbers");
@@ -160,7 +161,7 @@ export const ReportNumbers: React.FC = () => {
   return (
     <section
       aria-label={t("title")}
-      className="flex items-center gap-6 rounded-report bg-card py-4 pr-4 pl-6 shadow-report"
+      className="@container flex items-center gap-6 rounded-report bg-card py-4 pr-4 pl-6 shadow-report"
     >
       {chosen.map((id, i) => (
         <React.Fragment key={id}>
@@ -170,7 +171,7 @@ export const ReportNumbers: React.FC = () => {
       ))}
       <span className="ml-auto flex shrink-0 items-center gap-2">
         {countedOn ? (
-          <span className="inline-flex items-center gap-2 text-hint text-tertiary panel-open:hidden">
+          <span className="hidden items-center gap-2 text-hint text-tertiary @min-[1024px]:inline-flex">
             <span aria-hidden className="size-2 rounded-pill bg-status-approved-fill ring-4 ring-status-approved-bg" />
             {t("today", { date: dates.date(isoToDate(countedOn)) })}
           </span>

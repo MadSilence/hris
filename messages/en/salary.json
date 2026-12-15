@@ -1,4 +1,8 @@
 {
+  "trend": {
+    "up": "Up",
+    "down": "Down"
+  },
   "amounts": {
     "hide": "Hide amounts",
     "show": "Show amounts"
@@ -28,6 +32,13 @@
     "lastChange": "· last change",
     "scheduledOn": "{amount} from {date}",
     "scheduled": "· scheduled",
+    "scheduledCount": "{count, plural, one {# scheduled} other {# scheduled}}",
+    "nextScheduled": "· next {amount} from {date}",
+    "scheduledFrom": "from {date}",
+    "scheduledPercent": "{percent} from {amount}",
+    "scheduledListMenu": "Scheduled changes",
+    "editThis": "Edit",
+    "cancelThis": "Cancel this change",
     "newCurrency": "New currency",
     "scheduledMenu": "Scheduled change",
     "editScheduled": "Edit scheduled change",
@@ -45,6 +56,7 @@
   "onTop": {
     "title": "On top of salary",
     "add": "Add",
+    "onceOn": "once on {date}",
     "actions": "Actions for {name}",
     "edit": "Edit",
     "remove": "Remove",
@@ -101,10 +113,10 @@
     "all": "All",
     "now": "Now",
     "scheduledPoint": "{amount} scheduled · {percent}",
+    "scheduledPointPlain": "{amount} scheduled",
     "tooltipAmount": "{amount} a month",
     "tooltipHourly": "{amount} an hour",
-    "tooltipChange": "↑ {percent} from {amount}",
-    "tooltipCut": "↓ {percent} from {amount}",
+    "tooltipChange": "{percent} from {amount}",
     "chartLabel": "Salary history: {from} to {to}"
   },
   "empty": {
@@ -150,7 +162,6 @@
     "infoScheduled": "Scheduled for {date}. Until then {name} keeps {current}.",
     "infoNewCurrency": "{name} is paid in {currency} from {date}. Until then {name} keeps {current}.",
     "infoFirst": "{name}’s salary is {amount} from {date}.",
-    "replaces": "This replaces the change to {amount} scheduled for {date}.",
     "cancel": "Cancel",
     "save": "Save",
     "schedule": "Schedule the change",
@@ -286,5 +297,13 @@
     "noAccess": "Not available to you",
     "noAccessDescription": "Ask an admin of your company for access.",
     "exported": "Export ready"
+  },
+  "settings": {
+    "title": "Salary",
+    "description": "How the company's pay periods run.",
+    "payPeriodStart": "Pay period starts on day",
+    "payPeriodStartHint": "A pay period runs from this day of the month to the day before it in the next month.",
+    "payPeriodStartInvalid": "Enter a day from 1 to 28.",
+    "saved": "Pay period start saved"
   }
 }

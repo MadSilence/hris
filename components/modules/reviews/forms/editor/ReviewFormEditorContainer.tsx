@@ -114,20 +114,20 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
         ? t("editor.gate.unfinished", { count: problemCount })
         : null;
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     // Nothing changed: nothing to send.
-    if (!dirty || saving) return;
+    if (!dirty || saving) return false;
     setSaveError(null);
     setNameError(null);
     if (!draft.name.trim()) {
       setNameError(tCommon("validation.enterName"));
       setTab("questions");
-      return;
+      return false;
     }
     if (problemCount > 0) {
       setShowProblems(true);
       setTab("questions");
-      return;
+      return false;
     }
     setSaving(true);
     try {
@@ -135,12 +135,13 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.fieldErrors?.name) setNameError(res.fieldErrors.name);
         else setSaveError(res.errorMessage ?? t("error.generic"));
-        return;
+        return false;
       }
       adopt(res.data);
       setShowProblems(false);
       await invalidate();
       showSuccess(t("editor.saved"));
+      return true;
     } finally {
       setSaving(false);
     }
@@ -355,12 +356,9 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
 
       <ConfirmCancelModal
         isOpen={guard.pendingHref !== null}
-        title={t("editor.leave.title")}
-        description={t("editor.leave.description")}
-        cancelText={t("editor.leave.stay")}
-        confirmText={t("editor.leave.leave")}
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
+        onSaveAction={save}
       />
     </Tabs>
   );

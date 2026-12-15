@@ -6,6 +6,7 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DeleteProfileModal } from "./modals/DeleteProfileModal";
+import { RehireModal } from "./modals/RehireModal";
 import { useSWRConfig } from "swr";
 import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
@@ -17,7 +18,7 @@ import { WaitingOnYou } from "@/components/modules/organization/modules/profile/
 import Link from "next/link";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { ArrowRight02Icon, Calendar03Icon, Cancel01Icon, HierarchySquare02Icon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, Megaphone01Icon, SquareLock02Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Calendar03Icon, Cancel01Icon, HierarchySquare02Icon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, Megaphone01Icon, SquareLock02Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -27,7 +28,11 @@ import { cn } from "@/lib/cn";
 import { leaveClasses } from "@/lib/theme/leave";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
 import { ManageAccountDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog";
-import { usePersonAbsenceSummary } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
+import {
+  personAbsenceSummaryQueryKey,
+  usePersonAbsenceSummary,
+} from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
+import { useQueryClient } from "@tanstack/react-query";
 import { PROCESS_VISUALS, useProcessSummary } from "@/components/modules/tasks";
 import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey, type AccountPill, type MenuStatus, type NameStatus, type ReturnDays } from "./headerStatus";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
@@ -41,6 +46,7 @@ import {
   announceTerminationAction,
   cancelInviteAction,
   deleteUserAction,
+  rehireAction,
   setActiveAction,
   setInactiveAction,
   terminateUserAction,
@@ -99,6 +105,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [startType, setStartType] = useState<ProcessType | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isRehireOpen, setIsRehireOpen] = useState(false);
   const [isManageAccountOpen, setIsManageAccountOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
@@ -128,6 +135,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Java lists only what this reader may act on, so a reader who may only view gets none.
   const { data: scheduledChanges } = useUserScheduledChanges(userId);
   const invalidateScheduledChanges = useInvalidateUserScheduledChanges();
+  const queryClient = useQueryClient();
 
   const localAvatarUrlRef = useRef<string | null>(null);
 
@@ -269,7 +277,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending;
   // Set to inactive archives without a termination: a person who never worked, or was added by mistake.
   const maySetInactive = canManageProfiles && !isOwnProfile && menuStatus === "active";
-  const maySetActive = canManageProfiles && !isOwnProfile && menuStatus === "inactive";
+  // Somebody who left comes back through Re-hire, whatever the eligible-for-re-hire mark says: a new employment, the
+  // ended one kept. Set to active is only for somebody made inactive without a last day — there is no employment
+  // to close.
+  const mayRehire = canManageProfiles && !isOwnProfile && menuStatus === "inactive";
+  const maySetActive = mayRehire && !user.terminationDate;
   const mayAnnounce = !isOwnProfile && !!heldTermination && rights.includes("MANAGE");
   // Delete is offered for a draft and for an inactive person.
   const mayDelete = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "inactive");
@@ -282,7 +294,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // they do not have and must not set. Your own data is exported from your preferences, not from here.
   const mayChangeOwnPassword = isOwnProfile && !impersonating;
   const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayAnnounce || mayTerminate || maySetInactive ||
-    maySetActive || mayCancelInvitation;
+    maySetActive || mayRehire || mayCancelInvitation;
   // View in org chart is always there, so the menu shows whenever anything else would.
   const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayPreboard || mayOnboard ||
     secondGroup || mayDelete;
@@ -337,11 +349,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </button>
           </PermissionGate>
 
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 panel-open:flex-nowrap panel-open:gap-x-8">
-            {/* Beside the panel the name takes what is left and is the one to cut; the folded facts keep their width. */}
-            <div className="min-w-0 panel-open:flex-1">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
+            {/* On a narrow page the name takes what is left and is the one to cut; the folded facts keep their width. */}
+            <div className="min-w-0 @max-[1000px]/page:flex-1">
               {/* The marks may go under the name there: the 96 avatar sets the height, so the header does not grow. */}
-              <div className="flex min-w-0 items-center gap-3.5 panel-open:flex-wrap panel-open:gap-y-1">
+              <div className="flex min-w-0 items-center gap-3.5 @max-[1000px]/page:flex-wrap @max-[1000px]/page:gap-y-1">
                 <div className="flex min-w-0 items-baseline gap-2">
                   <h1 className={cn("min-w-0 font-heading text-profile-name", isArchived ? "text-secondary" : "text-primary")}>
                     <TruncatedText text={fullName} className="block" />
@@ -355,8 +367,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               {user.jobName && <p className="mt-2 truncate text-profile-job text-secondary">{user.jobName}</p>}
             </div>
 
-            {/* Beside noddo's panel the facts fold into a short list, so the header keeps one line and its height. */}
-            <div className="flex min-w-0 items-center gap-12 panel-open:max-w-[45%] panel-open:flex-none panel-open:flex-col panel-open:items-start panel-open:gap-1.5">
+            {/* On a narrow page the facts fold into a short list, so the header keeps one line and its height. */}
+            <div className="flex min-w-0 items-center gap-12 @max-[1000px]/page:max-w-[45%] @max-[1000px]/page:flex-none @max-[1000px]/page:flex-col @max-[1000px]/page:items-start @max-[1000px]/page:gap-1.5">
               {user.manager && (
                 <HeaderFact
                   label={t("profile.header.manager")}
@@ -494,6 +506,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       onClick={() => setStatusChange("inactive")}
                     >
                       {t("profile.header.setInactive")}
+                    </RowAction>
+                  )}
+                  {mayRehire && (
+                    <RowAction icon={<Icon icon={UserAdd01Icon} size="sm" />} onClick={() => setIsRehireOpen(true)}>
+                      {t("profile.header.rehire")}
                     </RowAction>
                   )}
                   {maySetActive && (
@@ -637,6 +654,24 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
+      {mayRehire && (
+        <RehireModal
+          isOpen={isRehireOpen}
+          user={user}
+          firstName={firstName}
+          onCloseAction={() => setIsRehireOpen(false)}
+          onSubmitAction={async (payload) => {
+            const res = await rehireAction({ userId: user.id, ...payload });
+            if (res.status !== ActionStatus.SUCCESS) {
+              return { message: res.errorMessage ?? t("profile.rehire.failed"), fieldErrors: res.fieldErrors };
+            }
+            showSuccess(t("profile.rehire.done", { name: firstName }));
+            await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
+            return { message: null };
+          }}
+        />
+      )}
+
       <TerminateEmploymentModal
         isOpen={isTerminateOpen}
         userId={user.id}
@@ -655,8 +690,12 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             if (res.status === ActionStatus.SUCCESS) {
               setIsTerminateOpen(false);
               // The termination is a scheduled change: refresh those too, or the header keeps reading "Active" with
-              // no "→ Archived from …".
-              await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
+              // no "→ Archived from …". It also cancels leave past the last day, which the header names.
+              await Promise.all([
+                refreshUser(user.id),
+                invalidateScheduledChanges(user.id),
+                queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(user.id) }),
+              ]);
             } else {
               setLifecycleError(res.errorMessage ?? t("profile.header.terminateFailed"));
             }
@@ -839,16 +878,16 @@ function LifecycleNote({ user, startsShown }: { user: User; startsShown: boolean
   );
 }
 
-/** A fact: a round mark, then the label over the value; beside noddo's panel, a line of the folded list. */
+/** A fact: a round mark, then the label over the value; on a narrow page, a line of the folded list. */
 function HeaderFact({ label, mark, children }: { label: string; mark: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 panel-open:max-w-full">
-      <span className="contents panel-open:hidden">{mark}</span>
-      <div className="min-w-0 panel-open:flex panel-open:items-baseline">
-        <p className="text-hint text-tertiary panel-open:w-[60px] panel-open:shrink-0">{label}</p>
+    <div className="flex min-w-0 items-center gap-3 @max-[1000px]/page:max-w-full">
+      <span className="contents @max-[1000px]/page:hidden">{mark}</span>
+      <div className="min-w-0 @max-[1000px]/page:flex @max-[1000px]/page:items-baseline">
+        <p className="text-hint text-tertiary @max-[1000px]/page:w-[60px] @max-[1000px]/page:shrink-0">{label}</p>
         {/* Label → value 2 for every fact: a link or a tooltip's span inside is a block of the line's height,
             so an inline box no longer sits lower than plain text. */}
-        <div className="mt-0.5 truncate text-body font-medium text-primary panel-open:mt-0 panel-open:min-w-0">{children}</div>
+        <div className="mt-0.5 truncate text-body font-medium text-primary @max-[1000px]/page:mt-0 @max-[1000px]/page:min-w-0">{children}</div>
       </div>
     </div>
   );

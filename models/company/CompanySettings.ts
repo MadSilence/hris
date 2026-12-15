@@ -13,6 +13,10 @@ export type CompanySettings = {
   defaultCurrency?: string | null;
   /** The pay cycle: `MONTHLY`, the only one drawn. */
   payCycle?: string;
+  /** The day of the month a pay period starts on, 1–28. */
+  payPeriodStartDay?: number;
+  /** Attendance as a whole; off, nobody's hours are counted and nothing of it shows. */
+  attendanceEnabled?: boolean;
   /** Sent back by the settings form. 0 while the company has no settings row yet. */
   version?: number;
 };

@@ -161,7 +161,7 @@ describe("RenameAttributeGroupModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
 
     expect(
-      screen.getByRole("heading", { name: /discard changes/i }),
+      screen.getByRole("heading", { name: "Save your changes?" }),
     ).toBeInTheDocument();
   });
 
@@ -184,7 +184,7 @@ describe("RenameAttributeGroupModal", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.queryByRole("heading", { name: /discard changes/i }),
+      screen.queryByRole("heading", { name: "Save your changes?" }),
     ).not.toBeInTheDocument();
   });
 
@@ -198,7 +198,7 @@ describe("RenameAttributeGroupModal", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    fireEvent.click(screen.getByRole("button", { name: /discard/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
 
     expect(onRequestCloseAction).toHaveBeenCalledTimes(1);
   });
@@ -216,7 +216,7 @@ describe("RenameAttributeGroupModal", () => {
     expect(onRequestCloseAction).not.toHaveBeenCalled();
 
     expect(
-      screen.queryByRole("heading", { name: /discard changes/i }),
+      screen.queryByRole("heading", { name: "Save your changes?" }),
     ).not.toBeInTheDocument();
   });
 });

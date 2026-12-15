@@ -263,6 +263,18 @@ describe("Share a report — people", () => {
     expect(screen.getByText("1 person cannot open reports at all")).toBeInTheDocument();
   });
 
+  it("says under a person who sees less that they get only the totals, and nothing under a team", () => {
+    state.shares = [
+      shareOf({ id: "s1", seesLess: null }),
+      shareOf({ id: "s2", granteeType: "PERSON", granteeId: "u2", granteeName: "John Smith", firstName: "John", seesLess: true }),
+      shareOf({ id: "s3", granteeType: "PERSON", granteeId: "u3", granteeName: "Ann Lee", firstName: "Ann", seesLess: false }),
+    ];
+    renderDialog();
+    const notes = document.querySelectorAll("[data-slot='share-grantee-note']");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toHaveTextContent("John won’t see who is behind the numbers, only the totals.");
+  });
+
   it("shows no people part to someone who is not the owner", () => {
     state.report = reportOf({ level: "EDIT" });
     renderDialog();

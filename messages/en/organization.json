@@ -16,11 +16,6 @@
       "title": "{tab} is not available yet",
       "description": "We’re building it — nothing to set up yet."
     },
-    "leaveGuard": {
-      "title": "Leave without saving?",
-      "description": "You have unsaved changes on this tab. Leaving now discards them.",
-      "confirm": "Leave without saving"
-    },
     "loadFailed": "Failed to load",
     "fields": {
       "selectPlaceholder": "Select…",
@@ -66,6 +61,36 @@
       "other": "Other",
       "automationRuns": "Flow runs",
       "edit": "Edit {name}"
+    },
+    "rehire": {
+      "title": "Re-hire {name}",
+      "description": "A new employment starts. The earlier one stays in their history.",
+      "startDate": "Start date",
+      "probationEnd": "Probation end",
+      "pickDate": "Pick a date",
+      "employmentType": "Employment type",
+      "legalEntity": "Legal entity",
+      "job": "Job",
+      "level": "Level",
+      "department": "Department",
+      "team": "Team",
+      "office": "Office",
+      "manager": "Manager",
+      "submit": "Re-hire",
+      "startDateRequired": "Pick a start date.",
+      "done": "{name} is re-hired.",
+      "failed": "Could not re-hire. Try again."
+    },
+    "employments": {
+      "title": "Earlier employments",
+      "columns": {
+        "dates": "Dates",
+        "position": "Position",
+        "department": "Department",
+        "manager": "Manager",
+        "ended": "How it ended"
+      },
+      "period": "{from} – {to}"
     },
     "positionHistory": {
       "title": "Position history",
@@ -124,6 +149,7 @@
       "team": "Team",
       "setInactive": "Set to inactive",
       "setActive": "Set to active",
+      "rehire": "Re-hire",
       "setInactiveHint": "You can delete a profile once it’s inactive.",
       "cancelInvitation": "Cancel invitation",
       "announceTermination": "Announce termination",
@@ -745,7 +771,7 @@
       "findMe": "Find me",
       "findMeHint": "Go to your card.",
       "fit": "Fit to screen",
-      "fitHint": "See the whole company at once.",
+      "fitHint": "The top two levels; the map shows the rest.",
       "edit": "Edit reporting lines",
       "editHint": "Drag people to change who they report to."
     },
@@ -758,7 +784,7 @@
     "you": "You",
     "node": {
       "noJobTitle": "No job title yet",
-      "expand": "{count, plural, one {Expand # report} other {Expand # reports}}",
+      "expand": "{count, plural, one {Open the branch of # person} other {Open the branch of # people}}",
       "collapse": "Collapse",
       "drag": "Drag {name} onto their new manager"
     },

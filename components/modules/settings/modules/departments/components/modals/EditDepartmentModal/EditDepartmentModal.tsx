@@ -183,6 +183,8 @@ export function EditDepartmentModal({ open, onClose, department, parentOptions }
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => formik.handleSubmit()}
+        changedName={department.name}
         isOpen={confirmDiscardOpen}
         onCancelAction={() => setConfirmDiscardOpen(false)}
         onConfirmAction={() => {

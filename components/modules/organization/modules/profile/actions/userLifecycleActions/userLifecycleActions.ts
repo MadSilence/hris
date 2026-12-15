@@ -4,6 +4,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { InviteStateDTO, InviteUserPayload, TerminatePayload } from "@/api/modules/users/clients/hrisApiUsersClient";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { hrisEmploymentsService } from "@/api/modules/users/modules/employments/services";
+import type { RehirePayload } from "@/models/user/Employment";
 
 /** Invite now, or on `sendOn`. `fieldErrors.email` comes back when the person has no address. */
 export async function inviteUserAction(
@@ -93,6 +95,16 @@ export async function setActiveAction(submission: { userId: string }): Promise<A
     return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.setActive(submission.userId) };
   } catch (error) {
     return toActionError(error, "setActiveAction");
+  }
+}
+
+/** *Re-hire*: the ended employment goes to the history and a new one starts. `fieldErrors.startDate` without a date. */
+export async function rehireAction(submission: { userId: string } & RehirePayload): Promise<ActionResult<void>> {
+  try {
+    const { userId, ...payload } = submission;
+    return { status: ActionStatus.SUCCESS, data: await hrisEmploymentsService.rehire(userId, payload) };
+  } catch (error) {
+    return toActionError(error, "rehireAction");
   }
 }
 

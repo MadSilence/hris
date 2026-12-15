@@ -58,6 +58,10 @@ export const EditAttributeModal: FC<EditAttributeModalProps> = ({
     },
   });
   const requestClose = discard.requestClose;
+  const save = async () => {
+    if (!attribute) return false;
+    return (await onSaveAction(attribute.id, draftRef.current)) !== false;
+  };
 
   return (
     <>
@@ -101,10 +105,7 @@ export const EditAttributeModal: FC<EditAttributeModalProps> = ({
                 draftRef.current = patch;
               }}
               onSave={async () => {
-                const saved = await onSaveAction(attribute.id, draftRef.current);
-                if (saved === false) return;
-                draftRef.current = {};
-                onRequestCloseAction();
+                if (await save()) discard.confirmProps.onConfirmAction();
               }}
               onCancel={requestClose}
               onDirtyChange={setIsDirty}
@@ -113,7 +114,7 @@ export const EditAttributeModal: FC<EditAttributeModalProps> = ({
         </DialogContent>
       </Dialog>
 
-      <ConfirmCancelModal {...discard.confirmProps} />
+      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={save} changedName={attribute?.name} />
     </>
   );
 };

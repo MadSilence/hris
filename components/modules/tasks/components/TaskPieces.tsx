@@ -8,6 +8,7 @@ import {
   FlashIcon,
   Home03Icon,
   HourglassIcon,
+  LockKeyIcon,
   Logout03Icon,
   Note01Icon,
   SignatureIcon,
@@ -44,6 +45,7 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   APPROVAL: UserCheck01Icon,
   REVIEW: CheckListIcon,
   AUTOMATION: FlashIcon,
+  RETENTION: LockKeyIcon,
 };
 
 /** Where a task comes from in words; null for a hand-made task. */

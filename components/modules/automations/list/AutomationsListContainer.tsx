@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AiMagicIcon, Archive02Icon, Cancel01Icon, FlashIcon, GridViewIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, FlashIcon, GridViewIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
@@ -42,7 +42,6 @@ import type { LocalAgent } from "@/components/modules/assistant";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { ChangeOwnerDialog } from "./dialogs/ChangeOwnerDialog";
 import { ListConfirmDialog } from "./dialogs/ListConfirmDialog";
-import { useCount } from "./format";
 import {
   agentMatchesStatus,
   automationsHref,
@@ -96,7 +95,9 @@ export const AutomationsListContainer: React.FC<{
   const [prompt, setPrompt] = React.useState("");
 
   const query = useAutomations(showArchived);
-  const archivedCount = useArchivedAutomationsCount();
+  const companyArchived = useArchivedAutomationsCount();
+  // Mine counts only the reader's own archive, so it needs the archived cards themselves.
+  const archivedList = useAutomations(true, scope === "mine");
 
   const duplicate = useAutomationMutation(duplicateAutomationAction);
   const archive = useAutomationMutation(archiveAutomationAction);
@@ -108,6 +109,8 @@ export const AutomationsListContainer: React.FC<{
   const takeOver = useAutomationMutation(takeOverAutomationAction);
 
   const { user: viewer } = useCurrentUser();
+  const archivedCount =
+    scope === "mine" ? inScope(archivedList.data ?? [], scope, viewer?.id).length : (companyArchived.data ?? 0);
   const automations = React.useMemo(() => inScope(query.data ?? [], scope, viewer?.id), [query.data, scope, viewer?.id]);
   const shown = React.useMemo(() => filterAutomations(automations, filters, firstId), [automations, filters, firstId]);
   const listedAgents = React.useMemo(() => (scope === "mine" && !showArchived ? agents : []), [scope, showArchived, agents]);
@@ -265,25 +268,25 @@ export const AutomationsListContainer: React.FC<{
 
   const nothingHere = !showArchived && automations.length === 0 && listedAgents.length === 0;
 
-  // Mine is empty while the company has some: no search row, a short invitation, the way to the company's.
-  if (nothingHere && scope === "mine" && companyHasSome && canManage) {
-    return (
-      <EmptyState
-        scene="automations"
-        title={t("mineEmpty.title")}
-        description={t("mineEmpty.description")}
-        action={
-          <Button glyph="add" type="button" onClick={() => onOpenNew(false)}>
-            {t("mineEmpty.create")}
-          </Button>
-        }
-      />
-    );
-  }
+  // Mine is empty while the company has some: no search row, a short invitation, the way to the company's. With
+  // something of the reader's archived the toolbar stays, so the archive can still be reached.
+  const mineEmpty = scope === "mine" && companyHasSome && canManage && (
+    <EmptyState
+      scene="automations"
+      title={t("mineEmpty.title")}
+      description={t("mineEmpty.description")}
+      action={
+        <Button glyph="add" type="button" onClick={() => onOpenNew(false)}>
+          {t("mineEmpty.create")}
+        </Button>
+      }
+    />
+  );
+  if (nothingHere && mineEmpty && !archivedCount) return mineEmpty;
 
   // Nothing at all: no toolbar, because there is nothing to search. With something archived the toolbar stays, so the
   // archive can still be reached.
-  if (nothingHere && !(archivedCount.data ?? 0)) return empty;
+  if (nothingHere && !archivedCount) return empty;
 
   const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL" && filters.status === "ALL";
 
@@ -310,21 +313,19 @@ export const AutomationsListContainer: React.FC<{
             </div>
           )
         }
-        secondary={
-          <ArchivedLink
-            count={archivedCount.data ?? 0}
-            showing={showArchived}
-            onChange={(next) => {
-              setShowArchived(next);
-              setFilters(EMPTY_FILTERS);
-            }}
-          />
-        }
+        archived={{
+          count: archivedCount,
+          showing: showArchived,
+          onChange: (next) => {
+            setShowArchived(next);
+            setFilters(EMPTY_FILTERS);
+          },
+        }}
       />
 
       {shown.length === 0 && shownAgents.length === 0 ? (
         !showArchived && automations.length === 0 && listedAgents.length === 0 && !isFiltered(filters) ? (
-          empty
+          (mineEmpty || empty)
         ) : showArchived && !isFiltered(filters) ? (
           <EmptyState
             scene="archive"
@@ -503,49 +504,3 @@ const ListSkeleton: React.FC = () => (
   </div>
 );
 
-/**
- * The way into the archive at the toolbar's right end: a quiet link with the count; while the archive shows, the
- * accent-muted pill whose × leads back. Absent when nothing is archived, since the view would be empty.
- */
-const ArchivedLink: React.FC<{ count: number; showing: boolean; onChange: (showing: boolean) => void }> = ({
-  count,
-  showing,
-  onChange,
-}) => {
-  const t = useTranslations("automationsList");
-  const format = useCount();
-  // Unarchiving the last one while the archive shows would leave an empty view with the way back gone.
-  React.useEffect(() => {
-    if (count === 0 && showing) onChange(false);
-  }, [count, showing, onChange]);
-
-  if (count === 0) return null;
-  if (showing) {
-    return (
-      <button
-        type="button"
-        aria-pressed
-        aria-label={t("toolbar.backFromArchived")}
-        onClick={() => onChange(false)}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill border border-accent-muted bg-accent-muted px-3 text-label text-accent-text focus-visible:shadow-focus focus-visible:outline-none"
-      >
-        <Icon icon={Archive02Icon} size="sm" />
-        {t("toolbar.archived")}
-        <span className="font-normal tabular-nums">{format(count)}</span>
-        <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
-      </button>
-    );
-  }
-  return (
-    <button
-      type="button"
-      aria-pressed={false}
-      onClick={() => onChange(true)}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 text-label text-secondary hover:text-primary focus-visible:shadow-focus focus-visible:outline-none"
-    >
-      <Icon icon={Archive02Icon} size="sm" />
-      {t("toolbar.archived")}
-      <span className="font-normal text-tertiary tabular-nums">{format(count)}</span>
-    </button>
-  );
-};

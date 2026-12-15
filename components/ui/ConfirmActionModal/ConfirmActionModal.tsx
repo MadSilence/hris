@@ -26,6 +26,8 @@ export const ConfirmActionModal: React.FC<{
   description: React.ReactNode;
   /** The verb on the button: "Archive", "Delete", "Unassign", "Remove", "Duplicate". */
   confirmLabel: string;
+  /** The way out, when the screen names it ("Keep it"); "Cancel" otherwise. */
+  cancelLabel?: string;
   /** Red button and a warning icon. Archive is reversible, so it is not destructive. */
   destructive?: boolean;
   isLoading?: boolean;
@@ -39,6 +41,7 @@ export const ConfirmActionModal: React.FC<{
   title,
   description,
   confirmLabel,
+  cancelLabel,
   destructive = false,
   isLoading = false,
   errorMessage,
@@ -66,7 +69,7 @@ export const ConfirmActionModal: React.FC<{
       <FormError message={errorMessage} />
 
       <AlertDialogFooter>
-        <AlertDialogCancel disabled={isLoading}>{t("actions.cancel")}</AlertDialogCancel>
+        <AlertDialogCancel disabled={isLoading}>{cancelLabel ?? t("actions.cancel")}</AlertDialogCancel>
         <AlertDialogAction
           disabled={isLoading}
           // Kept mounted while the mutation runs; the caller closes it on success.

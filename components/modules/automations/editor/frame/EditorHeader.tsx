@@ -27,7 +27,10 @@ export const NAME_MAX = 60;
 /** Whether what is on screen is saved — shown in edit mode only. "unsaved" is a save that failed. */
 export type SaveState = "saved" | "unsaved" | "saving";
 
-/** The icon tile: a small menu of the icons an automation may wear. */
+/** From the tile's bottom edge to 4 px under the header's line: the header is 64 high, the tile 28, centred. */
+const MENU_OFFSET = 22;
+
+/** The icon tile: a menu of the twelve icons a flow may be given; a retired icon it still has is shown, never offered. */
 const IconMenu: React.FC<{ icon: string | null; trigger: TriggerSpec | null; onPick: (code: AutomationIconCode) => void }> = ({
   icon,
   trigger,
@@ -35,7 +38,8 @@ const IconMenu: React.FC<{ icon: string | null; trigger: TriggerSpec | null; onP
 }) => {
   const t = useTranslations("automationsEditor");
   const [open, setOpen] = React.useState(false);
-  const current = isAutomationIconCode(icon) ? icon : defaultIconFor(trigger);
+  // A retired icon matches no tile, so none reads as picked.
+  const current = icon ? (isAutomationIconCode(icon) ? icon : null) : defaultIconFor(trigger);
   const codes = Object.keys(AUTOMATION_ICONS) as AutomationIconCode[];
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -49,7 +53,7 @@ const IconMenu: React.FC<{ icon: string | null; trigger: TriggerSpec | null; onP
           <AutomationIcon icon={icon} trigger={trigger} size={16} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-2">
+      <PopoverContent align="start" sideOffset={MENU_OFFSET} className="w-auto p-2">
         <div role="radiogroup" aria-label={t("header.icon")} className="grid grid-cols-4 gap-1">
           {codes.map((code) => (
             <button
@@ -63,8 +67,8 @@ const IconMenu: React.FC<{ icon: string | null; trigger: TriggerSpec | null; onP
                 setOpen(false);
               }}
               className={cn(
-                "flex size-9 items-center justify-center rounded-control border outline-none transition-colors duration-(--duration-hover) focus-visible:shadow-focus",
-                current === code ? "border-accent bg-accent-subtle text-accent" : "border-transparent text-secondary hover:bg-subtle",
+                "flex size-9 items-center justify-center rounded-control outline-none transition-colors duration-(--duration-hover) focus-visible:shadow-focus",
+                current === code ? "bg-accent-muted text-accent" : "text-secondary hover:bg-subtle",
               )}
             >
               <Icon icon={AUTOMATION_ICONS[code]} />

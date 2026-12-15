@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import {
   CreateLegalEntityForm,
   CreateLegalEntityFormValues
@@ -31,6 +31,7 @@ export const CreateLegalEntityModal: FC<CreateLegalEntityModalProps> = ({
 }) => {
   const t = useTranslations("structure.legalEntities");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -57,7 +58,7 @@ export const CreateLegalEntityModal: FC<CreateLegalEntityModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent
+        <DialogContent ref={leaveFormRef}
           hideClose
           size="lg"
           className="overflow-hidden p-0"
@@ -82,6 +83,7 @@ export const CreateLegalEntityModal: FC<CreateLegalEntityModalProps> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

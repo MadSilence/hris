@@ -5,7 +5,7 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { CHART_SIZES, leaderIndex, type ChartData, type ChartSize } from "./chartModel";
 import { formatterFor, useNumberFormat } from "./chartFormat";
-import { ChartFigure, ChartTooltip, useCategoryLabel, useChartWidth, type HoverPoint } from "./chartParts";
+import { ChartFigure, ChartTooltip, useCategoryLabel, useChartWidth, useGroupDetail, type HoverPoint } from "./chartParts";
 
 /**
  * Names side by side, from the biggest: name · bar · value, the biggest named group in the accent and the rest grey.
@@ -20,6 +20,7 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
   const format = useNumberFormat();
   const write = formatterFor(format, data);
   const label = useCategoryLabel();
+  const groupDetail = useGroupDetail();
   const { ref, width } = useChartWidth();
   const [hover, setHover] = React.useState<HoverPoint | null>(null);
   const series = data.series[0];
@@ -33,7 +34,7 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
     <div ref={ref} data-chart="BARS" className={cn("relative flex w-full flex-col gap-3", className)} onMouseLeave={() => setHover(null)}>
       {data.total ? (
         <div className="flex items-center gap-3">
-          <span className={cn("shrink-0", labelWidth)} />
+          <span className={cn("min-w-0", labelWidth)} />
           <span className="flex-1" />
           <ChartFigure value={data.total} format={write} className="w-[52px] shrink-0 text-chart-total text-primary" />
         </div>
@@ -42,10 +43,11 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
         const value = series.values[i];
         const share = max > 0 && value.value !== null ? Math.max(0, value.value) / max : 0;
         const name = label(category);
+        const detail = groupDetail(category.detail);
         return (
           <div
             key={category.key}
-            className="flex h-5 items-center gap-3"
+            className={cn("flex items-center gap-3", detail ? "min-h-[34px]" : "h-5")}
             onMouseMove={(e) => {
               const box = e.currentTarget.parentElement?.getBoundingClientRect();
               setHover({
@@ -56,8 +58,16 @@ export const BarsChart: React.FC<{ data: ChartData; size?: ChartSize; className?
               });
             }}
           >
-            <TruncatedText text={name} className={cn("shrink-0 text-label leading-5 font-normal text-secondary", labelWidth)} />
-            <span className="relative h-3 flex-1 overflow-hidden rounded-pill bg-mist">
+            {/* In a narrow card the name gives way and is cut; the bar keeps a width one can still read. */}
+            {detail ? (
+              <span className={cn("flex min-w-0 flex-col", labelWidth)}>
+                <TruncatedText text={name} className="block text-label text-primary" />
+                <TruncatedText text={detail} className="block text-hint text-tertiary" />
+              </span>
+            ) : (
+              <TruncatedText text={name} className={cn("min-w-0 text-label leading-5 font-normal text-secondary", labelWidth)} />
+            )}
+            <span className="relative h-3 min-w-16 flex-1 overflow-hidden rounded-pill bg-mist">
               <span
                 className={cn("absolute inset-y-0 left-0 rounded-pill", i === leader ? "bg-chart-1" : "bg-chart-neutral")}
                 style={{ width: `${share * 100}%` }}

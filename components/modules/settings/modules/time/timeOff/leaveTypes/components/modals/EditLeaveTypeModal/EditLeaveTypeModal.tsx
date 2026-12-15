@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/desact/dialog";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { LeaveTypeForm, type LeaveTypeFormValues } from "../LeaveTypeForm";
 import type { LeaveType } from "@/models/timeOff";
 
@@ -31,6 +31,7 @@ export const EditLeaveTypeModal: FC<Props> = ({
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -55,7 +56,7 @@ export const EditLeaveTypeModal: FC<Props> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose className="overflow-hidden p-0">
+        <DialogContent ref={leaveFormRef} hideClose className="overflow-hidden p-0">
           <DialogHeader className="border-b border-divider bg-subtle/40 px-6 py-5">
             <DialogTitle>{t("leaveTypes.edit.title")}</DialogTitle>
             <DialogDescription>{t("leaveTypes.edit.description")}</DialogDescription>
@@ -79,6 +80,7 @@ export const EditLeaveTypeModal: FC<Props> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

@@ -1,0 +1,137 @@
+{
+  "send": {
+    "title": "Send {name}",
+    "pick": {
+      "title": "Send a form",
+      "search": "Search forms",
+      "emptyTitle": "No forms yet",
+      "emptyLine": "Make a form on the Forms page first.",
+      "noMatch": "No forms match “{query}”",
+      "error": "We couldn’t load the forms"
+    },
+    "to": "To",
+    "addPeople": "Add people",
+    "everyone": "Everyone",
+    "removeEveryone": "Remove Everyone",
+    "filter": "Filter",
+    "clearAll": "Clear all",
+    "count": "{count, plural, one {<b># person</b> gets the form} other {<b># people</b> get the form}}",
+    "noOne": "Nobody matches these choices",
+    "seeWho": "See who",
+    "andMore": "{count, plural, one {and # more} other {and # more}}",
+    "nobody": "Add at least one person",
+    "dueBy": "Due by",
+    "pickDate": "Pick a date",
+    "pastDue": "Pick today or a later day",
+    "message": "Message",
+    "messagePlaceholder": "A few words for the people who get the form",
+    "messageTooLong": "Keep the message under {max} characters",
+    "anonymous": "Anonymous answers",
+    "anonymousHint": "You see the answers, not who gave them.",
+    "submit": "{count, plural, =0 {Send} one {Send to # person} other {Send to # people}}",
+    "sending": "Sending…",
+    "sentMany": "{count, plural, one {Form sent to # person} other {Form sent to # people}}",
+    "sentOne": "Form sent to {name}",
+    "otherForm": "Another form",
+    "seeWhoTitle": "{count, plural, one {# person gets the form} other {# people get the form}}",
+    "seeWhoSearch": "Search people",
+    "seeWhoNoMatch": "Nobody matches “{query}”"
+  },
+  "answers": {
+    "back": "Back to Sent",
+    "anonymous": "Anonymous",
+    "download": "Download",
+    "stats": {
+      "answered": "Answered",
+      "of": "of {count}",
+      "waiting": "Waiting",
+      "people": "{count, plural, one {person} other {people}}",
+      "due": "Due",
+      "noDue": "No due date",
+      "noDueLine": "Open until closed",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "{count, plural, one {In # day} other {In # days}}",
+      "passed": "Passed",
+      "closed": "Closed {date}",
+      "sentTo": "Sent to",
+      "group": "{count, plural, one {# person} other {# people}}",
+      "sentOn": "on {date}"
+    },
+    "tabs": {
+      "summary": "Summary",
+      "people": "People"
+    },
+    "card": {
+      "meta": "{type} · {count, plural, one {# answer} other {# answers}}",
+      "averageOf": "average of {max}",
+      "average": "average",
+      "lowest": "Lowest",
+      "highest": "Highest",
+      "earliest": "Earliest",
+      "latest": "Latest",
+      "seeAll": "{count, plural, one {See # answer} other {See all # answers}}",
+      "seeAllFiles": "{count, plural, one {See # file} other {See all # files}}",
+      "none": "No answers to this question yet",
+      "scaleLabel": "{point}: {count, plural, one {# answer} other {# answers}}"
+    },
+    "people": {
+      "search": "Search",
+      "all": "All",
+      "waiting": "Waiting",
+      "answered": "Answered",
+      "columns": {
+        "person": "Person",
+        "team": "Team",
+        "status": "Status",
+        "answeredOn": "Answered on"
+      },
+      "remind": "Remind",
+      "remindNamed": "Remind {name}",
+      "seeAnswers": "See answers",
+      "seeAnswersNamed": "See the answers of {name}",
+      "noMatch": "Nobody matches “{query}”",
+      "nobody": "Nobody here",
+      "formerPerson": "A former employee"
+    },
+    "person": {
+      "answeredOn": "Answered {date}",
+      "pager": "{index} of {count}",
+      "previous": "Previous person",
+      "next": "Next person",
+      "notAnswered": "Not answered",
+      "anonymousAuthor": "Anonymous"
+    },
+    "empty": {
+      "title": "No answers yet",
+      "description": "Answers show up here as people send them."
+    },
+    "heldBack": {
+      "title": "Answers stay hidden for now",
+      "description": "{minimum, plural, one {This form is anonymous. Answers show up when at least # person has answered.} other {This form is anonymous. Answers show up when at least # people have answered.}} {count, plural, one {# has so far.} other {# have so far.}}"
+    },
+    "error": {
+      "title": "We couldn’t load the answers",
+      "description": "Nothing is lost. Try again in a moment."
+    }
+  },
+  "profile": {
+    "waiting": "Waiting",
+    "answered": "Answered",
+    "due": "Due {date}",
+    "noDue": "No due date",
+    "answeredOn": "Answered {date}",
+    "closed": "Closed {date}",
+    "openForm": "Open form",
+    "seeAnswers": "See the answers to {name}",
+    "empty": {
+      "title": "No forms yet",
+      "other": "Forms you send to {name} show up here, with {pronoun, select, SHE {her} HE {his} other {their}} answers.",
+      "own": "Forms you get show up here, with your answers."
+    },
+    "error": {
+      "title": "We couldn’t load the forms",
+      "description": "Nothing is lost. Try again in a moment."
+    }
+  }
+}

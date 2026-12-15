@@ -33,8 +33,13 @@ export type UserSettingsDTO = {
   reportPins?: string[];
   /** The four numbers on Reports' Overview, in order — the default four unless chosen. */
   reportNumbers?: string[];
-  /** Whether this person's hours are counted — a work schedule of their own in force today. Read only. */
+  /**
+   * Whether this person's hours are counted: Attendance on in the company, a work schedule of their own, and not
+   * switched off for them. Read only.
+   */
   attendanceTracked?: boolean;
+  /** Whether Attendance is on in the company at all. Read only. */
+  attendanceOn?: boolean;
 };
 
 export type UpdateUserSettingsRequest = {

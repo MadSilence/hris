@@ -476,12 +476,22 @@ describe("approvals for somebody else", () => {
       expect(view.href).toBe(requestOnHome("r1"));
     });
 
+    it("a reminder to log hours reads as one, not as a task", () => {
+      const view = presentNotification(
+        notification({ type: "ATTENDANCE_HOURS_REMINDED", params: { userId: "u1", days: ["2026-11-05"], count: 1 } }),
+      );
+
+      expect(view.title).toBe("Log your hours");
+      expect(view.kind).toBe("Reminder");
+    });
+
     it.each([
       ["TASK_COMPLETE", "Send the laptop wasn't marked done", "/tasks"],
       ["AUTOMATION_APPROVAL_APPROVE", "Your approval of Send the laptop wasn't applied", "/tasks"],
       ["HUB_PAGE_UNPUBLISH", "Send the laptop wasn't unpublished", "/hub/manage/pages"],
       ["HUB_REMIND", "The reminder about Send the laptop wasn't sent", "/hub/manage/pages/x1/agreed"],
       ["USER_MANAGER_CHANGE", "Send the laptop's new manager wasn't set", "/organization/chart?person=x1"],
+      ["ATTENDANCE_REMIND", "The reminder to Send the laptop to log hours wasn't sent", "/attendance"],
     ])("%s", (kind, title, href) => {
       const view = presentNotification(
         notification({ type: "HELD_ACTION_FAILED", params: { kind, targetId: "x1", targetName: "Send the laptop", failureCode: "nope" } }),

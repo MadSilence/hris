@@ -1,7 +1,7 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AgentDraft, AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AgentDraft, AnswerBlock, FormDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
@@ -47,6 +47,8 @@ export type LiveWords = {
   agentIntro: string;
   /** The same over a drafted flow. */
   flowIntro: string;
+  /** The same over a drafted form. */
+  formIntro: string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -88,6 +90,7 @@ type ServerEvent =
   | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEventIn }
   | { type: "agent"; agent: AgentDraft }
+  | { type: "formDraft"; form: FormDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -270,6 +273,9 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "agent":
         cards.push({ kind: "agent", id: id(), version: 1, state: "draft", agent: event.agent });
         break;
+      case "formDraft":
+        cards.push({ kind: "formDraft", id: id(), state: "draft", form: event.form });
+        break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
         break;
@@ -283,12 +289,14 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  // A drafted agent is introduced in the product's own sentence: the card under it says the rest.
+  // A drafted agent, flow or form is introduced in the product's own sentence: the card under it says the rest.
   const said = cards.some((c) => c.kind === "agent")
     ? words.agentIntro
     : cards.some((c) => c.kind === "flowDraft")
       ? words.flowIntro
-      : text.trim();
+      : cards.some((c) => c.kind === "formDraft")
+        ? words.formIntro
+        : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),

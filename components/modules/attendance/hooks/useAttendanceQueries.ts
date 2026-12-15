@@ -4,6 +4,9 @@ import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@t
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
   AttendanceCapabilities,
+  AttendanceExportPreview,
+  AttendanceExportRequest,
+  AttendanceNotLogging,
   AttendanceLog,
   AttendanceMyWeek,
   AttendancePayPeriod,
@@ -114,6 +117,35 @@ export const useWorkSchedules = (userId: string | null, enabled = true) => {
     queryKey: attendanceQueryKeys.workSchedules(userId ?? ""),
     queryFn: () => internalApiClient.get<WorkSchedule[]>(`/attendance/users/${userId}/work-schedules`),
     enabled: Boolean(userId) && enabled,
+  });
+};
+
+/** The export file's first rows and its size, as the server will write it. */
+export const useAttendanceExportPreview = (
+  params: AttendancePeriod & { q: string; filters: FilterDTO[] },
+  enabled: boolean,
+) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<AttendanceExportPreview>({
+    queryKey: attendanceQueryKeys.exportPreview(params),
+    queryFn: () => internalApiClient.post<AttendanceExportPreview>("/attendance/export/preview", {
+      from: params.from,
+      to: params.to,
+      expectedUntil: params.expectedUntil ?? null,
+      q: params.q.trim().length >= 2 ? params.q.trim() : null,
+      filters: params.filters.length ? params.filters : null,
+    } satisfies AttendanceExportRequest),
+    enabled,
+  });
+};
+
+/** The people whose hours are not counted — Settings › Attendance. */
+export const useAttendanceNotLogging = (enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<AttendanceNotLogging[]>({
+    queryKey: attendanceQueryKeys.notLogging,
+    queryFn: () => internalApiClient.get<AttendanceNotLogging[]>("/attendance/not-logging"),
+    enabled,
   });
 };
 

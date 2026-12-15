@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, ArrowLeft01Icon, LeftToRightListBulletIcon, Tick02Icon, TimelineIcon, ViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -39,6 +40,7 @@ import {
   draftToWrite,
   laneIdOf,
   newItemKey,
+  rememberKeys,
   removeItem,
   removeWait,
   sameDraft,
@@ -46,6 +48,7 @@ import {
   type Lane,
   type TemplateDraft,
 } from "./draft";
+import { keepDraftForNewForm, NewFormContext, takeDraftBack } from "./newFormReturn";
 import type { CanvasCommand } from "./keyboard";
 import { buildAxis, layoutTemplate, shiftDays, timingForColumn } from "./timeAxis";
 import { TemplateCanvas } from "./TemplateCanvas";
@@ -89,6 +92,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
   const { data: template, isLoading, error } = useLifecycleTemplate(templateId);
   const invalidate = useInvalidateLifecycle();
   const narrow = useIsMobile();
+  const router = useRouter();
 
   const [baseline, setBaseline] = useState<TemplateDraft | null>(null);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
@@ -119,9 +123,24 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
     if (!template || baseline) return;
     const loaded = draftFromTemplate(template);
     setBaseline(loaded);
-    setDraft(loaded);
     setVersion(template.version);
-  }, [template, baseline]);
+    // Back from writing a questionnaire task's new form: the draft as it was left, the form picked, the task open.
+    const back = takeDraftBack(templateId, window.location.search);
+    if (!back) {
+      setDraft(loaded);
+      return;
+    }
+    rememberKeys(back.draft.items);
+    setDraft({
+      ...back.draft,
+      items: back.draft.items.map((i) => (i.key === back.itemKey && back.formId ? { ...i, formId: back.formId } : i)),
+    });
+    if (back.draft.items.some((i) => i.key === back.itemKey)) {
+      setSelectedKey(back.itemKey);
+      setPanelOpen(true);
+    }
+    router.replace(window.location.pathname);
+  }, [template, baseline, templateId, router]);
 
   const archived = Boolean(template?.archivedAt);
   const readOnly = !canEdit || archived;
@@ -198,7 +217,7 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
       attributeIds: [],
       categoryId: null,
       materials: [],
-      questions: [],
+      formId: null,
       templateId,
       waitsFor: [],
     };
@@ -455,15 +474,20 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
 
         {selected && panelOpen && (
           <div className={cn(narrow ? "fixed inset-0 z-30 bg-card" : "ml-4 h-full overflow-hidden rounded-popover")}>
-            <TaskSidePanel
-              item={selected}
-              items={items}
-              type={type}
-              readOnly={readOnly}
-              onChange={(patch) => patchItem(selected.key, patch)}
-              onRemove={() => setConfirmRemove(selected.key)}
-              onClose={() => setPanelOpen(false)}
-            />
+            <NewFormContext.Provider
+              value={readOnly || !draft ? null : () => router.push(
+                keepDraftForNewForm(templateId, draft, selected.key, window.location.pathname))}
+            >
+              <TaskSidePanel
+                item={selected}
+                items={items}
+                type={type}
+                readOnly={readOnly}
+                onChange={(patch) => patchItem(selected.key, patch)}
+                onRemove={() => setConfirmRemove(selected.key)}
+                onClose={() => setPanelOpen(false)}
+              />
+            </NewFormContext.Provider>
           </div>
         )}
       </div>

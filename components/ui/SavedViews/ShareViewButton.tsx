@@ -2,7 +2,7 @@
 
 import { FC, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Copy01Icon, Link01Icon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, Link01Icon, Share05Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { ShareDialog, ShareLinkRow } from "@/components/ui/ShareDialog";
@@ -40,7 +40,7 @@ export const ShareViewButton: FC<Props> = ({ href, name, description, children }
   return (
     <>
       <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
-        <Icon icon={Link01Icon} size="sm" />
+        <Icon icon={Share05Icon} size="sm" />
         {t("button")}
       </Button>
       <ShareDialog

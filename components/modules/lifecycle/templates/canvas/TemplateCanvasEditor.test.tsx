@@ -7,8 +7,13 @@ import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifec
 import { useLifecycleTemplate } from "@/components/modules/lifecycle/hooks";
 import type { Template } from "@/models/lifecycle";
 import { partialMock } from "@/test/types";
+import { draftFromTemplate } from "./draft";
+import { keepDraftForNewForm } from "./newFormReturn";
 
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }) }));
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  usePathname: () => "/settings/t1",
+}));
 jest.mock("@/components/auth/useAccess", () => ({
   ...jest.requireActual("@/components/auth/useAccess"),
   useCanAccess: () => true,
@@ -28,6 +33,11 @@ jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
   }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
+jest.mock("@/components/modules/forms/hooks", () => ({
+  useFormsById: () => [],
+  useForms: () => ({ data: [], isLoading: false }),
+  useArchivedForms: () => ({ data: [] }),
+}));
 jest.mock("@/components/ui/DatePicker", () => ({ DatePicker: () => null }));
 jest.mock("@/components/desact/select", () => jest.requireActual("@/test/selectMock"));
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
@@ -225,6 +235,25 @@ describe("TemplateCanvasEditor", () => {
       expect.objectContaining({ key: "setup", offsetDays: 0, waitsFor: ["order"] }),
     ]);
     await waitFor(() => expect(screen.getByText("Saved")).toBeInTheDocument());
+  });
+
+  // A questionnaire task without a form cannot be saved, so New form keeps the draft and comes back with the form picked.
+  it("comes back from writing a new form with the task as it was left, the new form picked", async () => {
+    jest.mocked(saveTemplateAction).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { ...template, version: 5 } });
+    const draft = draftFromTemplate(template);
+    const asked = { ...draft.items[1], key: "new-7", kind: "QUESTIONNAIRE" as const, title: "First week", formId: null, waitsFor: [] };
+    const href = keepDraftForNewForm("t1", { ...draft, items: [...draft.items, asked] }, "new-7", "/settings/t1");
+    expect(href).toBe(`/forms/new?back=${encodeURIComponent("/settings/t1?formFor=new-7")}`);
+    window.history.pushState(null, "", "/settings/t1?formFor=new-7&form=f9");
+
+    render(<TemplateCanvasEditor type="ONBOARDING" templateId="t1" />);
+
+    expect(screen.getByRole("complementary", { name: "Task details" })).toBeInTheDocument();
+    await waitFor(() => expect(saveTemplateAction).toHaveBeenCalled(), { timeout: 2000 });
+    expect(jest.mocked(saveTemplateAction).mock.calls[0][0].body.items).toContainEqual(
+      expect.objectContaining({ title: "First week", config: expect.objectContaining({ formId: "f9" }) }));
+    expect(window.sessionStorage.length).toBe(0);
+    window.history.pushState(null, "", "/");
   });
 
   it("shows a refusal under the header and keeps the draft", async () => {

@@ -5,15 +5,12 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type {
   AttendanceEntry,
-  AttendanceRemindRequest,
-  AttendanceRemindResult,
   AttendanceView,
   AttendanceViewPayload,
 } from "@/models/attendance";
 import {
   createAttendanceViewAction,
   deleteAttendanceViewAction,
-  remindAttendanceAction,
   reorderAttendanceViewsAction,
   updateAttendanceViewAction,
   amendAttendanceAction,
@@ -64,17 +61,6 @@ export const useRemoveAttendance = () => {
   const invalidate = useInvalidateAttendance();
   return useMutation<null, Error, RemoveAttendanceInput>({
     mutationFn: async (input) => unwrap(await removeAttendanceAction(input)),
-    onSuccess: () => {
-      void invalidate();
-    },
-  });
-};
-
-/** Remind and Remind all. The grid re-reads, so the rows say "Reminded today". */
-export const useRemindAttendance = () => {
-  const invalidate = useInvalidateAttendance();
-  return useMutation<AttendanceRemindResult, Error, AttendanceRemindRequest>({
-    mutationFn: async (input) => unwrap(await remindAttendanceAction(input)),
     onSuccess: () => {
       void invalidate();
     },

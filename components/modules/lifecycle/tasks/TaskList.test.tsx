@@ -7,7 +7,6 @@ import { documentService } from "@/components/modules/organization/modules/profi
 
 jest.mock("@/components/modules/lifecycle/actions/lifecycleActions", () => ({
   addTaskCommentAction: jest.fn(),
-  answerQuestionnaireAction: jest.fn(),
 }));
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({
   updateUserAttributesAction: jest.fn(),
@@ -38,7 +37,7 @@ const task = (over: Partial<Task> = {}): Task => ({
   completedAt: null,
   waitingFor: [],
   materials: [],
-  questions: null,
+  formRecipientId: null,
   commentCount: 0,
   ...over,
 });
@@ -112,14 +111,13 @@ describe("TaskList — done where shown", () => {
     expect(screen.getByRole("link", { name: "Fill in on the profile" })).toHaveAttribute("href", "/organization/people/p1/personal");
   });
 
-  it("opens a questionnaire for its assignee and nobody else", () => {
-    const q = task({ kind: "QUESTIONNAIRE", questions: [{ id: "q1", label: "How was it?", type: "SHORT_TEXT", required: true }] });
+  it("opens a questionnaire's form for its assignee and nobody else", () => {
+    const q = task({ kind: "QUESTIONNAIRE", formRecipientId: "r1" });
     const { rerender } = render(<TaskList tasks={[q]} isMine={() => false} />);
-    expect(screen.queryByRole("button", { name: "Answer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Answer" })).not.toBeInTheDocument();
 
     rerender(<TaskList tasks={[q]} isMine={() => true} />);
-    fireEvent.click(screen.getByRole("button", { name: "Answer" }));
-    expect(screen.getByTestId("questionnaire-form")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Answer" })).toHaveAttribute("href", "/forms/answer/r1");
   });
 
   it("offers editing a running process's task only when it is given the means", () => {

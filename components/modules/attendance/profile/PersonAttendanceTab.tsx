@@ -27,7 +27,6 @@ import { minutesOfDay, withoutEntries, workingDaysIn } from "@/components/module
 import { ChangeScheduleDialog, scheduleAfter, scheduleInForce } from "@/components/modules/attendance/schedule";
 import { AttendanceStrip } from "./AttendanceStrip";
 import { LoggedDays } from "./LoggedDays";
-import { BackToAttendance } from "./BackToAttendance";
 import {
   AddTimeForm,
   CopyFace,
@@ -38,6 +37,7 @@ import {
   hoursWords,
   runsOf,
   type FormRefusal,
+  type LogNotice,
   type Preset,
 } from "./AttendanceSideCard";
 import type { TimeRange } from "./TimeRanges";
@@ -69,34 +69,34 @@ export const beyondNormNotice = (
   days: AttendanceLogDay[],
   minutes: number | null,
   t: AttendanceTranslator,
-): string | null => {
+  locale?: string,
+): LogNotice => {
   if (days.length === 0) return null;
-  const withoutNorm = days.filter((day) => day.normMinutes === 0);
+  if (days.length === 1) {
+    const [day] = days;
+    const total = day.loggedMinutes + (minutes ?? 0);
+    if (day.normMinutes === 0) {
+      const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(isoToDate(day.date));
+      return {
+        title: t("log.notice.offDay", { weekday: weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1) }),
+        lines: total > 0 ? [t("log.notice.offDayLine", { time: formatMinutes(total) })] : [],
+      };
+    }
+    if (minutes === null || total <= day.normMinutes) return null;
+    return {
+      title: t("log.notice.overDay", { over: formatMinutes(total - day.normMinutes), norm: formatMinutes(day.normMinutes) }),
+      lines: [t("log.notice.overDayLine")],
+    };
+  }
+  const withoutNorm = days.filter((day) => day.normMinutes === 0).length;
   const over = minutes === null
-    ? []
-    : days.filter((day) => day.normMinutes > 0 && day.loggedMinutes + minutes > day.normMinutes);
-
-  const parts: string[] = [];
-  if (withoutNorm.length === 1 && days.length === 1) {
-    const day = withoutNorm[0];
-    parts.push(
-      day.holiday ? t("log.notice.holiday", { name: day.holiday })
-        : day.onLeave ? t("log.notice.leave")
-          : !day.employed ? t("log.notice.outsideEmployment") : t("log.notice.notWorkingDay"),
-    );
-  } else if (withoutNorm.length > 0) {
-    parts.push(t("log.notice.daysWithoutNorm", { count: withoutNorm.length }));
-  }
-  if (over.length === 1 && days.length === 1) {
-    const day = over[0];
-    parts.push(t("log.notice.beyondNorm", {
-      norm: formatMinutes(day.normMinutes),
-      overtime: formatMinutes(day.loggedMinutes + minutes! - day.normMinutes),
-    }));
-  } else if (over.length > 0) {
-    parts.push(t("log.notice.daysBeyondNorm", { count: over.length }));
-  }
-  return parts.length ? parts.join(" ") : null;
+    ? 0
+    : days.filter((day) => day.normMinutes > 0 && day.loggedMinutes + minutes > day.normMinutes).length;
+  const lines = [
+    ...(withoutNorm > 0 ? [t("log.notice.daysWithoutNorm", { count: withoutNorm })] : []),
+    ...(over > 0 ? [t("log.notice.daysBeyondNorm", { count: over })] : []),
+  ];
+  return lines.length ? { lines } : null;
 };
 
 /** Kept days are not written and replaced ones lose their hours first, so only what the write leaves can go past a norm. */
@@ -410,7 +410,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         onRanges={setRanges}
         note={note}
         onNote={setNote}
-        notice={beyondNormNotice(writtenDays, perDayMinutes, t)}
+        notice={beyondNormNotice(writtenDays, perDayMinutes, t, locale)}
         hasHours={pickedDays.filter((day) => day.loggedMinutes > 0)}
         replace={replace}
         onReplace={setReplace}
@@ -489,7 +489,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         note={note}
         onNote={setNote}
         // Amending replaces the entry's own minutes, so they are not counted twice against the day.
-        notice={day ? beyondNormNotice([{ ...day, loggedMinutes: day.loggedMinutes - face.entry.minutes }], editMinutes > 0 ? editMinutes : null, t) : null}
+        notice={day ? beyondNormNotice([{ ...day, loggedMinutes: day.loggedMinutes - face.entry.minutes }], editMinutes > 0 ? editMinutes : null, t, locale) : null}
         error={error}
         busy={amend.isPending}
         onSave={() => void submitEdit(face.entry)}
@@ -507,7 +507,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         overtimeMinutes={totals?.overtimeMinutes ?? 0}
         schedule={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
         nextSchedule={next ? { from: next.effectiveFrom, line: describeSchedule(next, locale, t) } : null}
-        loading={log.isLoading}
+        // Stepping to another period keeps the last one on screen until it arrives; its totals would read as the new one's.
+        loading={log.isLoading || log.isPlaceholderData || period.isPlaceholderData}
         onLog={() => today && openForm([today])}
       />
     );
@@ -529,7 +530,6 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
 
   return (
     <div className="flex flex-col gap-8">
-      {!own && <BackToAttendance />}
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex shrink-0 flex-col gap-2 xl:w-85">
           {card}

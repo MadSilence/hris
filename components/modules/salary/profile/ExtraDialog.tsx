@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -14,7 +14,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { dateToISO, isoToDate, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -84,6 +84,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   );
 
   const [form, setForm] = useState(initial);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [tried, setTried] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -186,7 +187,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <DialogContent frame="simple">
+        <DialogContent ref={leaveFormRef} frame="simple">
           <form
             noValidate
             className="flex flex-col gap-5"
@@ -307,6 +308,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmClose}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {

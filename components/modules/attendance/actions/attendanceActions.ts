@@ -7,8 +7,6 @@ import { hrisApiAttendanceService } from "@/api/modules/attendance/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type {
   AttendanceEntry,
-  AttendanceRemindRequest,
-  AttendanceRemindResult,
   AttendanceView,
   AttendanceViewPayload,
   AttendanceEntryUpdateRequest,
@@ -63,15 +61,6 @@ export async function addWorkScheduleAction(input: AddWorkScheduleInput): Promis
   }
 }
 
-/** Remind one person, or everyone the question finds with a missing day — at most once a day each. */
-export async function remindAttendanceAction(input: AttendanceRemindRequest): Promise<ActionResult<AttendanceRemindResult>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiAttendanceService.remind(input) };
-  } catch (error) {
-    return toActionError(error, "remindAttendanceAction");
-  }
-}
-
 export async function createAttendanceViewAction(
   input: { name: string; payload: AttendanceViewPayload },
 ): Promise<ActionResult<AttendanceView>> {
@@ -106,5 +95,17 @@ export async function deleteAttendanceViewAction(id: string): Promise<ActionResu
     return { status: ActionStatus.SUCCESS, data: null };
   } catch (error) {
     return toActionError(error, "deleteAttendanceViewAction");
+  }
+}
+
+export type SetLogsHoursInput = { userId: string; logsHours: boolean };
+
+/** Turns a person's Attendance off (their hours kept, hidden) or back on. */
+export async function setLogsHoursAction(input: SetLogsHoursInput): Promise<ActionResult<null>> {
+  try {
+    await hrisApiAttendanceService.setLogsHours(input.userId, input.logsHours);
+    return { status: ActionStatus.SUCCESS, data: null };
+  } catch (error) {
+    return toActionError(error, "setLogsHoursAction");
   }
 }

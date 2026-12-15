@@ -6,9 +6,14 @@ import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
-/** Cards two to a row, the same on Overview and on a category's page. */
+/**
+ * Cards two to a row, the same on Overview and on a category's page. Measured on its own width: a card never gets
+ * narrower than 280, so below two of those the row holds one.
+ */
 export const CardGrid: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="grid grid-cols-2 gap-5">{children}</div>
+  <div className="@container/cards">
+    <div className="grid grid-cols-1 gap-5 @min-[580px]/cards:grid-cols-2">{children}</div>
+  </div>
 );
 
 /** A section of Overview: its name and line, "All {n} reports" when it holds more than it shows, and its cards. */

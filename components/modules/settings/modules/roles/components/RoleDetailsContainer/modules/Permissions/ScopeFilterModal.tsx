@@ -55,7 +55,12 @@ export const ScopeFilterModal: React.FC<ScopeFilterModalProps> = ({
   const dirty =
     JSON.stringify(filters) !== JSON.stringify(value?.filters ?? [])
     || includeInactive !== (value?.includeInactive ?? false);
-  const discard = useConfirmDiscard({ dirty, onClose: onCancelAction });
+  const save = () => {
+    setTried(true);
+    if (filters.length === 0) return;
+    onConfirmAction({ filters, excludeUserIds: [], includeInactive });
+  };
+  const discard = useConfirmDiscard({ dirty, onClose: onCancelAction, onSave: save });
 
   return (
     <>
@@ -91,13 +96,7 @@ export const ScopeFilterModal: React.FC<ScopeFilterModalProps> = ({
             <Button type="button" variant="secondary" onClick={discard.requestClose}>
               {tCommon("actions.cancel")}
             </Button>
-            <Button type="button"
-              onClick={() => {
-                setTried(true);
-                if (filters.length === 0) return;
-                onConfirmAction({ filters, excludeUserIds: [], includeInactive });
-              }}
-   >
+            <Button type="button" onClick={save}>
               {t("roles.permissions.customScope.save")}
             </Button>
           </DialogFooter>

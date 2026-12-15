@@ -46,7 +46,9 @@ export const useAnswerWords = () => {
           }
           if (block.hidden) lines.push(hidden(block.hidden));
           if (block.of) lines.push(t("picked", { shown: block.total, total: block.of }));
-          if (block.total > PEOPLE_SHOWN) lines.push(t("showAll", { count: block.total }));
+          if (block.total > PEOPLE_SHOWN) {
+            lines.push(t(block.place?.kind === "calendar" ? "showAllInCalendar" : "showAll", { count: block.total }));
+          }
           break;
         case "person":
           lines.push([block.name, block.job].filter(Boolean).join(" · "));

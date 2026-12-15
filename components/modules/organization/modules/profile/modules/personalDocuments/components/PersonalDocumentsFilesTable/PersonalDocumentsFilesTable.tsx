@@ -148,17 +148,17 @@ const Head: React.FC<{
 
 /*
  * Column widths: the name takes the rest and cuts with …, so the table fits a 1440 window with no sideways scroll. Each
- * width carries the 16 between columns. Beside noddo's panel some pull in and Name may go down to 200.
+ * width carries the 16 between columns. On a narrow page some pull in and Name may go down to 200.
  */
 const W = {
   check: "w-10",
   folder: "w-40",
-  category: "w-36 panel-open:w-32",
+  category: "w-36 @max-[1000px]/page:w-32",
   expires: "w-[184px]",
-  visibility: "w-36 panel-open:w-[118px]",
+  visibility: "w-36 @max-[1000px]/page:w-[118px]",
   size: "w-24",
-  uploaded: "w-[120px] panel-open:w-[110px]",
-  actions: "w-28 panel-open:w-24",
+  uploaded: "w-[120px] @max-[1000px]/page:w-[110px]",
+  actions: "w-28 @max-[1000px]/page:w-24",
   actionsWide: "w-[248px]",
 } as const;
 /** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it. */

@@ -7,6 +7,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type { PreboardingPage, TaskComment } from "@/models/lifecycle";
+import type { FileAnswer } from "@/models/forms";
 
 async function run<T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> {
   try {
@@ -38,6 +39,17 @@ export async function preboardingDocumentAction(form: FormData): Promise<ActionR
     const file = form.get("file");
     if (!(file instanceof File)) throw new Error("No file was attached.");
     return hrisApiLifecycleService.preboardingDocument(token, taskId, file);
+  });
+}
+
+/** A file given as an answer to one of the joiner's questionnaires; Submit names it afterwards. */
+export async function preboardingFormFileAction(form: FormData): Promise<ActionResult<FileAnswer>> {
+  return run("preboardingFormFileAction", async () => {
+    const token = String(form.get("token") ?? "");
+    const taskId = String(form.get("taskId") ?? "");
+    const file = form.get("file");
+    if (!(file instanceof File)) throw new Error("No file was attached.");
+    return hrisApiLifecycleService.preboardingFormFile(token, taskId, file);
   });
 }
 

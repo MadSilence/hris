@@ -20,12 +20,6 @@
 }
 
 /*
- * While the AI panel is open the page is narrower: a block that has a tighter form takes it
- * (`px-3 panel-open:px-[9px]`). The shell carries `data-ai-panel="open"`.
- */
-@custom-variant panel-open (&:where([data-ai-panel="open"] *));
-
-/*
  * The package names the families ("Inter"); next/font serves them under generated names
  * (`styles/fonts/fonts.ts`). Same stacks as tokens.css otherwise.
  */
@@ -186,6 +180,9 @@
   --color-approve-ring: var(--approve-ring);
   --color-focus-ring: var(--focus-ring);
   --color-selection: var(--selection);
+
+  /* The required star: a fixed Wine, never the accent and never the error red. */
+  --color-required-mark: var(--wine-700);
 
   /* Destructive */
   --color-danger: var(--danger);

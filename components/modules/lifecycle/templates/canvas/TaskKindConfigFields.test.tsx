@@ -13,7 +13,7 @@ jest.mock("@/components/modules/organization/modules/profile/modules/personalDoc
 const render_ = (kind: "DOCUMENT" | "TODO", categoryId: string | null) =>
   render(
     <TaskKindConfigFields idPrefix="t" kind={kind} type="ONBOARDING" attributeIds={[]} categoryId={categoryId}
-      materials={[]} questions={[]} onChange={jest.fn()} />,
+      materials={[]} onChange={jest.fn()} />,
   );
 
 describe("TaskKindConfigFields", () => {

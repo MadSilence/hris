@@ -33,6 +33,10 @@ import demo from "./demo.json";
 import signing from "./signing.json";
 import leave from "./leave.json";
 import notes from "./notes.json";
+import forms from "./forms.json";
+import formsEditor from "./formsEditor.json";
+import formsFill from "./formsFill.json";
+import formsAnswers from "./formsAnswers.json";
 import tasks from "./tasks.json";
 import salary from "./salary.json";
 import assistant from "./assistant.json";
@@ -69,6 +73,10 @@ const en = {
   signing,
   leave,
   notes,
+  forms,
+  formsEditor,
+  formsFill,
+  formsAnswers,
   tasks,
   salary,
   assistant,

@@ -12,4 +12,7 @@ export const attendanceQueryKeys = {
   views: ["ATTENDANCE_VIEWS"] as const,
   capabilities: (userId: string) => ["ATTENDANCE", "CAPABILITIES", userId] as const,
   workSchedules: (userId: string) => ["ATTENDANCE", "WORK_SCHEDULES", userId] as const,
+  exportPreview: (params: AttendancePeriod & { q: string; filters: FilterDTO[] }) =>
+    ["ATTENDANCE", "EXPORT_PREVIEW", params] as const,
+  notLogging: ["ATTENDANCE", "NOT_LOGGING"] as const,
 };

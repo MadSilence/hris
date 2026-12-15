@@ -1,11 +1,11 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import {
   RenameAttributeGroupForm,
   RenameAttributeGroupFormValues,
@@ -37,6 +37,7 @@ export const RenameAttributeGroupModal: FC<
 }) => {
   const t = useTranslations("settings.attributes.editSection");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -63,7 +64,7 @@ export const RenameAttributeGroupModal: FC<
           if (!open) requestClose();
         }}
       >
-        <DialogContent
+        <DialogContent ref={leaveFormRef}
           hideClose
           className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
         >
@@ -99,6 +100,7 @@ export const RenameAttributeGroupModal: FC<
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

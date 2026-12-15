@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, InformationCircleIcon, PencilEdit02Icon, Target02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, InformationCircleIcon, PencilEdit02Icon, Target02Icon, UserGroupIcon, UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
   Tabs, TabsList, TabsTrigger, TabsContent,
@@ -30,15 +30,6 @@ type Props = {
   onDelete: () => void;
   onRecenter: () => void;
 };
-
-function TeamIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 16 16" fill="none" className="text-secondary">
-      <path d="M1.5 4.5A1 1 0 0 1 2.5 3.5h3.086l1 1H13.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4.5z" fill="currentColor" fillOpacity="0.2" />
-      <path d="M1.5 4.5A1 1 0 0 1 2.5 3.5h3.086l1 1H13.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4.5z" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  );
-}
 
 function LeadSection({ team }: { team: TeamTreeNode }) {
   const t = useTranslations("structure.teams");
@@ -89,7 +80,7 @@ export function TeamDetailsPanel({
     <div className="flex h-full min-h-0 flex-col gap-5 p-6">
       <div className="flex flex-none items-start gap-4">
         <div className="flex h-12 w-12 flex-none items-center justify-center rounded-popover bg-mist">
-          <TeamIcon />
+          <Icon icon={UserMultipleIcon} size="lg" className="text-secondary" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

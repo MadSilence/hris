@@ -23,8 +23,8 @@ type TabDef = {
 };
 
 /**
- * Public Profile is ungated until there is something behind it. Notes and Forms rely on the server: Notes is
- * `PEOPLE.NOTES` or the person once a note is shown to them; Forms carries no resource, the backend filters answers.
+ * Public Profile is ungated until there is something behind it. Notes, Salary and Forms rely on the server's flag on
+ * this person: Notes is `PEOPLE.NOTES` or the person once a note is shown to them; Forms is `PEOPLE.FORMS` or the person.
  */
 const TABS: TabDef[] = [
   { id: "public-profile", labelKey: "publicProfile" },
@@ -35,7 +35,7 @@ const TABS: TabDef[] = [
   // sees their own, the short view — the server answers which view.
   { id: "salary", labelKey: "salary", resource: "PEOPLE.SALARY", self: true },
   { id: "attendance", labelKey: "attendance", resource: "PEOPLE.ATTENDANCE" },
-  { id: "forms", labelKey: "forms" },
+  { id: "forms", labelKey: "forms", resource: "PEOPLE.FORMS" },
   // The person, their line manager and REVIEWS.RESULT holders;
   // each sees a different part, and the backend answers which.
   { id: "reviews", labelKey: "reviews", resource: "REVIEWS.RESULT", personAndManager: true },
@@ -102,7 +102,7 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
           const href = `${base}/${tab.id}`;
 
           return (
-            <TabsTrigger key={tab.id} value={tab.id} asChild className="text-secondary panel-open:px-[9px]">
+            <TabsTrigger key={tab.id} value={tab.id} asChild className="text-secondary @max-[1000px]/page:px-[9px]">
               <Link
                 href={href}
                 className="no-underline"

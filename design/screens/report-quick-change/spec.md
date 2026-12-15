@@ -46,3 +46,11 @@ None.
 
 ## Needs from the backend
 None.
+
+## Built
+- **Where to see it:** any opened report, its header. Code: `components/modules/reports/window/QuickChanges.tsx` (the chips) inside `ReportWindowView`'s header.
+- **When they show:** while the pointer is over the header, while anything in it has keyboard focus, always on a touch screen, while one of their lists is open, and while the view is changed (so Reset and Save a copy stay with what changed).
+- **The chips:** "Split by department" (a company field keeps its own name: "Split by Cost centre"), the date ("Today") or the period, who it is for ("Everyone"), and the currency when the money is in several.
+- **Who it is for:** a report narrowed to some people offers Everyone or Only some people; Everyone counts the view over everyone, for now. A report counting everyone offers Everyone alone.
+- **Differs from the design:** none in the look.
+- **Left:** "Who it is for" lists only Everyone and the report's own people — a question for Ulia whether it should offer more (a department, active only); images of the real screen with the first live run.

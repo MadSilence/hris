@@ -29,7 +29,7 @@ const item = (key: string, over: Partial<DraftItem> = {}): DraftItem => ({
   attributeIds: [],
   categoryId: null,
   materials: [],
-  questions: [],
+  formId: null,
   waitsFor: [],
   ...over,
 });

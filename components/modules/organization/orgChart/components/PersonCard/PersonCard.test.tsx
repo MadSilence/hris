@@ -45,6 +45,22 @@ describe("PersonCard", () => {
     expect(screen.getByText(/joining/i)).toBeTruthy();
   });
 
+  it("names every team the person is in, leaving out one that only repeats the department", () => {
+    const user = {
+      ...lena,
+      teams: [
+        { id: "t1", name: "Brand" },
+        { id: "t2", name: "Design" },
+        { id: "t3", name: "Web" },
+      ],
+    };
+    const { rerender } = render(<PersonCard user={user} isYou={false} look="default" grip={false} />);
+    expect(screen.getByText("Brand, Web")).toBeTruthy();
+
+    rerender(<PersonCard user={user} isYou={false} look="picked" grip={false} picked={picked()} />);
+    expect(screen.getByText("Brand, Web")).toBeTruthy();
+  });
+
   it("offers Change only where the server says the reader may move the person", () => {
     const { rerender } = render(<PersonCard user={lena} isYou={false} look="picked" grip={false} picked={picked()} />);
     expect(screen.getByRole("button", { name: "Change" })).toBeTruthy();

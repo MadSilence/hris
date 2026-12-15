@@ -164,6 +164,14 @@
     "delete": "Delete"
   },
   "chart": {
+    "taskParts": {
+      "LINE_MANAGER": "Manager",
+      "ONBOARDING_MANAGER": "Onboarding manager",
+      "TARGET": "The new person",
+      "SPECIFIC_USER": "Named in the task",
+      "LEAVER": "The leaver",
+      "OFFBOARDING_MANAGER": "Offboarding manager"
+    },
     "less": "Less",
     "more": "More",
     "other": "Other · {count}",
@@ -189,11 +197,17 @@
     "changesCount": "{count, plural, one {# change} other {# changes}}",
     "pictureFailed": "This browser could not make the picture. Download Excel or CSV instead.",
     "quick": {
+      "splitByField": "Split by {field}",
+      "who": "Who it’s for",
+      "whoChoices": {
+        "EVERYONE": "Everyone",
+        "SOME": "Only some people"
+      },
+      "inCurrency": "In {code}",
       "splitBy": "Split by",
       "date": "Date",
       "period": "Period",
       "currency": "Currency",
-      "in": "In",
       "currencyOption": "{code} · {name}",
       "dates": {
         "TODAY": "Today",
@@ -409,6 +423,7 @@
       "net": "Net",
       "vsYearAgo": "Vs a year ago",
       "vsDate": "Vs {date}",
+      "days": "{count, plural, one {# day} other {# days}}",
       "totalOf": "Total · {count, plural, one {# group} other {# groups}}",
       "changeWhat": "What changed",
       "changeWas": "Was",
@@ -423,9 +438,7 @@
       "name": "Name",
       "jobTitle": "Job title",
       "office": "Office",
-      "startDate": "Start date",
-      "truncated": "Showing {shown} of {total} people.",
-      "truncatedOpen": "Showing {shown} of {total} people. Open in People to see them all."
+      "startDate": "Start date"
     }
   },
   "mine": {
@@ -445,6 +458,7 @@
     "emptyLine": "Reports shared with you show up here."
   },
   "share": {
-    "readyCopy": "You share your own copy. The ready report stays as it is."
+    "readyCopy": "You share your own copy. The ready report stays as it is.",
+    "seesLess": "{name} won’t see who is behind the numbers, only the totals."
   }
 }

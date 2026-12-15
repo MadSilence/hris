@@ -2,45 +2,47 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import type { ReportFieldDTO } from "@/api/modules/reports/dto";
-import { compactTrigger } from "@/components/audience/ConditionChrome";
 import { Button } from "@/components/desact/button";
 import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Icon } from "@/components/desact/icon";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { dateToISO, useDateFormatter, useDisplayLocale } from "@/lib/date";
-import { DATE_CHOICES, RANGE_CHOICES, type DateChoice, type RangeChoice, type ReportView } from "./reportView";
+import { DATE_CHOICES, isViewChanged, RANGE_CHOICES, type DateChoice, type RangeChoice, type ReportView } from "./reportView";
 
 type DateKey = (typeof DATE_CHOICES)[number] | "PICK";
 
-/** A small select in the filters' look: its name in grey, the value, the arrow. A changed one is marked in the accent. */
+/** A chip of the header: a pill with what it shows and the arrow. A changed one is marked in the accent. */
 const QuickTrigger = React.forwardRef<
   HTMLButtonElement,
-  React.ComponentPropsWithoutRef<"button"> & { name?: string; value: string; changed: boolean; calendar?: boolean }
->(({ name, value, changed, calendar, className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<"button"> & { value: string; changed: boolean }
+>(({ value, changed, className, ...props }, ref) => (
   <button
     ref={ref}
     type="button"
     data-changed={changed || undefined}
     className={cn(
-      compactTrigger,
-      "w-auto",
+      "flex h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-pill border border-field bg-page px-3 text-label text-primary",
+      "outline-none transition-colors hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
+      "data-[state=open]:border-accent data-[state=open]:shadow-focus",
       changed && "border-accent bg-accent-subtle text-accent-text hover:bg-accent-subtle",
       className,
     )}
     {...props}
   >
-    <span className="flex min-w-0 items-center gap-1.5">
-      {calendar ? <Icon icon={Calendar03Icon} size="sm" className="size-3.5 shrink-0" /> : null}
-      {name ? <span className={changed ? "text-accent-text" : "text-tertiary"}>{name}</span> : null}
-      <span className="truncate">{value}</span>
-    </span>
-    <Icon icon={ArrowDown01Icon} size="sm" className="size-3 shrink-0 text-tertiary" />
+    <span className="truncate">{value}</span>
+    <Icon icon={ArrowDown01Icon} size="sm" className="size-3.5 shrink-0" />
   </button>
 ));
 QuickTrigger.displayName = "QuickTrigger";
+
+/** "Split by department": a system field reads in lower case inside the sentence; a company's own keeps its name. */
+const splitWord = (field: ReportFieldDTO | undefined): string => {
+  if (!field) return "";
+  return field.id.startsWith("sys:") ? field.label.charAt(0).toLocaleLowerCase() + field.label.slice(1) : field.label;
+};
 
 const currencyName = (locale: string | undefined, code: string): string => {
   try {
@@ -57,11 +59,15 @@ export type QuickChangeOptions = {
   date: boolean;
   range: boolean;
   currencies: string[];
+  /** The report counts only some people, so the view may count everyone instead. */
+  somePeople: boolean;
 };
 
+type Who = "EVERYONE" | "SOME";
+
 /**
- * The quick-change row: Split by, the date or the period, the currency — each changes the view for now. Under it,
- * once something changed, the line saying the report itself stayed as it was, with Reset and Save a copy.
+ * The quick-change row: Split by, the date or the period, who it is for, the currency — each changes the view for now.
+ * Under it, once something changed, the line saying the report itself stayed as it was, with Reset and Save a copy.
  */
 export const QuickChanges: React.FC<{
   options: QuickChangeOptions;
@@ -74,9 +80,7 @@ export const QuickChanges: React.FC<{
   const formatDate = useDateFormatter();
   const locale = useDisplayLocale();
   const [picking, setPicking] = React.useState(false);
-  const changed = Boolean(view.split || view.date || view.range);
-  const hasAny = options.split.length > 0 || options.date || options.range || options.currencies.length > 0;
-  if (!hasAny) return null;
+  const changed = isViewChanged(view);
 
   const splitValue = view.split ?? options.savedSplit ?? options.split[0]?.id ?? "";
   const dateKey: DateKey = view.date ? (typeof view.date === "string" ? view.date : "PICK") : "TODAY";
@@ -84,9 +88,11 @@ export const QuickChanges: React.FC<{
   const dateShown =
     view.date && typeof view.date !== "string" ? formatDate(view.date.date, { style: "medium" }) : dateWords(dateKey);
   const currency = view.currency ?? options.currencies[0] ?? "";
+  const who: Who = options.somePeople && !view.everyone ? "SOME" : "EVERYONE";
+  const whoChoices: Who[] = options.somePeople ? ["EVERYONE", "SOME"] : ["EVERYONE"];
 
   return (
-    <div className="flex flex-col gap-3 px-10 pt-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {options.split.length > 0 ? (
           <ChoiceMenu<string>
@@ -96,8 +102,7 @@ export const QuickChanges: React.FC<{
             onChange={(field) => onChange({ ...view, split: field === options.savedSplit ? null : field })}
             trigger={
               <QuickTrigger
-                name={t("splitBy")}
-                value={options.split.find((f) => f.id === splitValue)?.label ?? ""}
+                value={t("splitByField", { field: splitWord(options.split.find((f) => f.id === splitValue)) })}
                 changed={Boolean(view.split)}
               />
             }
@@ -116,7 +121,7 @@ export const QuickChanges: React.FC<{
               setPicking(false);
               onChange({ ...view, date: key === "TODAY" ? null : (key satisfies DateChoice) });
             }}
-            trigger={<QuickTrigger value={dateShown} changed={Boolean(view.date)} calendar aria-label={t("date")} />}
+            trigger={<QuickTrigger value={dateShown} changed={Boolean(view.date)} aria-label={t("date")} />}
           />
         ) : null}
         {options.date && picking ? (
@@ -144,12 +149,18 @@ export const QuickChanges: React.FC<{
               <QuickTrigger
                 value={t(`ranges.${view.range ?? "SAVED"}`)}
                 changed={Boolean(view.range)}
-                calendar
                 aria-label={t("period")}
               />
             }
           />
         ) : null}
+        <ChoiceMenu<Who>
+          label={t("who")}
+          options={whoChoices.map((key) => ({ value: key, label: t(`whoChoices.${key}`) }))}
+          value={who}
+          onChange={(key) => onChange({ ...view, everyone: options.somePeople && key === "EVERYONE" ? true : null })}
+          trigger={<QuickTrigger value={t(`whoChoices.${who}`)} changed={Boolean(view.everyone)} aria-label={t("who")} />}
+        />
         {options.currencies.length > 0 ? (
           <ChoiceMenu<string>
             label={t("currency")}
@@ -159,7 +170,7 @@ export const QuickChanges: React.FC<{
             }))}
             value={currency}
             onChange={(code) => onChange({ ...view, currency: code === options.currencies[0] ? null : code })}
-            trigger={<QuickTrigger name={t("in")} value={currency} changed={false} aria-label={t("currency")} />}
+            trigger={<QuickTrigger value={t("inCurrency", { code: currency })} changed={false} aria-label={t("currency")} />}
           />
         ) : null}
       </div>

@@ -14,6 +14,8 @@ import { PreboardingPageContainer } from "@/components/modules/lifecycle/preboar
 import { TaskList } from "@/components/modules/lifecycle/tasks/TaskList";
 import { saveBlob } from "@/components/modules/lifecycle/tasks/TaskMaterials";
 import type { Material, PreboardingPage, ProcessType, Task } from "@/models/lifecycle";
+import type { FillForm } from "@/models/forms";
+import { useFormsById } from "@/components/modules/forms/hooks";
 import { timelineOrder, type DraftItem } from "./draft";
 
 type Props = {
@@ -46,7 +48,7 @@ const openFile = async (material: Material) => {
 /**
  * What the person the process is about will see, from the template as it stands — the tasks of their own lane,
  * the way their surface draws them: the preboarding page for a joiner with no account, the Tasks tab for
- * somebody in the app. Fields and questions can be tried; nothing is sent. Dates count from an example day
+ * somebody in the app. Fields and forms can be tried; nothing is sent. Dates count from an example day
  * two weeks ahead, and every task shows as open (a task that waits is not shown to them until it opens).
  */
 export function TemplatePreviewDialog({ open, type, name, items, onCloseAction }: Props) {
@@ -64,6 +66,25 @@ export function TemplatePreviewDialog({ open, type, name, items, onCloseAction }
   }, []);
 
   const own = useMemo(() => items.filter((i) => i.assigneeKind === "TARGET").sort(timelineOrder), [items]);
+  // The forms the questionnaires send, as the person would fill them in: tried here, never saved.
+  const formIds = [...new Set(own.filter((i) => i.kind === "QUESTIONNAIRE" && i.formId).map((i) => i.formId as string))];
+  const forms = useFormsById(formIds, open);
+  const fillOf = (i: DraftItem): FillForm | null => {
+    const form = i.kind === "QUESTIONNAIRE" && i.formId ? forms[formIds.indexOf(i.formId)]?.data : undefined;
+    if (!form) return null;
+    return {
+      recipientId: `preview-${i.key}`,
+      name: form.name,
+      description: form.description,
+      look: form.look,
+      questions: form.questions,
+      dueOn: null,
+      closedAt: null,
+      answeredAt: null,
+      answers: {},
+      maxFileMb: 0,
+    };
+  };
   const attributes = useMemo(
     () => new Map((groups ?? []).flatMap((g) => g.attributes ?? []).map((a) => [a.id, a])),
     [groups],
@@ -98,7 +119,7 @@ export function TemplatePreviewDialog({ open, type, name, items, onCloseAction }
       fields: i.kind === "FILL_FIELDS" ? fieldsOf(i) : null,
       categoryName: categoryName(i.categoryId),
       materials: i.materials,
-      questions: i.kind === "QUESTIONNAIRE" ? i.questions : null,
+      form: fillOf(i),
       commentCount: 0,
     })),
   };
@@ -124,7 +145,6 @@ export function TemplatePreviewDialog({ open, type, name, items, onCloseAction }
     completedAt: null,
     waitingFor: [],
     materials: i.materials,
-    questions: i.kind === "QUESTIONNAIRE" ? i.questions : null,
     commentCount: 0,
   }));
 

@@ -30,7 +30,7 @@ const item = (key: string, title: string, over: Partial<DraftItem> = {}): DraftI
   attributeIds: [],
   categoryId: null,
   materials: [],
-  questions: [],
+  formId: null,
   waitsFor: [],
   ...over,
 });

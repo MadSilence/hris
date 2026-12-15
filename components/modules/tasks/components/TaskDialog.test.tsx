@@ -11,7 +11,7 @@ const laptop = (confidential: boolean) =>
     id: "t1", kind: "TODO", title: "Return the laptop", description: null, status: "OPEN", dueKind: "OFFSET",
     dueDate: "2026-12-28", dueReached: false, subject: kenji, assigneeKind: "TARGET", assignee: kenji,
     processId: "p1", processType: "OFFBOARDING", fields: null, category: null, completedAt: null, waitingFor: [],
-    materials: [], questions: null, commentCount: 0, canComplete: true, confidential,
+    materials: [], formRecipientId: null, commentCount: 0, canComplete: true, confidential,
   }) as unknown as Task;
 
 const open = (task: Task) =>

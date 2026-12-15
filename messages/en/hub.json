@@ -246,8 +246,6 @@
     "published": "Published",
     "savedChanges": "Changes saved",
     "view": "View",
-    "discardTitle": "Discard this post?",
-    "discardLine": "What you wrote will be lost.",
     "addFilter": "Add filter",
     "removeFilter": "Remove {filter}"
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { FileAddIcon, FileTextIcon, Tick02Icon } from "@hugeicons/core-free-icons";
@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { cn } from "@/lib/cn";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveReviewFormAction } from "@/components/modules/reviews/actions/reviewFormActions";
 import {
@@ -46,6 +46,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   const t = useTranslations("reviews");
   const tCommon = useTranslations("common");
   const [choice, setChoice] = useState<string>(BLANK);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +151,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent ref={leaveFormRef} className="sm:max-w-2xl">
           <form onSubmit={submit} className="space-y-5">
             <DialogHeader>
               <DialogTitle>{t("forms.addForm")}</DialogTitle>
@@ -223,6 +224,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmingCancel}
         onCancelAction={() => setConfirmingCancel(false)}
         onConfirmAction={() => {

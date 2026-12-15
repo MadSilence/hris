@@ -76,8 +76,6 @@ export type ReportDrilldownRequest = {
 export type ReportDrilldownDTO = {
   userIds: string[];
   total: number;
-  /** More people than `userIds` carries. */
-  truncated: boolean;
   filters?: FilterDTO[];
   includeInactive?: boolean;
 };

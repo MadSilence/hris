@@ -84,7 +84,9 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
   const { user, userId } = useCurrentUser();
   const canSeeTimeOff = useCanAccess("PEOPLE.TIME_OFF", "VIEW");
   const canSeeDocuments = useCanAccess("PEOPLE.DOCUMENTS", "VIEW");
-  const canSeeAttendance = useCanAccess("PEOPLE.ATTENDANCE", "VIEW");
+  // Only a person whose own hours are counted has an Attendance tab to open.
+  const attendanceTracked = useUserSettings().data?.attendanceTracked !== false;
+  const canSeeAttendance = useCanAccess("PEOPLE.ATTENDANCE", "VIEW") && attendanceTracked;
   const name = displayName(user ?? {});
   const toSign = useToSignCount(canSeeDocuments);
   const profile = (tab: string) => (userId ? `/organization/people/${userId}/${tab}` : "/organization/people");

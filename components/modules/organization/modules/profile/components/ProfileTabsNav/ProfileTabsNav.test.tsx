@@ -29,9 +29,9 @@ describe("ProfileTabsNav", () => {
     replace.mockReset();
   });
 
-  // Public profile and Forms carry no resource. Notes needs PEOPLE.NOTES, Tasks PEOPLE.LIFECYCLE_PROCESSES (or one's
-  // own profile), Salary PEOPLE.SALARY (or one's own).
-  const UNGATED = ["Public profile", "Personal info", "Forms"];
+  // Public profile carries no resource. Notes needs PEOPLE.NOTES, Forms PEOPLE.FORMS, Tasks PEOPLE.LIFECYCLE_PROCESSES
+  // (or one's own profile), Salary PEOPLE.SALARY (or one's own).
+  const UNGATED = ["Public profile", "Personal info"];
 
   const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
 
@@ -43,6 +43,7 @@ describe("ProfileTabsNav", () => {
           "PEOPLE.DOCUMENTS": ["VIEW"],
           "PEOPLE.TIME_OFF": ["VIEW", "EDIT"],
           "PEOPLE.NOTES": ["VIEW"],
+          "PEOPLE.FORMS": ["VIEW"],
           "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"],
         }}
       />
@@ -63,7 +64,7 @@ describe("ProfileTabsNav", () => {
     );
 
     expect(tabNames()).toEqual([
-      "Public profile", "Personal info", "Documents", "Forms",
+      "Public profile", "Personal info", "Documents",
     ]);
   });
 
@@ -115,11 +116,21 @@ describe("ProfileTabsNav", () => {
     second.unmount();
     viewerId = "someone-else";
     const third = render(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.SALARY": ["VIEW"] }}/>);
-    expect(tabNames()).toEqual(["Public profile", "Personal info", "Salary", "Forms"]);
+    expect(tabNames()).toEqual(["Public profile", "Personal info", "Salary"]);
     third.unmount();
     viewerId = "u1";
     render(<ProfileTabsNav userId="u1" capabilities={{}}/>);
     expect(tabNames()).toContain("Salary");
+  });
+
+  // Forms follows the server's flag on this person: the person's own, or the right on them — not a manager's place.
+  it("shows Forms only where the server says the reader may read this person's forms", () => {
+    viewerId = "boss";
+    const { unmount } = render(<ProfileTabsNav userId="u1" managerId="boss" capabilities={{ "PEOPLE.PROFILE": ["VIEW"] }}/>);
+    expect(tabNames()).not.toContain("Forms");
+    unmount();
+    render(<ProfileTabsNav userId="u1" managerId="boss" capabilities={{ "PEOPLE.FORMS": ["VIEW"] }}/>);
+    expect(tabNames()).toContain("Forms");
   });
 
   // Reviews shows to the person, their line manager and REVIEWS.RESULT holders — nobody else.

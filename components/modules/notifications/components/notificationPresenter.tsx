@@ -2,7 +2,7 @@ import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatDisplayDate, formatShortDate, formatShortRange } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import type { Notification } from "@/models/notifications";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
@@ -26,6 +26,8 @@ export type NotificationPresentation = {
   message: string;
   icon: IconSvgElement;
   href: string | null;
+  /** What kind of message this is, where its category would say too little ("Reminder" beside "Log your hours"). */
+  kind?: string;
 };
 
 const str = (v: unknown): string => (v == null ? "" : String(v));
@@ -135,6 +137,9 @@ const HELD_KINDS = new Set([
   "USER_MANAGER_CHANGE",
   "ATTENDANCE_ENTRY_DELETE",
   "ATTENDANCE_DAYS_REPLACE",
+  "ATTENDANCE_REMIND",
+  "FORM_SEND",
+  "FORM_REMIND",
 ]);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
@@ -155,6 +160,12 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
       return `/hub/manage/pages/${targetId}/agreed`;
     case "USER_MANAGER_CHANGE":
       return `/organization/chart?person=${encodeURIComponent(targetId)}`;
+    case "ATTENDANCE_REMIND":
+      return "/attendance";
+    case "FORM_SEND":
+      return `/forms/${targetId}`;
+    case "FORM_REMIND":
+      return `/forms/sent/${targetId}`;
     default:
       return null;
   }
@@ -524,6 +535,20 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: FileTextIcon,
         href: "/tasks",
+      };
+    }
+    case "FORM_SENT":
+    case "FORM_REMINDED": {
+      // Opens the form to fill in; a closed or answered one says so there.
+      const recipientId = str(p.recipientId);
+      return {
+        title: t(n.type === "FORM_SENT" ? "presenter.formSent.title" : "presenter.formReminded.title"),
+        message: t(n.type === "FORM_SENT" ? "presenter.formSent.message" : "presenter.formReminded.message", {
+          form: str(p.formName) || t("fallback.aForm"),
+          ...dueOn(p.dueDay, language),
+        }),
+        icon: Task01Icon,
+        href: recipientId ? `/forms/answer/${recipientId}` : "/tasks",
       };
     }
     case "DOCUMENT_REQUEST_FULFILLED": {
@@ -1105,6 +1130,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: Clock01Icon,
         href: userId ? `/organization/people/${userId}/attendance?${query}` : "/",
+        kind: t("presenter.hoursReminded.kind"),
       };
     }
     case "TASK_ASSIGNED":

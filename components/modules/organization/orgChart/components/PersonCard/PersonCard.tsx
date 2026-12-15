@@ -38,10 +38,10 @@ import {
 
 export const personName = (u: OrgChartUser) => displayName(u) || u.email || "";
 
-/** The team the card names: the first, unless it only repeats the department. */
-export const teamOf = (u: OrgChartUser): string | null => {
-  const team = u.teams?.[0]?.name ?? null;
-  return team && team !== u.department?.name ? team : null;
+/** Every team the person is in, as one line; a team that only repeats the department is left out. */
+export const teamsOf = (u: OrgChartUser): string | null => {
+  const names = (u.teams ?? []).map((t) => t.name).filter((name) => name && name !== u.department?.name);
+  return names.length ? names.join(", ") : null;
 };
 
 export type PickedPerson = {
@@ -75,7 +75,7 @@ export function PersonCard({ user, isYou, look, grip, fold, onPick, picked }: Pr
 function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "picked">) {
   const t = useTranslations("organization");
   const name = personName(user);
-  const team = teamOf(user);
+  const team = teamsOf(user);
   const showStatus = Boolean(user.status) && !isActiveStatus(user.status);
   const corner = isYou || showStatus;
 
@@ -154,7 +154,7 @@ function PickedPersonCard({
   const t = useTranslations("organization");
   const dates = useShortDates();
   const name = personName(user);
-  const team = teamOf(user);
+  const team = teamsOf(user);
 
   return (
     <div data-canvas-card className={cn(cardFrame("picked", false), "cursor-default")}>
@@ -178,7 +178,7 @@ function PickedPersonCard({
             ) : null}
             {team ? (
               <DetailRow icon={UserGroupIcon} label={t("orgChart.card.team")}>
-                <span className="truncate">{team}</span>
+                <span className="min-w-0 whitespace-normal">{team}</span>
               </DetailRow>
             ) : null}
             <DetailRow icon={UserIcon} label={t("orgChart.card.manager")}>

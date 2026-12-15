@@ -246,8 +246,6 @@
     "published": "Опубликовано",
     "savedChanges": "Изменения сохранены",
     "view": "Открыть",
-    "discardTitle": "Не сохранять эту новость?",
-    "discardLine": "Написанное будет потеряно.",
     "addFilter": "Добавить фильтр",
     "removeFilter": "Убрать: {filter}"
   },

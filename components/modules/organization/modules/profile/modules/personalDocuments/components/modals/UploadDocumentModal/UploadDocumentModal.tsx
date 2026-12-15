@@ -1,9 +1,9 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
 import {
@@ -53,6 +53,7 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
   const t = useTranslations("organization");
 
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({ dirty: isDirty, onClose: onCancelAction });
   // Cancel stays live while files go up — what is in stays in, the rest is not sent; only a draft not yet sent asks.
   const requestClose = isLoading ? onCancelAction : discard.requestClose;
@@ -65,7 +66,7 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent className="sm:max-w-[800px]">
+        <DialogContent ref={leaveFormRef} className="sm:max-w-[800px]">
           <DialogHeader>
             <DialogTitle>{t("documents.upload.title")}</DialogTitle>
             <DialogDescription>
@@ -91,7 +92,7 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
         </DialogContent>
       </Dialog>
 
-      <ConfirmCancelModal {...discard.confirmProps} />
+      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
     </>
   );
 };

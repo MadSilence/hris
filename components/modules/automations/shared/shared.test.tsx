@@ -2,7 +2,7 @@ import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AiPromptField } from "./AiPromptField";
 import { AutomationStatusBadge } from "./AutomationStatusBadge";
-import { AUTOMATION_ICONS, defaultIconFor } from "./AutomationIcon";
+import { AUTOMATION_ICONS, AutomationIcon, defaultIconFor } from "./AutomationIcon";
 
 describe("AutomationStatusBadge", () => {
   it.each([
@@ -21,10 +21,24 @@ describe("AutomationStatusBadge", () => {
 describe("AutomationIcon", () => {
   it("falls back to what the trigger is about", () => {
     expect(defaultIconFor({ type: "PERSON_HIRED" })).toBe("user-add");
-    expect(defaultIconFor({ type: "EVENT", event: "TIME_OFF_REQUESTED" })).toBe("beach");
+    expect(defaultIconFor({ type: "EVENT", event: "TIME_OFF_REQUESTED" })).toBe("sun");
     expect(defaultIconFor({ type: "DATE_OFFSET", field: "DATE_OF_BIRTH" })).toBe("cake");
-    expect(defaultIconFor(null)).toBe("flash");
+    expect(defaultIconFor({ type: "FIELD_CHANGED" })).toBe("change");
+    expect(defaultIconFor(null)).toBe("bell");
     expect(Object.keys(AUTOMATION_ICONS)).toContain(defaultIconFor({ type: "SCHEDULE" }));
+  });
+
+  it("offers the twelve codes the server accepts", () => {
+    expect(Object.keys(AUTOMATION_ICONS)).toEqual([
+      "sun", "approval", "user-add", "logout", "document", "signature",
+      "calendar", "bell", "cake", "party", "change", "task",
+    ]);
+  });
+
+  it("still draws a retired icon a flow was stored with", () => {
+    const { container: retired } = render(<AutomationIcon icon="thermometer" trigger={{ type: "PERSON_HIRED" }} />);
+    const { container: fallback } = render(<AutomationIcon icon={null} trigger={{ type: "PERSON_HIRED" }} />);
+    expect(retired.innerHTML).not.toEqual(fallback.innerHTML);
   });
 });
 

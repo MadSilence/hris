@@ -183,6 +183,8 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => formik.handleSubmit()}
+        changedName={team.name}
         isOpen={confirmDiscardOpen}
         onCancelAction={() => setConfirmDiscardOpen(false)}
         onConfirmAction={() => {

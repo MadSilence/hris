@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReportResult } from "@/api/modules/reports/dto";
-import { drilledPeople, PeopleBehindNumber, peopleListDefinition, peopleTableHref, type DrilledPerson } from "./ReportPeopleView";
+import { drilledPeople, PEOPLE_PAGE, PeopleBehindNumber, peopleListDefinition, peopleTableHref, type DrilledPerson } from "./ReportPeopleView";
 
 const people: DrilledPerson[] = [
   { id: "u1", name: "Anna Lee", job: "Product designer", office: "Vilnius", startDate: "2024-03-12" },
@@ -16,7 +16,7 @@ describe("the people behind a number", () => {
       <PeopleBehindNumber
         group="Engineering"
         line="Headcount by department · today"
-        drilldown={{ total: 2, truncated: false, filters }}
+        drilldown={{ total: 2, filters }}
         people={people}
         isLoading={false}
         onBack={onBack}
@@ -32,19 +32,24 @@ describe("the people behind a number", () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it("says a capped list shows only some of the people, and where to see them all", () => {
+  it("lists everyone with no Showing line, and asks for the next page near the end", () => {
+    const onMore = jest.fn();
     render(
       <PeopleBehindNumber
         group="Engineering"
         line="Headcount · today"
-        drilldown={{ total: 640, truncated: true, filters }}
+        drilldown={{ total: 640, filters }}
         people={people}
         isLoading={false}
+        hasMore
+        onMore={onMore}
         onBack={() => undefined}
       />,
     );
     expect(screen.getByText("640 people in Engineering")).toBeInTheDocument();
-    expect(screen.getByText("Showing 2 of 640 people. Open in People to see them all.")).toBeInTheDocument();
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+    // jsdom lays nothing out: the list fills no height, so the next page is asked for at once.
+    expect(onMore).toHaveBeenCalled();
   });
 
   it("keeps a past or bucketed cell a fixed list — no Open in People", () => {
@@ -52,20 +57,19 @@ describe("the people behind a number", () => {
       <PeopleBehindNumber
         group="2–4 y"
         line="People by tenure · today"
-        drilldown={{ total: 640, truncated: true }}
+        drilldown={{ total: 640 }}
         people={people}
         isLoading={false}
         onBack={() => undefined}
       />,
     );
     expect(screen.queryByRole("link", { name: "Open in People" })).not.toBeInTheDocument();
-    expect(screen.getByText("Showing 2 of 640 people.")).toBeInTheDocument();
   });
 
-  it("asks for the people by id, leavers included, A–Z by first name", () => {
+  it("asks for the people by id, leavers included, a page at a time, and keeps the pages' order", () => {
     const definition = peopleListDefinition(["u1", "u2"]);
     expect(definition.population).toEqual({ filters: [{ field: "sys:person", op: "in", values: ["u1", "u2"] }], includeInactive: true });
-    expect(definition.limit).toBe(2);
+    expect(definition.limit).toBe(PEOPLE_PAGE);
     const result: ReportResult = {
       shape: "TABLE",
       columns: [],
@@ -74,6 +78,10 @@ describe("the people behind a number", () => {
         { userId: "u1", fields: { "sys:first_name": { label: "Anna" }, "sys:last_name": { label: "Lee" }, "sys:office": { label: "Vilnius" } } },
       ],
     };
-    expect(drilledPeople(result).map((p) => p.name)).toEqual(["Anna Lee", "Ben King"]);
+    expect(drilledPeople([result, { ...result, rows: [{ userId: "u3", fields: { "sys:first_name": { label: "Abe" } } }] }]).map((p) => p.name)).toEqual([
+      "Ben King",
+      "Anna Lee",
+      "Abe",
+    ]);
   });
 });

@@ -1,6 +1,6 @@
 # Salary — several scheduled changes
 
-status: ready
+status: building
 answers: C-1
 approved by Ulia: 12–14 Dec 2026
 frames: C1-TwoScheduled, C1-TwoScheduledMenu — drawn at 1710 × 1112
@@ -54,3 +54,24 @@ None.
 
 ## Needs from the backend
 Several future salary changes per person; edit and cancel each.
+
+## Built
+- **Where to see it:** Profile › Salary of a person with two or more changes ahead (the demo company seeds a few:
+  an April review and an October step). Code: `components/modules/salary/profile/SalaryPanel.tsx` (the pill and its
+  menu, `ScheduledListPill`), `components/StepChart.tsx` and `profile/PeriodAndHistory.tsx` (`chartPoints`) for the
+  dashed steps, `profile/AllChangesDialog.tsx` (Edit · Cancel on each scheduled line), `profile/SalaryTab.tsx` (the
+  cancel confirm).
+- **Differs from the design:**
+  - The pill has the card shadow at rest and the accent ring only while its menu is open, as the measurements draw
+    it; the spec's "outlined in accent-muted" is read as that pressed ring.
+  - "Cancel this change" is a standard 32 px menu item with the hairline above it, not the 48 px of the export: the
+    menu kit's items are one height.
+  - Without the right to edit, the pill still opens the list (amount, date, change) with no Edit or Cancel; the
+    design draws only the editor's menu.
+  - A change ahead in another currency has "New currency" as its second line instead of a percentage; the history
+    stops its dashed steps at the first change in another currency or basis, because the axis is one currency's.
+  - A label that would touch the current amount or an earlier scheduled label moves to the right of its dot, or is
+    left out — the dashed step and dot stay.
+  - The cancel confirm names what is kept from that date: the change scheduled before it, or the current salary.
+- **Left:** images of the real screen (`built/`) — the screen has not been run in the app yet.
+

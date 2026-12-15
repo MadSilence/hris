@@ -1,6 +1,6 @@
 # Share a report — the note for someone who will see less
 
-status: ready
+status: built
 answers: DR-3
 approved by Ulia: 12–14 Dec 2026
 frames: DR3-ShareNote — drawn at 1710 × 1112
@@ -44,3 +44,9 @@ None — built from existing tokens.
 
 ## Needs from the backend
 The share endpoint says, per person, whether they can see the people behind this report’s numbers.
+
+## Built
+- **Where to see it:** a saved report's ⋯ › Share, under a person's row. Code: the note is a slot of the shared grantee row (`components/ui/ShareDialog/ShareGrantees.tsx`, `note`); the report's Share window fills it (`ReportShareDialog`). The server says it per person (`seesLess`, `firstName` on each share).
+- **Who gets it:** a person whose reach over people is narrower than the owner's (each reader runs the report with their own access, so they see fewer people behind each number). Someone who cannot open reports at all stays in the preview's "cannot open reports" line, not this note. Teams, departments and roles get none.
+- **Differs from the design:** nothing.
+- **Images of the real screen:** not yet — owed with the first live run.

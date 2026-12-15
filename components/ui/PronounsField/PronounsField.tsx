@@ -44,12 +44,12 @@ export const PronounsField: React.FC<{
           <SelectValue placeholder={tCommon("actions.select")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NONE_VALUE}>{tCommon("values.notSet")}</SelectItem>
           {PRONOUNS.map((code) => (
             <SelectItem key={code} value={code}>{formatPronouns(tCommon, code)}</SelectItem>
           ))}
           <SelectSeparator />
           <SelectItem value={OWN}>{tCommon("pronouns.writeOwn")}</SelectItem>
+          <SelectItem value={NONE_VALUE}>{tCommon("values.notSet")}</SelectItem>
         </SelectContent>
       </Select>
       {own && (

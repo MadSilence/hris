@@ -95,9 +95,7 @@
       "missing": "{count, plural, one {# день без часов} few {# дня без часов} many {# дней без часов} other {# дня без часов}}",
       "allLogged": "Все часы записаны",
       "log": "Записать часы",
-      "couldNotLoad": "Не удалось загрузить ваше время",
-      "notTrackedTitle": "Ваши часы не учитываются",
-      "notTrackedLine": "Здесь от вас ничего не ждут."
+      "couldNotLoad": "Не удалось загрузить ваше время"
     }
   },
   "sizes": {
@@ -150,10 +148,6 @@
     "drag": "Перетащить «{name}»",
     "remove": "Убрать «{name}»",
     "add": "Добавить «{name}»",
-    "discardTitle": "Отменить изменения?",
-    "discardLine": "Главная останется как была.",
-    "keepEditing": "Продолжить",
-    "discard": "Отменить изменения",
     "toasts": {
       "added": "«{name}» добавлен",
       "removed": "«{name}» убран",
@@ -224,7 +218,15 @@
       "reminder": "Напоминание",
       "missing": "{count, plural, one {# день без часов} few {# дня без часов} many {# дней без часов} other {# дня без часов}}",
       "log": "Записать часы"
-    }
+    },
+    "profile": {
+      "title": "Заполните профиль",
+      "fieldsLeft": "{count, plural, one {Осталось # поле} few {Осталось # поля} many {Осталось # полей} other {Осталось # поля}}"
+    },
+    "fillInForm": "Заполните форму",
+    "formQuestions": "{count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
+    "formDue": "Срок: {date}",
+    "open": "Открыть"
   },
   "timeOff": {
     "link": "Мои отсутствия",
@@ -271,7 +273,7 @@
     "emptyLine": "Никто из вашей команды не отсутствует.",
     "emptyLineEveryone": "Никто не отсутствует.",
     "pending": "Ждёт решения",
-    "lane": "{name} · {type}{runsOff, select, yes {, вернётся {back} →} other {}}",
+    "lane": "{name} · {type}{runsOff, select, yes {, вернётся {back}} other {}}",
     "onlyToday": "сегодня",
     "typeHalf": "{type} · {part, select, FIRST_HALF {первая половина} SECOND_HALF {вторая половина} other {}}",
     "laneHalf": "{name} · {part, select, FIRST_HALF {первая половина} SECOND_HALF {вторая половина} other {}}"

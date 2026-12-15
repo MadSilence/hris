@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 
 /**
  * One renderer for every entity's `{ field: { old, new } }` diff. A value missing on one side is a real answer
@@ -19,7 +21,7 @@ export const ChangesDiff: React.FC<{ changes: Record<string, unknown> }> = ({ ch
             <dt className="truncate font-medium text-tertiary">{humanise(field)}</dt>
             <dd className="flex min-w-0 flex-wrap items-center gap-2">
               <Value value={pair.old} muted/>
-              <span aria-hidden className="text-tertiary">→</span>
+              <Icon icon={ArrowRight02Icon} size="sm" className="size-3.5 text-tertiary" />
               <Value value={pair.new}/>
             </dd>
           </React.Fragment>

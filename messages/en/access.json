@@ -96,6 +96,18 @@
       "label": "Review results",
       "description": "Reading what reviewers wrote about a person, and their rating. The scope decides whose."
     },
+    "formsForm": {
+      "label": "Forms",
+      "description": "Surveys and questionnaires sent to people. View sees the forms and what was sent; Edit builds, sends, reminds and closes them; Manage deletes a form."
+    },
+    "formsAnswers": {
+      "label": "Form answers",
+      "description": "Reading what people answered in a form sent to them. Answers to a lifecycle task's form are also open to whoever follows that process."
+    },
+    "peopleForms": {
+      "label": "Forms on a profile",
+      "description": "A person’s Forms tab: the forms they were sent and what they answered. The scope decides whose. Everyone reads their own; anonymous answers never show."
+    },
     "peopleAttendance": {
       "label": "Attendance",
       "description": "Timesheets. View reads them; Edit records your own days; Manage opens the overview and exports it."

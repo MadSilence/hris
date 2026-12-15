@@ -1,9 +1,9 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import {
   RenameDocumentsFolderForm,
@@ -33,6 +33,7 @@ export const RenameDocumentsFolderModal: FC<
   const t = useTranslations("organization");
 
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction });
   const requestClose = discard.requestClose;
 
@@ -44,7 +45,7 @@ export const RenameDocumentsFolderModal: FC<
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose className="sm:max-w-lg">
+        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t("documents.renameFolder.title")}</DialogTitle>
             <DialogDescription>
@@ -64,7 +65,7 @@ export const RenameDocumentsFolderModal: FC<
         </DialogContent>
       </Dialog>
 
-      <ConfirmCancelModal {...discard.confirmProps} />
+      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
     </>
   );
 };

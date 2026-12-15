@@ -1,32 +1,29 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type FC } from "react";
-import { Clock01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
-
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { useRef, useState, type FC, type KeyboardEvent } from "react";
+import { fieldClasses } from "@/components/desact/input";
 import { cn } from "@/lib/cn";
-import { useTimeFormatter } from "@/lib/date";
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"));
-const MINUTES = Array.from({ length: 12 }, (_, step) => String(step * 5).padStart(2, "0"));
+import { twelveHourClock, useCompanyDateStyle, useDisplayLanguage } from "@/lib/date";
+import { clockOf, parseTyped, shownTime, type Half } from "./parseTime";
 
 type Props = {
-  /** `HH:mm`, or "" for no time — the same string an `<input type="time">` carried. */
+  /** `HH:mm`, or "" for no time. What was typed and is not a time comes back as typed, so a check can refuse it. */
   value: string;
   onChange: (value: string) => void;
   id?: string;
   disabled?: boolean;
-  /** Shown muted while the field is empty. May itself be a time, as a suggestion. */
+  /** Shown muted while the field is empty. */
   placeholder?: string;
   ariaLabel?: string;
   className?: string;
 };
 
+const HALVES: Half[] = ["am", "pm"];
+
 /**
- * The app's time field, drawn like `DatePicker` (each browser draws `<input type="time">` its own way): an hour column
- * and a minute column in five-minute steps. The value stays an `HH:mm` string.
+ * The app's time field: a time is typed, never picked from a list. On the 12-hour clock (a US company on an English
+ * page) it reads "9:00" with an AM | PM switch inside; elsewhere "09:00" and no switch. The value stays `HH:mm`.
  */
 export const TimePicker: FC<Props> = ({
   value,
@@ -38,80 +35,92 @@ export const TimePicker: FC<Props> = ({
   className,
 }) => {
   const t = useTranslations("common");
-  const [open, setOpen] = useState(false);
-  const formatTime = useTimeFormatter();
+  const twelve = twelveHourClock({ language: useDisplayLanguage(), dateStyle: useCompanyDateStyle() });
+  const clock = clockOf(value);
+  // What the person is typing, until they leave the field; then the field writes the time its own way.
+  const [draft, setDraft] = useState<string | null>(null);
+  // The half a typed hour from 1 to 12 takes. Kept apart from the value: while a half-typed "6:" is not a time yet,
+  // the afternoon the field was in must survive it.
+  const [half, setHalf] = useState<Half>(clock && clock.hour >= 12 ? "pm" : "am");
+  const shownHalf: Half = clock ? (clock.hour >= 12 ? "pm" : "am") : half;
+  const switchRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [hour, minute] = /^\d{2}:\d{2}$/.test(value) ? value.split(":") : ["", ""];
-
-  // Picking one half first fills the other with a default, so the field never holds half a time.
-  const pickHour = (next: string) => onChange(`${next}:${minute || "00"}`);
-  const pickMinute = (next: string) => {
-    onChange(`${hour || "09"}:${next}`);
-    setOpen(false);
+  const type = (typed: string) => {
+    setDraft(typed);
+    const parsed = parseTyped(typed, twelve, shownHalf);
+    if (parsed) {
+      setHalf(parsed.half);
+      onChange(parsed.value);
+    } else {
+      onChange(typed.trim());
+    }
   };
 
-  const cell = (selected: boolean) =>
-    cn(
-      "w-full rounded-control px-3 py-1.5 text-center text-body tabular-nums transition-colors",
-      selected ? "bg-accent text-on-accent" : "text-primary hover:bg-mist",
-    );
+  const pick = (next: Half) => {
+    setHalf(next);
+    setDraft(null);
+    if (clock) onChange(`${String((clock.hour % 12) + (next === "pm" ? 12 : 0)).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`);
+  };
+
+  const onSwitchKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const next: Half = shownHalf === "am" ? "pm" : "am";
+    pick(next);
+    switchRefs.current[HALVES.indexOf(next)]?.focus();
+  };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          id={id}
-          type="button"
-          disabled={disabled}
-          aria-label={ariaLabel}
-          className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors",
-            "hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50",
-            "focus-visible:border-accent focus-visible:ring-accent-ring/50 focus-visible:ring-[3px]",
-            className,
-          )}
-        >
-          <Icon icon={Clock01Icon} size="sm" className="shrink-0 text-tertiary" />
-          <span className={cn("min-w-0 flex-1 truncate text-left tabular-nums", !value && "text-tertiary")}>
-            {/* The value stays HH:mm; the field shows it on the company's clock, as every other time on the page. */}
-            {value ? formatTime.ofDay(value) || value : placeholder}
-          </span>
-        </button>
-      </PopoverTrigger>
-
-      <PopoverContent className="w-auto p-2" align="start">
-        <div className="flex gap-2">
-          <div className="flex max-h-56 w-16 flex-col gap-0.5 overflow-y-auto" role="listbox" aria-label={t("timePicker.hour")}>
-            {HOURS.map((option) => (
+    <div
+      className={cn(
+        fieldClasses,
+        "flex h-9 items-center gap-1.5 pl-3 has-[input:focus-visible]:border-accent has-[input:focus-visible]:bg-card",
+        "has-[input:focus-visible]:shadow-focus has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-subtle",
+        twelve ? "pr-1" : "pr-3",
+        className,
+      )}
+    >
+      <input
+        id={id}
+        type="text"
+        autoComplete="off"
+        spellCheck={false}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        placeholder={placeholder}
+        className="h-full min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-tertiary disabled:cursor-not-allowed"
+        value={draft ?? shownTime(value, twelve)}
+        onChange={(event) => type(event.target.value)}
+        onBlur={() => setDraft(null)}
+      />
+      {twelve && (
+        <div role="radiogroup" aria-label={t("timePicker.half")} className="flex h-7 shrink-0 gap-0.5 rounded-tag bg-mist p-0.5">
+          {HALVES.map((option, index) => {
+            const picked = option === shownHalf;
+            return (
               <button
                 key={option}
+                ref={(node) => {
+                  switchRefs.current[index] = node;
+                }}
                 type="button"
-                role="option"
-                aria-selected={option === hour}
-                className={cell(option === hour)}
-                onClick={() => pickHour(option)}
+                role="radio"
+                aria-checked={picked}
+                tabIndex={picked ? 0 : -1}
+                disabled={disabled}
+                className={cn(
+                  "h-6 rounded-glyph px-1.75 text-hint transition-colors",
+                  picked ? "bg-card font-semibold text-primary shadow-card" : "font-medium text-tertiary hover:text-primary",
+                )}
+                onClick={() => pick(option)}
+                onKeyDown={onSwitchKey}
               >
-                {option}
+                {t(`timePicker.${option}`)}
               </button>
-            ))}
-          </div>
-          <div className="w-px bg-mist" aria-hidden />
-          <div className="flex max-h-56 w-16 flex-col gap-0.5 overflow-y-auto" role="listbox" aria-label={t("timePicker.minute")}>
-            {MINUTES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="option"
-                aria-selected={option === minute}
-                className={cell(option === minute)}
-                onClick={() => pickMinute(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </PopoverContent>
-    </Popover>
+      )}
+    </div>
   );
 };

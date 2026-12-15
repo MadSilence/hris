@@ -33,6 +33,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { TagChip } from "@/components/ui/TagChip";
 import { FormError } from "@/components/feedback/FormError";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 
 export type PersonalInfoAttributesRowProps = {
   attribute: Attribute;
@@ -64,7 +65,6 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   compact = false,
 }) => {
   const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const error = isEdit ? fieldError(t, attribute, rawValue, wasFilled) : null;
 
   // Report this field's validity up so the container can block Save.
@@ -80,7 +80,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
       <div className="text-body text-tertiary">
         <span>{attribute.name}</span>
         {attribute.required && (
-          <span className="ml-0.5 text-danger-text" title={tCommon("fields.required")}>*</span>
+          <RequiredMark />
         )}
         {attribute.description && (
           <p className="mt-0.5 text-hint text-tertiary/80">

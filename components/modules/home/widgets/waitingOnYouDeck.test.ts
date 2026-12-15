@@ -25,6 +25,15 @@ const deckOf = (overrides: Partial<Parameters<typeof buildDeck>[0]> = {}) =>
   });
 
 describe("Waiting on you, the deck", () => {
+  it("asks the reader to finish their profile after everything dated, and only while a field is left", () => {
+    const deck = deckOf({ profileFieldsLeft: 2 });
+    const profile = deck.find((c) => c.kind === "PROFILE");
+    expect(profile).toEqual({ key: cardKey.profile, group: "DO", kind: "PROFILE", fieldsLeft: 2 });
+    expect(deck.map((c) => c.kind).slice(-2)).toEqual(["PROFILE", "FAILED_RUN"]);
+    expect(deckOf({ profileFieldsLeft: 0 }).some((c) => c.kind === "PROFILE")).toBe(false);
+    expect(deckOf().some((c) => c.kind === "PROFILE")).toBe(false);
+  });
+
   it("decides first (oldest first), then does (by due date), then reads", () => {
     expect(deckOf().map((c) => `${c.kind}:${c.key}`)).toEqual([
       "TIME_OFF:time-off:early",

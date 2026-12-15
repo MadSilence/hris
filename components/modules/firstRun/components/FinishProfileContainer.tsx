@@ -19,6 +19,7 @@ import { updateUserAttributesAction } from "@/components/modules/organization/mo
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
+import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
 import {
@@ -95,8 +96,9 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
       });
       return;
     }
-    // The user menu offers this page only while a field is blank; it asks again on the next read.
+    // Home's card counts the blank fields left; it is asked again, so a finished profile takes the card away.
     void queryClient.invalidateQueries({ queryKey: WELCOME_QK });
+    void queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() });
     goBack();
   };
 

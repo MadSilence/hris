@@ -1,4 +1,8 @@
 {
+  "trend": {
+    "up": "Рост",
+    "down": "Снижение"
+  },
   "amounts": {
     "hide": "Скрыть суммы",
     "show": "Показать суммы"
@@ -28,6 +32,13 @@
     "lastChange": "· последнее изменение",
     "scheduledOn": "{amount} с {date}",
     "scheduled": "· запланировано",
+    "scheduledCount": "{count, plural, one {# запланировано} few {# запланировано} many {# запланировано} other {# запланировано}}",
+    "nextScheduled": "· следующее {amount} с {date}",
+    "scheduledFrom": "с {date}",
+    "scheduledPercent": "{percent} к {amount}",
+    "scheduledListMenu": "Запланированные изменения",
+    "editThis": "Изменить",
+    "cancelThis": "Отменить это изменение",
     "newCurrency": "Новая валюта",
     "scheduledMenu": "Запланированное изменение",
     "editScheduled": "Изменить запланированное",
@@ -45,6 +56,7 @@
   "onTop": {
     "title": "Сверх зарплаты",
     "add": "Добавить",
+    "onceOn": "разово, {date}",
     "actions": "Действия: {name}",
     "edit": "Изменить",
     "remove": "Убрать",
@@ -101,10 +113,10 @@
     "all": "Все",
     "now": "Сейчас",
     "scheduledPoint": "{amount} запланировано · {percent}",
+    "scheduledPointPlain": "{amount} запланировано",
     "tooltipAmount": "{amount} в месяц",
     "tooltipHourly": "{amount} в час",
-    "tooltipChange": "↑ {percent} от {amount}",
-    "tooltipCut": "↓ {percent} от {amount}",
+    "tooltipChange": "{percent} от {amount}",
     "chartLabel": "История зарплаты: с {from} по {to}"
   },
   "empty": {
@@ -150,7 +162,6 @@
     "infoScheduled": "Запланировано на {date}. До этого у {name} остаётся {current}.",
     "infoNewCurrency": "{name} получает зарплату в {currency} с {date}. До этого у {name} остаётся {current}.",
     "infoFirst": "Зарплата {name} — {amount} с {date}.",
-    "replaces": "Это заменит изменение на {amount}, запланированное на {date}.",
     "cancel": "Отмена",
     "save": "Сохранить",
     "schedule": "Запланировать изменение",
@@ -286,5 +297,13 @@
     "noAccess": "Нет доступа",
     "noAccessDescription": "Попросите администратора вашей компании дать доступ.",
     "exported": "Экспорт готов"
+  },
+  "settings": {
+    "title": "Зарплата",
+    "description": "Как идут расчётные периоды компании.",
+    "payPeriodStart": "Расчётный период начинается",
+    "payPeriodStartHint": "Расчётный период длится с этого числа месяца до предыдущего числа следующего месяца.",
+    "payPeriodStartInvalid": "Введите число от 1 до 28.",
+    "saved": "Начало расчётного периода сохранено"
   }
 }

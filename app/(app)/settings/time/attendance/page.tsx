@@ -3,13 +3,15 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import PageDescription from "@/components/ui/PageDescription/PageDescription";
 import { PageGate } from "@/components/auth/PageGate";
 import {
+  CompanyAttendanceSwitch,
   CompanyWorkdayNorm,
+  NotLoggingPeople,
   WorkScheduleSettingsContainer,
 } from "@/components/modules/attendance/schedule";
 
 /**
- * Attendance settings: how long a company working day is, and the personal schedules that override it. Logged time
- * is priced from the salary record (an hourly salary in force on the day), not from a field chosen here.
+ * Attendance settings: whether the company counts hours at all, how long a working day is, the personal schedules that
+ * override it, and the people whose hours are not counted.
  */
 const AttendanceSettingsPage = async () => {
   const t = await getTranslations("timeOff");
@@ -25,8 +27,10 @@ const AttendanceSettingsPage = async () => {
       </div>
 
       <div className="space-y-10">
+        <CompanyAttendanceSwitch/>
         <CompanyWorkdayNorm/>
         <WorkScheduleSettingsContainer/>
+        <NotLoggingPeople/>
       </div>
     </div>
   </PageGate>

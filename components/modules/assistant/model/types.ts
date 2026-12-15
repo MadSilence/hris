@@ -8,6 +8,7 @@ import type { DataBlock } from "./blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
+import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 
 export type ChatOrigin =
   | "chat"
@@ -18,6 +19,7 @@ export type ChatOrigin =
   | "attendance"
   | "salary"
   | "documents"
+  | "forms"
   | "hub"
   | "lifecycle"
   | "reviews"
@@ -56,6 +58,9 @@ export type AgentDraft = {
 };
 
 export type AgentChannel = "inbox" | "email" | "chat";
+
+/** A form drafted in the chat: its name, category and questions, each with its id already. */
+export type FormDraft = FormDraftCard;
 
 export type AnswerBlock =
   | { kind: "text"; text: string }
@@ -130,6 +135,14 @@ export type AnswerBlock =
       conversationId?: string | null;
       automationId?: string;
       failure?: string;
+    }
+  /** A form drafted from what the person said; it is created only when it is saved in the form editor. */
+  | {
+      kind: "formDraft";
+      id: string;
+      form: FormDraft;
+      /** Whether it was saved happens on another page: the card cannot know, so it stays a draft until dismissed. */
+      state: "draft" | "dismissed";
     }
   /** What an agent would say right now; nothing was sent to anyone. */
   | { kind: "testRun"; agentName: string; text: string; people: AnswerPerson[] }

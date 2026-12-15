@@ -100,3 +100,20 @@ describe("Sidebar (the 30 Nov structure)", () => {
     expect(onBack).toHaveBeenCalled();
   });
 });
+
+describe("Sidebar — one lit item", () => {
+  const litLinks = () => Array.from(document.querySelectorAll("a[aria-current='page']")).map((a) => a.textContent?.replace(/\d+$/, ""));
+
+  afterEach(() => window.sessionStorage.clear());
+
+  it("lights the page's own section", () => {
+    renderSidebar(items);
+    expect(litLinks()).toEqual(["Chat"]);
+  });
+
+  it("keeps the inbox lit, and only the inbox, on a page opened from it", () => {
+    window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/inbox?tab=all", label: "Inbox", scroll: 0 }]));
+    renderSidebar(items);
+    expect(litLinks()).toEqual(["Inbox"]);
+  });
+});

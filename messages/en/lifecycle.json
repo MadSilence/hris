@@ -37,15 +37,6 @@
     "APPROVE_AUTOMATION": "A flow waits for this approval. Closes when approved or declined.",
     "SIGN": "The person signs a document made from a template; it closes when everyone has signed."
   },
-  "questionType": {
-    "SHORT_TEXT": "Short text",
-    "LONG_TEXT": "Long text",
-    "NUMBER": "Number",
-    "DATE": "Date",
-    "YES_NO": "Yes or no",
-    "SINGLE_CHOICE": "One choice",
-    "MULTIPLE_CHOICE": "Several choices"
-  },
   "accessProblem": {
     "CANNOT_EDIT_FIELDS": "Cannot edit these fields",
     "CANNOT_UPLOAD": "Cannot upload this person's documents"
@@ -89,6 +80,7 @@
     "nobody": "nobody",
     "itsAssignee": "its assignee",
     "field": "Field",
+    "filled": "Filled",
     "file": "File",
     "selectPlaceholder": "Select…",
     "done": "Done",
@@ -138,7 +130,8 @@
     "metaFixed": "{kind} · by {date}",
     "fileUnavailable": "This file is not available any more.",
     "fileOf": "File: {category}",
-    "askQuestion": "Ask a question"
+    "askQuestion": "Ask a question",
+    "fillInForm": "Fill in"
   },
   "processes": {
     "emptyTitle": "No processes yet",
@@ -243,17 +236,6 @@
     "byLine": "{author} · {date}",
     "write": "Write a comment"
   },
-  "questionnaire": {
-    "answerRequired": "Answer every required question: {questions}.",
-    "send": "Send answers"
-  },
-  "forms": {
-    "notAnswered": "Not answered",
-    "emptyTitle": "No forms yet",
-    "emptyDescription": "Answers from questionnaires land here.",
-    "answered": "Answered {date}",
-    "by": "by {name}"
-  },
   "filePick": {
     "chooseFile": "Choose file",
     "noFile": "No file chosen"
@@ -272,21 +254,6 @@
     "linkName": "Link name",
     "addLink": "Add link",
     "attachFile": "Attach file"
-  },
-  "questions": {
-    "legend": "Questions *",
-    "empty": "No questions yet.",
-    "question": "Question {number}",
-    "answerType": "Answer type",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
-    "remove": "Remove question",
-    "add": "Add question",
-    "hint": "The answers are kept on the person's Forms tab, even if the process is deleted.",
-    "options": "Options",
-    "option": "Option {number}",
-    "removeOption": "Remove option {number}",
-    "addOption": "Option"
   },
   "start": {
     "title": "{type, select, PREBOARDING {Start preboarding} ONBOARDING {Start onboarding} other {Start offboarding}}",
@@ -363,11 +330,9 @@
     "chooseFields": "{title}: choose the fields to fill in.",
     "chooseCategory": "{title}: choose the category of the file it requires.",
     "attachMaterial": "{title}: attach a file or a link to acknowledge.",
-    "addQuestion": "{title}: add a question.",
-    "emptyQuestion": "{title}: a question has no text.",
-    "addOptions": "{title}: a choice needs at least two options.",
     "chooseTemplate": "“{title}”: pick a document to sign.",
-    "signByPerson": "“{title}”: a Sign task is the person’s own — move it to their lane."
+    "signByPerson": "“{title}”: a Sign task is the person’s own — move it to their lane.",
+    "chooseForm": "{title}: choose the form it sends."
   },
   "kindConfig": {
     "fields": "Fields",
@@ -408,7 +373,16 @@
       "GUEST": "a guest"
     },
     "thenJoin": ", then ",
-    "andJoin": " and "
+    "andJoin": " and ",
+    "form": "Form",
+    "pickForm": "Choose a form",
+    "loadingForms": "Loading forms…",
+    "noFormMatch": "No form matches",
+    "formQuestions": "{count, plural, one {# question} other {# questions}}",
+    "formHint": "The task sends this form to the person when it opens. Later edits to the form reach later processes.",
+    "editForm": "Edit form",
+    "newForm": "New form",
+    "formArchived": "Archived — still sent by this template"
   },
   "sidePanel": {
     "label": "Task details",

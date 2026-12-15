@@ -1,11 +1,11 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import { Role } from "@/models/role/Role";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import {
   AssignRolesForm,
   AssignRolesFormValues,
@@ -33,6 +33,7 @@ export const AssignRolesModal: FC<AssignRolesModalProps> = ({
 }) => {
   const t = useTranslations("settings");
   const [isDirty, setIsDirty] = useState(false);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [isConfirmCancelOpen, setIsConfirmCancelOpen] = useState(false);
 
   const requestClose = () => {
@@ -65,7 +66,7 @@ export const AssignRolesModal: FC<AssignRolesModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent
+        <DialogContent ref={leaveFormRef}
           className="sm:max-w-xl max-h-[80vh] overflow-y-auto p-8"
           hideClose
         >
@@ -92,6 +93,7 @@ export const AssignRolesModal: FC<AssignRolesModalProps> = ({
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={isConfirmCancelOpen}
         onCancelAction={() => setIsConfirmCancelOpen(false)}
         onConfirmAction={confirmClose}

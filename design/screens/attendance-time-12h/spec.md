@@ -1,6 +1,6 @@
 # Log hours — time fields in a US company
 
-status: ready
+status: building
 answers: D-3, AT-6
 approved by Ulia: 12–14 Dec 2026
 frames: D3-TimeAmPm — drawn at 1710 × 1112
@@ -48,3 +48,14 @@ Adds the in-field AM | PM switch to the time field (only shown for companies on 
 
 ## Needs from the backend
 None (the company’s clock setting exists).
+
+---
+
+## Built
+- **Where to see it:** Every time field: Log hours, Add time, Edit time, Settings › Attendance's workday start, the hub's scheduled post (`components/ui/TimePicker`).
+- **Differs from the design:**
+  - The field is the product's 36 high with its 8 radius, not the frame's 40 and 10, so it lines up with the fields beside it in Settings and the hub.
+  - The 12-hour clock is a US company read on an English page — the clock every other time in the product uses; on a Russian page the same company reads 24 hours and no switch.
+  - The switch is one tab stop (a radio group): arrow keys change the half.
+  - A bare hour from 1 to 12 takes the half the switch shows; an empty field starts in AM.
+- **Images of the real screen:** not yet — owed by the walk of the round.

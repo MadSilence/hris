@@ -38,6 +38,10 @@ export type ReportShareDTO = {
   memberCount?: number | null;
   /** A person's photo today; null for a group or a person without one. */
   avatarUrl?: string | null;
+  /** A person's given name, for the note under their row. */
+  firstName?: string | null;
+  /** A person who reaches fewer people than the owner, so sees fewer behind each number; null for a group. */
+  seesLess?: boolean | null;
 };
 
 /** How many recipients may see a field of the report on nobody — it is left out of their result. */

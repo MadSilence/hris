@@ -16,12 +16,10 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { requiresFile, type Task } from "@/models/lifecycle";
 import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
-import { answerQuestionnaireAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
 import { TaskFieldInput, canFillInPlace } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterials";
-import { QuestionnaireForm } from "@/components/modules/lifecycle/tasks/QuestionnaireForm";
 import { openFile } from "@/components/modules/lifecycle/tasks/TaskList";
 import { daysBetween, isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
@@ -199,20 +197,12 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
           {task.kind === "ACKNOWLEDGE" ? tLifecycle("shared.iHaveReadIt") : t("window.markDone")}
         </Button>
       );
-    } else if (task.kind === "QUESTIONNAIRE") {
-      body = (
-        <QuestionnaireForm
-          taskId={task.id}
-          questions={task.questions ?? []}
-          onSubmit={async (answers) => {
-            const res = await answerQuestionnaireAction({ id: task.id, answers });
-            if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? tLifecycle("shared.answersNotSent");
-            showSuccess(t("toast.done"));
-            await onChanged();
-            onClose();
-            return null;
-          }}
-        />
+    } else if (task.kind === "QUESTIONNAIRE" && task.formRecipientId) {
+      // The form has a page of its own, with room for every question; the task closes when it is submitted there.
+      primary = (
+        <Button asChild>
+          <Link href={`/forms/answer/${task.formRecipientId}`} className="no-underline">{tLifecycle("taskList.answer")}</Link>
+        </Button>
       );
     } else if (task.kind === "SIGN" && task.envelopeId) {
       primary = (

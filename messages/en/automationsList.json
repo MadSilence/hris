@@ -19,8 +19,6 @@
       "AGENT": "Agents",
       "FLOW": "Flows"
     },
-    "archived": "Archived",
-    "backFromArchived": "Back to agents and flows",
     "anyStatus": "Any status",
     "status": "Status"
   },
@@ -47,8 +45,8 @@
     "nothingYet": "Nothing yet",
     "pausedLabel": "Paused",
     "draftLabel": "Draft",
-    "draftEdited": "· edited {days, plural, =0 {today} =1 {yesterday} other {# days ago}}",
-    "draftLine": "Not turned on yet.",
+    "draftEdited": "· edited {date}",
+    "draftLine": "Only you can see it until it’s turned on.",
     "archivedLabel": "Archived",
     "archivedLine": "{hasName, select, yes {Archived by {name}. Its history stays.} other {Its history stays.}}",
     "runsLine": "{runs, plural, one {# run} other {# runs}}{waiting, plural, =0 {} other { · # waiting}}",

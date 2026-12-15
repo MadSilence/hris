@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AddIcon, ArrowUp02Icon, CancelIcon, Mic01Icon, Pdf01Icon, File01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { AddIcon, ArrowUp02Icon, Cancel01Icon, Mic01Icon, Pdf01Icon, File01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
@@ -115,7 +115,7 @@ export const ContextChip: React.FC<{ label: string; onDismiss?: () => void }> = 
       <span className="truncate">{label}</span>
       {onDismiss && (
         <button type="button" aria-label={t("removeContext")} onClick={onDismiss} className="flex shrink-0 items-center rounded-glyph outline-none focus-visible:shadow-focus">
-          <Icon icon={CancelIcon} size="sm" className="size-3" />
+          <Icon icon={Cancel01Icon} size="sm" className="size-3" />
         </button>
       )}
     </span>
@@ -132,7 +132,7 @@ export const FileChip: React.FC<{ file: AttachedFile; onRemove?: () => void }> =
       <MiddleTruncate text={file.name} className="text-label text-primary" />
       {onRemove && (
         <button type="button" aria-label={t("removeFile", { name: file.name })} onClick={onRemove} className="flex shrink-0 items-center text-danger outline-none focus-visible:shadow-focus">
-          <Icon icon={CancelIcon} size="sm" className="size-3" />
+          <Icon icon={Cancel01Icon} size="sm" className="size-3" />
         </button>
       )}
     </span>
@@ -350,7 +350,7 @@ export const VoiceControls: React.FC<{ voice: Pick<ReturnType<typeof useVoice>, 
   return (
     <>
       <VoiceLevel levels={voice.levels} />
-      <FieldButton label={t("dropVoice")} icon={CancelIcon} onClick={voice.drop} />
+      <FieldButton label={t("dropVoice")} icon={Cancel01Icon} onClick={voice.drop} />
       <SendButton label={t("keepVoice")} icon={Tick02Icon} onClick={voice.keep} />
     </>
   );

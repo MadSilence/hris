@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -8,13 +8,13 @@ import { Dialog, DialogContent, DialogDescription } from "@/components/desact/di
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Textarea } from "@/components/desact/textarea";
-import { Banner, InlineAlert } from "@/components/desact/alert";
+import { Banner } from "@/components/desact/alert";
 import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { dateToISO } from "@/lib/date";
 import { useSalaryDate } from "../lib/useSalaryDate";
@@ -23,6 +23,7 @@ import type { SalaryBasis, SalaryExtraDTO, SalaryReason, SalaryRowDTO, SalarySch
 import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
+import { TrendArrow } from "../components/TrendArrow";
 import {
   SalaryActionError,
   useCreateSalaryChange,
@@ -30,6 +31,7 @@ import {
   useUpdateSalaryChange,
   useUpdateSalaryExtra,
 } from "../hooks/useSalaryQueries";
+import { salaryBefore } from "../lib/scheduled";
 import { OLD_CURRENCY_EXTRAS_CODE, dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
 
 /** The seven reasons for a change, in that order. */
@@ -55,7 +57,8 @@ type Props = {
   firstName: string;
   mode: ChangeMode;
   current: SalaryRowDTO | null;
-  scheduled: SalaryScheduledDTO | null;
+  /** Every change ahead: a new or moved one is compared with the salary just before its date. */
+  scheduled: SalaryScheduledDTO[];
   /** The company's currency, pre-set for a person's first salary. */
   defaultCurrency: string | null;
   /** What is paid on top: a new currency is refused while one in the old is still paid, and listed here to end. */
@@ -63,8 +66,8 @@ type Props = {
 };
 
 /**
- * Change salary, Add salary and Edit scheduled change — one window. A date ahead schedules the change; a second change
- * ahead replaces the first after a warning. Across currencies no % is shown.
+ * Change salary, Add salary and Edit scheduled change — one window. A date ahead schedules the change, beside any others
+ * ahead; a date already taken by one is refused at the date. Across currencies no % is shown.
  */
 export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency, extras }: Props) {
   const t = useTranslations("salary");
@@ -93,6 +96,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   }, [mode, current, defaultCurrency, today]);
 
   const [amount, setAmount] = useState(initial.amount);
+  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [currency, setCurrency] = useState<string | null>(initial.currency);
   const [basis, setBasis] = useState<SalaryBasis>(initial.basis);
   const [from, setFrom] = useState(initial.from);
@@ -120,13 +124,13 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     setOldCurrencyRefused(false);
   }, [open, initial]);
 
-  const first = mode.kind === "first" || current === null;
+  // The salary this change follows: on a date ahead, the change scheduled before it if there is one.
+  const previous = from > today ? salaryBefore({ current, scheduled }, from, mode.kind === "edit" ? mode.change.id : undefined) : current;
+  const first = mode.kind === "first" || previous === null;
   const parsed = parseAmount(amount);
   const ahead = from > today;
   const dirty =
     amount !== initial.amount || currency !== initial.currency || from !== initial.from || reason !== initial.reason || note !== initial.note;
-  // Edit keeps its own row; a new change ahead with another already scheduled replaces it, and says so first.
-  const replacing = mode.kind !== "edit" && ahead && scheduled !== null;
   const busy = create.isPending || update.isPending;
 
   const errors = {
@@ -162,7 +166,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
         await update.mutateAsync({ userId, changeId: mode.change.id, version: mode.change.version, ...body });
         showSuccess(from > today ? t("change.toastScheduled") : t("change.toastChanged"));
       } else {
-        const result = await create.mutateAsync({ userId, ...body, replaceScheduled: replacing });
+        const result = await create.mutateAsync({ userId, ...body });
         showSuccess(first ? t("change.toastAdded") : result.scheduled ? t("change.toastScheduled") : t("change.toastChanged"));
       }
       onOpenChange(false);
@@ -198,9 +202,9 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     }
   };
 
-  const before = current ? { amount: current.amount, currency: current.currency } : null;
+  const before = previous ? { amount: previous.amount, currency: previous.currency } : null;
   const after = parsed !== null && currency ? { amount: parsed, currency } : null;
-  const sameCurrency = before && after && before.currency === after.currency && current?.basis === basis;
+  const sameCurrency = before && after && before.currency === after.currency && previous?.basis === basis;
   const pct = sameCurrency && before && after ? changePercent(before.amount, after.amount) : null;
   const yearly = after && basis === "MONTH" ? money({ amount: after.amount * 12, currency: after.currency }) : null;
 
@@ -225,7 +229,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <DialogContent frame="simple">
+        <DialogContent ref={leaveFormRef} frame="simple">
           <form
             noValidate
             className="flex flex-col gap-5"
@@ -311,7 +315,8 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
                 <span className="font-heading text-section-title text-primary tabular-nums">{money(after, { cents: true })}</span>
                 {pct !== null && pct !== 0 ? (
                   <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
-                    {pct > 0 ? "↑" : "↓"} {percent(pct)}
+                    <TrendArrow up={pct > 0} />
+                    {percent(pct)}
                   </span>
                 ) : !sameCurrency ? (
                   <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
@@ -366,14 +371,6 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
               <FieldError>{errors.note}</FieldError>
             </div>
 
-            {replacing && scheduled ? (
-              <InlineAlert tone="pending">
-                {t("change.replaces", {
-                  amount: money({ amount: scheduled.amount, currency: scheduled.currency }, { cents: true }),
-                  date: formatDate(scheduled.effectiveFrom),
-                })}
-              </InlineAlert>
-            ) : null}
             {info ? <Banner className="text-label">{info}</Banner> : null}
 
             <div className="flex justify-end gap-2">
@@ -388,6 +385,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal
+        onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmClose}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {

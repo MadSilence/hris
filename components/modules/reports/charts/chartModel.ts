@@ -47,7 +47,8 @@ export type ChartSizeSpec = {
 /** A card and a widget never scroll: they show the biggest rows and fold the rest; the opened report lists more. */
 export const CHART_SIZES: Record<ChartSize, ChartSizeSpec> = {
   card: { height: 200, rows: 6, stackRows: 5, lines: 4, tableRows: 6, heatRows: 6, donutParts: 6 },
-  // The opened report draws the biggest eight and "Other"; its table under the chart lists every group.
+  // The opened report draws nine groups whole; a tenth folds the two smallest into "Other", never one alone. Its table
+  // under the chart lists every group.
   window: { height: 360, rows: 9, stackRows: 12, lines: 4, tableRows: 20, heatRows: 14, donutParts: 10 },
   widget: { height: 160, rows: 4, stackRows: 4, lines: 3, tableRows: 4, heatRows: 4, donutParts: 4 },
 };
@@ -65,6 +66,8 @@ export type ChartCategory = {
   label: string;
   /** A folded "Other": how many groups it holds. */
   folded?: number;
+  /** The group's second line, as codes (`useGroupDetail` words them). */
+  detail?: string[];
 };
 
 export type ChartSeries = {

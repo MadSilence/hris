@@ -9,8 +9,11 @@ export const PICKED_W = 358;
 /** A department's, a team's or the company's card. */
 export const UNIT_W = 238;
 
-/** The name's room on a card: 240 less the padding, the avatar and its gap, and the corner kept for a tag. */
-const NAME_ROOM = 240 - 2 * 16 - 32 - 10 - 44;
+/**
+ * The name's room on a card: 240 less the border, the padding, the avatar and its gap, and the corner kept for a tag.
+ * Without the border a name a pixel or two too wide wraps on a card sized for one line, and squeezes the rows under it.
+ */
+export const NAME_ROOM = 240 - 2 * 1 - 2 * 16 - 32 - 10 - 44;
 const NAME_FONT = "600 15px Inter, system-ui, sans-serif";
 /** Without a canvas (a test, an old browser): an Inter 15/600 letter is about this wide. */
 const AVERAGE_LETTER = 8.2;

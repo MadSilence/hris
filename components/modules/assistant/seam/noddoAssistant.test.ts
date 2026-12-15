@@ -68,6 +68,7 @@ describe("a drafted agent in the live answer", () => {
       aboutFiles: () => "",
       agentIntro: "Here’s an agent for that. Check it, then turn it on.",
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
+      formIntro: "form",
     };
     const events = [];
     for await (const event of askLive(
@@ -103,6 +104,7 @@ describe("a drafted agent in the live answer", () => {
       aboutFiles: () => "",
       agentIntro: "agent",
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
+      formIntro: "form",
     };
     const events = [];
     for await (const event of askLive(
@@ -114,6 +116,41 @@ describe("a drafted agent in the live answer", () => {
       blocks: [
         { kind: "text", text: words.flowIntro },
         expect.objectContaining({ kind: "flowDraft", proposalId: "p1", name: "Welcome new joiners", state: "draft", conversationId: "conv-1" }),
+      ],
+    });
+  });
+
+  it("draws a drafted form as its card under the product's own sentence, whatever the model wrote", async () => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    const form = {
+      name: "Welcome survey",
+      description: null,
+      category: "ONBOARDING",
+      questions: [{ id: "q1", type: "SHORT_TEXT", label: "What name do you go by?", required: true }],
+    };
+    internalApiClient.fetch.mockResolvedValue({
+      body: stream([{ type: "text", text: "I made it." }, { type: "formDraft", form }, { type: "done" }]),
+    });
+    const words = {
+      working: () => "",
+      done: () => "",
+      stopped: () => "",
+      unreadable: () => "",
+      aboutFiles: () => "",
+      agentIntro: "agent",
+      flowIntro: "flow",
+      formIntro: "Here’s a draft form. Check it in the editor — it’s saved only from there.",
+    };
+    const events = [];
+    for await (const event of askLive(
+      { text: "make a welcome survey", files: [], context: null, history: [], signal: new AbortController().signal, conversationId: null },
+      words,
+    )) events.push(event);
+    expect(events.find((e) => e.type === "answer")).toEqual({
+      type: "answer",
+      blocks: [
+        { kind: "text", text: words.formIntro },
+        { kind: "formDraft", id: expect.any(String), state: "draft", form },
       ],
     });
   });

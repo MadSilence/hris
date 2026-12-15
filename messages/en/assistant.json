@@ -125,6 +125,7 @@
     "attendance": "Attendance",
     "salary": "Salary",
     "documents": "Documents",
+    "forms": "Forms",
     "hub": "Company hub",
     "lifecycle": "Lifecycle",
     "reviews": "Reviews",
@@ -340,7 +341,8 @@
     },
     "aboutFiles": "What is in {names}?",
     "agentIntro": "Here’s an agent for that. Check it, then turn it on.",
-    "flowIntro": "Here’s a draft. Check it in the editor — it turns on only from there."
+    "flowIntro": "Here’s a draft. Check it in the editor — it turns on only from there.",
+    "formIntro": "Here’s a draft form. Check it in the editor — it’s saved only from there."
   },
   "flowCard": {
     "drafted": "Drafted by AI — review it in the editor",
@@ -355,6 +357,35 @@
     "moreSteps": "{count, plural, one {# more step} other {# more steps}}",
     "dismissed": "Dismissed",
     "map": "The flow’s trigger and steps"
+  },
+  "formCard": {
+    "drafted": "Drafted by AI — review it in the editor",
+    "draft": "Draft",
+    "dismiss": "Dismiss",
+    "openInEditor": "Open in editor",
+    "dismissed": "{name} · dismissed",
+    "questions": "The form’s questions",
+    "summary": "{count, plural, one {# question} other {# questions}} · {required} required",
+    "category": {
+      "ONBOARDING": "Onboarding",
+      "OFFBOARDING": "Offboarding",
+      "FEEDBACK": "Feedback",
+      "REQUESTS": "Requests",
+      "EVENTS": "Events",
+      "PERSONAL": "Personal"
+    },
+    "questionType": {
+      "SHORT_TEXT": "Short answer",
+      "LONG_TEXT": "Long answer",
+      "NUMBER": "Number",
+      "DATE": "Date",
+      "YES_NO": "Yes or no",
+      "SINGLE_CHOICE": "One choice",
+      "MULTIPLE_CHOICE": "Several choices",
+      "PROFILE_FIELD": "Profile field",
+      "SCALE": "Scale 1 to 5",
+      "FILE": "File"
+    }
   },
   "answers": {
     "link": {
@@ -372,6 +403,7 @@
     },
     "picked": "{shown} of {total}",
     "showAll": "Show all {count} in People",
+    "showAllInCalendar": "Show all {count} in Calendar",
     "hidden": "{count, plural, one {# more you can’t see} other {# more you can’t see}}",
     "person": {
       "manager": "Manager",

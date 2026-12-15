@@ -91,7 +91,7 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
   const cards = orderSectionCards(home.sections);
   const more = home.moreSections > 0 ? home.moreSections : Math.max(0, home.sections.length - 6);
   return (
-    <section aria-labelledby="hub-handbook" className="flex min-w-0 flex-col gap-4">
+    <section aria-labelledby="hub-handbook" className="@container/handbook flex min-w-0 flex-col gap-4">
       <div className="flex h-9 items-center gap-4">
         <HubHeading id="hub-handbook">{t("handbook.title")}</HubHeading>
         <SectionLinkArrow href="/hub/handbook" className="ml-auto">
@@ -118,7 +118,7 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2.5 panel-open:grid-cols-1">
+          <div className="grid grid-cols-1 gap-2.5 @min-[400px]/handbook:grid-cols-2">
             {cards.map((section) => (
               <HandbookSectionCard key={section.id} section={section} />
             ))}
@@ -283,7 +283,7 @@ export const HubHomeContainer: React.FC = () => {
           />
         </div>
       ) : (
-        <div className="mt-12 grid grid-cols-1 gap-16 min-[1280px]:grid-cols-[7fr_5fr] panel-open:gap-8 panel-open:min-[1280px]:grid-cols-[7fr_4fr]">
+        <div className="mt-12 grid grid-cols-1 gap-16 @min-[576px]/page:grid-cols-[7fr_4fr] @min-[576px]/page:gap-8 @min-[1000px]/page:grid-cols-[7fr_5fr] @min-[1000px]/page:gap-16">
           <NewsColumn home={data} scope={scope} onScope={setScope} />
           <HandbookColumn home={data} manager={manager} adding={newPage.busy} onAddPage={() => void newPage.create()} />
         </div>

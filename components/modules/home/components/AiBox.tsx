@@ -3,7 +3,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUp02Icon, Search01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, Search01Icon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -221,7 +221,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
             : "right-0 h-14 w-full flex-row items-center gap-3 rounded-ai-box py-0 pr-2 pl-[18px] shadow-ai-box",
         )}
       >
-        {!open && <Icon icon={asking ? SparklesIcon : Search01Icon} size="md" className="shrink-0 text-accent" />}
+        {!open && <Icon icon={asking ? AiMagicIcon : Search01Icon} size="md" className="shrink-0 text-accent" />}
         <div className={cn("flex min-w-0 items-start gap-3", open ? "w-full pt-0.5" : "flex-1")}>
           <textarea
             ref={area}

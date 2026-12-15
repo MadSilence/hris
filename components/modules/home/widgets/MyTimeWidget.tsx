@@ -10,7 +10,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useShortDates } from "@/lib/date";
 import { formatMinutes } from "@/models/attendance";
 import { useMyAttendanceWeek } from "@/components/modules/attendance/hooks";
-import { BigNumber, WidgetCard, WidgetEmpty, WidgetError, WidgetLink, WidgetSkeleton } from "@/components/modules/home/components/WidgetCard";
+import { BigNumber, WidgetCard, WidgetError, WidgetLink, WidgetSkeleton } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
 
 const tabHref = (userId: string, query?: Record<string, string>) =>
@@ -59,13 +59,8 @@ export const MyTimeWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
   const data = week.data;
-  if (!data.tracked) {
-    return (
-      <WidgetCard title={title} size={size} aside={aside}>
-        <WidgetEmpty scene="attendance" size={size} title={t("widgets.myTime.notTrackedTitle")} line={t("widgets.myTime.notTrackedLine")} />
-      </WidgetCard>
-    );
-  }
+  // Hours not counted: the catalogue leaves the widget out; this covers the moment before the reader's settings arrive.
+  if (!data.tracked) return null;
 
   const missing = data.missingDays;
   const share = data.expectedMinutes > 0 ? Math.min(1, data.loggedMinutes / data.expectedMinutes) : 0;

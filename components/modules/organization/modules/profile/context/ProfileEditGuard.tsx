@@ -1,15 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 
 type ProfileEditGuardValue = {
   /** True while some section of the profile holds an unsaved draft. */
   isDirty: boolean;
-  setDirty: (dirty: boolean) => void;
+  /** `save` lets the question offer Save; it answers whether the draft was saved. */
+  setDirty: (dirty: boolean, save?: () => Promise<boolean>) => void;
   /**
    * For a link inside the profile (a tab, the header's next leave): while a draft is unsaved it stops the click and asks
    * before leaving; otherwise the link is followed as usual.
@@ -29,16 +29,16 @@ const ProfileEditGuardContext = createContext<ProfileEditGuardValue>({
  * — which means the dirty flag, and the question, live above the header, the tabs and the tab content.
  */
 export function ProfileEditGuardProvider({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const pathname = usePathname();
   const [dirtySections, setDirtySections] = useState(0);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const saveRef = useRef<(() => Promise<boolean>) | undefined>(undefined);
 
   // Counted rather than a boolean: sections mount and unmount independently, and a leaving section
   // resetting the flag must not clear another section's pending draft.
-  const setDirty = useCallback((dirty: boolean) => {
+  const setDirty = useCallback((dirty: boolean, save?: () => Promise<boolean>) => {
+    saveRef.current = dirty ? save : undefined;
     setDirtySections((count) => {
       const next = dirty ? 1 : 0;
       return next === count ? count : next;
@@ -65,11 +65,7 @@ export function ProfileEditGuardProvider({ children }: { children: React.ReactNo
       {children}
       <ConfirmCancelModal
         isOpen={!!pendingHref}
-        // The question is about leaving, not discarding.
-        title={t("profile.leaveGuard.title")}
-        description={t("profile.leaveGuard.description")}
-        cancelText={tCommon("actions.keepEditing")}
-        confirmText={t("profile.leaveGuard.confirm")}
+        onSaveAction={() => saveRef.current?.() ?? Promise.resolve(false)}
         onCancelAction={() => setPendingHref(null)}
         onConfirmAction={() => {
           const href = pendingHref;

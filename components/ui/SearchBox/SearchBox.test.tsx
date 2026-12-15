@@ -18,4 +18,11 @@ describe("SearchBox", () => {
     render(<SearchBox value="" onChange={jest.fn()} searchIn={{ name: "Hiring" }} />);
     expect(screen.getByRole("textbox")).toHaveAttribute("placeholder", "Search in Hiring");
   });
+
+  it("lets a caller's width narrow the field, not only its box", () => {
+    render(<SearchBox value="" onChange={jest.fn()} searchIn="reports" size="md" className="w-[200px]" />);
+    const field = screen.getByRole("textbox");
+    expect(field).toHaveClass("w-full");
+    expect(field).not.toHaveClass("w-65");
+  });
 });

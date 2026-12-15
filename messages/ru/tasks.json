@@ -59,7 +59,8 @@
     "DOCUMENT_REQUEST": "Документы",
     "APPROVAL": "Согласование",
     "REVIEW": "Ревью",
-    "AUTOMATION": "Сценарий"
+    "AUTOMATION": "Сценарий",
+    "RETENTION": "Данные и приватность"
   },
   "completed": {
     "title": "Выполненные",

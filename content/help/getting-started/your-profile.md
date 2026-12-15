@@ -34,7 +34,7 @@ On **Personal info**, each block you may change has an **Edit** pencil. Change w
 
 Which fields you can edit is decided by your role, so some details may be read-only for you. Your **preferred name** and **pronouns** are yours alone: only you can change them, and colleagues see your preferred name across noddo. Your legal first and last name are kept by HR and used on documents and pay.
 
-If you skipped some fields when you first joined, **Finish your profile** in your account menu brings you back to them. It disappears once nothing is left for you to fill in.
+If you skipped some fields when you first joined, a **Finish your profile** card in **Waiting on you** on Home brings you back to them. It disappears once nothing is left for you to fill in.
 
 ## Your photo
 

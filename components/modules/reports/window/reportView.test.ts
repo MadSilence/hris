@@ -86,6 +86,24 @@ describe("a quick look at a report", () => {
   });
 });
 
+describe("who the report is for", () => {
+  const narrowed: ReportDefinition = {
+    dataset: "PEOPLE",
+    shape: "AGGREGATE",
+    population: { filters: [{ field: "sys:office", op: "in", values: ["o1"] }], includeInactive: false },
+    groupBy: [{ field: "sys:department" }],
+    measures: [{ id: "headcount" }],
+  };
+
+  it("offers Everyone against the saved people, and counts everyone as an unsaved run, leavers as saved", () => {
+    expect(quickChanges(narrowed, undefined, undefined).somePeople).toBe(true);
+    expect(quickChanges({ ...narrowed, population: null }, undefined, undefined).somePeople).toBe(false);
+    expect(isViewChanged({ everyone: true })).toBe(true);
+    const plan = runPlan(narrowed, { everyone: true }, "2026-12-10");
+    expect(plan.kind === "UNSAVED" && plan.definition.population).toEqual({ filters: [], includeInactive: false });
+  });
+});
+
 describe("money in several currencies", () => {
   it("lists the currencies, the one with the most money first", () => {
     expect(quickChanges(byDepartment, money(), dataset).currencies).toEqual(["PLN", "EUR"]);

@@ -11,7 +11,6 @@ import {
   Logout01Icon,
   SlidersHorizontalIcon,
   Search01Icon,
-  SparklesIcon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
@@ -40,6 +39,7 @@ import {
 } from "@/components/desact/sidebar";
 import { RowAction } from "@/components/ui/RowActionsMenu";
 import { Company } from "@/models/company";
+import { previousScreen, subscribeToTrail } from "@/lib/navigation/backTrail";
 
 export type NavGroup = "personal" | "company";
 
@@ -55,6 +55,8 @@ export type NavItem = {
 };
 
 const GROUP_ORDER: NavGroup[] = ["personal", "company"];
+
+const OPENING_LISTS = ["/inbox"];
 
 export type SidebarProfile = {
   id: string;
@@ -82,11 +84,6 @@ type SidebarProps = {
   showAttendance?: boolean;
   /** Present only while an admin is logged in as someone: returns them to their own account. */
   onBackToMyAccount?: () => void;
-  /**
-   * Offered while the person still has a blank field of their own they may edit (opens `/profile/finish`). Absent
-   * otherwise: a menu item that opens a finished form cannot work.
-   */
-  showFinishProfile?: boolean;
   /**
    * Folded on a canvas page (AppFrame `canvas`): hovering opens the full sidebar *over* the page without pushing it,
    * and leaving it folds it again. The column the page sees stays at the folded width.
@@ -130,7 +127,6 @@ const AppSidebar: FC<SidebarProps> = ({
   showTimeOff = false,
   showAttendance = false,
   onBackToMyAccount,
-  showFinishProfile = false,
   peekOnHover = false,
 }) => {
   const t = useTranslations("navigation");
@@ -145,7 +141,20 @@ const AppSidebar: FC<SidebarProps> = ({
 
   const profileBase = profile.id ? `/organization/people/${profile.id}` : null;
   const profileHref = profileBase ? `${profileBase}/personal` : "/organization/people";
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // A page opened from a list of things that live elsewhere (the inbox) keeps that list lit, matching its back link —
+  // one lit item, never the list and the page's own section.
+  const [openedFrom, setOpenedFrom] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => {
+      const previous = previousScreen()?.url.split("?")[0];
+      const here = OPENING_LISTS.some((href) => pathname === href || pathname.startsWith(`${href}/`));
+      setOpenedFrom(here ? null : (OPENING_LISTS.find((href) => previous === href || previous?.startsWith(`${href}/`)) ?? null));
+    };
+    update();
+    return subscribeToTrail(update);
+  }, [pathname]);
+  const isActive = (href: string) =>
+    openedFrom ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen === folded) {
@@ -319,12 +328,6 @@ const AppSidebar: FC<SidebarProps> = ({
                   {showAttendance && profileBase && (
                     <RowAction icon={<Icon icon={Clock01Icon} size="sm" />} onClick={() => router.push(`${profileBase}/attendance`)}>
                       {t("menu.myAttendance")}
-                    </RowAction>
-                  )}
-
-                  {showFinishProfile && (
-                    <RowAction icon={<Icon icon={SparklesIcon} size="sm" />} onClick={() => router.push("/profile/finish")}>
-                      {t("menu.finishProfile")}
                     </RowAction>
                   )}
 

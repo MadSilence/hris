@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Delete02Icon, DragDropVerticalIcon, MinusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Delete02Icon, DragDropVerticalIcon, MinusSignIcon, PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
@@ -105,9 +105,7 @@ const AddButton: React.FC<{ label: string; onClick: () => void }> = ({ label, on
     onClick={onClick}
     className="flex size-8 shrink-0 items-center justify-center self-center rounded-control border border-accent bg-transparent text-accent-text"
   >
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
+    <Icon icon={PlusSignIcon} size="sm" />
   </button>
 );
 
@@ -734,10 +732,7 @@ export const EditHome: React.FC<{
 
       <ConfirmCancelModal
         isOpen={confirming}
-        title={t("edit.discardTitle")}
-        description={t("edit.discardLine")}
-        cancelText={t("edit.keepEditing")}
-        confirmText={t("edit.discard")}
+        onSaveAction={doSave}
         onCancelAction={() => setConfirming(false)}
         onConfirmAction={() => {
           setConfirming(false);

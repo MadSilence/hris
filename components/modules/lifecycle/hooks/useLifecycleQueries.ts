@@ -7,7 +7,6 @@ import type {
   ProcessDeleteImpact,
   ProcessSummary,
   ProcessType,
-  QuestionnaireResponse,
   Task,
   Template,
   TemplateSummary,
@@ -66,15 +65,6 @@ export const useMyTasks = (includeDone: boolean) => {
   return useQuery<Task[]>({
     queryKey: lifecycleQueryKeys.myTasks(includeDone),
     queryFn: () => internalApiClient.get<Task[]>(`/tasks/mine${includeDone ? "?includeDone=true" : ""}`),
-  });
-};
-
-/** A person's answered questionnaires — the profile's Forms tab. */
-export const useQuestionnaires = (userId: string) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<QuestionnaireResponse[]>({
-    queryKey: lifecycleQueryKeys.questionnaires(userId),
-    queryFn: () => internalApiClient.get<QuestionnaireResponse[]>(`/lifecycle/users/${userId}/questionnaires`),
   });
 };
 

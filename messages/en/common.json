@@ -24,8 +24,7 @@
     "restore": "Restore",
     "discard": "Discard",
     "keepEditing": "Keep editing",
-    "saveAndLeave": "Save and leave",
-    "leaveWithoutSaving": "Leave without saving",
+    "dontSave": "Don’t save",
     "clear": "Clear",
     "reset": "Reset",
     "submit": "Submit",
@@ -135,8 +134,7 @@
   "errorState": {
     "notFound": "We can't find this",
     "didNotLoad": "This didn't load",
-    "errorId": "Error ID {reference}",
-    "notInPlan": "Not in your company's plan"
+    "errorId": "Error ID {reference}"
   },
   "emptyState": {
     "nothingArchived": "Nothing archived",
@@ -178,8 +176,9 @@
     "clearRange": "Clear range"
   },
   "timePicker": {
-    "hour": "Hour",
-    "minute": "Minute"
+    "half": "AM or PM",
+    "am": "AM",
+    "pm": "PM"
   },
   "searchableSelect": {
     "empty": "Nothing found"
@@ -274,6 +273,11 @@
       "black": "Black",
       "graphite": "Graphite"
     }
+  },
+  "leaveDialog": {
+    "title": "Save your changes?",
+    "line": "You changed {name}. Save the changes before you leave.",
+    "lineUnnamed": "Save the changes before you leave."
   },
   "confirmCancel": {
     "title": "Discard changes?",
@@ -412,7 +416,7 @@
     "cancelTitle": "Cancel scheduled change",
     "cancelDescription": "{change} on {date} will not happen.",
     "cancelConfirm": "Cancel change",
-    "pendingStep": "→ {value} from {date}",
+    "pendingStep": "{value} from {date}",
     "lastWorkingDay": "Last working day",
     "sendOn": "Send on",
     "kind": {

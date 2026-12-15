@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Illustration, type Scene } from "@/components/illustrations";
+import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
 import { ReportChart, type BuiltChart } from "../charts";
 import { DateTag, LiveMark, ReportCardMenu, type ReportCardActions } from "../card";
@@ -128,8 +129,10 @@ export type ReportWindowViewProps = {
   viewOnly?: { sharedBy: string | null; onSaveCopy?: () => void } | null;
   onEdit?: () => void;
   menu?: ReportCardActions;
-  /** The quick-change row and its note. */
+  /** The quick-change chips and their note, shown under the subtitle while the header is pointed at or focused. */
   quick?: React.ReactNode;
+  /** Keep the chips out at rest too: the view was changed, and the reader should see from what. */
+  quickPinned?: boolean;
   notes?: EngineNote[];
   body: WindowBody;
   /** The measure "How it is counted" explains; none on a list of people. */
@@ -155,6 +158,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
   onEdit,
   menu,
   quick,
+  quickPinned = false,
   notes = [],
   body,
   measure,
@@ -187,7 +191,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
         </>
       ) : (
         <>
-          <div className="flex items-start justify-between gap-4 pt-7 pr-7 pl-10">
+          <div data-slot="report-window-header" className="group/header flex items-start justify-between gap-4 pt-7 pr-7 pl-10">
             <span className="flex min-w-0 flex-col gap-1">
               <span className="flex min-w-0 items-center gap-3">
                 <DialogTitle className="line-clamp-2 text-dialog-title text-primary">{title}</DialogTitle>
@@ -208,6 +212,19 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
                   )}
                 </span>
               ) : null}
+              {quick ? (
+                // Out while the header is pointed at or holds focus, always on touch, and while one of its lists is
+                // open — the list sits outside the header, and the chips must not vanish from under it.
+                <div
+                  data-slot="report-quick"
+                  className={cn(
+                    "mt-3 group-focus-within/header:block group-hover/header:block pointer-coarse:block has-data-[state=open]:block",
+                    quickPinned ? "block" : "hidden",
+                  )}
+                >
+                  {quick}
+                </div>
+              ) : null}
             </span>
             <span className="flex shrink-0 items-center gap-1">
               {viewOnly ? (
@@ -227,8 +244,6 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
               </Button>
             </span>
           </div>
-
-          {quick}
 
           {notes.length > 0 ? (
             <div className="flex flex-col gap-2 px-10 pt-4">

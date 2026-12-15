@@ -4,13 +4,13 @@ import type {
   AttendanceEntry,
   AttendanceEntryUpdateRequest,
   AttendanceEntryWriteRequest,
+  AttendanceExportPreview,
   AttendanceExportRequest,
+  AttendanceNotLogging,
   AttendanceLog,
   AttendanceMyWeek,
   AttendancePayPeriod,
   AttendancePeriod,
-  AttendanceRemindRequest,
-  AttendanceRemindResult,
   AttendanceView,
   AttendanceViewPayload,
   AttendanceReportPage,
@@ -54,13 +54,21 @@ export class HrisApiAttendanceClient {
     return hrisApiClient.postForBinary("/attendance/export", body);
   }
 
+  public async exportPreview(body: AttendanceExportRequest): Promise<AttendanceExportPreview> {
+    return hrisApiClient.post<AttendanceExportPreview>("/attendance/export/preview", body as unknown as Record<string, unknown>);
+  }
+
+  public async notLogging(): Promise<AttendanceNotLogging[]> {
+    return hrisApiClient.get<AttendanceNotLogging[]>("/attendance/not-logging");
+  }
+
+  public async setLogsHours(userId: string, logsHours: boolean): Promise<void> {
+    await hrisApiClient.put<void, { logsHours: boolean }>(`/users/${userId}/attendance/logs-hours`, { logsHours });
+  }
+
   public async payPeriod(date?: string | null): Promise<AttendancePayPeriod> {
     const query = date ? `?${new URLSearchParams({ date }).toString()}` : "";
     return hrisApiClient.get<AttendancePayPeriod>(`/attendance/period${query}`);
-  }
-
-  public async remind(body: AttendanceRemindRequest): Promise<AttendanceRemindResult> {
-    return hrisApiClient.post<AttendanceRemindResult>("/attendance/reminders", body as unknown as Record<string, unknown>);
   }
 
   public async myWeek(): Promise<AttendanceMyWeek> {

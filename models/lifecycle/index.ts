@@ -1,9 +1,10 @@
 /** Preboarding, onboarding and offboarding — templates, processes and tasks. */
+import type { FillForm } from "@/models/forms";
 
 export type ProcessType = "PREBOARDING" | "ONBOARDING" | "OFFBOARDING";
 /**
  * TODO: a tick, and a file when it names a category. ACKNOWLEDGE: HR's material and "I have read it", only by
- * its assignee. QUESTIONNAIRE: questions defined on the template item.
+ * its assignee. QUESTIONNAIRE: one of the company's forms, sent to the assignee when the task opens.
  */
 export type TaskKind =
   | "TODO"
@@ -53,7 +54,8 @@ export type TaskSource =
   | "MANUAL"
   | "APPROVAL"
   | "REVIEW"
-  | "AUTOMATION";
+  | "AUTOMATION"
+  | "RETENTION";
 
 /** A file (uploaded to `/lifecycle/files`) or a link HR attaches to a task for whoever does it. */
 export type Material = {
@@ -63,30 +65,13 @@ export type Material = {
   name: string | null;
 };
 
-export type QuestionType =
-  | "SHORT_TEXT"
-  | "LONG_TEXT"
-  | "NUMBER"
-  | "DATE"
-  | "YES_NO"
-  | "SINGLE_CHOICE"
-  | "MULTIPLE_CHOICE";
-
-/** One question of a questionnaire. Its id is chosen by the editor and kept across saves. */
-export type Question = {
-  id: string;
-  label: string;
-  type: QuestionType;
-  options?: string[] | null;
-  required?: boolean | null;
-};
-
 export type TaskConfig = {
   attributeIds?: string[] | null;
   /** DOCUMENT: the file's category. TODO: when set, the to-do requires a file of this category. */
   categoryId?: string | null;
   materials?: Material[] | null;
-  questions?: Question[] | null;
+  /** QUESTIONNAIRE: the company's form the task sends when it opens. */
+  formId?: string | null;
   /** SIGN: the template sent, and the signing it was sent in — the signing screen opens it. */
   templateId?: string | null;
   envelopeId?: string | null;
@@ -193,8 +178,10 @@ export type Task = {
   /** WAITING: the tasks it still waits for — "Waiting for …". Empty otherwise. */
   waitingFor: Ref[];
   materials: Material[];
-  /** QUESTIONNAIRE: what it asks; null for the other kinds. */
-  questions: Question[] | null;
+  /** QUESTIONNAIRE: the person's place in the form's sending, which it is answered through; null until it has one. */
+  formRecipientId?: string | null;
+  /** QUESTIONNAIRE: how many questions the form it was sent has. */
+  formQuestionCount?: number | null;
   commentCount: number;
   /** SIGN: the signing it was sent in — the signing screen opens it. */
   envelopeId?: string | null;
@@ -265,17 +252,6 @@ export type TaskComment = {
   createdAt: string;
   /** Written by whoever is reading. */
   mine: boolean;
-};
-
-/** A questionnaire answered — a row of the profile's Forms tab. */
-export type QuestionnaireResponse = {
-  id: string;
-  title: string;
-  processType: ProcessType | null;
-  taskId: string | null;
-  submittedBy: Ref | null;
-  submittedAt: string;
-  answers: { questionId: string; label: string; type: QuestionType; value: unknown }[];
 };
 
 /** A task added to a running process; its date is a calendar day. */
@@ -402,6 +378,9 @@ export type ProcessDeleteImpact = {
   answersKept: number;
 };
 
+/** One of a joiner's forms on its own page. */
+export type JoinerForm = { personName: string | null; companyName: string | null; form: FillForm };
+
 export type PreboardingPage = {
   firstName: string | null;
   companyName: string | null;
@@ -426,7 +405,8 @@ export type PreboardingPage = {
     }[] | null;
     categoryName: string | null;
     materials: Material[];
-    questions: Question[] | null;
+    /** QUESTIONNAIRE: the form to fill in, while the task is open and has one. */
+    form: FillForm | null;
     commentCount: number;
   }[];
 };

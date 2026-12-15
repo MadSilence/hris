@@ -5,7 +5,11 @@ import { StepMenu } from "../windows/StepSettingsWindow";
 import { EditorHeader } from "./EditorHeader";
 import { ToolBlock } from "./ToolBlock";
 
-const header = (status: "DRAFT" | "ACTIVE" | "PAUSED", readMode = false, over: { changed?: boolean; notLive?: boolean } = {}) => {
+const header = (
+  status: "DRAFT" | "ACTIVE" | "PAUSED",
+  readMode = false,
+  over: { changed?: boolean; notLive?: boolean; icon?: string | null } = {},
+) => {
   const onButton = jest.fn();
   const onRename = jest.fn();
   const onIcon = jest.fn();
@@ -13,7 +17,7 @@ const header = (status: "DRAFT" | "ACTIVE" | "PAUSED", readMode = false, over: {
     <TooltipProvider>
       <EditorHeader
         name="Long time off approval"
-        icon={null}
+        icon={over.icon ?? null}
         trigger={{ type: "PERSON_HIRED" }}
         status={status}
         buttons={headerButtons({ status, readMode, canManage: true, system: false, changed: over.changed })}
@@ -71,16 +75,33 @@ describe("EditorHeader", () => {
     expect(screen.queryByRole("textbox", { name: "Name" })).not.toBeInTheDocument();
   });
 
-  it("changes the icon from a small menu under the tile", () => {
+  it("changes the icon from a menu of twelve under the tile, each named for what it is about", () => {
     const { onIcon } = header("DRAFT");
     fireEvent.click(screen.getByRole("button", { name: "Icon" }));
-    expect(screen.getByRole("radio", { name: "New person", checked: true })).toBeInTheDocument();
-    // Every option reads as what it shows, each in its own words.
-    const names = screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"));
-    expect(new Set(names).size).toBe(names.length);
-    expect(names.every((name) => name && !/^Icon \d+$/.test(name) && !name.includes("iconNames"))).toBe(true);
-    fireEvent.click(screen.getByRole("radio", { name: "Calendar" }));
-    expect(onIcon).toHaveBeenCalledWith("calendar");
+    expect(screen.getByRole("radio", { name: "Onboarding", checked: true })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
+      "Time off",
+      "Approval",
+      "Onboarding",
+      "Offboarding",
+      "Documents",
+      "Signing",
+      "A date comes up",
+      "Reminder",
+      "Birthday",
+      "Work anniversary",
+      "A change",
+      "Tasks",
+    ]);
+    fireEvent.click(screen.getByRole("radio", { name: "Work anniversary" }));
+    expect(onIcon).toHaveBeenCalledWith("party");
+  });
+
+  it("keeps a retired icon on the tile without offering it or marking another as picked", () => {
+    header("DRAFT", false, { icon: "thermometer" });
+    fireEvent.click(screen.getByRole("button", { name: "Icon" }));
+    expect(screen.getAllByRole("radio")).toHaveLength(12);
+    expect(screen.queryByRole("radio", { checked: true })).not.toBeInTheDocument();
   });
 
   it("shows Turn on on a paused one, and Save changes only once something is kept to save", () => {

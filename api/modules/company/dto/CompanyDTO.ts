@@ -28,6 +28,10 @@ export type CompanySettingsDTO = {
   defaultCurrency?: string | null;
   /** The pay cycle — `MONTHLY`, the only one drawn. Read only. */
   payCycle?: string;
+  /** The day of the month a pay period starts on, 1–28. */
+  payPeriodStartDay?: number;
+  /** Attendance as a whole; off, nobody's hours are counted and nothing of it shows. */
+  attendanceEnabled?: boolean;
   /** 0 for a company whose settings row has not been written yet. */
   version?: number;
 };
@@ -55,6 +59,10 @@ export type UpdateCompanySettingsRequest = {
    * yet; an empty string clears it.
    */
   defaultCurrency?: string | null;
+  /** 1–28. Left out, the stored day stays. */
+  payPeriodStartDay?: number | null;
+  /** Left out, the stored switch stays. */
+  attendanceEnabled?: boolean | null;
   /** The version the form was opened with; a stale one is refused with E00409. */
   version?: number;
 };

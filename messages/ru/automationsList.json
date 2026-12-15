@@ -19,8 +19,6 @@
       "AGENT": "Агенты",
       "FLOW": "Сценарии"
     },
-    "archived": "Архив",
-    "backFromArchived": "Назад к агентам и сценариям",
     "anyStatus": "Любой статус",
     "status": "Статус"
   },
@@ -47,8 +45,8 @@
     "nothingYet": "Пока ничего",
     "pausedLabel": "На паузе",
     "draftLabel": "Черновик",
-    "draftEdited": "· изменён {days, plural, =0 {сегодня} =1 {вчера} one {# день назад} few {# дня назад} many {# дней назад} other {# дня назад}}",
-    "draftLine": "Ещё не включён.",
+    "draftEdited": "· изменён {date}",
+    "draftLine": "Его видите только вы, пока он не включён.",
     "archivedLabel": "В архиве",
     "archivedLine": "{hasName, select, yes {Архивировал(а) {name}. История сохранится.} other {История сохранится.}}",
     "runsLine": "{runs, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{waiting, plural, =0 {} other { · ждут: #}}",

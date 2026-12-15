@@ -3,7 +3,7 @@ export * from "./chooseChart";
 export * from "./chartData";
 export * from "./buildChart";
 export * from "./chartFormat";
-export { ChartTooltip, ChartLegend, ChartScale, ChartFigure, useCategoryLabel, usePeriodLabel, type HoverPoint, type LegendItem, type TooltipRow } from "./chartParts";
+export { ChartTooltip, ChartLegend, ChartScale, ChartFigure, useCategoryLabel, useGroupDetail, usePeriodLabel, type HoverPoint, type LegendItem, type TooltipRow } from "./chartParts";
 export { BarsChart } from "./BarsChart";
 export { ColumnsChart } from "./ColumnsChart";
 export { DonutChart } from "./DonutChart";

@@ -114,8 +114,7 @@ Page 1512 × 982. Left column 420, gap 56 to the stage; heading 44/46; rings 44 
 - **Segmented control** (pill, two halves) — the kit's, as on Home.
 
 ## Open questions
-- Q-25 — logo formats and size limit (the code's answer is in `QUESTIONS.md`). Blocks nothing.
-- Q-29 — the package still carries the old ten presets. Blocks nothing.
+- Q-61 — the package still carries the old ten presets. Blocks nothing.
 - Q-30 — "close to a status" by hue and lightness; the quiet line for approvals only. Blocks nothing.
 
 ## Built

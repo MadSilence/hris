@@ -299,6 +299,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
         onEdit={onEdit && !viewOnly ? () => onEdit(reportId) : undefined}
         menu={menu}
         quick={quick}
+        quickPinned={changed}
         notes={engineNotes(result, fieldLabel)}
         body={body}
         measure={measureId && measure ? { id: measureId, name: measure.label } : null}

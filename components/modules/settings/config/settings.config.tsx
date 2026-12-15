@@ -103,6 +103,8 @@ export const settingsGroups: SettingsMenuGroup[] = [
       { labelKey: "settingsMenu.items.employeeInformation", href: "/settings/people/attributes", resources: ["PEOPLE.ATTRIBUTES"] },
       { labelKey: "settingsMenu.items.rolesAccess", href: "/settings/people/roles", resources: ["ROLES.ROLE"] },
       { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", resources: ["PEOPLE.DOCUMENT_CATEGORIES"] },
+      { labelKey: "settingsMenu.items.salary", href: "/settings/people/salary", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.dataPrivacy", href: "/settings/people/data-privacy", resources: ["SETTINGS.GENERAL"] },
     ],
   },
   {

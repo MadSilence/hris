@@ -1,0 +1,119 @@
+{
+  "header": {
+    "back": "Back",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "notSaved": "Not saved",
+    "retry": "Try again",
+    "preview": "Preview",
+    "loading": "Loading the form",
+    "save": "Save form",
+    "fromChat": "Opened from Chat"
+  },
+  "head": {
+    "title": "Form title",
+    "addDescription": "Add a description",
+    "description": "Description",
+    "nameNeeded": "Give the form a name before you send it.",
+    "look": "Look",
+    "headerPicture": "Header picture",
+    "changePicture": "Change the header picture",
+    "picture": {
+      "drop": "Drop a picture here or <choose>choose one</choose>",
+      "uploading": "Uploading {name}…",
+      "failed": "We couldn’t add the picture.",
+      "retry": "Try again"
+    }
+  },
+  "look": {
+    "header": "Header",
+    "none": "None",
+    "color": "Color",
+    "image": "Image",
+    "icon": "Icon",
+    "accent": "Company color",
+    "swatch": "Color {number}",
+    "icons": {
+      "TASK": "Task",
+      "WAVING_HAND": "Waving hand",
+      "CALENDAR": "Calendar",
+      "LAPTOP": "Laptop",
+      "LOGOUT": "Leaving",
+      "HEART": "Heart",
+      "CHAT": "Chat",
+      "STAR": "Star",
+      "GIFT": "Gift",
+      "PINE_TREE": "Pine tree",
+      "PALM_TREE": "Palm tree",
+      "AIRPLANE": "Airplane",
+      "HOME": "Home",
+      "SHIELD": "Shield",
+      "MORTARBOARD": "Graduation cap",
+      "PACKAGE": "Package"
+    }
+  },
+  "first": {
+    "title": "Add the first question",
+    "description": "Pick what kind of answer you need."
+  },
+  "add": {
+    "button": "Add question",
+    "title": "Add a question",
+    "close": "Close"
+  },
+  "question": {
+    "placeholder": "Type the question",
+    "label": "Question",
+    "descriptionPlaceholder": "Description",
+    "type": "Kind of answer",
+    "addDescription": "Add a description",
+    "showOnlyIf": "Show only if…",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "required": "Required",
+    "drag": "Drag to reorder",
+    "edit": "Edit “{label}”",
+    "untitled": "Untitled question",
+    "deleted": "Question deleted"
+  },
+  "answer": {
+    "SHORT_TEXT": "Short answer",
+    "LONG_TEXT": "Long answer",
+    "NUMBER": "Number",
+    "DATE": "Day, month, year",
+    "FILE": "The person adds a file here",
+    "option": "Option {number}",
+    "addOption": "Add option",
+    "removeOption": "Remove option {number}",
+    "showAs": "Show as",
+    "numbers": "1 to 5",
+    "stars": "Stars",
+    "lowLabel": "Label for 1",
+    "highLabel": "Label for 5",
+    "endLabel": "Label (optional)"
+  },
+  "field": {
+    "savesTo": "Saves the answer to",
+    "pick": "Pick a field",
+    "hint": "The answer fills in this field on the person’s profile. The options come from the field.",
+    "none": "No profile field can be filled in by a form yet."
+  },
+  "condition": {
+    "showOnlyIf": "Show only if",
+    "is": "is",
+    "pickQuestion": "Pick a question",
+    "pickAnswer": "Pick an answer",
+    "remove": "Remove the condition",
+    "noEarlier": "Add a Yes or no, a choice or a profile field question above this one first.",
+    "chip": "Only if “{question}” is {answer}"
+  },
+  "conflict": {
+    "title": "Someone else changed this form",
+    "body": "Your latest changes here are not saved. Reload to see the form as it is now.",
+    "reload": "Reload"
+  },
+  "error": {
+    "title": "We couldn’t load the form",
+    "description": "Nothing is lost. Try again in a moment."
+  }
+}

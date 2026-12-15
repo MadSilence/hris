@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight01Icon, Calendar03Icon, SparklesIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Calendar03Icon, AiMagicIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { HomeRequestTimeOffProvider, useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
@@ -89,7 +89,7 @@ export function TipCards() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <TipCard
           highlighted
-          icon={SparklesIcon}
+          icon={AiMagicIcon}
           title={t("ask.title")}
           text={t("ask.text")}
           example={t("ask.example")}

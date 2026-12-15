@@ -128,7 +128,8 @@ export const pivot = (result: ReportResult, options: PivotOptions): ChartData =>
     const key = cellKey(row, options.axis);
     if (!categoryIndex.has(key)) {
       categoryIndex.set(key, categories.length);
-      categories.push({ key, label: cellLabel(row, options.axis) });
+      const detail = row.dimensions?.[options.axis]?.detail;
+      categories.push({ key, label: cellLabel(row, options.axis), ...(detail?.length ? { detail } : {}) });
     }
     const groupKey = groupAt >= 0 ? cellKey(row, groupAt) : measureKey;
     if (!seriesIndex.has(groupKey)) {

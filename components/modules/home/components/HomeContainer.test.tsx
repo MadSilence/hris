@@ -150,13 +150,13 @@ describe("HomeContainer", () => {
     expect(screen.queryByRole("complementary", { name: "Widgets" })).not.toBeInTheDocument();
   });
 
-  it("asks before dropping changes", () => {
+  it("asks to save before dropping changes", () => {
     given(EMPLOYEE);
     render(<HomeContainer />);
 
     fireEvent.click(screen.getByRole("button", { name: "Edit home" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove Next time off" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByText("Discard your changes?")).toBeInTheDocument();
+    expect(screen.getByText("Save your changes?")).toBeInTheDocument();
   });
 });

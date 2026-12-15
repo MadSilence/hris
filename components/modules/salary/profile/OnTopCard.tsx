@@ -15,6 +15,7 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import type { Money, SalaryExtraDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
+import { useSalaryDate } from "../lib/useSalaryDate";
 
 /**
  * What one extra shows on the right: its amount and how often ("€150 a quarter"); a percentage, the last amount
@@ -28,7 +29,8 @@ export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "
 
 /**
  * On top of salary: a card inside the panel — the title, the count, the yearly total per currency and **Add**; one row
- * per extra (icon, name, detail, amount), scrolling inside after five. Hover a row: ⋯ → Edit · Remove.
+ * per extra (icon, name, detail, amount), scrolling inside after five. Hover a row: ⋯ → Edit · Remove. A one-off reads
+ * "once on {date}": it stays here, its date past or not, until its pay period is closed.
  */
 export function OnTopCard({
   extras,
@@ -51,6 +53,7 @@ export function OnTopCard({
 }) {
   const t = useTranslations("salary");
   const { money } = useMoney();
+  const formatDate = useSalaryDate();
   return (
     <section aria-label={t("onTop.title")} className={cn("flex flex-col rounded-card bg-card px-4.5 pt-3.5 pb-2.5 shadow-card", className)}>
       <header className="flex h-8 items-center gap-2">
@@ -80,7 +83,9 @@ export function OnTopCard({
               <TruncatedText text={extra.detail ?? ""} className="min-w-0 flex-1 text-label font-normal text-tertiary" />
               <span className="shrink-0 text-right text-body font-semibold text-primary tabular-nums">
                 {money(value.money)}{" "}
-                <span className="text-label font-normal text-tertiary">{t(`per.${value.per}`)}</span>
+                <span className="text-label font-normal text-tertiary">
+                  {value.per === "ONCE" ? t("onTop.onceOn", { date: formatDate(extra.from) }) : t(`per.${value.per}`)}
+                </span>
               </span>
               {canEdit ? (
                 <DropdownMenu>

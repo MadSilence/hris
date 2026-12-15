@@ -14,7 +14,9 @@ import {
   FlashIcon,
   SignatureIcon,
   StarIcon,
+  Task01Icon,
   TaskDone01Icon,
+  UserEdit01Icon,
   } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
@@ -73,6 +75,7 @@ const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   AGREE: FileTextIcon,
   SIGN: SignatureIcon,
   HOURS: Clock01Icon,
+  PROFILE: UserEdit01Icon,
   FAILED_RUN: CancelCircleIcon,
 };
 
@@ -109,6 +112,7 @@ const useDeck = () => {
         envelopes: waiting.data?.envelopes ?? [],
         hours: waiting.data?.hours ?? null,
         userId: me.userId,
+        profileFieldsLeft: waiting.data?.profileFieldsLeft ?? 0,
         skipped,
       }).filter((card) => !answered.includes(card.key)),
     [waiting.data, week.data, skipped, answered, me.userId],
@@ -204,7 +208,10 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
       return `/documents/sign/${card.envelope.id}`;
     case "HOURS":
       return `/organization/people/${card.userId}/attendance?${new URLSearchParams({ day: card.hours.days[0], log: "1" }).toString()}`;
+    case "PROFILE":
+      return "/profile/finish";
     case "TASK":
+      if (card.task.kind === "QUESTIONNAIRE" && card.task.formRecipientId) return `/forms/answer/${card.task.formRecipientId}`;
       // A signature waiting: Sign opens the signing screen, not the task list.
       if (card.task.kind === "SIGN" && card.task.envelopeId) return `/documents/sign/${card.task.envelopeId}`;
       // A request for a document: the tab of the person it is about, with the request's
@@ -407,7 +414,20 @@ const DecisionCard: React.FC<{
       const sender = task.requestedBy?.name ?? "";
       header = <CardHeader name={task.title} line={t("waitingOnYou.toSignFrom", { hasSender: sender ? "yes" : "no", sender })} />;
     }
-    if (signTask && task.dueDate && !(task.dueReached && task.dueDate < today)) {
+    // A form sent to the reader: "Fill in a form" over its name, the due day in the warning colour, Open to answer it.
+    const formTask = card.kind === "TASK" && task.kind === "QUESTIONNAIRE" && Boolean(task.formRecipientId);
+    if (formTask) {
+      tile = Task01Icon;
+      header = (
+        <CardHeader
+          name={t("waitingOnYou.fillInForm")}
+          line={task.formQuestionCount != null ? t("waitingOnYou.formQuestions", { count: task.formQuestionCount }) : ""}
+        />
+      );
+    }
+    if (formTask) {
+      main = task.title;
+    } else if (signTask && task.dueDate && !(task.dueReached && task.dueDate < today)) {
       main = t("waitingOnYou.signBy", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) });
     } else if (task.dueReached && task.dueDate && task.dueDate < today) {
       main = t("waitingOnYou.taskOverdue", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) });
@@ -420,7 +440,13 @@ const DecisionCard: React.FC<{
         date: task.dueDate ? dates.date(task.dueDate, { weekday: true, hideYear: true }) : "",
       });
     }
-    if (card.kind === "REVIEW") {
+    if (formTask) {
+      under = task.dueDate ? (
+        <p className="mt-0.5 truncate text-label font-normal text-status-pending-text">
+          {t("waitingOnYou.formDue", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) })}
+        </p>
+      ) : null;
+    } else if (card.kind === "REVIEW") {
       under = self ? (
         <span className="mt-2 flex flex-wrap gap-1.5">
           <FactChip>{t("waitingOnYou.managerSeesAfter")}</FactChip>
@@ -436,7 +462,9 @@ const DecisionCard: React.FC<{
         </Button>
       ) : (
         <Button asChild size="sm" tabIndex={tab}>
-          {card.kind === "TASK" && task.kind === "SIGN" ? (
+          {formTask ? (
+            <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.open")}</Link>
+          ) : card.kind === "TASK" && task.kind === "SIGN" ? (
             <Link href={hrefOf(card, leaveHref)}>
               <Icon icon={SignatureIcon} size="sm" />
               {t("waitingOnYou.sign")}
@@ -483,6 +511,14 @@ const DecisionCard: React.FC<{
     actions = (
       <Button asChild size="sm" tabIndex={tab}>
         <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.hours.log")}</Link>
+      </Button>
+    );
+  } else if (card.kind === "PROFILE") {
+    header = <CardHeader name={t("waitingOnYou.profile.title")} line={null} />;
+    main = t("waitingOnYou.profile.fieldsLeft", { count: card.fieldsLeft });
+    actions = (
+      <Button asChild size="sm" tabIndex={tab}>
+        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.start")}</Link>
       </Button>
     );
   } else if (card.kind === "SIGN") {
@@ -770,7 +806,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
           ? card.envelope.title
           : card.kind === "HOURS"
             ? t("waitingOnYou.hours.title")
-            : card.task.title;
+            : card.kind === "PROFILE"
+              ? t("waitingOnYou.profile.title")
+              : card.task.title;
   // "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
   const type = leave ? typeWord(policyName, locale) : "";
   const line = leave
@@ -791,7 +829,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         ? t("waitingOnYou.kinds.sign")
         : card.kind === "HOURS"
           ? t("waitingOnYou.hours.missing", { count: card.hours.days.length })
-          : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
+          : card.kind === "PROFILE"
+            ? t("waitingOnYou.profile.fieldsLeft", { count: card.fieldsLeft })
+            : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
   return (
     <li>
       <Link

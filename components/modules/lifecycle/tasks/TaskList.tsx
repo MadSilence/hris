@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, CancelCircleIcon, CheckmarkCircle02Icon, CircleIcon, HourglassIcon, Message01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, CancelCircleIcon, CheckmarkCircle02Icon, CircleIcon, HourglassIcon, Message01Icon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TASK_KIND_ICON } from "@/components/modules/lifecycle/templates/canvas/TaskKindIcon";
@@ -19,7 +19,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
-import { addTaskCommentAction, answerQuestionnaireAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
+import { addTaskCommentAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import {
   requiresFile,
@@ -31,7 +31,6 @@ import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { SigningPill } from "@/components/modules/signing/components/SigningPanel";
 import { TaskMaterials, saveBlob } from "./TaskMaterials";
 import { TaskComments } from "./TaskComments";
-import { QuestionnaireForm } from "./QuestionnaireForm";
 import { explain } from "@/lib/feedback/explainToast";
 import { TaskFieldInput, canFillInPlace } from "./TaskFieldInput";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
@@ -70,8 +69,8 @@ type Props = {
 
 /**
  * Tasks, one row each, done where they are shown: a to-do is ticked —
- * with its file when it asks for one —, fields are filled, a document uploaded and a questionnaire answered in
- * the row itself. The profile is reached only for a field the row cannot show. Whatever is done goes through
+ * with its file when it asks for one —, fields are filled and a document uploaded in the row itself. The profile is
+ * reached only for a field the row cannot show, and a questionnaire's form opens on its own page. Whatever is done goes through
  * the profile's own checks; nothing here grants anything.
  */
 export function TaskList({
@@ -187,7 +186,15 @@ function TaskListRow({
         </p>
         {task.kind === "FILL_FIELDS" && task.fields && (
           <p className="mt-1 text-hint text-tertiary">
-            {task.fields.map((f) => `${f.name ?? t("shared.field")}${f.filled ? " ✓" : ""}`).join(", ")}
+            {task.fields.map((f, i) => (
+              <span key={i}>
+                {i > 0 ? ", " : null}
+                {f.name ?? t("shared.field")}
+                {f.filled ? (
+                  <Icon icon={Tick02Icon} size="sm" label={t("shared.filled")} className="ml-1 inline-block size-3.5 align-middle text-success" />
+                ) : null}
+              </span>
+            ))}
           </p>
         )}
         {(task.kind === "DOCUMENT" || requiresFile(task)) && task.category && (
@@ -270,7 +277,6 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
   const [tried, setTried] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [answering, setAnswering] = useState(false);
   const disabled = busy || working;
   // In a preview nothing acts, while the fields stay usable: the button says so when pressed.
   const previewed = () => {
@@ -449,20 +455,17 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
   if (!mine) {
     return <p className="mt-2 text-hint text-tertiary">{t("taskList.waitingAnswer", { name: task.assignee?.name ?? t("shared.itsAssignee") })}</p>;
   }
-  return answering ? (
-    <div className="mt-3">
-      <QuestionnaireForm taskId={task.id} questions={task.questions ?? []} preview={preview}
-        onSubmit={async (answers) => {
-          const res = await answerQuestionnaireAction({ id: task.id, answers });
-          if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("shared.answersNotSent");
-          await onChangedAction?.();
-          return null;
-        }}
-      />
-    </div>
-  ) : (
-    <Button type="button" size="sm" variant="secondary" className="mt-3" onClick={() => setAnswering(true)}>
-      {t("taskList.answer")}
+  if (preview || !task.formRecipientId) {
+    return (
+      <Button type="button" size="sm" variant="secondary" className="mt-3" onClick={() => previewed()} disabled={!preview}>
+        {t("taskList.answer")}
+      </Button>
+    );
+  }
+  // The form is answered on its own page, the same one the Inbox and the email open.
+  return (
+    <Button asChild size="sm" variant="secondary" className="mt-3">
+      <Link href={`/forms/answer/${task.formRecipientId}`} className="no-underline">{t("taskList.answer")}</Link>
     </Button>
   );
 }

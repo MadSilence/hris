@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import {
   PREVIEW_RATING_SCALE_KEYS,
   replaceMentions,
@@ -60,7 +61,7 @@ export function FormPreview({ name, description, questions }: {
                 <div>
                   <p className="text-body font-medium text-primary">
                     {t("preview.numbered", { number, label: withSample(q.label) || t("preview.untitledQuestion") })}
-                    {q.required && <span className="ml-0.5 text-tertiary">*</span>}
+                    {q.required && <RequiredMark />}
                   </p>
                   {q.description?.trim() && (
                     <p className="mt-0.5 whitespace-pre-line text-hint text-tertiary">{withSample(q.description)}</p>

@@ -110,6 +110,8 @@ const RULES: Rule[] = [
       // A company's custom colour is typed and validated as a HEX, and read on the server as one.
       /^components\/modules\/settings\/modules\/general\/companyAppearance\//,
       /^components\/providers\/WorkspaceAccent\//,
+      // A form's colour is stored as one of eleven HEX values, and the server checks the same list.
+      /^models\/forms\/index\.ts$/,
       // The design system's own token files.
       /^styles\//,
       // The product's icons and manifest draw the noddo mark, which is Wine and Rose by definition.

@@ -1,6 +1,6 @@
 # Attendance — "Logged by {full name}"
 
-status: ready
+status: building
 answers: AT-3
 approved by Ulia: 12–14 Dec 2026
 frames: AT3-LoggedBy — drawn at 1710 × 1112
@@ -44,3 +44,11 @@ None.
 
 ## Needs from the backend
 Each time entry keeps who created it; the API returns it when it is not the person.
+
+---
+
+## Built
+- **Where to see it:** Profile › Attendance of someone whose time another person logged: the day card (`profile/AttendanceSideCard.tsx`, under each such time) and Logged days (`profile/LoggedDays.tsx`, after the note). The backend already kept and returned the writer (`AttendanceEntryDTO.loggedBy`).
+- **Differs from the design:**
+  - Nothing in the layout. A writer whose account was deleted is still somebody else: "Logged by a former colleague".
+- **Images of the real screen:** not yet — owed by the walk of the round.

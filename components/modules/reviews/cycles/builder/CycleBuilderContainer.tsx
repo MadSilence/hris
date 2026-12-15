@@ -117,9 +117,9 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   const patchKind = (k: ReviewKind, p: Partial<KindDraft>) =>
     setDraft((d) => ({ ...d, kinds: { ...d.kinds, [k]: { ...d.kinds[k], ...p } } }));
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     // Nothing changed: nothing to send. A problem with the draft is already named beside Save.
-    if (saving || !dirty || problems.length > 0) return;
+    if (saving || !dirty || problems.length > 0) return false;
     setError(null);
     setNameError(null);
     setSaving(true);
@@ -128,7 +128,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.fieldErrors?.name) setNameError(res.fieldErrors.name);
         else setError(res.errorMessage ?? t("error.generic"));
-        return;
+        return false;
       }
       const saved = cycleDraftOf(res.data, t);
       setBaseline(saved);
@@ -137,6 +137,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       await invalidate();
       showSuccess(t("builder.saved"));
       if (!cycle) router.replace(`/reviews/cycles/${res.data.id}`);
+      return true;
     } finally {
       setSaving(false);
     }
@@ -372,12 +373,9 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
 
       <ConfirmCancelModal
         isOpen={guard.pendingHref !== null}
-        title={t("editor.leave.title")}
-        description={t("builder.leaveDescription")}
-        cancelText={t("editor.leave.stay")}
-        confirmText={t("editor.leave.leave")}
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
+        onSaveAction={save}
       />
     </div>
   );

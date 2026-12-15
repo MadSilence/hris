@@ -97,7 +97,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const { data: holidayRows } = useUserPublicHolidays({ userId });
   const holidays = useMemo(
-    () => new Set((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate))),
+    () => new Map((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate).map((d) => [d, h.name] as const))),
     [holidayRows],
   );
 

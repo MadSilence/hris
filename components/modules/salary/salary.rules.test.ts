@@ -1,4 +1,4 @@
-import { clearLabels, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels } from "./lib/chartAxis";
+import { clearLabels, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, scheduledLabelBox, visibleLabels } from "./lib/chartAxis";
 import { formatAxisMoney, formatAxisMoneyTicks, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
 import { orderCurrencies } from "./components/CurrencyMenu";
 import { byPeople } from "./components/CurrencyPills";
@@ -192,6 +192,31 @@ describe("the tab's rules", () => {
     expect(points[0].percent).toBeNull();
     expect(points[2].scheduled).toBe(true);
   });
+
+  it("draws every change ahead as its own step, up to one in another currency", () => {
+    const point = (effectiveFrom: string, amount: number, currency: string, scheduled = false): SalaryHistoryPointDTO => ({
+      effectiveFrom,
+      amount,
+      currency,
+      basis: "MONTH",
+      kind: "RAISE",
+      percent: 5,
+      scheduled,
+    });
+    const history = [point("2026-04-01", 4200, "EUR"), point("2027-04-01", 4500, "EUR", true), point("2027-10-01", 4800, "EUR", true)];
+    expect(chartPoints(history).map((p) => [p.amount, p.scheduled])).toEqual([
+      [4200, false],
+      [4500, true],
+      [4800, true],
+    ]);
+    expect(chartPoints([...history, point("2028-01-01", 4000, "GBP", true)]).map((p) => p.amount)).toEqual([4200, 4500, 4800]);
+    // A first salary dated ahead, then a raise after it: both dashed, the first without a percentage.
+    const firstAhead = chartPoints([point("2027-04-01", 4500, "EUR", true), point("2027-10-01", 4800, "EUR", true)]);
+    expect(firstAhead.map((p) => [p.amount, p.percent])).toEqual([
+      [4500, null],
+      [4800, 5],
+    ]);
+  });
 });
 
 describe("pay periods and the page", () => {
@@ -272,6 +297,12 @@ describe("the scheduled change's label", () => {
   });
   it("is drawn at its dot when it sits on another line", () => {
     expect(scheduledLabelAnchor({ x: 1100, y: 10 }, 150, current, 1180)).toBe("end");
+  });
+  it("keeps off the label of the change scheduled before it", () => {
+    const earlier = scheduledLabelBox({ x: 1300, y: 40 }, 150, "end");
+    expect(scheduledLabelAnchor({ x: 1340, y: 30 }, 150, [current, earlier], 1500)).toBe("start");
+    expect(scheduledLabelAnchor({ x: 1340, y: 30 }, 150, [current, earlier], 1400)).toBeNull();
+    expect(scheduledLabelAnchor({ x: 1340, y: 15 }, 150, [current, earlier], 1400)).toBe("end");
   });
 });
 

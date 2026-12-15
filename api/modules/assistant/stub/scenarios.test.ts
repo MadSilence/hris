@@ -26,6 +26,8 @@ describe("the stub's scenarios", () => {
     ["У кого скоро истекают документы?", "expiring-documents", "list_expiring_documents"],
     ["Who has a change coming up?", "changes-coming", "list_scheduled_changes"],
     ["Make a flow that welcomes new joiners", "flow", "draft_automation"],
+    ["Make a welcome survey for new joiners", "form", "draft_form"],
+    ["Сделай анкету для новичков", "form", "draft_form"],
   ])("“%s” plays %s", (question, name, tool) => {
     const scenario = SCENARIOS.find((s) => s.matches(question.toLowerCase()));
     expect(scenario?.name).toBe(name);

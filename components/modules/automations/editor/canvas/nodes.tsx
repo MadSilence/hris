@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { Add01Icon, FlashIcon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, FlashIcon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
@@ -62,7 +62,7 @@ export function TriggerPlaceholderNode({ data }: NodeProps<TriggerPlaceholderFlo
         <>
           <span className="mt-5 text-hint text-tertiary">{t("canvas.or")}</span>
           <Button type="button" variant="secondary" className="nodrag mt-3" onClick={data.onAi}>
-            <Icon icon={SparklesIcon} size="sm" />
+            <Icon icon={AiMagicIcon} size="sm" />
             {t("canvas.describeToAi")}
           </Button>
         </>

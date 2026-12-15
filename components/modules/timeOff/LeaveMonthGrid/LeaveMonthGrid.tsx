@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 import { dateToISO, isoToDate, useWeekStartsOn } from "@/lib/date";
 import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
@@ -45,7 +46,8 @@ type MonthProps = {
   size?: "md" | "sm";
   /** The neighbours' days: dimmed (one month) or left blank (two months). */
   otherMonthDays?: "dim" | "blank";
-  holidays?: ReadonlySet<string>;
+  /** A day's name, when given, shows on hover. */
+  holidays?: ReadonlySet<string> | ReadonlyMap<string, string>;
   isNonWorking: (d: Date) => boolean;
   /** Arrows either side of the month's name — the request window. */
   onStep?: (by: -1 | 1) => void;
@@ -70,6 +72,17 @@ const useWeekdayLetters = () => {
     return { key, label: t(`weekdays.narrow.${key}`) };
   });
 };
+
+/** A holiday's name on hover, in the product's light tooltip. */
+const named = (name: string | undefined, day: React.ReactElement) =>
+  name ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{day}</TooltipTrigger>
+      <TooltipContent>{name}</TooltipContent>
+    </Tooltip>
+  ) : (
+    day
+  );
 
 export const LeaveMonthGrid: React.FC<MonthProps> = ({
   year,
@@ -127,7 +140,10 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
             {week.map((c) => {
               const blank = !c.inMonth && otherMonthDays === "blank";
               const date = isoToDate(c.iso);
-              const off = isNonWorking(date);
+              const holiday = !blank && Boolean(holidays?.has(c.iso));
+              const holidayName = holiday && holidays instanceof Map ? holidays.get(c.iso) : undefined;
+              // A public holiday is a day off, drawn as the weekend is.
+              const off = isNonWorking(date) || holiday;
               // A blank neighbour's day still carries the band, so a range from the month before comes in from the edge.
               const band = inRange(c.iso, range);
               const isStart = band && !blank && c.iso === range?.start;
@@ -135,7 +151,6 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const previewEnd = band && !blank && preview && c.iso === range?.end;
               const bandStart = c.iso === range?.start;
               const bandEnd = c.iso === range?.end;
-              const holiday = !blank && Boolean(holidays?.has(c.iso));
               const today = !blank && c.iso === todayISO;
               const Day = onDayClick && !blank ? "button" : "span";
               const half = isEnd ? endHalf(c.iso, range) : null;
@@ -152,7 +167,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                       )}
                     />
                   ) : null}
-                  {blank ? null : (
+                  {blank ? null : named(holidayName, (
                     <Day
                       {...(Day === "button"
                         ? {
@@ -176,9 +191,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                             ? "bg-accent-subtle text-primary ring-[1.5px] ring-accent ring-inset"
                           : today
                             ? "bg-accent-muted font-semibold text-accent-text"
-                          : holiday
-                            ? "bg-accent/9 text-accent-text"
-                            : off && !band
+                          : off && !band
                               ? "font-normal text-tertiary"
                               : c.inMonth
                                 ? "font-normal text-primary"
@@ -197,7 +210,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                       ) : null}
                       <span className="relative">{c.day}</span>
                     </Day>
-                  )}
+                  ))}
                 </div>
               );
             })}

@@ -70,6 +70,11 @@ export function descendantsOf(forest: OrgForest, id: string): Set<string> {
   return out;
 }
 
+/** Whether a drop on "No manager" changes anything: someone with a manager, seen or not, can lose it. */
+export function canLoseManager(user: OrgChartUser | undefined): boolean {
+  return Boolean(user && (user.managerId || user.managerHidden));
+}
+
 /** Whether `targetId` may become `userId`'s manager: not themselves, nobody in their branch, not the one they have. */
 export function canBeManagerOf(forest: OrgForest, userId: string, targetId: string): boolean {
   if (userId === targetId) return false;

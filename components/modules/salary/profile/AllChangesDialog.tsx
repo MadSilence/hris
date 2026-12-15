@@ -19,15 +19,17 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
-import type { SalaryChangeItemDTO } from "@/models/salary";
+import type { SalaryChangeItemDTO, SalaryScheduledDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { YearPills } from "../components/YearPills";
+import { TrendArrow } from "../components/TrendArrow";
 import { useSalaryChanges } from "../hooks/useSalaryQueries";
 
 /**
  * All changes: a "Now" card with Change salary, year pills, one line per change — the date, the amount and its % chip,
- * why with its note, who changed it. The scheduled change first, tagged "Scheduled". Hide amounts here is the tab's.
+ * why with its note, who changed it. The scheduled changes first, each tagged "Scheduled" with its own Edit · Cancel.
+ * Hide amounts here is the tab's.
  */
 export function AllChangesDialog({
   open,
@@ -36,6 +38,7 @@ export function AllChangesDialog({
   canEdit,
   canAdd,
   onChangeSalary,
+  scheduled,
   onEditScheduled,
   onCancelScheduled,
 }: {
@@ -45,8 +48,10 @@ export function AllChangesDialog({
   canEdit: boolean;
   canAdd: boolean;
   onChangeSalary: () => void;
-  onEditScheduled: () => void;
-  onCancelScheduled: () => void;
+  /** The changes ahead as the tab has them: a line of this list is edited with its row and version. */
+  scheduled: SalaryScheduledDTO[];
+  onEditScheduled: (change: SalaryScheduledDTO) => void;
+  onCancelScheduled: (change: SalaryScheduledDTO) => void;
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
@@ -96,16 +101,23 @@ export function AllChangesDialog({
           <p className="py-6 text-center text-body text-tertiary">{t("changes.empty", { year: year ?? "" })}</p>
         ) : (
           <ScrollFade className="-mx-2 flex max-h-[min(440px,calc(100vh-22rem))] flex-col">
-            {data.items.map((item, i) => (
-              <ChangeRow
-                key={item.id}
-                item={item}
-                last={i === data.items.length - 1}
-                money={money}
-                formatDate={formatDate}
-                menu={canEdit && item.scheduled ? <ScheduledMenu onEdit={onEditScheduled} onCancel={onCancelScheduled} /> : null}
-              />
-            ))}
+            {data.items.map((item, i) => {
+              const ahead = item.scheduled ? scheduled.find((c) => c.id === item.id) : undefined;
+              return (
+                <ChangeRow
+                  key={item.id}
+                  item={item}
+                  last={i === data.items.length - 1}
+                  money={money}
+                  formatDate={formatDate}
+                  menu={
+                    canEdit && ahead ? (
+                      <ScheduledMenu onEdit={() => onEditScheduled(ahead)} onCancel={() => onCancelScheduled(ahead)} />
+                    ) : null
+                  }
+                />
+              );
+            })}
           </ScrollFade>
         )}
       </DialogContent>
@@ -141,8 +153,9 @@ function ChangeRow({
       <span className="flex items-center gap-2">
         <span className="text-body font-semibold text-primary tabular-nums">{money({ amount: item.amount, currency: item.currency })}</span>
         {showPercent && item.percent !== null ? (
-          <span className="inline-flex h-5.5 items-center rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
-            {item.percent >= 0 ? "↑" : "↓"} {percent(item.percent)}
+          <span className="inline-flex h-5.5 items-center gap-1 rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
+            <TrendArrow up={item.percent >= 0} />
+            {percent(item.percent)}
           </span>
         ) : item.kind === "NEW_CURRENCY" ? (
           <span className="inline-flex h-5.5 items-center rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
@@ -174,7 +187,7 @@ function ChangeRow({
   );
 }
 
-/** The scheduled change's Edit · Cancel, as on the panel's chip. */
+/** A scheduled change's Edit · Cancel, as on the panel's pill. */
 function ScheduledMenu({ onEdit, onCancel }: { onEdit: () => void; onCancel: () => void }) {
   const t = useTranslations("salary");
   return (

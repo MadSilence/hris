@@ -194,10 +194,10 @@ describe("AddRoleModal", () => {
     expect(onCancelAction).not.toHaveBeenCalled();
 
     expect(
-      screen.getByRole("heading", { name: /discard changes/i }),
+      screen.getByRole("heading", { name: "Save your changes?" }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/what you changed here will be lost/i)).toBeInTheDocument();
+    expect(screen.getByText("Save the changes before you leave.")).toBeInTheDocument();
   });
 
   it("keeps modal open when confirm cancel is cancelled", () => {
@@ -219,7 +219,7 @@ describe("AddRoleModal", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.queryByRole("heading", { name: /discard changes/i }),
+      screen.queryByRole("heading", { name: "Save your changes?" }),
     ).not.toBeInTheDocument();
   });
 
@@ -233,7 +233,7 @@ describe("AddRoleModal", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    fireEvent.click(screen.getByRole("button", { name: /discard/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
 
     expect(onCancelAction).toHaveBeenCalledTimes(1);
   });
@@ -251,7 +251,7 @@ describe("AddRoleModal", () => {
     expect(onCancelAction).not.toHaveBeenCalled();
 
     expect(
-      screen.queryByRole("heading", { name: /discard changes/i }),
+      screen.queryByRole("heading", { name: "Save your changes?" }),
     ).not.toBeInTheDocument();
   });
 });

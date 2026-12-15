@@ -32,7 +32,7 @@ const item = (key: string, over: Partial<DraftItem> = {}): DraftItem => ({
   attributeIds: [],
   categoryId: null,
   materials: [],
-  questions: [],
+  formId: null,
   waitsFor: [],
   ...over,
 });
@@ -137,33 +137,24 @@ describe("words", () => {
 describe("what a task carries", () => {
   const draft = (items: DraftItem[]) => ({ name: "T", description: "", items });
 
-  it("writes a to-do's required file, a questionnaire's questions and anybody's material", () => {
+  it("writes a to-do's required file, a questionnaire's form and anybody's material", () => {
     const link = { type: "LINK" as const, url: "https://example.test", name: "Guide" };
     const write = draftToWrite("ONBOARDING", draft([
       item("todo", { kind: "TODO", categoryId: "cat1", materials: [link] }),
-      item("q", { kind: "QUESTIONNAIRE", questions: [{ id: "q1", label: "Why?", type: "LONG_TEXT", required: true }] }),
+      item("q", { kind: "QUESTIONNAIRE", formId: "f1" }),
       item("ack", { kind: "ACKNOWLEDGE", materials: [link] }),
     ]));
     const byKey = Object.fromEntries(write.items.map((i) => [i.key, i.config]));
     expect(byKey.todo).toEqual({ categoryId: "cat1", materials: [link] });
-    expect(byKey.q).toEqual({ questions: [{ id: "q1", label: "Why?", type: "LONG_TEXT", required: true }], materials: null });
+    expect(byKey.q).toEqual({ formId: "f1", materials: null });
     expect(byKey.ack).toEqual({ materials: [link] });
   });
 
-  it("will not save an acknowledgement with nothing to read, or a questionnaire with no question", () => {
+  it("will not save an acknowledgement with nothing to read, or a questionnaire with no form", () => {
     expect(draftProblems(draft([item("ack", { kind: "ACKNOWLEDGE", title: "Read" })]), t))
       .toContain("Read: attach a file or a link to acknowledge.");
     expect(draftProblems(draft([item("q", { kind: "QUESTIONNAIRE", title: "Ask" })]), t))
-      .toContain("Ask: add a question.");
-  });
-
-  it("holds a choice with fewer than two distinct options instead of sending it to be refused", () => {
-    const ask = (options: string[]) => draftProblems(draft([item("q", {
-      kind: "QUESTIONNAIRE", title: "Size", questions: [{ id: "q1", label: "Size?", type: "SINGLE_CHOICE", options }],
-    })]), t);
-    expect(ask(["S"])).toContain("Size: a choice needs at least two options.");
-    expect(ask(["S", " ", "S "])).toContain("Size: a choice needs at least two options.");
-    expect(ask(["S", "M"])).toEqual([]);
+      .toContain("Ask: choose the form it sends.");
   });
 
   it("counts an offboarding from the last working day, and calls its people what they are", () => {

@@ -8,8 +8,18 @@ import { dateToISO, isoToDate, useDisplayLocale } from "@/lib/date";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import { useMoney } from "../hideAmounts";
+import { TrendArrow } from "./TrendArrow";
 import { formatAxisMoneyTicks } from "../lib/money";
-import { clearLabels, labelWidth, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, visibleLabels, type ChartBox } from "../lib/chartAxis";
+import {
+  clearLabels,
+  labelWidth,
+  percentLabelPlacement,
+  salaryAxis,
+  scheduledLabelAnchor,
+  scheduledLabelBox,
+  visibleLabels,
+  type ChartBox,
+} from "../lib/chartAxis";
 
 /** One step of the history: from its date, this amount; `percent` against the step before, none across currencies. */
 export type StepPoint = {
@@ -38,8 +48,8 @@ export const spansMoreThanThreeYears = (points: StepPoint[], today: string): boo
 
 /**
  * Salary history as a step line — the amount holds until the next change. The axis is the person's own min and max
- * with room, never from zero ({@link salaryAxis}). Colliding labels are skipped; the current one always shows. A
- * scheduled change continues dashed. **All** draws every step, amounts on the first and the current only, with a
+ * with room, never from zero ({@link salaryAxis}). Colliding labels are skipped; the current one always shows. The
+ * scheduled changes continue dashed, a step each. **All** draws every step, amounts on the first and the current only, with a
  * tooltip. Hidden amounts keep the shape and lose every number.
  */
 export function StepChart({
@@ -73,7 +83,7 @@ export function StepChart({
 
   const model = useMemo(() => {
     const done = points.filter((p) => !p.scheduled);
-    const ahead = points.find((p) => p.scheduled) ?? null;
+    const ahead = points.filter((p) => p.scheduled);
     const nowT = time(today);
     const all = range === "ALL";
     const threeYearsAgo = nowT - 3 * 365.25 * DAY;
@@ -86,8 +96,8 @@ export function StepChart({
       shown = [{ ...inForce, date: startIso, percent: null }, ...done.filter((p) => time(p.date) > threeYearsAgo)];
     }
     const startT = shown.length ? time(shown[0].date) : nowT;
-    const endT = ahead ? Math.max(time(ahead.date), nowT) + 45 * DAY : nowT;
-    const axis = salaryAxis([...shown, ...(ahead ? [ahead] : [])].map((p) => p.amount));
+    const endT = ahead.length ? Math.max(time(ahead[ahead.length - 1].date), nowT) + 45 * DAY : nowT;
+    const axis = salaryAxis([...shown, ...ahead].map((p) => p.amount));
     return { shown, ahead, startT, endT, nowT, axis, all };
   }, [points, today, range]);
 
@@ -97,9 +107,9 @@ export function StepChart({
   const x = (tms: number) => M.left + ((tms - startT) / Math.max(endT - startT, DAY)) * innerW;
   const y = (amount: number) => M.top + (1 - (amount - axis.min) / Math.max(axis.max - axis.min, 1)) * innerH;
 
-  if (shown.length === 0 && !ahead) return <div ref={boxRef} className="h-[207px]" />;
-  // A first salary dated ahead has no line yet: only its dashed step, from Now.
-  const first = shown[0] ?? ahead!;
+  if (shown.length === 0 && ahead.length === 0) return <div ref={boxRef} className="h-[207px]" />;
+  // A first salary dated ahead has no line yet: only the dashed steps, from it.
+  const first = shown[0] ?? ahead[0];
   const tickLabels = formatAxisMoneyTicks(axis.ticks, first.currency, locale);
 
   const xs = shown.map((p) => x(time(p.date)));
@@ -107,13 +117,18 @@ export function StepChart({
   const nowX = x(nowT);
   const last = shown.length - 1;
 
-  // The line: flat to the next change, then up (or down) to it; on to Now; a scheduled change dashed beyond.
+  // The line: flat to the next change, then up (or down) to it; on to Now; the scheduled changes dashed beyond.
   let path = shown.length ? `M ${xs[0]} ${ys[0]}` : "";
   for (let i = 1; i < shown.length; i++) path += ` H ${xs[i]} V ${ys[i]}`;
   if (shown.length) path += ` H ${nowX}`;
   const area = shown.length ? `${path} V ${M.top + innerH} H ${xs[0]} Z` : "";
-  const aheadX = ahead ? x(time(ahead.date)) : null;
-  const aheadY = ahead ? y(ahead.amount) : null;
+  const aheadXs = ahead.map((p) => x(time(p.date)));
+  const aheadYs = ahead.map((p) => y(p.amount));
+  let dashed = shown.length ? `M ${nowX} ${ys[last]}` : ahead.length ? `M ${aheadXs[0]} ${aheadYs[0]}` : "";
+  ahead.forEach((_, i) => {
+    if (shown.length || i > 0) dashed += ` H ${aheadXs[i]} V ${aheadYs[i]}`;
+  });
+  if (ahead.length) dashed += ` H ${width - M.right}`;
 
   // Labels: every change's amount above its dot (All: the first and the current only), colliding ones skipped.
   const amountByRule = all
@@ -157,20 +172,26 @@ export function StepChart({
     ? yearTicks(startT, endT).map((yr) => ({ x: x(new Date(yr, 0, 1).getTime()), label: String(yr), key: `y${yr}` }))
     : shown.map((p, i) => ({ x: xs[i], label: monthLabel(p.date), key: p.date }));
   const nowTick = { x: nowX, label: t("history.now"), key: "now" };
-  const aheadTick = ahead && aheadX !== null ? { x: aheadX, label: monthLabel(ahead.date), key: "ahead" } : null;
-  const allTicks = [...ticksX, nowTick, ...(aheadTick ? [aheadTick] : [])];
+  const aheadTicks = ahead.map((p, i) => ({ x: aheadXs[i], label: monthLabel(p.date), key: `ahead-${p.date}` }));
+  const allTicks = [...ticksX, nowTick, ...aheadTicks];
   const dateShown = visibleLabels(allTicks.map((tk) => tk.x), DATE_W, ticksX.length);
-  const scheduledAnchor =
-    ahead && aheadX !== null && aheadY !== null && shown.length === 0
-      ? "end"
-      : ahead && aheadX !== null && aheadY !== null
-      ? scheduledLabelAnchor(
-          { x: aheadX, y: aheadY - 10 },
-          SCHEDULED_W,
-          { left: xs[last] + 6, right: xs[last] + 6 + AMOUNT_W, y: ys[last] - 9 },
-          width - M.right,
-        )
-      : null;
+  // Each change ahead is labelled at its dot when that clears the current amount and the labels placed before it.
+  const aheadText = ahead.map((p) =>
+    p.percent === null
+      ? t("history.scheduledPointPlain", { amount: money({ amount: p.amount, currency: p.currency }) })
+      : t("history.scheduledPoint", {
+          amount: money({ amount: p.amount, currency: p.currency }),
+          percent: p.percent < 0 ? percent(p.percent) : `+${percent(p.percent)}`,
+        }),
+  );
+  const aheadAnchors: ("end" | "start" | null)[] = [];
+  const placed: { left: number; right: number; y: number }[] = shown.length ? [{ left: xs[last] + 6, right: xs[last] + 6 + AMOUNT_W, y: ys[last] - 9 }] : [];
+  ahead.forEach((_, i) => {
+    const dot = { x: aheadXs[i], y: aheadYs[i] - 10 };
+    const anchor = shown.length === 0 && i === 0 ? "end" : scheduledLabelAnchor(dot, SCHEDULED_W, placed, width - M.right);
+    aheadAnchors.push(anchor);
+    if (anchor) placed.push(scheduledLabelBox(dot, SCHEDULED_W, anchor));
+  });
 
   const hovered = all && hover !== null ? shown[hover] : null;
   const unit = (m: string) => (hourly ? t("history.tooltipHourly", { amount: m }) : t("history.tooltipAmount", { amount: m }));
@@ -220,31 +241,26 @@ export function StepChart({
             <path d={path} fill="none" className="stroke-chart-1" strokeWidth={2} strokeLinejoin="round" />
           </>
         ) : null}
-        {ahead && aheadX !== null && aheadY !== null ? (
+        {ahead.length ? (
           <>
             <line x1={nowX} x2={nowX} y1={M.top} y2={M.top + innerH} className="stroke-divider" strokeDasharray="2 3" />
-            <path
-              d={`${shown.length ? `M ${nowX} ${ys[last]} H ${aheadX} V ${aheadY}` : `M ${aheadX} ${aheadY}`} H ${width - M.right}`}
-              fill="none"
-              className="stroke-chart-1"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-            />
-            <circle cx={aheadX} cy={aheadY} r={4} className="fill-card stroke-chart-1" strokeWidth={1.5} strokeDasharray="2 2" />
-            {hidden || scheduledAnchor === null ? null : (
-              <text
-                x={scheduledAnchor === "end" ? aheadX : aheadX + 6}
-                y={aheadY - 10}
-                textAnchor={scheduledAnchor}
-                fontSize={11}
-                className="fill-accent-text font-semibold"
-              >
-                {t("history.scheduledPoint", {
-                  amount: money({ amount: ahead.amount, currency: ahead.currency }),
-                  percent: ahead.percent === null ? "" : `+${percent(ahead.percent)}`,
-                })}
-              </text>
-            )}
+            <path d={dashed} fill="none" className="stroke-chart-1" strokeWidth={1.5} strokeDasharray="4 3" />
+            {ahead.map((p, i) => (
+              <g key={`ahead-${p.date}`}>
+                <circle cx={aheadXs[i]} cy={aheadYs[i]} r={4} className="fill-card stroke-chart-1" strokeWidth={1.5} strokeDasharray="2 2" />
+                {hidden || aheadAnchors[i] === null ? null : (
+                  <text
+                    x={aheadAnchors[i] === "end" ? aheadXs[i] : aheadXs[i] + 6}
+                    y={aheadYs[i] - 10}
+                    textAnchor={aheadAnchors[i] ?? undefined}
+                    fontSize={11}
+                    className="fill-accent-text font-semibold"
+                  >
+                    {aheadText[i]}
+                  </text>
+                )}
+              </g>
+            ))}
           </>
         ) : null}
 
@@ -306,8 +322,9 @@ export function StepChart({
         >
           <p className="font-medium text-primary">{unit(money({ amount: hovered.amount, currency: hovered.currency }))}</p>
           {hover > 0 && hovered.percent !== null ? (
-            <p>
-              {t(hovered.percent >= 0 ? "history.tooltipChange" : "history.tooltipCut", {
+            <p className="flex items-center gap-1">
+              <TrendArrow up={hovered.percent >= 0} />
+              {t("history.tooltipChange", {
                 percent: percent(hovered.percent),
                 amount: money({ amount: shown[hover - 1].amount, currency: shown[hover - 1].currency }),
               })}

@@ -6,7 +6,6 @@ import {
   type AccessProblem,
   type AssigneeProblem,
   type Material,
-  type Question,
   type DueKind,
   type ProcessType,
   type TaskKind,
@@ -35,8 +34,8 @@ export type DraftItem = {
   categoryId: string | null;
   /** HR's files and links, on any kind. */
   materials: Material[];
-  /** QUESTIONNAIRE: its questions. */
-  questions: Question[];
+  /** QUESTIONNAIRE: the company's form it sends. */
+  formId: string | null;
   /** SIGN: the document template made and sent when the task opens. */
   templateId?: string | null;
   /** Keys of the tasks this one waits for. */
@@ -53,6 +52,14 @@ export type TemplateDraft = {
 
 let newKeySeq = 0;
 export const newItemKey = () => `new-${++newKeySeq}`;
+
+/** A draft brought back from elsewhere carries keys made before: the next new one must not repeat them. */
+export const rememberKeys = (items: DraftItem[]) => {
+  for (const i of items) {
+    const n = /^new-(\d+)$/.exec(i.key);
+    if (n) newKeySeq = Math.max(newKeySeq, Number(n[1]));
+  }
+};
 
 export const draftFromTemplate = (template: Template): TemplateDraft => ({
   name: template.name,
@@ -72,7 +79,7 @@ export const draftFromTemplate = (template: Template): TemplateDraft => ({
     attributeIds: i.config?.attributeIds ?? [],
     categoryId: i.config?.categoryId ?? null,
     materials: i.config?.materials ?? [],
-    questions: i.config?.questions ?? [],
+    formId: i.config?.formId ?? null,
     templateId: i.config?.templateId ?? null,
     accessProblem: i.accessProblem ?? null,
     waitsFor: (i.waitsFor ?? []).filter((id) => template.items.some((other) => other.id === id)),
@@ -112,7 +119,7 @@ const configOf = (i: DraftItem): TemplateItemWrite["config"] => {
     // No category: one an older template carried is dropped with its next save.
     case "DOCUMENT": return { materials };
     case "TODO": return { categoryId: i.categoryId, materials };
-    case "QUESTIONNAIRE": return { questions: i.questions, materials };
+    case "QUESTIONNAIRE": return { formId: i.formId, materials };
     case "SIGN": return { templateId: i.templateId ?? null, materials };
     default: return { materials };
   }
@@ -252,11 +259,6 @@ export const phaseOf = (i: Pick<DraftItem, "dueKind" | "offsetDays">): Phase => 
   return "LATER";
 };
 
-/** A choice needs two distinct options that are not blank — the backend's rule (LC00004), so the save is held, not refused. */
-const tooFewOptions = (q: { type: string; options?: string[] | null }) =>
-  (q.type === "SINGLE_CHOICE" || q.type === "MULTIPLE_CHOICE")
-  && new Set((q.options ?? []).map((o) => o.trim()).filter(Boolean)).size < 2;
-
 /** Nothing a save would refuse at once: every task has a title, every named task names somebody. */
 export const draftProblems = (draft: TemplateDraft, t: LifecycleT): string[] => {
   const problems: string[] = [];
@@ -268,11 +270,9 @@ export const draftProblems = (draft: TemplateDraft, t: LifecycleT): string[] => 
     else if (i.kind === "FILL_FIELDS" && i.attributeIds.length === 0) problems.push(t("draftProblems.chooseFields", { title }));
     else if (i.kind === "TODO" && i.categoryId === "") problems.push(t("draftProblems.chooseCategory", { title }));
     else if (i.kind === "ACKNOWLEDGE" && i.materials.length === 0) problems.push(t("draftProblems.attachMaterial", { title }));
-    else if (i.kind === "QUESTIONNAIRE" && i.questions.length === 0) problems.push(t("draftProblems.addQuestion", { title }));
-    else if (i.kind === "QUESTIONNAIRE" && i.questions.some((q) => !q.label.trim())) problems.push(t("draftProblems.emptyQuestion", { title }));
+    else if (i.kind === "QUESTIONNAIRE" && !i.formId) problems.push(t("draftProblems.chooseForm", { title }));
     else if (i.kind === "SIGN" && !i.templateId) problems.push(t("draftProblems.chooseTemplate", { title }));
     else if (i.kind === "SIGN" && i.assigneeKind !== "TARGET") problems.push(t("draftProblems.signByPerson", { title }));
-    else if (i.kind === "QUESTIONNAIRE" && i.questions.some(tooFewOptions)) problems.push(t("draftProblems.addOptions", { title }));
   });
   return problems;
 };

@@ -4,6 +4,13 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-15** — **Your corrections of 15 Dec are built** (not yet seen live): the six new specs and the 15 Dec sections
+  of the other `forms-*` are `built`, each "Built" says what differs. **The archive chip reads "Archived {n}" on every
+  list** (`rules/ACTIONS_AND_MENUS.md` § 5), also on an empty tab. **"Unarchive" replaces "Restore"** for the archive;
+  Trash keeps "Restore". **Every email's button is the round pill.** Questions back to you: `QUESTIONS.md` Q-84.
+- **2026-12-15** — **Forms are built** from the package of 14 Dec: the eleven `forms-*` specs are `built`, not yet seen
+  live; each "Built" says what differs. The form colours, icons, the Wine star, the send icon, the window footer and
+  the round email button are in `rules/DESIGN_SYSTEM.md` § 7. Q-83 is built on its recommendations until you answer.
 - **2026-12-13** — **The round of 11 Dec signed off in the specs:** nine are `built`, each "Built" says what differs;
   `chat-folders` stays `building` until its picture with a named folder is taken. The defaults taken on the way are
   questions back to you in `QUESTIONS.md` Q-80. **Attendance writes "Joined {d Mmm}"** over the days before someone's

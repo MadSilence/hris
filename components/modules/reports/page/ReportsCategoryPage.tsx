@@ -60,7 +60,7 @@ export const ReportsCategoryPage: React.FC<{ category: ReportCategory; onNewRepo
             value={query}
             onChange={setQuery}
             size="md"
-            className="w-[260px] panel-open:w-[200px]"
+            className="w-[260px] @max-[1000px]/page:w-[200px]"
           />
           {onNewReport ? (
             <Button type="button" glyph="add" onClick={onNewReport}>

@@ -165,6 +165,7 @@ export function CreateDepartmentModal({ open, onClose, parentOptions, defaultPar
       </Dialog>
 
       <ConfirmCancelModal
+        onSaveAction={() => formik.handleSubmit()}
         isOpen={confirmDiscardOpen}
         onCancelAction={() => setConfirmDiscardOpen(false)}
         onConfirmAction={() => {

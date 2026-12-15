@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { SalaryOverviewDTO } from "@/models/salary";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { resetAmountsHidden } from "../hideAmounts";
@@ -48,7 +49,7 @@ const full = (over: Partial<SalaryOverviewDTO> = {}): SalaryOverviewDTO => ({
   yearly: { amount: 50400, currency: "EUR" },
   hourly: null,
   lastChange: { effectiveFrom: "2026-04-01", kind: "RAISE", percent: 10.5 },
-  scheduled: null,
+  scheduled: [],
   history: [
     { effectiveFrom: "2025-10-01", amount: 3800, currency: "EUR", basis: "MONTH", kind: "RAISE", percent: 8.6, scheduled: false },
     { effectiveFrom: "2026-04-01", amount: 4200, currency: "EUR", basis: "MONTH", kind: "RAISE", percent: 10.5, scheduled: false },
@@ -72,7 +73,7 @@ const own = (): SalaryOverviewDTO => ({
   canEdit: false,
   canAdd: false,
   lastChange: null,
-  scheduled: null,
+  scheduled: [],
   extras: [],
   extrasYearly: [],
   currentPeriod: [],
@@ -180,6 +181,43 @@ describe("Profile › Salary", () => {
     unmount();
     show(full({ currentPeriod: [period(true)] }));
     expect(screen.getByRole("link", { name: /Attendance/ })).toBeInTheDocument();
+  });
+
+  it("puts several changes ahead behind one pill, each with its own Edit and Cancel", async () => {
+    const ahead = (id: string, amount: number, effectiveFrom: string, percent: number) => ({
+      ...row, id, amount, effectiveFrom, kind: "RAISE" as const, percent,
+    });
+    const user = userEvent.setup();
+    show(full({ scheduled: [ahead("a1", 4500, "2027-04-01", 7.1), ahead("a2", 4800, "2027-10-01", 6.7)] }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getByText("· next €4,500 from 1 Apr 2027")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Scheduled changes" }));
+    expect(screen.getByText("2 scheduled")).toBeInTheDocument();
+    expect(screen.getByText("+7.1% from €4,200")).toBeInTheDocument();
+    expect(screen.getByText("+6.7% from €4,500")).toBeInTheDocument();
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Edit", "Cancel this change", "Edit", "Cancel this change",
+    ]);
+    await user.click(screen.getAllByRole("menuitem", { name: "Cancel this change" })[1]);
+    // Cancelling the second leaves the first in force from that date: that is what is kept.
+    expect(screen.getByText("Kate keeps €4,500. The change from 1 Oct 2027 is not made.")).toBeInTheDocument();
+  });
+
+  it("shows a one-off bonus as a row of its own with its date, outside the yearly total", () => {
+    const lunch = full().extras[0];
+    show(full({
+      extras: [lunch, { ...lunch, id: "e2", name: "Referral", detail: null, kind: "BONUS", frequency: "ONCE", amount: 1000, from: "2030-12-15", yearly: { amount: 0, currency: "EUR" } }],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getByText("Referral")).toBeInTheDocument();
+    expect(screen.getByText("once on 15 Dec 2030")).toBeInTheDocument();
+    expect(screen.getByText("€1,440")).toBeInTheDocument();
+  });
+
+  it("keeps the single scheduled change's own look", () => {
+    show(full({ scheduled: [{ ...row, id: "a1", amount: 4500, effectiveFrom: "2027-04-01", kind: "RAISE", percent: 7.1 }] }));
+    expect(screen.getByText("· scheduled")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Scheduled changes" })).not.toBeInTheDocument();
   });
 
   it("shows whole amounts on the cards and hidden ones without a sign", () => {

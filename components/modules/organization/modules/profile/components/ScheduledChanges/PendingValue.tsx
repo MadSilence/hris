@@ -1,5 +1,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { useDateFormatter } from "@/lib/date";
 import type { PendingStep } from "./scheduledChangeText";
 
@@ -15,7 +17,8 @@ export const PendingValue: React.FC<{ steps: PendingStep[]; children: React.Reac
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
       {children}
       {steps.map((step) => (
-        <span key={step.date} className="text-body text-tertiary" data-test="pending-change">
+        <span key={step.date} className="inline-flex items-center gap-1 text-body text-tertiary" data-test="pending-change">
+          <Icon icon={ArrowRight02Icon} size="sm" className="size-3.5" />
           {t("scheduledChanges.pendingStep", { value: step.label, date: formatDisplayDate(step.date, { style: "medium" }) })}
         </span>
       ))}

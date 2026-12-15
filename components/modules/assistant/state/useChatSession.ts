@@ -50,6 +50,7 @@ const useLiveWords = (): LiveWords => {
       aboutFiles: (names) => t("aboutFiles", { names }),
       agentIntro: t("agentIntro"),
       flowIntro: t("flowIntro"),
+      formIntro: t("formIntro"),
     }),
     [t],
   );

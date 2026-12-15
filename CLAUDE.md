@@ -258,7 +258,8 @@ Two things that are easy to get wrong:
 - Support:
   - ESC to close
   - ENTER to submit
-- If form is dirty → show confirm cancel modal using `ConfirmCancelModal`
+- If form is dirty → ask with `ConfirmCancelModal`, giving it `onSaveAction` so it asks *Save your changes?*
+  (`(claude)/technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7, "Leaving a form with changes")
 
 ## Forms
 

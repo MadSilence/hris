@@ -1,0 +1,114 @@
+{
+  "layout": {
+    "title": "Forms",
+    "tabs": {
+      "forms": "Forms",
+      "sent": "Sent"
+    }
+  },
+  "category": {
+    "ONBOARDING": "Onboarding",
+    "OFFBOARDING": "Offboarding",
+    "FEEDBACK": "Feedback",
+    "REQUESTS": "Requests",
+    "EVENTS": "Events",
+    "PERSONAL": "Personal",
+    "NONE": "No category"
+  },
+  "questionType": {
+    "SHORT_TEXT": "Short answer",
+    "LONG_TEXT": "Long answer",
+    "NUMBER": "Number",
+    "DATE": "Date",
+    "YES_NO": "Yes or no",
+    "SINGLE_CHOICE": "One choice",
+    "MULTIPLE_CHOICE": "Several choices",
+    "PROFILE_FIELD": "Profile field",
+    "SCALE": "Scale 1 to 5",
+    "FILE": "File"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "send": "Send",
+  "sendAForm": "Send a form",
+  "addForm": "Add form",
+  "untitled": "Untitled form",
+  "noAccess": {
+    "title": "Not available to you",
+    "description": "Ask an admin of your company for access."
+  },
+  "sendingName": "{name} · {month}",
+  "page": {
+    "all": "All",
+    "allInCategory": "All {count} forms",
+    "card": {
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "sent": "{count, plural, =0 {Not sent yet} one {Sent once} other {Sent # times}}",
+      "menu": "Actions for {name}"
+    },
+    "noResults": {
+      "title": "No forms match “{query}”",
+      "description": "Try another word, or check the spelling."
+    },
+    "error": "We couldn’t load the forms",
+    "delete": {
+      "title": "Delete “{name}”?",
+      "description": "Nobody has answered it, so no answers are lost. This can’t be undone.",
+      "keep": "Keep it",
+      "confirm": "Delete form",
+      "done": "Form deleted"
+    },
+    "duplicate": {
+      "title": "Duplicate “{name}”?",
+      "description": "A copy named “{copy}” appears among the forms. Nothing is sent.",
+      "confirm": "Duplicate"
+    },
+    "copyName": "{name} (copy)",
+    "empty": {
+      "title": "No forms yet",
+      "description": "Make a form, then send it to the people who should fill it in."
+    },
+    "archive": {
+      "action": "Archive",
+      "title": "Archive {name}?",
+      "description": "It leaves the Forms page. What was already sent stays in Sent, with the answers. You can unarchive it later.",
+      "unarchive": "Unarchive",
+      "unarchived": "Form unarchived"
+    }
+  },
+  "sent": {
+    "open": "Open",
+    "closed": "Closed",
+    "to": {
+      "everyone": "All company"
+    },
+    "answered": "of {count} answered",
+    "due": "Due {date}",
+    "done": "Done",
+    "closedOn": "Closed {date}",
+    "menu": {
+      "label": "Actions for {name}",
+      "seeAnswers": "See answers",
+      "remind": "{count, plural, one {Remind # person} other {Remind # people}}",
+      "close": "Close now",
+      "reopen": "Reopen"
+    },
+    "remindedMany": "{count, plural, one {Reminder sent to # person} other {Reminders sent to # people}}",
+    "remindedOne": "Reminder sent to {name}",
+    "closedToast": "{name} closed",
+    "reopenedToast": "{name} reopened",
+    "empty": {
+      "title": "No forms sent yet",
+      "description": "When you send a form, it shows up here with its answers."
+    },
+    "error": "We couldn’t load what was sent",
+    "fromProcess": "From a process",
+    "noResults": {
+      "title": "Nothing sent matches “{query}”",
+      "description": "Try another word, or check the spelling.",
+      "filterTitle": "Nothing sent here",
+      "filterDescription": "Pick another filter."
+    }
+  },
+  "archived": "Archived"
+}

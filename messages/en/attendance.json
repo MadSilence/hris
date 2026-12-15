@@ -2,18 +2,6 @@
   "page": {
     "title": "Attendance"
   },
-  "columns": {
-    "name": "Name",
-    "expectedDays": "Expected days",
-    "loggedDays": "Logged days",
-    "expectedHours": "Expected hours",
-    "loggedHours": "Logged hours",
-    "overtimeHours": "Overtime hours",
-    "amount": "Amount",
-    "currency": "Currency",
-    "email": "Email",
-    "status": "Status"
-  },
   "overview": {
     "export": "Export",
     "emptyTitle": "Nobody in this period",
@@ -24,20 +12,24 @@
     "label": "Pay period"
   },
   "export": {
-    "title": "Export attendance",
-    "description": "The people in the current view, over the current period. Two sheets: a summary, one row a person, and every logged entry.",
-    "period": "Period",
-    "search": "Search",
-    "filters": "Filters",
-    "noFilters": "None — everyone in your reach",
-    "more": "and {count} more",
-    "includedWithMoney": "Included: the summary — name, email, status, the five numbers and the amount owed with its currency — and every logged entry with its date, times, hours, description, a note on days without a norm, and the rate it was logged at.",
-    "included": "Included: the summary — name, email, status and the five numbers — and every logged entry with its date, times, hours, description and a note on days without a norm.",
-    "fileStatus": {
-      "ACTIVE": "Active",
-      "ARCHIVED": "Inactive",
-      "PROSPECTIVE": "Joining"
-    }
+    "title": "Export hours",
+    "subtitle": "{period} · {view} · {count, plural, one {# person} other {# people}}",
+    "filtered": "Filtered",
+    "format": "Format",
+    "excel": "Excel",
+    "csv": "CSV",
+    "inFile": "What’s in the file",
+    "columns": {
+      "name": "Name",
+      "team": "Team",
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "hours": "Hours",
+      "overtime": "Overtime",
+      "note": "Note"
+    },
+    "line": "One row for each logged time. Pay isn’t in this file — it’s in Salary."
   },
   "filters": {
     "selected": "{count} selected"
@@ -61,13 +53,12 @@
   },
   "log": {
     "notice": {
-      "holiday": "This day is a public holiday ({name}): all time logged on it counts as overtime.",
-      "leave": "This day is a day of leave: all time logged on it counts as overtime.",
-      "outsideEmployment": "This day is outside employment: all time logged on it counts as overtime.",
-      "notWorkingDay": "This day is not a working day: all time logged on it counts as overtime.",
       "daysWithoutNorm": "{count} of the picked days have no norm — a weekend, a holiday or leave: all time logged on them counts as overtime.",
-      "beyondNorm": "This takes the day beyond its norm of {norm}; {overtime} counts as overtime.",
-      "daysBeyondNorm": "This takes {count} of the picked days beyond their norm; the time above it counts as overtime."
+      "daysBeyondNorm": "This takes {count} of the picked days beyond their norm; the time above it counts as overtime.",
+      "offDay": "{weekday} isn’t a working day",
+      "offDayLine": "All {time} count as overtime.",
+      "overDay": "{over} is over the day’s {norm}",
+      "overDayLine": "It counts as overtime."
     },
     "duration": {
       "minutes": "{m} m",
@@ -161,6 +152,8 @@
       "workingDays": "{count, plural, one {# working day} other {# working days}}",
       "days": "{count, plural, one {# day} other {# days}}",
       "log": "Log {hours}",
+      "logTime": "Log {time} hours",
+      "notWorkingDay": "Not a working day",
       "add": "Add {time}",
       "hasHours": "{count, plural, one {# day already has hours} other {# days already have hours}}",
       "keep": "Keep their hours",
@@ -227,7 +220,27 @@
     "sameHours": "Same hours every day",
     "from": "From",
     "save": "Save schedule",
-    "saved": "Schedule saved"
+    "saved": "Schedule saved",
+    "savedOff": "{name} no longer logs hours",
+    "logsHours": "{name} logs hours"
+  },
+  "switches": {
+    "company": {
+      "title": "Attendance",
+      "description": "People log the hours they work. Off, nobody does and Attendance leaves the app; hours already logged are kept.",
+      "turnedOn": "Attendance turned on",
+      "turnedOff": "Attendance turned off"
+    },
+    "people": {
+      "title": "People who don’t log hours",
+      "description": "Everyone else logs hours.",
+      "add": "Add person",
+      "search": "Search people",
+      "turnOn": "Turn Attendance on",
+      "emptyTitle": "Everyone logs hours",
+      "turnedOn": "{name} logs hours again",
+      "turnedOff": "{name} no longer logs hours"
+    }
   },
   "tabs": {
     "hours": "Timesheets",
@@ -250,7 +263,7 @@
     "noHours": "No hours",
     "timeOff": "Time off",
     "today": "Today",
-    "holiday": "Holiday",
+    "dayOff": "Day off",
     "weekendOrHoliday": "Weekend or holiday",
     "stillToCome": "Still to come",
     "picked": "Picked",

@@ -256,12 +256,12 @@
       },
       "archive": {
         "title": "Archive “{name}”",
-        "body": "An archived calendar <b>stops applying to everyone assigned to it</b> — its days no longer count as holidays for them — and it cannot be assigned to anybody new. The assignments themselves are kept, so restoring brings the calendar back with the same people still on it.",
+        "body": "An archived calendar <b>stops applying to everyone assigned to it</b> — its days no longer count as holidays for them — and it cannot be assigned to anybody new. The assignments themselves are kept, so unarchiving brings the calendar back with the same people still on it.",
         "pending": "Archiving…"
       },
       "restore": {
         "title": "Unarchive “{name}”",
-        "body": "This brings the calendar back <b>as inactive</b>, which is deliberate rather than a half-finished restore: nothing starts applying to anybody until you activate it. Its holiday days and the people assigned to it are both kept.",
+        "body": "This brings the calendar back <b>as inactive</b>, which is deliberate rather than a half-finished unarchive: nothing starts applying to anybody until you activate it. Its holiday days and the people assigned to it are both kept.",
         "pending": "Unarchiving…"
       },
       "deactivateDialog": {

@@ -40,6 +40,7 @@ const PROPOSE = [
   "propose_report",
   "propose_task",
   "draft_automation",
+  "draft_form",
 ];
 
 /** Questions a person asks. */

@@ -29,7 +29,7 @@ export async function createSalaryChangeAction(
   return run("createSalaryChangeAction", () => hrisApiSalaryService.createChange(userId, write));
 }
 
-/** Edit the scheduled change: partial, with the version the window opened (E00409 on a stale one). */
+/** Edit a scheduled change: partial, with the version the window opened (E00409 on a stale one). */
 export async function updateSalaryChangeAction(
   input: { userId: string; changeId: string } & SalaryChangeUpdate,
 ): Promise<ActionResult<SalaryChangeResult>> {
@@ -37,7 +37,7 @@ export async function updateSalaryChangeAction(
   return run("updateSalaryChangeAction", () => hrisApiSalaryService.updateChange(userId, changeId, update));
 }
 
-/** Cancel the scheduled change. */
+/** Cancel a scheduled change; the others ahead stay. */
 export async function deleteSalaryChangeAction(input: { userId: string; changeId: string }): Promise<ActionResult<void>> {
   return run("deleteSalaryChangeAction", () => hrisApiSalaryService.deleteChange(input.userId, input.changeId));
 }

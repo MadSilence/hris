@@ -70,8 +70,16 @@ import {
 import {
   buildOrgForest,
   canBeManagerOf,
+  canLoseManager,
   descendantsOf,
 } from "@/components/modules/organization/orgChart/utils/buildOrgTree";
+import {
+  branchSizes,
+  contains,
+  fitArea,
+  minimapMark,
+  nearestCard,
+} from "@/components/modules/organization/orgChart/utils/chartFit";
 import {
   CARD_H,
   CARD_W,
@@ -95,7 +103,7 @@ import { openingView } from "@/components/modules/organization/orgChart/utils/op
 import {
   PersonCard,
   personName,
-  teamOf,
+  teamsOf,
 } from "@/components/modules/organization/orgChart/components/PersonCard";
 import { PersonFace } from "@/components/modules/organization/orgChart/components/CardParts";
 import {
@@ -118,6 +126,8 @@ const FIT_PADDING = 40;
 const SKELETON_DELAY_MS = 300;
 /** A press that moves less than this is a click, not a drag. */
 const DRAG_THRESHOLD = 4;
+/** A press on the minimap's same card within this long is the same press, still moving. */
+const MINIMAP_REPEAT_MS = 400;
 /** Cards this far outside the screen are still drawn, so a pan does not show them arriving. */
 const CULL_MARGIN = 240;
 /** Until the open card has been measured. */
@@ -133,8 +143,13 @@ type Drag = {
   x: number;
   y: number;
   targetId: string | null;
+  /** Over the "No manager" group rather than a card: the drop removes the manager. */
+  noManager: boolean;
   allowed: boolean;
 };
+
+/** The minimap's mark when no card is on screen. */
+const NOWHERE: Box = { x: 0, y: 0, w: 0, h: 0 };
 
 const intersects = (a: Box, b: Box) =>
   a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -182,7 +197,7 @@ export default function OrgChartContainer() {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** What the next layout should bring into view: a branch just opened, a person, or everything. */
   const [pending, setPending] = useState<{
-    kind: "branch" | "centre" | "all" | "open";
+    kind: "branch" | "centre" | "fit" | "open";
     id?: string;
     /** Centre at this zoom rather than the current one. */
     zoom?: number;
@@ -262,6 +277,12 @@ export default function OrgChartContainer() {
     () => layoutForest({ trees, group, size, collapsed }),
     [trees, group, size, collapsed],
   );
+  // The minimap draws the whole company, every branch open, whatever is folded on screen.
+  const wholeLayout: Layout = useMemo(
+    () => (collapsed.size === 0 ? layout : layoutForest({ trees, group, size, collapsed: new Set() })),
+    [layout, trees, group, size, collapsed],
+  );
+  const branchSize = useMemo(() => branchSizes(trees), [trees]);
 
   // ---- Opening: the top person and their first level, at 100 % ----------------------------------------------------
 
@@ -294,8 +315,10 @@ export default function OrgChartContainer() {
       const opening = openingView(top, view.size, { top: OPEN_TOP });
       if (!opening) return;
       view.setView(opening);
-    } else if (pending.kind === "all") {
-      view.fit(layout.bounds, { padding: FIT_PADDING });
+    } else if (pending.kind === "fit") {
+      const area = fitArea(trees[0], boxes);
+      if (!area) return;
+      view.fit(area, { padding: FIT_PADDING });
     } else if (pending.id) {
       const box = boxes.get(pending.id);
       if (!box) return;
@@ -353,14 +376,30 @@ export default function OrgChartContainer() {
     setPending({ kind: "centre", id: meId, zoom: 1 });
   }, [meId, forest, trees, pick]);
 
-  const fitAll = useCallback(() => {
-    setOpen(new Set(allWithChildren));
+  // A drag across the minimap passes over the same card many times; it is opened once.
+  const lastGoneTo = useRef<{ id: string; at: number } | null>(null);
+
+  // Two levels, not the whole company shrunk to dots: the branch pills and the minimap hold the rest.
+  const fitTwoLevels = useCallback(() => {
+    setOpen(new Set(topId ? [topId] : []));
     pick(null);
-    setPending({ kind: "all" });
-  }, [allWithChildren, pick]);
+    setPending({ kind: "fit" });
+  }, [topId, pick]);
+
+  const goTo = useCallback(
+    (id: string) => {
+      const now = Date.now();
+      const last = lastGoneTo.current;
+      lastGoneTo.current = { id, at: now };
+      if (last && last.id === id && now - last.at < MINIMAP_REPEAT_MS) return;
+      setOpen((prev) => new Set([...prev, ...pathTo(trees, id).slice(0, -1)]));
+      setPending({ kind: "centre", id });
+    },
+    [trees],
+  );
 
   const changeManager = useCallback(
-    async (userId: string, managerId: string) => {
+    async (userId: string, managerId: string | null) => {
       const held = await holdWithUndo({
         kind: "USER_MANAGER_CHANGE",
         targetId: userId,
@@ -369,7 +408,7 @@ export default function OrgChartContainer() {
         invalidate: () => queryClient.invalidateQueries({ queryKey: [ORG_CHART_QK] }),
       });
       if (held) {
-        setOpen((prev) => new Set([...prev, ...pathTo(trees, managerId), managerId]));
+        if (managerId) setOpen((prev) => new Set([...prev, ...pathTo(trees, managerId), managerId]));
         setPicked({ id: userId, changing: false });
         setPending({ kind: "centre", id: userId });
       }
@@ -471,6 +510,7 @@ export default function OrgChartContainer() {
           x: box.x,
           y: box.y,
           targetId: null,
+          noManager: false,
           allowed: true,
         });
         if (pickedId === p.cardId) pick(null);
@@ -480,9 +520,11 @@ export default function OrgChartContainer() {
     if (drag) {
       const w = toWorld(e.clientX, e.clientY);
       const over = cardAt(w.x, w.y, drag.id);
-      const allowed =
-        over === null || (!forest.byId.has(over) ? false : canBeManagerOf(forest, drag.id, over));
-      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, allowed });
+      const noManager = over === null && layout.group !== null && contains(layout.group, w.x, w.y);
+      const allowed = noManager
+        ? canLoseManager(forest.byId.get(drag.id))
+        : over === null || (!forest.byId.has(over) ? false : canBeManagerOf(forest, drag.id, over));
+      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, noManager, allowed });
     } else {
       view.panBy(e.movementX, e.movementY);
     }
@@ -492,9 +534,11 @@ export default function OrgChartContainer() {
     const p = press.current;
     press.current = null;
     if (drag) {
-      const { id, targetId, allowed } = drag;
+      const { id, targetId, noManager, allowed } = drag;
       setDrag(null);
-      if (targetId && allowed) void changeManager(id, targetId);
+      if (!allowed) return;
+      if (targetId) void changeManager(id, targetId);
+      else if (noManager) void changeManager(id, null);
       return;
     }
     if (p && !p.moved && !p.cardId) pick(null);
@@ -569,7 +613,7 @@ export default function OrgChartContainer() {
           cards.push({
             box,
             title: personName(u),
-            lines: [u.jobName ?? "", [u.department?.name, teamOf(u)].filter(Boolean).join(" · ")],
+            lines: [u.jobName ?? "", [u.department?.name, teamsOf(u)].filter(Boolean).join(" · ")],
             accent: id === pickedId,
           });
         } else {
@@ -755,7 +799,12 @@ export default function OrgChartContainer() {
 
               {layout.group ? (
                 <div
-                  className="absolute rounded-card border border-dashed border-strong"
+                  className={cn(
+                    "absolute rounded-card border border-dashed",
+                    drag?.noManager && drag.allowed
+                      ? "border-[1.5px] border-accent-ring bg-accent-subtle"
+                      : "border-strong",
+                  )}
                   style={{
                     left: layout.group.x,
                     top: layout.group.y,
@@ -774,8 +823,10 @@ export default function OrgChartContainer() {
                 const isPicked = id === pickedId;
                 const folded = collapsed.has(id);
                 const node = nodes.get(id);
-                const count = node?.children.length ?? 0;
-                const fold = count > 0 ? { count, folded, onToggle: () => toggle(id) } : undefined;
+                const reports = node?.children.length ?? 0;
+                // A person's pill counts the whole branch, so a folded card says how many stand behind it.
+                const count = chartBy === "people" ? (branchSize.get(id) ?? reports) : reports;
+                const fold = reports > 0 ? { count, folded, onToggle: () => toggle(id) } : undefined;
                 const look = isPicked
                   ? "picked"
                   : drag?.id === id
@@ -924,7 +975,7 @@ export default function OrgChartContainer() {
               <CanvasToolButton
                 label={t("orgChart.rail.fit")}
                 hint={t("orgChart.rail.fitHint")}
-                onClick={fitAll}
+                onClick={fitTwoLevels}
               >
                 <Icon icon={ArrowExpandIcon} size="md" />
               </CanvasToolButton>
@@ -962,16 +1013,25 @@ export default function OrgChartContainer() {
               />
             ) : null}
 
-            {!fitsOnScreen && layout.boxes.size > 0 ? (
+            {(collapsed.size > 0 || !fitsOnScreen) && layout.boxes.size > 0 ? (
               <CanvasMinimap
                 label={t("orgChart.minimap")}
                 className="absolute right-6 bottom-19 z-10"
-                bounds={layout.bounds}
-                blocks={[...layout.boxes.values()]}
-                view={view.visible}
-                onCentre={(x, y) =>
-                  view.setView({ x: view.size.w / 2 - x * k, y: view.size.h / 2 - y * k, k })
+                bounds={wholeLayout.bounds}
+                blocks={[...wholeLayout.boxes.values()]}
+                view={
+                  wholeLayout === layout
+                    ? view.visible
+                    : (minimapMark(layout.boxes, wholeLayout.boxes, view.visible) ?? NOWHERE)
                 }
+                onCentre={(x, y) => {
+                  if (wholeLayout === layout) {
+                    view.setView({ x: view.size.w / 2 - x * k, y: view.size.h / 2 - y * k, k });
+                    return;
+                  }
+                  const id = nearestCard(wholeLayout.boxes, x, y);
+                  if (id) goTo(id);
+                }}
               />
             ) : null}
 

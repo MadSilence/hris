@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
@@ -103,6 +103,18 @@ export const useSavedReportRun = (id: string | null, request: ReportRunRequest =
     queryFn: () => internalApiClient.post<ReportResult>(`${reportPath(id!)}/run`, { ...request }),
     enabled: enabled && Boolean(id),
     placeholderData: keepPreviousData,
+  });
+};
+
+/** A table run page by page, each page asked with the cursor the previous one gave. */
+export const useReportRunPages = (definition: ReportDefinition | null) => {
+  const { internalApiClient } = useAppDataContext();
+  return useInfiniteQuery({
+    queryKey: reportQueryKeys.runPages(definition ?? {}),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) => internalApiClient.post<ReportResult>("/reports/run", { definition, cursor: pageParam }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    enabled: definition !== null,
   });
 };
 

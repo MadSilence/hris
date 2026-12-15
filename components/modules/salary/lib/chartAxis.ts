@@ -78,20 +78,26 @@ const LINE_H = 16;
 const touches = (a: LabelBox, b: LabelBox) => Math.abs(a.y - b.y) < LINE_H && a.left < b.right && a.right > b.left;
 
 /**
- * Where the scheduled change's label goes: ending at its dot, else starting after it when there is room on the right,
- * else not drawn — it never covers the current amount, which always shows.
+ * Where a scheduled change's label goes: ending at its dot, else starting after it when there is room on the right,
+ * else not drawn — it never covers the current amount, which always shows, nor a label already placed (`avoid`).
  */
 export const scheduledLabelAnchor = (
   dot: { x: number; y: number },
   width: number,
-  current: LabelBox,
+  avoid: LabelBox | LabelBox[],
   rightEdge: number,
 ): "end" | "start" | null => {
-  if (!touches({ left: dot.x - width, right: dot.x, y: dot.y }, current)) return "end";
+  const others = Array.isArray(avoid) ? avoid : [avoid];
+  const clear = (box: LabelBox) => others.every((o) => !touches(box, o));
+  if (clear({ left: dot.x - width, right: dot.x, y: dot.y })) return "end";
   const start = { left: dot.x + 6, right: dot.x + 6 + width, y: dot.y };
-  if (start.right <= rightEdge && !touches(start, current)) return "start";
+  if (start.right <= rightEdge && clear(start)) return "start";
   return null;
 };
+
+/** Where a label drawn by {@link scheduledLabelAnchor} sits, to keep the next one off it. */
+export const scheduledLabelBox = (dot: { x: number; y: number }, width: number, anchor: "end" | "start"): LabelBox =>
+  anchor === "end" ? { left: dot.x - width, right: dot.x, y: dot.y } : { left: dot.x + 6, right: dot.x + 6 + width, y: dot.y };
 
 /** Room a "+12.5%" (or a fall's arrow and "12.5%") takes at 10 px semibold; its gap from the riser and the step above. */
 const PERCENT_W = 44;

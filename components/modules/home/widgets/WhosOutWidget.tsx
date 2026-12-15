@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -314,6 +316,9 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                                 runsOff: runsOff ? "yes" : "no",
                                 back: back(p),
                               })}
+                          {runsOff ? (
+                            <Icon icon={ArrowRight02Icon} size="sm" className="ml-1 inline-block size-3.5 align-middle" />
+                          ) : null}
                         </span>
                       </Link>
                     </TooltipTrigger>

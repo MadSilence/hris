@@ -31,6 +31,8 @@ export type ReportColumn = {
 export type ReportCell = {
   value?: ReportRawValue;
   label?: string;
+  /** Codes the screen words as the value's second line — a doer's parts in the overdue tasks. */
+  detail?: string[];
 };
 
 export type ReportRow = {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, } from "@/components/desact/card";
 import { Button } from "@/components/desact/button";
@@ -78,8 +80,9 @@ export default async function HomePage() {
             </CardContent>
 
             <CardFooter>
-              <Link href={f.link} className="text-body text-accent-text underline-offset-4 hover:underline">
-                {t("public.home.learnMoreArrow")}
+              <Link href={f.link} className="inline-flex items-center gap-1 text-body text-accent-text underline-offset-4 hover:underline">
+                {t("public.home.learnMore")}
+                <Icon icon={ArrowRight02Icon} size="sm" />
               </Link>
             </CardFooter>
           </Card>
@@ -99,8 +102,9 @@ export default async function HomePage() {
             </CardContent>
 
             <CardFooter>
-              <Link href={s.link} className="text-body text-accent-text underline-offset-4 hover:underline">
-                {t("public.home.exploreArrow")}
+              <Link href={s.link} className="inline-flex items-center gap-1 text-body text-accent-text underline-offset-4 hover:underline">
+                {t("public.home.explore")}
+                <Icon icon={ArrowRight02Icon} size="sm" />
               </Link>
             </CardFooter>
           </Card>

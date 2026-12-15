@@ -180,6 +180,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
       </DialogContent>
     </Dialog>
     <ConfirmCancelModal
+      onSaveAction={() => formik.handleSubmit()}
       isOpen={confirmClose}
       onCancelAction={() => setConfirmClose(false)}
       onConfirmAction={() => {

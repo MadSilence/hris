@@ -164,6 +164,14 @@
     "delete": "Удалить"
   },
   "chart": {
+    "taskParts": {
+      "LINE_MANAGER": "Руководитель",
+      "ONBOARDING_MANAGER": "Менеджер онбординга",
+      "TARGET": "Новый сотрудник",
+      "SPECIFIC_USER": "Назван в задаче",
+      "LEAVER": "Уходящий сотрудник",
+      "OFFBOARDING_MANAGER": "Руководитель оффбординга"
+    },
     "less": "Меньше",
     "more": "Больше",
     "other": "Другие · {count}",
@@ -189,11 +197,17 @@
     "changesCount": "{count, plural, one {# изменение} few {# изменения} many {# изменений} other {# изменения}}",
     "pictureFailed": "Этот браузер не смог сделать картинку. Скачайте Excel или CSV.",
     "quick": {
+      "splitByField": "Разбивка: {field}",
+      "who": "Для кого",
+      "whoChoices": {
+        "EVERYONE": "Все",
+        "SOME": "Только некоторые люди"
+      },
+      "inCurrency": "В {code}",
       "splitBy": "Разбить по",
       "date": "Дата",
       "period": "Период",
       "currency": "Валюта",
-      "in": "В",
       "currencyOption": "{code} · {name}",
       "dates": {
         "TODAY": "Сегодня",
@@ -409,6 +423,7 @@
       "net": "Разница",
       "vsYearAgo": "К прошлому году",
       "vsDate": "К {date}",
+      "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
       "totalOf": "Итого · {count, plural, one {# группа} few {# группы} many {# групп} other {# группы}}",
       "changeWhat": "Что изменилось",
       "changeWas": "Было",
@@ -423,9 +438,7 @@
       "name": "Имя",
       "jobTitle": "Должность",
       "office": "Офис",
-      "startDate": "Дата выхода",
-      "truncated": "Показано {shown} из {total}.",
-      "truncatedOpen": "Показано {shown} из {total}. Откройте в «Людях», чтобы увидеть всех."
+      "startDate": "Дата выхода"
     }
   },
   "mine": {
@@ -445,6 +458,7 @@
     "emptyLine": "Отчёты, которыми с вами поделятся, появятся здесь."
   },
   "share": {
-    "readyCopy": "Вы делитесь своей копией. Готовый отчёт остаётся как есть."
+    "readyCopy": "Вы делитесь своей копией. Готовый отчёт остаётся как есть.",
+    "seesLess": "{name} не увидит, кто стоит за цифрами, — только итоги."
   }
 }
