@@ -10,13 +10,13 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { Combobox } from "@/components/ui/Combobox";
 import { FieldError } from "@/components/desact/field-error";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { useArchivedForms, useForms } from "@/components/modules/forms/hooks";
-import { FormIconTile } from "@/components/modules/forms/shared";
+import { useForm, useForms } from "@/components/modules/forms/hooks";
+import { FormIconTile, useEditFormInNewTab } from "@/components/modules/forms/shared";
 import { NewFormContext } from "./newFormReturn";
 
 /**
- * A questionnaire task's form: one of the company's, sent as it is when the task opens. Edit form and New form open
- * the forms editor, whose Back returns here — from a template, with the new form picked.
+ * A questionnaire task's form: one of the company's, sent as it is when the task opens. Edit form opens this
+ * template's own copy in a new tab; New form opens the forms editor, whose Back returns here with the new form picked.
  */
 export function QuestionnaireFormField({ idPrefix, formId, disabled, onChange, error }: {
   idPrefix: string;
@@ -30,11 +30,14 @@ export function QuestionnaireFormField({ idPrefix, formId, disabled, onChange, e
   const canEditForms = useCanAccess("FORMS.FORM", "EDIT");
   const { data: active, isLoading } = useForms();
   const missing = Boolean(formId) && !isLoading && !(active ?? []).some((f) => f.id === formId);
-  const { data: archived } = useArchivedForms(missing);
+  // The template's own copy and an archived form are offered to nobody, but the template that names one keeps it.
+  const { data: own } = useForm(missing ? formId : null);
   const back = `?back=${encodeURIComponent(pathname)}`;
-  // An archived form is offered to nobody, but a template that already names one keeps it, and still sends it.
-  const kept = missing ? (archived ?? []).find((f) => f.id === formId) : undefined;
+  const kept = own
+    ? { id: own.id, name: own.name, look: own.look, questionCount: own.questions.length, archivedAt: own.archivedAt }
+    : undefined;
   const forms = kept ? [...(active ?? []), kept] : active;
+  const editForm = useEditFormInNewTab();
   const chosen = (forms ?? []).find((f) => f.id === formId) ?? null;
   const openNewForm = useContext(NewFormContext);
   const linkClass = "inline-flex items-center gap-1 font-medium text-accent no-underline hover:underline";
@@ -63,10 +66,10 @@ export function QuestionnaireFormField({ idPrefix, formId, disabled, onChange, e
       {canEditForms && !disabled && (
         <div className="flex items-center gap-4 pt-0.5 text-label">
           {chosen && (
-            <Link href={`/forms/${chosen.id}${back}`} className={linkClass}>
+            <button type="button" className={linkClass} onClick={() => void editForm(chosen.id, onChange)}>
               <Icon icon={PencilEdit02Icon} size="sm" />
               {t("kindConfig.editForm")}
-            </Link>
+            </button>
           )}
           {openNewForm ? (
             <button type="button" className={linkClass} onClick={openNewForm}>

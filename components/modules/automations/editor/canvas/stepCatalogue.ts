@@ -6,7 +6,7 @@ import type { AutomationStepType } from "@/models/automations";
  * every run skips it. A rule that already holds one keeps it, with its "not connected" mark.
  */
 export const STEP_GROUPS: { key: "ask" | "tell" | "change" | "flow"; types: AutomationStepType[] }[] = [
-  { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT"] },
+  { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT", "SEND_FORM"] },
   { key: "tell", types: ["NOTIFY", "SEND_EMAIL"] },
   { key: "change", types: ["ASSIGN", "GRANT_TIME_OFF_POLICY"] },
   { key: "flow", types: ["WAIT_UNTIL", "SPLIT"] },

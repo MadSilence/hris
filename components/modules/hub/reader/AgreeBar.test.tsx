@@ -15,23 +15,23 @@ const deferred = <T,>() => {
 };
 
 describe("AgreeBar", () => {
-  it("asks for the version by its date and says who will see it", () => {
-    render(<AgreeBar versionNo={3} dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={jest.fn()} />);
-    expect(screen.getByText(/^Agree to version 3 by /)).toBeInTheDocument();
+  it("asks for agreement by its date, naming no version, and says who will see it", () => {
+    render(<AgreeBar dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={jest.fn()} />);
+    expect(screen.getByText(/^Agree by /)).toBeInTheDocument();
     expect(screen.getByText("Anna will see that you agreed and when")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "I agree" })).toBeEnabled();
   });
 
   it("says when an overdue page was due", () => {
-    render(<AgreeBar versionNo={2} dueOn="2026-11-01" overdue ownerFirstName="Anna" onAgree={jest.fn()} />);
-    expect(screen.getByText(/^Agree to version 2 — it was due /)).toBeInTheDocument();
+    render(<AgreeBar dueOn="2026-11-01" overdue ownerFirstName="Anna" onAgree={jest.fn()} />);
+    expect(screen.getByText(/^Agree to this page — it was due /)).toBeInTheDocument();
   });
 
   it("agrees once, shows the quiet line, then leaves", async () => {
     jest.useFakeTimers();
     const answer = deferred<{ versionNo: number; agreedAt: string }>();
     const onAgree = jest.fn(() => answer.promise);
-    render(<AgreeBar versionNo={3} dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={onAgree} />);
+    render(<AgreeBar dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={onAgree} />);
 
     fireEvent.click(screen.getByRole("button", { name: /I agree/ }));
     fireEvent.click(screen.getByRole("button", { name: /I agree|Agreeing/ }));
@@ -39,7 +39,7 @@ describe("AgreeBar", () => {
     expect(screen.getByRole("button", { name: /Agreeing…/ })).toHaveAttribute("aria-busy", "true");
 
     await act(async () => answer.resolve({ versionNo: 3, agreedAt: "2026-11-12T10:00:00Z" }));
-    expect(screen.getByRole("status")).toHaveTextContent(/^You agreed to version 3 on /);
+    expect(screen.getByRole("status")).toHaveTextContent(/^You agreed on /);
 
     act(() => jest.advanceTimersByTime(AGREED_LINE_MS));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -49,7 +49,7 @@ describe("AgreeBar", () => {
 
   it("keeps the bar and offers Retry when agreeing fails", async () => {
     const onAgree = jest.fn(() => Promise.reject(new Error("down")));
-    render(<AgreeBar versionNo={3} dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={onAgree} />);
+    render(<AgreeBar dueOn="2026-11-20" overdue={false} ownerFirstName="Anna" onAgree={onAgree} />);
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /I agree/ })));
 

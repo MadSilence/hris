@@ -179,7 +179,8 @@
       "CREATE_TASK": "{count, plural, one {{names} получает задачу} few {{names} получают задачу} many {{names} получают задачу} other {{names} получают задачу}}",
       "START_REVIEW": "{count, plural, one {{names} получает ревью} few {{names} получают ревью} many {{names} получают ревью} other {{names} получают ревью}}",
       "REQUEST_APPROVAL": "{count, plural, one {{names} получает запрос на согласование} few {{names} получают запрос на согласование} many {{names} получают запрос на согласование} other {{names} получают запрос на согласование}}",
-      "SIGN_DOCUMENT": "Отправил бы на подпись"
+      "SIGN_DOCUMENT": "Отправил бы на подпись",
+      "SEND_FORM": "{count, plural, one {{names} получает форму} few {{names} получают форму} many {{names} получают форму} other {{names} получают форму}}"
     },
     "sendDocumentToMe": "Отправить документ мне"
   },

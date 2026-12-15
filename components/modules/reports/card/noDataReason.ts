@@ -3,7 +3,7 @@ import type { Scene } from "@/components/illustrations";
 import type { AccessAction, ResourceCode } from "@/models/access";
 import type { ReportCategory } from "../ready/readyReports";
 
-export type NoDataReason = "hours" | "gender" | "salaries" | "lifecycle" | "leavers" | "away" | "nothing";
+export type NoDataReason = "hours" | "gender" | "salaries" | "lifecycle" | "overdue" | "leavers" | "away" | "nothing";
 
 export type NoDataPlace = "ATTENDANCE" | "PEOPLE" | "SALARY" | "LIFECYCLE";
 
@@ -29,7 +29,7 @@ const LEAVING = new Set(["leavers", "turnover_rate", "regrettable_turnover_rate"
 const GENDER = /gender/i;
 
 /**
- * Why a report has nothing to show, and where it can be filled in. "Nobody left" and "nobody was away" are answers,
+ * Why a report has nothing to show, and where it can be filled in. "Nobody left", "nobody was away" and "nothing is overdue" are answers,
  * not gaps: they offer no place to go.
  */
 export const noDataReason = (definition: ReportDefinition): { reason: NoDataReason; place?: NoDataPlace } => {
@@ -41,6 +41,7 @@ export const noDataReason = (definition: ReportDefinition): { reason: NoDataReas
     case "SALARY":
       return { reason: "salaries", place: "SALARY" };
     case "LIFECYCLE":
+      if (measures.includes("overdue_tasks")) return { reason: "overdue" };
       return { reason: "lifecycle", place: "LIFECYCLE" };
     case "TIME_OFF":
       return { reason: "away" };
@@ -50,6 +51,14 @@ export const noDataReason = (definition: ReportDefinition): { reason: NoDataReas
       return { reason: "nothing", place: "PEOPLE" };
   }
 };
+
+/** A report whose every zero means "nothing wrong" shows its empty state rather than a chart of zeros. */
+export const zeroIsEmpty = (definition: ReportDefinition | null | undefined): boolean =>
+  noDataReason(definition ?? {}).reason === "overdue";
+
+/** The empty state's title: "nothing overdue" is good news, not a gap waiting to be filled. */
+export const noDataTitleKey = (reason: NoDataReason): "title" | "overdueTitle" =>
+  reason === "overdue" ? "overdueTitle" : "title";
 
 /** Where the server says a ready report's data is entered, as a place this screen can open; null for the rest. */
 const FILL_AT_PLACES: Record<string, NoDataPlace> = {

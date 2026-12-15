@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
+import { useWeekStartsOn } from "@/lib/date";
 import type { Task } from "@/models/lifecycle";
 import { COLUMN_KEYS, bucketTasks, columnDays, comingUpCount, type ColumnKey } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
@@ -34,8 +35,9 @@ export const TaskBoard: React.FC<
 > = ({ tasks, today, who, endLine, emptyComingUp, ...handlers }) => {
   const t = useTranslations("tasks");
   const dates = useTaskDates();
-  const { columns, comingUp } = React.useMemo(() => bucketTasks(tasks, today), [tasks, today]);
-  const days = columnDays(today);
+  const weekStartsOn = useWeekStartsOn();
+  const { columns, comingUp } = React.useMemo(() => bucketTasks(tasks, today, weekStartsOn), [tasks, today, weekStartsOn]);
+  const days = columnDays(today, weekStartsOn);
   const upCount = comingUpCount(comingUp);
 
   const header: Record<ColumnKey, { label: React.ReactNode; date: string | null }> = {

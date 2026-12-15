@@ -35,6 +35,11 @@ describe("the paused card's one button", () => {
 
   it("is absent on a card that is not paused", () => {
     expect(pauseFixFor(summary())).toBeNull();
+    expect(pauseFixFor(summary({ status: "DRAFT" }))).toBeNull();
+  });
+
+  it("offers a draft whose owner left to whoever finds it", () => {
+    expect(pauseFixFor(summary({ status: "DRAFT", ownerGone: true }))).toBe("makeMeOwner");
   });
 
   // The server refuses the owner who lost the right, so they are offered nothing.

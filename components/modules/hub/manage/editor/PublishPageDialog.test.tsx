@@ -1,23 +1,27 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { buildPublishRequest, defaultAgreeBy, PublishPageDialog } from "./PublishPageDialog";
 
-const base = { firstPublish: false, showChoice: true, choice: "ASK_AGAIN" as const, points: [" New limits ", ""], agreeBy: "2026-11-26", mustRead: true, draftAgreeBy: "2026-11-20" };
+const today = new Date(2026, 11, 15);
+const base = { firstPublish: false, choice: null, mustRead: true, draftAgreeBy: "2026-12-20", today };
 
 describe("buildPublishRequest", () => {
-  it("asks everyone again: a new version with the points and its own Agree by", () => {
-    expect(buildPublishRequest(base)).toEqual({ kind: "NEW_VERSION", whatChanged: ["New limits"], agreeBy: "2026-11-26" });
+  it("publishes changes as a fix that keeps every agreement and the page's date", () => {
+    expect(buildPublishRequest(base)).toEqual({ kind: "FIX", whatChanged: [], agreeBy: "2026-12-20" });
+    expect(buildPublishRequest({ ...base, choice: "KEEP" })).toEqual({ kind: "FIX", whatChanged: [], agreeBy: "2026-12-20" });
   });
 
-  it("a small fix keeps agreements: no points, no date", () => {
-    expect(buildPublishRequest({ ...base, choice: "FIX" })).toEqual({ kind: "FIX", whatChanged: [], agreeBy: null });
+  it("asks everyone again with a fresh two weeks to agree", () => {
+    expect(buildPublishRequest({ ...base, choice: "ASK_AGAIN" })).toEqual({ kind: "NEW_VERSION", whatChanged: [], agreeBy: "2026-12-29" });
   });
 
-  it("a first publish has no points and no choice, and takes the draft's Agree by", () => {
-    expect(buildPublishRequest({ ...base, firstPublish: true, showChoice: false })).toEqual({ kind: "NEW_VERSION", whatChanged: [], agreeBy: "2026-11-20" });
+  it("a first publish takes the page's date, or two weeks when it has none", () => {
+    expect(buildPublishRequest({ ...base, firstPublish: true })).toEqual({ kind: "NEW_VERSION", whatChanged: [], agreeBy: "2026-12-20" });
+    expect(buildPublishRequest({ ...base, firstPublish: true, draftAgreeBy: null }).agreeBy).toBe("2026-12-29");
   });
 
-  it("a reference page asks nobody", () => {
-    expect(buildPublishRequest({ ...base, showChoice: false, mustRead: false })).toEqual({ kind: "NEW_VERSION", whatChanged: ["New limits"], agreeBy: null });
+  it("a page nobody has to agree to carries no date", () => {
+    expect(buildPublishRequest({ ...base, mustRead: false }).agreeBy).toBeNull();
+    expect(buildPublishRequest({ ...base, mustRead: false, choice: "ASK_AGAIN" }).agreeBy).toBeNull();
   });
 
   it("defaults Agree by to two weeks from today", () => {
@@ -26,80 +30,34 @@ describe("buildPublishRequest", () => {
 });
 
 describe("PublishPageDialog", () => {
-  const renderDialog = (props: Partial<React.ComponentProps<typeof PublishPageDialog>> = {}) => {
-    const onPublish = jest.fn(() => Promise.resolve());
+  const renderDialog = (onPublish = jest.fn(() => Promise.resolve()), onOpenChange = jest.fn()) => {
     render(
-      <PublishPageDialog
-        open
-        onOpenChange={jest.fn()}
-        nextVersion={4}
-        firstPublish={false}
-        mustRead
-        everAgreed
-        draftAgreeBy={null}
-        onPublish={onPublish}
-        {...props}
-      />,
+      <PublishPageDialog open onOpenChange={onOpenChange} pageTitle="Leave policy" agreedCount={12} onPublish={onPublish} />,
     );
     return onPublish;
   };
 
-  it("offers the two choices, asking again by default", () => {
+  it("says who agreed and keeps their agreements by default, with no version anywhere", () => {
     renderDialog();
-    expect(screen.getByRole("radio", { name: /Ask everyone to agree again/ })).toBeChecked();
-    expect(screen.getByRole("radio", { name: /Small fix, keep agreements/ })).not.toBeChecked();
-    expect(screen.getByText("What changed")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Publish version 4" })).toBeInTheDocument();
-    expect(screen.queryByText(/Drafted by AI/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Publish changes?" })).toBeInTheDocument();
+    expect(screen.getByText("12 people have agreed to Leave policy.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Keep their agreements/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Ask everyone to agree again/ })).not.toBeChecked();
+    expect(screen.queryByText(/version/i)).not.toBeInTheDocument();
   });
 
-  it("a small fix hides the points and publishes as a fix", async () => {
+  it("publishes with the choice made", async () => {
     const onPublish = renderDialog();
-    fireEvent.click(screen.getByRole("radio", { name: /Small fix, keep agreements/ }));
-    expect(screen.queryByText("What changed")).not.toBeInTheDocument();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish fix" })));
-    expect(onPublish).toHaveBeenCalledWith({ kind: "FIX", whatChanged: [], agreeBy: null });
-  });
-
-  it("has no choice for a page nobody agreed to", () => {
-    renderDialog({ everAgreed: false });
-    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /Ask everyone to agree again/ }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish" })));
+    expect(onPublish).toHaveBeenCalledWith("ASK_AGAIN");
   });
 
   it("stays open and says the draft is saved when publishing fails", async () => {
     const onOpenChange = jest.fn();
-    render(
-      <PublishPageDialog
-        open
-        onOpenChange={onOpenChange}
-        nextVersion={2}
-        firstPublish={false}
-        mustRead={false}
-        everAgreed={false}
-        draftAgreeBy={null}
-        onPublish={() => Promise.reject(new Error("down"))}
-      />,
-    );
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish version 2" })));
+    renderDialog(jest.fn(() => Promise.reject(new Error("down"))), onOpenChange);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish" })));
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't publish. Your draft is saved.");
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
-  });
-});
-
-describe("buildPublishRequest — a must-read page with no date yet", () => {
-  it("sends the date the dialog asked for instead of none", () => {
-    const req = buildPublishRequest({
-      firstPublish: true, showChoice: false, choice: "ASK_AGAIN", points: [""], agreeBy: "2026-12-01",
-      mustRead: true, draftAgreeBy: null,
-    });
-    expect(req.agreeBy).toBe("2026-12-01");
-  });
-
-  it("keeps the page's own date when it has one", () => {
-    const req = buildPublishRequest({
-      firstPublish: true, showChoice: false, choice: "ASK_AGAIN", points: [""], agreeBy: "2026-12-01",
-      mustRead: true, draftAgreeBy: "2026-11-30",
-    });
-    expect(req.agreeBy).toBe("2026-11-30");
   });
 });

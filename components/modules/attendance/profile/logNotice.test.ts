@@ -34,6 +34,14 @@ describe("the overtime notice of Log hours", () => {
       lines: ["All 4:00 count as overtime."],
     });
   });
+
+  it("says a day of leave is time off, not a day that is never worked", () => {
+    const leave = partialMock<AttendanceLogDay>({ ...day("2026-12-03", 0, 0), onLeave: true });
+    expect(beyondNormNotice([leave], 120, t, "en")).toEqual({
+      title: "You’re on time off on Thursday",
+      lines: ["All 2:00 count as overtime."],
+    });
+  });
 });
 
 describe("who else logged a day", () => {

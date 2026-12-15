@@ -56,6 +56,7 @@
       "daysWithoutNorm": "{count} of the picked days have no norm — a weekend, a holiday or leave: all time logged on them counts as overtime.",
       "daysBeyondNorm": "This takes {count} of the picked days beyond their norm; the time above it counts as overtime.",
       "offDay": "{weekday} isn’t a working day",
+      "leaveDay": "You’re on time off on {weekday}",
       "offDayLine": "All {time} count as overtime.",
       "overDay": "{over} is over the day’s {norm}",
       "overDayLine": "It counts as overtime."

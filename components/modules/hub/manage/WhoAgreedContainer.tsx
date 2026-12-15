@@ -140,13 +140,12 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
               {data.dueOn && data.notYet > 0 && data.dueOn < dateToISO(new Date())
                 ? t.rich("agreed.subtitleOverdue", {
                     page: data.title,
-                    version: data.versionNo,
                     date: dates.short(data.dueOn),
                     pill: (chunks) => <StatusBadge status="pending" label={React.Children.toArray(chunks).join("")} className="align-middle" />,
                   })
                 : data.dueOn
-                  ? t("agreed.subtitle", { page: data.title, version: data.versionNo, date: dates.short(data.dueOn) })
-                  : t("agreed.subtitleNoDue", { page: data.title, version: data.versionNo })}
+                  ? t("agreed.subtitle", { page: data.title, date: dates.short(data.dueOn) })
+                  : t("agreed.subtitleNoDue", { page: data.title })}
             </p>
           )}
         </div>
@@ -186,7 +185,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             <p className="mt-2.5 flex flex-col gap-0.5">
               <span className="text-hub-celebration text-primary tabular-nums">{data.notYet}</span>
               <span className="text-hint text-tertiary">
-                {data.versionNo > 1 ? t("agreed.notYetPrevious", { count: data.agreedPrevious, version: data.versionNo - 1 }) : t("agreed.notYet")}
+                {data.versionNo > 1 ? t("agreed.notYetPrevious", { count: data.agreedPrevious }) : t("agreed.notYet")}
               </span>
             </p>
             {data.newHires > 0 && (
@@ -302,7 +301,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                         {notYetTab ? (
                           <>
                             <td className="text-secondary tabular-nums">
-                              {row.lastAgreed ? t("agreed.lastAgreed", { version: row.lastAgreed.versionNo, date: dates.short(row.lastAgreed.at) }) : "—"}
+                              {row.lastAgreed ? t("agreed.lastAgreed", { date: dates.short(row.lastAgreed.at) }) : "—"}
                             </td>
                             <td className="text-secondary tabular-nums">
                               {row.remindedAt && remindedRecently(row) ? t("agreed.remindedToday") : row.remindedAt ? dates.short(row.remindedAt) : "—"}

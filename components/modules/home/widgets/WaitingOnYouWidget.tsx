@@ -518,7 +518,7 @@ const DecisionCard: React.FC<{
     main = t("waitingOnYou.profile.fieldsLeft", { count: card.fieldsLeft });
     actions = (
       <Button asChild size="sm" tabIndex={tab}>
-        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.start")}</Link>
+        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.fillIn")}</Link>
       </Button>
     );
   } else if (card.kind === "SIGN") {

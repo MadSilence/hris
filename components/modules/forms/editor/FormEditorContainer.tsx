@@ -15,7 +15,7 @@ import { useAppFrame } from "@/components/layout/AppFrame";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createFormAction, unarchiveFormAction, updateFormAction } from "@/components/modules/forms/actions";
 import { formsQueryKeys, useForm, useProfileFields } from "@/components/modules/forms/hooks";
-import { backWithNewForm, formTint, takeFormDraft } from "@/components/modules/forms/shared";
+import { announceNewForm, backWithNewForm, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
 import { SendFormDialog } from "@/components/modules/forms/send";
 import { showActionError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
@@ -97,6 +97,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
       back: backHref(params.get("back")),
       category: categoryOf(params.get("category")),
       fromChat: params.get("from") === "chat",
+      pickFor: params.get(PICK_FOR),
       handed: !initialId && handed ? takeFormDraft(handed) : null,
     };
   });
@@ -179,6 +180,8 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
           idRef.current = saved.id;
           setFormId(saved.id);
           window.history.replaceState(null, "", `/forms/${saved.id}${window.location.search}`);
+          // A flow step or a task opened this tab for a new form: it picks this one.
+          if (opened.pickFor) announceNewForm(opened.pickFor, saved.id);
         }
         persistedRef.current = current;
         setPersisted(current);

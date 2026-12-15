@@ -47,6 +47,7 @@
     "draftLabel": "Черновик",
     "draftEdited": "· изменён {date}",
     "draftLine": "Его видите только вы, пока он не включён.",
+    "draftOwnerGone": "{owner}, автор черновика, ушёл из компании. Сделайте его своим, чтобы закончить.",
     "archivedLabel": "В архиве",
     "archivedLine": "{hasName, select, yes {Архивировал(а) {name}. История сохранится.} other {История сохранится.}}",
     "runsLine": "{runs, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{waiting, plural, =0 {} other { · ждут: #}}",

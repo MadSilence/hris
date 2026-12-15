@@ -17,6 +17,8 @@ import {
   NO_DATA_PLACES,
   noDataOfReady,
   noDataReason,
+  zeroIsEmpty,
+  noDataTitleKey,
   periodOf,
   usePeriodWords,
   type ReportCardActions,
@@ -171,6 +173,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
       return {
         state: "noData",
         reason: t(`card.noData.reasons.${reason}`),
+        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
         scene: CATEGORY_SCENES[opened.category],
         action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
       };
@@ -190,7 +193,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
       };
     }
     if (!result || !effective) return { state: "loading" };
-    if (hasNoData(result)) {
+    if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(effective) })) {
       if (changed) return { state: "nobody", onReset: () => setView({}) };
       const { reason, place } = noDataReason(effective);
       const where = place ? NO_DATA_PLACES[place] : null;
@@ -198,6 +201,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
       return {
         state: "noData",
         reason: t(`card.noData.reasons.${reason}`),
+        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
         scene: CATEGORY_SCENES[opened?.category ?? "PEOPLE"],
         action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
       };

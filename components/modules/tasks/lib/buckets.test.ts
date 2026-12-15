@@ -1,5 +1,5 @@
 import type { Task } from "@/models/lifecycle";
-import { addDays, bucketTasks, columnDays, columnOf, groupByMonth, isLate, nextMondayOf, sundayOf } from "./buckets";
+import { addDays, bucketTasks, columnDays, columnOf, groupByMonth, isLate, nextMondayOf, weekEndOf } from "./buckets";
 
 const task = (id: string, dueDate: string | null, over: Partial<Task> = {}): Task => ({
   id,
@@ -30,9 +30,9 @@ const WED = "2026-11-25";
 
 describe("the week's days", () => {
   it("ends this week on Sunday, whatever day today is", () => {
-    expect(sundayOf(WED)).toBe("2026-11-29");
-    expect(sundayOf("2026-11-29")).toBe("2026-11-29");
-    expect(sundayOf("2026-11-30")).toBe("2026-12-06");
+    expect(weekEndOf(WED)).toBe("2026-11-29");
+    expect(weekEndOf("2026-11-29")).toBe("2026-11-29");
+    expect(weekEndOf("2026-11-30")).toBe("2026-12-06");
   });
 
   it("names the next Monday — a week on from a Monday", () => {
@@ -49,6 +49,14 @@ describe("the week's days", () => {
     expect(columnDays(WED).thisWeek).toEqual({ from: "2026-11-27", to: "2026-11-29" });
     expect(columnDays("2026-11-28").thisWeek).toBeNull();
     expect(columnDays("2026-11-29").thisWeek).toBeNull();
+  });
+
+  it("ends the week on Saturday where it starts on Sunday", () => {
+    expect(weekEndOf(WED, 0)).toBe("2026-11-28");
+    expect(weekEndOf("2026-11-28", 0)).toBe("2026-11-28");
+    expect(columnDays("2026-11-24", 0).thisWeek).toEqual({ from: "2026-11-26", to: "2026-11-28" });
+    expect(columnOf("2026-11-29", WED, 0)).toBeNull();
+    expect(columnOf("2026-11-29", WED)).toBe("thisWeek");
   });
 });
 

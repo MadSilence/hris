@@ -47,6 +47,7 @@
     "REQUEST_APPROVAL": "Ask for approval",
     "START_REVIEW": "Start a review",
     "SIGN_DOCUMENT": "Send for signature",
+    "SEND_FORM": "Send a form",
     "SEND_SURVEY": "Send a survey",
     "NOTIFY": "Send a notification",
     "SEND_EMAIL": "Send an email",

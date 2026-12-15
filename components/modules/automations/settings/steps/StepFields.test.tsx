@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import type { AutomationDefinition, AutomationProblem, StepSpec } from "@/models/automations";
 import { automationCatalogFixture, definitionFixture } from "@/test/fixtures/automationCatalog";
@@ -10,6 +10,7 @@ jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/s
 jest.mock("@/components/hooks/useReferenceOptions", () => jest.requireActual("@/test/automationSettingsMocks").referenceOptions);
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
 jest.mock("@/components/auth/useAccess", () => jest.requireActual("@/test/automationSettingsMocks").access);
+jest.mock("@/components/modules/forms/hooks", () => jest.requireActual("@/test/automationSettingsMocks").formsHooks);
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requireActual("@/test/automationSettingsMocks").audienceFieldOptions);
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => jest.requireActual("@/test/automationSettingsMocks").segmentResolve);
 jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test/automationSettingsMocks").user);
@@ -113,6 +114,24 @@ describe("StepFields", () => {
     fireEvent.change(screen.getByLabelText("Task"), { target: { value: "g1" } });
     expect(seen.step.taskStepId).toBe("g1");
     expect(screen.getByText(/Declined or canceled counts as not signed/)).toBeInTheDocument();
+  });
+
+  it("Send a form: the form, who gets it and the days to answer; a wait below offers it as answered", () => {
+    const send: StepSpec = { id: "f1", type: "SEND_FORM", formId: null, assignee: { kind: "PERSON" }, dueDays: 7 };
+    const wait: StepSpec = { id: "w1", type: "WAIT_UNTIL", until: "TASK_DONE", maxDays: 7, onTimeout: "STOP" };
+    renderStep(send, { definition: definitionFixture({ steps: [send, wait] }) });
+    expect(screen.getByLabelText("Form")).toBeInTheDocument();
+    expect(screen.getByText("Who gets it")).toBeInTheDocument();
+    expect(screen.getByLabelText("Time to answer")).toHaveValue("7");
+    expect(screen.getAllByText("days")).toHaveLength(1);
+    cleanup();
+    const seen = renderStep(wait, { definition: definitionFixture({ steps: [{ ...send, formId: "form-1" }, wait] }) });
+    expect(screen.getByRole("option", { name: "First month check-in is answered · from step 1" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Task"), { target: { value: "f1" } });
+    expect(seen.step.taskStepId).toBe("f1");
+    cleanup();
+    renderStep(wait, { definition: definitionFixture({ steps: [{ ...send, formId: "form-copy" }, wait] }) });
+    expect(screen.getByRole("option", { name: "First month check-in (copy) is answered · from step 1" })).toBeInTheDocument();
   });
 
   it("Wait until: a task step above it is offered, and Stop and tell someone opens Tell", () => {

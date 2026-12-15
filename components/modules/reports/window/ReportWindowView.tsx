@@ -24,7 +24,7 @@ export type WindowBody =
   | { state: "loading" }
   | { state: "error"; error: unknown; onRetry: () => void }
   | { state: "tooBig"; onEdit?: () => void }
-  | { state: "noData"; reason: string; scene: Scene; action?: { label: string; href: string } }
+  | { state: "noData"; reason: string; title?: string; scene: Scene; action?: { label: string; href: string } }
   | { state: "nobody"; onReset: () => void }
   | { state: "chart"; chart: BuiltChart; result: ReportResult };
 
@@ -294,7 +294,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
             ) : body.state === "noData" ? (
               <BodyState
                 scene={body.scene}
-                title={t("states.noDataTitle")}
+                title={body.title ?? t("states.noDataTitle")}
                 line={body.reason}
                 action={
                   body.action ? (

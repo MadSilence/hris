@@ -15,7 +15,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { dateToISO } from "@/lib/date";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
-import type { DraftWrite, HubAudience, PageEdit, PublishRequest } from "@/models/hub";
+import type { DraftWrite, HubAudience, PageEdit } from "@/models/hub";
 import { saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { PageBodyEditor } from "../../document";
@@ -23,7 +23,7 @@ import { HubActionError, hubQueryKeys, unwrapHub, useAudienceResolve, useInvalid
 import { HubReadError, hubIcon, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
 import { AudienceDialog, HubPeopleField } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
-import { PublishPageDialog } from "./PublishPageDialog";
+import { buildPublishRequest, PublishPageDialog, type PublishChoice } from "./PublishPageDialog";
 import BackLink from "@/components/layout/BackLink";
 
 /** The editor's text, saved as the draft on every pause (1 s). */
@@ -149,7 +149,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   });
   const [audienceOpen, setAudienceOpen] = React.useState(false);
   const [publishOpen, setPublishOpen] = React.useState(false);
-  const [versionNo, setVersionNo] = React.useState(page.versionNo);
   const [everPublished, setEverPublished] = React.useState(page.status === "PUBLISHED" || page.versionNo > 0);
   const autosave = useAutosave(page.id, page.version, (at) => setSavedAt(at));
 
@@ -176,30 +175,42 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
     }
   };
 
-  const publish = async (request: PublishRequest) => {
+  const publish = async (choice: PublishChoice | null, fromDialog: boolean) => {
     await autosave.flush();
-    const before = { versionNo, everPublished, unpublished };
-    const version = request.kind === "FIX" && everPublished ? versionNo : everPublished ? versionNo + 1 : 1;
+    const before = { everPublished, unpublished };
+    const request = buildPublishRequest({ firstPublish: !everPublished, choice, mustRead: draft.mustRead, draftAgreeBy: draft.agreeBy });
     // Held on the server and written when the toast goes: Undo of a first publish leaves the page a draft.
     const held = await holdWithUndo({
       kind: "HUB_PAGE_PUBLISH",
       targetId: page.id,
       payload: request,
-      message: t("editor.published", { version }),
+      message: t("editor.published"),
       invalidate,
-      // The dialog says it could not publish, on its own line.
-      quietRefusal: true,
+      // The window says it could not publish, on its own line.
+      quietRefusal: fromDialog,
       onUndone: () => {
-        setVersionNo(before.versionNo);
         setEverPublished(before.everPublished);
         setUnpublished(before.unpublished);
       },
     });
-    if (!held) throw new Error("The publish was refused");
-    setVersionNo(version);
+    if (!held) {
+      if (fromDialog) throw new Error("The publish was refused");
+      return;
+    }
     setEverPublished(true);
     setUnpublished(false);
   };
+
+  const agreedCount = React.useMemo(() => {
+    for (const section of tree.data?.sections ?? []) {
+      const found = section.pages.find((p) => p.id === page.id);
+      if (found) return found.agreed;
+    }
+    return null;
+  }, [tree.data, page.id]);
+  // Only a must-read page that people have agreed to asks whether their agreements stand.
+  const asks = everPublished && draft.mustRead && (agreedCount ?? (page.everAgreed ? 1 : 0)) > 0;
+  const onPublishClick = () => (asks ? setPublishOpen(true) : void publish(null, false));
 
   const openPreview = async () => {
     await autosave.flush();
@@ -207,7 +218,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   };
 
   const sections = tree.data?.sections ?? [];
-  const nextVersion = everPublished ? versionNo + 1 : 1;
   const tile = TAG_CLASSES[toTagColor(draft.color)];
   const sectionColor = sections.find((s) => s.id === props.sectionId)?.color ?? null;
   const [sectionOpen, setSectionOpen] = React.useState(false);
@@ -254,8 +264,8 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           </Button>
           {/* No Publish until the draft differs from what readers see; a conflict offers Reload in its alert instead. */}
           {unpublished && autosave.state !== "conflict" && (
-            <Button type="button" onClick={() => setPublishOpen(true)}>
-              {everPublished ? t("editor.publishVersion", { version: nextVersion }) : t("editor.publish")}
+            <Button type="button" onClick={onPublishClick}>
+              {everPublished ? t("editor.publishChanges") : t("editor.publish")}
             </Button>
           )}
         </span>
@@ -425,12 +435,9 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
       <PublishPageDialog
         open={publishOpen}
         onOpenChange={setPublishOpen}
-        nextVersion={nextVersion}
-        firstPublish={!everPublished}
-        mustRead={draft.mustRead}
-        everAgreed={page.everAgreed}
-        draftAgreeBy={draft.agreeBy}
-        onPublish={publish}
+        pageTitle={draft.title}
+        agreedCount={agreedCount}
+        onPublish={(choice) => publish(choice, true)}
       />
     </div>
   );

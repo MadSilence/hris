@@ -98,6 +98,7 @@ const MAY_FAIL: ReadonlySet<AutomationStepType> = new Set<AutomationStepType>([
   "GRANT_TIME_OFF_POLICY",
   "START_REVIEW",
   "SIGN_DOCUMENT",
+  "SEND_FORM",
 ]);
 
 export const offersIfFails = (step: Pick<StepSpec, "type">): boolean => MAY_FAIL.has(step.type);
@@ -315,6 +316,8 @@ export const newStep = (id: string, type: AutomationStepType): StepSpec => {
         approved: [], declined: [] };
     case "START_REVIEW":
       return { id, type, assignee: { kind: "MANAGER" }, dueDays: 14 };
+    case "SEND_FORM":
+      return { id, type, formId: null, assignee: { kind: "PERSON" }, dueDays: 7 };
     case "WAIT_UNTIL":
       return { id, type, until: "TASK_DONE", maxDays: 10, onTimeout: "STOP_AND_TELL" };
     case "SPLIT":

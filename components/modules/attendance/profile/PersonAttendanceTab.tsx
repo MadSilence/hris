@@ -78,7 +78,9 @@ export const beyondNormNotice = (
     if (day.normMinutes === 0) {
       const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(isoToDate(day.date));
       return {
-        title: t("log.notice.offDay", { weekday: weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1) }),
+        title: day.onLeave
+          ? t("log.notice.leaveDay", { weekday: weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1) })
+          : t("log.notice.offDay", { weekday: weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1) }),
         lines: total > 0 ? [t("log.notice.offDayLine", { time: formatMinutes(total) })] : [],
       };
     }

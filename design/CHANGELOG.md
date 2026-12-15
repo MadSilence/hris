@@ -4,6 +4,10 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-15** — **Your answers of 15 Dec (afternoon) are built** (not yet seen live): `handbook-ask-again`,
+  `org-chart-remove-manager`, `flow-send-a-form` and `hub-page-editor` are `built`, `tasks-column-fade` was already in.
+  **A picked range of days is one capsule** (`rules/FORMS_AND_FIELDS.md` § 8). **Edit form opens the place's own copy
+  in a new tab** — for a template's questionnaire task too. Questions back to you: `QUESTIONS.md` Q-85.
 - **2026-12-15** — **Your corrections of 15 Dec are built** (not yet seen live): the six new specs and the 15 Dec sections
   of the other `forms-*` are `built`, each "Built" says what differs. **The archive chip reads "Archived {n}" on every
   list** (`rules/ACTIONS_AND_MENUS.md` § 5), also on an empty tab. **"Unarchive" replaces "Restore"** for the archive;

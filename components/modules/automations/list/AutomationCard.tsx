@@ -233,7 +233,13 @@ const LastLine: React.FC<{ automation: AutomationSummary; canManage: boolean; on
     const name = automation.archivedBy?.name ?? "";
     return <p className="line-clamp-2 text-body text-primary">{t("card.archivedLine", { hasName: name ? "yes" : "no", name })}</p>;
   }
-  if (automation.status === "DRAFT") return <p className="line-clamp-2 text-body text-primary">{t("card.draftLine")}</p>;
+  if (automation.status === "DRAFT") {
+    return (
+      <p className="line-clamp-2 text-body text-primary">
+        {automation.ownerGone ? t("card.draftOwnerGone", { owner: automation.owner?.name ?? "" }) : t("card.draftLine")}
+      </p>
+    );
+  }
   const runs = automation.lastRun?.at
     ? t("card.runsLine", { runs: automation.runs, waiting: automation.waiting })
     : t("card.noRunsLine", { waiting: automation.waiting });

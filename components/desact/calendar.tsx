@@ -253,7 +253,7 @@ function Calendar(props: CalendarProps) {
                     data-capsule={bandStart ? "start" : bandEnd ? "end" : "middle"}
                     className={cn(
                       capsuleClass,
-                      bandStart ? "right-0 left-1/2" : bandEnd ? "right-1/2 left-0" : "inset-x-0",
+                      bandStart ? "right-0 left-[calc(50%-21px)] rounded-l-pill" : bandEnd ? "right-[calc(50%-21px)] left-0 rounded-r-pill" : "inset-x-0",
                     )}
                   />
                 ) : null}
@@ -322,8 +322,7 @@ const headerButton =
   "inline-flex h-7 items-center gap-1 rounded-control px-2 text-body font-semibold text-primary outline-none hover:bg-mist focus-visible:shadow-focus data-[state=open]:bg-mist";
 const navButton =
   "inline-flex size-7 items-center justify-center rounded-control text-secondary outline-none hover:bg-mist focus-visible:shadow-focus";
-/** The range's capsule: the accent at 6 %, as tall as the cell; its round ends sit 4 px outside the end circles. */
-// The band runs from the centre of one end circle to the centre of the other, as tall as they are, square at its ends.
-const capsuleClass = "absolute top-1/2 h-[34px] -translate-y-1/2 bg-accent-subtle";
+/** The range's capsule: the accent at 6 %, as tall as the cell; its round ends sit 4 px outside the 34 px end circles. */
+const capsuleClass = "absolute inset-y-0 bg-accent-subtle";
 
 export { Calendar };

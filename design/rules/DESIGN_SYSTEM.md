@@ -196,8 +196,8 @@ package's own values.
 - **The tooltip is light** (`desact/tooltip`): the overlay surface, a hairline, the level-2 shadow, 12/16 secondary text
   with an optional 500 title line, radius 10, 8 × 12 inside, max 240 wide, 8 px off, no arrow; 400 ms to show, none
   for the next while one is open (one provider at the root). No dark tooltip or dark floating hint anywhere.
-- **A picked range of days is one look everywhere** (the designers' DATE-RANGE): filled accent circles at the ends, the band at 6 % accent from centre
-  to centre, as tall as the circles, no rounded ends — FORMS_AND_FIELDS.md § 8. The team board keeps its own drag
+- **A picked range of days is one look everywhere** (the designers' DATE-RANGE): filled accent circles at the ends inside
+  one accent-subtle capsule as tall as the cell, its ends rounded around the end circles — FORMS_AND_FIELDS.md § 8. The team board keeps its own drag
   band per row, 4 px in, radius 8, the picked dates marked in the header.
 - **The bulk-selection bar sits right above the list it acts on** (Ulia, product-wide): white, 48 high, radius 10, a hairline, and **its border and shadow tinted with the company colour** — an
   exception to SPEC § 7's "shadows are never tinted" as well as to § 13.5's dark floating bar. Inside: checkbox ·

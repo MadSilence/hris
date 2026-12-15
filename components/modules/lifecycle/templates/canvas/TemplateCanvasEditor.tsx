@@ -48,6 +48,7 @@ import {
   type Lane,
   type TemplateDraft,
 } from "./draft";
+import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { keepDraftForNewForm, NewFormContext, takeDraftBack } from "./newFormReturn";
 import type { CanvasCommand } from "./keyboard";
 import { buildAxis, layoutTemplate, shiftDays, timingForColumn } from "./timeAxis";
@@ -474,20 +475,22 @@ export function TemplateCanvasEditor({ type, templateId }: Props) {
 
         {selected && panelOpen && (
           <div className={cn(narrow ? "fixed inset-0 z-30 bg-card" : "ml-4 h-full overflow-hidden rounded-popover")}>
-            <NewFormContext.Provider
-              value={readOnly || !draft ? null : () => router.push(
-                keepDraftForNewForm(templateId, draft, selected.key, window.location.pathname))}
-            >
-              <TaskSidePanel
-                item={selected}
-                items={items}
-                type={type}
-                readOnly={readOnly}
-                onChange={(patch) => patchItem(selected.key, patch)}
-                onRemove={() => setConfirmRemove(selected.key)}
-                onClose={() => setPanelOpen(false)}
-              />
-            </NewFormContext.Provider>
+            <FormPlaceContext.Provider value={`TEMPLATE:${templateId}`}>
+              <NewFormContext.Provider
+                value={readOnly || !draft ? null : () => router.push(
+                  keepDraftForNewForm(templateId, draft, selected.key, window.location.pathname))}
+              >
+                <TaskSidePanel
+                  item={selected}
+                  items={items}
+                  type={type}
+                  readOnly={readOnly}
+                  onChange={(patch) => patchItem(selected.key, patch)}
+                  onRemove={() => setConfirmRemove(selected.key)}
+                  onClose={() => setPanelOpen(false)}
+                />
+              </NewFormContext.Provider>
+            </FormPlaceContext.Provider>
           </div>
         )}
       </div>

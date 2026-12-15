@@ -15,6 +15,7 @@ import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/mana
 import { isReferenceField, type FieldDTO, type FilterDTO, type ReferenceValueSource } from "@/models/user/fields";
 import { useDisplayLanguage, useDisplayLocale, useShortDates, useDateFormatter } from "@/lib/date";
 import { useAutomationCatalog } from "../../hooks";
+import { useFormsById } from "@/components/modules/forms/hooks";
 import type { AutomationCatalog } from "@/models/automations";
 import { changeableFieldLabel } from "../triggers/FieldChangeFields";
 import { useFillableLabel } from "../steps/WaitFields";
@@ -81,6 +82,13 @@ const useReferenceBook = (): Record<ReferenceValueSource, ReferenceOption[]> => 
   };
 };
 
+/** The forms an automation's Send a form steps send — the company's own or a step's copy. */
+export const sentForms = (definition: Pick<AutomationDefinition, "steps"> | null | undefined): string[] => {
+  const ids = new Set<string>();
+  for (const { step } of flatten(definition)) if (step.type === "SEND_FORM" && step.formId) ids.add(step.formId);
+  return [...ids].sort();
+};
+
 /** The people an automation's steps pick by name — who gets it, who does it, who approves. */
 export const pickedPeople = (definition: Pick<AutomationDefinition, "steps"> | null | undefined): string[] => {
   const ids = new Set<string>();
@@ -124,6 +132,8 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const fields = useUserFields();
   const refs = useReferenceBook();
   const people = usePeopleNames(pickedPeople(definition));
+  const formIds = sentForms(definition);
+  const sent = useFormsById(formIds, formIds.length > 0);
   const short = useShortDates();
   const formatDate = useDateFormatter();
   const locale = useDisplayLocale();
@@ -153,6 +163,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     policy: (id) => nameIn(refs.policies, id),
     calendar: (id) => nameIn(refs.calendars, id),
     form: (id) => catalog.reviewForms.find((f) => f.value === id)?.label ?? null,
+    sentForm: (id) => sent.find((q) => q.data?.id === id)?.data?.name ?? null,
     processTemplate: (id) => catalog.processTemplates.find((p) => p.value === id)?.label ?? null,
     dateAttribute: (id) => catalog.dateAttributes.find((a) => a.value === id)?.label ?? null,
     changeableField: (value) => (value ? changeableFieldLabel(tA, catalog, value) : null),

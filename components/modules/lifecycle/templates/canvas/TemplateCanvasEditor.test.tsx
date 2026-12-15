@@ -36,7 +36,7 @@ jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showAction
 jest.mock("@/components/modules/forms/hooks", () => ({
   useFormsById: () => [],
   useForms: () => ({ data: [], isLoading: false }),
-  useArchivedForms: () => ({ data: [] }),
+  useForm: () => ({ data: undefined }),
 }));
 jest.mock("@/components/ui/DatePicker", () => ({ DatePicker: () => null }));
 jest.mock("@/components/desact/select", () => jest.requireActual("@/test/selectMock"));

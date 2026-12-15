@@ -33,6 +33,7 @@ export type AutomationStepType =
   | "REQUEST_APPROVAL"
   | "SPLIT"
   | "SIGN_DOCUMENT"
+  | "SEND_FORM"
   | "SEND_SURVEY";
 export type AutomationLatePolicy = "RUN_LATE" | "SKIP";
 export type AutomationRunStatus = "SCHEDULED" | "IN_PROGRESS" | "WAITING" | "DONE" | "SKIPPED" | "FAILED" | "CANCELLED";
@@ -245,6 +246,8 @@ export type AutomationSummary = {
   archivedAt: string | null;
   archivedBy: PersonRef | null;
   binding?: HolidayCalendarBindingRef | null;
+  /** Its owner has left, is blocked or deleted: somebody has to make it theirs. */
+  ownerGone?: boolean;
 };
 
 export type Automation = {

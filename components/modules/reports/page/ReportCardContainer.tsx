@@ -14,8 +14,10 @@ import {
   NO_DATA_PLACES,
   noDataOfReady,
   noDataReason,
+  zeroIsEmpty,
   periodOf,
   ReportCard,
+  noDataTitleKey,
   usePeriodWords,
   type CardSharing,
   type NoDataPlace,
@@ -72,6 +74,7 @@ export const ReportCardContainer: React.FC<{
       return {
         state: "noData",
         reason: t(`card.noData.reasons.${reason}`),
+        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
         scene: CATEGORY_SCENES[category],
         action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
       };
@@ -82,7 +85,7 @@ export const ReportCardContainer: React.FC<{
     }
     if (query.error && !result) return { state: "failed", onRetry: () => void query.refetch() };
     if (!result) return { state: "loading" };
-    if (hasNoData(result)) {
+    if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(definition) })) {
       const { reason, place } = noDataReason(definition);
       return noDataBody(reason, place);
     }

@@ -85,6 +85,11 @@ export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: St
     case "SIGN_DOCUMENT":
       rows.push({ icon: SignatureIcon, value: w.stepTitle(step), caption: t("sign.template") });
       break;
+    case "SEND_FORM":
+      rows.push({ icon: NoteEditIcon, value: w.stepTitle(step), caption: t("sendForm.form") });
+      rows.push({ icon: UserIcon, value: who(step.assignee ? w.recipient(step.assignee) : null), caption: t("read.getsIt") });
+      if (step.dueDays != null) rows.push({ icon: Calendar03Icon, value: t("words.step.toAnswer", { days: step.dueDays }) });
+      break;
     case "SEND_SURVEY":
       rows.push({ icon: NoteEditIcon, value: w.stepTitle(step), caption: t("survey.name") });
       rows.push({ icon: UserIcon, value: who(w.recipients(step.recipients)), caption: t("read.getsIt") });

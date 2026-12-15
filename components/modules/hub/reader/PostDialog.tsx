@@ -52,7 +52,7 @@ export const PostDialog: React.FC<{ id: string; onClose: () => void }> = ({ id, 
           if (from !== null && to !== undefined && to - from > 80) onClose();
         }}
         className={cn(
-          "flex max-h-[calc(100dvh-4rem)] flex-col gap-0 overflow-hidden p-0",
+          "flex max-h-[calc(100dvh-4rem)] flex-col gap-0 overflow-hidden rounded-simple-dialog p-0",
           // On a phone: a bottom sheet, full width, square at the bottom.
           "max-sm:top-11 max-sm:bottom-0 max-sm:left-0 max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none",
         )}

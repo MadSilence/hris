@@ -9,6 +9,7 @@ import {
   ArrowExpandIcon,
   Building03Icon,
   DragDropVerticalIcon,
+  UserRemove01Icon,
   Download04Icon,
   Image02Icon,
   PencilEdit02Icon,
@@ -143,8 +144,10 @@ type Drag = {
   x: number;
   y: number;
   targetId: string | null;
-  /** Over the "No manager" group rather than a card: the drop removes the manager. */
+  /** Over the "No manager" group or the drop place rather than a card: the drop removes the manager. */
   noManager: boolean;
+  /** Over the drop place pinned to the viewport, which stays reachable however far the chart is scrolled. */
+  overPlace: boolean;
   allowed: boolean;
 };
 
@@ -195,6 +198,7 @@ export default function OrgChartContainer() {
   const [pickedMeasured, setPickedMeasured] = useState(false);
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const dropPlace = useRef<HTMLDivElement | null>(null);
   /** What the next layout should bring into view: a branch just opened, a person, or everything. */
   const [pending, setPending] = useState<{
     kind: "branch" | "centre" | "fit" | "open";
@@ -404,7 +408,7 @@ export default function OrgChartContainer() {
         kind: "USER_MANAGER_CHANGE",
         targetId: userId,
         payload: { managerId },
-        message: t("orgChart.managerChanged"),
+        message: managerId ? t("orgChart.managerChanged") : t("orgChart.managerRemoved"),
         invalidate: () => queryClient.invalidateQueries({ queryKey: [ORG_CHART_QK] }),
       });
       if (held) {
@@ -511,6 +515,7 @@ export default function OrgChartContainer() {
           y: box.y,
           targetId: null,
           noManager: false,
+          overPlace: false,
           allowed: true,
         });
         if (pickedId === p.cardId) pick(null);
@@ -519,12 +524,16 @@ export default function OrgChartContainer() {
     }
     if (drag) {
       const w = toWorld(e.clientX, e.clientY);
-      const over = cardAt(w.x, w.y, drag.id);
-      const noManager = over === null && layout.group !== null && contains(layout.group, w.x, w.y);
+      const place = dropPlace.current?.getBoundingClientRect();
+      const overPlace = Boolean(
+        place && e.clientX >= place.left && e.clientX <= place.right && e.clientY >= place.top && e.clientY <= place.bottom,
+      );
+      const over = overPlace ? null : cardAt(w.x, w.y, drag.id);
+      const noManager = overPlace || (over === null && layout.group !== null && contains(layout.group, w.x, w.y));
       const allowed = noManager
         ? canLoseManager(forest.byId.get(drag.id))
         : over === null || (!forest.byId.has(over) ? false : canBeManagerOf(forest, drag.id, over));
-      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, noManager, allowed });
+      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, noManager, overPlace, allowed });
     } else {
       view.panBy(e.movementX, e.movementY);
     }
@@ -801,7 +810,7 @@ export default function OrgChartContainer() {
                 <div
                   className={cn(
                     "absolute rounded-card border border-dashed",
-                    drag?.noManager && drag.allowed
+                    drag?.noManager && !drag.overPlace && drag.allowed
                       ? "border-[1.5px] border-accent-ring bg-accent-subtle"
                       : "border-strong",
                   )}
@@ -1011,6 +1020,23 @@ export default function OrgChartContainer() {
                   </Button>
                 }
               />
+            ) : null}
+
+            {drag ? (
+              <div
+                ref={dropPlace}
+                data-drop-place
+                data-over={(drag.overPlace && drag.allowed) || undefined}
+                className={cn(
+                  "absolute bottom-6 left-1/2 z-10 flex h-14 -translate-x-1/2 items-center gap-2 rounded-card border border-dashed px-6 text-body font-medium shadow-raised",
+                  drag.overPlace && drag.allowed
+                    ? "border-accent-ring bg-accent-subtle text-accent"
+                    : "border-strong bg-card text-secondary",
+                )}
+              >
+                <Icon icon={UserRemove01Icon} size="md" />
+                {t("orgChart.edit.dropToRemove")}
+              </div>
             ) : null}
 
             {(collapsed.size > 0 || !fitsOnScreen) && layout.boxes.size > 0 ? (

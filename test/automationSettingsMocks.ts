@@ -112,3 +112,14 @@ export const timeOffPolicies = {
 export const automationHooks = {
   useAutomationCatalog: () => ({ data: automationCatalogFixture(), isLoading: false, isError: false }),
 };
+
+/** The forms a Send a form step picks from: one, and nothing read over the network. */
+const firstMonth = { id: "form-1", name: "First month check-in", look: { colour: "ACCENT", icon: "TASK" }, archivedAt: null };
+/** A flow's own copy: read by id, on no list. */
+const ownCopy = { id: "form-copy", name: "First month check-in (copy)", look: { colour: "ACCENT", icon: "TASK" }, archivedAt: null };
+
+export const formsHooks = {
+  useForms: () => ({ data: [firstMonth], isLoading: false }),
+  useForm: () => ({ data: undefined }),
+  useFormsById: (ids: string[]) => ids.map((id) => ({ data: [firstMonth, ownCopy].find((f) => f.id === id) })),
+};

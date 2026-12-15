@@ -808,7 +808,9 @@
       "nobody": "No one matches"
     },
     "managerChanged": "Manager changed",
+    "managerRemoved": "Manager removed",
     "edit": {
+      "dropToRemove": "Drop here to remove the manager",
       "title": "Editing reporting lines",
       "hint": "Drag a person onto their new manager.",
       "done": "Done"

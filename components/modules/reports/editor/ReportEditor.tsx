@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 import { buildChart, hasNoData, ReportChart } from "../charts";
 // Past the folder's index on purpose: it also carries the report window, and with it the server actions.
 import { ReportWindowTable, ReportWindowTotal } from "../window/ReportWindowTable";
-import { noDataReason, type NoDataReason } from "../card";
+import { noDataReason, noDataTitleKey, zeroIsEmpty, type NoDataReason } from "../card";
 import { useCreateReport, useReport, useReportRun, useUpdateReport } from "../hooks";
 import type { ReadyReport } from "../ready/readyReports";
 import type { EditorDataset } from "./editorCatalogue";
@@ -541,7 +541,7 @@ const EditorBody: React.FC<{
                     <ReportPreview
                       run={run}
                       definition={definition}
-                      chartTitle={tReports("card.noData.title")}
+                      chartTitle={tReports(`card.noData.${noDataTitleKey(noDataReason(definition ?? {}).reason)}`)}
                       noDataLine={(reason) => tReports(`card.noData.reasons.${reason}`)}
                     />
                   </>
@@ -620,7 +620,7 @@ const ReportPreview: React.FC<{
       </div>
     );
   }
-  if (hasNoData(result)) {
+  if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(definition) })) {
     return (
       <EmptyState
         scene="analytics"

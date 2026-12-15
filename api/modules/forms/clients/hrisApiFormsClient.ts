@@ -29,6 +29,7 @@ export class HrisApiFormsClient {
   create = (write: FormWrite) => hrisApiClient.post<Form>("/forms", body(write));
   update = (id: string, write: FormWrite) => hrisApiClient.put<Form, FormWrite>(`/forms/${id}`, write);
   duplicate = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/duplicate`);
+  copyFor = (id: string, usedBy: string) => hrisApiClient.post<Form>(`/forms/${id}/copy-for`, body({ usedBy }));
   remove = (id: string) => hrisApiClient.post<void>(`/forms/${id}/delete`);
   archive = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/archive`);
   unarchive = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/unarchive`);

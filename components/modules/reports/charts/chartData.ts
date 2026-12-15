@@ -267,8 +267,11 @@ export const tableOf = (result: ReportResult): ChartTable => {
   };
 };
 
-/** Nothing to count: no group at all, or every figure empty — never drawn as zeros. A hidden figure is not empty. */
-export const hasNoData = (result: ReportResult): boolean => {
+/**
+ * Nothing to count: no group at all, or every figure empty — never drawn as zeros. A hidden figure is not empty. With
+ * `zeroIsEmpty` a zero is empty too: for a count of problems, all zeros is the good news, not a chart.
+ */
+export const hasNoData = (result: ReportResult, { zeroIsEmpty = false }: { zeroIsEmpty?: boolean } = {}): boolean => {
   if (result.shape === "TABLE" || result.shape === "CHANGES") return result.rows.length === 0;
   const measures = measureColumns(result).map((m) => m.key);
   const rows = result.rows.length > 0 ? result.rows : result.totals ? [result.totals] : [];
@@ -277,7 +280,7 @@ export const hasNoData = (result: ReportResult): boolean => {
     measures.every((key) => {
       if (isSuppressed(row, key)) return false;
       const value = row.values?.[key];
-      return value === null || value === undefined || (Array.isArray(value) && value.length === 0);
+      return value === null || value === undefined || (Array.isArray(value) && value.length === 0) || (zeroIsEmpty && value === 0);
     }),
   );
 };

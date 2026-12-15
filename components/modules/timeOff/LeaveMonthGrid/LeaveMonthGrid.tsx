@@ -107,8 +107,9 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const todayISO = dateToISO(new Date());
   const cell = size === "md" ? "h-[42px]" : "h-8";
   const circle = size === "md" ? "size-[34px]" : "size-7";
-  // The band runs from the centre of one end circle to the centre of the other, as tall as they are, square at its ends.
-  const bandHeight = size === "md" ? "h-[34px]" : "h-7";
+  // The capsule's round ends sit 4 px outside the end circles: half the circle plus four from the cell's centre.
+  const capsuleStart = size === "md" ? "left-[calc(50%-21px)]" : "left-[calc(50%-18px)]";
+  const capsuleEnd = size === "md" ? "right-[calc(50%-21px)]" : "right-[calc(50%-18px)]";
 
   return (
     <div className={cn("rounded-card border border-divider px-4 pt-3 pb-3.5", className)}>
@@ -161,9 +162,12 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                       aria-hidden
                       data-capsule={bandStart ? "start" : bandEnd ? "end" : "middle"}
                       className={cn(
-                        "absolute top-1/2 -translate-y-1/2 bg-accent-subtle",
-                        bandHeight,
-                        bandStart ? "right-0 left-1/2" : bandEnd ? "right-1/2 left-0" : "inset-x-0",
+                        "absolute inset-y-0 bg-accent-subtle",
+                        bandStart
+                          ? cn("right-0 rounded-l-pill", capsuleStart)
+                          : bandEnd
+                            ? cn("left-0 rounded-r-pill", capsuleEnd)
+                            : "inset-x-0",
                       )}
                     />
                   ) : null}

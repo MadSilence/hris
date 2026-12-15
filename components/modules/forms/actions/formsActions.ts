@@ -27,6 +27,10 @@ export async function duplicateFormAction(id: string): Promise<ActionResult<Form
   return run("duplicateFormAction", () => hrisApiFormsService.duplicate(id));
 }
 
+export async function copyFormForAction(input: { id: string; usedBy: string }): Promise<ActionResult<Form>> {
+  return run("copyFormForAction", () => hrisApiFormsService.copyFor(input.id, input.usedBy));
+}
+
 export async function deleteFormAction(id: string): Promise<ActionResult<void>> {
   return run("deleteFormAction", () => hrisApiFormsService.remove(id));
 }

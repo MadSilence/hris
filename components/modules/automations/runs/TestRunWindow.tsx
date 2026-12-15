@@ -514,6 +514,8 @@ const useWhatHappens = () => {
         return step.outcome === "WOULD_CREATE" ? t("test.happens.CREATE_TASK", who) : null;
       case "START_REVIEW":
         return step.outcome === "WOULD_CREATE" ? t("test.happens.START_REVIEW", who) : null;
+      case "SEND_FORM":
+        return step.outcome === "WOULD_CREATE" ? t("test.happens.SEND_FORM", who) : null;
       case "REQUEST_APPROVAL":
         return t("test.happens.REQUEST_APPROVAL", who);
       default:

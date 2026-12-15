@@ -13,6 +13,7 @@ import { ApprovalFields, EmailFields, NotifyFields, ReviewFields, SignFields, Su
 import { AssignFields, PolicyFields } from "./RecordSteps";
 import { SplitFields } from "./SplitFields";
 import { WaitFields } from "./WaitFields";
+import { FormStepFields } from "./FormSteps";
 import type { StepPartProps } from "./stepPartProps";
 import { allSteps, numbers, unsignedDocumentWait } from "../../model/tree";
 
@@ -58,6 +59,8 @@ const OwnFields: React.FC<StepPartProps> = (props) => {
       return <SplitFields {...props} />;
     case "SIGN_DOCUMENT":
       return <SignFields {...props} />;
+    case "SEND_FORM":
+      return <FormStepFields {...props} />;
     case "SEND_SURVEY":
       return <SurveyFields {...props} />;
     default:

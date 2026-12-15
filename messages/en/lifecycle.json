@@ -379,7 +379,7 @@
     "loadingForms": "Loading forms…",
     "noFormMatch": "No form matches",
     "formQuestions": "{count, plural, one {# question} other {# questions}}",
-    "formHint": "The task sends this form to the person when it opens. Later edits to the form reach later processes.",
+    "formHint": "The task sends this form when it opens. Edit opens a copy of the form in a new tab: only this template uses the copy.",
     "editForm": "Edit form",
     "newForm": "New form",
     "formArchived": "Archived — still sent by this template"

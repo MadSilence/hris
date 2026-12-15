@@ -511,11 +511,11 @@ describe("approvals for somebody else", () => {
   });
 
   describe("the company hub", () => {
-    it("asks the reader to agree to a version and opens the page", () => {
+    it("asks the reader to agree, naming no version, and opens the page", () => {
       const view = presentNotification(
         notification({ type: "HUB_AGREEMENT_REQUESTED", params: { pageId: "p1", pageTitle: "Travel policy", version: 3, dueOn: "2026-11-20" } }),
       );
-      expect(view.message).toMatch(/^Read “Travel policy” and agree to version 3 by .+.$/);
+      expect(view.message).toMatch(/^Read “Travel policy” and agree to it by .+.$/);
       expect(view.href).toBe("/hub/handbook/p1");
     });
 
@@ -523,7 +523,7 @@ describe("approvals for somebody else", () => {
       const view = presentNotification(
         notification({ type: "HUB_AGREEMENT_REMINDED", params: { pageId: "p1", pageTitle: "Travel policy", version: 3, actorName: "Ann" } }),
       );
-      expect(view.message).toBe("Ann reminds you to read “Travel policy” and agree to version 3.");
+      expect(view.message).toBe("Ann reminds you to read “Travel policy” and agree to it.");
     });
 
     it("tells a manager about one miss by name, or counts several", () => {

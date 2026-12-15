@@ -11,6 +11,7 @@ import { usePlaceholderLabel } from "../tokens/TokenTextField";
 import { tokensAsWords } from "../tokens/tokens";
 import { DaysInput, Field, FieldStack, Hint, Indented } from "../parts/parts";
 import { errorFor } from "../parts/problems";
+import { useFormName } from "./FormSteps";
 import type { StepPartProps } from "./stepPartProps";
 
 /** The fields a wait can wait for (hris-api `AutomationWaits.FILLABLE`), then the company's own. */
@@ -62,14 +63,18 @@ export const useTaskStepsAbove = (definition: StepPartProps["definition"], step:
   const t = useTranslations("automationsSettings");
   const label = usePlaceholderLabel();
   const n = numbers(definition);
-  return stepsAbove(definition, step.id)
-    .filter((s) => s.type === "CREATE_TASK" || s.type === "SIGN_DOCUMENT")
+  const above = stepsAbove(definition, step.id);
+  const formName = useFormName([...new Set(above.flatMap((s) => (s.type === "SEND_FORM" && s.formId ? [s.formId] : [])))]);
+  return above
+    .filter((s) => s.type === "CREATE_TASK" || s.type === "SIGN_DOCUMENT" || s.type === "SEND_FORM")
     .map((s) => ({
       value: s.id,
       label:
         s.type === "SIGN_DOCUMENT"
           ? t("wait.signedOption", { title: s.title?.trim() || t("wait.untitledDocument") })
-          : t("wait.taskOption", { number: n[s.id] ?? "", title: tokensAsWords(s.title, label) || t("wait.untitledTask") }),
+          : s.type === "SEND_FORM"
+            ? t("wait.answeredOption", { form: formName(s.formId) || t("wait.untitledForm"), number: n[s.id] ?? "" })
+            : t("wait.taskOption", { number: n[s.id] ?? "", title: tokensAsWords(s.title, label) || t("wait.untitledTask") }),
       signing: s.type === "SIGN_DOCUMENT",
       number: n[s.id] ?? "",
     }));

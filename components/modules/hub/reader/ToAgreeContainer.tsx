@@ -32,7 +32,7 @@ const AgreementRowView: React.FC<{ row: AgreementRow; agreed?: boolean }> = ({ r
     row.what === "CHANGED"
       ? t("toAgree.changed", { count: row.changesCount })
       : row.what === "OVERDUE" && row.agreedVersion !== null
-        ? t("toAgree.agreedIn", { version: row.agreedVersion, month: dates.month(row.previousAgreedAt) })
+        ? t("toAgree.agreedIn", { month: dates.month(row.previousAgreedAt) })
         : t("toAgree.new");
   return (
     <li className="relative flex items-center gap-4.5 border-b border-divider py-5">
@@ -43,8 +43,8 @@ const AgreementRowView: React.FC<{ row: AgreementRow; agreed?: boolean }> = ({ r
         </Link>
         <span className="truncate text-hint text-tertiary">
           {agreed
-            ? t("toAgree.metaAgreed", { section: row.sectionName ?? "", version: row.versionNo })
-            : t("toAgree.meta", { section: row.sectionName ?? "", version: row.versionNo, what })}
+            ? t("toAgree.metaAgreed", { section: row.sectionName ?? "" })
+            : t("toAgree.meta", { section: row.sectionName ?? "", what })}
         </span>
       </div>
       {agreed ? (

@@ -96,6 +96,8 @@ export const problemText = (
         return t("problems.assignee.review");
       case "SIGN_DOCUMENT":
         return t("problems.assignee.sign");
+      case "SEND_FORM":
+        return t("problems.assignee.sendForm");
       default:
         return t("problems.assignee.task");
     }

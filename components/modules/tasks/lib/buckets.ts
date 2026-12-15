@@ -1,4 +1,5 @@
 import type { Task } from "@/models/lifecycle";
+import type { WeekDayIndex } from "@/lib/date";
 
 /**
  * Where a task sits: four columns (Overdue, Today, Tomorrow, This week to Sunday), then Coming up grouped by next
@@ -32,34 +33,34 @@ export const addDays = (iso: string, days: number): string => {
 export const daysBetween = (from: string, to: string): number =>
   Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
 
-/** The Sunday that ends `iso`'s week — the day itself on a Sunday. "This week" ends Sunday, whatever the company's first day. */
-export const sundayOf = (iso: string): string => {
-  const day = utc(iso).getUTCDay(); // 0 = Sunday
-  return addDays(iso, day === 0 ? 0 : 7 - day);
+/** The last day of `iso`'s week in a company whose week starts on `weekStartsOn` (0 = Sunday) — the day itself when it is. */
+export const weekEndOf = (iso: string, weekStartsOn: WeekDayIndex = 1): string => {
+  const last = (weekStartsOn + 6) % 7;
+  return addDays(iso, (last - utc(iso).getUTCDay() + 7) % 7);
 };
 
 /** The next Monday after `iso` — "Next Monday" in the Move to menu; a week on when `iso` is a Monday. */
-export const nextMondayOf = (iso: string): string => addDays(sundayOf(iso), 1);
+export const nextMondayOf = (iso: string): string => addDays(weekEndOf(iso, 1), 1);
 
 /** The days the columns cover, from `today`. `thisWeek` is null when the week ends before the day after tomorrow. */
-export const columnDays = (today: string) => {
+export const columnDays = (today: string, weekStartsOn: WeekDayIndex = 1) => {
   const tomorrow = addDays(today, 1);
-  const sunday = sundayOf(today);
+  const weekEnd = weekEndOf(today, weekStartsOn);
   const weekFrom = addDays(today, 2);
   return {
     today,
     tomorrow,
-    thisWeek: weekFrom <= sunday ? { from: weekFrom, to: sunday } : null,
+    thisWeek: weekFrom <= weekEnd ? { from: weekFrom, to: weekEnd } : null,
     /** The last day a column holds; Coming up starts the day after. */
-    lastColumnDay: sunday > tomorrow ? sunday : tomorrow,
+    lastColumnDay: weekEnd > tomorrow ? weekEnd : tomorrow,
   };
 };
 
 /** The column a due date falls in, or null for Coming up (later, or no date at all). */
-export const columnOf = (dueDate: string | null | undefined, today: string): ColumnKey | null => {
+export const columnOf = (dueDate: string | null | undefined, today: string, weekStartsOn: WeekDayIndex = 1): ColumnKey | null => {
   if (!dueDate) return null;
   const due = dueDate.slice(0, 10);
-  const days = columnDays(today);
+  const days = columnDays(today, weekStartsOn);
   if (due < today) return "overdue";
   if (due === today) return "today";
   if (due === days.tomorrow) return "tomorrow";
@@ -72,10 +73,10 @@ export const isLate = (task: Pick<Task, "status" | "dueDate">, today: string): b
   task.status === "OPEN" && Boolean(task.dueDate) && (task.dueDate as string).slice(0, 10) < today;
 
 /** Tasks into the four columns and the Coming up groups, keeping the server's order (by date) inside each. */
-export const bucketTasks = (tasks: Task[], today: string): TaskBuckets => {
+export const bucketTasks = (tasks: Task[], today: string, weekStartsOn: WeekDayIndex = 1): TaskBuckets => {
   const columns: Record<ColumnKey, Task[]> = { overdue: [], today: [], tomorrow: [], thisWeek: [] };
-  const { lastColumnDay } = columnDays(today);
-  const nextWeekStart = addDays(sundayOf(today), 1);
+  const { lastColumnDay } = columnDays(today, weekStartsOn);
+  const nextWeekStart = addDays(weekEndOf(today, weekStartsOn), 1);
   const nextWeekEnd = addDays(nextWeekStart, 6);
 
   const nextWeek: Task[] = [];
@@ -83,7 +84,7 @@ export const bucketTasks = (tasks: Task[], today: string): TaskBuckets => {
   const noDate: Task[] = [];
 
   for (const task of tasks) {
-    const column = columnOf(task.dueDate, today);
+    const column = columnOf(task.dueDate, today, weekStartsOn);
     if (column) {
       columns[column].push(task);
       continue;

@@ -29,6 +29,7 @@ import {
   SignatureIcon,
   StarIcon,
   Sun03Icon,
+  Task01Icon,
   ThermometerIcon,
   UserAdd01Icon,
   UserGroupIcon,
@@ -132,6 +133,7 @@ export const STEP_TYPE_ICONS: Record<AutomationStepType, IconSvgElement> = {
   REQUEST_APPROVAL: ShieldCheckIcon,
   SPLIT: GitBranchIcon,
   SIGN_DOCUMENT: SignatureIcon,
+  SEND_FORM: Task01Icon,
   SEND_SURVEY: File01Icon,
 };
 

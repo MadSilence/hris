@@ -175,10 +175,8 @@ popover is not allowed either.
   period and any calendar period picker when they are built):
   - **the first and last day are filled accent circles** with a white 600 number;
   - **the band between them** is the accent at 6 % (`accent-subtle` — `color-mix(in srgb, var(--accent) 6%, #fff)`);
-  - **it runs from the centre of the first circle to the centre of the last**, never to the edges of the end cells,
-    and **has no rounded ends** — the circles round it; between weeks it runs on to the row's edges;
-  - **its height is the circle's**: 34 in the request windows (38 cells), 30 in the 34-high picker, 28 in the small
-    two-month grids — never the full cell;
+  - **it is one capsule holding the end circles**: as tall as the cell, its round ends 4 px outside the end circles,
+    cut square at a week's edge and running on to the row's edges between weeks;
   - days inside keep their normal text on the band; **weekends and days off inside take the band too**;
   - **a range of one day is just the circle**;
   - **a range that started in the month before** brings the band in from the grid's left edge to the first visible

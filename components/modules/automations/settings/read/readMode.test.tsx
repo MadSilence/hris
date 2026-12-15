@@ -12,6 +12,7 @@ jest.mock("@/components/modules/automations/settings/conditions/chrome", () => j
 jest.mock("@/components/hooks/useReferenceOptions", () => jest.requireActual("@/test/automationSettingsMocks").referenceOptions);
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
 jest.mock("@/components/auth/useAccess", () => jest.requireActual("@/test/automationSettingsMocks").access);
+jest.mock("@/components/modules/forms/hooks", () => jest.requireActual("@/test/automationSettingsMocks").formsHooks);
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requireActual("@/test/automationSettingsMocks").audienceFieldOptions);
 jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test/automationSettingsMocks").user);
 jest.mock("@/components/modules/automations/hooks", () => jest.requireActual("@/test/automationSettingsMocks").automationHooks);

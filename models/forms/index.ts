@@ -70,6 +70,8 @@ export type Form = {
   archivedAt: string | null;
   updatedAt: string;
   version: number;
+  /** The one flow or process template this copy belongs to (`AUTOMATION:<id>`, `TEMPLATE:<id>`); null for the company's own. */
+  usedBy?: string | null;
 };
 
 export type FormWrite = {

@@ -39,13 +39,13 @@ export const showsAgreeBar = (page: Pick<HubPageModel, "mustRead" | "request" | 
   page.mustRead && page.request !== null && !page.preview && Boolean(page.revisionId);
 
 /** What changed: the title and up to five points, then "Show {n} more". */
-export const WhatChanged: React.FC<{ points: string[]; agreedVersion: number }> = ({ points, agreedVersion }) => {
+export const WhatChanged: React.FC<{ points: string[] }> = ({ points }) => {
   const t = useTranslations("hub");
   const [all, setAll] = React.useState(false);
   const shown = all ? points : points.slice(0, 5);
   return (
     <section className="mt-12 flex flex-col gap-3 rounded-card bg-accent-subtle px-6 py-5.5">
-      <h2 className="text-card-title text-primary">{t("page.whatChanged", { count: points.length, version: agreedVersion })}</h2>
+      <h2 className="text-card-title text-primary">{t("page.whatChanged", { count: points.length })}</h2>
       <ul className="flex flex-col gap-2">
         {shown.map((point, i) => (
           <li key={i} className="flex items-start gap-2.5 text-body text-secondary">
@@ -158,12 +158,12 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
                 </Link>
               )}
               <span className="text-tertiary tabular-nums">
-                {t("page.version", { version: page.versionNo, date: dates.long(page.updatedAt) })}
+                {t("page.version", { date: dates.long(page.updatedAt) })}
                 {(agreedNow ?? (page.agreement && page.request === null ? page.agreement.agreedAt : null)) &&
                   t("page.youAgreed", { date: dates.short(agreedNow ?? page.agreement?.agreedAt) })}
               </span>
             </div>
-            {keepChanges && page.agreement && <WhatChanged points={page.whatChanged} agreedVersion={page.agreement.versionNo} />}
+            {keepChanges && page.agreement && <WhatChanged points={page.whatChanged} />}
             <HubDocumentView
               className="mt-12"
               body={page.body}
@@ -173,7 +173,6 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
             {showsAgreeBar(page) && page.request && !agreedNow && <div aria-hidden className="h-12 shrink-0" />}
             {showsAgreeBar(page) && page.request && !agreedNow && (
               <AgreeBar
-                versionNo={page.request.versionNo}
                 dueOn={page.request.dueOn}
                 overdue={page.request.overdue}
                 ownerFirstName={firstNameOf(page.owner?.name) || t("page.owner")}

@@ -179,7 +179,8 @@
       "CREATE_TASK": "{count, plural, one {{names} gets a task} other {{names} get a task}}",
       "START_REVIEW": "{count, plural, one {{names} gets a review to write} other {{names} get a review to write}}",
       "REQUEST_APPROVAL": "{count, plural, one {{names} is asked to approve} other {{names} are asked to approve}}",
-      "SIGN_DOCUMENT": "Would send for signature"
+      "SIGN_DOCUMENT": "Would send for signature",
+      "SEND_FORM": "{count, plural, one {{names} gets the form} other {{names} get the form}}"
     },
     "sendDocumentToMe": "Send the document to me"
   },

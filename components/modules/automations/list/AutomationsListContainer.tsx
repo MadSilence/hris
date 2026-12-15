@@ -203,7 +203,7 @@ export const AutomationsListContainer: React.FC<{
 
   const confirmTakeOver = async (automation: AutomationSummary) => {
     try {
-      await takeOver.mutateAsync({ id: automation.id, turnOnNow });
+      await takeOver.mutateAsync({ id: automation.id, turnOnNow: turnOnNow && automation.status !== "DRAFT" });
       close();
       showSuccess(t("toast.youOwn"));
     } catch (error) {
@@ -415,13 +415,18 @@ export const AutomationsListContainer: React.FC<{
         onConfirm={() => confirm && void confirmTakeOver(confirm.automation)}
         onCancel={close}
         extra={
-          <label className="flex items-center gap-2 text-body text-primary">
-            <Checkbox checked={turnOnNow} onCheckedChange={(checked) => setTurnOnNow(checked === true)} />
-            {t("makeMeOwner.turnOnNow")}
-          </label>
+          // A draft has never been on: it is finished in the editor first.
+          confirm?.automation.status === "DRAFT" ? undefined : (
+            <label className="flex items-center gap-2 text-body text-primary">
+              <Checkbox checked={turnOnNow} onCheckedChange={(checked) => setTurnOnNow(checked === true)} />
+              {t("makeMeOwner.turnOnNow")}
+            </label>
+          )
         }
       >
-        {confirm?.automation.pause?.reason === "OWNER_LEFT" || confirm?.automation.pause?.reason === "OWNER_LACKS_RIGHT" ? (
+        {confirm?.automation.status === "DRAFT" && confirm.automation.ownerGone ? (
+          <p>{t("card.draftOwnerGone", { owner: confirm.automation.owner?.name ?? t("card.someone") })}</p>
+        ) : confirm?.automation.pause?.reason === "OWNER_LEFT" || confirm?.automation.pause?.reason === "OWNER_LACKS_RIGHT" ? (
           <p>
             {t(`makeMeOwner.${confirm.automation.pause.reason}`, {
               owner: confirm.automation.owner?.name ?? t("card.someone"),

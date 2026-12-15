@@ -463,15 +463,15 @@
     },
     "hubAgreementRequested": {
       "title": "Страница ждёт вашего согласия",
-      "message": "Прочитайте «{page}» и согласитесь с версией {version}{hasDue, select, yes { до {due}} other {}}."
+      "message": "Прочитайте «{page}» и согласитесь с ней{hasDue, select, yes { до {due}} other {}}."
     },
     "hubAgreementDueSoon": {
       "title": "Скоро срок согласия",
-      "message": "«{page}»: согласитесь с версией {version}{hasDue, select, yes { до {due}} other {}}."
+      "message": "«{page}»: согласитесь с ней{hasDue, select, yes { до {due}} other {}}."
     },
     "hubAgreementReminded": {
       "title": "Напоминание о согласии",
-      "message": "{hasActor, select, yes {{actor} напоминает} other {Напоминаем}}: прочитайте «{page}» и согласитесь с версией {version}{hasDue, select, yes { до {due}} other {}}."
+      "message": "{hasActor, select, yes {{actor} напоминает} other {Напоминаем}}: прочитайте «{page}» и согласитесь с ней{hasDue, select, yes { до {due}} other {}}."
     },
     "hubAgreementMissed": {
       "title": "Пропущен срок обязательной страницы",

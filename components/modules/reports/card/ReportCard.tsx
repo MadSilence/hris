@@ -24,6 +24,8 @@ export type ReportCardBody =
       state: "noData";
       /** One line, saying why. */
       reason: string;
+      /** In place of "Nothing to show yet", where being empty is the answer itself. */
+      title?: string;
       scene: Scene;
       /** Only when data can be added and the reader may open the place where it is entered. */
       action?: { label: string; href: string };
@@ -250,7 +252,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
         ) : body.state === "noData" ? (
           <div className="flex flex-col items-center text-center">
             <Illustration scene={body.scene} size="s" keepSmall />
-            <p className="mt-3 font-heading text-card-title text-primary">{t("noData.title")}</p>
+            <p className="mt-3 font-heading text-card-title text-primary">{body.title ?? t("noData.title")}</p>
             <p className="mt-1 text-label font-normal text-secondary">{body.reason}</p>
             {body.action ? (
               <Button asChild variant="secondary" size="sm" className="mt-4">

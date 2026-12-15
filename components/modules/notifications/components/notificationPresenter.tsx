@@ -1081,7 +1081,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t(`presenter.${key}.title`),
         message: t(`presenter.${key}.message`, {
           page: str(p.pageTitle),
-          version: str(p.version),
           ...dueOn(p.dueOn, language),
           ...by(p),
         }),

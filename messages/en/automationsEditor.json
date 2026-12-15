@@ -193,7 +193,9 @@
     },
     "signAsksBy": "{company} asks you to sign {document} by {date}.",
     "whoGoesWhere": "Who goes where",
-    "addConditionFirst": "Add a condition to {path} to see who goes where."
+    "addConditionFirst": "Add a condition to {path} to see who goes where.",
+    "fillIn": "Fill in {form}",
+    "emailToo": "{name} gets it by email too."
   },
   "banners": {
     "live": "This flow is on. Your changes go live for runs that start after you save them.",

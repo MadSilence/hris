@@ -80,6 +80,8 @@ export const menuFor = (automation: AutomationSummary): MenuItem[] => {
 export type PauseFix = "makeMeOwner" | "fixStep" | "turnOn";
 
 export const pauseFixFor = (automation: AutomationSummary, viewerId?: string | null): PauseFix | null => {
+  // A draft is its owner's alone; once they have left, it waits for somebody to make it theirs.
+  if (automation.status === "DRAFT") return automation.ownerGone ? "makeMeOwner" : null;
   if (automation.status !== "PAUSED" || !automation.pause) return null;
   switch (automation.pause.reason) {
     case "OWNER_LEFT":

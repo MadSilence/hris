@@ -130,11 +130,13 @@
     },
     "noData": {
       "title": "Nothing to show yet",
+      "overdueTitle": "Nothing is overdue",
       "reasons": {
         "hours": "Nobody has logged hours in this period.",
         "gender": "Gender is not filled in for anyone yet.",
         "salaries": "Salaries are not filled in yet.",
         "lifecycle": "No onboarding or offboarding has been finished yet.",
+        "overdue": "Every onboarding and offboarding task is on time.",
         "leavers": "Nobody left in this period.",
         "away": "Nobody was away in this period.",
         "nothing": "Nobody's profile has what this report counts yet."
@@ -459,6 +461,6 @@
   },
   "share": {
     "readyCopy": "You share your own copy. The ready report stays as it is.",
-    "seesLess": "{name} won’t see who is behind the numbers, only the totals."
+    "seesLess": "{name} will see the numbers, not who is behind them."
   }
 }

@@ -18,12 +18,11 @@ export const AGREED_LINE_MS = 5000;
  * into a toast with Retry and the bar stays. No confirm and no undo: an agreement is a record.
  */
 export const AgreeBar: React.FC<{
-  versionNo: number;
   dueOn: string | null;
   overdue: boolean;
   ownerFirstName: string;
   onAgree: () => Promise<{ versionNo: number; agreedAt: string }>;
-}> = ({ versionNo, dueOn, overdue, ownerFirstName, onAgree }) => {
+}> = ({ dueOn, overdue, ownerFirstName, onAgree }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
   const [state, setState] = React.useState<AgreeBarState>("waiting");
@@ -60,17 +59,17 @@ export const AgreeBar: React.FC<{
       {state === "agreed" ? (
         <p role="status" className="flex h-[60px] items-center gap-2 rounded-card bg-card px-5 text-body text-secondary">
           <Icon icon={CheckmarkCircle02Icon} size="md" className="text-status-approved-icon" />
-          {t("page.agreedLine", { version: versionNo, date: dates.short(agreedAt) })}
+          {t("page.agreedLine", { date: dates.short(agreedAt) })}
         </p>
       ) : (
         <div className="flex items-center gap-4 rounded-card border border-divider bg-card py-3 pr-3 pl-5 shadow-popover">
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-card-title font-medium text-primary">
               {overdue
-                ? t("page.agreeOverdue", { version: versionNo, date: dates.short(dueOn) })
+                ? t("page.agreeOverdue", { date: dates.short(dueOn) })
                 : dueOn
-                  ? t("page.agreeBy", { version: versionNo, date: dates.short(dueOn) })
-                  : t("page.agreeTo", { version: versionNo })}
+                  ? t("page.agreeBy", { date: dates.short(dueOn) })
+                  : t("page.agreeTo")}
             </span>
             <span className="text-hint text-tertiary">{t("page.ownerWillSee", { name: ownerFirstName })}</span>
           </div>

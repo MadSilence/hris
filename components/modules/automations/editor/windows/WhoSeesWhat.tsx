@@ -170,6 +170,16 @@ export const WhoSeesWhat: React.FC<{
             <p className="mt-3 border-t border-divider pt-2 text-hint text-tertiary">{t("whoSeesWhat.emailFooter", { company: companyName })}</p>
           </Place>
         );
+      case "SEND_FORM":
+        return (
+          <>
+            <Place icon={InboxIcon} label={withRole(t("whoSeesWhat.inbox", { name: recipient }))}>
+              {example.dueDate && <p className="text-hint text-tertiary">{t("whoSeesWhat.due", { date: formatDate(example.dueDate) })}</p>}
+              <p className="text-body font-medium text-primary">{t("whoSeesWhat.fillIn", { form: example.title ?? "" })}</p>
+            </Place>
+            <p className="text-hint text-tertiary">{t("whoSeesWhat.emailToo", { name: recipient })}</p>
+          </>
+        );
       case "CREATE_TASK":
       case "START_REVIEW":
         return (

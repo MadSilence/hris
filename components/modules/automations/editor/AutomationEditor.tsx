@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { hasConditions } from "@/models/segment/Segment";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -1126,14 +1127,16 @@ export const AutomationEditor: React.FC<{
               }
               onClose={deselect}
             >
-              <StepFields
-                definition={shown}
-                step={selectedStep}
-                catalog={catalog}
-                readOnly={readMode}
-                problems={problems.filter((p) => p.stepId === selectedStep.id)}
-                onChange={(step) => setDefinition((d) => updateStep(d, step.id, () => step))}
-              />
+              <FormPlaceContext.Provider value={id ? `AUTOMATION:${id}` : null}>
+                <StepFields
+                  definition={shown}
+                  step={selectedStep}
+                  catalog={catalog}
+                  readOnly={readMode}
+                  problems={problems.filter((p) => p.stepId === selectedStep.id)}
+                  onChange={(step) => setDefinition((d) => updateStep(d, step.id, () => step))}
+                />
+              </FormPlaceContext.Provider>
             </StepSettingsWindow>
           </div>
           <WhoSeesWhat

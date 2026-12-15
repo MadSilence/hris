@@ -31,6 +31,8 @@ export type NameBook = {
   policy: (id: string | null | undefined) => string | null;
   calendar: (id: string | null | undefined) => string | null;
   form: (id: string | null | undefined) => string | null;
+  /** A Send a form step's form. */
+  sentForm?: (id: string | null | undefined) => string | null;
   processTemplate: (id: string | null | undefined) => string | null;
   dateAttribute: (id: string | null | undefined) => string | null;
   /** A changeable field's name — the shared catalogue's for the system's, the company's own for an `attr:`. */
@@ -369,6 +371,18 @@ export const automationWords = (d: WordsDeps) => {
 
   const words = (text: string | null | undefined) => tokensAsWords(text, names.placeholder).trim();
 
+  const sentFormName = (step: StepSpec): string | null => names.sentForm?.(step.formId) ?? null;
+
+  /** The Send a form step a wait points at, or null. */
+  const formWaitedOn = (
+    step: StepSpec,
+    definition?: Pick<AutomationDefinition, "steps"> | null,
+  ): StepSpec | null => {
+    if (step.type !== "WAIT_UNTIL" || step.until === "FIELD_FILLED" || !definition) return null;
+    const on = findStep(definition, step.taskStepId ?? null);
+    return on?.type === "SEND_FORM" ? on : null;
+  };
+
   /** The signing a wait points at, or null when it waits on a task. */
   const signingWaitedOn = (
     step: StepSpec,
@@ -390,6 +404,7 @@ export const automationWords = (d: WordsDeps) => {
     definition?: Pick<AutomationDefinition, "steps"> | null,
   ): string => {
     const on = definition ? findStep(definition, step.taskStepId ?? null) : null;
+    if (on?.type === "SEND_FORM") return t("words.step.formAnswered");
     if (on?.type !== "SIGN_DOCUMENT") return t("words.step.taskDone");
     // The settings' own option words, so the card and the pick say the same: "Offer letter is signed".
     return t("wait.signedOption", { title: signingTitle(on) });
@@ -438,6 +453,8 @@ export const automationWords = (d: WordsDeps) => {
         return names.form(step.formId) ?? stepKind(step);
       case "SIGN_DOCUMENT":
         return words(step.title) || stepKind(step);
+      case "SEND_FORM":
+        return sentFormName(step) ?? stepKind(step);
       case "SEND_SURVEY":
         return words(step.survey) || stepKind(step);
       case "SPLIT":
@@ -491,6 +508,10 @@ export const automationWords = (d: WordsDeps) => {
         if (step.assignee) parts.push(t("words.step.by", { who: recipient(step.assignee) }));
         if (step.dueDays != null) parts.push(t("words.step.dueIn", { days: step.dueDays }));
         break;
+      case "SEND_FORM":
+        if (step.assignee) parts.push(upperFirst(recipient(step.assignee)));
+        if (step.dueDays != null) parts.push(t("words.step.toAnswer", { days: step.dueDays }));
+        break;
       case "SEND_SURVEY": {
         const who = recipients(step.recipients);
         if (who) parts.push(t("words.step.to", { who }));
@@ -537,11 +558,13 @@ export const automationWords = (d: WordsDeps) => {
       case "WAIT_UNTIL":
         return step.until === "FIELD_FILLED"
           ? t("words.phrase.waitField", { field: names.fillable(step.field) || t("words.aField") })
-          : signingWaitedOn(step, definition)
-            ? t("words.phrase.waitSigned", {
-                title: signingTitle(signingWaitedOn(step, definition)!),
-              })
-            : t("words.phrase.waitTask");
+          : formWaitedOn(step, definition)
+            ? t("words.phrase.waitAnswered")
+            : signingWaitedOn(step, definition)
+              ? t("words.phrase.waitSigned", {
+                  title: signingTitle(signingWaitedOn(step, definition)!),
+                })
+              : t("words.phrase.waitTask");
       case "ASSIGN":
         return t("words.phrase.assign", { thing: which(step) ?? t("words.something") });
       case "UNASSIGN":
@@ -554,6 +577,8 @@ export const automationWords = (d: WordsDeps) => {
         return t("words.phrase.review");
       case "SIGN_DOCUMENT":
         return t("words.phrase.sign");
+      case "SEND_FORM":
+        return t("words.phrase.sendForm", { form: sentFormName(step) ?? t("words.aForm") });
       case "SEND_SURVEY":
         return t("words.phrase.survey");
       case "SPLIT":

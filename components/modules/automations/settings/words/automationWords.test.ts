@@ -9,6 +9,7 @@ const names: NameBook = {
   policy: (id) => (id === "p-vac" ? "Vacation" : null),
   calendar: (id) => (id === "c-lt" ? "Lithuania" : null),
   form: (id) => (id === "f-prob" ? "Probation review" : null),
+  sentForm: (id) => (id === "form-1" ? "First month check-in" : null),
   processTemplate: () => null,
   dateAttribute: (id) => (id === "a-visa" ? "Visa expires" : null),
   changeableField: (v) => (v === "office" ? "Office" : v ?? null),
@@ -171,6 +172,21 @@ describe("the words of an automation", () => {
     const text = nb(words.sentence(definition).map((p) => p.text).join(""));
     expect(text).toContain("waits until Offer letter is signed");
     expect(text).not.toContain("the task is done");
+  });
+
+  it("reads a Send a form step and the wait for its answer in the card and the sentence", () => {
+    const send: StepSpec = { id: "f1", type: "SEND_FORM", formId: "form-1", assignee: { kind: "PERSON" }, dueDays: 7 };
+    const wait: StepSpec = { id: "w1", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "f1", maxDays: 7, onTimeout: "STOP" };
+    const definition = definitionFixture({
+      trigger: { type: "DATE_OFFSET", field: "HIRE_DATE", days: 30, direction: "AFTER" },
+      steps: [send, wait],
+    });
+    expect(words.stepTitle(send)).toBe("First month check-in");
+    expect(nb(words.stepSubtitle(send) ?? "")).toBe("The person · 7 days to answer");
+    expect(words.stepTitle(wait, definition)).toBe("The form is answered");
+    const text = nb(words.sentence(definition).map((p) => p.text).join(""));
+    expect(text).toContain("sends First month check-in");
+    expect(text).toContain("waits until it’s answered");
   });
 
   it("puts grey placeholders in the sentence before anything is picked", () => {

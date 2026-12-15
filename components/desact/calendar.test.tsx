@@ -29,12 +29,13 @@ describe("Calendar — a range", () => {
     expect(day("2026-11-01").dataset.inRange).toBe("true");
   });
 
-  it("draws the range as one band from the centre of the first circle to the centre of the last", () => {
+  it("draws the range as one capsule whose round ends sit just outside the end circles", () => {
     render(<Calendar mode="range" selected={{ from: nov(3), to: nov(5) }} onSelect={() => {}} defaultMonth={nov(1)} />);
     const capsule = (iso: string) => day(iso).parentElement!.querySelector("[data-capsule]")!;
-    expect(capsule("2026-11-03").className).toContain("left-1/2");
-    expect(capsule("2026-11-05").className).toContain("right-1/2");
-    expect(capsule("2026-11-03").className).not.toMatch(/rounded-l-pill/);
+    expect(capsule("2026-11-03").className).toMatch(/left-\[calc\(50%-21px\)\].*rounded-l-pill|rounded-l-pill.*left-\[calc\(50%-21px\)\]/);
+    expect(capsule("2026-11-05").className).toMatch(/rounded-r-pill/);
+    expect(capsule("2026-11-05").className).toContain("right-[calc(50%-21px)]");
+    expect(capsule("2026-11-04").className).not.toMatch(/rounded/);
     expect(capsule("2026-11-04").getAttribute("data-capsule")).toBe("middle");
   });
 

@@ -275,6 +275,18 @@
     "due": "Due",
     "afterStarts": "after it starts"
   },
+  "sendForm": {
+    "form": "Form",
+    "search": "Search forms",
+    "loading": "Loading forms…",
+    "noMatch": "No forms match",
+    "newForm": "New form",
+    "editForm": "Edit form",
+    "editHint": "Edit opens a copy of the form in a new tab. Only this flow uses the copy.",
+    "archived": "Archived",
+    "who": "Who gets it",
+    "time": "Time to answer"
+  },
   "sign": {
     "documents": "Template",
     "template": "Template",
@@ -336,6 +348,8 @@
     },
     "tell": "Tell",
     "signedOption": "{title} is signed",
+    "answeredOption": "{form} is answered · from step {number}",
+    "untitledForm": "Untitled form",
     "untitledDocument": "The document",
     "signedHint": "From step {number}. Signed means everyone has signed.",
     "notSigned": "If it’s not signed by then",
@@ -421,7 +435,8 @@
       "task": "Choose who does it, like “Their manager”.",
       "approval": "Choose who approves, like “Their manager”.",
       "review": "Choose who reviews, like “Their manager”.",
-      "sign": "Choose who signs."
+      "sign": "Choose who signs.",
+      "sendForm": "Choose who gets it, like “The person”."
     },
     "step": {
       "recipients": "Choose who gets it.",
@@ -550,7 +565,9 @@
       "unassign": "Take back",
       "takeBack": "take back {thing}",
       "paths": "{count, plural, one {# path} other {# paths}}",
-      "onlyIf": "only if {conditions}"
+      "onlyIf": "only if {conditions}",
+      "formAnswered": "The form is answered",
+      "toAnswer": "{days, plural, one {# day} other {# days}} to answer"
     },
     "noAnswer": {
       "ASK_THEIR_MANAGER": "ask their manager",
@@ -577,7 +594,9 @@
       "review": "starts a review",
       "sign": "asks for a signature",
       "survey": "sends a survey",
-      "split": "splits the flow"
+      "split": "splits the flow",
+      "waitAnswered": "waits until it’s answered",
+      "sendForm": "sends {form}"
     },
     "sentence": {
       "when": "When ",
@@ -610,7 +629,8 @@
       "PERSON_HIRED": "someone is hired",
       "TERMINATION_SCHEDULED": "a termination is scheduled",
       "LAST_WORKING_DAY_ARRIVES": "a last working day comes"
-    }
+    },
+    "aForm": "a form"
   },
   "ifFails": {
     "label": "If it fails",

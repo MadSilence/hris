@@ -463,15 +463,15 @@
     },
     "hubAgreementRequested": {
       "title": "A page needs your yes",
-      "message": "Read “{page}” and agree to version {version}{hasDue, select, yes { by {due}} other {}}."
+      "message": "Read “{page}” and agree to it{hasDue, select, yes { by {due}} other {}}."
     },
     "hubAgreementDueSoon": {
       "title": "Agree soon",
-      "message": "“{page}”: agree to version {version}{hasDue, select, yes { by {due}} other {}}."
+      "message": "“{page}”: agree to it{hasDue, select, yes { by {due}} other {}}."
     },
     "hubAgreementReminded": {
       "title": "A reminder to agree",
-      "message": "{hasActor, select, yes {{actor} reminds you} other {A reminder}} to read “{page}” and agree to version {version}{hasDue, select, yes { by {due}} other {}}."
+      "message": "{hasActor, select, yes {{actor} reminds you} other {A reminder}} to read “{page}” and agree to it{hasDue, select, yes { by {due}} other {}}."
     },
     "hubAgreementMissed": {
       "title": "A must-read deadline was missed",
