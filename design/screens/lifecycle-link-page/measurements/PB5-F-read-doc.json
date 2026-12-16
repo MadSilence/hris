@@ -1,0 +1,272 @@
+{
+ "title": "A handbook page to read and agree",
+ "els": [
+  {
+   "sel": "div.ai-app",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1118,
+   "bg": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1118,
+   "bg": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xlg",
+   "x": 255,
+   "y": 40,
+   "w": 98,
+   "h": 36,
+   "text": "Acme",
+   "font": "Inter Tight 18px/24px 600",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div > span.lc-xlg > span.lc-xlt",
+   "x": 255,
+   "y": 40,
+   "w": 36,
+   "h": 36,
+   "text": "A",
+   "font": "Inter Tight 18px/24px 700",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 1381,
+   "y": 48,
+   "w": 74,
+   "h": 20,
+   "text": "Anna Miller",
+   "font": "Inter 14px/20px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 475,
+   "y": 124,
+   "w": 159,
+   "h": 22,
+   "text": "Back to your tasks",
+   "font": "Inter Tight 15px/22px 600",
+   "color": "#6E1630 (--wine-700, --accent-base)",
+   "gap": "8px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 475,
+   "y": 126,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "ArrowLeftIcon",
+   "color": "#6E1630 (--wine-700, --accent-base)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 475,
+   "y": 178,
+   "w": 64,
+   "h": 64,
+   "bg": "#F8F3F4",
+   "radius": "20px"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 492,
+   "y": 195,
+   "w": 30,
+   "h": 30,
+   "icon": true,
+   "iconName": "FileVerifiedIcon",
+   "color": "#6E1630 (--wine-700, --accent-base)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 559,
+   "y": 182,
+   "w": 333,
+   "h": 56,
+   "text": "Security policy",
+   "font": "Inter Tight 48px/56px 600",
+   "ls": "-0.96px",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 912,
+   "y": 207,
+   "w": 76,
+   "h": 20,
+   "text": "4 min read",
+   "font": "Inter 15px/20px 400",
+   "color": "#76767C"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 475,
+   "y": 282,
+   "w": 760,
+   "h": 30,
+   "text": "Your devices",
+   "font": "Inter Tight 22px/30px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 326,
+   "w": 760,
+   "h": 28,
+   "text": "Lock your screen whenever you step away from your laptop or phone.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 368,
+   "w": 760,
+   "h": 28,
+   "text": "Install updates within a week of their release. Acme IT sends a reminder when one is due.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 410,
+   "w": 760,
+   "h": 28,
+   "text": "Work files stay on Acme devices. Do not copy them to personal laptops or drives.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 475,
+   "y": 478,
+   "w": 760,
+   "h": 30,
+   "text": "Passwords",
+   "font": "Inter Tight 22px/30px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 522,
+   "w": 760,
+   "h": 56,
+   "text": "Use the password manager Acme gives you on your first day. Every account gets its own password.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 592,
+   "w": 760,
+   "h": 56,
+   "text": "Turn on two-step login wherever it is offered. Never share a password in chat or email, including with colleagues.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 475,
+   "y": 688,
+   "w": 760,
+   "h": 30,
+   "text": "Customer data",
+   "font": "Inter Tight 22px/30px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.lc-xb > div > p",
+   "x": 475,
+   "y": 732,
+   "w": 760,
+   "h": 56,
+   "text": "Open customer data only when your work needs it. Do not send it to personal email or to outside tools that Acme has not approved.",
+   "font": "Inter 17px/28px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div",
+   "x": 475,
+   "y": 956,
+   "w": 760,
+   "h": 90,
+   "bg": "#FFFFFF (--gray-0, --white)",
+   "border": "1px solid #EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "28px",
+   "shadow": "rgba(11, 11, 12, 0.1) 0px 8px 32px 0px",
+   "padding": "20px 20px 20px 28px",
+   "gap": "20px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 504,
+   "y": 979,
+   "w": 593,
+   "h": 24,
+   "text": "Agree by Fri 4 Dec",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 504,
+   "y": 1004,
+   "w": 268,
+   "h": 17,
+   "text": "Acme will see that you agreed and when",
+   "font": "Inter 14px/20px 400",
+   "color": "#76767C"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xbtn",
+   "x": 1117,
+   "y": 977,
+   "w": 97,
+   "h": 48,
+   "text": "I agree",
+   "font": "Inter 16px/24px 600",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "999px",
+   "padding": "0px 22px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div.lc-xmw",
+   "x": 0,
+   "y": 1076,
+   "w": 1710,
+   "h": 20,
+   "text": "Made with",
+   "font": "Inter 12px/20px 400",
+   "color": "#76767C",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.lc-xb > div.lc-xmw > img",
+   "x": 865,
+   "y": 1079,
+   "w": 48,
+   "h": 14
+  }
+ ]
+}

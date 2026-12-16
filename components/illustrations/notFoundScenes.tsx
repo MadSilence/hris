@@ -1,5 +1,5 @@
 /*
- * The 404 page's drawing (empty-state spec, "404 page"), generated from the package's
+ * The 404 page's drawing, generated from the package's
  * `assets/illustrations/404/*.svg` by `generate.mjs` — regenerate rather than edit by hand.
  *
  * MOVING plays once (SMIL, 3.6 s, `fill="freeze"`): five balls fall from one point, bounce, roll apart and stay.

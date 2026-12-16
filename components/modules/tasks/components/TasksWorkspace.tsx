@@ -57,6 +57,7 @@ export const TasksWorkspace: React.FC<{
         onComplete={(task, documentId) => actions.complete(task, { documentId, quiet: true })}
         onChanged={actions.invalidate}
         onOpenTask={(id) => tasks.some((task) => task.id === id) && setOpenId(id)}
+        onMoveDue={actions.move}
       />
     </>
   );

@@ -38,7 +38,7 @@ const SYNONYMS: Record<string, string[]> = {
   "/settings/general/legal-entities": ["offices", "legal entities", "companies"],
   "/settings/general/job-catalog": ["jobs", "positions", "titles", "levels"],
   "/settings/admin/logs": ["audit", "activity", "journal"],
-  "/settings/automation/preboarding": ["onboarding", "offboarding", "checklists"],
+  "/processes": ["onboarding", "offboarding", "checklists", "templates"],
 };
 
 /**

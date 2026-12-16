@@ -129,7 +129,6 @@
       "personActions": "Person actions",
       "viewInOrgChart": "View in org chart",
       "changePassword": "Change password",
-      "startPreboarding": "Start preboarding",
       "startOnboarding": "Start onboarding",
       "startOffboarding": "Start offboarding",
       "unlock": "Unlock account",
@@ -151,9 +150,7 @@
       "setActive": "Set to active",
       "rehire": "Re-hire",
       "setInactiveHint": "You can delete a profile once it’s inactive.",
-      "cancelInvitation": "Cancel invitation",
-      "announceTermination": "Announce termination",
-      "lastDayConfidential": "Last day {date} · confidential"
+      "cancelInvitation": "Cancel invitation"
     },
     "lifecycleNote": {
       "starts": "Starts {date}",
@@ -198,7 +195,7 @@
       "deletedTitle": "Deleted with the profile",
       "requestsAndBalances": "{requests, plural, one {# leave request} other {# leave requests}}, {balances, plural, one {# balance} other {# balances}} and their history",
       "assignments": "{policyAssignments, plural, one {# policy assignment} other {# policy assignments}}, {assignmentRecords, plural, one {# assignment record} other {# assignment records}}, {jobHistory, plural, one {# job history entry} other {# job history entries}}",
-      "processes": "{count, plural, one {# preboarding, onboarding or offboarding process} other {# preboarding, onboarding and offboarding processes}} run for them",
+      "processes": "{count, plural, one {# onboarding or offboarding process} other {# onboarding and offboarding processes}} run for them",
       "salary": "{changes, plural, one {# salary change} other {# salary changes}} and {periods, plural, one {# pay period} other {# pay periods}}",
       "keptTitle": "Kept",
       "documents": "{count, plural, one {# document goes} other {# documents go}} to the trash, not straight to erasure",
@@ -217,9 +214,6 @@
       "now": "Now",
       "onDate": "On a date",
       "timezoneNote": "It goes out on that day, in your company's timezone.",
-      "preboardingTitle": "{name} has an unfinished preboarding.",
-      "preboardingKeep": "Keep it — the remaining tasks follow them into the app",
-      "preboardingEnd": "End it early — the remaining tasks are canceled",
       "sending": "Sending…",
       "schedule": "Schedule"
     },
@@ -272,13 +266,10 @@
         "reportsNoManager": "{count, plural, one {# direct report moves} other {# direct reports move}} to <b>no manager</b>.",
         "requests": "{count, plural, one {# request is} other {# requests are}} waiting for this person to decide. They are handed on as chosen above, or to their policy's fallback role.",
         "absences": "{count, plural, one {# approved absence runs} other {# approved absences run}} past the last working day. They are canceled, or cut at that day, and the days go back to the balance.",
-        "accessNow": "Sign-in ends now. Everything else changes at the end of <b>{date}</b>.",
-        "confidential": "Nobody is told until you announce it, or on <b>{date}</b> at the latest."
+        "accessNow": "Sign-in ends now. Everything else changes at the end of <b>{date}</b>."
       },
       "terminating": "Terminating…",
       "confirm": "Terminate",
-      "confidential": "Keep confidential",
-      "confidentialHint": "Nobody is told — not the manager, the team or connected apps — until you announce it, or until it takes effect.",
       "endAccessNow": "End access now",
       "endAccessNowHint": "Sign-in is blocked and every session ends at once. Roles, reports and the status still change on their date."
     },
@@ -421,17 +412,6 @@
       "description": "The invitation won’t be sent. You can invite {name} again any time.",
       "descriptionSent": "The link already sent to {name} will stop working. You can invite {name} again any time.",
       "done": "Invitation canceled"
-    },
-    "confidentialTermination": {
-      "note": "Recorded in confidence by {recordedBy}, last day {lastDay}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date}, the day after, at the latest.",
-      "noteNoRecorder": "Recorded in confidence, last day {lastDay}. Only people who may terminate {name} see it. Nobody else is told until it is announced, or on {date}, the day after, at the latest.",
-      "accessEnded": "Sign-in ended when it was recorded."
-    },
-    "announceTermination": {
-      "title": "Announce {name}’s termination?",
-      "description": "Their manager and team are told, flows and connected apps hear of it, and offboarding can start. It cannot be made confidential again.",
-      "confirm": "Announce",
-      "done": "Termination announced"
     }
   },
   "documents": {

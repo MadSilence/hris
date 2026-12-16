@@ -18,7 +18,6 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import type { InviteStateDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
 import { FieldError } from "@/components/desact/field-error";
-import { InlineAlert } from "@/components/desact/alert";
 
 type Props = {
   open: boolean;
@@ -33,10 +32,7 @@ type Props = {
   onInvitedAction: (state: InviteStateDTO | null) => void | Promise<void>;
 };
 
-type Values = { email: string; when: "now" | "later"; sendOn: string; preboarding: "" | "KEEP" | "END" };
-
-/** Answered only when the backend says the person has an unfinished preboarding (LC00034). */
-const PREBOARDING_DECISION_REQUIRED = "LC00034";
+type Values = { email: string; when: "now" | "later"; sendOn: string };
 
 const tomorrowISO = () => {
   const d = new Date();
@@ -54,14 +50,13 @@ export function InviteUserModal({
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const [error, setError] = useState<string | null>(null);
-  const [askPreboarding, setAskPreboarding] = useState(false);
   const hasEmail = Boolean(email);
   // Fixed when the dialog opens: the caller learns of the invitation before the dialog closes, and the dialog must not
   // turn into "Resend invitation · Sending…" for the moment it takes to go.
   const [isResend, setIsResend] = useState(isResendNow);
 
   const formik = useFormik<Values>({
-    initialValues: { email: email ?? "", when: "now", sendOn: "", preboarding: "" },
+    initialValues: { email: email ?? "", when: "now", sendOn: "" },
     validationSchema: Yup.object({
       email: hasEmail
         ? Yup.string().trim().email(t("profile.validation.email"))
@@ -80,14 +75,8 @@ export function InviteUserModal({
         userId,
         email: typed && typed.toLowerCase() !== (email ?? "").toLowerCase() ? typed : null,
         sendOn: values.when === "later" && !isResend ? values.sendOn : null,
-        preboarding: values.preboarding || null,
       });
       if (res.status !== ActionStatus.SUCCESS) {
-        if (res.code === PREBOARDING_DECISION_REQUIRED && !values.preboarding) {
-          // Inviting somebody mid-preboarding is a choice: ask, then send again.
-          setAskPreboarding(true);
-          return;
-        }
         if (res.fieldErrors?.email) helpers.setFieldError("email", res.fieldErrors.email);
         else setError(res.errorMessage ?? null);
         return;
@@ -100,9 +89,8 @@ export function InviteUserModal({
   useEffect(() => {
     if (open) {
       setIsResend(isResendNow);
-      formik.resetForm({ values: { email: email ?? "", when: "now", sendOn: "", preboarding: "" } });
+      formik.resetForm({ values: { email: email ?? "", when: "now", sendOn: "" } });
       setError(null);
-      setAskPreboarding(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -176,25 +164,6 @@ export function InviteUserModal({
                 </div>
               )}
             </div>
-          )}
-
-          {askPreboarding && (
-            <InlineAlert tone="pending" title={t("profile.invite.preboardingTitle", { name: fullName })}>
-              <RadioGroup
-                value={formik.values.preboarding}
-                onValueChange={(v) => formik.setFieldValue("preboarding", v)}
-                className="space-y-1"
-              >
-                <label className="flex items-center gap-2 text-body" htmlFor="invite-keep-preboarding">
-                  <RadioGroupItem value="KEEP" id="invite-keep-preboarding" />
-                  {t("profile.invite.preboardingKeep")}
-                </label>
-                <label className="flex items-center gap-2 text-body" htmlFor="invite-end-preboarding">
-                  <RadioGroupItem value="END" id="invite-end-preboarding" />
-                  {t("profile.invite.preboardingEnd")}
-                </label>
-              </RadioGroup>
-            </InlineAlert>
           )}
 
           <FormError message={error} />

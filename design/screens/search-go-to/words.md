@@ -1,0 +1,90 @@
+# Words — search-go-to
+
+Every string on these screens, in English, sentence case, frame by frame (sample data such as names, dates and values included so you see where each sits; **copy is fixed, sample data is not**). The code translates them. Sidebar and the existing profile header items are left out unless the screen changes them.
+
+## UZ6-SearchGoTo
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+- Search
+- Go to
+- Home
+- Chat
+- Inbox
+- Organization
+- Calendar
+- Reports
+- Company hub

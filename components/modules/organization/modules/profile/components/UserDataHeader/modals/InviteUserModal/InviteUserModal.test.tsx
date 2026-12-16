@@ -57,7 +57,7 @@ describe("InviteUserModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
     await waitFor(() =>
-      expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: "ada@example.com", sendOn: null, preboarding: null }),
+      expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: "ada@example.com", sendOn: null }),
     );
     await waitFor(() => expect(onInvited).toHaveBeenCalled());
     expect(onClose).toHaveBeenCalled();
@@ -79,26 +79,8 @@ describe("InviteUserModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
     await waitFor(() =>
-      expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: null, sendOn: null, preboarding: null }),
+      expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: null, sendOn: null }),
     );
-  });
-
-  it("asks what happens to an unfinished preboarding, then sends with the answer", async () => {
-    (inviteUserAction as jest.Mock)
-      .mockResolvedValueOnce({ status: ActionStatus.ERROR, code: "LC00034", errorMessage: "unfinished" })
-      .mockResolvedValueOnce({ status: ActionStatus.SUCCESS });
-    const { onInvited } = renderModal({ email: "ada@example.com" });
-
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    expect(await screen.findByText("Ada Lovelace has an unfinished preboarding.")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText(/End it early/));
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-
-    await waitFor(() =>
-      expect(inviteUserAction).toHaveBeenLastCalledWith({ userId: "u1", email: null, sendOn: null, preboarding: "END" }),
-    );
-    await waitFor(() => expect(onInvited).toHaveBeenCalled());
   });
 
   it("needs a day before it schedules", async () => {

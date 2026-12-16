@@ -21,8 +21,8 @@ export type TaskField = {
 };
 
 /**
- * The field types a task can ask for in place — on the preboarding page and in a task row. Anything else
- * (a person, a reference, an address, money, a repeatable object) has no form here: the preboarding template
+ * The field types a task can ask for in place — on the joiner's link page and in a task row. Anything else
+ * (a person, a reference, an address, money, a repeatable object) has no form here: a link-page task
  * refuses it, and the task row sends the reader to the profile instead.
  */
 export const INLINE_FIELD_TYPES = new Set([

@@ -42,6 +42,7 @@ import salary from "./salary.json";
 import assistant from "./assistant.json";
 import reports from "./reports.json";
 import reportEditor from "./reportEditor.json";
+import joiner from "./joiner.json";
 
 const en = {
   common,
@@ -82,6 +83,7 @@ const en = {
   assistant,
   reports,
   reportEditor,
+  joiner,
 };
 
 export default en;

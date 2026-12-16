@@ -109,7 +109,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     // The full-page AI, always in the accent; gone where there is no assistant for this person.
     ...(assistantShown ? [{ label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true }] : []),
     { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
-    // Where tasks assigned to me land, a preboarding's included once the person registers. Everyone has one.
+    // Where tasks assigned to me land, a joiner's included once they register. Everyone has one.
     { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon, group: "personal" },
     { label: t("menu.organization"), href: "/organization/people", icon: UserGroupIcon, resources: ["PEOPLE.PROFILE"], group: "company" },
     {

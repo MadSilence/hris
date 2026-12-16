@@ -3,7 +3,7 @@ import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 type RouteContext = { params: Promise<{ fileId: string }> };
 
 /**
- * A material file for the preboarding page. Bare by design, like the other public passthroughs: nobody is
+ * A material file for the joiner's link page. Bare by design, like the other public passthroughs: nobody is
  * signed in, the token in the body is the credential and Java checks it — the file must be named by one of
  * the token's own tasks. POST so the token stays out of the address and the logs.
  */

@@ -85,7 +85,9 @@ describe("Appearance", () => {
       await act(async () => {
         fireEvent.click(save());
       });
-      expect(screen.getByText("Saving…", { selector: "p span" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Sav/ })).toHaveTextContent("Saving…");
+      expect(screen.queryByText("Saving…", { selector: "p, p *" })).not.toBeInTheDocument();
+      expect(screen.queryByText("You have unsaved changes.")).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /Sav/ }));
       expect(onSave).toHaveBeenCalledTimes(1);
 
@@ -105,6 +107,30 @@ describe("Appearance", () => {
     }
   });
 
+  it("answers a Save with nothing changed by settling the Saved line at once", async () => {
+    jest.useFakeTimers();
+    try {
+      const { view, ...props } = renderPage();
+      fireEvent.click(ring("Basil"));
+      await act(async () => {
+        fireEvent.click(save());
+      });
+      view.rerender(<AppearancePage {...props} appearance={{ ...saved, accent: "basil", version: 4 }} />);
+      await act(async () => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(screen.getByText("Saved. Everyone at Acme sees it now.")).toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(save());
+      });
+      expect(props.onSave).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("saves nothing when nothing changed, and Save is never disabled", async () => {
     const { onSave } = renderPage();
 
@@ -114,6 +140,7 @@ describe("Appearance", () => {
     });
 
     expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("sends the background only once somebody picked it", async () => {

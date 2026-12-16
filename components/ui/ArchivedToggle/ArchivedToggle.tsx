@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Archive02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { Icon } from "@/components/desact/icon";
+import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { useDisplayLocale } from "@/lib/date";
 
 /**
@@ -19,7 +19,10 @@ export const ArchivedToggle: React.FC<{
   count: number;
   showingArchived: boolean;
   onChange: (showArchived: boolean) => void;
-}> = ({ count, showingArchived, onChange }) => {
+  /** A list whose closed records are not archived but done names them itself: "Finished". */
+  label?: string;
+  icon?: IconSvgElement;
+}> = ({ count, showingArchived, onChange, label, icon = Archive02Icon }) => {
   const t = useTranslations("common");
   const locale = useDisplayLocale();
   // Unarchiving the last archived record while the archived view is on would leave an empty list with the way back
@@ -40,8 +43,8 @@ export const ArchivedToggle: React.FC<{
         onClick={() => onChange(false)}
         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill bg-accent-muted px-3 text-label text-accent-text focus-visible:shadow-focus focus-visible:outline-none"
       >
-        <Icon icon={Archive02Icon} size="sm" />
-        {t("toggles.archived")}
+        <Icon icon={icon} size="sm" />
+        {label ?? t("toggles.archived")}
         <span className="font-normal tabular-nums">{number}</span>
         <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
       </button>
@@ -55,8 +58,8 @@ export const ArchivedToggle: React.FC<{
       onClick={() => onChange(true)}
       className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 text-label text-secondary hover:text-primary focus-visible:shadow-focus focus-visible:outline-none"
     >
-      <Icon icon={Archive02Icon} size="sm" />
-      {t("toggles.archived")}
+      <Icon icon={icon} size="sm" />
+      {label ?? t("toggles.archived")}
       <span className="font-normal text-tertiary tabular-nums">{number}</span>
     </button>
   );

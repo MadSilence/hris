@@ -35,7 +35,6 @@ export const Face: React.FC<{ person: Ref | null | undefined; size?: 18 | 20; cl
 );
 
 export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
-  PREBOARDING: Home03Icon,
   ONBOARDING: Home03Icon,
   OFFBOARDING: Logout03Icon,
   SIGNING: SignatureIcon,

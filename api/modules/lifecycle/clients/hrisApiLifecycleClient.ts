@@ -1,5 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
+  CatalogueTemplate,
   CompletedTasksPage,
   CreateTaskRequest,
   LifecycleFile,
@@ -7,10 +8,13 @@ import type {
   PersonTasks,
   TasksPage,
   TasksView,
+  HandbookPageView,
   JoinerForm,
-  PreboardingPage,
+  JoinerPage,
+  MyProcess,
   TaskAddRequest,
   TaskComment,
+  TaskResult,
   TaskUpdateRequest,
   Process,
   ProcessDeleteImpact,
@@ -35,7 +39,7 @@ const query = (args: Record<string, string | number | null | undefined>): string
   return qs ? `?${qs}` : "";
 };
 
-/** Backend URLs for templates, processes, tasks and the preboarding page. No logic. */
+/** Backend URLs for templates, processes, tasks and the joiner's link page. No logic. */
 export class HrisApiLifecycleClient {
   // templates
   listTemplates(type?: ProcessType | null) {
@@ -59,11 +63,21 @@ export class HrisApiLifecycleClient {
   deleteTemplate(id: string) {
     return hrisApiClient.post<void>(`/lifecycle/templates/${id}/delete`);
   }
+  duplicateTemplate(id: string) {
+    return hrisApiClient.post<Template>(`/lifecycle/templates/${id}/duplicate`);
+  }
+  catalogue() {
+    return hrisApiClient.get<CatalogueTemplate[]>("/lifecycle/templates/catalogue");
+  }
+  createFromCatalogue(key: string) {
+    return hrisApiClient.post<Template>(`/lifecycle/templates/catalogue/${encodeURIComponent(key)}`);
+  }
 
   // processes
-  listProcesses(args: { archived?: boolean; userId?: string | null }) {
+  listProcesses(args: { finished?: boolean; userId?: string | null }) {
     const q = new URLSearchParams();
-    if (args.archived) q.set("archived", "true");
+    // Sent both ways: with no value the server answers every process, finished ones included.
+    if (args.finished !== undefined) q.set("finished", String(args.finished));
     if (args.userId) q.set("userId", args.userId);
     const qs = q.toString();
     return hrisApiClient.get<ProcessSummary[]>(`/lifecycle/processes${qs ? `?${qs}` : ""}`);
@@ -89,26 +103,37 @@ export class HrisApiLifecycleClient {
   updateProcessTask(id: string, taskId: string, body: TaskUpdateRequest) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/tasks/${taskId}`, body as unknown as Record<string, unknown>);
   }
-  cancelProcessTask(id: string, taskId: string) {
-    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/tasks/${taskId}/cancel`);
-  }
   changeManager(id: string, managerUserId: string) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/manager`, { managerUserId });
   }
-  rebase(id: string) {
-    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/rebase`);
+  changeMentor(id: string, mentorUserId: string | null) {
+    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/mentor`, { mentorUserId });
+  }
+  /** The person's date moved: the process takes it and no task moves. */
+  keepDates(id: string) {
+    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/keep-dates`);
+  }
+  /** The person's date moved: the open tasks move with it. */
+  moveTasks(id: string) {
+    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/move-tasks`);
+  }
+  /** Every open task of somebody who has left, in this process, to one person. */
+  pickLeaverTasks(id: string, fromUserId: string, toUserId: string) {
+    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/leaver-tasks`, { fromUserId, toUserId });
+  }
+  /** A fresh link, shown once; the one sent before stops working. */
+  copyLink(id: string) {
+    return hrisApiClient.post<{ url: string }>(`/lifecycle/processes/${id}/link/copy`);
+  }
+  /** The joiner's page as they see it, read-only. */
+  linkPreview(id: string) {
+    return hrisApiClient.get<JoinerPage>(`/lifecycle/processes/${id}/link/preview`);
   }
   reissueLink(id: string) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/link/reissue`);
   }
   revokeLink(id: string) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/link/revoke`);
-  }
-  archiveProcess(id: string) {
-    return hrisApiClient.post<void>(`/lifecycle/processes/${id}/archive`);
-  }
-  unarchiveProcess(id: string) {
-    return hrisApiClient.post<void>(`/lifecycle/processes/${id}/unarchive`);
   }
   deleteImpact(id: string) {
     return hrisApiClient.get<ProcessDeleteImpact>(`/lifecycle/processes/${id}/delete-impact`);
@@ -144,6 +169,9 @@ export class HrisApiLifecycleClient {
   createTask(body: CreateTaskRequest) {
     return hrisApiClient.post<{ id: string }>("/tasks/create", body as unknown as Record<string, unknown>);
   }
+  taskResult(id: string) {
+    return hrisApiClient.get<TaskResult>(`/tasks/${id}/result`);
+  }
   moveTaskDue(id: string, dueDate: string) {
     return hrisApiClient.patch<Task>(`/tasks/${id}/due`, { dueDate });
   }
@@ -164,21 +192,21 @@ export class HrisApiLifecycleClient {
     return hrisApiClient.fetch(`/lifecycle/files/${id}/download`, "*/*");
   }
 
-  // the preboarding page — unauthenticated; the token is the credential and travels in the body
+  // the joiner's link page — unauthenticated; the token is the credential and travels in the body
   preboardingView(token: string) {
-    return hrisApiClient.post<PreboardingPage>("/public/preboarding/view", { token });
+    return hrisApiClient.post<JoinerPage>("/public/preboarding/view", { token });
   }
   preboardingComplete(token: string, taskId: string) {
-    return hrisApiClient.post<PreboardingPage>(`/public/preboarding/tasks/${taskId}/complete`, { token });
+    return hrisApiClient.post<JoinerPage>(`/public/preboarding/tasks/${taskId}/complete`, { token });
   }
   preboardingFields(token: string, taskId: string, values: Record<string, unknown>) {
-    return hrisApiClient.post<PreboardingPage>(`/public/preboarding/tasks/${taskId}/fields`, { token, values });
+    return hrisApiClient.post<JoinerPage>(`/public/preboarding/tasks/${taskId}/fields`, { token, values });
   }
   preboardingDocument(token: string, taskId: string, file: File) {
     const form = new FormData();
     form.append("token", token);
     form.append("file", file);
-    return hrisApiClient.postForm<PreboardingPage>(`/public/preboarding/tasks/${taskId}/document`, form);
+    return hrisApiClient.postForm<JoinerPage>(`/public/preboarding/tasks/${taskId}/document`, form);
   }
   preboardingFormFile(token: string, taskId: string, file: File) {
     const form = new FormData();
@@ -191,16 +219,29 @@ export class HrisApiLifecycleClient {
     return hrisApiClient.post<JoinerForm>(`/public/preboarding/tasks/${taskId}/questionnaire/view`, { token });
   }
   preboardingAnswer(token: string, taskId: string, answers: Record<string, unknown>) {
-    return hrisApiClient.post<PreboardingPage>(`/public/preboarding/tasks/${taskId}/questionnaire`, { token, answers });
+    return hrisApiClient.post<JoinerPage>(`/public/preboarding/tasks/${taskId}/questionnaire`, { token, answers });
   }
-  preboardingComments(token: string, taskId: string) {
-    return hrisApiClient.post<TaskComment[]>(`/public/preboarding/tasks/${taskId}/comments/list`, { token });
+  preboardingHandbookPage(token: string, pageId: string) {
+    return hrisApiClient.post<HandbookPageView>(`/public/preboarding/pages/${pageId}`, { token });
   }
-  preboardingComment(token: string, taskId: string, body: string) {
-    return hrisApiClient.post<TaskComment[]>(`/public/preboarding/tasks/${taskId}/comments`, { token, body });
+  preboardingHandbookImage(token: string, pageId: string, fileId: string): Promise<Response> {
+    return hrisApiClient.postForBinary(`/public/preboarding/pages/${pageId}/files/${fileId}`, { token });
   }
   preboardingFile(token: string, fileId: string): Promise<Response> {
     return hrisApiClient.postForBinary(`/public/preboarding/files/${fileId}`, { token });
+  }
+
+  // HR's read-only look at a joiner's link page, through the process, in HR's own session
+  linkPreviewPage(processId: string, pageId: string) {
+    return hrisApiClient.get<HandbookPageView>(`/lifecycle/processes/${processId}/link/preview/pages/${pageId}`);
+  }
+  linkPreviewImage(processId: string, pageId: string, fileId: string): Promise<Response> {
+    return hrisApiClient.fetch(`/lifecycle/processes/${processId}/link/preview/pages/${pageId}/files/${fileId}`, "*/*");
+  }
+
+  /** The running process the signed-in person is about; undefined (204) when there is none. */
+  myProcess() {
+    return hrisApiClient.get<MyProcess | undefined>("/lifecycle/my-process");
   }
 }
 

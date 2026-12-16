@@ -417,6 +417,10 @@ const dayStart = (value: Date): Date => new Date(value.getFullYear(), value.getM
 const calendarDaysBetween = (from: Date, to: Date): number =>
   Math.round((dayStart(to).getTime() - dayStart(from).getTime()) / 86_400_000);
 
+/** Whole calendar days from `today` to `value`: 0 on the day itself, negative once it has passed. */
+export const daysUntil = (value: string | Date, today: Date = new Date()): number =>
+  calendarDaysBetween(today, toCalendarDate(value));
+
 /**
  * A day as a widget names it: **its weekday alone while it falls in
  * this week** — the company's week, from `weekStartsOn` — "Thu", or "Thu 12" with `withDay`; **today** reads

@@ -101,26 +101,31 @@
 
 /*
  * Process colours, product-wide: a bar (`--process-*`, Home › Processes) and a line (`-bg` / `-text` / `-icon`, the
- * Tasks tab's process lines and the header slot). Preboarding is the in-progress blue, onboarding the approved green,
- * offboarding the leave Bronze.
+ * Tasks tab's process lines and the header slot). Onboarding is the approved green, offboarding the leave Bronze.
  */
 :root {
-  --process-preboarding: #5B8FE0;
   --process-onboarding: #4BAE76;
   --process-offboarding: #E3AA48;
-  --process-preboarding-bg: var(--status-in-progress-bg);
-  --process-preboarding-text: var(--status-in-progress-text);
-  --process-preboarding-icon: var(--status-in-progress-icon);
   --process-onboarding-bg: var(--status-approved-bg);
   --process-onboarding-text: var(--status-approved-text);
   --process-onboarding-icon: var(--status-approved-icon);
   --process-offboarding-bg: var(--leave-bronze-fill);
   --process-offboarding-text: var(--leave-bronze-text);
   --process-offboarding-icon: var(--leave-bronze-edge);
+  /* A joiner's link page wherever HR is pointed to it: the in-progress tint, kept as its own name so it can move apart. */
+  --link-page-bg: var(--status-in-progress-bg);
+  --link-page-text: var(--status-in-progress-text);
+  /* The phase grid (template editor, process page): the anchor day's column — Day 1 green, Last day amber — and a
+     card that is late. Lighter than any status tint, so cards stay readable on them. */
+  --phase-day-one-bg: #F3FAF6;
+  --phase-day-one-text: var(--status-approved-text);
+  --phase-last-day-bg: #FFF8EC;
+  --phase-last-day-text: var(--status-pending-text);
+  --phase-card-late-bg: #FFFBF3;
+  --phase-card-late-border: var(--process-offboarding);
 }
 
 [data-theme="dark"] {
-  --process-preboarding: #61A7FF;
   --process-onboarding: #5FC08A;
   --process-offboarding: #E8B256;
 }
@@ -311,18 +316,22 @@
   --color-leave-gray-text: var(--leave-gray-text);
 
   /* Process colours (see the `--process-*` block above) */
-  --color-process-preboarding: var(--process-preboarding);
   --color-process-onboarding: var(--process-onboarding);
   --color-process-offboarding: var(--process-offboarding);
-  --color-process-preboarding-bg: var(--process-preboarding-bg);
-  --color-process-preboarding-text: var(--process-preboarding-text);
-  --color-process-preboarding-icon: var(--process-preboarding-icon);
   --color-process-onboarding-bg: var(--process-onboarding-bg);
   --color-process-onboarding-text: var(--process-onboarding-text);
   --color-process-onboarding-icon: var(--process-onboarding-icon);
   --color-process-offboarding-bg: var(--process-offboarding-bg);
   --color-process-offboarding-text: var(--process-offboarding-text);
   --color-process-offboarding-icon: var(--process-offboarding-icon);
+  --color-link-page-bg: var(--link-page-bg);
+  --color-link-page-text: var(--link-page-text);
+  --color-phase-day-one-bg: var(--phase-day-one-bg);
+  --color-phase-day-one-text: var(--phase-day-one-text);
+  --color-phase-last-day-bg: var(--phase-last-day-bg);
+  --color-phase-last-day-text: var(--phase-last-day-text);
+  --color-phase-card-late-bg: var(--phase-card-late-bg);
+  --color-phase-card-late-border: var(--phase-card-late-border);
 
   /* Charts */
   --color-chart-1: var(--chart-1);
@@ -380,6 +389,9 @@
   --radius-task-column: 14px;
   /* A report card and the numbers plaque. */
   --radius-report: 24px;
+  /* The joiner's link page: its two big tiles, and the handbook page's icon. */
+  --radius-joiner-hero: 36px;
+  --radius-joiner-icon: 20px;
   /* The org chart's floating tools on its canvas (zoom, minimap, "Show the chart by") and its Edit mode bar. */
   --radius-canvas-tool: 12px;
   --radius-canvas-bar: 14px;
@@ -618,6 +630,61 @@
   --text-hub-small--line-height: 20px;
   --text-hub-lead: 16px;
   --text-hub-lead--line-height: 20px;
+  /* The joiner's link page only — a public page in the company's colour, drawn larger than the app: the welcome, the
+     days to go, its headings, the next step, a tile, its round buttons and a handbook page read through the link.
+     Set the family with `font-heading` where the board draws Inter Tight. */
+  --text-joiner-welcome: 96px;
+  --text-joiner-welcome--line-height: 96px;
+  --text-joiner-welcome--letter-spacing: -0.04em;
+  --text-joiner-welcome--font-weight: 600;
+  --text-joiner-welcome-phone: 36px;
+  --text-joiner-welcome-phone--line-height: 42px;
+  --text-joiner-welcome-phone--letter-spacing: -0.03em;
+  --text-joiner-welcome-phone--font-weight: 600;
+  --text-joiner-days: 132px;
+  --text-joiner-days--line-height: 108px;
+  --text-joiner-days--letter-spacing: -0.05em;
+  --text-joiner-days--font-weight: 600;
+  --text-joiner-days-phone: 64px;
+  --text-joiner-days-phone--line-height: 56px;
+  --text-joiner-days-phone--letter-spacing: -0.05em;
+  --text-joiner-days-phone--font-weight: 600;
+  --text-joiner-days-label: 26px;
+  --text-joiner-days-label--line-height: 30px;
+  --text-joiner-days-label--font-weight: 600;
+  --text-joiner-lead: 22px;
+  --text-joiner-lead--line-height: 32px;
+  --text-joiner-lead--font-weight: 500;
+  --text-joiner-first-day: 24px;
+  --text-joiner-first-day--line-height: 32px;
+  --text-joiner-first-day--font-weight: 600;
+  --text-joiner-section: 26px;
+  --text-joiner-section--line-height: 34px;
+  --text-joiner-section--font-weight: 600;
+  --text-joiner-section-phone: 20px;
+  --text-joiner-section-phone--line-height: 28px;
+  --text-joiner-section-phone--font-weight: 600;
+  --text-joiner-next: 36px;
+  --text-joiner-next--line-height: 44px;
+  --text-joiner-next--letter-spacing: -0.01em;
+  --text-joiner-next--font-weight: 600;
+  --text-joiner-tile: 17px;
+  --text-joiner-tile--line-height: 23px;
+  --text-joiner-tile--font-weight: 600;
+  --text-joiner-button: 17px;
+  --text-joiner-button--line-height: 24px;
+  --text-joiner-button--font-weight: 600;
+  --text-joiner-button-s: 16px;
+  --text-joiner-button-s--line-height: 24px;
+  --text-joiner-button-s--font-weight: 600;
+  --text-joiner-read-title: 48px;
+  --text-joiner-read-title--line-height: 56px;
+  --text-joiner-read-title--letter-spacing: -0.02em;
+  --text-joiner-read-title--font-weight: 600;
+  --text-joiner-reading: 17px;
+  --text-joiner-reading--line-height: 28px;
+  --text-joiner-moved: 17px;
+  --text-joiner-moved--line-height: 26px;
   /* The profile's Time off tab: a balance's number (set the family with `font-heading`) and the headline dates of a
      request opened in full. */
   --text-leave-balance: 24px;

@@ -12,7 +12,7 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import type { FormSummary } from "@/models/forms";
-import { FormIconTile } from "../shared";
+import { FormIconTile, useFormTitle } from "../shared";
 
 export type FormCardActions = {
   onOpen: () => void;
@@ -30,13 +30,14 @@ export type FormCardActions = {
 export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit: boolean } & FormCardActions) {
   const t = useTranslations("forms");
   const tCommon = useTranslations("common");
+  const name = useFormTitle()(form.name);
   const archived = form.archivedAt !== null;
   const tile = (icon: typeof SentIcon) => <Icon icon={icon} size="sm" className="text-tertiary" />;
   return (
     <li
       role="link"
       tabIndex={0}
-      aria-label={form.name}
+      aria-label={name}
       data-test="form-card"
       onClick={on.onOpen}
       onKeyDown={(e) => {
@@ -46,8 +47,8 @@ export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit:
     >
       <FormIconTile colour={form.look.colour} icon={form.look.icon} />
       <div className="@container min-w-0 flex-1">
-        <div className="truncate text-card-title text-primary" title={form.name}>
-          {form.name}
+        <div className="truncate text-card-title text-primary" title={name}>
+          {name}
         </div>
         {/* One line with a dot; a card too narrow for it gives each part its own line and drops the dot. */}
         <div className="mt-2.5 flex flex-col text-label font-normal text-tertiary @[13.5rem]:flex-row">
@@ -63,7 +64,7 @@ export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit:
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >
-          <RowActionsMenu label={t("page.card.menu", { name: form.name })}>
+          <RowActionsMenu label={t("page.card.menu", { name })}>
             {archived ? (
               <RowAction icon={tile(ArchiveArrowUpIcon)} onClick={on.onUnarchive}>
                 {t("page.archive.unarchive")}

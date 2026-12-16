@@ -569,14 +569,6 @@ describe("a date inside a notification's sentence", () => {
     expect(view.message).toBe("Anna Smith joins your team on Wed, 25 Nov.");
   });
 
-  it("tells a last day after it in the past tense", () => {
-    const view = presentNotification(
-      notification({ type: "TEAM_MEMBER_LEAVING", params: { personName: "Anna Smith", date: "2026-11-27", when: "PAST" } }),
-    );
-    expect(view.title).toBe("Somebody left your team");
-    expect(view.message).toBe("Anna Smith’s last working day was Fri, 27 Nov.");
-  });
-
   it("writes a span of leave with each end's weekday", () => {
     const view = presentNotification(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Annual Leave", startDate: "2026-11-25", endDate: "2026-11-27" } }),

@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useForms } from "../hooks";
-import { FormIconTile } from "../shared";
+import { FormIconTile, useFormTitle } from "../shared";
 
 export type PickedForm = { id: string; name: string; questionCount: number };
 
@@ -20,6 +20,7 @@ export const FormPicker: React.FC<{ onPick: (form: PickedForm) => void; onCancel
   const t = useTranslations("formsAnswers");
   const tForms = useTranslations("forms");
   const tCommon = useTranslations("common");
+  const formName = useFormTitle();
   const forms = useForms();
   const [query, setQuery] = React.useState("");
   const q = query.trim().toLocaleLowerCase();
@@ -63,7 +64,7 @@ export const FormPicker: React.FC<{ onPick: (form: PickedForm) => void; onCancel
                   className="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left outline-none hover:bg-row-hover focus-visible:shadow-focus"
                 >
                   <FormIconTile colour={f.look.colour} icon={f.look.icon} size="sm" />
-                  <span className="min-w-0 flex-1 truncate text-body font-medium text-primary">{f.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-body font-medium text-primary">{formName(f.name)}</span>
                   <span className="shrink-0 text-label font-normal text-tertiary">
                     {f.category ? tForms(`category.${f.category}`) : tForms("category.NONE")}
                   </span>

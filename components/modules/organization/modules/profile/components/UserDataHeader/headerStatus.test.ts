@@ -29,18 +29,6 @@ describe("nameStatusOf", () => {
       .toEqual({ kind: "lastDay", date: "2026-11-30" });
   });
 
-  // The server sends a confidential termination only to those who may terminate; they see it even without processes.
-  it("says Last day, marked confidential, for a termination held in confidence", () => {
-    const held = { lastWorkingDay: "2026-11-30", effectiveOn: "2026-12-01" };
-    expect(nameStatusOf({ ...active, confidentialTermination: held }, { current: leave({}), next: null }, today, undefined,
-      { seesProcesses: false, processes: [] }))
-      .toEqual({ kind: "lastDay", date: "2026-11-30", confidential: true });
-  });
-
-  it("says nothing of a confidential termination to a reader the server sent none", () => {
-    expect(nameStatusOf({ ...active, confidentialTermination: undefined }, null, today)).toBeNull();
-  });
-
   it("says Back on the first working day after the request's own end, in the policy's colour", () => {
     // The request ends Fri 20 Nov: back Mon 23 Nov, not "Off until Fri 20 Nov".
     expect(nameStatusOf(active, { current: leave({ endDate: "2026-11-19", requestEndDate: "2026-11-20" }), next: null }, today))
@@ -121,28 +109,40 @@ describe("processStartsOf", () => {
   it("offers nothing without EDIT on the person's processes, whatever the profile right", () => {
     expect(processStartsOf({ menuStatus: "joining", isOwnProfile: false,
       capabilities: { "PEOPLE.PROFILE": ["VIEW", "EDIT", "MANAGE"], "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"] } }))
-      .toEqual({ preboarding: false, onboarding: false, offboarding: false });
+      .toEqual({ onboarding: false, offboarding: false });
   });
 
-  it("offers preboarding and onboarding to somebody joining", () => {
+  it("offers onboarding to somebody joining, and to a draft", () => {
     expect(processStartsOf({ menuStatus: "joining", isOwnProfile: false, capabilities: edit }))
-      .toEqual({ preboarding: true, onboarding: true, offboarding: false });
+      .toEqual({ onboarding: true, offboarding: false });
+    expect(processStartsOf({ menuStatus: "draft", isOwnProfile: false, capabilities: edit }))
+      .toEqual({ onboarding: true, offboarding: false });
   });
 
   it("offers offboarding only with a termination recorded", () => {
     expect(processStartsOf({ menuStatus: "active", isOwnProfile: false, capabilities: edit }).offboarding).toBe(false);
     expect(processStartsOf({ menuStatus: "active", isOwnProfile: false, capabilities: edit, terminationDate: "2026-12-31" }))
-      .toEqual({ preboarding: false, onboarding: true, offboarding: true });
+      .toEqual({ onboarding: true, offboarding: true });
   });
 
   it("still offers offboarding once the leaver is inactive, and nothing else", () => {
     expect(processStartsOf({ menuStatus: "inactive", isOwnProfile: false, capabilities: edit, terminationDate: "2026-11-01" }))
-      .toEqual({ preboarding: false, onboarding: false, offboarding: true });
+      .toEqual({ onboarding: false, offboarding: true });
+  });
+
+  it("does not offer a process of a type already running, and offers it again once that one ended", () => {
+    const leaver = { menuStatus: "active" as const, isOwnProfile: false, capabilities: edit, terminationDate: "2026-12-31" };
+    const line = (type: PersonProcessSummary["type"], status: PersonProcessSummary["status"]): PersonProcessSummary => ({
+      id: type + status, type, status, done: 0, total: 1, overdue: 0, startDate: null, lastDay: null, finishedOn: null,
+    });
+    expect(processStartsOf(leaver, [line("ONBOARDING", "IN_PROGRESS"), line("OFFBOARDING", "PLANNED")]))
+      .toEqual({ onboarding: false, offboarding: false });
+    expect(processStartsOf(leaver, [line("OFFBOARDING", "CANCELLED")])).toEqual({ onboarding: true, offboarding: true });
   });
 
   it("never offers anything on the own profile", () => {
     expect(processStartsOf({ menuStatus: "active", isOwnProfile: true, capabilities: edit, terminationDate: "2026-12-31" }))
-      .toEqual({ preboarding: false, onboarding: false, offboarding: false });
+      .toEqual({ onboarding: false, offboarding: false });
   });
 });
 

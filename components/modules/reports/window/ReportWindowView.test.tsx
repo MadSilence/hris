@@ -160,7 +160,9 @@ describe("ReportWindow", () => {
     const { unmount } = renderWindow({ quick: <button type="button">Split by department</button> });
     const quick = document.querySelector("[data-slot='report-quick']");
     expect(quick?.closest("[data-slot='report-window-header']")).not.toBeNull();
-    expect(quick).toHaveClass("hidden", "group-hover/header:block", "group-focus-within/header:block", "pointer-coarse:block");
+    expect(quick).toHaveClass("hidden", "group-hover/header:block", "group-has-[:focus-visible]/header:block", "pointer-coarse:block");
+    // The window focuses Edit as it opens; any focus would bring the chips out before anyone points at the header.
+    expect(quick).not.toHaveClass("group-focus-within/header:block");
     unmount();
     renderWindow({ quick: <button type="button">Split by department</button>, quickPinned: true });
     expect(document.querySelector("[data-slot='report-quick']")).not.toHaveClass("hidden");

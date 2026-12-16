@@ -15,11 +15,9 @@ import { pronounSelect } from "@/models/user/pronouns";
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
 
-/** "preboarding", "onboarding" or "offboarding" — the process a lifecycle notification is about (a `select` in the messages). */
-const processKind = (p: Record<string, unknown>): string => {
-  const type = typeof p.processType === "string" ? p.processType : "";
-  return type === "ONBOARDING" ? "onboarding" : type === "OFFBOARDING" ? "offboarding" : "preboarding";
-};
+/** "onboarding" or "offboarding" — the process a lifecycle notification is about (a `select` in the messages). */
+const processKind = (p: Record<string, unknown>): string =>
+  p.processType === "OFFBOARDING" ? "offboarding" : "onboarding";
 
 export type NotificationPresentation = {
   title: string;
@@ -131,6 +129,7 @@ const HELD_KINDS = new Set([
   "TIME_OFF_CANCELLATION_CONFIRM",
   "AUTOMATION_APPROVAL_APPROVE",
   "TASK_COMPLETE",
+  "TASK_CANCEL",
   "HUB_PAGE_UNPUBLISH",
   "HUB_PAGE_PUBLISH",
   "HUB_REMIND",
@@ -1185,17 +1184,11 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const joining = n.type === "TEAM_MEMBER_JOINING";
       const key = joining ? "teamMemberJoining" : "teamMemberLeaving";
       const today = str(p.when) === "TODAY";
-      // A confidential termination nobody announced is told after the last day.
-      const past = !joining && str(p.when) === "PAST";
       return {
-        title: past
-          ? t("presenter.teamMemberLeaving.pastTitle")
-          : t(`presenter.${key}.${today ? "todayTitle" : "title"}`),
+        title: t(`presenter.${key}.${today ? "todayTitle" : "title"}`),
         message: t(`presenter.${key}.message`, {
           person: str(p.personName) || t("fallback.APerson"),
           today: yesNo(today),
-          // Joining's words have no past; the extra argument is ignored there.
-          past: yesNo(past),
           date: sentenceDate(p.date, language),
         }),
         icon: UserGroupIcon,

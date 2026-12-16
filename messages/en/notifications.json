@@ -322,26 +322,26 @@
     },
     "taskDue": {
       "title": "A task is due",
-      "message": "\"{task}\" in {target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} is due today."
+      "message": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is due today."
     },
     "taskOverdue": {
       "title": "A task is overdue",
-      "message": "\"{task}\" in {target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} was due {hasDue, select, yes {{due}} other {three days ago}}.{hasAssignee, select, yes { {assignee} has not done it yet.} other {}}"
+      "message": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} was due {hasDue, select, yes {{due}} other {three days ago}}.{hasAssignee, select, yes { {assignee} has not done it yet.} other {}}"
     },
     "taskCommented": {
       "title": "A new comment",
-      "message": "{author} commented on \"{task}\" in {target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}}."
+      "message": "{author} commented on \"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}}."
     },
     "tasksAssigned": {
       "oneTitle": "A task for you",
       "title": "{count, plural, one {A task for you} other {Tasks for you}}",
-      "assigned": "\"{task}\" in {target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} is yours now.{hasDue, select, yes { It is due {due}.} other {}}",
-      "opened": "\"{task}\" in {target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} is ready: what it waited for is done.{hasDue, select, yes { It is due {due}.} other {}}",
-      "started": "{target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { The first is due {due}.} other {}}"
+      "assigned": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is yours now.{hasDue, select, yes { It is due {due}.} other {}}",
+      "opened": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is ready: what it waited for is done.{hasDue, select, yes { It is due {due}.} other {}}",
+      "started": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { The first is due {due}.} other {}}"
     },
     "stepFailed": {
-      "title": "A {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} step failed",
-      "message": "{target}'s {kind, select, onboarding {onboarding} offboarding {offboarding} other {preboarding}} stopped: a scheduled step could not be done, and what came after it was not started."
+      "title": "A {kind, select, offboarding {offboarding} other {onboarding}} step failed",
+      "message": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} stopped: a scheduled step could not be done, and what came after it was not started."
     },
     "automationTask": {
       "title": "A task for you",
@@ -364,7 +364,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -509,12 +509,11 @@
     "teamMemberLeaving": {
       "title": "Somebody leaves your team",
       "todayTitle": "A last day today",
-      "pastTitle": "Somebody left your team",
-      "message": "{today, select, yes {Today is {person}’s last working day.} other {{past, select, yes {{person}’s last working day was {date}.} other {{person}’s last working day is {date}.}}}}"
+      "message": "{today, select, yes {Today is {person}’s last working day.} other {{person}’s last working day is {date}.}}"
     },
     "processCompleted": {
       "title": "{kind, select, offboarding {Offboarding finished} other {Onboarding finished}}",
-      "message": "{target}’s {kind, select, offboarding {offboarding} other {onboarding}} is complete."
+      "message": "{target}’s {kind, select, offboarding {offboarding} other {onboarding}} is finished."
     },
     "carryoverExpiring": {
       "title": "Carried-over days expire soon",

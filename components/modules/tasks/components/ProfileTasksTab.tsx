@@ -17,6 +17,7 @@ import { TaskBoardSkeleton } from "./TaskBoard";
 import { firstNameOf } from "./TaskPieces";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
 import { displayName, givenName } from "@/models/user/personName";
+import { canBeInvited } from "@/models/user/status";
 
 export const BarActions: React.FC<{ onCompleted: () => void; onAdd?: () => void }> = ({ onCompleted, onAdd }) => {
   const t = useTranslations("tasks");
@@ -58,6 +59,8 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
     ? { id: viewer.id, name: displayName(viewer), firstName: givenName(viewer), avatarUrl: viewer.avatarUrl }
     : null;
   const subject: AddTaskPerson | null = person ? { id: userId, name: personName, firstName: givenName(person), avatarUrl: person.avatarUrl } : null;
+  // Nobody has set a password yet, so the person's own tasks wait on their link page.
+  const linkPage = person && canBeInvited(person.accountStatus) ? { pronouns: person.pronouns } : undefined;
 
   if (showCompleted) {
     return (
@@ -99,7 +102,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
       {data && data.processes.length > 0 && (
         <div className="mb-[18px] flex flex-wrap gap-x-2.5 gap-y-2">
           {data.processes.map((process) => (
-            <ProcessLine key={process.id} process={process} />
+            <ProcessLine key={process.id} process={process} linkPage={linkPage} />
           ))}
         </div>
       )}

@@ -41,7 +41,7 @@ const FILLABLE_KEY: Record<
   "sys:office": "office",
   "sys:legal_entity": "legalEntity",
   "sys:department": "department",
-  // Offered to wait for, not to watch change: preboarding can wait for a
+  // Offered to wait for, not to watch change: an onboarding can wait for a
   // newcomer's birthday before HR's payroll step.
   "sys:date_of_birth": "dateOfBirth",
 };

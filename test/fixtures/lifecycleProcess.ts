@@ -1,0 +1,92 @@
+import type { Process, ProcessSummary, Task, TemplateSummary } from "@/models/lifecycle";
+
+/** One open to-do of Anna's onboarding, done by Peter; override what the test is about. */
+export const aTask = (over: Partial<Task> = {}): Task => ({
+  id: "t1",
+  kind: "TODO",
+  title: "Order a laptop",
+  description: null,
+  status: "OPEN",
+  dueKind: "OFFSET",
+  dueDate: "2999-01-01",
+  dueReached: false,
+  subject: { id: "anna", name: "Anna Miller" },
+  assigneeKind: "ONBOARDING_MANAGER",
+  assignee: { id: "peter", name: "Peter Clark" },
+  processId: "proc1",
+  processType: "ONBOARDING",
+  fields: null,
+  category: null,
+  completedAt: null,
+  waitingFor: [],
+  materials: [],
+  commentCount: 0,
+  source: "ONBOARDING",
+  canComplete: false,
+  canMoveDue: true,
+  ...over,
+});
+
+/** Anna's onboarding, running, editable by the reader; override what the test is about. */
+export const aProcess = (over: Partial<Process> = {}): Process => ({
+  id: "proc1",
+  type: "ONBOARDING",
+  status: "IN_PROGRESS",
+  target: { id: "anna", name: "Anna Miller" },
+  manager: { id: "peter", name: "Peter Clark" },
+  mentor: null,
+  templateName: "Standard onboarding",
+  templateVersion: 1,
+  anchorDate: "2999-01-01",
+  anchorDrift: null,
+  capabilities: { canEdit: true, canMoveDue: true, canReassign: true },
+  tasks: [aTask()],
+  closedAt: null,
+  createdAt: "2026-12-01T10:00:00Z",
+  link: null,
+  ...over,
+});
+
+/** Anna's onboarding as the Lifecycle page's card reads it; override what the test is about. */
+export const aProcessSummary = (over: Partial<ProcessSummary> = {}): ProcessSummary => ({
+  id: "proc1",
+  type: "ONBOARDING",
+  status: "IN_PROGRESS",
+  target: { id: "anna", name: "Anna Miller" },
+  manager: { id: "peter", name: "Peter Clark" },
+  templateName: "Standard onboarding",
+  anchorDate: "2026-12-07",
+  taskCount: 12,
+  openTaskCount: 8,
+  overdueTaskCount: 0,
+  closedAt: null,
+  createdAt: "2026-12-01T10:00:00Z",
+  doneTaskCount: 4,
+  mentor: null,
+  targetJob: "Product designer",
+  targetTeam: "Design",
+  managedByMe: false,
+  mine: false,
+  myNextTask: null,
+  ...over,
+});
+
+/** The company's Standard onboarding as the Templates tab lists it, used by two running processes. */
+export const aTemplateSummary = (over: Partial<TemplateSummary> = {}): TemplateSummary => ({
+  id: "tpl1",
+  type: "ONBOARDING",
+  name: "Standard onboarding",
+  description: "The first month for any new teammate.",
+  taskCount: 8,
+  archivedAt: null,
+  updatedAt: "2026-12-09T10:00:00",
+  hasProblems: false,
+  dayOffsets: [-10, 0, 30],
+  draftCount: 0,
+  readyMade: false,
+  ongoingCount: 2,
+  finishedCount: 0,
+  deletable: false,
+  assignees: [{ kind: "TARGET", userId: null, name: null }, { kind: "ONBOARDING_MANAGER", userId: null, name: null }],
+  ...over,
+});

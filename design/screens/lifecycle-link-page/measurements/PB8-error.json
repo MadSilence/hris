@@ -1,0 +1,107 @@
+{
+ "title": "Error",
+ "els": [
+  {
+   "sel": "div.ai-app",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "#F7F7F8 (--gray-50)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xlg",
+   "x": 255,
+   "y": 40,
+   "w": 98,
+   "h": 36,
+   "text": "Acme",
+   "font": "Inter Tight 18px/24px 600",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div > span.lc-xlg > span.lc-xlt",
+   "x": 255,
+   "y": 40,
+   "w": 36,
+   "h": 36,
+   "text": "A",
+   "font": "Inter Tight 18px/24px 700",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.lc-xb > div > svg",
+   "x": 735,
+   "y": 405,
+   "w": 240,
+   "h": 150,
+   "icon": true,
+   "iconName": "illustration",
+   "color": "#6E1630 (--wine-700, --accent-base)",
+   "stroke": "3"
+  },
+  {
+   "sel": "div.lc-xb > div > b",
+   "x": 714,
+   "y": 575,
+   "w": 281,
+   "h": 30,
+   "text": "We couldn\u2019t load this page",
+   "font": "Inter Tight 22px/30px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 719,
+   "y": 613,
+   "w": 271,
+   "h": 22,
+   "text": "Nothing is lost. Try again in a moment.",
+   "font": "Inter 15px/22px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xbtn",
+   "x": 797,
+   "y": 659,
+   "w": 116,
+   "h": 48,
+   "text": "Try again",
+   "font": "Inter 16px/24px 600",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "999px",
+   "padding": "0px 22px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div.lc-xmw",
+   "x": 0,
+   "y": 1070,
+   "w": 1710,
+   "h": 20,
+   "text": "Made with",
+   "font": "Inter 12px/20px 400",
+   "color": "#76767C",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.lc-xb > div.lc-xmw > img",
+   "x": 865,
+   "y": 1073,
+   "w": 48,
+   "h": 14
+  }
+ ]
+}

@@ -33,6 +33,16 @@
   "sendAForm": "Send a form",
   "addForm": "Add form",
   "untitled": "Untitled form",
+  "preview": {
+    "showAll": "Show all {count} questions",
+    "showLess": "Show less",
+    "noQuestions": "This form has no questions yet.",
+    "editCopy": "Edit a copy",
+    "editOwn": "Edit form",
+    "copyHint": "{place, select, AUTOMATION {Opens in a new tab. Only this flow uses the copy.} other {Opens in a new tab. Only this template uses the copy.}}",
+    "ownHint": "{place, select, AUTOMATION {This flow’s own copy. Opens in a new tab.} other {This template’s own copy. Opens in a new tab.}}",
+    "formHint": "Opens in a new tab."
+  },
   "noAccess": {
     "title": "Not available to you",
     "description": "Ask an admin of your company for access."

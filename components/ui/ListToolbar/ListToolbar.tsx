@@ -11,7 +11,13 @@ export const ListToolbar: React.FC<{
   /** The filter control, if this list has one. Only the People table does. */
   filter?: React.ReactNode;
   /** Omit entirely for a list whose records cannot be archived. */
-  archived?: { count: number; showing: boolean; onChange: (showArchived: boolean) => void };
+  archived?: {
+    count: number;
+    showing: boolean;
+    onChange: (showArchived: boolean) => void;
+    label?: string;
+    icon?: React.ComponentProps<typeof ArchivedToggle>["icon"];
+  };
   /** Export, column pickers, anything that is not the primary action. */
   secondary?: React.ReactNode;
   /** The `+ Add Thing` button. Always last. */
@@ -34,6 +40,8 @@ export const ListToolbar: React.FC<{
           count={archived.count}
           showingArchived={archived.showing}
           onChange={archived.onChange}
+          label={archived.label}
+          icon={archived.icon}
         />
       )}
       {secondary}

@@ -34,7 +34,7 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   // Accepting an invitation: the person has no session yet, and one belonging to whoever else is
   // signed in on this browser must not travel with it.
   "/auth/invite/",
-  // The preboarding page: somebody with no account, holding a link. Same reason.
+  // The joiner's link page: somebody with no account, holding a link. Same reason.
   "/public/preboarding/",
   // A published report snapshot: whoever holds the link, signed in or not. The token is the credential,
   // and a session belonging to whoever is signed in on this browser has nothing to do with it.

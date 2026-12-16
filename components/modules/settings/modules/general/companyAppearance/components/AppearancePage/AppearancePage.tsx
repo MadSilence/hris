@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Banner } from "@/components/desact/alert";
@@ -129,7 +129,11 @@ export function AppearancePage({
       setPickerOpen(true);
       return;
     }
-    if (!dirty) return;
+    if (!dirty) {
+      // Save is never disabled: pressed with nothing to save, it answers with the settled line.
+      setJustSaved(false);
+      return;
+    }
     holdingRef.current = true;
     setHolding(true);
     const [saved] = await Promise.all([
@@ -165,7 +169,8 @@ export function AppearancePage({
 
   const busy = saving || holding;
   const status = (() => {
-    if (busy) return <span className="whitespace-nowrap text-tertiary">{t("status.saving")}</span>;
+    // "Saving…" is read inside the button; a second copy beside it would say it twice.
+    if (busy) return null;
     if (saveError && dirty) {
       return (
         <span role="alert" className="flex items-start gap-1.5 text-status-declined-text">
@@ -188,7 +193,7 @@ export function AppearancePage({
     if (justSaved) {
       return (
         <span className="flex items-center gap-1.5 text-status-approved-text">
-          <Icon icon={CheckmarkCircle02Icon} size="sm" className="shrink-0 text-status-approved-icon" />
+          <Icon icon={Tick02Icon} size="sm" className="shrink-0 text-status-approved-icon" />
           <span>{t("status.justSaved", { company: companyName })}</span>
         </span>
       );

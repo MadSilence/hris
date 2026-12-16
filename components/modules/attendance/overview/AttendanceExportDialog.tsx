@@ -99,8 +99,9 @@ export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period,
       <DialogContent hideClose size="lg" className="gap-5 px-8 py-7">
         <DialogHeader className="gap-1 pr-0">
           <DialogTitle>{t("export.title")}</DialogTitle>
-          <DialogDescription className="text-body text-secondary">
-            {preview.data ? subtitle : <Skeleton className="h-5 w-64" />}
+          {/* A div, not the description's own paragraph: the skeleton shown while it loads is a block. */}
+          <DialogDescription asChild className="text-body text-secondary">
+            <div>{preview.data ? subtitle : <Skeleton className="h-5 w-64" />}</div>
           </DialogDescription>
         </DialogHeader>
 

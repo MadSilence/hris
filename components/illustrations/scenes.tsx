@@ -3,11 +3,16 @@
  * `assets/illustrations/*.svg` by `generate.mjs` beside this file — regenerate rather than edit by hand. The
  * provenance manifests the files carry are left out of the bundle; the package keeps them.
  *
- * One object in Ink, exactly one ring in the accent (`currentColor`), gray support lines, one baseline; every
- * colour is a CSS variable, so the same scene works on any accent and in the dark theme. `onboarding-on-wine` is
- * the one drawn for a Wine or Ink background.
+ * One object in Ink, exactly one ring in the accent (`currentColor`), gray support lines; a baseline only where the
+ * ground is part of the drawing (a chart's axis, a pot, a pin, a bin, a launch pad), so a scene's bottom edge is not
+ * a shared line to align to. Every colour is a CSS variable, so the same scene works on any accent and in the dark
+ * theme. `onboarding-on-wine` is the one drawn for a Wine or Ink background.
+ *
+ * A scene with ids of its own (a clip path) is a function of a per-instance prefix, so two copies never share an id.
  */
 import * as React from "react";
+
+const localUrl = (uid: string, id: string) => "url(#" + uid + "-" + id + ")";
 
 export const SCENES = {
   "all-approved-l": (
@@ -19,7 +24,6 @@ export const SCENES = {
   ),
   "all-approved": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="72" r="38" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ring" d="M102 74 L115 87 L140 60" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M58 46 L68 52 M54 84 H66 M180 44 L170 52 M186 84 H174 M120 14 V22" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -27,7 +31,6 @@ export const SCENES = {
   ),
   "all-caught-up": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M50 90 V116 Q50 122 56 122 H184 Q190 122 190 116 V90 Q190 84 188 80 L172 44 Q170 40 165 40 H75 Q70 40 68 44 L52 80 Q50 84 50 90 Z M50 84 H88 Q92 84 94 88 L98 96 Q100 100 104 100 H136 Q140 100 142 96 L146 88 Q148 84 152 84 H190" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="68" r="18" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ring" d="M112 69 L118 75 L128 63" strokeWidth="5" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -43,7 +46,6 @@ export const SCENES = {
   ),
   "announcements": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <g transform="rotate(-14 110 80)">
       <rect data-role="ink" x="54" y="60" width="34" height="32" rx="10" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M88 67 Q88 63 92 62 L134 42 A8 8 0 0 1 145 49 V103 A8 8 0 0 1 134 110 L92 90 Q88 89 88 85" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -54,7 +56,6 @@ export const SCENES = {
   ),
   "archive": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g transform="rotate(-10 58 64)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
       <rect data-role="ink" x="58" y="38" width="124" height="26" rx="8" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }}/>
       <path data-role="support" d="M84 51 H100" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }}/>
@@ -72,7 +73,6 @@ export const SCENES = {
   ),
   "attendance": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="120" cy="72" r="46" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M158 72 H152 M120 110 V104 M82 72 H88" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M120 72 V54 M120 72 L134 80" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -81,7 +81,6 @@ export const SCENES = {
   ),
   "automations": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M60 66 H80 M54 82 H70" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M129.1 60 L129.9 27 Q130 21 126.9 26.1 L97.1 75.9 Q94 81 100 81 H115 Q121 81 120.4 86.9 L116.6 124 Q116 130 119.3 125.1 L155.7 71 Q159 66 153 66 H135 Q129 66 129.1 60 Z" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="184" cy="46" r="15" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -89,7 +88,6 @@ export const SCENES = {
   ),
   "benefits": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="78" y="58" width="84" height="70" rx="16" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="94" r="14" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M120 54 C110 36 94 34 94 46 C94 56 110 56 120 54 C130 36 146 34 146 46 C146 56 130 56 120 54 Z" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -97,7 +95,6 @@ export const SCENES = {
   ),
   "calendar": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="64" y="24" width="112" height="104" rx="12" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M64 52 H176 M92 14 V32 M148 14 V32" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M84 74 H88 M108 74 H112 M132 74 H136 M84 102 H88 M108 102 H112" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -112,17 +109,18 @@ export const SCENES = {
   ),
   "career": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M52 128 H82 Q88 128 88 122 V110 Q88 104 94 104 H114 Q120 104 120 98 V86 Q120 80 126 80 H146 Q152 80 152 74 V62 Q152 56 158 56 H188" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="170" cy="36" r="11" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M64 84 L84 64 M74 62 H85 V73" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
     </>
   ),
-  "celebrations": (
+  "celebrations": (uid: string) => (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      <clipPath id={`${uid}-cone`}>
+      <path d="M62 118 L85 70 Q90 60 98 67 L116 85 Q123 93 114 97 L67 123 Q56 129 62 118 Z"/>
+      </clipPath>
+      <path clipPath={localUrl(uid, "cone")} data-role="support" d="M74 102 L94 118 M84 82 L106 100" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M62 118 L85 70 Q90 60 98 67 L116 85 Q123 93 114 97 L67 123 Q56 129 62 118 Z" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
-      <path data-role="support" d="M74 102 L94 118 M84 82 L106 100" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M112 52 L116 34 M134 70 L152 64 M128 48 L140 36 M176 82 C184 74 178 66 190 60 M100 36 C96 28 104 22 98 14" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <circle cx="176" cy="46" r="4" style={{ fill: "var(--illustration-support)" }} data-role="support-fill"/>
       <circle cx="150" cy="96" r="4" style={{ fill: "var(--illustration-support)" }} data-role="support-fill"/>
@@ -157,7 +155,6 @@ export const SCENES = {
   ),
   "documents": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="100" y="16" width="76" height="104" rx="10" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="76" y="24" width="76" height="104" rx="10" style={{ fill: "var(--illustration-knockout)", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M92 50 H136 M92 66 H136 M92 82 H120" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -166,7 +163,6 @@ export const SCENES = {
   ),
   "equipment": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="66" y="30" width="108" height="74" rx="8" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M48 118 H192" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="67" r="13" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -182,7 +178,6 @@ export const SCENES = {
   ),
   "forms": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="66" y="24" width="108" height="108" rx="14" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="24" r="11" stroke="currentColor" style={{ fill: "var(--illustration-knockout)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <rect x="84" y="52" width="18" height="18" rx="5" style={{ fill: "var(--illustration-ink)" }} data-role="ink-fill"/>
@@ -194,7 +189,6 @@ export const SCENES = {
   ),
   "goals-and-growth": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="108" cy="76" r="48" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="support" cx="108" cy="76" r="29" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="108" cy="76" r="10" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -204,7 +198,6 @@ export const SCENES = {
   ),
   "hiring": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="112" cy="70" r="44" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M144 102 L176 130" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="112" cy="60" r="12" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -219,7 +212,6 @@ export const SCENES = {
   ),
   "history": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M96 52 V128 M118 34 H160" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="96" cy="34" r="10" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="support" strokeWidth="4" style={{ stroke: "var(--illustration-support)" }} strokeLinecap="round" strokeLinejoin="round">
@@ -231,7 +223,6 @@ export const SCENES = {
   ),
   "integrations": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="74" cy="76" r="24" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M113 63 L127 77 M127 63 L113 77" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="140" y="46" width="50" height="50" rx="15" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -239,7 +230,6 @@ export const SCENES = {
   ),
   "job-families": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M120 46 V60 M64 60 H176 M64 60 V76 M120 60 V76 M176 60 V76" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="32" r="12" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="ink" strokeWidth="7" style={{ stroke: "var(--illustration-ink)" }} strokeLinecap="round" strokeLinejoin="round">
@@ -252,14 +242,12 @@ export const SCENES = {
   ),
   "learning": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M120 58 C102 48 74 48 56 54 V124 C74 118 102 118 120 128 C138 118 166 118 184 124 V54 C166 48 138 48 120 58 V128" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="28" r="12" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
     </>
   ),
   "legal-entity": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M54 128 H186" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M70 52 Q60 52 69 47 L113 24 Q120 20 127 24 L171 47 Q180 52 170 52 Z M80 62 V110 M106 62 V110 M134 62 V110 M160 62 V110 M62 118 H178" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="40" r="7" strokeWidth="5" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -273,7 +261,6 @@ export const SCENES = {
   ),
   "no-match": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="support" strokeWidth="4" strokeDasharray="5 7" style={{ stroke: "var(--illustration-support)" }} strokeLinecap="round" strokeLinejoin="round">
       <circle cx="40" cy="58" r="8"/>
       <circle cx="200" cy="58" r="8"/>
@@ -292,7 +279,6 @@ export const SCENES = {
   ),
   "no-results": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="34" y="34" width="96" height="18" rx="9" strokeDasharray="6 8" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="34" y="66" width="96" height="18" rx="9" strokeDasharray="6 8" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="34" y="98" width="72" height="18" rx="9" strokeDasharray="6 8" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -303,7 +289,6 @@ export const SCENES = {
   ),
   "nomination": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="ring" strokeWidth="7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="66" cy="66" r="14"/>
       <path d="M44 126 A22 22 0 0 1 88 126"/>
@@ -319,7 +304,6 @@ export const SCENES = {
   ),
   "notes": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="70" y="22" width="100" height="108" rx="10" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="92" cy="50" r="6" stroke="currentColor" style={{ fill: "none" }} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M108 50 H150 M88 74 H150 M88 96 H134" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -327,7 +311,6 @@ export const SCENES = {
   ),
   "notifications": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M70 56 Q62 68 68 82 M170 56 Q178 68 172 82" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M120 40 V32 M88 100 V72 A32 32 0 0 1 152 72 V100 Q152 104 156 106 Q160 110 154 110 H86 Q80 110 84 106 Q88 104 88 100 Z" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="122" r="8" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -335,7 +318,6 @@ export const SCENES = {
   ),
   "offboarding": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="48" y="20" width="60" height="96" rx="10" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle cx="66" cy="70" r="4" style={{ fill: "var(--illustration-ink)" }} data-role="ink-fill"/>
       <rect data-role="support" x="42" y="124" width="72" height="6" rx="3" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -362,7 +344,6 @@ export const SCENES = {
   ),
   "onboarding": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="132" y="20" width="60" height="96" rx="10" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle cx="174" cy="70" r="4" style={{ fill: "var(--illustration-ink)" }} data-role="ink-fill"/>
       <rect data-role="support" x="126" y="124" width="72" height="6" rx="3" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -373,7 +354,6 @@ export const SCENES = {
   ),
   "payroll": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support-light" x="50" y="30" width="150" height="66" rx="8" transform="rotate(-9 125 63)" style={{ fill: "none", stroke: "var(--illustration-support-light)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="40" y="54" width="150" height="66" rx="8" style={{ fill: "var(--illustration-knockout)", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="52" y="66" width="126" height="42" rx="4" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -397,7 +377,6 @@ export const SCENES = {
   ),
   "people": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="ink" strokeWidth="7" style={{ stroke: "var(--illustration-ink)" }} strokeLinecap="round" strokeLinejoin="round">
       <circle cx="82" cy="54" r="13"/>
       <path d="M60 116 A22 22 0 0 1 104 116"/>
@@ -412,14 +391,12 @@ export const SCENES = {
   ),
   "policies": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M116 20 Q120 18 124 20 L162 34 Q168 36 168 42 V72 C168 100 148 116 124 126 Q120 128 116 126 C92 116 72 100 72 72 V42 Q72 36 78 34 Z" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="72" r="14" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
     </>
   ),
   "requests": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="48" y="12" width="76" height="98" rx="10" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="knockout" d="M150 94 V58 Q150 54 147 51 L121 25 Q118 22 114 22 H86 Q72 22 72 36 V114 Q72 128 86 128 H114 L150 94 Z" style={{ fill: "var(--illustration-knockout)", stroke: "none" }}/>
       <path data-role="ink" d="M150 94 V58 Q150 54 147 51 L121 25 Q118 22 114 22 H86 Q72 22 72 36 V114 Q72 128 86 128 H114" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -431,7 +408,6 @@ export const SCENES = {
   ),
   "review-cycle": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="support" cx="120" cy="74" r="44" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M158 68 L164 76 L170 68 M70 80 L76 72 L82 80" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g data-role="ink" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "var(--illustration-knockout)" }} strokeLinecap="round" strokeLinejoin="round">
@@ -455,7 +431,6 @@ export const SCENES = {
   ),
   "reviews-and-one-on-ones": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="70" cy="62" r="18" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M46 126 A24 24 0 0 1 94 126" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="170" cy="68" r="18" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -472,7 +447,6 @@ export const SCENES = {
   ),
   "saved": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round"/>
       <path data-role="ink" d="M94 26 H142 A8 8 0 0 1 150 34 V119 Q150 127 143.5 122.5 L123.0 105 Q118.0 102 113.0 105 L92.5 122.5 Q86 127 86 119 V34 A8 8 0 0 1 94 26 Z" style={{ fill: "var(--illustration-knockout)", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M102 52 H130 M102 66 H122" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round"/>
       <circle data-role="knockout" cx="153" cy="25" r="18" style={{ fill: "var(--illustration-knockout)", stroke: "none" }}/>
@@ -481,7 +455,6 @@ export const SCENES = {
   ),
   "sick-day": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M44 84 V128 M196 100 V128 M44 112 H196" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="56" y="78" width="40" height="22" rx="10" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="76" cy="68" r="14" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -490,7 +463,6 @@ export const SCENES = {
   ),
   "signing": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="62" y="20" width="84" height="110" rx="10" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M78 46 H130 M78 62 H130" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M78 100 C86 86 94 82 96 94 C98 104 104 98 108 94" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -501,7 +473,6 @@ export const SCENES = {
   ),
   "something-broke": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M100 18 A46 46 0 0 0 100 110" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ring" d="M142 34 A46 46 0 0 1 140 126" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M121 44 L114 62 L128 74 L119 96" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -509,7 +480,6 @@ export const SCENES = {
   ),
   "surveys": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M56 26 H184 A10 10 0 0 1 194 36 V88 A10 10 0 0 1 184 98 H96 L79 114 Q72 120 72 111 V98 H56 A10 10 0 0 1 46 88 V36 A10 10 0 0 1 56 26 Z" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="support" cx="92" cy="62" r="10" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="support" cx="120" cy="62" r="10" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -518,7 +488,6 @@ export const SCENES = {
   ),
   "tasks": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="84" cy="30" r="15" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ring" d="M78 31 L82 35 L89 26" strokeWidth="5" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support-light" d="M110 30 H168" strokeWidth="4" style={{ stroke: "var(--illustration-support-light)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -531,7 +500,6 @@ export const SCENES = {
   ),
   "team-and-org": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M120 58 V76 M68 76 H172 M68 76 V89 M172 76 V89 M120 76 V89" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="120" cy="34" r="16" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="68" cy="114" r="16" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
@@ -541,7 +509,6 @@ export const SCENES = {
   ),
   "templates": (
     <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="support" x="88" y="22" width="96" height="88" rx="10" strokeWidth="4" style={{ stroke: "var(--illustration-support)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <rect data-role="ink" x="64" y="38" width="96" height="88" rx="10" strokeWidth="7" style={{ stroke: "var(--illustration-ink)", fill: "var(--illustration-knockout)" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="88" cy="62" r="8" strokeWidth="7" stroke="currentColor" style={{ fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
@@ -553,7 +520,6 @@ export const SCENES = {
   ),
   "time-off-l": (
     <>
-      <path data-role="baseline" d="M30 136 H210" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ring" d="M70 110 A50 50 0 0 1 170 110" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M40 110 H200" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M120 30 V46 M64 54 L75 65 M176 54 L165 65" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
@@ -577,7 +543,6 @@ export const SCENES = {
       <path data-role="ring" d="M70 110 A50 50 0 0 1 170 110" stroke="currentColor" style={{ fill: "none" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="ink" d="M40 110 H200" style={{ fill: "none", stroke: "var(--illustration-ink)" }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
       <path data-role="support" d="M120 30 V46 M64 54 L75 65 M176 54 L165 65" style={{ fill: "none", stroke: "var(--illustration-support)" }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-      <path data-role="baseline" d="M84 128 H156" style={{ fill: "none", stroke: "var(--illustration-baseline)" }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
     </>
   ),
   "trash": (
@@ -601,7 +566,7 @@ export const SCENES = {
       </g>
     </>
   ),
-} satisfies Record<string, React.ReactElement>;
+} satisfies Record<string, React.ReactElement | ((uid: string) => React.ReactElement)>;
 
 export type Scene = keyof typeof SCENES;
 

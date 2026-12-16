@@ -3,8 +3,8 @@ import { startsAhead } from "./ProcessesWidget";
 describe("ProcessesWidget — when a row says \"starts\"", () => {
   const today = "2026-12-02";
 
-  it("says it for a preboarding whose first day is ahead", () => {
-    expect(startsAhead({ type: "PREBOARDING", anchorDate: "2026-12-14" }, today)).toBe(true);
+  it("says it for an onboarding whose first day is ahead", () => {
+    expect(startsAhead({ type: "ONBOARDING", anchorDate: "2026-12-14" }, today)).toBe(true);
   });
 
   // Guards "Offboarding · starts 18 Dec" for an offboarding whose last day was 18 Dec.
@@ -13,6 +13,6 @@ describe("ProcessesWidget — when a row says \"starts\"", () => {
   });
 
   it("does not say it once the day has come", () => {
-    expect(startsAhead({ type: "PREBOARDING", anchorDate: today }, today)).toBe(false);
+    expect(startsAhead({ type: "ONBOARDING", anchorDate: today }, today)).toBe(false);
   });
 });

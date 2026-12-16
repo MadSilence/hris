@@ -1,0 +1,756 @@
+# Words — lifecycle-home-block
+
+Every string on each frame, top to bottom, as drawn (English, sentence case). The sidebar is left out. Sample names and dates are data, not copy. Approved strings are reused word for word.
+
+## HP-1-home-onboarding
+
+- My profile
+- AM
+- Wednesday, 9 December
+- Good afternoon, Anna
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Your onboarding
+- Week 1
+- Next for you
+- All your tasks
+- Started Monday, 7 December
+- Read the security policy
+- by Thu 10 Dec
+- 4 of 12 done
+- Meet the team
+- by Fri 11 Dec
+- Peter Clark, your onboarding manager
+- Welcome survey
+- by Mon 14 Dec
+- PC
+- Waiting on you
+- Time off
+- Dec
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- LN
+- Lena Novak
+- days to vacation
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- RJ
+- Rūta from Design is out on 12 Nov too
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- All documents
+- Ana
+- · joins
+- My team
+- Everyone
+- Calendar
+- JK
+- 14 Nov
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Jonas
+- · birthday
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Review Q4 goals
+- Overdue
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## HP-2-home-offboarding
+
+- My profile
+- MW
+- Monday, 21 December
+- Good afternoon, Mark
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Before you leave
+- 10 days to go
+- Next for you
+- All your tasks
+- Your last day is Thursday, 31 December
+- Hand over your work
+- by Thu 24 Dec
+- 2 of 5 done
+- Exit survey
+- by Wed 30 Dec
+- John Davis, your offboarding manager
+- Return your laptop and badge
+- Thu 31 Dec
+- JD
+- Waiting on you
+- Time off
+- Dec
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- LN
+- Lena Novak
+- days to vacation
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- RJ
+- Rūta from Design is out on 12 Nov too
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- All documents
+- Ana
+- · joins
+- My team
+- Everyone
+- Calendar
+- JK
+- 14 Nov
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Jonas
+- · birthday
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Review Q4 goals
+- Overdue
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## HP-3-home-all-mine-done
+
+- My profile
+- AM
+- Wednesday, 9 December
+- Good afternoon, Anna
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Your onboarding
+- Week 1
+- Next for you
+- All your tasks
+- Started Monday, 7 December
+- You’re all set for now
+- 9 of 12 done
+- Everything on your list is done. New tasks show up here.
+- Peter Clark, your onboarding manager
+- PC
+- Dec
+- Waiting on you
+- Time off
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- days to vacation
+- LN
+- Lena Novak
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- Rūta from Design is out on 12 Nov too
+- RJ
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- My team
+- Everyone
+- All documents
+- Ana
+- · joins
+- Calendar
+- JK
+- 14 Nov
+- Jonas
+- · birthday
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Overdue
+- Review Q4 goals
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## HP-4-home-long
+
+- My profile
+- AM
+- Wednesday, 9 December
+- Good afternoon, Anna
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Your onboarding
+- Week 1
+- Next for you
+- All your tasks
+- Started Monday, 7 December
+- Read the information security and acceptable use policy for laptops
+- by Thu 10 Dec
+- 4 of 12 done
+- Meet the customer success team and the account managers in Berlin
+- by Fri 11 Dec
+- Welcome survey
+- by Mon 14 Dec
+- PC
+- Alexandra Montgomery-Whitfield, your onboarding manager
+- Waiting on you
+- Time off
+- Dec
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- LN
+- Lena Novak
+- days to vacation
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- RJ
+- Rūta from Design is out on 12 Nov too
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- All documents
+- Ana
+- · joins
+- My team
+- Everyone
+- Calendar
+- JK
+- 14 Nov
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Jonas
+- · birthday
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Review Q4 goals
+- Overdue
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## HP-5-home-loading
+
+- My profile
+- AM
+- Wednesday, 9 December
+- Good afternoon, Anna
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Waiting on you
+- Time off
+- Dec
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- LN
+- Lena Novak
+- days to vacation
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- RJ
+- Rūta from Design is out on 12 Nov too
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- All documents
+- Ana
+- · joins
+- My team
+- Everyone
+- Calendar
+- JK
+- 14 Nov
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Jonas
+- · birthday
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Review Q4 goals
+- Overdue
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## MN-4-home-mentor
+
+- My profile
+- AM
+- Wednesday, 9 December
+- Good afternoon, Anna
+- Request time off
+- ✦
+- Ask, search or tell noddo what to do
+- Your onboarding
+- Week 1
+- Next for you
+- All your tasks
+- Started Monday, 7 December
+- Read the security policy
+- by Thu 10 Dec
+- 4 of 12 done
+- Meet the team
+- by Fri 11 Dec
+- Peter Clark, your onboarding manager
+- PC
+- Welcome survey
+- by Mon 14 Dec
+- Emma Brown, your mentor
+- EB
+- Waiting on you
+- Time off
+- Dec
+- Inbox
+- My time off
+- Next time off
+- 4
+- 14.5
+- 1 of 3
+- 24
+- vacation days
+- LN
+- Lena Novak
+- days to vacation
+- 2h ago
+- wants 3 days of vacation
+- Personal
+- days left
+- 2
+- Thu 12 → Sat 14 Nov
+- Sick leave
+- No limit
+- This week
+- RJ
+- Rūta from Design is out on 12 Nov too
+- +2
+- 21–23 Dec
+- Pending
+- MK
+- Marta’s birthday is today
+- Decline
+- Approve
+- Skip
+- Later this week
+- TP
+- Tomas
+- · 5 years
+- 12 Nov
+- To sign
+- AS
+- 13 Nov
+- Who’s out
+- All documents
+- Ana
+- · joins
+- My team
+- Everyone
+- Calendar
+- JK
+- 14 Nov
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Jonas
+- · birthday
+- 9
+- 10
+- 11
+- 12
+- 13
+- pending
+- Rūta · vacation
+- Next due Fri 13 Nov
+- Lena · vacation
+- My tasks
+- See all
+- Marius · parental leave, back 4 Jan
+- MV
+- Today
+- Set up Ana’s laptop
+- Book the welcome lunch
+- 10:00
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Review Q4 goals
+- Overdue
+- Offboarding · Eglė M.
+- Reviews
+- Processes
+- 3
+- Automations
+- All
+- 128
+- Ana Silva
+- runs this week
+- Onboarding
+- 4/12
+- 4 open · 1 overdue · 6 done this week
+- 1 failed today
+- Eglė Mockutė
+- Time off approval: the approver has left.
+- EM
+- Offboarding · 1 overdue
+- 5/9
+- Fix it
+- Karolis Budrys
+- KB
+- Preboarding · starts 16 Nov
+- 2/8
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+

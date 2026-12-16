@@ -1,6 +1,6 @@
 /**
  * Who is signing, and by what right (documents-signing): a person signed in to the company, a guest holding the link
- * from their email, or a new joiner holding their preboarding page's token. Every signing call is made for one.
+ * from their email, or a new joiner holding their link page's token. Every signing call is made for one.
  */
 export type SigningParty =
   | { kind: "member"; envelopeId: string }

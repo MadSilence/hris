@@ -19,7 +19,7 @@ export const NEXT_LEAVE_DAYS = 14;
  */
 export type NameStatus =
   | { kind: "starts"; date: string }
-  | { kind: "lastDay"; date: string; confidential?: boolean }
+  | { kind: "lastDay"; date: string }
   | { kind: "onboarding"; done: number; total: number }
   | { kind: "back"; date: string; policy: string | null; color: string | null }
   | { kind: "nextLeave"; start: string; end: string; policy: string | null; color: string | null };
@@ -49,7 +49,7 @@ const runningOnboarding = (processes: PersonProcessSummary[]) =>
   processes.find((p) => p.type === "ONBOARDING" && p.status !== "COMPLETED" && p.status !== "CANCELLED" && p.total > 0);
 
 export const nameStatusOf = (
-  user: Pick<User, "status" | "hireDate" | "terminationDate"> & Partial<Pick<User, "confidentialTermination">>,
+  user: Pick<User, "status" | "hireDate" | "terminationDate">,
   absences: CompanyCalendarAbsenceSummary | null | undefined,
   today: Date = new Date(),
   returnDays: ReturnDays = { isNonWorking: nonWorkingDayTest(), holidays: new Set() },
@@ -59,12 +59,6 @@ export const nameStatusOf = (
   const seesProcess = process ? process.seesProcesses : true;
   const hire = user.hireDate?.slice(0, 10);
   if (seesProcess && isProspectiveStatus(user.status) && hire && hire > todayIso) return { kind: "starts", date: hire };
-
-  // A confidential termination reaches only the people who may terminate, and they see it whatever else they may see.
-  const held = user.confidentialTermination?.lastWorkingDay?.slice(0, 10);
-  if (held && (user.status ?? "").toUpperCase() !== "ARCHIVED" && held >= todayIso) {
-    return { kind: "lastDay", date: held, confidential: true };
-  }
 
   const last = user.terminationDate ? String(user.terminationDate).slice(0, 10) : null;
   if (seesProcess && last && (user.status ?? "").toUpperCase() !== "ARCHIVED" && last >= todayIso) return { kind: "lastDay", date: last };
@@ -127,17 +121,20 @@ export type MenuStatus = "draft" | "joining" | "active" | "inactive";
 
 /**
  * Which "Start …" items the ⋯ menu offers: PEOPLE.LIFECYCLE_PROCESSES EDIT on this person (the per-target
- * `capabilities`), never the profile right. Preboarding is for somebody with no account, onboarding for somebody in the
- * system, offboarding needs the termination recorded. Java refuses a second open offboarding itself.
+ * `capabilities`), never the profile right. Onboarding is for anybody not leaving, a draft included; offboarding needs
+ * the termination recorded. Java refuses a second open offboarding itself.
  */
 export const processStartsOf = (
   person: { menuStatus: MenuStatus; isOwnProfile: boolean; capabilities?: User["capabilities"]; terminationDate?: string | null },
-): { preboarding: boolean; onboarding: boolean; offboarding: boolean } => {
+  processes: PersonProcessSummary[] = [],
+): { onboarding: boolean; offboarding: boolean } => {
   const may = !person.isOwnProfile && (person.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("EDIT");
   const s = person.menuStatus;
+  // One open process of a type at a time: the start window would only refuse a second.
+  const running = (type: PersonProcessSummary["type"]) =>
+    processes.some((p) => p.type === type && (p.status === "PLANNED" || p.status === "IN_PROGRESS"));
   return {
-    preboarding: may && (s === "draft" || s === "joining"),
-    onboarding: may && (s === "joining" || s === "active"),
-    offboarding: may && (s === "active" || s === "inactive") && Boolean(person.terminationDate),
+    onboarding: may && (s === "draft" || s === "joining" || s === "active") && !running("ONBOARDING"),
+    offboarding: may && (s === "active" || s === "inactive") && Boolean(person.terminationDate) && !running("OFFBOARDING"),
   };
 };

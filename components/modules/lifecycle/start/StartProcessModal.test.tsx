@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import * as React from "react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { StartProcessModal } from "./StartProcessModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -13,119 +14,212 @@ jest.mock("@/components/modules/lifecycle/hooks", () => ({
   useLifecycleTemplates: jest.fn(),
   useInvalidateLifecycle: () => jest.fn(),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
-  UserPickerField: ({ onChange }: { onChange: (u: { id: string; firstName: string }) => void }) => (
-    <button type="button" onClick={() => onChange({ id: "u-new", firstName: "Grace" })}>Pick Person</button>
-  ),
+jest.mock("@/components/hooks/useUser/useUser", () => ({
+  useUser: (id: string) => ({
+    data: id
+      ? {
+        id, firstName: "Sophie", lastName: "Turner", avatarUrl: null, pronouns: "SHE", accountStatus: "INVITED",
+        hireDate: "2999-12-24", manager: { id: "m1", name: "John Davis" },
+      }
+      : undefined,
+  }),
 }));
-jest.mock("@/components/ui/SearchableSelect", () => ({
-  SearchableSelect: ({ onChange }: { onChange: (v: string | null) => void }) => (
-    <button type="button" onClick={() => onChange("t1")}>Choose Template</button>
+// The directory search is not under test: each menu offers one person. What it was asked to search is kept.
+type MenuProps = {
+  trigger: React.ReactElement;
+  onPick: (p: { id: string; firstName: string }, row: object) => void;
+  segment?: { includeInactive?: boolean; drafts?: string };
+  shows?: (u: { status?: string }) => boolean;
+};
+const menus: MenuProps[] = [];
+jest.mock("@/components/modules/tasks/components/PersonMenu", () => ({
+  PersonMenu: (props: MenuProps) => {
+    menus.push(props);
+    const { trigger, onPick } = props;
+    return (
+    <span>
+      {trigger}
+      <button type="button" onClick={() => onPick({ id: "u-new", firstName: "Grace" }, {})}>Pick Grace</button>
+    </span>
+    );
+  },
+}));
+// A menu's options as plain buttons: Radix menus do not open under jsdom's pointer events.
+jest.mock("@/components/desact/choice-menu", () => ({
+  ChoiceMenu: ({ trigger, options, onChange }: { trigger: React.ReactElement; options: { value: string; label: React.ReactNode }[]; onChange: (v: string) => void }) => (
+    <span>
+      {trigger}
+      {options.map((o) => <button key={o.value} type="button" onClick={() => onChange(o.value)}>{o.label}</button>)}
+    </span>
   ),
 }));
 
-const preview: StartPreview = {
-  type: "PREBOARDING",
-  confidential: false,
-  target: { id: "p1", name: "Alan Turing" },
+const preview = (over: Partial<StartPreview> = {}): StartPreview => ({
+  type: "ONBOARDING",
+  target: { id: "p1", name: "Sophie Turner" },
   templateId: "t1",
   templateName: "Standard",
-  anchorDate: "2026-10-14",
+  anchorDate: "2026-12-24",
   hireDateRequired: false,
   emailRequired: false,
-  manager: { id: "m1", name: "Ada Lovelace" },
+  manager: { id: "m1", name: "John Davis" },
   managerProblem: null,
+  mentorTaskCount: 0,
   tasks: [
     {
-      templateItemId: "i1", position: 0, kind: "TODO", title: "Say hello", description: null,
-      dueKind: "OFFSET", offsetDays: -7, dueDate: "2026-10-07", assigneeKind: "TARGET",
-      assigneeUserId: "p1", assigneeName: "Alan Turing", assigneeProblem: null, config: {}, waitsFor: [], accessProblem: null,
+      templateItemId: "i1", position: 0, kind: "TODO", title: "Fill in your details", description: null,
+      dueKind: "OFFSET", offsetDays: -7, dueDate: "2026-12-17", assigneeKind: "TARGET",
+      assigneeUserId: "p1", assigneeName: "Sophie Turner", assigneeProblem: null, config: {}, waitsFor: [], accessProblem: null,
     },
     {
-      templateItemId: "i2", position: 1, kind: "TODO", title: "Welcome call", description: null,
-      dueKind: "OFFSET", offsetDays: 1, dueDate: "2026-10-15", assigneeKind: "SPECIFIC_USER",
-      assigneeUserId: "gone", assigneeName: "Old Colleague", assigneeProblem: "LEFT", config: {}, waitsFor: [], accessProblem: null,
+      templateItemId: "i2", position: 1, kind: "TODO", title: "Order a laptop", description: null,
+      dueKind: "OFFSET", offsetDays: -3, dueDate: "2026-12-21", assigneeKind: "SPECIFIC_USER",
+      assigneeUserId: "gone", assigneeName: "Peter Clark", assigneeProblem: "LEFT", config: {}, waitsFor: [], accessProblem: null,
     },
   ],
-};
+  ...over,
+});
+
+const healthy = () => preview({ tasks: preview().tasks.slice(0, 1) });
 
 beforeEach(() => {
   jest.clearAllMocks();
   (useLifecycleTemplates as jest.Mock).mockReturnValue({
-    data: [{ id: "t1", type: "PREBOARDING", name: "Standard", description: null, taskCount: 2, archivedAt: null, updatedAt: "", hasProblems: true }],
+    data: [{ id: "t1", type: "ONBOARDING", name: "Standard onboarding", description: null, taskCount: 2, archivedAt: null, updatedAt: "", hasProblems: true, dayOffsets: [] }],
+    isLoading: false,
   });
-  (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: preview });
+  (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: preview() });
   (startProcessAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "proc1" } });
 });
 
-const openReview = async () => {
-  render(
-    <StartProcessModal open type="PREBOARDING" userId="p1" fullName="Alan Turing"
-      lineManager={{ id: "m1", name: "Ada Lovelace" }} onCloseAction={jest.fn()} />,
-  );
-  fireEvent.click(screen.getByText("Choose Template"));
-  fireEvent.click(screen.getByRole("button", { name: "Review tasks" }));
-  await screen.findByText("Welcome call");
+const openWindow = async () => {
+  render(<StartProcessModal open type="ONBOARDING" userId="p1" onCloseAction={jest.fn()} />);
+  await screen.findByText("Before start");
 };
 
-describe("StartProcessModal", () => {
-  it("flags a task named for somebody who left and will not start until it is resolved", async () => {
-    await openReview();
+const startButton = () => screen.getByRole("button", { name: "Start onboarding" });
+const sent = () => (startProcessAction as jest.Mock).mock.calls[0][0].body;
 
-    expect(screen.getByText(/Old Colleague: Has left the company/)).toBeInTheDocument();
-    // Start stays pressable: pressed, it says what is left and starts nothing.
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(screen.getByText("Choose who does each task marked above, or remove it")).toBeInTheDocument();
+describe("StartProcessModal", () => {
+  it("searches joiners who have not started yet, and never offers somebody who left", async () => {
+    menus.length = 0;
+    render(<StartProcessModal open type="ONBOARDING" onCloseAction={jest.fn()} />);
+    const person = await waitFor(() => {
+      const m = menus.find((x) => x.shows);
+      if (!m) throw new Error("no person search");
+      return m;
+    });
+    expect(person.segment).toMatchObject({ includeInactive: true, drafts: "INCLUDE" });
+    expect(person.shows?.({ status: "PROSPECTIVE" })).toBe(true);
+    expect(person.shows?.({ status: "TERMINATED" })).toBe(false);
+  });
+
+  it("opens on the person's template, line manager and phases, and says the person has no account yet", async () => {
+    await openWindow();
+    expect(screen.getByRole("heading", { name: "Start a process" })).toBeInTheDocument();
+    expect(screen.getByText(/· line manager/)).toBeInTheDocument();
+    expect(screen.getByText(/Sophie hasn’t logged in yet. Her tasks before the first day/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Before start/ }));
+    expect(screen.getByTestId("phase-tasks")).toHaveTextContent("Fill in your details");
+  });
+
+  it("will not start while a task needs somebody, and says so under the card", async () => {
+    await openWindow();
+    expect(screen.getByText("1 task needs somebody")).toBeInTheDocument();
+    expect(screen.getByText("Order a laptop — Peter Clark has left the company.")).toBeInTheDocument();
+    fireEvent.click(startButton());
+    expect(screen.getByText("Choose who does the task, or remove it")).toBeInTheDocument();
     expect(startProcessAction).not.toHaveBeenCalled();
   });
 
-  it("starts with the correction made in the summary", async () => {
-    await openReview();
-
-    fireEvent.click(screen.getAllByText("Pick Person").at(-1)!);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-
+  it("starts with the person chosen for it, then opens the process", async () => {
+    await openWindow();
+    fireEvent.click(within(screen.getByTestId("needs-somebody")).getByText("Pick Grace"));
+    fireEvent.click(startButton());
     await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
-    const body = (startProcessAction as jest.Mock).mock.calls[0][0].body;
-    expect(body.items).toEqual([
+    expect(sent().items).toEqual([
       expect.objectContaining({ templateItemId: "i2", removed: false, assigneeKind: "SPECIFIC_USER", assigneeUserId: "u-new" }),
     ]);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/processes/proc1"));
   });
 
-  it("names every task by its title, with its kind beside", async () => {
-    await openReview();
-
-    const rows = screen.getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent("Say hello");
-    expect(rows[0]).toHaveTextContent("To-do");
-    expect(rows[1]).toHaveTextContent("Welcome call");
-  });
-
-  it("renames a task on request and starts with the new title", async () => {
-    await openReview();
-
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename task" })[0]);
-    fireEvent.change(screen.getByLabelText("Task title"), { target: { value: "Say hi" } });
-    fireEvent.keyDown(screen.getByLabelText("Task title"), { key: "Enter" });
-    expect(screen.getByText("Say hi")).toBeInTheDocument();
-
-    fireEvent.click(screen.getAllByRole("button", { name: "Remove task" })[1]);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-
-    await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
-    const body = (startProcessAction as jest.Mock).mock.calls[0][0].body;
-    expect(body.items).toEqual(expect.arrayContaining([expect.objectContaining({ templateItemId: "i1", title: "Say hi" })]));
-  });
-
   it("can remove the task instead", async () => {
-    await openReview();
-
-    fireEvent.click(screen.getAllByRole("button", { name: "Remove task" })[1]);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-
+    await openWindow();
+    fireEvent.click(screen.getByRole("button", { name: "Remove the task" }));
+    fireEvent.click(startButton());
     await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
-    const body = (startProcessAction as jest.Mock).mock.calls[0][0].body;
-    expect(body.items).toEqual([expect.objectContaining({ templateItemId: "i2", removed: true })]);
+    expect(sent().items).toEqual([expect.objectContaining({ templateItemId: "i2", removed: true })]);
+  });
+
+  describe("with no mentor while the template has tasks for one", () => {
+    beforeEach(() => {
+      (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { ...healthy(), mentorTaskCount: 2 } });
+    });
+
+    it("asks once what becomes of them, giving them to the manager by default", async () => {
+      await openWindow();
+      fireEvent.click(startButton());
+      expect(screen.getByText("No mentor picked. The template has 2 tasks for a mentor.")).toBeInTheDocument();
+      expect(startProcessAction).not.toHaveBeenCalled();
+
+      fireEvent.click(startButton());
+      await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+      expect(sent()).toEqual(expect.objectContaining({ mentorUserId: null, mentorTasks: "GIVE_TO_MANAGER" }));
+    });
+
+    it("leaves them out when that is picked", async () => {
+      await openWindow();
+      fireEvent.click(startButton());
+      fireEvent.click(screen.getByRole("button", { name: "Don’t add them" }));
+      fireEvent.click(startButton());
+      await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+      expect(sent().mentorTasks).toBe("LEAVE_OUT");
+    });
+  });
+
+  it("starts at once with no mentor when the template has no tasks for one", async () => {
+    (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: healthy() });
+    await openWindow();
+    fireEvent.click(startButton());
+    await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+    expect(screen.queryByText(/No mentor picked/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the date and email fields once filled in, although the preview then stops asking for them", async () => {
+    (previewStartAction as jest.Mock).mockImplementation(({ body }: { body: { email: string | null; hireDate: string | null } }) =>
+      Promise.resolve({ status: ActionStatus.SUCCESS, data: { ...healthy(), emailRequired: !body.email, hireDateRequired: !body.hireDate } }),
+    );
+    await openWindow();
+    fireEvent.change(await screen.findByPlaceholderText("name@example.com"), { target: { value: "sophie@example.com" } });
+    const date = screen.getByLabelText(/Start date/);
+    fireEvent.change(date, { target: { value: "28/12/2026" } });
+    fireEvent.keyDown(date, { key: "Enter" });
+    fireEvent.blur(date);
+    await waitFor(() => expect(previewStartAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ email: "sophie@example.com", hireDate: expect.any(String) }) }),
+    ));
+    // The last preview's answer has to land before the fields are looked at.
+    await act(async () => {});
+    expect(screen.getByPlaceholderText("name@example.com")).toHaveValue("sophie@example.com");
+    expect(screen.getByLabelText(/Start date/)).toBeInTheDocument();
+  });
+
+  it("sends somebody with no termination to End employment on their profile, already open", async () => {
+    (previewStartAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.ERROR, code: "LC00050", errorMessage: "End this person's employment before starting an offboarding.",
+    });
+    render(<StartProcessModal open type="OFFBOARDING" userId="p1" onCloseAction={jest.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "End employment" }));
+    expect(push).toHaveBeenCalledWith("/organization/people/p1/personal?action=end-employment");
+  });
+
+  it("says why nothing can start and offers only Cancel", async () => {
+    (previewStartAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.ERROR, code: "LC00011", errorMessage: "This person already has an onboarding in progress.",
+    });
+    render(<StartProcessModal open type="ONBOARDING" userId="p1" onCloseAction={jest.fn()} />);
+    expect(await screen.findByText("This person already has an onboarding in progress.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start onboarding" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 });

@@ -4,7 +4,9 @@ import type { FileAnswer } from "@/models/forms";
 import type {
   CompletedTasksPage,
   CreateTaskRequest,
+  MyProcess,
   PersonTasks,
+  Process,
   ProcessStatus,
   Ref,
   Task,
@@ -32,6 +34,17 @@ const taskWithPhotos = (task: Task): Task => ({
 
 const completedWithPhotos = (page: CompletedTasksPage): CompletedTasksPage => ({ ...page, items: page.items.map(taskWithPhotos) });
 
+const processWithPhotos = (process: Process): Process => ({
+  ...process,
+  target: withPhoto(process.target),
+  manager: withPhoto(process.manager),
+  mentor: withPhoto(process.mentor),
+  tasks: process.tasks.map(taskWithPhotos),
+});
+
+/** A process from any call that answers one, with its people's photos as URLs. */
+const photos = async (call: Promise<Process>): Promise<Process> => processWithPhotos(await call);
+
 /** The seam for lifecycle processes: every transport — route handler, action, RSC — calls this. */
 export class HrisApiLifecycleService {
   listTemplates = (type?: ProcessType | null) => hrisApiLifecycleClient.listTemplates(type);
@@ -41,24 +54,36 @@ export class HrisApiLifecycleService {
   archiveTemplate = (id: string) => hrisApiLifecycleClient.archiveTemplate(id);
   unarchiveTemplate = (id: string) => hrisApiLifecycleClient.unarchiveTemplate(id);
   deleteTemplate = (id: string) => hrisApiLifecycleClient.deleteTemplate(id);
+  duplicateTemplate = (id: string) => hrisApiLifecycleClient.duplicateTemplate(id);
+  catalogue = () => hrisApiLifecycleClient.catalogue();
+  createFromCatalogue = (key: string) => hrisApiLifecycleClient.createFromCatalogue(key);
 
-  listProcesses = (args: { archived?: boolean; userId?: string | null }) => hrisApiLifecycleClient.listProcesses(args);
-  getProcess = (id: string) => hrisApiLifecycleClient.getProcess(id);
+  listProcesses = async (args: { finished?: boolean; userId?: string | null }) =>
+    (await hrisApiLifecycleClient.listProcesses(args)).map((row) => ({
+      ...row,
+      target: withPhoto(row.target),
+      manager: withPhoto(row.manager),
+      mentor: withPhoto(row.mentor),
+    }));
+  getProcess = (id: string) => photos(hrisApiLifecycleClient.getProcess(id));
   previewStart = (userId: string, body: StartProcessRequest) => hrisApiLifecycleClient.previewStart(userId, body);
-  start = (userId: string, body: StartProcessRequest) => hrisApiLifecycleClient.start(userId, body);
-  close = (id: string, outcome: ProcessStatus) => hrisApiLifecycleClient.close(id, outcome);
+  start = (userId: string, body: StartProcessRequest) => photos(hrisApiLifecycleClient.start(userId, body));
+  close = (id: string, outcome: ProcessStatus) => photos(hrisApiLifecycleClient.close(id, outcome));
   completeProcessTask = (id: string, taskId: string, documentId?: string | null) =>
-    hrisApiLifecycleClient.completeProcessTask(id, taskId, documentId);
-  addProcessTask = (id: string, body: TaskAddRequest) => hrisApiLifecycleClient.addProcessTask(id, body);
+    photos(hrisApiLifecycleClient.completeProcessTask(id, taskId, documentId));
+  addProcessTask = (id: string, body: TaskAddRequest) => photos(hrisApiLifecycleClient.addProcessTask(id, body));
   updateProcessTask = (id: string, taskId: string, body: TaskUpdateRequest) =>
-    hrisApiLifecycleClient.updateProcessTask(id, taskId, body);
-  cancelProcessTask = (id: string, taskId: string) => hrisApiLifecycleClient.cancelProcessTask(id, taskId);
-  changeManager = (id: string, managerUserId: string) => hrisApiLifecycleClient.changeManager(id, managerUserId);
-  rebase = (id: string) => hrisApiLifecycleClient.rebase(id);
-  reissueLink = (id: string) => hrisApiLifecycleClient.reissueLink(id);
-  revokeLink = (id: string) => hrisApiLifecycleClient.revokeLink(id);
-  archiveProcess = (id: string) => hrisApiLifecycleClient.archiveProcess(id);
-  unarchiveProcess = (id: string) => hrisApiLifecycleClient.unarchiveProcess(id);
+    photos(hrisApiLifecycleClient.updateProcessTask(id, taskId, body));
+  changeManager = (id: string, managerUserId: string) => photos(hrisApiLifecycleClient.changeManager(id, managerUserId));
+  changeMentor = (id: string, mentorUserId: string | null) => photos(hrisApiLifecycleClient.changeMentor(id, mentorUserId));
+  keepDates = (id: string) => photos(hrisApiLifecycleClient.keepDates(id));
+  moveTasks = (id: string) => photos(hrisApiLifecycleClient.moveTasks(id));
+  pickLeaverTasks = (id: string, fromUserId: string, toUserId: string) =>
+    photos(hrisApiLifecycleClient.pickLeaverTasks(id, fromUserId, toUserId));
+  reissueLink = (id: string) => photos(hrisApiLifecycleClient.reissueLink(id));
+  revokeLink = (id: string) => photos(hrisApiLifecycleClient.revokeLink(id));
+  copyLink = (id: string) => hrisApiLifecycleClient.copyLink(id);
+  linkPreview = (id: string) => hrisApiLifecycleClient.linkPreview(id);
   deleteImpact = (id: string) => hrisApiLifecycleClient.deleteImpact(id);
   deleteProcess = (id: string) => hrisApiLifecycleClient.deleteProcess(id);
 
@@ -80,6 +105,7 @@ export class HrisApiLifecycleService {
     completedWithPhotos(await hrisApiLifecycleClient.completedTasks(args));
   createTask = (body: CreateTaskRequest) => hrisApiLifecycleClient.createTask(body);
   moveTaskDue = async (id: string, dueDate: string) => taskWithPhotos(await hrisApiLifecycleClient.moveTaskDue(id, dueDate));
+  taskResult = (id: string) => hrisApiLifecycleClient.taskResult(id);
   taskComments = (id: string) => hrisApiLifecycleClient.taskComments(id);
   addTaskComment = (id: string, body: string) => hrisApiLifecycleClient.addTaskComment(id, body);
 
@@ -99,10 +125,23 @@ export class HrisApiLifecycleService {
   preboardingForm = (token: string, taskId: string) => hrisApiLifecycleClient.preboardingForm(token, taskId);
   preboardingAnswer = (token: string, taskId: string, answers: Record<string, unknown>) =>
     hrisApiLifecycleClient.preboardingAnswer(token, taskId, answers);
-  preboardingComments = (token: string, taskId: string) => hrisApiLifecycleClient.preboardingComments(token, taskId);
-  preboardingComment = (token: string, taskId: string, body: string) =>
-    hrisApiLifecycleClient.preboardingComment(token, taskId, body);
+  preboardingHandbookPage = (token: string, pageId: string) => hrisApiLifecycleClient.preboardingHandbookPage(token, pageId);
+  preboardingHandbookImage = (token: string, pageId: string, fileId: string) =>
+    hrisApiLifecycleClient.preboardingHandbookImage(token, pageId, fileId);
   preboardingFile = (token: string, fileId: string) => hrisApiLifecycleClient.preboardingFile(token, fileId);
+
+  linkPreviewPage = (processId: string, pageId: string) => hrisApiLifecycleClient.linkPreviewPage(processId, pageId);
+  linkPreviewImage = (processId: string, pageId: string, fileId: string) =>
+    hrisApiLifecycleClient.linkPreviewImage(processId, pageId, fileId);
+
+  /** Null when no process about the person is running. Photos resolved here, like every person this service returns. */
+  myProcess = async (): Promise<MyProcess | null> => {
+    const mine = await hrisApiLifecycleClient.myProcess();
+    if (!mine) return null;
+    const photo = <P extends { avatarUrl: string | null }>(p: P | null): P | null =>
+      p ? { ...p, avatarUrl: resolveBackendAssetUrl(p.avatarUrl) } : null;
+    return { ...mine, manager: photo(mine.manager), mentor: photo(mine.mentor) };
+  };
 }
 
 export const hrisApiLifecycleService = new HrisApiLifecycleService();

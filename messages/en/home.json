@@ -73,7 +73,7 @@
     },
     "processes": {
       "title": "Processes",
-      "description": "Onboarding, offboarding and preboarding in progress"
+      "description": "Onboarding and offboarding in progress: who is where, and what is late."
     },
     "automations": {
       "title": "Agents & flows",
@@ -325,7 +325,6 @@
     "overdue": "{count, plural, one {# overdue} other {# overdue}}",
     "progress": "{done}/{total}",
     "types": {
-      "PREBOARDING": "Preboarding",
       "ONBOARDING": "Onboarding",
       "OFFBOARDING": "Offboarding"
     },
@@ -338,7 +337,7 @@
     },
     "emptyTitle": "Nothing in progress",
     "emptyLine": "Onboarding and offboarding show up here once they start.",
-    "startsOnShort": "{type} · {date}"
+    "startsOnShort": "Starts {date}"
   },
   "automations": {
     "runs": "{count, plural, one {run} other {runs}}",
@@ -428,5 +427,26 @@
       "mine": "Mine",
       "shared": "Shared with me"
     }
+  },
+  "myProcess": {
+    "onboardingTitle": "Your onboarding",
+    "offboardingTitle": "Before you leave",
+    "week": "Week {n}",
+    "startsOn": "Starts {date}",
+    "daysToGo": "{count, plural, one {# day to go} other {# days to go}}",
+    "lastDayToday": "Last day today",
+    "started": "Started {date}",
+    "firstDayIs": "Your first day is {date}",
+    "lastDay": "Your last day is {date}",
+    "progress": "{done} of {total} done",
+    "onboardingManager": "{name}, your onboarding manager",
+    "offboardingManager": "{name}, your offboarding manager",
+    "mentor": "{name}, your mentor",
+    "nextForYou": "Next for you",
+    "allTasks": "All your tasks",
+    "by": "by {date}",
+    "allSetTitle": "You’re all set for now",
+    "allSetBody": "Everything on your list is done. New tasks show up here.",
+    "loading": "Loading your process"
   }
 }

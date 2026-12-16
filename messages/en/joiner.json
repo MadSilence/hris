@@ -1,0 +1,69 @@
+{
+  "page": {
+    "metaTitle": "Before you start",
+    "welcome": "Welcome, {name}",
+    "welcomeNoName": "Welcome",
+    "intro": "A few things to do before you start at {company}",
+    "introNoCompany": "A few things to do before you start",
+    "daysToGo": "{count, plural, one {day to go} other {days to go}}",
+    "firstDay": "Your first day",
+    "nextStep": "Your next step",
+    "everything": "Everything before you start",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "by": "by {date}",
+    "nextBy": "Next · by {date}",
+    "next": "Next",
+    "comeBack": "This link stays valid, so you can come back.",
+    "madeWith": "Made with",
+    "allDoneTitle": "You’re all done. Thank you!",
+    "allDoneBody": "Everything is ready. We can’t wait to see you at {company}.",
+    "allDoneBodyNoCompany": "Everything is ready. We can’t wait to see you.",
+    "tasksLabel": "Your tasks",
+    "loading": "Loading your tasks"
+  },
+  "action": {
+    "upload": "Upload a file",
+    "chooseFile": "Choose a file",
+    "readPage": "Read the page",
+    "agree": "I agree",
+    "save": "Save",
+    "markDone": "Mark done",
+    "sign": "Sign",
+    "fillIn": "Fill in",
+    "open": "Open"
+  },
+  "window": {
+    "dropHere": "Drop your file here",
+    "orChoose": "or choose it from your device",
+    "uploading": "Uploading {name}",
+    "handbookPage": "A page from the {company} handbook",
+    "handbookPageNoCompany": "A page from the handbook",
+    "readMinutes": "{minutes, plural, one {# min read} other {# min read}}",
+    "fillSomething": "Fill in at least one field.",
+    "fileUnavailable": "This file is not available any more."
+  },
+  "reader": {
+    "back": "Back to your tasks",
+    "agreeBy": "Agree by {date}",
+    "agreeNoDate": "Agree to this page",
+    "willSee": "{company} will see that you agreed and when",
+    "willSeeNoCompany": "Your company will see that you agreed and when"
+  },
+  "moved": {
+    "title": "Your tasks are in noddo now",
+    "body": "You have your own account at {company}, so everything left before your first day is waiting for you there.",
+    "bodyNoCompany": "You have your own account now, so everything left before your first day is waiting for you there.",
+    "logIn": "Log in to noddo"
+  },
+  "failed": {
+    "title": "We couldn’t load this page",
+    "body": "Nothing is lost. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "dead": {
+    "title": "This link doesn’t work",
+    "body": "Ask {company} for a new link.",
+    "bodyNoCompany": "Ask the person who sent it to you for a new link."
+  }
+}

@@ -3,6 +3,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
+  CatalogueTemplate,
+  JoinerPage,
+  MyProcess,
   Process,
   ProcessDeleteImpact,
   ProcessSummary,
@@ -31,14 +34,27 @@ export const useLifecycleTemplate = (id: string | null) => {
   });
 };
 
-export const useLifecycleProcesses = (archived: boolean, userId?: string | null) => {
+/** The noddo catalogue Add template offers. */
+export const useLifecycleCatalogue = (enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<CatalogueTemplate[]>({
+    queryKey: lifecycleQueryKeys.catalogue,
+    queryFn: () => internalApiClient.get<CatalogueTemplate[]>("/lifecycle/templates/catalogue"),
+    enabled,
+    staleTime: Infinity,
+  });
+};
+
+/** `finished`: the completed and canceled ones instead of those still running. */
+export const useLifecycleProcesses = (finished: boolean, userId?: string | null) => {
   const { internalApiClient } = useAppDataContext();
   const q = new URLSearchParams();
-  if (archived) q.set("archived", "true");
+  // Sent both ways: with no value the server answers every process, finished ones included.
+  q.set("finished", String(finished));
   if (userId) q.set("userId", userId);
   const qs = q.toString();
   return useQuery<ProcessSummary[]>({
-    queryKey: lifecycleQueryKeys.processes(archived, userId),
+    queryKey: lifecycleQueryKeys.processes(finished, userId),
     queryFn: () => internalApiClient.get<ProcessSummary[]>(`/lifecycle/processes${qs ? `?${qs}` : ""}`),
   });
 };
@@ -57,6 +73,25 @@ export const useProcessDeleteImpact = (id: string, enabled: boolean) => {
     queryKey: lifecycleQueryKeys.deleteImpact(id),
     queryFn: () => internalApiClient.get<ProcessDeleteImpact>(`/lifecycle/processes/${id}/delete-impact`),
     enabled,
+  });
+};
+
+/** The joiner's link page as they see it, read-only — "Open the page". */
+export const useProcessLinkPreview = (id: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<JoinerPage>({
+    queryKey: lifecycleQueryKeys.linkPreview(id),
+    queryFn: () => internalApiClient.get<JoinerPage>(`/lifecycle/processes/${id}/link/preview`),
+    enabled,
+  });
+};
+
+/** Home's block: the running process the signed-in person is about, or null when there is none (204). */
+export const useMyProcess = () => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<MyProcess | null>({
+    queryKey: lifecycleQueryKeys.myProcess,
+    queryFn: async () => (await internalApiClient.get<MyProcess | undefined>("/lifecycle/my-process")) ?? null,
   });
 };
 

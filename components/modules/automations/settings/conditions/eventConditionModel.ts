@@ -16,7 +16,7 @@ const nextId = () => seq++;
 
 export const blankLeaf = (): EventLeaf => ({ kind: "leaf", id: nextId(), field: "", op: null, value: "" });
 
-/** What a field of an event is: `TEXT`, `NUMBER`, or the values it can take ("PREBOARDING,ONBOARDING,OFFBOARDING"). */
+/** What a field of an event is: `TEXT`, `NUMBER`, or the values it can take ("ONBOARDING,OFFBOARDING"). */
 export const fieldKind = (type: string): { kind: "text" | "number" | "list"; values: string[] } => {
   if (type === "NUMBER") return { kind: "number", values: [] };
   if (type === "TEXT" || !type) return { kind: "text", values: [] };

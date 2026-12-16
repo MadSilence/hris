@@ -213,12 +213,13 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
                 </span>
               ) : null}
               {quick ? (
-                // Out while the header is pointed at or holds focus, always on touch, and while one of its lists is
-                // open — the list sits outside the header, and the chips must not vanish from under it.
+                // Out while the header is pointed at or holds keyboard focus, always on touch, and while one of its
+                // lists is open — the list sits outside the header, and the chips must not vanish from under it. Plain
+                // focus would not do: the window puts it on Edit as it opens, and the header would never be calm.
                 <div
                   data-slot="report-quick"
                   className={cn(
-                    "mt-3 group-focus-within/header:block group-hover/header:block pointer-coarse:block has-data-[state=open]:block",
+                    "mt-3 group-has-[:focus-visible]/header:block group-hover/header:block pointer-coarse:block has-data-[state=open]:block",
                     quickPinned ? "block" : "hidden",
                   )}
                 >

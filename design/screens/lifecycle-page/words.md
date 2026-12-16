@@ -1,0 +1,856 @@
+# Words — lifecycle-page
+
+Every string on each frame, top to bottom, as drawn (English, sentence case). The sidebar is left out. Sample names and dates are data, not copy. Approved strings are reused word for word.
+
+## T1-Ongoing
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- Onboarding
+- 5
+- Offboarding
+- 1
+- AM
+- Anna Miller
+- EB
+- Emma Brown
+- 1 overdue
+- Product designer · Design
+- Office manager · Operations
+- Standard onboarding
+- Started Mon, 7 Dec
+- Standard offboarding
+- Last day Wed, 23 Dec
+- 4 of 12
+- 2 of 7
+- PC
+- Peter Clark
+- Onboarding manager
+- JS
+- John Smith
+- Offboarding manager
+- LG
+- Lucy Green
+- 2 overdue
+- Account executive · Sales
+- Sales onboarding
+- Started Tue, 1 Dec
+- 9 of 14
+- TH
+- Tom Hall
+- Backend engineer · Engineering
+- Engineer onboarding
+- Starts Mon, 4 Jan
+- 1 of 5
+- Jack Scott
+- Planned
+- Support specialist · Support
+- Starts Mon, 11 Jan
+- 0 of 8
+- NW
+- Nina Ward
+- Data analyst · Data
+- Starts Mon, 18 Jan
+- 0 of 5
+- KT
+- Kate Taylor
+
+## T2-Mine
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- Onboarding
+- 3
+- Offboarding
+- 0
+- AM
+- Anna Miller
+- 1 overdue
+- Product designer · Design
+- Standard onboarding
+- Started Mon, 7 Dec
+- 4 of 12
+- Your task · Welcome lunch · Mon, 14 Dec
+- PC
+- Peter Clark
+- Onboarding manager
+- JS
+- Jack Scott
+- Planned
+- Support specialist · Support
+- Starts Mon, 11 Jan
+- 0 of 8
+- Your task · Meet your buddy · Thu, 14 Jan
+- EB
+- Emma Brown
+- NW
+- Nina Ward
+- Data analyst · Data
+- Starts Mon, 18 Jan
+- 0 of 5
+- You manage this one
+- KT
+- Kate Taylor
+
+## T3-Filter-open
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- Team
+- is
+- Engineering
+- Onboarding
+- 5
+- Offboarding
+- 1
+- and
+- AM
+- Anna Miller
+- EB
+- Emma Brown
+- 1 overdue
+- Product designer · Design
+- Office manager · Operations
+- Start date
+- is in
+- January 2027
+- Standard onboarding
+- Started Mon, 7 Dec
+- Standard offboarding
+- Last day Wed, 23 Dec
+- Add a condition
+- 4 of 12
+- 2 of 7
+- PC
+- Peter Clark
+- Onboarding manager
+- Reset
+- JS
+- John Smith
+- Offboarding manager
+- Apply
+- LG
+- Lucy Green
+- 2 overdue
+- Account executive · Sales
+- Sales onboarding
+- Started Tue, 1 Dec
+- 9 of 14
+- Jack Scott
+- Planned
+- Support specialist · Support
+- Starts Mon, 11 Jan
+- 0 of 8
+- TH
+- Tom Hall
+- Backend engineer · Engineering
+- Engineer onboarding
+- Starts Mon, 4 Jan
+- 1 of 5
+- NW
+- Nina Ward
+- Data analyst · Data
+- Starts Mon, 18 Jan
+- 0 of 5
+- KT
+- Kate Taylor
+
+## T4-Filter-applied
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- All
+- Mine
+- Filter
+- Engineering
+- January 2027
+- Search
+- Team
+- Starts
+- Clear all
+- Finished
+- Onboarding
+- 0
+- Offboarding
+
+## T5-Templates
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Search
+- Archived
+- 2
+- Onboarding
+- 3
+- Offboarding
+- 1
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- Edit
+- 8 tasks
+- 7 tasks
+- Duplicate
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- The leaver, the manager, Peter Clark
+- Archive
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Used in 1 ongoing
+- Updated Mon, 7 Dec
+- Engineer onboarding
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- 14 tasks
+- 1 week before to day 90
+- The new person, the manager, Peter Clark
+- Names somebody who cannot take a task
+- Not used yet
+- Updated Mon, 30 Nov
+- Sales onboarding
+- Two months for sales: product training, shadowing calls, the first own deals.
+- 12 tasks
+- Start to day 60
+- The new person, the manager
+- Updated Thu, 12 Nov
+
+## T6-New-template
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Search
+- Archived
+- 2
+- Describe the process
+- Onboarding
+- 3
+- Offboarding
+- 1
+- Onboarding for a remote engineer: laptop shipped a week before, accounts ready on day 1, a buddy for the first month
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- Draft with AI
+- 8 tasks
+- You check every task before using it.
+- 7 tasks
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- Or start from a noddo template
+- The leaver, the manager, Peter Clark
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Used in 1 ongoing
+- Updated Mon, 7 Dec
+- All
+- Engineer onboarding
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- Remote onboarding
+- Manager onboarding
+- 14 tasks
+- 1 week before to day 90
+- 8 tasks · 10 days before to day 30
+- 9 tasks · 2 weeks before to day 30
+- 11 tasks · Start to day 60
+- The new person, the manager, Peter Clark
+- The new person, the manager, IT
+- The new person, the manager, a buddy
+- The new manager, their manager
+- Names somebody who cannot take a task
+- Not used yet
+- Updated Mon, 30 Nov
+- Leaving on short notice
+- Intern onboarding
+- Sales onboarding
+- 7 tasks · 2 weeks before the last day
+- 5 tasks · The last week
+- 7 tasks · Start to day 30
+- Two months for sales: product training, shadowing calls, the first own deals.
+- The leaver, the manager, IT
+- The new person, the manager
+- 12 tasks
+- Start to day 60
+- Retirement
+- Updated Thu, 12 Nov
+- 6 tasks · 1 month before the last day
+- The leaver, the manager, the team
+- Start from scratch
+
+## T7-Empty
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 4
+- No processes yet
+- Start onboarding or offboarding for someone, and it shows up here.
+
+## U1-Loading
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- Onboarding
+- Offboarding
+
+## U2-No-results
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- All
+- Mine
+- Filter
+- Zoe Carter
+- Finished
+- 4
+- No one found
+- Check the spelling or try another name.
+
+## U3-No-match
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- All
+- Mine
+- Filter
+- Engineering
+- January 2027
+- Search
+- Team
+- Starts
+- Clear all
+- Finished
+- 4
+- No processes match these filters
+- Change a filter or clear them all.
+
+## U4-Error
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- 4
+- We couldn’t load the processes
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## U5-No-access
+
+- Lifecycle
+- Not available to you
+- Ask an admin of your company for access.
+- Go to home
+
+## U6-Mine-empty
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- 4
+- Nothing here for you
+- You don’t manage any process and have no tasks in one.
+- Show all
+
+## U7-Many-and-long
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 10
+- 4
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- Onboarding
+- 9
+- Offboarding
+- 1
+- Mv
+- Maximilian von Hohenberg-Schwarzenegger
+- EB
+- Emma Brown
+- Planned
+- Senior site reliability engineer · Engineering
+- Office manager · Operations
+- Engineering onboarding for platform and infrastructure teams
+- Starts Mon, 11 Jan
+- Standard offboarding
+- Last day Wed, 23 Dec
+- 0 of 14
+- 2 of 7
+- PC
+- Peter Clark
+- Onboarding manager
+- JS
+- John Smith
+- Offboarding manager
+- AM
+- Anna Miller
+- 1 overdue
+- Product designer · Design
+- Standard onboarding
+- Started Mon, 7 Dec
+- 4 of 12
+- LG
+- Lucy Green
+- 2 overdue
+- Account executive · Sales
+- Sales onboarding
+- Started Tue, 1 Dec
+- 9 of 14
+- OB
+- Olivia Bennett
+- Started Mon, 30 Nov
+- 10 of 12
+- LT
+- Liam Turner
+- Started Mon, 23 Nov
+- 12 of 14
+- Jack Scott
+- Support specialist · Support
+- 0 of 8
+- SP
+- Sophia Patel
+- Data analyst · Data
+- Starts Mon, 4 Jan
+- KT
+- Kate Taylor
+- TH
+- Tom Hall
+- Backend engineer · Engineering
+- Engineer onboarding
+- 1 of 5
+- NW
+- Nina Ward
+- Starts Mon, 18 Jan
+- 0 of 5
+
+## U8-Completed
+
+- Lifecycle
+- Start a process
+- Ongoing
+- Templates
+- 6
+- 4
+- Finished
+- Person
+- Process
+- Manager
+- Tasks
+- December 2026
+- DM
+- Daniel Moore
+- Onboarding
+- PC
+- Wed, 9 Dec
+- Peter Clark
+- 14 of 14
+- Engineer onboarding
+- Backend engineer
+- Ruth Fischer
+- Offboarding
+- RF
+- JS
+- Thu, 3 Dec
+- John Smith
+- 7 of 7
+- Office manager
+- Standard offboarding
+- November 2026
+- Leo Martin
+- LM
+- Mon, 30 Nov
+- EB
+- Emma Brown
+- Canceled
+- 6 of 8
+- Support specialist
+- Standard onboarding
+- Grace Kim
+- GK
+- Mon, 16 Nov
+- KT
+- Kate Taylor
+- 8 of 8
+- Data analyst
+
+## U10-Templates-empty
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- No templates yet
+- Describe one to noddo AI or start from a noddo template.
+
+## U11-AI-panel-open
+
+- Onboardings behind
+- Lifecycle
+- Start a process
+- Which onboardings are behind?
+- Ongoing
+- Templates
+- 6
+- 4
+- Two onboardings have overdue tasks:
+- All
+- Mine
+- Filter
+- Search
+- Finished
+- · Sales onboarding — 2 overdue: First month check-in, Shadow three calls.
+- Lucy Green
+- · Standard onboarding — 1 overdue: Set up accounts (Peter Clark).
+- Anna Miller
+- Onboarding
+- 5
+- Offboarding
+- 1
+- AM
+- EB
+- Emma Brown
+- 1 overdue
+- Product designer · Design
+- Office manager · Operations
+- Standard onboarding
+- Standard offboarding
+- Started Mon, 7 Dec
+- Last day Wed, 23 Dec
+- 4 of 12
+- 2 of 7
+- PC
+- JS
+- Peter Clark
+- John Smith
+- LG
+- 2 overdue
+- Account executive · Sales
+- Sales onboarding
+- Started Tue, 1 Dec
+- 9 of 14
+- Jack Scott
+- Planned
+- Support specialist · Support
+- Starts Mon, 11 Jan
+- 0 of 8
+- TH
+- Tom Hall
+- Backend engineer · Engineering
+- Engineer onboarding
+- Starts Mon, 4 Jan
+- 1 of 5
+- About: Lifecycle
+- Ask anything about Lifecycle
+- NW
+- Nina Ward
+- Data analyst · Data
+- Starts Mon, 18 Jan
+- 0 of 5
+- KT
+- Kate Taylor
+
+## U12-First-day-templates
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 3
+- Search
+- Onboarding
+- 1
+- Offboarding
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- 8 tasks
+- 7 tasks
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, IT
+- The leaver, the manager, IT
+- Ready-made by noddo · Not used yet
+
+## MV-1-manager-lifecycle
+
+- Lifecycle
+- Onboarding and offboarding of your team
+- Filter
+- Search
+- Finished
+- 1
+- Onboarding
+- Offboarding
+- AM
+- Anna Miller
+- EB
+- Emma Brown
+- 1 overdue
+- Product designer · Design
+- UX writer · Design
+- Standard onboarding
+- Started Mon, 7 Dec
+- Standard offboarding
+- Last day Wed, 23 Dec
+- 4 of 12
+- 2 of 7
+- PC
+- Peter Clark
+- Onboarding manager
+- JS
+- John Smith
+- Offboarding manager
+
+## TA-1-menu-unused
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Search
+- Archived
+- 2
+- Onboarding
+- 3
+- Offboarding
+- 1
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- 8 tasks
+- 7 tasks
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- The leaver, the manager, Peter Clark
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Used in 1 ongoing
+- Updated Mon, 7 Dec
+- Engineer onboarding
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- Edit
+- 14 tasks
+- Duplicate
+- 1 week before to day 90
+- The new person, the manager, Peter Clark
+- Archive
+- Names somebody who cannot take a task
+- Delete
+- Not used yet
+- Updated Mon, 30 Nov
+- Sales onboarding
+- Two months for sales: product training, shadowing calls, the first own deals.
+- 12 tasks
+- Start to day 60
+- The new person, the manager
+- Updated Thu, 12 Nov
+
+## TA-2-archive-confirm
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Search
+- Archived
+- 2
+- Onboarding
+- 3
+- Offboarding
+- 1
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- 8 tasks
+- 7 tasks
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- The leaver, the manager, Peter Clark
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Used in 1 ongoing
+- Updated Mon, 7 Dec
+- Engineer onboarding
+- Archive Standard onboarding?
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- It won’t be offered when someone starts a process. The 2 processes that use it carry on as they are.
+- 14 tasks
+- 1 week before to day 90
+- The new person, the manager, Peter Clark
+- Cancel
+- Archive
+- Names somebody who cannot take a task
+- Not used yet
+- Updated Mon, 30 Nov
+- Sales onboarding
+- Two months for sales: product training, shadowing calls, the first own deals.
+- 12 tasks
+- Start to day 60
+- The new person, the manager
+- Updated Thu, 12 Nov
+
+## TA-3-delete-confirm
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Search
+- Archived
+- 2
+- Onboarding
+- 3
+- Offboarding
+- 1
+- Standard onboarding
+- Standard offboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- Handover, equipment back, the exit interview and access closed.
+- 8 tasks
+- 7 tasks
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- The leaver, the manager, Peter Clark
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Used in 1 ongoing
+- Updated Mon, 7 Dec
+- Engineer onboarding
+- Delete Engineer onboarding?
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- It was never used, so nothing else changes. You can’t undo this.
+- 14 tasks
+- 1 week before to day 90
+- The new person, the manager, Peter Clark
+- Cancel
+- Delete
+- Names somebody who cannot take a task
+- Not used yet
+- Updated Mon, 30 Nov
+- Sales onboarding
+- Two months for sales: product training, shadowing calls, the first own deals.
+- 12 tasks
+- Start to day 60
+- The new person, the manager
+- Updated Thu, 12 Nov
+
+## TA-4-archived
+
+- Lifecycle
+- Add template
+- Ongoing
+- Templates
+- 6
+- 4
+- Archived 2
+- Search
+- Onboarding
+- 1
+- Offboarding
+- Onboarding 2025
+- Contractor offboarding
+- The old first-month plan, before the new handbook.
+- Handover, equipment back, the exit interview and access closed.
+- Unarchive
+- 8 tasks
+- 7 tasks
+- Duplicate
+- 10 days before to day 30
+- 2 weeks before the last day
+- The new person, the manager, Peter Clark, Emma Brown
+- The leaver, the manager, Peter Clark
+- Used in 9 finished
+- Archived Mon, 2 Nov
+- Not used
+- Archived Fri, 20 Nov
+

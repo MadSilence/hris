@@ -66,9 +66,19 @@ function parseAttrs(source) {
   return attrs;
 }
 
-function jsxAttrs(attrs) {
+/* An id inside a scene is prefixed per drawn instance, or two copies on one page would share it. */
+const scoped = (value, ids) => {
+  let out = value;
+  for (const id of ids) if (out === `url(#${id})`) out = `{localUrl(uid, "${id}")}`;
+  return out === value ? null : out;
+};
+
+function jsxAttrs(attrs, ids) {
   return attrs
     .map(([name, value]) => {
+      if (name === "id" && ids.has(value)) return `id={\`\${uid}-${value}\`}`;
+      const local = scoped(value, ids);
+      if (local) return `${camel(name)}=${local}`;
       if (name === "style") {
         const entries = value
           .split(";")
@@ -96,6 +106,7 @@ function convert(file, dir = SOURCE) {
   const rootAttrs = new Map(parseAttrs(root[1]));
   if (rootAttrs.get("viewBox") !== "0 0 240 150") throw new Error(`${file}: the canvas must be 240×150`);
   const body = svg.slice(root.index + root[0].length, svg.lastIndexOf("</svg>"));
+  const ids = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
   const lines = [];
   let depth = 0;
@@ -112,7 +123,7 @@ function convert(file, dir = SOURCE) {
         if (rootAttrs.has(name) && !attrs.some(([n]) => n === name)) attrs.push([name, rootAttrs.get(name)]);
       }
     }
-    lines.push(`      <${tag}${attrs.length ? " " + jsxAttrs(attrs) : ""}${selfClosing ? "/" : ""}>`);
+    lines.push(`      <${tag}${attrs.length ? " " + jsxAttrs(attrs, ids) : ""}${selfClosing ? "/" : ""}>`);
     if (!selfClosing) depth += 1;
   }
   if (depth !== 0) throw new Error(`${file}: unbalanced tags`);
@@ -121,7 +132,7 @@ function convert(file, dir = SOURCE) {
   const scene = file.replace(/\.svg$/, "");
   const label = LABELS[scene] ?? rootAttrs.get("aria-label");
   if (!label) throw new Error(`${file}: no label — add one to LABELS`);
-  return { scene, jsx: lines.join("\n"), label };
+  return { scene, jsx: lines.join("\n"), label, scoped: ids.size > 0 };
 }
 
 const files = readdirSync(SOURCE, { withFileTypes: true })
@@ -135,15 +146,20 @@ const out = `/*
  * \`assets/illustrations/*.svg\` by \`generate.mjs\` beside this file — regenerate rather than edit by hand. The
  * provenance manifests the files carry are left out of the bundle; the package keeps them.
  *
- * One object in Ink, exactly one ring in the accent (\`currentColor\`), gray support lines, one baseline; every
- * colour is a CSS variable, so the same scene works on any accent and in the dark theme. \`onboarding-on-wine\` is
- * the one drawn for a Wine or Ink background.
+ * One object in Ink, exactly one ring in the accent (\`currentColor\`), gray support lines; a baseline only where the
+ * ground is part of the drawing (a chart's axis, a pot, a pin, a bin, a launch pad), so a scene's bottom edge is not
+ * a shared line to align to. Every colour is a CSS variable, so the same scene works on any accent and in the dark
+ * theme. \`onboarding-on-wine\` is the one drawn for a Wine or Ink background.
+ *
+ * A scene with ids of its own (a clip path) is a function of a per-instance prefix, so two copies never share an id.
  */
 import * as React from "react";
 
+const localUrl = (uid: string, id: string) => "url(#" + uid + "-" + id + ")";
+
 export const SCENES = {
-${scenes.map((s) => `  "${s.scene}": (\n    <>\n${s.jsx}\n    </>\n  ),`).join("\n")}
-} satisfies Record<string, React.ReactElement>;
+${scenes.map((s) => `  "${s.scene}": ${s.scoped ? "(uid: string) => " : ""}(\n    <>\n${s.jsx}\n    </>\n  ),`).join("\n")}
+} satisfies Record<string, React.ReactElement | ((uid: string) => React.ReactElement)>;
 
 export type Scene = keyof typeof SCENES;
 
@@ -161,6 +177,7 @@ const LABELS_404 = { "404-balls-animated": "Five balls fall, bounce once and rol
 Object.assign(LABELS, LABELS_404);
 const moving = convert("404-balls-animated.svg", notFoundDir);
 const still = convert("404-balls-static.svg", notFoundDir);
+if (moving.scoped || still.scoped) throw new Error("the 404 drawing is inlined once as plain JSX — it cannot carry ids");
 writeFileSync(
   NOT_FOUND_TARGET,
   `/*
@@ -170,7 +187,6 @@ writeFileSync(
  * MOVING plays once (SMIL, 3.6 s, \`fill="freeze"\`): five balls fall from one point, bounce, roll apart and stay.
  * STILL is the same picture at rest, for reduced motion. Lines match the page's own.
  */
-import * as React from "react";
 
 export const NOT_FOUND_MOVING = (
   <>

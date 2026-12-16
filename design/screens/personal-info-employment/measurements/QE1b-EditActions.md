@@ -1,0 +1,160 @@
+# personal-info-employment / QE1b-EditActions
+
+Board title: 2 · Edit pressed (the page is scrolled to the end of the card): at the bottom of Employment two actions appear — Add new employment and End employment
+
+Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out (use the new sidebar shipped 30 Nov). Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/personal-info-employment/QE1b-EditActions@2x.png` and `screens/personal-info-employment/images/QE1b-EditActions.png`.
+
+| # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `main.c-main > div.r0.r3 > span.av.t-teal` | KW | 272,32 | 96×96 | Inter 32px/20px 600 | rgb(10, 76, 81) (--tag-teal-text) | rgb(226, 237, 238) (--tag-teal-bg) |  | 999px |  |  |  |
+| 2 | `div.r0-id > div.q-nmE > h2` | Kate Wilson | 392,45 | 167×38 | Inter Tight 30px/38px 600 ls -0.6px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 3 | `div.r0.r3 > div.r0-id > span.r0-jt` | Product designer | 392,91 | 167×24 | Inter 16px/24px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `div.r0-fs > div.r0-f.r0-i > span.av.t-plum.r0-ia` | MJ | 1031,62 | 36×36 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) | rgb(236, 230, 239) (--tag-plum-bg) |  | 999px |  |  |  |
+| 5 | `div.r0-f.r0-i > div > span` | Manager | 1079,61 | 96×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 6 | `div.r0-f.r0-i > div > b` | Mary Johnson | 1079,79 | 96×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 7 | `div.r0-fs > div.r0-f.r0-i > span.r0-ic` |  | 1223,62 | 36×36 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px |  |  |  |
+| 8 | `div.r0-f.r0-i > span.r0-ic > svg.i16` (icon: UserMultipleIcon) |  | 1233,72 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 9 | `div.r0-f.r0-i > div > span` | Team | 1271,61 | 47×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 10 | `div.r0-f.r0-i > div > b` | Design | 1271,79 | 47×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 11 | `div.r0-fs > div.r0-f.r0-i > span.r0-ic` |  | 1366,62 | 36×36 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px |  |  |  |
+| 12 | `div.r0-f.r0-i > span.r0-ic > svg.i16` (icon: Calendar03Icon) |  | 1376,72 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 13 | `div.r0-f.r0-i > div > span` | With us | 1414,61 | 43×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 14 | `div.r0-f.r0-i > div > b` | 3y 5m | 1414,79 | 43×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 15 | `div.r0.r3 > div.r0-b > span.r0-sp.act` | Active | 1536,68 | 74×24 | Inter 12px/16px 600 | rgb(19, 92, 58) (--status-approved-text) | rgb(230, 244, 236) (--status-approved-bg) |  | 999px | 0px 10px 0px 8px | 5px |  |
+| 16 | `div.r0-b > span.r0-sp.act > svg.i14` (icon: CheckmarkCircle02Icon) |  | 1544,73 | 14×14 |  | rgb(30, 122, 79) (--success) stroke 1.75 |  |  |  |  |  |  |
+| 17 | `div.r0.r3 > div.r0-b > button.btn.sec.ico` |  | 1642,62 | 36×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px |  | 8px |  |
+| 18 | `div.r0-b > button.btn.sec.ico > svg.i16` (icon: MoreHorizontalIcon) |  | 1652,72 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
+| 19 | `main.c-main > div.q-tabs` |  | 272,168 | 1406×36 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px | 4px | 4px |  |
+| 20 | `main.c-main > div.q-tabs > span` | Public profile | 276,172 | 112×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 21 | `main.c-main > div.q-tabs > span.on` | Personal info | 392,172 | 112×28 | Inter 14px/20px 500 | rgb(110, 22, 48) (--accent) | color(srgb 0.914706 0.862941 0.878235) (--accent-muted) |  | 999px | 0px 12px |  |  |
+| 22 | `main.c-main > div.q-tabs > span` | Documents | 507,172 | 100×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 23 | `main.c-main > div.q-tabs > span` | Time off | 612,172 | 80×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 24 | `main.c-main > div.q-tabs > span` | Salary | 695,172 | 66×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 25 | `main.c-main > div.q-tabs > span` | Attendance | 765,172 | 101×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 26 | `main.c-main > div.q-tabs > span` | Forms | 870,172 | 66×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 27 | `main.c-main > div.q-tabs > span` | Reviews | 940,172 | 80×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 28 | `main.c-main > div.q-tabs > span` | Tasks | 1023,172 | 63×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 29 | `main.c-main > div.q-tabs > span` | Notes | 1090,172 | 63×28 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  | 999px | 0px 12px |  |  |
+| 30 | `div > div > div.zxb.soft` |  | 473,-116 | 740×1105 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 24px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px |
+| 31 | `div > div.zxb.soft > div.hd` |  | 474,-115 | 738×68 |  |  | color(srgb 0.977255 0.963451 0.967529) |  |  | 16px 28px |  |  |
+| 32 | `div.zxb.soft > div.hd > div.zxh` | Employment | 502,-99 | 682×36 | Inter Tight 20px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 12px |  |
+| 33 | `div.hd > div.zxh > span.t` |  | 502,-99 | 36×36 |  |  | rgb(255, 255, 255) (--surface-page) |  | 12px |  |  | rgba(11, 11, 12, 0.05) 0px 1px 2px 0px |
+| 34 | `div.zxh > span.t > svg` (icon: BriefcaseIcon) |  | 511,-90 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 35 | `div.hd > div.zxh > span.eh` | Since 12 Jun 2023 | 1062,-91 | 122×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 36 | `div.bd > div.zzr > span` | Employee ID | 502,-24 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 37 | `div.bd > div.zzr > span` | EMP-0142 | 728,-24 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 38 | `div.bd > div.qe > span` | Job | 502,26 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 39 | `div.qe > span > b` | * | 533,26 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 40 | `div.qe > div > span.zvf` | Product designer | 728,17 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 41 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,29 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 42 | `div.bd > div.zzr > span` | Level | 502,76 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 43 | `div.bd > div.zzr > span` | Senior | 728,76 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 44 | `div.zxb.soft > div.bd > div` |  | 502,117 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 45 | `div.bd > div.qe > span` | Department | 502,143 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 46 | `div.qe > span > b` | * | 590,143 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 47 | `div.qe > div > span.zvf` | Product | 728,134 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 48 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,146 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 49 | `div.bd > div.qe > span` | Team | 502,199 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 50 | `div.qe > span > b` | * | 545,199 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 51 | `div.qe > div > span.zvf` |  | 728,190 | 456×40 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 52 | `span.zvf > span > span.zztag` | Design | 741,197 | 79×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 6px 0px 10px | 6px |  |
+| 53 | `span > span.zztag > svg` (icon: CancelIcon) |  | 801,204 | 12×12 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
+| 54 | `span.zvf > span > span.zztag` | Design system | 826,197 | 128×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 6px 0px 10px | 6px |  |
+| 55 | `span > span.zztag > svg` (icon: CancelIcon) |  | 935,204 | 12×12 |  | rgb(11, 11, 12) (--text-primary) stroke 1.75 |  |  |  |  |  |  |
+| 56 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,202 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 57 | `div.bd > div.qe > span` | Manager | 502,255 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 58 | `div.qe > span > b` | * | 569,255 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 59 | `div.qe > div > span.zvf` | Mary Johnson | 728,246 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 60 | `div > span.zvf > span.av.t-plum.piav` | MJ | 741,255 | 22×22 | Inter 9px/22px 600 | rgb(68, 31, 86) (--tag-plum-text) | rgb(236, 230, 239) (--tag-plum-bg) |  | 999px |  |  |  |
+| 61 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,258 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 62 | `div.bd > div.qe > span` | Office | 502,311 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 63 | `div.qe > span > b` | * | 549,311 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 64 | `div.qe > div > span.zvf` | Vilnius | 728,302 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 65 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,314 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 66 | `div.bd > div.qe > span` | Legal entity | 502,367 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 67 | `div.qe > div > span.zvf` | Acme UAB | 728,358 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 68 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,370 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 69 | `div.zxb.soft > div.bd > div` |  | 502,414 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 70 | `div.bd > div.qe > span` | Start date | 502,440 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 71 | `div.qe > span > b` | * | 575,440 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 72 | `div.qe > div > span.zvf` | 12 Jun 2023 | 728,431 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 73 | `div > span.zvf > svg` (icon: Calendar03Icon) |  | 1155,443 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 74 | `div.bd > div.qe > span` | Employment type | 502,496 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 75 | `div.qe > span > b` | * | 630,496 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 76 | `div.qe > div > span.zvf` | Full-time | 728,487 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 77 | `div > span.zvf > svg` (icon: ArrowDownIcon) |  | 1155,499 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 78 | `div.bd > div.qe > span` | Contract end | 502,552 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 79 | `div.qe > div > span.zvf.add` | Pick a date | 728,543 | 456×40 | Inter 15px/22px 400 | rgb(107, 107, 112) (--text-tertiary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 80 | `div > span.zvf.add > svg` (icon: Calendar03Icon) |  | 1155,555 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 81 | `div.bd > div.zzr > span` | Work schedule | 502,602 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 82 | `div.bd > div.zzr > span` | Mon–Fri, 40 h a week | 728,602 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 83 | `div.zxb.soft > div.bd > div` |  | 502,643 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 84 | `div.bd > div.zzr > span` | Status | 502,663 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 85 | `div.zzr > span > span.piok` | Active | 728,662 | 56×24 | Inter 12px/16px 500 | rgb(19, 92, 58) (--status-approved-text) | rgb(230, 244, 236) (--status-approved-bg) |  | 999px | 0px 10px | 6px |  |
+| 86 | `div.bd > div.qe > span` | Probation end | 502,713 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 87 | `div.qe > div > span.zvf` | 12 Dec 2023 | 728,704 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 88 | `div > span.zvf > svg` (icon: Calendar03Icon) |  | 1155,716 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 89 | `div.bd > div.zzr > span` | Probation status | 502,763 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 90 | `div.zzr > span > span.piok` | Passed | 728,762 | 80×24 | Inter 12px/16px 500 | rgb(19, 92, 58) (--status-approved-text) | rgb(230, 244, 236) (--status-approved-bg) |  | 999px | 0px 10px | 6px |  |
+| 91 | `span > span.piok > svg` (icon: Tick02Icon) |  | 738,768 | 12×12 |  | rgb(19, 92, 58) (--status-approved-text) stroke 1.75 |  |  |  |  |  |  |
+| 92 | `div.bd > div.qe > span` | Notice period | 502,813 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 93 | `div.qe > div > span.zvf` | 30 days | 728,804 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 94 | `div.zxb.soft > div.bd > div` |  | 502,860 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 95 | `div.bd > div.qe > span` | Work email | 502,886 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 8px |  |
+| 96 | `div.qe > span > b` | * | 585,886 | 8×22 | Inter 15px/22px 600 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 97 | `div.qe > div > span.zvf` | kate.wilson@acme.com | 728,877 | 456×40 | Inter 15px/22px 400 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 12px | 8px |  |
+| 98 | `div > div.zxb.soft > div.ef` |  | 474,939 | 738×49 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 14px 28px | 20px |  |
+| 99 | `div.zxb.soft > div.ef > span.a` | Add new employment | 502,954 | 168×20 | Inter 14px/20px 500 | rgb(110, 22, 48) (--accent) |  |  |  |  | 6px |  |
+| 100 | `div.ef > span.a > svg` (icon: AddIcon) |  | 502,956 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 101 | `div.zxb.soft > div.ef > span.q` | End employment | 690,954 | 134×20 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  | 6px |  |
+| 102 | `div.ef > span.q > svg` (icon: Logout03Icon) |  | 690,956 | 16×16 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 103 | `div > div > div.zxb.soft` |  | 473,1009 | 740×763 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 24px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px |
+| 104 | `div > div.zxb.soft > div.hd` |  | 474,1010 | 738×68 |  |  | color(srgb 0.977255 0.963451 0.967529) |  |  | 16px 28px |  |  |
+| 105 | `div.zxb.soft > div.hd > div.zxh` | Personal | 502,1026 | 682×36 | Inter Tight 20px/26px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 12px |  |
+| 106 | `div.hd > div.zxh > span.t` |  | 502,1026 | 36×36 |  |  | rgb(255, 255, 255) (--surface-page) |  | 12px |  |  | rgba(11, 11, 12, 0.05) 0px 1px 2px 0px |
+| 107 | `div.zxh > span.t > svg` (icon: UserIcon) |  | 511,1035 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 108 | `div.bd > div.zzr > span` | First name | 502,1101 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 109 | `div.bd > div.zzr > span` | Kate | 728,1101 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 110 | `div.bd > div.zzr > span` | Last name | 502,1145 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 111 | `div.bd > div.zzr > span` | Wilson | 728,1145 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 112 | `div.bd > div.zzr > span` | Date of birth | 502,1189 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 113 | `div.bd > div.zzr > span` | 14 Mar 1994 | 728,1189 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 114 | `div.zxb.soft > div.bd > div` |  | 502,1230 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 115 | `div.bd > div.zzr > span` | Personal email | 502,1250 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 116 | `div.bd > div.zzr > span` | kate.w@gmail.com | 728,1250 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 117 | `div.bd > div.zzr > span` | Mobile phone | 502,1294 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 118 | `div.bd > div.zzr > span` | +370 612 34 567 | 728,1294 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 119 | `div.bd > div.zzr.top > span` | Home address | 502,1338 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 120 | `div.bd > div.zzr.top > div` | Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania | 728,1338 | 456×66 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 121 | `div.zxb.soft > div.bd > div` |  | 502,1423 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 122 | `div.bd > div.zzr > span` | Nationality | 502,1443 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 123 | `div.bd > div.zzr > span` | Lithuania | 728,1443 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 124 | `div.zzr > span > span.zflag` |  | 728,1445 | 18×18 |  |  |  linear-gradient(rgb(253, 185, 19) 0px, rgb(253, 185, 19) 33.3%, rgb(0, 106, 68) 33.3%, rgb(0, 106, 68) 66.6%, rgb(193, 39, 45) 66.6%) |  | 999px |  |  | rgba(0, 0, 0, 0.08) 0px 0px 0px 1px inset |
+| 125 | `div.bd > div.zzr > span` | Work permit / visa | 502,1487 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 126 | `div.zzr > span > span.piok` | Valid | 728,1486 | 66×24 | Inter 12px/16px 500 | rgb(19, 92, 58) (--status-approved-text) | rgb(230, 244, 236) (--status-approved-bg) |  | 999px | 0px 10px | 6px |  |
+| 127 | `span > span.piok > svg` (icon: Tick02Icon) |  | 738,1492 | 12×12 |  | rgb(19, 92, 58) (--status-approved-text) stroke 1.75 |  |  |  |  |  |  |
+| 128 | `div.bd > div.zzr > span` | Visa expiry date | 502,1531 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 129 | `div.bd > div.zzr > span` | 30 Sep 2027 | 728,1531 | 456×22 | Inter 15px/22px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 6px |  |
+| 130 | `div.bd > div.zzr > span` | Right to work document | 502,1575 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 131 | `div.zzr > span > span.zzfile` | residence-permit.pdf | 728,1568 | 243×36 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  | 1px solid rgb(218, 218, 223) (--border-field) | 10px | 0px 12px 0px 10px | 8px |  |
+| 132 | `span > span.zzfile > svg` (icon: FileIcon) |  | 739,1578 | 16×16 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 133 | `span > span.zzfile > em` | 1.2 MB | 914,1576 | 44×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 134 | `div.zxb.soft > div.bd > div` |  | 502,1616 | 682×1 |  |  | rgb(234, 234, 236) (--border-divider) |  |  |  |  |  |
+| 135 | `div.bd > div.zzr > span` | T-shirt size | 502,1636 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 136 | `div.zzr > span > span.zaddv` | Add | 728,1636 | 29×22 | Inter 15px/22px 500 | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 137 | `div.bd > div.zzr > span` | Dietary needs | 502,1680 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 138 | `div.zzr > span > span.zztag` | Vegetarian | 728,1678 | 89×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 10px |  |  |
+| 139 | `div.bd > div.zzr > span` | Hobbies | 502,1724 | 210×22 | Inter 15px/22px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 140 | `div.zzr > span > span.zztag` | Climbing | 728,1722 | 77×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 10px |  |  |
+| 141 | `div.zzr > span > span.zztag` | Ceramics | 811,1722 | 81×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 10px |  |  |
+| 142 | `div.zzr > span > span.zztag` | Trail running | 898,1722 | 100×26 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 999px | 0px 10px |  |  |
+| 143 | `div.zto > div > a.on` | Employment | 1277,266 | 200×38 | Inter 14px/20px 600 | rgb(110, 22, 48) (--accent) |  | T 0 | R 0 | B 0 | L 2px solid rgb(110, 22, 48) (--accent) |  | 0px 0px 0px 16px |  |  |
+| 144 | `div.zto > div > a` | Personal | 1277,304 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 145 | `div.zto > div > a` | Emergency contacts | 1277,342 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 146 | `div.zto > div > a` | Payroll | 1277,380 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 147 | `div.zto > div > a` | Bank details | 1277,418 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 148 | `div.zto > div > a` | Qualifications | 1277,456 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 149 | `div.zto > div > a` | Account | 1277,494 | 200×38 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | T 0 | R 0 | B 0 | L 2px solid rgba(0, 0, 0, 0) |  | 0px 0px 0px 16px |  |  |
+| 150 | `main.c-main > div.q-body > div.qpill` |  | 1501,1028 | 169×56 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px | 0px 10px | 8px | rgba(11, 11, 12, 0.14) 0px 8px 32px 0px |
+| 151 | `div.q-body > div.qpill > button.btn.gh` | Cancel | 1512,1038 | 76×36 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  | 1px solid rgba(0, 0, 0, 0) | 999px | 0px 14px | 8px |  |
+| 152 | `div.q-body > div.qpill > button.btn.pri` | Save | 1596,1038 | 63×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 999px | 0px 14px | 8px |  |

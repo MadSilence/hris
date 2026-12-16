@@ -106,14 +106,15 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
             <span className="truncate text-label font-normal text-tertiary">{t("orgChart.node.noJobTitle")}</span>
           )}
           <span className="flex min-w-0 gap-2.5 text-hint text-tertiary">
+            {/* The teams are cut first: a list of them would otherwise squeeze a short department to its first letter. */}
             {user.department ? (
-              <span className="inline-flex min-w-0 items-center gap-1">
+              <span className={cn("inline-flex min-w-0 items-center gap-1", team && "max-w-1/2 shrink-0")}>
                 <Icon icon={Building03Icon} size="sm" className="size-3.25 flex-none" />
                 <span className="truncate">{user.department.name}</span>
               </span>
             ) : null}
             {team ? (
-              <span className="inline-flex min-w-0 items-center gap-1">
+              <span className="inline-flex min-w-0 flex-1 items-center gap-1">
                 <Icon icon={UserGroupIcon} size="sm" className="size-3.25 flex-none" />
                 <span className="truncate">{team}</span>
               </span>

@@ -1,7 +1,7 @@
-/** Preboarding, onboarding and offboarding — templates, processes and tasks. */
-import type { FillForm } from "@/models/forms";
+/** Onboarding and offboarding — templates, processes and tasks. */
+import type { FillForm, PersonAnswers } from "@/models/forms";
 
-export type ProcessType = "PREBOARDING" | "ONBOARDING" | "OFFBOARDING";
+export type ProcessType = "ONBOARDING" | "OFFBOARDING";
 /**
  * TODO: a tick, and a file when it names a category. ACKNOWLEDGE: HR's material and "I have read it", only by
  * its assignee. QUESTIONNAIRE: one of the company's forms, sent to the assignee when the task opens.
@@ -30,7 +30,8 @@ export const isReviewTaskKind = (k: TaskKind): k is ReviewTaskKind => (REVIEW_TA
 export type EditableTaskKind = Exclude<TaskKind, ReviewTaskKind | "APPROVE_AUTOMATION">;
 export type DueKind = "OFFSET" | "BEFORE_START";
 /** LINE_MANAGER: a task an automation gave to "the manager" — it follows the reporting line; never in a template. */
-export type TemplateAssigneeKind = "TARGET" | "ONBOARDING_MANAGER" | "SPECIFIC_USER";
+/** MENTOR: the process's mentor, whoever that is at the time; with none, as picked at the start. */
+export type TemplateAssigneeKind = "TARGET" | "ONBOARDING_MANAGER" | "MENTOR" | "SPECIFIC_USER";
 export type AssigneeKind = TemplateAssigneeKind | "LINE_MANAGER";
 /** WAITING: waits for other tasks of its process; its assignee is not told and does not see it yet. */
 export type TaskStatus = "WAITING" | "OPEN" | "DONE" | "CANCELLED";
@@ -39,13 +40,21 @@ export type ProcessStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "PARTIALLY
 export type AssigneeProblem = "MISSING" | "LEFT" | "NOT_STARTED_DRAFT";
 
 /** A person or a thing a task names. A person (subject, assignee, completedBy, requestedBy) also carries their first name and photo. */
-export type Ref = { id: string; name: string | null; firstName?: string | null; avatarUrl?: string | null };
+export type Ref = {
+  id: string;
+  name: string | null;
+  firstName?: string | null;
+  avatarUrl?: string | null;
+  /** The person has left: their open tasks wait for somebody to be picked. */
+  left?: boolean | null;
+  /** Their last working day; absent for somebody archived by hand. */
+  leftOn?: string | null;
+};
 
 /**
  * Where a task comes from — the "From" of the Tasks tab, the Tasks page and their Completed lists. Worked out by the server on read.
  */
 export type TaskSource =
-  | "PREBOARDING"
   | "ONBOARDING"
   | "OFFBOARDING"
   | "SIGNING"
@@ -57,12 +66,16 @@ export type TaskSource =
   | "AUTOMATION"
   | "RETENTION";
 
-/** A file (uploaded to `/lifecycle/files`) or a link HR attaches to a task for whoever does it. */
+/**
+ * A file (uploaded to `/lifecycle/files`), a link, or a handbook page HR attaches to a task for whoever does it. A page
+ * is read through the surface's own route — the app's session, or the joiner's link.
+ */
 export type Material = {
-  type: "FILE" | "LINK";
+  type: "FILE" | "LINK" | "PAGE";
   fileId?: string | null;
   url?: string | null;
   name: string | null;
+  pageId?: string | null;
 };
 
 export type TaskConfig = {
@@ -93,13 +106,37 @@ export type TemplateSummary = {
   hasProblems: boolean;
   /** Each task's day relative to the start day, for the small timeline; null = "by the start day". */
   dayOffsets: (number | null)[];
+  /** Unfinished tasks, left out of every process started from it. */
+  draftCount?: number;
+  /** Made from the noddo catalogue and not edited since. */
+  readyMade?: boolean;
+  ongoingCount?: number;
+  finishedCount?: number;
+  /** Never used by any process: Delete is offered, otherwise only Archive. */
+  deletable?: boolean;
+  /** Who does its tasks, each once: roles first, then named people. */
+  assignees?: TemplateAssignee[];
+};
+
+export type TemplateAssignee = { kind: AssigneeKind; userId: string | null; name: string | null };
+
+/** A template of the noddo catalogue, offered in Add template. */
+export type CatalogueTemplate = {
+  key: string;
+  type: ProcessType;
+  name: string;
+  description: string | null;
+  taskCount: number;
+  dayOffsets: (number | null)[];
+  assignees: AssigneeKind[];
 };
 
 export type TemplateItem = {
   id: string;
   position: number;
   kind: TaskKind;
-  title: string;
+  /** Null on a draft task saved before it had one. */
+  title: string | null;
   description: string | null;
   dueKind: DueKind;
   offsetDays: number | null;
@@ -112,7 +149,22 @@ export type TemplateItem = {
   waitsFor: string[];
   /** A named person who cannot do this task for anybody. */
   accessProblem?: AccessProblem | null;
+  /** Unfinished: kept in the template, left out of every process started from it. */
+  draft?: boolean;
+  /** On a draft, the first thing it lacks. */
+  draftReason?: DraftReason | null;
 };
+
+/** What an unfinished template task lacks — the first thing missing. */
+export type DraftReason =
+  | "NO_TITLE"
+  | "NO_DEADLINE"
+  | "NO_ASSIGNEE"
+  | "NO_PERSON"
+  | "NO_FIELDS"
+  | "NO_FORM"
+  | "NO_DOCUMENT_TEMPLATE"
+  | "NO_MATERIAL";
 
 export type Template = {
   id: string;
@@ -122,6 +174,12 @@ export type Template = {
   archivedAt: string | null;
   version: number;
   items: TemplateItem[];
+  /** Made from the noddo catalogue and not edited since. */
+  readyMade?: boolean;
+  ongoingCount?: number;
+  finishedCount?: number;
+  /** Never used by any process: Delete is offered, otherwise only Archive. */
+  deletable?: boolean;
 };
 
 export type TemplateItemWrite = {
@@ -138,8 +196,10 @@ export type TemplateItemWrite = {
    * on every save, so an arrow names keys, not ids.
    */
   key?: string;
-  /** The keys of the items this one waits for (decision 10). */
+  /** The keys of the items this one waits for. */
   waitsFor?: string[];
+  /** Lets an unfinished task be saved as a draft instead of refused; a finished one saves as an ordinary task. */
+  draft?: boolean;
 };
 
 export type TemplateWrite = {
@@ -193,10 +253,23 @@ export type Task = {
   canComplete?: boolean;
   /** The reader may move its due date. */
   canMoveDue?: boolean;
+  /** The day its offset gave, when that was a day off for its assignee and it moved to the working day before. */
+  dueMovedFrom?: string | null;
   /** DONE: who did it. */
   completedBy?: Ref | null;
-  /** Part of an offboarding whose termination is not announced yet. */
-  confidential?: boolean;
+};
+
+/**
+ * `GET /tasks/{id}/result`: what a typed task produced, read when its window opens. Each part is null when there is
+ * none or it is not the reader's to see.
+ */
+export type TaskResult = {
+  /** The file a closed upload task was done with. */
+  file: { id: string; name: string; sizeBytes: number; uploadedAt: string | null } | null;
+  /** A fill-fields task: each field's value as the person's profile gives it to the reader — masked when sensitive. */
+  fields: { id: string; value: unknown }[] | null;
+  /** A questionnaire answered. */
+  answers: PersonAnswers | null;
 };
 
 /** A person in a filter menu — Assignee or Person — with how many of the listed tasks are theirs. */
@@ -243,7 +316,13 @@ export type TasksPage = {
 export type CompletedTasksPage = { items: Task[]; total: number; page: number; size: number };
 
 /** `POST /tasks/create`. `assigneeUserId` null: the writer. */
-export type CreateTaskRequest = { title: string; subjectUserId: string; assigneeUserId: string | null; dueDate: string };
+export type CreateTaskRequest = {
+  title: string;
+  subjectUserId: string;
+  assigneeUserId: string | null;
+  dueDate: string;
+  description?: string | null;
+};
 
 export type TaskComment = {
   id: string;
@@ -294,7 +373,14 @@ export type StartProcessRequest = {
   hireDate: string | null;
   email: string | null;
   items: ItemOverride[] | null;
+  /** An offboarding: the last working day, when the termination has none yet. */
+  lastDay?: string | null;
+  mentorUserId?: string | null;
+  /** With no mentor, what the template's mentor tasks become; GIVE_TO_MANAGER when not said. */
+  mentorTasks?: MentorTasks | null;
 };
+
+export type MentorTasks = "GIVE_TO_MANAGER" | "LEAVE_OUT";
 
 export type PlannedTask = {
   templateItemId: string;
@@ -314,6 +400,8 @@ export type PlannedTask = {
   waitsFor: string[];
   /** The assignee cannot do it as things stand — said, not refused. */
   accessProblem: AccessProblem | null;
+  /** The day its offset gave, when that was a day off for its assignee. */
+  dueMovedFrom?: string | null;
 };
 
 export type StartPreview = {
@@ -327,8 +415,10 @@ export type StartPreview = {
   manager: Ref | null;
   managerProblem: AssigneeProblem | null;
   tasks: PlannedTask[];
-  /** An offboarding on a termination still held in confidence: whoever is given a task learns of it. */
-  confidential: boolean;
+  mentor?: Ref | null;
+  mentorProblem?: AssigneeProblem | null;
+  /** The template's tasks for a mentor — what "Mentor's tasks" decides about when nobody is picked. */
+  mentorTaskCount?: number;
 };
 
 export type ProcessSummary = {
@@ -343,8 +433,18 @@ export type ProcessSummary = {
   openTaskCount: number;
   overdueTaskCount: number;
   closedAt: string | null;
-  archivedAt: string | null;
   createdAt: string;
+  doneTaskCount?: number;
+  mentor?: Ref | null;
+  /** The person's job and team, as far as the reader may see them. */
+  targetJob?: string | null;
+  targetTeam?: string | null;
+  /** The reader is its onboarding manager. */
+  managedByMe?: boolean;
+  /** The reader manages it or has a task in it — the Mine chip. */
+  mine?: boolean;
+  /** The reader's own next open task in it. */
+  myNextTask?: { id: string; title: string; dueDate: string | null } | null;
 };
 
 export type Process = {
@@ -353,22 +453,32 @@ export type Process = {
   status: ProcessStatus;
   target: Ref;
   manager: Ref | null;
+  mentor: Ref | null;
   templateName: string;
   templateVersion: number;
   anchorDate: string;
   anchorDrift: {
     from: string;
     to: string;
+    /** The open tasks Move tasks would shift — those not set by hand. */
+    openTaskCount: number;
     changes: { taskId: string; title: string; from: string | null; to: string | null }[];
   } | null;
+  /** What the reader may do to it; all false for somebody who only follows it. */
+  capabilities: ProcessCapabilities;
   tasks: Task[];
   closedAt: string | null;
-  archivedAt: string | null;
   createdAt: string;
-  linkActive: boolean;
-  /** Prepared for a termination not announced yet: seen only by its assignees and those who may terminate. */
-  confidential: boolean;
+  /** The joiner's link page; null once the person has an account. */
+  link: ProcessLink | null;
+  /** A canceled process: by somebody, or because the termination it was for was taken back. */
+  cancelReason?: "MANUAL" | "TERMINATION_WITHDRAWN" | null;
 };
+
+/** canEdit: add or cancel a task, finish, change the manager or mentor, keep dates or move tasks. */
+export type ProcessCapabilities = { canEdit: boolean; canMoveDue: boolean; canReassign: boolean };
+
+export type ProcessLink = { active: boolean; sentAt: string | null; openedAt: string | null; email: string | null };
 
 export type ProcessDeleteImpact = {
   tasksDeleted: number;
@@ -381,34 +491,67 @@ export type ProcessDeleteImpact = {
 /** One of a joiner's forms on its own page. */
 export type JoinerForm = { personName: string | null; companyName: string | null; form: FillForm };
 
-export type PreboardingPage = {
+/** A task on the joiner's link page: their own, due before day one. */
+export type JoinerTask = {
+  id: string;
+  kind: TaskKind;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  dueKind: DueKind;
+  /** Days from the start date — "3 days after start"; null for "by the start day". */
+  offsetDays: number | null;
+  dueDate: string | null;
+  fields: {
+    id: string;
+    name: string;
+    type: string;
+    isRequired: boolean;
+    isFilled: boolean;
+    options: { id: string; label: string }[];
+  }[] | null;
+  categoryName: string | null;
+  materials: Material[];
+  /** QUESTIONNAIRE: the form to fill in, while the task is open and has one. */
+  form: FillForm | null;
+};
+
+/**
+ * What the joiner's link answers. OPEN: the page. MOVED: the joiner has an account now — the first name, the company's
+ * name and where to log in, nothing else. `preview` is HR's read-only look through the process.
+ */
+export type JoinerPage = {
+  state: "OPEN" | "MOVED";
   firstName: string | null;
   companyName: string | null;
   startDate: string | null;
-  tasks: {
-    id: string;
-    kind: TaskKind;
-    title: string;
-    description: string | null;
-    status: TaskStatus;
-    dueKind: DueKind;
-    /** Days from the start date — "3 days after start"; null for "by the start day". */
-    offsetDays: number | null;
-    dueDate: string | null;
-    fields: {
-      id: string;
-      name: string;
-      type: string;
-      isRequired: boolean;
-      isFilled: boolean;
-      options: { id: string; label: string }[];
-    }[] | null;
-    categoryName: string | null;
-    materials: Material[];
-    /** QUESTIONNAIRE: the form to fill in, while the task is open and has one. */
-    form: FillForm | null;
-    commentCount: number;
-  }[];
+  tasks: JoinerTask[] | null;
+  loginUrl: string | null;
+  preview: boolean;
+};
+
+/** A handbook page an acknowledgement names, read through the link or HR's preview. `body` is the page's JSON. */
+export type HandbookPageView = {
+  id: string;
+  title: string;
+  icon: string | null;
+  color: string | null;
+  body: string;
+  readMinutes: number;
+  publishedAt: string | null;
+};
+
+/** Home's block for the person a running process is about: their own part of it. */
+export type MyProcess = {
+  id: string;
+  type: ProcessType;
+  status: ProcessStatus;
+  anchorDate: string | null;
+  manager: { id: string; name: string; avatarUrl: string | null } | null;
+  mentor: { id: string; name: string; avatarUrl: string | null } | null;
+  done: number;
+  total: number;
+  next: { id: string; kind: TaskKind; title: string; dueKind: DueKind; dueDate: string | null }[];
 };
 
 /** Every task kind, in the order a picker lists them. */
@@ -436,4 +579,4 @@ export const requiresFile = (task: { kind: TaskKind; category?: Ref | null; cate
   task.kind === "TODO" && Boolean(task.category ?? task.categoryName);
 
 /** What a template may name — LINE_MANAGER is an automation's, never offered here. */
-export const ASSIGNEE_KINDS: TemplateAssigneeKind[] = ["TARGET", "ONBOARDING_MANAGER", "SPECIFIC_USER"];
+export const ASSIGNEE_KINDS: TemplateAssigneeKind[] = ["TARGET", "ONBOARDING_MANAGER", "MENTOR", "SPECIFIC_USER"];

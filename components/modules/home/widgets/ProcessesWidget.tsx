@@ -34,7 +34,6 @@ const IN_FLIGHT = new Set<ProcessSummary["status"]>(["PLANNED", "IN_PROGRESS", "
 const BAR = {
   ONBOARDING: PROCESS_VISUALS.ONBOARDING.bar,
   OFFBOARDING: PROCESS_VISUALS.OFFBOARDING.bar,
-  PREBOARDING: PROCESS_VISUALS.PREBOARDING.bar,
 } as const satisfies Record<ProcessSummary["type"], string>;
 
 const addDays = (iso: string, days: number) => {
@@ -44,7 +43,7 @@ const addDays = (iso: string, days: number) => {
 };
 
 /**
- * Whether a row reads "starts {date}": a preboarding or onboarding whose day is still ahead. Never an offboarding — its
+ * Whether a row reads "starts {date}": an onboarding whose day is still ahead. Never an offboarding — its
  * date is the person's last day.
  */
 export const startsAhead = (p: Pick<ProcessSummary, "type" | "anchorDate">, today: string) =>
@@ -100,10 +99,10 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
   const typeLine = (p: ProcessSummary) => {
     const type = t(`processes.types.${p.type}`);
     if (p.overdueTaskCount > 0) return t("processes.withOverdue", { type, overdue: t("processes.overdue", { count: p.overdueTaskCount }) });
-    // Medium "Preboarding · starts 23 Nov", Large "Preboarding · 23 Nov".
+    // Large has no room for the type beside the bar: "Starts 23 Nov" there, "Onboarding · starts 23 Nov" in Medium.
     if (startsAhead(p, today)) {
       const date = dates.date(p.anchorDate, { hideYear: true });
-      return size === "L" ? t("processes.startsOnShort", { type, date }) : t("processes.startsOn", { type, date });
+      return size === "L" ? t("processes.startsOnShort", { date }) : t("processes.startsOn", { type, date });
     }
     return type;
   };
@@ -174,9 +173,9 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
     </ul>
   );
 
-  // Onboarding, preboarding that starts next week, overdue — an offboarding is not "starting".
+  // Planned onboardings count as onboarding too; an offboarding is never "starting".
   const onboarding = open.filter((p) => p.type === "ONBOARDING").length;
-  const nextWeek = open.filter((p) => p.type === "PREBOARDING" && p.anchorDate > today && p.anchorDate <= addDays(today, 7)).length;
+  const nextWeek = open.filter((p) => p.type === "ONBOARDING" && p.anchorDate > today && p.anchorDate <= addDays(today, 7)).length;
 
   return (
     <WidgetCard

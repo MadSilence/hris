@@ -1,0 +1,566 @@
+# Words — personal-info-overtime
+
+Every string on these screens, in English, sentence case, frame by frame (sample data such as names, dates and values included so you see where each sits; **copy is fixed, sample data is not**). The code translates them. Sidebar and the existing profile header items are left out unless the screen changes them.
+
+## QP1-MoneyRate
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Paid as
+- Money
+- Not paid
+- Overtime pay
+- 2
+- × the hourly rate
+- % of the hourly rate
+- EUR an hour
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP2-MoneyPercent
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Paid as
+- Money
+- Not paid
+- Overtime pay
+- 150
+- % of the hourly rate
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP3-MoneyFixed
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Paid as
+- Money
+- Not paid
+- Overtime pay
+- 25
+- EUR an hour
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP4-TimeOff
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Paid as
+- Money
+- Not paid
+- Time off given
+- 1.5
+- hours for each overtime hour
+- Added to
+- Annual leave
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP5-NotPaid
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Paid as
+- Money
+- Not paid
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP6-NotEligible
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- No
+- Different from the company settings. Saved only for Kate.
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- Bank name
+- Swedbank
+- IBAN
+- LT12 1000 0111 0100 4471
+- SWIFT / BIC
+- HABALT22
+- Account currency
+- EUR
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- 2016
+- BA, Graphic design
+- Aalto University
+- 2018
+- MA, Interaction design
+- Add education
+- Certificates
+- Accessibility (CPACC)
+- 3 Feb 2027
+- Google UX Design
+- No end date
+- Add certificate
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- 1 change
+- Cancel
+- Save
+
+## QP7-ViewMoney
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- Overtime pay
+- 1.5× the hourly rate · paid as money
+- · Company default
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- •••• ••••
+- Bank name
+- IBAN
+- •••• •••• •••• •••• ••••
+- SWIFT / BIC
+- Account currency
+- ••••
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- BA, Graphic design · 2016
+- Aalto University
+- MA, Interaction design · 2018
+- Certificates
+- Accessibility (CPACC)
+- Valid until 3 Feb 2027
+- Google UX Design
+- No end date
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- Edit
+
+## QP8-ViewTimeOff
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Payroll
+- Pay schedule
+- Monthly
+- Overtime eligible
+- Yes
+- Overtime pay
+- 1.5 h off for each hour · Annual leave
+- · Only for Kate
+- Last salary review
+- 1 Jun 2026
+- Bank details
+- Account holder
+- •••• ••••
+- Bank name
+- IBAN
+- •••• •••• •••• •••• ••••
+- SWIFT / BIC
+- Account currency
+- ••••
+- Qualifications
+- Education
+- Vilnius Academy of Arts
+- BA, Graphic design · 2016
+- Aalto University
+- MA, Interaction design · 2018
+- Certificates
+- Accessibility (CPACC)
+- Valid until 3 Feb 2027
+- Google UX Design
+- No end date
+- Training completed
+- Security basics
+- First aid
+- Employment
+- Personal
+- Emergency contacts
+- Account
+- Edit

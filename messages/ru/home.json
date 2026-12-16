@@ -73,7 +73,7 @@
     },
     "processes": {
       "title": "Процессы",
-      "description": "Онбординг, оффбординг и пребординг в работе"
+      "description": "Онбординг и оффбординг в работе: кто на каком шаге и что просрочено."
     },
     "automations": {
       "title": "Агенты и сценарии",
@@ -325,7 +325,6 @@
     "overdue": "{count, plural, one {# просрочен} few {# просрочено} many {# просрочено} other {# просрочено}}",
     "progress": "{done}/{total}",
     "types": {
-      "PREBOARDING": "Пребординг",
       "ONBOARDING": "Онбординг",
       "OFFBOARDING": "Оффбординг"
     },
@@ -338,7 +337,7 @@
     },
     "emptyTitle": "Ничего не в работе",
     "emptyLine": "Онбординг и оффбординг появятся здесь, когда начнутся.",
-    "startsOnShort": "{type} · {date}"
+    "startsOnShort": "С {date}"
   },
   "automations": {
     "runs": "{count, plural, one {запуск} few {запуска} many {запусков} other {запуска}}",
@@ -428,5 +427,26 @@
       "mine": "Мои",
       "shared": "Доступные мне"
     }
+  },
+  "myProcess": {
+    "onboardingTitle": "Ваш онбординг",
+    "offboardingTitle": "Перед уходом",
+    "week": "Неделя {n}",
+    "startsOn": "Старт {date}",
+    "daysToGo": "{count, plural, one {остался # день} few {осталось # дня} many {осталось # дней} other {осталось # дня}}",
+    "lastDayToday": "Последний день сегодня",
+    "started": "Начало: {date}",
+    "firstDayIs": "Ваш первый день: {date}",
+    "lastDay": "Ваш последний день: {date}",
+    "progress": "Готово {done} из {total}",
+    "onboardingManager": "{name}, ваш менеджер онбординга",
+    "offboardingManager": "{name}, ваш менеджер оффбординга",
+    "mentor": "{name}, ваш наставник",
+    "nextForYou": "Дальше для вас",
+    "allTasks": "Все ваши задачи",
+    "by": "до {date}",
+    "allSetTitle": "Пока всё сделано",
+    "allSetBody": "Всё из вашего списка выполнено. Новые задачи появятся здесь.",
+    "loading": "Загружаем ваш процесс"
   }
 }

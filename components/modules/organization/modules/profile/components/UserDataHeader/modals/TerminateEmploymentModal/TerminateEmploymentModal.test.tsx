@@ -31,17 +31,16 @@ describe("TerminateEmploymentModal", () => {
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ regrettable: false }));
   });
 
-  it("sends neither confidence nor a walk-out unless somebody switches them on", () => {
+  it("sends no walk-out unless somebody switches it on", () => {
     const onConfirm = open();
-    fireEvent.submit(screen.getByRole("switch", { name: "Keep confidential" }).closest("form")!);
-    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ confidential: false, endAccessNow: false }));
+    fireEvent.submit(screen.getByRole("switch", { name: "End access now" }).closest("form")!);
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ endAccessNow: false }));
   });
 
-  it("sends a confidential walk-out when both are switched on", () => {
+  it("sends a walk-out when it is switched on", () => {
     const onConfirm = open();
-    fireEvent.click(screen.getByRole("switch", { name: "Keep confidential" }));
     fireEvent.click(screen.getByRole("switch", { name: "End access now" }));
     fireEvent.submit(screen.getByRole("switch", { name: "End access now" }).closest("form")!);
-    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ confidential: true, endAccessNow: true }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ endAccessNow: true }));
   });
 });

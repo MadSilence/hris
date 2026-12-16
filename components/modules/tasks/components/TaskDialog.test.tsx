@@ -1,32 +1,160 @@
-import { render, screen } from "@testing-library/react";
-import type { Task } from "@/models/lifecycle";
+import * as React from "react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TaskDialog } from "./TaskDialog";
+import { aTask } from "@/test/fixtures/lifecycleProcess";
+import type { Task, TaskResult } from "@/models/lifecycle";
 
+jest.mock("@/components/modules/signing/hooks/useSigning", () => ({ useEnvelopesForPerson: () => ({ data: [] }) }));
+jest.mock("@/components/modules/signing/actions/senderActions", () => ({ remindSigningAction: jest.fn() }));
+jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({ updateUserAttributesAction: jest.fn() }));
+jest.mock("@/components/modules/automations/actions/automationActions", () => ({ decideAutomationApprovalAction: jest.fn() }));
+jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService", () => ({
+  documentService: { uploadPersonalDocument: jest.fn() },
+}));
+let mockResult: TaskResult | undefined;
+jest.mock("../hooks/useTasksQueries", () => ({ useTaskResult: () => ({ data: mockResult }) }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
+// Menus open on pointer events jsdom does not send: the date menu and the people menu offer one choice each.
+jest.mock("./MoveDueMenu", () => ({
+  MoveDueMenu: ({ trigger, onMove }: { trigger: React.ReactElement; onMove: (date: string) => void }) => (
+    <span>{trigger}<button type="button" onClick={() => onMove("2999-02-01")}>Tomorrow</button></span>
+  ),
+}));
+jest.mock("./PersonMenu", () => ({
+  PersonMenu: ({ trigger, onPick }: { trigger: React.ReactElement; onPick: (p: { id: string; firstName: string; lastName: string }) => void }) => (
+    <span>{trigger}<button type="button" onClick={() => onPick({ id: "john", firstName: "John", lastName: "Davis" })}>John Davis</button></span>
+  ),
+}));
 
-const kenji = { id: "kenji", name: "Kenji Suzuki", firstName: "Kenji" };
+const TODAY = "2999-01-05";
 
-const laptop = (confidential: boolean) =>
-  ({
-    id: "t1", kind: "TODO", title: "Return the laptop", description: null, status: "OPEN", dueKind: "OFFSET",
-    dueDate: "2026-12-28", dueReached: false, subject: kenji, assigneeKind: "TARGET", assignee: kenji,
-    processId: "p1", processType: "OFFBOARDING", fields: null, category: null, completedAt: null, waitingFor: [],
-    materials: [], formRecipientId: null, commentCount: 0, canComplete: true, confidential,
-  }) as unknown as Task;
-
-const open = (task: Task) =>
-  render(<TaskDialog task={task} today="2026-12-12" viewerId="kenji" onClose={jest.fn()}
-    onComplete={jest.fn().mockResolvedValue(true)} onChanged={jest.fn().mockResolvedValue(undefined)} />);
+const open = (task: Task, props: Partial<React.ComponentProps<typeof TaskDialog>> = {}) => {
+  const handlers = {
+    onComplete: jest.fn().mockResolvedValue(true),
+    onMoveDue: jest.fn().mockResolvedValue(true),
+    onReassign: jest.fn().mockResolvedValue(true),
+    onCancelTask: jest.fn().mockResolvedValue(true),
+    onClose: jest.fn(),
+  };
+  render(
+    <TaskDialog
+      task={task}
+      today={TODAY}
+      viewerId="me"
+      onChanged={jest.fn()}
+      {...handlers}
+      {...props}
+    />,
+  );
+  return handlers;
+};
 
 describe("TaskDialog", () => {
-  it("tells whoever opens a task of an unannounced termination to keep it to themselves", () => {
-    open(laptop(true));
-    expect(screen.getByText(/This offboarding is confidential/)).toBeInTheDocument();
+  beforeEach(() => {
+    mockResult = undefined;
   });
 
-  it("says nothing of the kind once the termination is announced", () => {
-    open(laptop(false));
-    expect(screen.getByText("Return the laptop")).toBeInTheDocument();
-    expect(screen.queryByText(/This offboarding is confidential/)).not.toBeInTheDocument();
+  it("shows the facts: Due with how late it is, and who does it", () => {
+    open(aTask({ dueDate: "2999-01-03" }), { can: { moveDue: false, reassign: false, cancel: false } });
+    expect(screen.getByText("Due")).toBeInTheDocument();
+    expect(screen.getByText("2 days late")).toBeInTheDocument();
+    expect(screen.getByText("Who does it")).toBeInTheDocument();
+    expect(screen.getByText("Peter Clark")).toBeInTheDocument();
+  });
+
+  it("says About, not Who does it, on the reader's own task", () => {
+    open(aTask({ assignee: { id: "me", name: "Kate Taylor" } }), { can: { moveDue: false, reassign: false, cancel: false } });
+    expect(screen.getByText("About")).toBeInTheDocument();
+    expect(screen.getByText("Anna Miller")).toBeInTheDocument();
+  });
+
+  it("changes nothing for a reader without the capabilities", () => {
+    open(aTask(), { can: { moveDue: false, reassign: false, cancel: false } });
+    expect(screen.queryByRole("button", { name: "Move the due date" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change who does it" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel task" })).not.toBeInTheDocument();
+  });
+
+  it("moves the date, gives it to somebody else and cancels it for a reader who may", async () => {
+    const handlers = open(aTask(), { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.getByRole("button", { name: "Move the due date" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tomorrow" }));
+    await waitFor(() => expect(handlers.onMoveDue).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }), "2999-02-01"));
+
+    fireEvent.click(screen.getByRole("button", { name: "John Davis" }));
+    await waitFor(() => expect(handlers.onReassign).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }), expect.objectContaining({ id: "john" })));
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel task" }));
+    await waitFor(() => expect(handlers.onCancelTask).toHaveBeenCalled());
+    await waitFor(() => expect(handlers.onClose).toHaveBeenCalled());
+  });
+
+  it("asks for a new person when the one doing it has left", () => {
+    open(aTask({ assignee: { id: "peter", name: "Peter Clark", left: true, leftOn: "2999-01-02" } }), { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.getByText(/^Left /)).toBeInTheDocument();
+    expect(screen.getByText("Peter has left the company. Pick who does it now.")).toBeInTheDocument();
+  });
+
+  it("asks for a new person also for somebody archived by hand, who has no last day", () => {
+    open(aTask({ assignee: { id: "peter", name: "Peter Clark", left: true } }), { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.getByText("Left")).toBeInTheDocument();
+    expect(screen.getByText("Peter has left the company. Pick who does it now.")).toBeInTheDocument();
+  });
+
+  it("marks done the task the reader may do", async () => {
+    const handlers = open(aTask({ assignee: { id: "me", name: "Kate Taylor" }, canComplete: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Mark done" }));
+    await waitFor(() => expect(handlers.onComplete).toHaveBeenCalled());
+  });
+
+  it("says when and how a done task ended", () => {
+    open(aTask({ status: "DONE", completedAt: "2998-11-28T10:00:00Z" }));
+    expect(screen.getByText(/^Done · .*28 Nov/)).toBeInTheDocument();
+  });
+
+  it("names the file an upload was done with", () => {
+    mockResult = {
+      file: { id: "d1", name: "ID card.jpg", sizeBytes: 1258291, uploadedAt: "2998-11-28T10:00:00Z" },
+      fields: null,
+      answers: null,
+    };
+    open(aTask({ kind: "DOCUMENT", status: "DONE", completedAt: "2998-11-28T10:00:00Z" }));
+    expect(screen.getByText("ID card.jpg")).toBeInTheDocument();
+    expect(screen.getByText(/^1\.2 MB · uploaded .*28 Nov/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the file" })).toHaveAttribute("href", "/organization/people/anna/documents");
+  });
+
+  it("shows the values a fields task saved", () => {
+    mockResult = { file: null, fields: [{ id: "f1", value: "anna.miller@example.com" }], answers: null };
+    open(aTask({
+      kind: "FILL_FIELDS",
+      status: "DONE",
+      fields: [{ id: "f1", name: "Personal email", type: "EMAIL", filled: true, isRequired: false, options: [] }],
+    }));
+    expect(screen.getByText("Personal email")).toBeInTheDocument();
+    expect(screen.getByText("anna.miller@example.com")).toBeInTheDocument();
+  });
+
+  it("quotes the first answers of a questionnaire", () => {
+    mockResult = {
+      file: null,
+      fields: null,
+      answers: {
+        recipientId: "r1",
+        person: null,
+        answeredAt: "2998-12-10T10:00:00Z",
+        answers: [
+          { questionId: "q1", type: "LONG_TEXT", label: "How did your first days feel?", value: "Really good." },
+          { questionId: "q2", type: "YES_NO", label: "Do you have everything you need?", value: true },
+          { questionId: "q3", type: "SHORT_TEXT", label: "Anything else?", value: "No" },
+        ],
+      },
+    };
+    open(aTask({ kind: "QUESTIONNAIRE", status: "DONE", formQuestionCount: 3 }));
+    expect(screen.getByText("Really good.")).toBeInTheDocument();
+    expect(screen.getByText("Yes")).toBeInTheDocument();
+    expect(screen.queryByText("Anything else?")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all answers" })).toBeInTheDocument();
   });
 });

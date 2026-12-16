@@ -24,7 +24,7 @@ export const useEventFieldLabel = () => {
   return (name: string) => (isKnown(name) ? tA(`eventField.${name}`) : name);
 };
 
-const LIST_VALUES = ["PREBOARDING", "ONBOARDING", "OFFBOARDING"] as const;
+const LIST_VALUES = ["ONBOARDING", "OFFBOARDING"] as const;
 type KnownListValue = (typeof LIST_VALUES)[number];
 
 /** A value of a listed field ("ONBOARDING") in words. */

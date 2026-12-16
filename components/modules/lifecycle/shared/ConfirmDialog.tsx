@@ -13,6 +13,8 @@ type Props = {
   title: string;
   children: React.ReactNode;
   confirmLabel: string;
+  /** The button that keeps things as they are — "Keep process"; Cancel when absent. */
+  cancelLabel?: string;
   destructive?: boolean;
   /**
    * Holds the confirm button while something it depends on is still being asked — a delete's impact.
@@ -26,7 +28,7 @@ type Props = {
 };
 
 /** A confirmation that stays open on refusal and says why. */
-export function ConfirmDialog({ open, title, children, confirmLabel, destructive, confirmDisabled, onCancelAction, onConfirmAction }: Props) {
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, destructive, confirmDisabled, onCancelAction, onConfirmAction }: Props) {
   const tCommon = useTranslations("common");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, destructive
         </AlertDialogHeader>
         <FormError message={error} />
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{tCommon("actions.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>{cancelLabel ?? tCommon("actions.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={busy || confirmDisabled}
             destructive={destructive}

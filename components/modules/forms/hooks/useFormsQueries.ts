@@ -63,15 +63,16 @@ export const useFormsById = (ids: string[], enabled: boolean) => {
   });
 };
 
-export const useForm = (id: string | null) => {
+export const useForm = (id: string | null, { refetchOnFocus = false }: { refetchOnFocus?: boolean } = {}) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<Form>({
     queryKey: formsQueryKeys.one(id ?? ""),
     queryFn: () => internalApiClient.get<Form>(`/forms/${id}`),
     enabled: Boolean(id),
     retry: false,
-    // The editor holds what is typed; a refetch under it would undo a keystroke.
-    refetchOnWindowFocus: false,
+    // The editor holds what is typed; a refetch under it would undo a keystroke. A page showing a form that is being
+    // edited in another tab asks for one.
+    refetchOnWindowFocus: refetchOnFocus,
   });
 };
 

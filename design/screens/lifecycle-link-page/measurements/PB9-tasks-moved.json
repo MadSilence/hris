@@ -1,0 +1,129 @@
+{
+ "title": "Preboarding link after the new hire logs in",
+ "els": [
+  {
+   "sel": "div.ai-app",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "#F7F7F8 (--gray-50)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xlg",
+   "x": 255,
+   "y": 40,
+   "w": 98,
+   "h": 36,
+   "text": "Acme",
+   "font": "Inter Tight 18px/24px 600",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div > span.lc-xlg > span.lc-xlt",
+   "x": 255,
+   "y": 40,
+   "w": 36,
+   "h": 36,
+   "text": "A",
+   "font": "Inter Tight 18px/24px 700",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 1381,
+   "y": 48,
+   "w": 74,
+   "h": 20,
+   "text": "Anna Miller",
+   "font": "Inter 14px/20px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > svg",
+   "x": 735,
+   "y": 379,
+   "w": 240,
+   "h": 150,
+   "icon": true,
+   "iconName": "illustration",
+   "color": "#6E1630 (--wine-700, --accent-base)",
+   "stroke": "7"
+  },
+  {
+   "sel": "div.lc-xb > div > b",
+   "x": 641,
+   "y": 553,
+   "w": 428,
+   "h": 40,
+   "text": "Your tasks are in noddo now",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.32px",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 625,
+   "y": 601,
+   "w": 460,
+   "h": 52,
+   "text": "You have your own account at Acme, so everything left before your first day is waiting for you there.",
+   "font": "Inter 17px/26px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xbtn",
+   "x": 756,
+   "y": 681,
+   "w": 197,
+   "h": 52,
+   "text": "Log in to noddo",
+   "font": "Inter 16px/24px 600",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#6E1630 (--wine-700, --accent-base)",
+   "radius": "999px",
+   "padding": "0px 26px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div > span.lc-xbtn > svg",
+   "x": 910,
+   "y": 698,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "ArrowRightIcon",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.ai-app > div.lc-xb > div.lc-xmw",
+   "x": 0,
+   "y": 1070,
+   "w": 1710,
+   "h": 20,
+   "text": "Made with",
+   "font": "Inter 12px/20px 400",
+   "color": "#76767C",
+   "gap": "8px"
+  },
+  {
+   "sel": "div.lc-xb > div.lc-xmw > img",
+   "x": 865,
+   "y": 1073,
+   "w": 48,
+   "h": 14
+  }
+ ]
+}

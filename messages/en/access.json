@@ -77,11 +77,11 @@
       "description": "The company calendar board: who is away, and public holidays. Balances and reasons stay with Time off."
     },
     "peopleLifecycleTemplates": {
-      "label": "Preboarding, onboarding & offboarding templates",
-      "description": "The task lists preboarding, onboarding and offboarding are started from."
+      "label": "Onboarding & offboarding templates",
+      "description": "The task lists onboarding and offboarding are started from."
     },
     "peopleLifecycleProcesses": {
-      "label": "Preboarding, onboarding & offboarding",
+      "label": "Onboarding & offboarding",
       "description": "Running processes: start, follow, close and delete them."
     },
     "reviewsForm": {

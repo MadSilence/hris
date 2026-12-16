@@ -1,4 +1,4 @@
-import { Calendar03Icon, CheckmarkCircle02Icon, Login03Icon, Logout03Icon } from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, Login03Icon, Logout03Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@/components/desact/icon";
 import type { ProcessType } from "@/models/lifecycle";
 
@@ -7,12 +7,6 @@ import type { ProcessType } from "@/models/lifecycle";
  * the profile header's slot and Home › Processes.
  */
 export const PROCESS_VISUALS: Record<ProcessType, { line: string; icon: IconSvgElement; iconClass: string; bar: string }> = {
-  PREBOARDING: {
-    line: "bg-process-preboarding-bg text-process-preboarding-text",
-    icon: Calendar03Icon,
-    iconClass: "text-process-preboarding-icon",
-    bar: "bg-process-preboarding",
-  },
   ONBOARDING: {
     line: "bg-process-onboarding-bg text-process-onboarding-text",
     icon: Login03Icon,

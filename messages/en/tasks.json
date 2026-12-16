@@ -5,7 +5,9 @@
     "finished": "finished {date}",
     "progress": "{done} of {total} done",
     "overdue": "{count} overdue",
-    "open": "Open"
+    "open": "Open",
+    "linkPage": "{pronoun, select, she {Her tasks are on her link page} he {His tasks are on his link page} other {Their tasks are on their link page}}",
+    "openLinkPage": "Open the page"
   },
   "header": {
     "progress": "{process} · {done} of {total}"
@@ -51,7 +53,6 @@
     "filterNothing": "Nothing coming up for {name}."
   },
   "source": {
-    "PREBOARDING": "Preboarding",
     "ONBOARDING": "Onboarding",
     "OFFBOARDING": "Offboarding",
     "SIGNING": "Signing",
@@ -92,15 +93,35 @@
     "markDone": "Mark done",
     "doesThis": "<b>{name}</b> does this",
     "opensAfter": "Opens after <link>{task}</link> is done.",
-    "confidential": "This offboarding is confidential: the termination is not announced yet. Keep it to yourself.",
     "failed": "We couldn’t mark it done. Nothing is lost — try again.",
     "sign": "Open to sign",
-    "fillThis": "Fill this in"
+    "fillThis": "Fill this in",
+    "late": "{count, plural, one {# day late} other {# days late}}",
+    "changeWho": "Change who does it",
+    "left": "Left {date}",
+    "leftUndated": "Left",
+    "leftPick": "{name} has left the company. Pick who does it now.",
+    "movedFrom": "Moved from {date}: a day off for {name}",
+    "cancelTask": "Cancel task",
+    "doneOn": "Done · {date}",
+    "answeredOn": "Answered · {date}",
+    "agreedOn": "Agreed · {date}",
+    "canceled": "Canceled",
+    "waitingFor": "Waiting for {name}",
+    "sentOn": "Sent {date}",
+    "openDocument": "Open the document",
+    "uploadedLine": "{size} · uploaded {date}",
+    "openFile": "Open the file",
+    "documentsPath": "Documents › {category}",
+    "savedTo": "Saved to {name}’s profile.",
+    "questions": "· {count, plural, one {# question} other {# questions}}",
+    "seeAllAnswers": "See all answers",
+    "sendReminder": "Send a reminder"
   },
   "add": {
     "titleFor": "Add a task for {name}",
     "title": "Add a task",
-    "task": "Task",
+    "task": "Title",
     "taskPlaceholder": "What needs to be done",
     "about": "About",
     "aboutPlaceholder": "Pick a person",
@@ -113,7 +134,11 @@
     "submit": "Add task",
     "titleRequired": "Write what needs to be done",
     "dueRequired": "Pick a due date",
-    "aboutRequired": "Pick a person"
+    "aboutRequired": "Pick a person",
+    "description": "Description",
+    "descriptionPlaceholder": "Details that help to do it",
+    "whoRequired": "Pick who does it",
+    "processHint": "Its person hears about it at once."
   },
   "move": {
     "title": "Move to",
@@ -125,7 +150,8 @@
   "toast": {
     "done": "Task done",
     "added": "Task added",
-    "moved": "Moved to {date}"
+    "moved": "Moved to {date}",
+    "reminded": "Reminder sent"
   },
   "page": {
     "title": "Tasks",
@@ -133,5 +159,12 @@
     "allTasks": "All tasks",
     "emptyTitle": "Nothing on your list",
     "emptyDescription": "Tasks you need to do show up here — from onboarding, offboarding, documents and the ones you add."
+  },
+  "facts": {
+    "due": "Due",
+    "who": "Who does it",
+    "about": "About",
+    "whoSigns": "Who signs",
+    "goesTo": "Goes to"
   }
 }

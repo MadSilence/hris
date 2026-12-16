@@ -80,7 +80,7 @@ describe("AddTaskDialog", () => {
     const onAdded = jest.fn();
     const onClose = jest.fn();
     render(<AddTaskDialog open onClose={onClose} onAdded={onAdded} viewer={emma} subject={anna} />);
-    fireEvent.change(screen.getByLabelText("Task"), { target: { value: "Order the welcome flowers" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Order the welcome flowers" } });
     const due = screen.getByPlaceholderText("Pick a date");
     fireEvent.change(due, { target: { value: "2026-11-27" } });
     fireEvent.keyDown(due, { key: "Enter" });
@@ -91,6 +91,7 @@ describe("AddTaskDialog", () => {
       subjectUserId: "anna",
       assigneeUserId: "anna",
       dueDate: "2026-11-27",
+      description: null,
     }));
     expect(onAdded).toHaveBeenCalledWith("t9");
     expect(onClose).toHaveBeenCalled();
@@ -104,7 +105,7 @@ describe("AddTaskDialog", () => {
       fieldErrors: { assigneeUserId: "This person cannot be given a task" },
     });
     render(<AddTaskDialog open onClose={jest.fn()} onAdded={jest.fn()} viewer={emma} subject={anna} />);
-    fireEvent.change(screen.getByLabelText("Task"), { target: { value: "Order flowers" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Order flowers" } });
     const due = screen.getByPlaceholderText("Pick a date");
     fireEvent.change(due, { target: { value: "2026-11-27" } });
     fireEvent.keyDown(due, { key: "Enter" });

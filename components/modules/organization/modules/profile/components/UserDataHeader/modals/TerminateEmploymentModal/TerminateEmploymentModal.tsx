@@ -66,8 +66,6 @@ export type TerminateSubmission = {
   note: string | null;
   /** Whom the leaver's decisions go to; a null group goes to its default. */
   reassign: LeaverReassignment;
-  /** Nobody is told until it is announced, or until it takes effect. */
-  confidential: boolean;
   /** The walk-out: sign-in ends now, everything else on its date. */
   endAccessNow: boolean;
 };
@@ -106,7 +104,6 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
   const [regrettable, setRegrettable] = useState(false);
   const [note, setNote] = useState("");
   const [reassign, setReassign] = useState<LeaverReassignmentChoice>(NO_REASSIGNMENT);
-  const [confidential, setConfidential] = useState(false);
   const [endAccessNow, setEndAccessNow] = useState(false);
   const [tried, setTried] = useState(false);
 
@@ -119,7 +116,6 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
     setRegrettable(false);
     setNote("");
     setReassign(NO_REASSIGNMENT);
-    setConfidential(false);
     setEndAccessNow(false);
   }, [isOpen]);
 
@@ -130,7 +126,6 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
     || regrettable
     || note.trim() !== ""
     || reassign !== NO_REASSIGNMENT
-    || confidential
     || endAccessNow;
   const discard = useConfirmDiscard({ dirty, busy: isLoading, onClose: onCancelAction });
 
@@ -161,7 +156,6 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
         policiesTo: reassign.policiesTo?.id ?? null,
         processesTo: reassign.processesTo?.id ?? null,
       },
-      confidential,
       endAccessNow,
     });
   };
@@ -250,20 +244,7 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
               />
             </div>
 
-            {/* Who is told and when access ends: decided now, with the termination, not after it. */}
-            <div className="flex items-center justify-between gap-4 rounded-control border border-divider px-3 py-2.5">
-              <div>
-                <Label htmlFor="termination-confidential" className="text-body">{t("profile.terminate.confidential")}</Label>
-                <p className="text-hint text-tertiary">{t("profile.terminate.confidentialHint")}</p>
-              </div>
-              <Switch
-                id="termination-confidential"
-                checked={confidential}
-                disabled={isLoading}
-                onCheckedChange={setConfidential}
-              />
-            </div>
-
+            {/* When access ends: decided now, with the termination, not after it. */}
             <div className="flex items-center justify-between gap-4 rounded-control border border-divider px-3 py-2.5">
               <div>
                 <Label htmlFor="termination-end-access" className="text-body">{t("profile.terminate.endAccessNow")}</Label>
@@ -323,15 +304,6 @@ export const TerminateEmploymentModal: FC<TerminateEmploymentModalProps> = ({
                   ) : (
                     <li>{t("profile.terminate.impact.now")}</li>
                   )}
-                  {/* With the effects applied at once there is nothing left to hold: the server announces it. */}
-                  {confidential && impact?.effectiveOn && impact.effectiveOn >= today() ? (
-                    <li>
-                      {t.rich("profile.terminate.impact.confidential", {
-                        date: formatDisplayDate(impact.effectiveOn, { style: "medium" }),
-                        b: (chunks) => <strong>{chunks}</strong>,
-                      })}
-                    </li>
-                  ) : null}
                   <li>{t("profile.terminate.impact.roles", { count: impact?.rolesToRevoke ?? 0 })}</li>
                   <li>{t("profile.terminate.impact.policies", { count: impact?.policyAssignmentsToEnd ?? 0 })}</li>
                   {(impact?.directReportsToReassign ?? 0) > 0 ? (

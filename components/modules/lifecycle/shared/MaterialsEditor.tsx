@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Attachment01Icon, Cancel01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
+import { Attachment01Icon, BookOpen01Icon, Cancel01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -83,8 +83,8 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
       {materials.length > 0 && (
         <ul className="space-y-1">
           {materials.map((m, i) => (
-            <li key={`${m.fileId ?? m.url}-${i}`} className="flex items-center gap-2 text-body">
-              {m.type === "LINK" ? <Icon icon={LinkSquare02Icon} size="sm" className="shrink-0" /> : <Icon icon={Attachment01Icon} size="sm" className="shrink-0" />}
+            <li key={`${m.fileId ?? m.url ?? m.pageId}-${i}`} className="flex items-center gap-2 text-body">
+              <Icon icon={m.type === "LINK" ? LinkSquare02Icon : m.type === "PAGE" ? BookOpen01Icon : Attachment01Icon} size="sm" className="shrink-0" />
               <span className="min-w-0 flex-1 truncate">{m.name ?? m.url ?? t("shared.file")}</span>
               {!disabled && (
                 <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={t("materials.remove", { name: m.name ?? t("materials.material") })}

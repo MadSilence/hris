@@ -1,0 +1,303 @@
+{
+ "title": "Phone \u00b7 M2 \u00b7 Invitation \u00b7 phone",
+ "els": [
+  {
+   "sel": "div.mc.p.lx.cmp.acme",
+   "x": 0,
+   "y": 0,
+   "w": 375,
+   "h": 812,
+   "bg": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.mc.p.lx.cmp.acme > div.pbar > span",
+   "x": 16,
+   "y": 12,
+   "w": 52,
+   "h": 20,
+   "text": "\u2039 Inbox",
+   "font": "Inter 16px/normal 400",
+   "color": "#4A2A60"
+  },
+  {
+   "sel": "div.pbar > span.ic3 > i",
+   "x": 263,
+   "y": 12,
+   "w": 20,
+   "h": 20,
+   "bg": "#EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div.pbar > span.ic3 > i",
+   "x": 301,
+   "y": 12,
+   "w": 20,
+   "h": 20,
+   "bg": "#EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div.pbar > span.ic3 > i",
+   "x": 339,
+   "y": 12,
+   "w": 20,
+   "h": 20,
+   "bg": "#EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "5px"
+  },
+  {
+   "sel": "div.mc.p.lx.cmp.acme > div.phd > div.sj",
+   "x": 16,
+   "y": 50,
+   "w": 343,
+   "h": 52,
+   "text": "Almost there, Anna! A few things before Monday",
+   "font": "Inter 20px/26px 600",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "gap": "10px"
+  },
+  {
+   "sel": "div.phd > div.from > div.av.co",
+   "x": 16,
+   "y": 116,
+   "w": 36,
+   "h": 36,
+   "bg": "#FFFFFF (--gray-0, --white)",
+   "border": "1px solid #EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "50%",
+   "gap": "10px"
+  },
+  {
+   "sel": "div.from > div.av.co > svg",
+   "x": 23,
+   "y": 123,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "logo mark",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "stroke": "4"
+  },
+  {
+   "sel": "div.from > div.wh2 > b",
+   "x": 64,
+   "y": 117,
+   "w": 39,
+   "h": 17,
+   "text": "Acme",
+   "font": "Inter 14px/20px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.from > div.wh2 > span",
+   "x": 64,
+   "y": 137,
+   "w": 37,
+   "h": 17,
+   "text": "to me",
+   "font": "Inter 14px/20px 400",
+   "color": "#6B6B70 (--gray-600, --status-draft-fill)"
+  },
+  {
+   "sel": "div.phd > div.from > div.when",
+   "x": 328,
+   "y": 116,
+   "w": 31,
+   "h": 20,
+   "text": "10:24",
+   "font": "Inter 12px/20px 400",
+   "color": "#6B6B70 (--gray-600, --status-draft-fill)"
+  },
+  {
+   "sel": "div.mc.p.lx.cmp.acme > div.mailx",
+   "x": 0,
+   "y": 170,
+   "w": 375,
+   "h": 618,
+   "bg": "#F7F7F8 (--gray-50)",
+   "padding": "12px 0px 24px"
+  },
+  {
+   "sel": "div.mailx > div.mx > div.card3",
+   "x": 0,
+   "y": 182,
+   "w": 375,
+   "h": 452,
+   "bg": "#FFFFFF (--gray-0, --white)",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px"
+  },
+  {
+   "sel": "div.mx > div.card3 > div.hero",
+   "x": 0,
+   "y": 182,
+   "w": 375,
+   "h": 129,
+   "bg": "#4A2A60",
+   "padding": "20px 20px 0px"
+  },
+  {
+   "sel": "div.hero > div.co > div.mk",
+   "x": 20,
+   "y": 202,
+   "w": 28,
+   "h": 28,
+   "bg": "#FFFFFF (--gray-0, --white)",
+   "border": "1px solid #EAEAEC (--gray-100, --status-inactive-border)",
+   "radius": "8px"
+  },
+  {
+   "sel": "div.co > div.mk > svg",
+   "x": 23,
+   "y": 205,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "logo mark",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "stroke": "4"
+  },
+  {
+   "sel": "div.hero > div.co > b",
+   "x": 58,
+   "y": 204,
+   "w": 43,
+   "h": 24,
+   "text": "Acme",
+   "font": "Inter Tight 16px/24px 600",
+   "ls": "-0.16px",
+   "color": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.card3 > div.hero > h1",
+   "x": 20,
+   "y": 248,
+   "w": 335,
+   "h": 30,
+   "text": "Almost there,",
+   "font": "Inter Tight 24px/30px 600",
+   "ls": "-0.48px",
+   "color": "#FFFFFF (--gray-0, --white)"
+  },
+  {
+   "sel": "div.hero > h1 > span",
+   "x": 172,
+   "y": 249,
+   "w": 58,
+   "h": 27,
+   "text": "Anna",
+   "font": "Inter Tight 24px/30px 600",
+   "ls": "-0.48px",
+   "color": "color(srgb 0.751569 0.707647 0.781765)"
+  },
+  {
+   "sel": "div.hero > div.rg > svg.grid",
+   "x": 20,
+   "y": 294,
+   "w": 335,
+   "h": 31,
+   "icon": true,
+   "iconName": "illustration",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "stroke": "6"
+  },
+  {
+   "sel": "div.card3 > div.bd > p",
+   "x": 20,
+   "y": 335,
+   "w": 335,
+   "h": 52,
+   "text": "Your first day at Acme is .",
+   "font": "Inter 16px/26px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.bd > p > b",
+   "x": 20,
+   "y": 338,
+   "w": 256,
+   "h": 46,
+   "text": "Monday, 7\u00a0December",
+   "font": "Inter 16px/26px 600",
+   "color": "#0B0B0C (--gray-950, --ink)"
+  },
+  {
+   "sel": "div.card3 > div.bd > p",
+   "x": 20,
+   "y": 399,
+   "w": 335,
+   "h": 52,
+   "text": "A few small things are still waiting for you before then.",
+   "font": "Inter 16px/26px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.bd > div > span.go",
+   "x": 20,
+   "y": 479,
+   "w": 335,
+   "h": 52,
+   "text": "See what\u2019s left",
+   "font": "Inter 16px/22px 600",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "bg": "#4A2A60",
+   "radius": "9999px",
+   "padding": "0px 32px",
+   "gap": "8px"
+  },
+  {
+   "sel": "div > span.go > svg.i16",
+   "x": 239,
+   "y": 496,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "ArrowRightIcon",
+   "color": "#FFFFFF (--gray-0, --white)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.card3 > div.bd > div.small",
+   "x": 20,
+   "y": 563,
+   "w": 335,
+   "h": 43,
+   "text": "The link is only for you.",
+   "font": "Inter 14px/22px 400",
+   "color": "#6B6B70 (--gray-600, --status-draft-fill)",
+   "border": "T 1px solid #EAEAEC (--gray-100, --status-inactive-border) | 0 | 0 | 0",
+   "padding": "20px 0px 0px"
+  },
+  {
+   "sel": "div.mx > div.ft2 > svg.wm",
+   "x": 143,
+   "y": 662,
+   "w": 89,
+   "h": 26,
+   "icon": true,
+   "iconName": "illustration",
+   "color": "#0B0B0C (--gray-950, --ink)",
+   "stroke": "8"
+  },
+  {
+   "sel": "div.mx > div.ft2 > div.l1",
+   "x": 77,
+   "y": 698,
+   "w": 222,
+   "h": 20,
+   "text": "Sent by noddo on behalf of Acme",
+   "font": "Inter 14px/20px 400",
+   "color": "#45454A (--gray-700, --status-draft-text)"
+  },
+  {
+   "sel": "div.mx > div.ft2 > div.l2",
+   "x": 16,
+   "y": 728,
+   "w": 343,
+   "h": 36,
+   "text": "Acme \u00b7 12 Main Street, Warsaw \u00b7 You get this because you\u2019re joining Acme.",
+   "font": "Inter 13px/18px 400",
+   "color": "#6B6B70 (--gray-600, --status-draft-fill)"
+  }
+ ]
+}

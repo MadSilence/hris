@@ -58,7 +58,11 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
 const SIMPLE_FRAME = "max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
 
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, hideClose, size = "md", frame = "default", ...props }, ref) => (
+  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+    // Radix gives focus back only to a Dialog.Trigger; a window opened from a card or a menu has none, so focus fell
+    // to the page and a keyboard user lost their place. What had focus when it opened gets it back.
+    const opener = React.useRef<HTMLElement | null>(null);
+    return (
     <DialogFrameContext.Provider value={frame}>
     <DialogPortal>
       <DialogOverlay />
@@ -75,6 +79,18 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
           frame === "simple" && SIMPLE_FRAME,
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          const back = opener.current;
+          opener.current = null;
+          if (event.defaultPrevented || !back || !back.isConnected || back === document.body) return;
+          event.preventDefault();
+          back.focus();
+        }}
         {...props}
       >
         {children}
@@ -89,7 +105,8 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
       </DialogPrimitive.Content>
     </DialogPortal>
     </DialogFrameContext.Provider>
-  ),
+    );
+  },
 );
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 

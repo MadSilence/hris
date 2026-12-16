@@ -5,7 +5,9 @@
     "finished": "завершён {date}",
     "progress": "выполнено {done} из {total}",
     "overdue": "просрочено: {count}",
-    "open": "Открыть"
+    "open": "Открыть",
+    "linkPage": "{pronoun, select, she {Её задачи — на её странице по ссылке} he {Его задачи — на его странице по ссылке} other {Задачи — на странице по ссылке}}",
+    "openLinkPage": "Открыть страницу"
   },
   "header": {
     "progress": "{process} · {done} из {total}"
@@ -51,7 +53,6 @@
     "filterNothing": "Впереди ничего нет: {name}."
   },
   "source": {
-    "PREBOARDING": "Пребординг",
     "ONBOARDING": "Онбординг",
     "OFFBOARDING": "Оффбординг",
     "SIGNING": "Подписание",
@@ -92,15 +93,35 @@
     "markDone": "Выполнено",
     "doesThis": "Выполняет <b>{name}</b>",
     "opensAfter": "Откроется, когда будет выполнена задача <link>{task}</link>.",
-    "confidential": "Это увольнение пока не объявлено, о нём знают немногие. Не рассказывайте о нём.",
     "failed": "Не удалось отметить задачу. Ничего не потеряно — попробуйте ещё раз.",
     "sign": "Открыть для подписи",
-    "fillThis": "Заполните это поле"
+    "fillThis": "Заполните это поле",
+    "late": "{count, plural, one {Просрочено на # день} few {Просрочено на # дня} many {Просрочено на # дней} other {Просрочено на # дня}}",
+    "changeWho": "Сменить исполнителя",
+    "left": "Ушёл(ла) {date}",
+    "leftUndated": "Ушёл(ла)",
+    "leftPick": "{name} больше не работает в компании. Выберите нового исполнителя.",
+    "movedFrom": "Перенесено с {date}: выходной у {name}",
+    "cancelTask": "Отменить задачу",
+    "doneOn": "Выполнено · {date}",
+    "answeredOn": "Отвечено · {date}",
+    "agreedOn": "Принято · {date}",
+    "canceled": "Отменена",
+    "waitingFor": "Ждём: {name}",
+    "sentOn": "Отправлен {date}",
+    "openDocument": "Открыть документ",
+    "uploadedLine": "{size} · загружен {date}",
+    "openFile": "Открыть файл",
+    "documentsPath": "Документы › {category}",
+    "savedTo": "Сохранено в профиле {name}.",
+    "questions": "· {count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
+    "seeAllAnswers": "Все ответы",
+    "sendReminder": "Отправить напоминание"
   },
   "add": {
     "titleFor": "Задача для: {name}",
     "title": "Новая задача",
-    "task": "Задача",
+    "task": "Название",
     "taskPlaceholder": "Что нужно сделать",
     "about": "О ком",
     "aboutPlaceholder": "Выберите человека",
@@ -113,7 +134,11 @@
     "submit": "Добавить задачу",
     "titleRequired": "Напишите, что нужно сделать",
     "dueRequired": "Выберите срок",
-    "aboutRequired": "Выберите человека"
+    "aboutRequired": "Выберите человека",
+    "description": "Описание",
+    "descriptionPlaceholder": "Подробности, которые помогут выполнить",
+    "whoRequired": "Выберите исполнителя",
+    "processHint": "Исполнитель сразу узнает о задаче."
   },
   "move": {
     "title": "Перенести на",
@@ -125,7 +150,8 @@
   "toast": {
     "done": "Задача выполнена",
     "added": "Задача добавлена",
-    "moved": "Перенесено на {date}"
+    "moved": "Перенесено на {date}",
+    "reminded": "Напоминание отправлено"
   },
   "page": {
     "title": "Задачи",
@@ -133,5 +159,12 @@
     "allTasks": "Все задачи",
     "emptyTitle": "Список пуст",
     "emptyDescription": "Здесь появятся ваши задачи — из онбординга, оффбординга, документов и те, что вы добавите сами."
+  },
+  "facts": {
+    "due": "Срок",
+    "who": "Исполнитель",
+    "about": "О ком",
+    "whoSigns": "Кто подписывает",
+    "goesTo": "Куда попадёт"
   }
 }

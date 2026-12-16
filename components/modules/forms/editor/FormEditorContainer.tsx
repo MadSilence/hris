@@ -15,7 +15,7 @@ import { useAppFrame } from "@/components/layout/AppFrame";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createFormAction, unarchiveFormAction, updateFormAction } from "@/components/modules/forms/actions";
 import { formsQueryKeys, useForm, useProfileFields } from "@/components/modules/forms/hooks";
-import { announceNewForm, backWithNewForm, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
+import { announceNewForm, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
 import { SendFormDialog } from "@/components/modules/forms/send";
 import { showActionError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
@@ -285,7 +285,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
     showUndoToast({ message: t("question.deleted"), onUndo: () => updateQuestions((qs) => restoreQuestion(qs, removed)) });
   };
 
-  const back = () => void leaveTo(() => backWithNewForm(opened.back, initialId ? null : idRef.current));
+  const back = () => void leaveTo(() => opened.back);
 
   if (!draft) {
     const failedToLoad = Boolean(form.error);

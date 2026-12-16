@@ -22,4 +22,8 @@ describe("tenureOf", () => {
   it("has nothing before the first day", () => {
     expect(tenureOf(t, "2026-11-20", today)).toBeNull();
   });
+
+  it("stops at the last day of someone who has left", () => {
+    expect(tenureOf(t, "2015-06-14", today, "2018-09-06")).toBe("3 y 2 m");
+  });
 });

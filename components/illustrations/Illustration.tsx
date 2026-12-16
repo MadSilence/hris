@@ -1,4 +1,6 @@
 
+import * as React from "react";
+
 import { cn } from "@/lib/cn";
 import { SCENE_LABELS, SCENES, type Scene } from "./scenes";
 
@@ -32,6 +34,9 @@ export function Illustration({
   className?: string;
 }) {
   const drawn = sceneFor(scene, size);
+  // React's ids carry punctuation that a `url(#…)` reference does not survive in every browser.
+  const uid = `il${React.useId().replace(/[^\w-]/g, "")}`;
+  const art = SCENES[drawn];
   const width = size === "s" && !drawn.endsWith("-s") && !keepSmall ? UNCUT_MIN_WIDTH : WIDTHS[size];
   return (
     <svg
@@ -44,7 +49,7 @@ export function Illustration({
       aria-hidden={labelled ? undefined : true}
       className={cn("shrink-0 text-(--illustration-ring)", className)}
     >
-      {SCENES[drawn]}
+      {typeof art === "function" ? art(uid) : art}
     </svg>
   );
 }

@@ -26,7 +26,10 @@ export const MoveDueMenu: React.FC<{
   today: string;
   current: string | null;
   onMove: (dueDate: string) => void;
-}> = ({ today, current, onMove }) => {
+  /** The button that opens it; the card's calendar button when absent. */
+  trigger?: React.ReactElement;
+  align?: "start" | "end";
+}> = ({ today, current, onMove, trigger, align = "end" }) => {
   const t = useTranslations("tasks");
   const dates = useTaskDates();
   const [picking, setPicking] = React.useState(false);
@@ -41,17 +44,17 @@ export const MoveDueMenu: React.FC<{
       <DropdownMenu>
         <PopoverAnchor asChild>
           <DropdownMenuTrigger asChild>
-            <button
+            {trigger ?? <button
               type="button"
               aria-label={t("card.moveDue")}
               onClick={(e) => e.stopPropagation()}
               className="grid size-7 place-items-center rounded-control bg-mist text-secondary outline-none hover:text-primary focus-visible:shadow-focus"
             >
               <Icon icon={Calendar03Icon} size="sm" className="size-3.5" />
-            </button>
+            </button>}
           </DropdownMenuTrigger>
         </PopoverAnchor>
-        <DropdownMenuContent align="end" className="w-55" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenuContent align={align} className="w-55" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuLabel className="px-2.5 pt-2 pb-1">{t("move.title")}</DropdownMenuLabel>
           <DropdownMenuSeparator className="mx-1.5 mt-0" />
           {options.map((o) => (
@@ -67,7 +70,7 @@ export const MoveDueMenu: React.FC<{
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <PopoverContent className="w-auto p-0" align="end" sideOffset={4} onClick={(e) => e.stopPropagation()}>
+      <PopoverContent className="w-auto p-0" align={align} sideOffset={4} onClick={(e) => e.stopPropagation()}>
         <Calendar
           mode="single"
           selected={current ? isoToDate(current) : undefined}

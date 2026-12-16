@@ -56,3 +56,129 @@ share one copy. Recommended: keep both; say if the Forms page should list a copy
 step needs a copy of its own.
 **Blocks:** nothing — built as above until answered
 
+
+## Q-89 — Starting an offboarding records the last day: is that the termination? · lifecycle-start-process (SQ14) · from code · 2026-12-16
+A last day today comes only from End employment, which also records the reason and schedules access ending.
+Recommended: when the person has no termination, Start opens End employment with the date filled, then starts the
+offboarding — the date is never written bare.
+**Blocks:** offboarding started from the Lifecycle page
+
+## Q-90 — Comments on tasks disappear · lifecycle-process-page, lifecycle-link-page · from code · 2026-12-16
+Comments lived on the process page and the joiner's page; the new frames have none and "Ask a question" goes.
+Recommended: comments leave the product's screens; what was written stays in the data until a later clean-up.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-91 — Template editor without the list view and Preview · lifecycle-template-editor · from code · 2026-12-16
+The list was kept as the keyboard and screen-reader way to edit a template; Preview showed the joiner's side.
+Recommended: the grid is fully keyboard-operable (Tab through cards, Enter opens, move with the window's fields
+instead of drag), so the list can go; Preview goes, the link page's own preview from the process page covers it.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-92 — The Mentor: labels and details · template editor, start, process page · from code · 2026-12-16
+(1) Most process-page frames label the row "Buddy"; only MN-3 says "Mentor". Recommended: "Mentor" everywhere.
+(2) The noddo templates name "IT" and "a buddy". Recommended: the buddy is the Mentor; IT is a "Somebody named" row
+the company fills in. (3) With no mentor and "give them to the onboarding manager", a mentor added later takes those
+tasks over. Recommended: yes. (4) Changing the mentor after start — recommended "Change mentor" in the process menu;
+a mentor who leaves is treated like any leaver (PL-1).
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-93 — What the link page holds, and its missing states · lifecycle-link-page, lifecycle-emails · from code · 2026-12-16
+(1) Only the joiner's own tasks due before day 1, matching the "On the link page" chip. (2) PB9 says "everything left
+before your first day" — but the account opens on day 1; recommended "everything left is waiting for you there".
+(3) Not drawn: a dead link (canceled or finished process, or an unknown link) — recommended the PB8-error picture with
+no Try again and "Ask {company} for a new link"; zero tasks before day 1 — recommended no welcome email and the all-done
+picture. (4) The reminder when the first task has no date counts from the start date. (5) The emails when the person's
+first name or the company's name is missing — the plain greeting.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-94 — The Home block's numbers · lifecycle-home-block · from code · 2026-12-16
+"{done} of {total}" counts the person's own tasks; "Week {n}" counts from the start date; before the start the block
+says "Starts {d Mon}"; a block that fails to load is hidden rather than showing an error; every count is plural-aware.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-95 — Who moves dates and people, and what Move tasks moves · lifecycle-process-page · from code · 2026-12-16
+(1) "Whoever runs the process" may change Due and Who does it: recommended the onboarding manager and whoever may
+manage the person's processes, as now; never the assignee. (2) Move tasks shifts every open task by the number of days
+the date moved, except hand-set dates, then applies the day-off rule. (3) Cancel task has no confirmation in the
+frames: recommended a toast with Undo, as elsewhere.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-96 — Defaults for a new company · lifecycle-page · from code · 2026-12-16
+(1) The Manager role sees their reports' processes (MV-1) — today it has no Lifecycle right at all; recommended yes, by
+default. (2) Standard onboarding and Standard offboarding are created at registration, the other noddo templates are
+offered in Add template.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-97 — Finished, canceled, delete · lifecycle-page, lifecycle-process-page · from code · 2026-12-16
+Finished holds finished and canceled processes; one whose start partly failed stays in Ongoing with its warning;
+Delete (with what it removes) stays in the process menu now that Archive is gone.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-98 — Small contradictions in the specs · lifecycle-* · from code · 2026-12-16
+- Template editor T5 says "Not saved · 1 task to finish", T-15 says drafts are saved — recommended: saved, "1 draft task".
+- S9 offers Delete on a template in use — recommended: no Delete, as T5 says.
+- TA-4 "Not used" vs "Not used yet" — recommended "Not used yet".
+- T4–T6 draw a questionnaire draft with its own questions; a questionnaire sends one of the company's forms —
+  recommended: the draft's reason is "Pick a form".
+- The questionnaire's copy "only this task uses" — built per template (Q-85); recommended "Only this template uses the
+  copy".
+- A chat-drafted template is created when opened in the editor; S7's "Save template" — recommended: dropped.
+- Start onboarding uses Login03, already "Log in as" in the same menu — recommended another icon, Ulia's pick.
+- Not drawn, built with the product's standard states: start window with no template or no person found, the Templates
+  tab and Finished list loading / error / no results, a 60-character name on the process page, a waiting task, the
+  menu of a finished process.
+- Design-system exceptions to record: pill buttons on the public link page (SPEC says no pills); the "On the link page"
+  chip in the in-progress status colours given a token of its own; the amber chip and bar outside the tokens.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-99 — Appearance Save: which build was checked · system (AP-S) · from code · 2026-12-16
+The committed code already keeps "Saving…" at least half a second, ignores a second click, keeps the width and settles
+back after four seconds. "Under 0.2 s" and "stays for good" look like an older build. AP-S1, S2 and S4 are fixed in this
+round; please re-check S3 on the next build.
+**Blocks:** nothing
+
+## Q-100 — Fields the new Personal info has no place or no data for · personal-info-sections · from code · 2026-12-16
+(1) No place in the frames: preferred name, gender, the holiday calendar, time off policies — recommended preferred name
+and gender in Personal, calendar and policies only on the Time off tab. (2) No data today: notice period, login method,
+emergency contact email and comment, certificates with "valid until", training, T-shirt size, dietary needs —
+recommended seeded fields in their sections, login method read from how the person logs in. (3) Personal, Payroll,
+Bank details and Qualifications become noddo's own sections in every company; the company's other groups follow them.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-101 — Required, Cancel and leaving · personal-info-sections, public-profile-edit · from code · 2026-12-16
+(1) The star means "cannot be cleared": a new hire with no team or manager yet can still be saved. (2) Cancel asks
+"Discard N changes?"; leaving the tab with changes still asks "Save your changes?", as every other form.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-102 — Who sees what on Personal info · personal-info-sections, personal-info-states · from code · 2026-12-16
+(1) The bank eye is shown only to a reader allowed to see the numbers; others see the masked value with no eye.
+(2) "Last salary review" is shown only to a reader who may see salary — otherwise the row is not drawn.
+(3) Probation status: In progress before the end date, Passed after; nothing records a failed probation yet.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-103 — Employment details · personal-info-employment · from code · 2026-12-16
+(1) Remove last day is not offered after the last day — Re-hire covers it. (2) Set to inactive still means the
+person can no longer log in. (3) A planned employment can change everything the New employment window holds, in one
+dated row. (4) Position history (job changes inside one employment) leaves Personal info; its data stays for reports.
+(5) Re-hire picks several teams.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-104 — Public profile details · public-profile-page, public-profile-edit, people-by-skill · from code · 2026-12-16
+(1) One "Show my birthday" switch covers Home and the profile; day and month only. (2) Skill counts (menu, Search)
+count only the people the reader may see. (3) About written before the 160 limit is shown whole and cut on the next
+edit. (4) Nomad shows no local time; emails and schedules keep the person's last zone. (5) A recording is shown on an
+inactive person's profile and deleted with the person.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-105 — Not drawn · search-go-to, personal-info-sections · from code · 2026-12-16
+(1) Settings pages in Search "Go to" have no sidebar icon of their own — recommended the Settings icon. (2) Field kinds
+in the spec that do not exist yet — Date and time, Status, File: recommended File (from Documents storage) now, Date and
+time and Status when a company asks; "Hidden value" is today's sensitive flag.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-106 — What the Lifecycle walk met that no frame draws · lifecycle-* · from a walk · 2026-12-16
+(1) A line manager with no process: "Nothing here for you — You don’t manage any process and have no tasks in one.",
+with Show all. (2) Copy link where the browser refuses the clipboard: a window with the link selected to copy by hand.
+(3) A person archived by hand has no last day: the row says "Mentor · left" and the pill "Left", without a date.
+(4) A finished process that had no tasks shows "0 of 0" on its card — recommended: no progress line at all.
+**Blocks:** nothing — built as recommended unless answered

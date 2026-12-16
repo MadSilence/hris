@@ -3,17 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ArrowDown01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
-import { InlineAlert } from "@/components/desact/alert";
 import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { requiresFile, type Task } from "@/models/lifecycle";
+import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
+import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
 import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
@@ -23,12 +25,19 @@ import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterial
 import { openFile } from "@/components/modules/lifecycle/tasks/TaskList";
 import { daysBetween, isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
-import { Face, SOURCE_ICON, firstNameOf, useSourceLabel } from "./TaskPieces";
+import { MoveDueMenu } from "./MoveDueMenu";
+import { PersonMenu } from "./PersonMenu";
+import { PROCESS_VISUALS } from "./processVisuals";
+import { SOURCE_ICON, firstNameOf, useSourceLabel } from "./TaskPieces";
+import { SendReminderButton, TaskResult, useResultPill } from "./TaskResult";
+
+/** What the reader may change about the task here; a process passes its capabilities, elsewhere the task's own. */
+export type TaskWindowCan = { moveDue: boolean; reassign: boolean; cancel: boolean };
 
 type Props = {
   task: Task | null;
   today: string;
-  /** The reader: a task somebody else does says so in the footer — "Anna does this". */
+  /** The reader: "About" for their own task, "Who does it" for anybody else's. */
   viewerId: string | null | undefined;
   onClose: () => void;
   /** Done: held with Undo; resolves false when refused, which the window then says in its own red line. */
@@ -37,30 +46,43 @@ type Props = {
   onChanged: () => Promise<unknown>;
   /** Opens another task of the list in this window — the one a waiting task waits for. */
   onOpenTask?: (id: string) => void;
+  /** Moves its date — "Move to" on the date when `can.moveDue`. Resolves false when refused (already shown). */
+  onMoveDue?: (task: Task, dueDate: string) => Promise<boolean>;
+  /** Gives it to somebody else — the people menu on the name when `can.reassign`. */
+  onReassign?: (task: Task, person: PickedUser) => Promise<boolean>;
+  /** Cancels it — the red button on the left when `can.cancel`. */
+  onCancelTask?: (task: Task) => Promise<boolean>;
+  can?: TaskWindowCan;
 };
 
 /**
- * The simple task window: no comments, one primary action. For a fill-in task saving the fields is what closes it
- * (the server's listener). Kinds the boards do not draw reuse the task row's behaviour (`TaskList`).
+ * The one task window, wherever a task is opened — a process's board, the Tasks page, a profile's Tasks: where it
+ * comes from, the title, what it is for, its facts (Due, Who does it or About) and what it produced. The date and
+ * the person change in place for whoever may; doing the task is the one primary.
  */
-export const TaskDialog: React.FC<Props> = ({ task, today, viewerId, onClose, onComplete, onChanged, onOpenTask }) => (
-  <Dialog open={task !== null} onOpenChange={(open) => !open && onClose()}>
-    {task && (
-      <DialogContent frame="simple" className="gap-4 p-6" aria-describedby={undefined}>
-        <TaskWindowBody key={task.id} task={task} today={today} viewerId={viewerId} onClose={onClose} onComplete={onComplete} onChanged={onChanged} onOpenTask={onOpenTask} />
+export const TaskDialog: React.FC<Props> = (props) => (
+  <Dialog open={props.task !== null} onOpenChange={(open) => !open && props.onClose()}>
+    {props.task && (
+      <DialogContent frame="simple" hideClose className="sm:max-w-[560px]" aria-describedby={undefined}>
+        <TaskWindowBody key={props.task.id} {...props} task={props.task} />
       </DialogContent>
     )}
   </Dialog>
 );
 
-const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, today, viewerId, onClose, onComplete, onChanged, onOpenTask }) => {
+const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
+  task, today, viewerId, onClose, onComplete, onChanged, onOpenTask, onMoveDue, onReassign, onCancelTask, can,
+}) => {
   const t = useTranslations("tasks");
   const tLifecycle = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   const dates = useTaskDates();
   const sourceLabel = useSourceLabel();
-  const source = sourceLabel(task.source);
+  const resultPill = useResultPill();
+  const source = task.processType ? tLifecycle(`processType.${task.processType}`) : sourceLabel(task.source);
+  const sourceIcon = task.processType ? PROCESS_VISUALS[task.processType].icon : SOURCE_ICON[task.source ?? "MANUAL"];
   const waiting = task.status === "WAITING";
+  const live = task.status === "OPEN" || waiting;
   const late = isLate(task, today);
   const [working, setWorking] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -68,8 +90,14 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
   const [file, setFile] = React.useState<File | null>(null);
   const [values, setValues] = React.useState<Record<string, unknown>>({});
 
-  const mineToDo = Boolean(task.canComplete) && !waiting;
-  const assigneeFirst = firstNameOf(task.assignee);
+  const allowed: TaskWindowCan = can ?? { moveDue: Boolean(task.canMoveDue), reassign: false, cancel: false };
+  const mayMove = live && allowed.moveDue && Boolean(onMoveDue);
+  const mayReassign = live && allowed.reassign && Boolean(onReassign);
+  const mayCancel = live && allowed.cancel && Boolean(onCancelTask);
+  const mineToDo = Boolean(task.canComplete) && !waiting && task.status === "OPEN";
+  const own = Boolean(viewerId) && task.assignee?.id === viewerId;
+  const left = Boolean(task.assignee?.left);
+  const leftOn = task.assignee?.leftOn ?? null;
 
   const run = async (body: () => Promise<boolean | void>) => {
     setWorking(true);
@@ -93,12 +121,6 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
 
   const upload = (picked: File) =>
     documentService.uploadPersonalDocument({ userId: task.subject.id, file: picked, categoryId: task.category?.id ?? null });
-
-  const dueLine = task.dueDate
-    ? late
-      ? t("window.dueLate", { date: dates.due(task.dueDate), count: daysBetween(task.dueDate, today) })
-      : t("window.due", { date: dates.due(task.dueDate) })
-    : null;
 
   // Null: nothing to press here.
   let primary: React.ReactNode = null;
@@ -204,7 +226,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
           <Link href={`/forms/answer/${task.formRecipientId}`} className="no-underline">{tLifecycle("taskList.answer")}</Link>
         </Button>
       );
-    } else if (task.kind === "SIGN" && task.envelopeId) {
+    } else if (task.kind === "SIGN" && task.envelopeId && own) {
       primary = (
         <Button asChild>
           <Link href={`/documents/sign/${task.envelopeId}`} className="no-underline">{t("window.sign")}</Link>
@@ -230,36 +252,114 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
     }
   }
 
-  const someoneElse = !waiting && Boolean(task.assignee) && task.assignee?.id !== viewerId;
+  // Somebody else's signing: the reader can only nudge the signer.
+  if (!primary && task.kind === "SIGN" && task.envelopeId && task.status === "OPEN" && !own) {
+    primary = <SendReminderButton envelopeId={task.envelopeId} />;
+  }
+
   const firstWaitedFor = task.waitingFor[0];
+  const pill = late
+    ? { tone: "late" as const, text: t("window.late", { count: daysBetween(task.dueDate ?? today, today) }) }
+    : resultPill(task);
+
+  const dueValue = (
+    <span className="text-task-body font-medium text-primary">{task.dueDate ? dates.due(task.dueDate) : t("comingUp.noDate")}</span>
+  );
+
+  // "About" on the reader's own task (who it is about), "Who does it" on anybody else's.
+  const whoLabel = own ? t("facts.about") : task.kind === "SIGN" ? t("facts.whoSigns") : t("facts.who");
+  const whoPerson: Ref | null = own ? task.subject : task.assignee;
+  const whoValue = (
+    <span className="flex min-w-0 items-center gap-2">
+      <PersonAvatar name={whoPerson?.name ?? ""} avatarUrl={whoPerson?.avatarUrl ?? null} size={22} />
+      <span className={cn("truncate text-task-body font-medium", left && !own ? "text-tertiary" : "text-primary")}>
+        {whoPerson?.name ?? tLifecycle("shared.nobody")}
+      </span>
+    </span>
+  );
 
   return (
     <>
-      <div className="flex h-6 items-center gap-1.5 pr-10 text-body font-medium text-secondary">
-        {source && (
-          <>
-            <Icon icon={SOURCE_ICON[task.source ?? "MANUAL"]} size="sm" className="size-3.5" />
-            {source}
-          </>
-        )}
+      <div className="flex h-8 items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-secondary">
+          {source && (
+            <>
+              <Icon icon={sourceIcon} size="sm" className="shrink-0" />
+              <span className="truncate">{source}</span>
+            </>
+          )}
+        </span>
+        <DialogClose className="grid size-8 shrink-0 place-items-center rounded-control text-tertiary hover:bg-mist hover:text-primary">
+          <Icon icon={Cancel01Icon} />
+          <span className="sr-only">{tCommon("actions.close")}</span>
+        </DialogClose>
       </div>
-      <div className="flex flex-col gap-2">
-        <DialogTitle className={cn("font-heading text-task-title", waiting ? "text-tertiary" : "text-primary")}>
-          {task.title}
-        </DialogTitle>
-        {dueLine && (
-          <p className={cn("text-task-body", late ? "text-status-pending-text" : "text-secondary")}>{dueLine}</p>
-        )}
-      </div>
-      {task.confidential && (
-        <InlineAlert tone="pending">{t("window.confidential")}</InlineAlert>
-      )}
+
+      <DialogTitle className={cn("mt-5 font-heading text-task-title", waiting ? "text-tertiary" : "text-primary")}>
+        {task.title}
+      </DialogTitle>
       {task.description && (
-        <DialogDescription className="text-task-body whitespace-pre-wrap text-primary">{task.description}</DialogDescription>
+        <DialogDescription className="mt-2 text-task-body whitespace-pre-wrap text-secondary">{task.description}</DialogDescription>
       )}
-      {(task.materials ?? []).length > 0 && <TaskMaterials materials={task.materials} onOpenFile={openFile} />}
+
+      <dl className="mt-8 grid grid-cols-[132px_minmax(0,1fr)] items-center gap-y-6">
+        <dt className="text-body text-tertiary">{t("facts.due")}</dt>
+        <dd className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-3">
+            {mayMove && onMoveDue ? (
+              <MoveDueMenu
+                today={today}
+                current={task.dueDate}
+                align="start"
+                onMove={(date) => void run(async () => onMoveDue(task, date))}
+                trigger={
+                  <button type="button" className="flex items-center gap-1.5 rounded-control outline-none focus-visible:shadow-focus" aria-label={t("card.moveDue")}>
+                    {dueValue}
+                    <Icon icon={ArrowDown01Icon} size="sm" className="text-tertiary" />
+                  </button>
+                }
+              />
+            ) : dueValue}
+            {pill && <ResultPill tone={pill.tone}>{pill.text}</ResultPill>}
+          </span>
+          {task.dueMovedFrom && (
+            <span className="text-hint text-tertiary">
+              {t("window.movedFrom", { date: dates.due(task.dueMovedFrom), name: task.assignee?.name ?? "" })}
+            </span>
+          )}
+        </dd>
+
+        <dt className="text-body text-tertiary">{whoLabel}</dt>
+        <dd className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-3">
+            {mayReassign && onReassign && !own ? (
+              <PersonMenu
+                selectedId={task.assignee?.id}
+                onPick={(person) => void run(async () => onReassign(task, person))}
+                trigger={
+                  <button type="button" className="flex min-w-0 items-center gap-1.5 rounded-control outline-none focus-visible:shadow-focus" aria-label={t("window.changeWho")}>
+                    {whoValue}
+                    <Icon icon={ArrowDown01Icon} size="sm" className="text-tertiary" />
+                  </button>
+                }
+              />
+            ) : whoValue}
+            {left && !own && (
+              <ResultPill tone="neutral">{leftOn ? t("window.left", { date: dates.due(leftOn) }) : t("window.leftUndated")}</ResultPill>
+            )}
+          </span>
+          {left && !own && live && (
+            <span className="text-hint text-status-pending-text">{t("window.leftPick", { name: firstNameOf(task.assignee) })}</span>
+          )}
+        </dd>
+      </dl>
+
+      <TaskResult task={task} viewerOwns={own} />
+      {(task.materials ?? []).length > 0 && (
+        <div className="mt-6"><TaskMaterials materials={task.materials} onOpenFile={openFile} /></div>
+      )}
       {waiting && firstWaitedFor && (
-        <p className="rounded-tint bg-mist px-3.5 py-3 text-body text-secondary">
+        <p className="mt-6 rounded-tint bg-mist px-3.5 py-3 text-body text-secondary">
           {t.rich("window.opensAfter", {
             task: firstWaitedFor.name ?? "",
             link: (chunks) =>
@@ -273,17 +373,26 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
           })}
         </p>
       )}
-      {body}
-      <FormError message={error} />
-      {(primary || someoneElse) && (
-        <div className="flex items-center gap-2 pt-2">
-          {someoneElse && task.assignee && (
-            <span className="flex min-w-0 items-center gap-2 text-body text-secondary">
-              <Face person={task.assignee} size={20} />
-              <span className="truncate">
-                {t.rich("window.doesThis", { name: assigneeFirst, b: (chunks) => <b className="font-semibold text-primary">{chunks}</b> })}
-              </span>
-            </span>
+      {body && <div className="mt-6">{body}</div>}
+      <FormError message={error} className="mt-4" />
+      {(primary || mayCancel) && (
+        <div className="mt-8 flex items-center gap-2">
+          {mayCancel && onCancelTask && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-danger-text"
+              disabled={working}
+              onClick={() =>
+                void run(async () => {
+                  const ok = await onCancelTask(task);
+                  if (ok) onClose();
+                  return ok;
+                })
+              }
+            >
+              {t("window.cancelTask")}
+            </Button>
           )}
           <span className="flex-1" />
           {primary}
@@ -292,5 +401,21 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({ task, 
     </>
   );
 };
+
+/** A small state beside the date: late in amber, done in green, waiting on somebody, or plain grey. */
+export const ResultPill: React.FC<{ tone: "late" | "done" | "waiting" | "neutral"; children: React.ReactNode }> = ({ tone, children }) => (
+  <span
+    className={cn(
+      "inline-flex h-6 items-center rounded-pill px-2.5 text-hint font-semibold whitespace-nowrap",
+      tone === "late" || tone === "waiting"
+        ? "bg-status-pending-bg text-status-pending-text"
+        : tone === "done"
+          ? "bg-status-approved-bg text-status-approved-text"
+          : "bg-mist text-secondary",
+    )}
+  >
+    {children}
+  </span>
+);
 
 const isEmpty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);

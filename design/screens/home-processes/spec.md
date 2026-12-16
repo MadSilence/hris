@@ -39,11 +39,14 @@ Unchanged (loading, empty "Nothing in progress", error "Couldn’t load processe
 
 ## Built
 - **Where to see it:** Home › Processes, Large and Medium. Code: `components/modules/home/widgets/ProcessesWidget.tsx`;
-  the colours are tokens, `--process-onboarding` / `--process-offboarding` / `--process-preboarding` (and the lines'
+  the colours are tokens, `--process-onboarding` / `--process-offboarding` (and the lines'
   `-bg` / `-text` / `-icon`) in `styles/globals.css`, shared with the Tasks tab's process lines and the header slot.
   Built 2026-11-30, walked 2026-11-30 and 2026-12-02.
 - **Differs from the design:** nothing. The dark theme's bars are ours (#5FC08A, #E8B256, #61A7FF) — please draw them
   if you want others.
+- **Lifecycle package (FX-1, 2026-12-16), landed:** no preboarding row — a planned onboarding reads "Onboarding ·
+  starts {d Mon}" (Large "Starts {d Mon}") on the onboarding green; "{n} onboarding" counts planned ones; the new
+  subtitle; the Ocean blue and `--process-preboarding` are gone. Not walked yet.
 - **Images of the real screen:** `built/` — HW-Home at 1710 and 1440, Home with Processes beside Who's out (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
 - **Fixed by the walk (2026-12-02):** an offboarding read "Offboarding · starts 18 Dec" — "starts" is a preboarding's
   word only; "2 overdue" counted tasks due today, which the Tasks board does not — now only a task due before today.

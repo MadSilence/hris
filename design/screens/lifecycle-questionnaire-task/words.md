@@ -1,0 +1,266 @@
+# Words — lifecycle-questionnaire-task
+
+Every string on each frame, top to bottom, as drawn (English, sentence case). The sidebar is left out. Sample names and dates are data, not copy. Approved strings are reused word for word.
+
+## QF-0-list
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Saved
+- Week 1
+- Month 1
+- Later
+- Before start
+- Day 1
+- 1–6 days after
+- 7–30 days after
+- More than 30 days after
+- NP
+- The new person
+- Sign: Employment contract
+- Read the handbook
+- First month check-in
+- Anna Miller in a preview
+- 26 days after
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Questionnaire
+- OM
+- Onboarding manager
+- Welcome lunch
+- 30-day review
+- Line manager by default
+- 30 days after
+- Add a description
+- Waits for First month check-in
+- PC
+- Peter Clark
+- 26
+- days
+- after
+- the start day
+- Order a laptop
+- When
+- IT
+- 7 days before
+- · Anna Miller in a preview
+- Who does it
+- Set up accounts
+- Search forms
+- 1 day before
+- Form
+- Waits for Order a laptop
+- Equipment request
+- Delete task
+- Done
+- EB
+- Emma Brown
+- Exit interview
+- Meet your buddy
+- Buddy
+- 3 days after
+- Manager feedback
+- Add person
+- New form
+
+## QF-B1-chosen
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Saved
+- Week 1
+- Month 1
+- Later
+- Before start
+- Day 1
+- 1–6 days after
+- 7–30 days after
+- More than 30 days after
+- NP
+- The new person
+- Sign: Employment contract
+- Read the handbook
+- First month check-in
+- Anna Miller in a preview
+- 26 days after
+- 10 days before
+- On the link page
+- Questionnaire
+- Fill in your details
+- By the start day
+- Add a description
+- OM
+- Onboarding manager
+- Welcome lunch
+- 30-day review
+- Line manager by default
+- When
+- 26
+- days
+- after
+- the start day
+- 30 days after
+- Waits for First month check-in
+- Who does it
+- · Anna Miller in a preview
+- PC
+- Peter Clark
+- Order a laptop
+- Form
+- IT
+- 7 days before
+- How is your first month going?
+- Set up accounts
+- Do you have everything you need to work?
+- 1 day before
+- What is missing?
+- Waits for Order a laptop
+- Show all 5 questions
+- Edit a copy
+- Opens in a new tab. Only this task uses the copy.
+- EB
+- Emma Brown
+- Meet your buddy
+- Buddy
+- 3 days after
+- Delete task
+- Done
+- Add person
+
+## QF-B3-all-questions
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Saved
+- Week 1
+- Month 1
+- Later
+- Before start
+- Day 1
+- 1–6 days after
+- 7–30 days after
+- More than 30 days after
+- NP
+- The new person
+- Sign: Employment contract
+- Read the handbook
+- First month check-in
+- Anna Miller in a preview
+- 26 days after
+- 10 days before
+- On the link page
+- Questionnaire
+- Fill in your details
+- By the start day
+- Add a description
+- OM
+- Onboarding manager
+- 26
+- days
+- Welcome lunch
+- after
+- the start day
+- 30-day review
+- When
+- Line manager by default
+- 30 days after
+- · Anna Miller in a preview
+- Who does it
+- Waits for First month check-in
+- Form
+- PC
+- Peter Clark
+- Order a laptop
+- IT
+- 7 days before
+- How is your first month going?
+- Do you have everything you need to work?
+- Set up accounts
+- What is missing?
+- 1 day before
+- Who has helped you most so far?
+- Anything else you want to tell us?
+- Waits for Order a laptop
+- Show less
+- EB
+- Emma Brown
+- Edit a copy
+- Meet your buddy
+- Opens in a new tab. Only this task uses the copy.
+- Buddy
+- 3 days after
+- Add person
+- Delete task
+- Done
+
+## QF-B2-copy
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Saved
+- Week 1
+- Month 1
+- Later
+- Before start
+- Day 1
+- 1–6 days after
+- 7–30 days after
+- More than 30 days after
+- NP
+- The new person
+- Sign: Employment contract
+- Read the handbook
+- First month check-in
+- Anna Miller in a preview
+- 26 days after
+- 10 days before
+- On the link page
+- Questionnaire
+- Fill in your details
+- By the start day
+- Add a description
+- OM
+- Onboarding manager
+- Welcome lunch
+- 30-day review
+- Line manager by default
+- When
+- 26
+- days
+- after
+- the start day
+- 30 days after
+- Waits for First month check-in
+- Who does it
+- · Anna Miller in a preview
+- PC
+- Peter Clark
+- Order a laptop
+- Form
+- First month check-in (copy)
+- IT
+- 7 days before
+- How is your first month going?
+- Set up accounts
+- Do you have everything you need to work?
+- 1 day before
+- What is missing?
+- Waits for Order a laptop
+- Show all 5 questions
+- Edit form
+- This task’s own copy. Opens in a new tab.
+- EB
+- Emma Brown
+- Meet your buddy
+- Buddy
+- 3 days after
+- Delete task
+- Done
+- Add person
+

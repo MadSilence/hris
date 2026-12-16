@@ -14,8 +14,8 @@ import { Building03Icon, Download01Icon, Location01Icon, UserGroupIcon } from "@
 import { Icon } from "@/components/desact/icon";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { Button } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { DetailsField } from "@/components/modules/settings/shared/DetailsField";
 import { Textarea } from "@/components/desact/textarea";
 import { Separator } from "@/components/desact/separator";
 import { HolidayCalendarBindingSection } from "@/components/modules/settings/modules/time/publicHolidays/components/HolidayCalendarBinding";
@@ -69,13 +69,6 @@ type FormValues = {
 type SectionTitleProps = {
   icon: ReactNode;
   title: string;
-};
-
-type FieldProps = {
-  label: string;
-  value: string;
-  isEditing: boolean;
-  onChange: (value: string) => void;
 };
 
 const mapEntity = (entity: LegalEntity): FormValues => ({
@@ -208,6 +201,7 @@ export default function LegalEntityDetailsContainer({
       : updateAction.error
         ? messageForError(updateAction.error)
         : null;
+  const fieldErrors = updateAction.data?.status === ActionStatus.ERROR ? updateAction.data.fieldErrors ?? {} : {};
 
   const handleExport = async ({ format }: ExportDataFormValues) => {
     try {
@@ -339,25 +333,28 @@ export default function LegalEntityDetailsContainer({
         <SectionTitle icon={<Icon icon={Building03Icon} />} title={tPlaces("general")}/>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
+          <DetailsField
             label={tCommon("fields.name")}
             value={current.name}
             isEditing={isEditing}
             onChange={(value) => updateField("name", value)}
+            error={fieldErrors.name}
           />
 
-          <Field
+          <DetailsField
             label={t("registrationNumber")}
             value={current.registrationNumber}
             isEditing={isEditing}
             onChange={(value) => updateField("registrationNumber", value)}
+            error={fieldErrors.registrationNumber}
           />
 
-          <Field
+          <DetailsField
             label={t("taxId")}
             value={current.taxId}
             isEditing={isEditing}
             onChange={(value) => updateField("taxId", value)}
+            error={fieldErrors.taxId}
           />
 
           <div className="space-y-2 md:col-span-2">
@@ -385,39 +382,44 @@ export default function LegalEntityDetailsContainer({
         <SectionTitle icon={<Icon icon={Location01Icon} />} title={tPlaces("address")}/>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field
+          <DetailsField
             label={tPlaces("country")}
             value={current.country}
             isEditing={isEditing}
             onChange={(value) => updateField("country", value)}
+            error={fieldErrors.country}
           />
 
-          <Field
+          <DetailsField
             label={tPlaces("city")}
             value={current.city}
             isEditing={isEditing}
             onChange={(value) => updateField("city", value)}
+            error={fieldErrors.city}
           />
 
-          <Field
+          <DetailsField
             label={tPlaces("street")}
             value={current.street}
             isEditing={isEditing}
             onChange={(value) => updateField("street", value)}
+            error={fieldErrors.street}
           />
 
-          <Field
+          <DetailsField
             label={tPlaces("building")}
             value={current.building}
             isEditing={isEditing}
             onChange={(value) => updateField("building", value)}
+            error={fieldErrors.building}
           />
 
-          <Field
+          <DetailsField
             label={tPlaces("postCode")}
             value={current.postCode}
             isEditing={isEditing}
             onChange={(value) => updateField("postCode", value)}
+            error={fieldErrors.postCode}
           />
         </div>
       </div>
@@ -496,13 +498,3 @@ const SectionTitle = ({ icon, title }: SectionTitleProps) => (
   </div>
 );
 
-const Field = ({ label, value, isEditing, onChange }: FieldProps) => (
-  <div className="space-y-2">
-    <Label>{label}</Label>
-    {isEditing ? (
-      <Input value={value} onChange={(event) => onChange(event.target.value)}/>
-    ) : (
-      <p className="text-body text-primary">{value}</p>
-    )}
-  </div>
-);

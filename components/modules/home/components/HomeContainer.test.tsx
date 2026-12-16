@@ -21,6 +21,8 @@ jest.mock("@/components/modules/home/hooks", () => ({
   useSaveHomeSettings: () => ({ mutate: jest.fn(), isPending: false }),
   homeQueryKeys: { root: ["HOME"] },
 }));
+// The person's own process block reads its own query; its tests are beside it.
+jest.mock("./MyProcessBlock", () => ({ MyProcessBlock: () => null }));
 jest.mock("./HomeRequestTimeOff", () => ({
   HomeRequestTimeOffProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useRequestTimeOff: () => null,

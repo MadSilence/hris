@@ -17,6 +17,7 @@ import { WidgetCell, WidgetGrid } from "./WidgetGrid";
 import { Greeting, HomeBand, ProfileMenu } from "./HomeHeader";
 import { AiBox } from "./AiBox";
 import { HomeRequestTimeOffProvider } from "./HomeRequestTimeOff";
+import { MyProcessBlock } from "./MyProcessBlock";
 
 /**
  * Home. **No page gate** — `/403` sends a refused reader here, so a gate would loop. Each widget is offered only to a
@@ -80,6 +81,8 @@ export const HomeContainer: React.FC = () => {
           </div>
 
           <div className="mt-10">
+            {/* The person's own onboarding or offboarding comes first, above every widget. */}
+            <MyProcessBlock />
             {!ready ? (
               <div aria-hidden className="h-[344px]" />
             ) : (

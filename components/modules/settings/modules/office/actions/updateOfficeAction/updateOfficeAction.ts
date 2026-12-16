@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { UpdatedEntity } from "@/models/misc";
 import { officeService } from "@/api/modules/office/services/officeService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export const updateOfficeAction = async (
   submission: UpdateOfficeActionInput
@@ -38,8 +38,4 @@ export type UpdateOfficeActionInput = {
   version?: number;
 };
 
-export type UpdateOfficeActionOutput = {
-  status: ActionStatus;
-  data?: UpdatedEntity;
-  errorMessage?: string;
-};
+export type UpdateOfficeActionOutput = ActionResult<UpdatedEntity>;

@@ -93,6 +93,9 @@ Q-51 ("With us" under a week) — answered in the code's way; not blocking.
   tab below, it asks "Leave without saving?" exactly as a tab does — the question now lives in
   `ProfileEditGuardProvider` (`context/ProfileEditGuard.tsx`, with a test), and both the tabs and this link go through
   it. Not walked yet.
+- **Lifecycle package (FX-4, FX-5, 2026-12-16), landed:** *Start onboarding* in place of *Start preboarding* in the
+  Draft and Joining menus, as drawn, with the primary Invite / Resend invitation and no Edit button. Its icon stays
+  Rocket01, not Login03 — Login03 is *Log in as* in the same menu (Q-98). Not walked yet.
 
 ## Built from manage-account-answers (AQ-08, U8 — 2026-11-23)
 *The build: `(claude)/HISTORY.md` § "Person profile". Not walked yet.*

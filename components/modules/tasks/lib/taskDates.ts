@@ -26,6 +26,8 @@ export const useTaskDates = () => {
       /** "24 Nov"; another year "18 Dec 2025". */
       plain: (iso: string) => dates.date(iso.slice(0, 10)),
       day,
+      /** "Mon 7 Dec" — a card on a process's board, its header line; another year adds the year. */
+      card: (iso: string) => `${weekday.format(utc(iso)).replace(/\.$/, "")} ${dates.date(iso.slice(0, 10))}`,
       range: (start: string, end: string) => dates.range(start, end),
       /** "December", or "January 2027" when `month` (yyyy-MM) is not in `today`'s year. */
       month: (month: string, today: string) => {

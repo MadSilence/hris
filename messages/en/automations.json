@@ -4,20 +4,6 @@
     "integrations": "Integrations",
     "notifications": "Notifications"
   },
-  "lifecycleSettings": {
-    "preboarding": {
-      "label": "Preboarding",
-      "description": "The task lists a preboarding starts with. Preboarding is for somebody who has not logged in yet, and happens on one page behind a link."
-    },
-    "onboarding": {
-      "label": "Onboarding",
-      "description": "The task lists an onboarding starts with. Onboarding happens inside the app, once the new person has logged in."
-    },
-    "offboarding": {
-      "label": "Offboarding",
-      "description": "The task lists an offboarding starts with, counted from the last working day — handing over work, returning equipment, the exit interview."
-    }
-  },
   "status": {
     "DRAFT": "Draft",
     "ACTIVE": "Active",

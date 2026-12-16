@@ -21,11 +21,12 @@ import { displayName, givenName } from "@/models/user/personName";
 import { PersonAnswersWindow } from "../answers";
 import { usePersonForms, useProfileAnswers } from "../hooks";
 import { SendFormDialog } from "../send";
-import { FormIconTile } from "../shared";
+import { FormIconTile, useFormTitle } from "../shared";
 import { profileChipCounts, profileFormsFor, type ProfileChip } from "./profileForms";
 
 const ProfileFormCard: React.FC<{ form: ProfileForm; own: boolean; onOpenAnswers: () => void }> = ({ form, own, onOpenAnswers }) => {
   const t = useTranslations("formsAnswers.profile");
+  const formName = useFormTitle();
   const dates = useShortDates();
   const opensAnswers = form.answered && form.mayRead;
   const line = form.answered
@@ -48,8 +49,8 @@ const ProfileFormCard: React.FC<{ form: ProfileForm; own: boolean; onOpenAnswers
       </div>
       <div className="flex items-end gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="truncate text-card-title font-semibold text-primary" title={form.name}>
-            {form.name}
+          <span className="truncate text-card-title font-semibold text-primary" title={formName(form.name)}>
+            {formName(form.name)}
           </span>
           <span className="text-label whitespace-nowrap text-tertiary">{line}</span>
         </div>
@@ -69,7 +70,7 @@ const ProfileFormCard: React.FC<{ form: ProfileForm; own: boolean; onOpenAnswers
       <button
         type="button"
         onClick={onOpenAnswers}
-        aria-label={t("seeAnswers", { name: form.name })}
+        aria-label={t("seeAnswers", { name: formName(form.name) })}
         className={cn(card, "w-full cursor-pointer outline-none hover:bg-subtle focus-visible:shadow-focus")}
       >
         {body}

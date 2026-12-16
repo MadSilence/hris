@@ -4,6 +4,18 @@ Newest first. One line per change a designer should know about: a new shared com
 rule in `rules/`, a deviation from SPEC (it is also in `rules/DESIGN_SYSTEM.md` § 7), a new package
 version taken in.
 
+- **2026-12-16** — **The Lifecycle package is built** (not yet seen live): the ten `lifecycle-*` specs and
+  `flow-send-a-form-edit-a-copy` are `built`, each "Built" says what differs; `home-processes`, `profile-tasks` and
+  `profile-header` record FX-1…5, and `report-overdue-tasks` no longer counts preboarding. **New shared components:**
+  `PhaseGrid` (rows of people by phases — the template editor and the process board), `FormPreviewCard` (the chosen
+  form under a form field — a flow's Send form step and a template's questionnaire task), and the one task window
+  (`TaskDialog`, 560) on every screen. **Your exceptions are in `rules/DESIGN_SYSTEM.md` § 7:** the 760 Start a process
+  window, the link-page chip tokens `--link-page-bg` / `--link-page-text`, pill buttons on the public link page only;
+  the Ocean blue and `--process-preboarding` are gone. **Deviations:** Start onboarding keeps Rocket01 (Login03 is
+  *Log in as*); cards keep the kit's radius 16, not 14; the Mentor row is always shown; the joiner's page is
+  `/joining`; no "Not saved" line, since drafts save; the Start date filter takes is / before / after / between; the
+  role reads "the mentor", not "a buddy"; Draft with AI opens the AI panel; an offboarding needs a recorded termination
+  first (SQ14). Questions back to you: `QUESTIONS.md` Q-89 … Q-99.
 - **2026-12-15** — **Your answers of 15 Dec (afternoon) are built** (not yet seen live): `handbook-ask-again`,
   `org-chart-remove-manager`, `flow-send-a-form` and `hub-page-editor` are `built`, `tasks-column-fade` was already in.
   **A picked range of days is one capsule** (`rules/FORMS_AND_FIELDS.md` § 8). **Edit form opens the place's own copy

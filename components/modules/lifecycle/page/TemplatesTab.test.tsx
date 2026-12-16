@@ -1,0 +1,117 @@
+import * as React from "react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { aTemplateSummary } from "@/test/fixtures/lifecycleProcess";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import type { TemplateSummary } from "@/models/lifecycle";
+import { TemplatesTab } from "./TemplatesTab";
+import { templateMenu } from "./TemplateCard";
+import { templateSpan } from "./templateWords";
+
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
+jest.mock("@/components/modules/lifecycle/hooks", () => ({ useInvalidateLifecycle: () => jest.fn() }));
+
+const duplicate = jest.fn();
+const archive = jest.fn();
+jest.mock("@/components/modules/lifecycle/actions/lifecycleActions", () => ({
+  archiveTemplateAction: (id: string) => archive(id),
+  deleteTemplateAction: jest.fn(),
+  duplicateTemplateAction: (id: string) => duplicate(id),
+  unarchiveTemplateAction: jest.fn(),
+}));
+const showSuccess = jest.fn();
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: (m: string) => showSuccess(m), showActionError: jest.fn() }));
+
+const used = aTemplateSummary({ id: "used", name: "Standard onboarding", ongoingCount: 2, deletable: false });
+const unused = aTemplateSummary({ id: "fresh", name: "Engineer onboarding", ongoingCount: 0, finishedCount: 0, deletable: true });
+const query = (data: TemplateSummary[]) => ({ data, isLoading: false, error: null, refetch: jest.fn() });
+
+// The menus render inline: what matters is which items a card offers and what they do.
+jest.mock("@/components/desact/dropdown-menu", () => ({
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div role="menu">{children}</div>,
+  DropdownMenuItem: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
+    <button type="button" role="menuitem" onClick={onClick}>{children}</button>
+  ),
+  DropdownMenuSeparator: () => <hr />,
+}));
+
+const openMenuOf = (name: string) => {
+  const card = screen.getByText(name).closest("[data-test='template-card']") as HTMLElement;
+  return within(card).getByRole("menu");
+};
+
+beforeEach(() => {
+  push.mockReset();
+  duplicate.mockReset();
+  archive.mockReset();
+  showSuccess.mockReset();
+});
+
+describe("the template menu", () => {
+  it("offers Delete only on a template no process ever used", () => {
+    const can = { edit: true, manage: true };
+    expect(templateMenu({ archivedAt: null, deletable: false }, can)).toEqual(["edit", "duplicate", "archive"]);
+    expect(templateMenu({ archivedAt: null, deletable: true }, can)).toEqual(["edit", "duplicate", "archive", "delete"]);
+    expect(templateMenu({ archivedAt: "2026-11-02", deletable: false }, can)).toEqual(["unarchive", "duplicate"]);
+    // A reader who may only edit gets two items; one who may do nothing gets no menu at all.
+    expect(templateMenu({ archivedAt: "2026-11-02", deletable: true }, { edit: false, manage: false })).toEqual([]);
+  });
+
+  it("shows the used template's menu without Delete, and the unused one's with it", () => {
+    render(<TemplatesTab templates={query([used, unused])} />);
+
+    const usedMenu = openMenuOf("Standard onboarding");
+    expect(within(usedMenu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Duplicate", "Archive"]);
+
+    const unusedMenu = openMenuOf("Engineer onboarding");
+    expect(within(unusedMenu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Duplicate", "Archive", "Delete"]);
+  });
+
+  it("asks before archiving, naming the processes that carry on", async () => {
+    archive.mockResolvedValue({ status: ActionStatus.SUCCESS });
+    render(<TemplatesTab templates={query([used])} />);
+    fireEvent.click(within(openMenuOf("Standard onboarding")).getByRole("menuitem", { name: "Archive" }));
+
+    expect(screen.getByText("Archive Standard onboarding?")).toBeInTheDocument();
+    expect(screen.getByText(/The 2 processes that use it carry on as they are\./)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    });
+    expect(archive).toHaveBeenCalledWith("used");
+  });
+
+  it("opens the copy in the editor at once, with a toast", async () => {
+    duplicate.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "copy" } });
+    render(<TemplatesTab templates={query([used])} />);
+    await act(async () => {
+      fireEvent.click(within(openMenuOf("Standard onboarding")).getByRole("menuitem", { name: "Duplicate" }));
+    });
+
+    expect(showSuccess).toHaveBeenCalledWith("Template duplicated");
+    expect(push).toHaveBeenCalledWith("/processes/templates/copy");
+  });
+
+  it("shows only the archived ones behind Archived, with Unarchive first", () => {
+    render(<TemplatesTab templates={query([used, aTemplateSummary({ id: "old", name: "Onboarding 2025", archivedAt: "2026-11-02T10:00:00Z", ongoingCount: 0, finishedCount: 9 })])} />);
+    fireEvent.click(screen.getByRole("button", { name: /Archived/ }));
+
+    expect(screen.queryByText("Standard onboarding")).not.toBeInTheDocument();
+    expect(screen.getByText("Used in 9 finished")).toBeInTheDocument();
+    expect(within(openMenuOf("Onboarding 2025")).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Unarchive", "Duplicate"]);
+  });
+});
+
+describe("a template's span", () => {
+  it("reads an onboarding from its first task to its last, and an offboarding back from the last day", () => {
+    expect(templateSpan("ONBOARDING", [-10, 0, 30])).toEqual({ key: "spanBefore", count: 10, unit: "day", to: 30 });
+    expect(templateSpan("ONBOARDING", [-7, null, 90])).toEqual({ key: "spanBefore", count: 1, unit: "week", to: 90 });
+    expect(templateSpan("ONBOARDING", [0, 60])).toEqual({ key: "spanFromStart", to: 60 });
+    expect(templateSpan("OFFBOARDING", [-14, 0])).toEqual({ key: "spanBeforeLastDay", count: 2, unit: "week" });
+    expect(templateSpan("OFFBOARDING", [-30, -1])).toEqual({ key: "spanBeforeLastDay", count: 1, unit: "month" });
+    expect(templateSpan("OFFBOARDING", [-5, 0])).toEqual({ key: "spanLastWeek" });
+    expect(templateSpan("ONBOARDING", [null])).toBeNull();
+  });
+});

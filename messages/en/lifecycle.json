@@ -1,13 +1,12 @@
 {
   "processType": {
-    "PREBOARDING": "Preboarding",
     "ONBOARDING": "Onboarding",
     "OFFBOARDING": "Offboarding"
   },
   "processStatus": {
     "PLANNED": "Planned",
     "IN_PROGRESS": "In progress",
-    "COMPLETED": "Completed",
+    "COMPLETED": "Finished",
     "PARTIALLY_FAILED": "Partially failed",
     "CANCELLED": "Canceled"
   },
@@ -49,12 +48,14 @@
   "assigneeKind": {
     "TARGET": "The new person",
     "ONBOARDING_MANAGER": "Onboarding manager",
-    "SPECIFIC_USER": "Specific person"
+    "SPECIFIC_USER": "Specific person",
+    "MENTOR": "Mentor"
   },
   "assigneeKindOffboarding": {
     "TARGET": "The leaver",
     "ONBOARDING_MANAGER": "Offboarding manager",
-    "SPECIFIC_USER": "Specific person"
+    "SPECIFIC_USER": "Specific person",
+    "MENTOR": "Mentor"
   },
   "due": {
     "byStartDay": "By the start day",
@@ -108,40 +109,7 @@
     "fillSomething": "Fill in at least one field."
   },
   "pages": {
-    "processesTitle": "Lifecycle",
-    "processesDescription": "Preboarding, onboarding and offboarding under way."
-  },
-  "preboarding": {
-    "linkIncomplete": "This link is incomplete. Open it from your email again.",
-    "linkBroken": "This link doesn't work",
-    "signInHint": "If you have already set a password, log in — your remaining tasks are in the app.",
-    "welcomeName": "Welcome, {name}",
-    "welcome": "Welcome",
-    "introCompanyDate": "A few things to do before you start at {company} on {date}.",
-    "introCompany": "A few things to do before you start at {company}.",
-    "introDate": "A few things to do before you start on {date}.",
-    "intro": "A few things to do before you start.",
-    "progressLabel": "Tasks done",
-    "allDone": "You're all done. Thank you.",
-    "progress": "{done} of {total} done. This link stays valid, so you can come back.",
-    "toDo": "To do",
-    "meta": "{kind} · {due}",
-    "metaDate": "{kind} · {due} · by {date}",
-    "metaFixed": "{kind} · by {date}",
-    "fileUnavailable": "This file is not available any more.",
-    "fileOf": "File: {category}",
-    "askQuestion": "Ask a question",
-    "fillInForm": "Fill in"
-  },
-  "processes": {
-    "emptyTitle": "No processes yet",
-    "emptyDescription": "Onboard your next joiner from their profile.",
-    "columnPerson": "Person",
-    "columnProcess": "Process",
-    "columnStarts": "Starts",
-    "columnManager": "Process manager",
-    "columnTasks": "Tasks",
-    "dueCount": "{count} due"
+    "processesTitle": "Lifecycle"
   },
   "processDetail": {
     "title": "{type} for <link>{name}</link>",
@@ -149,13 +117,13 @@
     "starts": "Starts {date}",
     "lastDay": "Last day {date}",
     "managerLine": "{leaving, select, yes {Offboarding} other {Onboarding}} manager: {name}",
-    "linkActive": "Preboarding link active",
-    "noLink": "No active preboarding link",
-    "markComplete": "Mark as complete",
+    "linkActive": "Joiner's link active",
+    "noLink": "No active joiner's link",
+    "markComplete": "Mark as finished",
     "actions": "Process actions",
     "changeManager": "{leaving, select, yes {Change offboarding manager} other {Change onboarding manager}}",
     "sendNewLink": "Send a new link",
-    "newLinkSent": "A new preboarding link was sent.",
+    "newLinkSent": "A new link was sent.",
     "revokeLink": "Revoke link",
     "cancelProcess": "Cancel process",
     "drift": "{leaving, select, yes {The last working day} other {The hire date}} moved from {from} to {to}.",
@@ -167,10 +135,7 @@
     "tasks": "Tasks",
     "noTasks": "This process has no tasks.",
     "completeBody": "Tasks still open are canceled, and nothing more is scheduled.",
-    "completeBodyPreboarding": "Tasks still open are canceled, and nothing more is scheduled. The preboarding link stops working.",
-    "cancelBody": "The process ends without being completed. Tasks still open are canceled; what was done stays done.",
-    "archiveTitle": "Archive process",
-    "archiveBody": "It leaves the list of processes and keeps everything as it is. Unarchiving puts it back exactly as it was.",
+    "cancelBody": "The process ends without being finished. Tasks still open are canceled; what was done stays done.",
     "revoke": "Revoke",
     "revokeBody": "The link that was sent stops working at once. Send a new link to give access again.",
     "deleteTitle": "Delete process",
@@ -187,7 +152,6 @@
   },
   "processTask": {
     "giveTitle": "Give the task a title.",
-    "confidential": "The termination is not announced yet. Whoever does this task learns of it now.",
     "chooseAssignee": "Choose who does it.",
     "editTask": "Edit task",
     "addDescription": "Its person hears about it at once. It is dated from this process, so moving the process's date moves it too.",
@@ -256,17 +220,16 @@
     "attachFile": "Attach file"
   },
   "start": {
-    "title": "{type, select, PREBOARDING {Start preboarding} ONBOARDING {Start onboarding} other {Start offboarding}}",
+    "title": "{type, select, ONBOARDING {Start onboarding} other {Start offboarding}}",
     "descriptionChoose": "For {name}. You review every task before anything is created.",
     "descriptionReview": "Check who does what and when. Anything marked needs a decision before the process can start.",
     "template": "Template",
-    "confidential": "The termination is not announced yet. Everyone given a task — the person and their manager included — learns of it when the process starts. Nobody else sees the process until it is announced.",
     "chooseTemplate": "Choose a template.",
-    "noTemplates": "There are no {type, select, PREBOARDING {preboarding} ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Preboarding, onboarding & offboarding.",
+    "noTemplates": "There are no {type, select, ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Onboarding & offboarding.",
     "managerHint": "Follows the process through. Anybody who works here can be one.",
     "hireDate": "Hire date",
     "hireDateHint": "Every task is dated from it. It is saved on the profile.",
-    "emailHint": "The preboarding link is sent here. It is saved on the profile.",
+    "emailHint": "The joiner's link is sent here. It is saved on the profile.",
     "summary": "<b>{template}</b> · {leaving, select, yes {last day} other {starts}} {date} · {leaving, select, yes {offboarding} other {onboarding}} manager {name}",
     "taskMeta": "{kind} · {due} · done by {name}",
     "taskMetaDate": "{kind} · {due} ({date}) · done by {name}",
@@ -283,19 +246,7 @@
   },
   "templates": {
     "addTemplate": "Add template",
-    "emptyTitle": "No {type, select, PREBOARDING {preboarding} ONBOARDING {onboarding} other {offboarding}} templates yet",
-    "emptyDescription": "{type, select, PREBOARDING {Send joiners their paperwork before day one.} ONBOARDING {A template is the list of tasks an onboarding starts with.} other {A template is the list of tasks an offboarding starts with.}}",
-    "rowMeta": "{count, plural, one {# task} other {# tasks}} · Updated {date}",
-    "rowMetaDescription": "{count, plural, one {# task} other {# tasks}} · Updated {date} · {description}",
-    "hasProblems": "Names somebody who cannot take a task",
-    "deleteTitle": "Delete template",
-    "deleteBody": "<b>{name}</b> is removed. A template that has already started a process cannot be deleted — archive it instead."
-  },
-  "addTemplate": {
-    "title": "{type, select, PREBOARDING {Add preboarding template} ONBOARDING {Add onboarding template} other {Add offboarding template}}",
-    "description": "Name it here; its tasks are laid out on a timeline from {type, select, OFFBOARDING {the last day} other {the start day}}, which opens next.",
-    "enterName": "Enter a name.",
-    "adding": "Adding…"
+    "hasProblems": "Names somebody who cannot take a task"
   },
   "addTask": {
     "enterTitle": "Enter a title.",
@@ -337,8 +288,8 @@
   "kindConfig": {
     "fields": "Fields",
     "noFields": "There are no fields to ask for.",
-    "fieldsHint": "Closes by itself once every field holds a value.",
-    "documentHint": "The person uploads a file here. It goes into their Documents and closes the task.",
+    "fieldsHint": "Closes by itself when every field has a value.",
+    "documentHint": "Closes when a file is uploaded through this task. A file the person already had does not count.",
     "requiresFile": "Requires a file",
     "category": "Category of the file",
     "categoryPlaceholder": "Select a category…",
@@ -375,12 +326,9 @@
     "thenJoin": ", then ",
     "andJoin": " and ",
     "form": "Form",
-    "pickForm": "Choose a form",
+    "searchForms": "Search forms",
     "loadingForms": "Loading forms…",
     "noFormMatch": "No form matches",
-    "formQuestions": "{count, plural, one {# question} other {# questions}}",
-    "formHint": "The task sends this form when it opens. Edit opens a copy of the form in a new tab: only this template uses the copy.",
-    "editForm": "Edit form",
     "newForm": "New form",
     "formArchived": "Archived — still sent by this template"
   },
@@ -406,7 +354,6 @@
     "waitsHint": "Until those are done, this task shows as waiting and its assignee is not told."
   },
   "editor": {
-    "introPreboarding": "The tasks a preboarding starts with, for somebody who has not logged in yet — their own tasks happen on one page behind a link.",
     "introOnboarding": "The tasks an onboarding starts with, once the new person has logged in — theirs appear in their Tasks.",
     "introOffboarding": "The tasks an offboarding starts with, counted from the last working day — handing over, returning equipment, the exit interview.",
     "howTo": "Click a day in a person's row to add a task there; drag a task to move it in time or give it to somebody else; drag from a task's right edge to another task to make that one wait for it. Add Person puts somebody named on the timeline. Changes are saved as you make them, and processes already started keep their own copy.",
@@ -416,9 +363,9 @@
     "theTask": "The task",
     "theOtherTask": "the other task",
     "arrowRemoved": "The arrow was removed.",
-    "backTo": "{type, select, PREBOARDING {Back to Preboarding Templates} ONBOARDING {Back to Onboarding Templates} other {Back to Offboarding Templates}}",
+    "backTo": "{type, select, ONBOARDING {Back to Onboarding Templates} other {Back to Offboarding Templates}}",
     "templateName": "Template name",
-    "typeTemplate": "{type, select, PREBOARDING {Preboarding Template} ONBOARDING {Onboarding Template} other {Offboarding Template}}",
+    "typeTemplate": "{type, select, ONBOARDING {Onboarding Template} other {Offboarding Template}}",
     "view": "View",
     "timeline": "Timeline",
     "list": "List",
@@ -438,12 +385,364 @@
     "title": "Preview · {name}",
     "untitledTemplate": "Untitled template",
     "sampleName": "Alex",
-    "description": "{type, select, PREBOARDING {The page the new person opens from their link, before they have an account.} other {The person's Tasks, as they will see them in the app.}} Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent.",
+    "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent.",
     "nothingForPerson": "Nothing here is the person's to do: every task is for somebody else. Add one in their row of the timeline.",
     "nothingSent": "This is a preview: nothing is sent"
   },
   "listView": {
     "emptyTitle": "No tasks yet",
     "emptyDescription": "A process started from this template would have nothing to do. Add the first task."
+  },
+  "phases": {
+    "BEFORE_START": "Before start",
+    "DAY_1": "Day 1",
+    "WEEK_1": "Week 1",
+    "MONTH_1": "Month 1",
+    "LATER": "Later",
+    "BY_LAST_DAY": "By last day",
+    "LAST_DAY": "Last day",
+    "AFTER_LAST_DAY": "Later"
+  },
+  "process": {
+    "title": "{type, select, OFFBOARDING {Offboarding for {name}} other {Onboarding for {name}}}",
+    "back": "Lifecycle",
+    "failed": {
+      "title": "We couldn’t load this process",
+      "body": "Nothing is lost. Try again in a moment."
+    },
+    "menu": {
+      "label": "Process actions",
+      "changeManager": "{type, select, OFFBOARDING {Change offboarding manager} other {Change onboarding manager}}",
+      "changeMentor": "Change mentor",
+      "sendLink": "Send {name} the link again",
+      "cancel": "Cancel process",
+      "delete": "Delete process"
+    },
+    "meta": {
+      "starts": "Starts {date}",
+      "started": "Started {date}",
+      "lastDay": "Last day {date}",
+      "finished": "Finished {date}",
+      "canceled": "Canceled {date}",
+      "canceledTakenBack": "Canceled {date}, when the termination was taken back",
+      "manager": "{name}, {type, select, OFFBOARDING {offboarding manager} other {onboarding manager}}",
+      "mentor": "{name}, mentor"
+    },
+    "addTask": "Add task",
+    "finishProcess": "Finish process",
+    "drift": {
+      "title": "{type, select, OFFBOARDING {The last day moved from {from} to {to}.} other {The start date moved from {from} to {to}.}}",
+      "body": "Move the {count, plural, one {# open task} other {# open tasks}} with it? Done tasks stay where they are.",
+      "keep": "Keep dates",
+      "move": "Move tasks"
+    },
+    "progress": "<b>{done} of {total}</b> done",
+    "progressLabel": "{done} of {total} done",
+    "overdue": "{count, plural, one {# overdue} other {# overdue}}",
+    "empty": {
+      "title": "This process has no tasks",
+      "body": "Add the first one, and its person hears about it at once."
+    },
+    "boardLabel": "Tasks by phase",
+    "card": {
+      "canceled": "Canceled",
+      "overdue": "Overdue · {date}",
+      "onLinkPage": "On the link page",
+      "pickWho": "Pick who does it"
+    },
+    "row": {
+      "roleLeft": "{role} · left {date}",
+      "roleLeftUndated": "{role} · left",
+      "left": "Left {date}",
+      "leftUndated": "Left",
+      "nobody": "Nobody yet"
+    },
+    "link": {
+      "line": "{name}’s tasks before day 1 are on {pronoun, select, she {her} he {his} other {their}} link page",
+      "sent": "Sent {date}",
+      "opened": "Opened {date}",
+      "notOpened": "Not opened yet",
+      "open": "Open the page",
+      "copy": "Copy link"
+    },
+    "copyLink": {
+      "title": "Copy {name}’s link?",
+      "body": "Whoever opens this link acts as {name} on the page: signs, uploads and answers in {name}’s name. Send it only to {name}.",
+      "manualTitle": "Copy {name}’s link",
+      "manualBody": "Your browser didn’t let noddo copy it. Select the link and copy it yourself. Send it only to {name}.",
+      "manualLabel": "Link"
+    },
+    "preview": {
+      "title": "{name}’s link page",
+      "note": "The page as {name} sees it. Nothing here acts."
+    },
+    "changePerson": {
+      "pickSomebody": "Choose a person",
+      "hint": "{from}’s open tasks as {role} move to {to}.",
+      "noMentorHint": "{from}’s open tasks as mentor go to the onboarding manager."
+    },
+    "finish": {
+      "title": "Finish this process?",
+      "body": "{count, plural, one {# task is still open. It is canceled, and nothing more is scheduled.} other {# tasks are still open. They are canceled, and nothing more is scheduled.}}",
+      "bodyNothingOpen": "Every task is done. Nothing more is scheduled.",
+      "confirm": "Finish"
+    },
+    "cancel": {
+      "title": "Cancel this process?",
+      "body": "It ends without being finished. Tasks still open are canceled; what was done stays done.",
+      "keep": "Keep process"
+    },
+    "delete": {
+      "title": "Delete this process?",
+      "willGo": "Will be deleted",
+      "willStay": "Will stay",
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "documents": "{count, plural, one {# document} other {# documents}} in {name}’s file",
+      "answers": "{count, plural, one {# answered questionnaire} other {# answered questionnaires}} on {name}’s Forms tab",
+      "history": "The history of what happened"
+    },
+    "toast": {
+      "moved": "Moved to {date}",
+      "picked": "Given to {name}",
+      "reassigned": "Given to {name}",
+      "linkSent": "Link sent to {email}",
+      "linkCopied": "Link copied",
+      "datesKept": "Dates kept",
+      "tasksMoved": "{count, plural, one {# task moved} other {# tasks moved}}",
+      "taskCanceled": "Task canceled",
+      "saved": "Saved",
+      "finished": "Process finished",
+      "canceled": "Process canceled",
+      "deleted": "Process deleted"
+    }
+  },
+  "startWindow": {
+    "title": "Start a process",
+    "person": "Person",
+    "searchPeople": "Search people",
+    "pickPerson": "Choose a person",
+    "process": "Process",
+    "noAccount": "{name} hasn’t logged in yet. {pronoun, select, she {Her} he {His} other {Their}} tasks before the first day are on a page behind a link. Once {pronoun, select, she {she logs} he {he logs} other {they log}} in, what’s left moves to {pronoun, select, she {her} he {his} other {their}} Tasks in noddo.",
+    "taskCount": "· {count, plural, one {# task} other {# tasks}}",
+    "lineManager": "line manager",
+    "pickManager": "Pick a person",
+    "pickMentor": "Pick a mentor",
+    "noMentor": "No mentor picked. The template has {count, plural, one {# task} other {# tasks}} for a mentor.",
+    "mentorTasks": "Mentor’s tasks",
+    "giveToManager": "Give them to the onboarding manager",
+    "leaveOut": "Don’t add them",
+    "startDate": "Start date",
+    "lastDay": "Last day",
+    "chooseDate": "Choose a date",
+    "emailPlaceholder": "name@example.com",
+    "emailHint": "The link to {pronoun, select, she {her} he {his} other {their}} tasks before day 1 is sent here.",
+    "tasks": "Tasks",
+    "needs": "{count, plural, one {# task needs somebody} other {# tasks need somebody}}",
+    "needsLine": "{title} — {name} {problem, select, LEFT {has left the company.} NOT_STARTED_DRAFT {is not an employee yet.} other {cannot do it.}}",
+    "needsNobody": "{title} — nobody does it yet.",
+    "choosePerson": "Choose a person",
+    "removeTask": "Remove the task",
+    "needsError": "Choose who does the task, or remove it",
+    "start": "{type, select, OFFBOARDING {Start offboarding} other {Start onboarding}}",
+    "startsOn": "starts {date}",
+    "lastDayOn": "last day {date}",
+    "endEmployment": "End employment"
+  },
+  "templateEditor": {
+    "back": "Templates",
+    "templateName": "Template name",
+    "moreActions": "Template actions",
+    "saved": "Saved",
+    "notSaved": "Not saved",
+    "duplicated": "Template duplicated",
+    "draftsButton": "{count, plural, one {# draft task} other {# draft tasks}}",
+    "draftsTitle": "{count, plural, one {# draft} other {# drafts}}",
+    "draftsNote": "Draft tasks are left out of new processes",
+    "draftsLine": "{person} · {missing}",
+    "gridLabel": "Tasks by person and phase",
+    "phaseRange": {
+      "WEEK_1": "1–6 days after",
+      "MONTH_1": "7–30 days after",
+      "LATER": "More than 30 days after",
+      "AFTER_LAST_DAY": "After the last day"
+    },
+    "rowSub": {
+      "ONBOARDING_MANAGER": "Line manager by default",
+      "MENTOR": "Picked when a process starts"
+    },
+    "dueBefore": "{count, plural, one {# day before} other {# days before}}",
+    "dueAfter": "{count, plural, one {# day after} other {# days after}}",
+    "onLinkPage": "On the link page",
+    "waitsFor": "Waits for {title}",
+    "waitsConflict": "Waits for {title}, but that one is later: {day}",
+    "moreInCell": "{count, plural, other {# more on {phase}}}",
+    "showFewer": "Show fewer",
+    "addTaskIn": "Add task for {person} · {phase}",
+    "dragHandle": "Drag to move",
+    "cardLabel": "{title}, {day}, {person}",
+    "emptyTitle": "No tasks yet",
+    "emptyBody": "Hover a day in someone’s row and add a task. Or ask noddo AI on the right to draft them.",
+    "errorTitle": "We couldn’t load this template",
+    "errorBody": "Nothing is lost. Try again in a moment.",
+    "noAccessTitle": "Not available to you",
+    "noAccessBody": "Ask an admin of your company for access.",
+    "archived": "Archived",
+    "archivedNote": "An archived template can’t be changed or used. Unarchive it to edit it.",
+    "unarchive": "Unarchive",
+    "moved": "Task moved",
+    "deleted": "Task deleted",
+    "draft": "Draft",
+    "finishIt": {
+      "NO_TITLE": "Add a title to finish it",
+      "NO_DEADLINE": "Pick a day to finish it",
+      "NO_ASSIGNEE": "Pick who does it to finish it",
+      "NO_PERSON": "Pick who does it to finish it",
+      "NO_FIELDS": "Add a field to finish it",
+      "NO_FORM": "Choose a form to finish it",
+      "NO_DOCUMENT_TEMPLATE": "Pick a document to finish it",
+      "NO_MATERIAL": "Add something to read to finish it"
+    },
+    "missing": {
+      "NO_TITLE": "Add a title",
+      "NO_DEADLINE": "Pick a day",
+      "NO_ASSIGNEE": "Pick who does it",
+      "NO_PERSON": "Pick who does it",
+      "NO_FIELDS": "Add a field",
+      "NO_FORM": "Choose a form",
+      "NO_DOCUMENT_TEMPLATE": "Pick a document",
+      "NO_MATERIAL": "Add something to read"
+    },
+    "draftNote": "{missing}. Until then this task is a draft and is left out of new processes.",
+    "addTitle": "Add task",
+    "addWhere": "For {person} · {phase}",
+    "title": "Title",
+    "titlePlaceholder": "Order a desk phone",
+    "type": "Type",
+    "typeDescription": {
+      "TODO": "Something to do and tick off.",
+      "FILL_FIELDS": "Profile fields for the person to fill in.",
+      "DOCUMENT": "A file to upload into the person’s documents.",
+      "ACKNOWLEDGE": "A file or a link to read and confirm.",
+      "QUESTIONNAIRE": "Questions to answer.",
+      "SIGN": "The person signs a document made from a template."
+    },
+    "taskWindow": "Task",
+    "untitled": "Untitled task",
+    "addDescription": "Add a description",
+    "description": "Description",
+    "when": "When",
+    "whoDoesIt": "Who does it",
+    "waitsForLabel": "Waits for",
+    "add": "Add",
+    "days": "Days",
+    "dayWord": "{count, plural, one {day} other {days}}",
+    "direction": {
+      "BEFORE": "before",
+      "AFTER": "after",
+      "ON": "on",
+      "BY": "by"
+    },
+    "anchor": "{type, select, OFFBOARDING {the last day} other {the start day}}",
+    "dayOffHint": "If it falls on a day off for the person doing it, it moves to the working day before.",
+    "noOthers": "There are no other tasks to wait for.",
+    "removeWait": "Stop waiting for {title}",
+    "circle": "Waits for this task already",
+    "deleteTask": "Delete task",
+    "signHint": "The title comes from the document. It is always the person’s own task. The document is made and sent when the task opens.",
+    "mentorOffboarding": "An offboarding has no mentor.",
+    "deleteTitle": "Delete template",
+    "deleteBody": "<b>{name}</b> is removed for good. It has never started a process.",
+    "handbookPage": "Handbook page",
+    "pickPage": "Pick a published page",
+    "noPageMatch": "No published page matches",
+    "loadingPages": "Loading pages…",
+    "addPersonPicked": "Pick a person"
+  },
+  "lifecyclePage": {
+    "managerSubtitle": "Onboarding and offboarding of your team",
+    "startProcess": "Start a process",
+    "tabsLabel": "Lifecycle",
+    "ongoing": "Ongoing",
+    "templates": "Templates",
+    "all": "All",
+    "mine": "Mine",
+    "finished": "Finished",
+    "card": {
+      "starts": "Starts {date}",
+      "started": "Started {date}",
+      "lastDay": "Last day {date}",
+      "progress": "{done} of {total}",
+      "planned": "Planned",
+      "overdue": "{count, plural, other {# overdue}}",
+      "jobTeam": "{job} · {team}",
+      "managerRole": "{type, select, OFFBOARDING {Offboarding manager} other {Onboarding manager}}",
+      "yourTask": "Your task · {title} · {date}",
+      "yourTaskNoDate": "Your task · {title}",
+      "youManage": "You manage this one",
+      "columnLabel": "{type, select, OFFBOARDING {Offboarding} other {Onboarding}}: {count}"
+    },
+    "filter": {
+      "team": "Team",
+      "startDate": "Start date"
+    },
+    "states": {
+      "emptyTitle": "No processes yet",
+      "emptyDescription": "Start onboarding or offboarding for someone, and it shows up here.",
+      "emptyDescriptionTeam": "When someone on your team joins or leaves, it shows up here.",
+      "noOneTitle": "No one found",
+      "noOneHint": "Check the spelling or try another name.",
+      "noMatchTitle": "No processes match these filters",
+      "noMatchHint": "Change a filter or clear them all.",
+      "clearAll": "Clear all",
+      "errorTitle": "We couldn’t load the processes",
+      "errorDescription": "Nothing is lost. Try again in a moment.",
+      "mineEmptyTitle": "Nothing here for you",
+      "mineEmptyDescription": "You don’t manage any process and have no tasks in one.",
+      "showAll": "Show all"
+    },
+    "finishedList": {
+      "person": "Person",
+      "process": "Process",
+      "finished": "Finished",
+      "manager": "Manager",
+      "tasks": "Tasks",
+      "empty": "Nothing finished yet"
+    },
+    "templateCard": {
+      "usedOngoing": "{count, plural, other {Used in # ongoing}}",
+      "usedFinished": "{count, plural, other {Used in # finished}}",
+      "notUsedYet": "Not used yet",
+      "notUsed": "Not used",
+      "readyMade": "Ready-made by noddo · Not used yet",
+      "updated": "Updated {date}",
+      "archived": "Archived {date}",
+      "spanBefore": "{count, plural, one {# {unit, select, week {week} month {month} other {day}}} other {# {unit, select, week {weeks} month {months} other {days}}}} before to day {to}",
+      "spanBeforeStart": "{count, plural, one {# {unit, select, week {week} month {month} other {day}}} other {# {unit, select, week {weeks} month {months} other {days}}}} before the start",
+      "spanFromStart": "Start to day {to}",
+      "spanBeforeLastDay": "{count, plural, one {# {unit, select, week {week} month {month} other {day}}} other {# {unit, select, week {weeks} month {months} other {days}}}} before the last day",
+      "spanLastWeek": "The last week",
+      "target": "{type, select, OFFBOARDING {the leaver} other {the new person}}",
+      "manager": "the manager",
+      "mentor": "the mentor",
+      "emptyTitle": "No templates yet",
+      "emptyDescription": "Describe one to noddo AI or start from a noddo template.",
+      "duplicated": "Template duplicated",
+      "archiveTitle": "Archive {name}?",
+      "archiveBody": "It won’t be offered when someone starts a process.{count, plural, =0 {} one { The process that uses it carries on as it is.} other { The # processes that use it carry on as they are.}}",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "It was never used, so nothing else changes. You can’t undo this."
+    },
+    "addTemplate": {
+      "title": "Add template",
+      "label": "Describe the process",
+      "example": "Onboarding for a remote engineer: laptop shipped a week before, accounts ready on day 1, a buddy for the first month",
+      "hint": "You check every task before using it.",
+      "section": "Or start from a noddo template",
+      "fromScratch": "Start from scratch",
+      "scratchName": "{type, select, OFFBOARDING {New offboarding} other {New onboarding}}",
+      "line": "{count, plural, one {# task} other {# tasks}} · {span}",
+      "error": "We couldn’t load the noddo templates",
+      "draft": "Draft with AI"
+    }
   }
 }

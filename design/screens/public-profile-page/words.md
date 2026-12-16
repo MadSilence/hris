@@ -1,0 +1,881 @@
+# Words — public-profile-page
+
+Every string on these screens, in English, sentence case, frame by frame (sample data such as names, dates and values included so you see where each sits; **copy is fixed, sample data is not**). The code translates them. Sidebar and the existing profile header items are left out unless the screen changes them.
+
+## UR1-StageLaconic
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## US4-EmptyOwn
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Product designer · Design team
+- kate.wilson@acme.com
+- Tell people a little about you — what you do and what to ask you about.
+- Fill in profile
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Add skills
+- Speaks
+- Add languages
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## US5-EmptyOthers
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Product designer · Design team
+- kate.wilson@acme.com
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Dates
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+
+## UT1-Long
+
+- AF
+- Alexandra-Marie Fitzgerald-Montgomery
+- Senior product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Senior product designer · Design systems and accessibility team
+- alexandra-marie.fitz…@acme.com
+- +370 612 34 567
+- alexandramariefitzgerald
+- alexandramarie
+- Senior product designer who keeps the design system in one piece. Ask me about tokens, type, accessibility, workshops, or the best coffee in
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design systems and accessibility team · 24 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- Product designer
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 24
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Design tokens
+- Mentoring
+- Facilitation
+- Information architecture
+- Service design
+- Front-end basics
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Limited working
+- Portuguese (Brazil)
+- Elementary
+- Latvian
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## UT2-Loading
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+
+## UT3-Error
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- We couldn’t load the public profile
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## UT6-Air13
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## UT7-AIPanel
+
+- Who in Design is out next week?
+- Three people in Design are out next week, 7–11 Dec.
+- AL
+- Anna Lee
+- Annual leave
+- Mon 7 – Fri 11 Dec
+- EB
+- Emma Brown
+- from Tue 8 Dec · back 4 Jan
+- LG
+- Lucy Green
+- Personal day
+- Wed 9 Dec
+- Open in Calendar
+- About: Kate Wilson
+- Ask, search or tell noddo what to do
+
+## UT8-TwoTeams
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team, Design system
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- See all 9
+- Design system · 5 people
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 5
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## UW1-LightCard
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## UX3-Inactive
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- Was with us
+- 3y 6m
+- Inactive
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme
+- 12 Jun 2023 – 31 Dec 2026
+- 3 years 6 months
+
+## UX4-NoAccess
+
+- Organization
+- Not available to you
+- Ask an admin of your company for access.
+- Go to home
+
+## UY6-Saved
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+- Changes saved
+
+## UY7-NoPlace
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit
+
+## UZ2-Nomad
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design team
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- Nomad
+- No fixed place
+- Works with
+- Design team · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- LS
+- Lucy Scott
+- UX writer
+- See all 9
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit

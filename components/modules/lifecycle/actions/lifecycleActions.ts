@@ -42,6 +42,12 @@ export async function unarchiveTemplateAction(id: string): Promise<ActionResult<
 export async function deleteTemplateAction(id: string): Promise<ActionResult<void>> {
   return run("deleteTemplateAction", () => hrisApiLifecycleService.deleteTemplate(id));
 }
+export async function duplicateTemplateAction(id: string): Promise<ActionResult<Template>> {
+  return run("duplicateTemplateAction", () => hrisApiLifecycleService.duplicateTemplate(id));
+}
+export async function createTemplateFromCatalogueAction(key: string): Promise<ActionResult<Template>> {
+  return run("createTemplateFromCatalogueAction", () => hrisApiLifecycleService.createFromCatalogue(key));
+}
 
 // Starting a process. The preview writes nothing; it is a POST because it carries the edited summary.
 export async function previewStartAction(input: { userId: string; body: StartProcessRequest }): Promise<ActionResult<StartPreview>> {
@@ -70,26 +76,31 @@ export async function updateProcessTaskAction(
 ): Promise<ActionResult<Process>> {
   return run("updateProcessTaskAction", () => hrisApiLifecycleService.updateProcessTask(input.id, input.taskId, input.body));
 }
-export async function cancelProcessTaskAction(input: { id: string; taskId: string }): Promise<ActionResult<Process>> {
-  return run("cancelProcessTaskAction", () => hrisApiLifecycleService.cancelProcessTask(input.id, input.taskId));
-}
 export async function changeProcessManagerAction(input: { id: string; managerUserId: string }): Promise<ActionResult<Process>> {
   return run("changeProcessManagerAction", () => hrisApiLifecycleService.changeManager(input.id, input.managerUserId));
 }
-export async function rebaseProcessAction(id: string): Promise<ActionResult<Process>> {
-  return run("rebaseProcessAction", () => hrisApiLifecycleService.rebase(id));
+export async function changeProcessMentorAction(input: { id: string; mentorUserId: string | null }): Promise<ActionResult<Process>> {
+  return run("changeProcessMentorAction", () => hrisApiLifecycleService.changeMentor(input.id, input.mentorUserId));
+}
+export async function keepProcessDatesAction(id: string): Promise<ActionResult<Process>> {
+  return run("keepProcessDatesAction", () => hrisApiLifecycleService.keepDates(id));
+}
+export async function moveProcessTasksAction(id: string): Promise<ActionResult<Process>> {
+  return run("moveProcessTasksAction", () => hrisApiLifecycleService.moveTasks(id));
+}
+export async function pickLeaverTasksAction(
+  input: { id: string; fromUserId: string; toUserId: string },
+): Promise<ActionResult<Process>> {
+  return run("pickLeaverTasksAction", () => hrisApiLifecycleService.pickLeaverTasks(input.id, input.fromUserId, input.toUserId));
+}
+export async function copyJoinerLinkAction(id: string): Promise<ActionResult<{ url: string }>> {
+  return run("copyJoinerLinkAction", () => hrisApiLifecycleService.copyLink(id));
 }
 export async function reissuePreboardingLinkAction(id: string): Promise<ActionResult<Process>> {
   return run("reissuePreboardingLinkAction", () => hrisApiLifecycleService.reissueLink(id));
 }
 export async function revokePreboardingLinkAction(id: string): Promise<ActionResult<Process>> {
   return run("revokePreboardingLinkAction", () => hrisApiLifecycleService.revokeLink(id));
-}
-export async function archiveProcessAction(id: string): Promise<ActionResult<void>> {
-  return run("archiveProcessAction", () => hrisApiLifecycleService.archiveProcess(id));
-}
-export async function unarchiveProcessAction(id: string): Promise<ActionResult<void>> {
-  return run("unarchiveProcessAction", () => hrisApiLifecycleService.unarchiveProcess(id));
 }
 export async function deleteProcessAction(id: string): Promise<ActionResult<void>> {
   return run("deleteProcessAction", () => hrisApiLifecycleService.deleteProcess(id));

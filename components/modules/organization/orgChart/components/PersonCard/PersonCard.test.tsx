@@ -61,6 +61,17 @@ describe("PersonCard", () => {
     expect(screen.getByText("Brand, Web")).toBeTruthy();
   });
 
+  it("cuts a long team list before the department, which keeps up to half the line", () => {
+    const user = { ...lena, teams: [{ id: "t1", name: "Mobile Squad" }, { id: "t3", name: "ML & Analytics Squad" }] };
+    render(<PersonCard user={user} isYou={false} look="default" grip={false} />);
+
+    const department = screen.getByText("Design").parentElement;
+    const teams = screen.getByText("Mobile Squad, ML & Analytics Squad").parentElement;
+    expect(department?.className).toMatch(/\bshrink-0\b/);
+    expect(department?.className).toMatch(/\bmax-w-1\/2\b/);
+    expect(teams?.className).toMatch(/\bflex-1\b/);
+  });
+
   it("offers Change only where the server says the reader may move the person", () => {
     const { rerender } = render(<PersonCard user={lena} isYou={false} look="picked" grip={false} picked={picked()} />);
     expect(screen.getByRole("button", { name: "Change" })).toBeTruthy();

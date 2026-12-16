@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** The address "Preboarding & Onboarding" had before each process became its own tab. */
+/** Templates moved from Settings to the Lifecycle page; an old bookmark lands there. */
 export default function LifecycleSettingsPage() {
-  redirect("/settings/automation/preboarding");
+  redirect("/processes?tab=templates");
 }

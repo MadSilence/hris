@@ -125,13 +125,8 @@ export const settingsGroups: SettingsMenuGroup[] = [
     id: "automation",
     titleKey: "settingsMenu.groups.automation",
     icon: <Icon icon={WorkflowSquare03Icon} />,
-    // Automations themselves left for the main navigation (`/automations`).
+    // Automations and the lifecycle templates live in the main navigation (`/automations`, `/processes`).
     items: [
-      {
-        labelKey: "settingsMenu.items.lifecycle",
-        href: "/settings/automation/preboarding",
-        resources: ["PEOPLE.LIFECYCLE_TEMPLATES", "SETTINGS.GENERAL"],
-      },
       { labelKey: "settingsMenu.items.approvals", href: "/settings/automation/approvals", resources: ["SETTINGS.GENERAL"] },
       { labelKey: "settingsMenu.items.notifications", href: "/settings/automation/notifications", resources: ["SETTINGS.GENERAL"] },
       { labelKey: "settingsMenu.items.integrations", href: "/settings/automation/integrations", resources: ["SETTINGS.GENERAL"] },

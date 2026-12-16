@@ -47,7 +47,7 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
       family: "PROCESS",
       fields: [
         { name: "daysToComplete", type: "NUMBER" },
-        { name: "processType", type: "PREBOARDING,ONBOARDING,OFFBOARDING" },
+        { name: "processType", type: "ONBOARDING,OFFBOARDING" },
       ],
       placeholders: ["processName", "processType"],
       countsFromLeave: false,

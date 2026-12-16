@@ -7,7 +7,7 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
  * The signer's mutations, for each of the three signers: a person in the company, a guest
- * by their link, a new joiner by their preboarding page. Java decides every one of them; nothing is checked here.
+ * by their link, a new joiner by their link page. Java decides every one of them; nothing is checked here.
  */
 
 /** A 6-digit code to the signer's email; bound to this browser. */
@@ -55,7 +55,7 @@ export async function declineSigningAction(party: SigningParty, reason: string):
   try {
     if (party.kind === "member") await hrisApiSigningService.decline(party.envelopeId, reason);
     else if (party.kind === "guest") await hrisApiSigningService.guestDecline(party.token, reason);
-    else throw new Error("A joiner cannot decline from the preboarding page");
+    else throw new Error("A joiner cannot decline from their link page");
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "declineSigningAction");

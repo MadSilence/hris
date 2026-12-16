@@ -32,7 +32,7 @@ describe("routeForHost — the root, opened", () => {
   });
 
   it.each(["/dashboard", "/organization/people", "/settings/general/company", "/invite", "/login/reset",
-    "/login/forgot", "/preboarding", COMPANY_LOGIN_ROUTE, LEAVE_FOR_ROOT_ROUTE])(
+    "/login/forgot", "/joining", COMPANY_LOGIN_ROUTE, LEAVE_FOR_ROOT_ROUTE])(
     "sends %s to step 1, because it belongs to a company — with a session or without",
     (path) => {
       expect(routeForHost(root, path, "", SIGNED_OUT, OPEN)).toEqual({ type: "redirect", to: "/login" });
@@ -134,7 +134,7 @@ describe("routeForHost — a company's address", () => {
     });
   });
 
-  it.each(["/invite", "/confirm-email", "/preboarding", "/link-expired", "/sign/abc", "/sign/copy/abc", "/m/sign", "/report-link/abc"])(
+  it.each(["/invite", "/confirm-email", "/joining", "/link-expired", "/sign/abc", "/sign/copy/abc", "/m/sign", "/report-link/abc"])(
     "opens %s without a session — the link in the email is the credential",
     (path) => {
       expect(routeForHost(acme, path, "?token=x", SIGNED_OUT)).toEqual({ type: "next" });

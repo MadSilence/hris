@@ -9,7 +9,7 @@ import type { Material } from "@/models/lifecycle";
 /**
  * HR's files and links on a task. A link opens in a new tab; a file is
  * fetched by `onOpenFile`, because the two surfaces reach it differently — the app through its session, the
- * preboarding page through its token.
+ * joiner's link page through its token.
  */
 export function TaskMaterials({ materials, onOpenFile }: {
   materials: Material[];

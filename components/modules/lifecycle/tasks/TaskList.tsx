@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Alert02Icon, CancelCircleIcon, CheckmarkCircle02Icon, CircleIcon, HourglassIcon, Message01Icon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { TASK_KIND_ICON } from "@/components/modules/lifecycle/templates/canvas/TaskKindIcon";
+import { TASK_KIND_ICON } from "@/components/modules/lifecycle/templates/editor/TaskKindIcon";
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";

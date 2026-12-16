@@ -119,7 +119,7 @@ export class HrisApiSigningClient {
     return hrisApiClient.post<DrawingPickup>(`${PUBLIC}/drawing`, { token });
   }
 
-  // ── a new joiner, from their preboarding page: the page's token and the SIGN task ──
+  // ── a new joiner, from their link page: the page's token and the SIGN task ──
   joinerView(token: string, taskId: string) {
     return hrisApiClient.post<EnvelopeDTO>(`/public/preboarding/tasks/${taskId}/sign/view`, { token });
   }

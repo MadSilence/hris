@@ -1,0 +1,173 @@
+# Words — lifecycle-offboarding
+
+Every string on each frame, top to bottom, as drawn (English, sentence case). The sidebar is left out. Sample names and dates are data, not copy. Approved strings are reused word for word.
+
+## OF-E1-editor
+
+- Templates
+- Standard offboarding
+- Offboarding
+- Saved
+- Later
+- By last day
+- Last day
+- After the last day
+- TL
+- The leaver
+- Sign: Leaving agreement
+- Return your laptop and badge
+- Mark Wilson in a preview
+- 10 days before
+- Hand over your work
+- 7 days before
+- Exit survey
+- By the last day
+- OM
+- Offboarding manager
+- Exit interview
+- Farewell lunch
+- Line manager by default
+- 3 days before
+- Waits for Exit survey
+- PC
+- Peter Clark
+- Collect the laptop
+- Archive the mailbox
+- IT
+- 7 days after
+- Waits for Return your laptop and badge
+- KT
+- Kate Taylor
+- Final payslip
+- Payroll
+- 3 days after
+- Add person
+
+## OF-P1-process
+
+- Lifecycle
+- Offboarding for Mark Wilson
+- Add task
+- Finish process
+- In progress
+- Standard offboarding Last day Thu 31 Dec John Davis, offboarding manager
+- ·
+- JD
+- done
+- 2 of 10
+- By last day
+- Last day
+- Later
+- MW
+- Mark Wilson
+- Sign: Leaving agreement
+- Return your laptop and badge
+- The leaver
+- Mon 21 Dec
+- Thu 31 Dec
+- Hand over your work
+- Thu 24 Dec
+- Exit survey
+- Wed 30 Dec
+- John Davis
+- Tell the team
+- Farewell lunch
+- Offboarding manager
+- Exit interview
+- Mon 28 Dec
+- PC
+- Peter Clark
+- Collect the laptop
+- Archive the mailbox
+- IT
+- Thu 7 Jan
+- KT
+- Kate Taylor
+- Final payslip
+- Payroll
+- Mon 4 Jan
+
+## OF-P2-last-day-moved
+
+- Lifecycle
+- Offboarding for Mark Wilson
+- Add task
+- Finish process
+- In progress
+- Standard offboarding Last day Thu 7 Jan John Davis, offboarding manager
+- ·
+- JD
+- Keep dates
+- Move tasks
+- Move the 8 open tasks with it? Done tasks stay where they are.
+- The last day moved from Thu 31 Dec to Thu 7 Jan.
+- done
+- 2 of 10
+- By last day
+- Last day
+- Later
+- MW
+- Mark Wilson
+- Sign: Leaving agreement
+- Return your laptop and badge
+- The leaver
+- Mon 21 Dec
+- Thu 31 Dec
+- Hand over your work
+- Thu 24 Dec
+- Exit survey
+- Wed 30 Dec
+- John Davis
+- Tell the team
+- Farewell lunch
+- Offboarding manager
+- Exit interview
+- Mon 28 Dec
+- PC
+- Peter Clark
+- Collect the laptop
+- Archive the mailbox
+- IT
+- Thu 7 Jan
+- KT
+- Kate Taylor
+- Final payslip
+- Payroll
+- Mon 4 Jan
+
+## OF-P3-canceled-taken-back
+
+- Lifecycle
+- Offboarding for Mark Wilson
+- Canceled
+- Standard offboarding Canceled Wed 23 Dec, when the termination was taken back John Davis, offboarding manager
+- ·
+- JD
+- done
+- 2 of 10
+- By last day
+- Last day
+- Later
+- MW
+- Mark Wilson
+- Sign: Leaving agreement
+- Return your laptop and badge
+- The leaver
+- Mon 21 Dec
+- Hand over your work
+- Exit survey
+- John Davis
+- Tell the team
+- Farewell lunch
+- Offboarding manager
+- Exit interview
+- PC
+- Peter Clark
+- Collect the laptop
+- Archive the mailbox
+- IT
+- KT
+- Kate Taylor
+- Final payslip
+- Payroll
+

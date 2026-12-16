@@ -4,7 +4,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@t
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
 import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
-import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TasksPage, TasksView } from "@/models/lifecycle";
+import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TaskResult, TasksPage, TasksView } from "@/models/lifecycle";
 
 /** The Tasks tab, the Tasks page and the header's process slot. */
 export const tasksQueryKeys = {
@@ -15,6 +15,7 @@ export const tasksQueryKeys = {
     ["TASKS", "PAGE", view, person ?? "ALL", assignee ?? "ALL"] as const,
   pageCompleted: (view: TasksView, person: string | null, assignee: string | null) =>
     ["TASKS", "PAGE_COMPLETED", view, person ?? "ALL", assignee ?? "ALL"] as const,
+  result: (taskId: string) => ["TASKS", "RESULT", taskId] as const,
   processSummaryRoot: ["PROCESS_SUMMARY"] as const,
   processSummary: (userId: string) => ["PROCESS_SUMMARY", userId] as const,
 };
@@ -51,6 +52,16 @@ export const usePersonCompletedTasks = (userId: string, assignee: string | null,
       ),
     initialPageParam: 0,
     getNextPageParam: nextPage,
+    enabled,
+  });
+};
+
+/** What a typed task produced — its window reads it when it opens. */
+export const useTaskResult = (taskId: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<TaskResult>({
+    queryKey: tasksQueryKeys.result(taskId),
+    queryFn: () => internalApiClient.get<TaskResult>(`/tasks/${taskId}/result`),
     enabled,
   });
 };

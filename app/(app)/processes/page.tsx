@@ -1,19 +1,15 @@
-import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { PageGate } from "@/components/auth/PageGate";
-import { ProcessesListContainer } from "@/components/modules/lifecycle/processes/ProcessesListContainer";
-import PageTitle from "@/components/layout/PageTitle";
+import { LifecyclePage } from "@/components/modules/lifecycle/page";
 
-export default async function ProcessesPage() {
-  const t = await getTranslations("lifecycle");
+/** Sidebar › Lifecycle: the processes under way and the templates they start from. */
+export default function ProcessesPage() {
   return (
     <PageGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="VIEW">
-      <div className="flex h-(--page-fill-height) w-full max-w-6xl flex-col gap-4">
-        <div className="shrink-0">
-          <PageTitle>{t("pages.processesTitle")}</PageTitle>
-          <p className="mt-1 text-body text-tertiary">{t("pages.processesDescription")}</p>
-        </div>
-        <ProcessesListContainer />
-      </div>
+      {/* The tab lives in the address; `useSearchParams` needs a Suspense boundary under the App Router. */}
+      <Suspense fallback={null}>
+        <LifecyclePage />
+      </Suspense>
     </PageGate>
   );
 }

@@ -12,13 +12,13 @@ import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { canBeInvited } from "@/models/user/status";
-import { useDateFormatter, useShortDates } from "@/lib/date";
-import { useRouter } from "next/navigation";
+import { isoToDate, useDateFormatter, useShortDates } from "@/lib/date";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { WaitingOnYou } from "@/components/modules/organization/modules/profile/components/WaitingOnYou";
 import Link from "next/link";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { ArrowRight02Icon, Calendar03Icon, Cancel01Icon, HierarchySquare02Icon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, Megaphone01Icon, SquareLock02Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -43,7 +43,6 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useStartImpersonation } from "@/components/modules/auth/impersonation/hooks/useStartImpersonation";
 import {
-  announceTerminationAction,
   cancelInviteAction,
   deleteUserAction,
   rehireAction,
@@ -54,7 +53,7 @@ import {
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { StartProcessModal } from "@/components/modules/lifecycle/start/StartProcessModal";
+import { END_EMPLOYMENT, StartProcessModal } from "@/components/modules/lifecycle/start";
 import type { ProcessType } from "@/models/lifecycle";
 import {
   TerminateEmploymentModal,
@@ -101,7 +100,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [isTerminateOpen, setIsTerminateOpen] = useState(false);
   const [statusChange, setStatusChange] = useState<"inactive" | "active" | null>(null);
   const [isCancelInviteOpen, setIsCancelInviteOpen] = useState(false);
-  const [isAnnounceOpen, setIsAnnounceOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [startType, setStartType] = useState<ProcessType | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -111,6 +109,17 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+
+  // Another screen sends a person here to end the employment (an offboarding needs one first): the dialog opens on
+  // arrival, once, and the ask leaves the address so a reload does not open it again.
+  const pathname = usePathname();
+  const askedToEnd = useSearchParams().get("action") === END_EMPLOYMENT;
+  const hasUser = Boolean(user);
+  useEffect(() => {
+    if (!askedToEnd || !hasUser) return;
+    setIsTerminateOpen(true);
+    router.replace(pathname, { scroll: false });
+  }, [askedToEnd, hasUser, pathname, router]);
 
   // Above the early return: hooks are counted per render.
   const canManageProfiles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
@@ -245,9 +254,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
    * A termination date is written when the termination is *scheduled*, and the effects land the day after it, so the
    * date alone does not mean terminated. Applied means archived; a date without that is pending.
    */
-  // Held in confidence, the termination reaches only those who may terminate — the server sends it to nobody else.
-  const heldTermination = isArchived ? null : user.confidentialTermination ?? null;
-  const isTerminationPending = (!!user.terminationDate || !!heldTermination) && !isArchived;
+  const isTerminationPending = !!user.terminationDate && !isArchived;
   /** A draft is a name in a table: no account, no employment, no history. What it can do is Invite, Edit and Delete. */
   const isDraft = user.accountStatus === "DRAFT";
   // Offered while nobody has set a password yet. The profile is the one place a draft is reachable.
@@ -263,10 +270,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
     isArchived ? "inactive" : isDraft ? "draft" : isInvited ? "joining" : "active";
   const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
   // "Start …" follows PEOPLE.LIFECYCLE_PROCESSES EDIT on this person, not the profile right (processStartsOf).
-  const { preboarding: mayPreboard, onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
-    menuStatus, isOwnProfile, capabilities: user.capabilities,
-    terminationDate: user.terminationDate ?? heldTermination?.lastWorkingDay,
-  });
+  const { onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
+    menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
+  }, processSummaries);
   // BLOCK is scoped on the person, so the server's per-target answer decides — not "do I hold it anywhere". Never on
   // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account; a draft
   // has no account to manage.
@@ -282,7 +288,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // to close.
   const mayRehire = canManageProfiles && !isOwnProfile && menuStatus === "inactive";
   const maySetActive = mayRehire && !user.terminationDate;
-  const mayAnnounce = !isOwnProfile && !!heldTermination && rights.includes("MANAGE");
   // Delete is offered for a draft and for an inactive person.
   const mayDelete = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "inactive");
   // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
@@ -293,17 +298,17 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // session is that person, but the human at the keyboard is somebody else, and the dialog would ask for a password
   // they do not have and must not set. Your own data is exported from your preferences, not from here.
   const mayChangeOwnPassword = isOwnProfile && !impersonating;
-  const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayAnnounce || mayTerminate || maySetInactive ||
+  const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayTerminate || maySetInactive ||
     maySetActive || mayRehire || mayCancelInvitation;
   // View in org chart is always there, so the menu shows whenever anything else would.
-  const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayPreboard || mayOnboard ||
+  const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayOnboard ||
     secondGroup || mayDelete;
 
   // The second fact is the person's team — never the department.
   const teamFact = user.teams && user.teams.length > 0
     ? { label: t("profile.header.teams", { count: user.teams.length }), value: user.teams.map((team) => team.name).join(", ") }
     : null;
-  const tenure = tenureOf(t, user.hireDate);
+  const tenure = tenureOf(t, user.hireDate, undefined, isArchived ? user.terminationDate : null);
   // Before the first day the fact reads "—", with no tooltip; with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
   const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
@@ -438,7 +443,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 <RowActionsMenu label={t("profile.header.personActions")} trigger="secondary">
                   {/* The chart opens with this person picked and centred (`?person=`). Shown whenever the menu is. */}
                   <RowAction
-                    icon={<Icon icon={HierarchySquare02Icon} size="sm" />}
+                    icon={<Icon icon={HierarchyIcon} size="sm" />}
                     onClick={() => router.push(`/organization/chart?person=${encodeURIComponent(user.id)}`)}
                   >
                     {t("profile.header.viewInOrgChart")}
@@ -463,12 +468,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.changePassword")}
                     </RowAction>
                   )}
-                  {mayPreboard && (
-                    <RowAction icon={<Icon icon={ArrowRight02Icon} size="sm" />} onClick={() => setStartType("PREBOARDING")}>
-                      {t("profile.header.startPreboarding")}
-                    </RowAction>
-                  )}
-                  {mayOnboard && menuStatus === "joining" && (
+                  {mayOnboard && (menuStatus === "draft" || menuStatus === "joining") && (
                     <RowAction icon={<Icon icon={Rocket01Icon} size="sm" />} onClick={() => setStartType("ONBOARDING")}>
                       {t("profile.header.startOnboarding")}
                     </RowAction>
@@ -483,11 +483,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   {mayOffboard && (
                     <RowAction icon={<Icon icon={Logout03Icon} size="sm" />} onClick={() => setStartType("OFFBOARDING")}>
                       {t("profile.header.startOffboarding")}
-                    </RowAction>
-                  )}
-                  {mayAnnounce && (
-                    <RowAction icon={<Icon icon={Megaphone01Icon} size="sm" />} onClick={() => setIsAnnounceOpen(true)}>
-                      {t("profile.header.announceTermination")}
                     </RowAction>
                   )}
                   {/* Ink text with a red icon: it ends something, and it can be undone. */}
@@ -542,33 +537,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
         <LifecycleNote user={user} startsShown={nameStatus?.kind === "starts"} />
 
-        {heldTermination && (
-          <InlineAlert
-            tone="pending"
-            className="mt-5"
-            icon={SquareLock02Icon}
-            action={mayAnnounce ? (
-              <Button type="button" size="sm" variant="secondary" onClick={() => setIsAnnounceOpen(true)}>
-                {t("profile.announceTermination.confirm")}
-              </Button>
-            ) : undefined}
-          >
-            {heldTermination.recordedBy
-              ? t("profile.confidentialTermination.note", {
-                recordedBy: heldTermination.recordedBy.name,
-                name: firstName,
-                lastDay: shortDates.date(heldTermination.lastWorkingDay),
-                date: shortDates.date(heldTermination.effectiveOn),
-              })
-              : t("profile.confidentialTermination.noteNoRecorder", {
-                name: firstName,
-                lastDay: shortDates.date(heldTermination.lastWorkingDay),
-                date: shortDates.date(heldTermination.effectiveOn),
-              })}
-            {heldTermination.accessEnded ? ` ${t("profile.confidentialTermination.accessEnded")}` : null}
-          </InlineAlert>
-        )}
-
         <div className="mt-2 -ml-2 empty:hidden">
           <ScheduledChangesPanel
             userId={user.id}
@@ -621,11 +589,10 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
       <StartProcessModal
         open={startType !== null}
-        type={startType ?? "PREBOARDING"}
+        type={startType ?? "ONBOARDING"}
         userId={user.id}
-        fullName={fullName}
-        lineManager={user.manager ? { id: user.manager.id, name: user.manager.name } : null}
         onCloseAction={() => setStartType(null)}
+        onEndEmploymentAction={() => setIsTerminateOpen(true)}
       />
 
       <InviteUserModal
@@ -735,36 +702,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               showSuccess(to === "active"
                 ? t("profile.setActive.done", { name: firstName })
                 : t("profile.setInactive.done", { name: firstName }));
-              await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
-            } else {
-              setLifecycleError(res.errorMessage ?? null);
-            }
-          } finally {
-            setIsLifecycleBusy(false);
-          }
-        }}
-      />
-
-      {/* Announcing tells people and apps outside the circle; it cannot be taken back, so it asks first. */}
-      <ConfirmActionModal
-        isOpen={isAnnounceOpen}
-        title={t("profile.announceTermination.title", { name: firstName })}
-        description={t("profile.announceTermination.description")}
-        confirmLabel={t("profile.announceTermination.confirm")}
-        isLoading={isLifecycleBusy}
-        errorMessage={lifecycleError}
-        onCancelAction={() => {
-          setIsAnnounceOpen(false);
-          setLifecycleError(null);
-        }}
-        onConfirmAction={async () => {
-          setIsLifecycleBusy(true);
-          setLifecycleError(null);
-          try {
-            const res = await announceTerminationAction({ userId: user.id });
-            if (res.status === ActionStatus.SUCCESS) {
-              setIsAnnounceOpen(false);
-              showSuccess(t("profile.announceTermination.done"));
               await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
             } else {
               setLifecycleError(res.errorMessage ?? null);
@@ -920,9 +857,7 @@ function NameStatusMark({ status, userId }: { status: NameStatus; userId: string
       return (
         <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.OFFBOARDING.line)}>
           <Icon icon={Logout03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.OFFBOARDING.iconClass)} />
-          {status.confidential
-            ? t("profile.header.lastDayConfidential", { date: dates.date(status.date, { weekday: true }) })
-            : t("profile.header.lastDay", { date: dates.date(status.date, { weekday: true }) })}
+          {t("profile.header.lastDay", { date: dates.date(status.date, { weekday: true }) })}
         </span>
       );
     case "onboarding":
@@ -1002,8 +937,15 @@ function ProfileAvatar({ url, fullName }: { url: string | null; fullName: string
  * "2 years". Nothing before the first day. **Never rounded up**: somebody hired today has been here no days, not
  * "1 week".
  */
-export function tenureOf(t: OrgTranslator, hireDate: string | null | undefined, today: Date = new Date()): string | null {
+/** Counted to today, or to the last day of someone who has left: a leaver's time with us stopped there. */
+export function tenureOf(
+  t: OrgTranslator,
+  hireDate: string | null | undefined,
+  now: Date = new Date(),
+  lastDay?: string | null,
+): string | null {
   if (!hireDate) return null;
+  const today = lastDay ? isoToDate(lastDay.slice(0, 10)) : now;
   const [y, m, d] = hireDate.slice(0, 10).split("-").map(Number);
   const start = new Date(y, m - 1, d);
   if (start > today) return null;

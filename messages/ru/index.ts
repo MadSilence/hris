@@ -42,6 +42,7 @@ import salary from "./salary.json";
 import assistant from "./assistant.json";
 import reports from "./reports.json";
 import reportEditor from "./reportEditor.json";
+import joiner from "./joiner.json";
 
 const ru: DeepPartial<typeof import("@/messages/en").default> = {
   common,
@@ -82,6 +83,7 @@ const ru: DeepPartial<typeof import("@/messages/en").default> = {
   assistant,
   reports,
   reportEditor,
+  joiner,
 };
 
 export default ru;

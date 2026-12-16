@@ -13,6 +13,21 @@ import { isSafeHref, parseDoc, type DocMark, type DocNode } from "./doc";
  * set as HTML** — an unknown node is skipped, a link that is not https, mailto or a hub path is drawn as text.
  */
 
+/**
+ * How a body's image is drawn. The hub reads its files through the session-bound route; a page read without a session
+ * (a joiner's link) or through another grant (HR's preview of it) draws them its own way.
+ */
+export type HubImageRenderer = (image: { fileId: string; alt: string; title?: string }) => React.ReactNode;
+
+export const HubImageSource = React.createContext<HubImageRenderer | null>(null);
+
+const DocImage: React.FC<{ fileId: string; alt: string; title?: string }> = ({ fileId, alt, title }) => {
+  const render = React.useContext(HubImageSource);
+  if (render) return <>{render({ fileId, alt, title })}</>;
+  // eslint-disable-next-line @next/next/no-img-element -- a session-bound hub file, not an optimisable asset
+  return <img src={hubFileUrl(fileId)} alt={alt} title={title} className="max-w-full rounded-card" />;
+};
+
 const num = (value: unknown, fallback: number): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 
 /** Italics are not part of the system: an italic mark the schema still accepts is drawn as plain text. */
@@ -105,13 +120,11 @@ const renderNode = (node: DocNode, key: string, changed = false): React.ReactNod
       const fileId = typeof node.attrs?.fileId === "string" ? node.attrs.fileId : "";
       if (!fileId) return null;
       return (
-        // eslint-disable-next-line @next/next/no-img-element -- a session-bound hub file, not an optimisable asset
-        <img
+        <DocImage
           key={key}
-          src={hubFileUrl(fileId)}
+          fileId={fileId}
           alt={String(node.attrs?.alt ?? "")}
           title={node.attrs?.title ? String(node.attrs.title) : undefined}
-          className="max-w-full rounded-card"
         />
       );
     }

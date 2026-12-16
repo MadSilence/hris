@@ -1,0 +1,88 @@
+# Words — profile-header-teams
+
+Every string on these screens, in English, sentence case, frame by frame (sample data such as names, dates and values included so you see where each sits; **copy is fixed, sample data is not**). The code translates them. Sidebar and the existing profile header items are left out unless the screen changes them.
+
+## UV3-TeamsCount
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Teams
+- 3 teams
+- Design systems and accessibility
+- Brand
+- Growth
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- she/her
+- 0:02
+- Product designer · Design systems and accessibility, Brand, Growth
+- kate.wilson@acme.com
+- +370 612 34 567
+- katewilson
+- Product designer who turns messy flows into calm screens. Ask me about design systems, type, or the best coffee in Vilnius.
+- 14:32 in Vilnius
+- 1 h ahead of you · works 9:00–17:30
+- Works with
+- Design systems and accessibility · 9 people
+- AM
+- Anna Miller
+- Design lead
+- DC
+- David Clark
+- See all 9
+- Brand · 5 people
+- EB
+- Emma Brown
+- UX researcher
+- TR
+- Tom Reed
+- Brand designer
+- See all 5
+- Growth · 4 people
+- LS
+- Lucy Scott
+- UX writer
+- See all 4
+- Good at
+- Figma
+- Design systems
+- User research
+- Prototyping
+- Accessibility
+- Illustration
+- Motion
+- Workshops
+- UX writing
+- Usability testing
+- Speaks
+- Lithuanian
+- Native or bilingual
+- English
+- Full professional
+- Russian
+- Professional working
+- German
+- Elementary
+- Dates
+- Birthday
+- 14 March
+- in 88 days
+- At Acme since
+- 12 Jun 2023
+- 3 years 5 months
+- Edit

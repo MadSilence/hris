@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { UpdatedEntity } from "@/models/misc";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export const updateLegalEntityAction = async (
   submission: UpdateLegalEntityActionInput
@@ -36,8 +36,4 @@ export type UpdateLegalEntityActionInput = {
   version?: number;
 };
 
-export type UpdateLegalEntityActionOutput = {
-  status: ActionStatus;
-  data?: UpdatedEntity;
-  errorMessage?: string;
-};
+export type UpdateLegalEntityActionOutput = ActionResult<UpdatedEntity>;

@@ -66,7 +66,7 @@ describe("strict route matching (Next 16, no looseRouteMatching)", () => {
     expect(result.canonical).toEqual([]);
   });
 
-  it.each(["/login", "/welcome", "/sign/[token]", "/preboarding", "/company-login", "/signup", "/403", "/"])(
+  it.each(["/login", "/welcome", "/sign/[token]", "/joining", "/company-login", "/signup", "/403", "/"])(
     "keeps %s, a page outside (app)",
     (route) => {
       expect(result.routes[route]?.length ?? 0).toBeGreaterThan(0);

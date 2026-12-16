@@ -80,7 +80,6 @@
     "templates": "Templates"
   },
   "processType": {
-    "PREBOARDING": "Preboarding",
     "ONBOARDING": "Onboarding",
     "OFFBOARDING": "Offboarding"
   },
@@ -281,8 +280,6 @@
     "loading": "Loading forms…",
     "noMatch": "No forms match",
     "newForm": "New form",
-    "editForm": "Edit form",
-    "editHint": "Edit opens a copy of the form in a new tab. Only this flow uses the copy.",
     "archived": "Archived",
     "who": "Who gets it",
     "time": "Time to answer"

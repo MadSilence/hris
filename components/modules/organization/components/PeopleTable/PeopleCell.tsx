@@ -111,11 +111,8 @@ export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
 
 /** One cell of a row, by its column. */
 export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta?: FieldMeta }> = ({ row, colId, meta }) => {
-  const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
-  const locale = useDisplayLocale();
-  const displayLanguage = useDisplayLanguage();
   const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
 
   if (colId === NAME_COLUMN) return <NameCell row={row} />;
@@ -184,11 +181,29 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
     }
   }
 
-  const val = row.custom?.[colId];
   if (!meta) return null;
+  return <AttributeValue value={row.custom?.[colId]} type={meta.type} label={meta.label ?? colId} decScale={meta.decScale} />;
+};
+
+/**
+ * A custom field's value as words, by its type — a table cell, or anywhere a person's field is shown read-only (a
+ * fill-fields task's window). A sensitive value the reader may not see arrives as the mask and is drawn so.
+ */
+export const AttributeValue: React.FC<{ value: unknown; type: string; label: string; decScale?: number | null }> = ({
+  value: val,
+  type,
+  label,
+  decScale,
+}) => {
+  const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
+  const dates = useShortDates();
+  const locale = useDisplayLocale();
+  const displayLanguage = useDisplayLanguage();
+  const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
 
   // A sensitive value the reader may not see arrives as the mask: drawn as absent-but-present, muted and labelled.
-  if (isMaskedValue(val) || (meta.type === "SELECT" && isMaskedValue(optionValueLabel(val)))) {
+  if (isMaskedValue(val) || (type === "SELECT" && isMaskedValue(optionValueLabel(val)))) {
     return (
       <span className="truncate text-tertiary" title={t("table.maskedValue")}>
         {typeof val === "string" ? val : optionValueLabel(val)}
@@ -196,7 +211,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
     );
   }
 
-  switch (meta.type) {
+  switch (type) {
     case "PERSON":
       return <PersonValue value={asPersonRef(val)} raw={val} />;
     case "TEXT":
@@ -206,14 +221,14 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
     // Stored as the English name; read in the reader's language when it is one.
     case "COUNTRY":
     case "LANGUAGE":
-      return <Text value={catalogLabel(meta.type as AttributeType, valueToString(val) ?? "", displayLanguage)} />;
+      return <Text value={catalogLabel(type as AttributeType, valueToString(val) ?? "", displayLanguage)} />;
     case "SELECT":
       return <Text value={optionValueLabel(val)} />;
     case "CHECKBOX":
-      return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label={meta.label ?? colId} />;
+      return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label={label} />;
     case "NUMBER": {
       const n = typeof val === "number" ? val : Number(val);
-      return val == null || Number.isNaN(n) ? null : <Text value={formatAttributeNumber(n, meta?.decScale, locale)} />;
+      return val == null || Number.isNaN(n) ? null : <Text value={formatAttributeNumber(n, decScale, locale)} />;
     }
     case "DATE":
       return date(typeof val === "string" ? val : null);
@@ -225,7 +240,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
     case "MONEY":
     case "ADDRESS":
     case "OBJECT":
-      return <Text value={objectValueSummary(tCommon, meta.type, val, undefined, locale)} />;
+      return <Text value={objectValueSummary(tCommon, type, val, undefined, locale)} />;
     default:
       return <Text value={valueToString(val)} />;
   }

@@ -114,7 +114,7 @@ export type TemplateRecordedItem = {
   templateKey: string;
   ref: string;
   type: TemplateItemType;
-  /** For a process template: ONBOARDING or PREBOARDING. */
+  /** For a process template: ONBOARDING or OFFBOARDING. */
   subtype: string | null;
   outcome: "CREATED" | "EXISTING" | "SKIPPED" | "DROPPED";
   objectId: string | null;
