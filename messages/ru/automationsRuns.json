@@ -161,7 +161,8 @@
       "missingPlaceholders": "Нет значения для: {fields}",
       "signsAlone": "Подписывает {name}",
       "signsFirst": "Сначала подписывает {first}, затем {then}",
-      "toSign": "{what}. {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} на подпись."
+      "toSign": "{what}. {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} на подпись.",
+      "wouldSetInactive": "Сотрудник станет неактивным"
     },
     "sendToMe": "Отправить мне",
     "sent": "Отправлено вам",

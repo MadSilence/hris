@@ -1,5 +1,5 @@
 ---
-status: ready
+status: building
 screen: people-by-skill
 owner: Ulia
 updated: 2026-12-16

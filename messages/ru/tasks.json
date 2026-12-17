@@ -61,7 +61,8 @@
     "APPROVAL": "Согласование",
     "REVIEW": "Ревью",
     "AUTOMATION": "Сценарий",
-    "RETENTION": "Данные и приватность"
+    "RETENTION": "Данные и приватность",
+    "SET_INACTIVE": "Окончание работы"
   },
   "completed": {
     "title": "Выполненные",

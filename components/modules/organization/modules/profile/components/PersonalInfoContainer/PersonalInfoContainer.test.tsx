@@ -11,6 +11,9 @@ import { updateUserAction } from "@/components/modules/organization/modules/prof
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { partialMock } from "@/test/types";
+import { showSuccess } from "@/lib/errors/errorToast";
+import type { PersonOvertime } from "@/models/salary";
+import { updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups");
 jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields");
@@ -32,12 +35,27 @@ jest.mock("@/components/auth/useAccess", () => ({
   ...jest.requireActual("@/components/auth/useAccess"),
   useCanAccess: () => false,
 }));
-// The timeline has its own tests; here it only has to take its place among the sections.
-jest.mock("@/components/modules/organization/modules/profile/components/PositionHistoryPanel", () => ({
-  PositionHistoryPanel: () => <div>Position timeline</div>,
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
+  useCurrentUser: () => ({ userId: "reader", impersonating: false }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/components/EmploymentHistoryPanel", () => ({
-  EmploymentHistoryPanel: () => null,
+// No employment record behind the fields: the card shows only the rows the tab draws.
+jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
+  useCurrentEmployment: () => ({ data: undefined }),
+  useUserEmployments: () => ({ data: [] }),
+  useInvalidateEmployment: () => jest.fn(),
+}));
+
+// Overtime is the salary module's read; a test that needs it sets `mockOvertime`.
+let mockOvertime: PersonOvertime | undefined;
+const mockInvalidateSalary = jest.fn();
+jest.mock("@/components/modules/salary/hooks", () => ({
+  usePersonOvertime: (_userId: string, enabled: boolean) => ({ data: enabled ? mockOvertime : undefined }),
+  useInvalidateSalary: () => mockInvalidateSalary,
+}));
+jest.mock("@/components/modules/salary/actions/salaryActions", () => ({ updatePersonOvertimeAction: jest.fn() }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+  useLeaveTypes: () => ({ data: [{ id: "lt-1", name: "Annual leave", status: "ACTIVE" }], isLoading: false }),
 }));
 
 const attribute = (over: Partial<Attribute>): Attribute =>
@@ -76,6 +94,7 @@ const mockGroups = (groups: AttributeGroup[], isLoading = false) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockOvertime = undefined;
   (useUserFields as jest.Mock).mockReturnValue({ data: [], isLoading: false });
   (updateUserAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
 });
@@ -91,11 +110,7 @@ describe("PersonalInfoContainer — what the caller may see", () => {
       ]),
     ]);
 
-    render(
-      <PersonalInfoContainer
-        user={user({ fieldAccess: { "attr:visible": "VIEW" } })}
-      />
-    );
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:visible": "VIEW" } })}/>);
 
     expect(screen.getByText("City")).toBeInTheDocument();
     expect(screen.queryByText("Salary band")).not.toBeInTheDocument();
@@ -172,12 +187,20 @@ describe("PersonalInfoContainer — what the caller may see", () => {
     expect(screen.queryByText(/opt:/)).not.toBeInTheDocument();
   });
 
-  it("offers no Edit pencil when nothing in the block is editable", () => {
-    mockGroups([group([attribute({ id: "a1", name: "City" })])]);
+  it("offers no Edit to a reader who may change nothing, and no Add on an empty value", () => {
+    mockGroups([group([attribute({ id: "a1", name: "City" }), attribute({ id: "a2", name: "Floor" })])]);
 
-    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a1": "VIEW" } })} />);
+    render(
+      <PersonalInfoContainer
+        user={user({ fieldAccess: { "attr:a1": "VIEW", "attr:a2": "VIEW" }, custom: { "attr:a1": "Berlin" } })}
+      />
+    );
 
-    expect(screen.queryByRole("button", { name: "Edit Details" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    // The empty one is its name alone — no "Add", no "Not set".
+    expect(screen.getByText("Floor")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add Floor" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Not set")).not.toBeInTheDocument();
   });
 
   it("waits for the field catalogue before painting", () => {
@@ -185,49 +208,154 @@ describe("PersonalInfoContainer — what the caller may see", () => {
     mockGroups([group([attribute({ id: "a1", name: "City" })])]);
     (useUserFields as jest.Mock).mockReturnValue({ data: undefined, isLoading: true });
 
-    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a1": "VIEW" } })} />);
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a1": "VIEW" } })}/>);
 
     expect(screen.queryByText("City")).not.toBeInTheDocument();
   });
+
+  it("says it could not load, and loads again on Try again", () => {
+    const refetch = jest.fn();
+    (useAttributeGroups as jest.Mock).mockReturnValue({ data: undefined, isLoading: false, error: new Error("boom"), refetch });
+    (useUserFields as jest.Mock).mockReturnValue({ data: [], isLoading: false, refetch: jest.fn() });
+
+    render(<PersonalInfoContainer user={user({})}/>);
+
+    expect(screen.getByText("We couldn’t load personal info")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
+    expect(refetch).toHaveBeenCalled();
+  });
 });
 
-describe("PersonalInfoContainer — saving", () => {
-  const editableUser = (custom: Record<string, unknown> = {}) =>
-    user({ fieldAccess: { "attr:a1": "EDIT", "attr:a2": "VIEW" }, custom });
+describe("PersonalInfoContainer — the sections", () => {
+  const field = (over: Partial<FieldDTO>): FieldDTO =>
+    partialMock<FieldDTO>({ isSystem: true, type: AttributeType.TEXT, level: "READ", ...over });
 
-  // The pencil in the group's header opens that group.
-  const enterEditMode = () =>
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-
-  it("sends only the fields that changed", async () => {
-    mockGroups([
-      group([
-        attribute({ id: "a1", name: "City" }),
-        attribute({ id: "a2", name: "Country" }),
-      ]),
-    ]);
-
-    render(<PersonalInfoContainer user={editableUser({ "attr:a1": "Berlin", "attr:a2": "DE" })} />);
-    enterEditMode();
-
-    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-
-    await waitFor(() => expect(updateUserAction).toHaveBeenCalled());
-    expect(updateUserAction).toHaveBeenCalledWith({
-      userId: "u1",
-      attributes: { a1: "Hamburg" },
+  it("puts noddo's sections first, in their order, and the company's own after them — in the contents too", () => {
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [
+        field({ id: "sys:first_name", label: "First name", group: "Account" }),
+        field({ id: "sys:job", label: "Job", group: "Organization" }),
+      ],
+      isLoading: false,
     });
+    mockGroups([
+      group([attribute({ id: "a1", name: "Shoe size" })], { id: "g1", name: "Extras", sortOrder: 0 }),
+      group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bankverbindung", systemKey: "BANK_DETAILS", sortOrder: 1 }),
+    ]);
+    render(
+      <PersonalInfoContainer
+        user={user({
+          jobName: "Analyst",
+          fieldAccess: { "sys:first_name": "VIEW", "sys:job": "VIEW", "attr:a1": "VIEW", "attr:a2": "VIEW" },
+        })}
+      />
+    );
+
+    const sectionIds = Array.from(document.querySelectorAll("section[data-group-id]")).map((el) =>
+      el.getAttribute("data-group-id")
+    );
+    expect(sectionIds).toEqual(["section:employment", "section:personal", "section:bank", "g1"]);
+    const contents = screen.getByRole("navigation", { name: "Sections" });
+    expect(Array.from(contents.querySelectorAll("button")).map((b) => b.textContent)).toEqual([
+      "Employment",
+      "Personal",
+      "Bank details",
+      "Extras",
+    ]);
   });
 
-  it("offers no Save while nothing changed", () => {
-    mockGroups([group([attribute({ id: "a1", name: "City" })])]);
+  it("opens bank details hidden and shows them on the eye", () => {
+    mockGroups([group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bank details", systemKey: "BANK_DETAILS" })]);
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a2": "VIEW" }, custom: { "attr:a2": "LT12 1000" } })}/>);
 
-    render(<PersonalInfoContainer user={editableUser({ "attr:a1": "Berlin" })} />);
-    enterEditMode();
+    expect(screen.queryByText("LT12 1000")).not.toBeInTheDocument();
+    expect(screen.getByText("•••• ••••")).toBeInTheDocument();
 
-    // The bar appears as soon as something changed, and not before.
-    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show bank details" }));
+    expect(screen.getByText("LT12 1000")).toBeInTheDocument();
+  });
+});
+
+describe("PersonalInfoContainer — one Edit, one Save", () => {
+  const twoGroups = () => [
+    group([attribute({ id: "a1", name: "City" })]),
+    group([attribute({ id: "a2", name: "Shirt size" })], { id: "g2", name: "Extras", sortOrder: 1 }),
+  ];
+
+  const bothEditable = (custom: Record<string, unknown> = { "attr:a1": "Berlin", "attr:a2": "M" }) =>
+    user({ fieldAccess: { "attr:a1": "EDIT", "attr:a2": "EDIT" }, custom });
+
+  const edit = () => fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+  it("opens every field the reader may write at once", () => {
+    mockGroups(twoGroups());
+    render(<PersonalInfoContainer user={bothEditable()}/>);
+
+    edit();
+
+    expect(screen.getByDisplayValue("Berlin")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("M")).toBeInTheDocument();
+    // With nothing changed the pill says only Cancel · Save, and Cancel leaves at once.
+    expect(screen.queryByText(/change/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Berlin")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+  });
+
+  it("counts the changes, arms the leave guard, and says what a field was with an Undo", () => {
+    mockGroups(twoGroups());
+    render(<PersonalInfoContainer user={bothEditable()}/>);
+
+    edit();
+    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
+
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
+    expect(screen.getByText("Berlin").tagName).toBe("SPAN");
+    expect(screen.getByText("Berlin").closest("s")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByDisplayValue("Berlin")).toBeInTheDocument();
+    expect(screen.queryByText("1 change")).not.toBeInTheDocument();
+  });
+
+  it("saves every change in one request, goes back to reading and says so", async () => {
+    mockGroups(twoGroups());
+    render(<PersonalInfoContainer user={bothEditable()}/>);
+
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    fireEvent.change(screen.getByDisplayValue("M"), { target: { value: "L" } });
+    expect(screen.getByText("2 changes")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(1));
+    expect(updateUserAction).toHaveBeenCalledWith({
+      userId: "u1",
+      attributes: { a1: "Hamburg", a2: "L" },
+    });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument());
+    expect(showSuccess).toHaveBeenCalledWith("Changes saved");
+  });
+
+  it("asks before throwing changes away on Cancel", () => {
+    mockGroups(twoGroups());
+    render(<PersonalInfoContainer user={bothEditable()}/>);
+
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.getByText("Discard 1 change?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.getByText("Berlin")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Hamburg")).not.toBeInTheDocument();
     expect(updateUserAction).not.toHaveBeenCalled();
   });
 
@@ -236,18 +364,16 @@ describe("PersonalInfoContainer — saving", () => {
     // never-filled required attribute freeze every other edit on the page.
     mockGroups([group([attribute({ id: "a1", name: "City", required: true })])]);
 
-    render(<PersonalInfoContainer user={editableUser({ "attr:a1": "Berlin" })} />);
-    enterEditMode();
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a1": "EDIT" }, custom: { "attr:a1": "Berlin" } })}/>);
+    edit();
 
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "" } });
     expect(screen.getByText("This field cannot be cleared.")).toBeInTheDocument();
-    const save = screen.getByRole("button", { name: "Save" });
-    expect(save).toBeEnabled();
-    fireEvent.click(save);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(updateUserAction).not.toHaveBeenCalled();
   });
 
-  it("leaves a required field that was already empty alone", () => {
+  it("leaves a required field that was already empty alone", async () => {
     mockGroups([
       group([
         attribute({ id: "a1", name: "City" }),
@@ -257,110 +383,24 @@ describe("PersonalInfoContainer — saving", () => {
 
     render(
       <PersonalInfoContainer
-        user={user({
-          fieldAccess: { "attr:a1": "EDIT", "attr:a2": "EDIT" },
-          custom: { "attr:a1": "Berlin" },
-        })}
+        user={user({ fieldAccess: { "attr:a1": "EDIT", "attr:a2": "EDIT" }, custom: { "attr:a1": "Berlin" } })}
       />
     );
-    enterEditMode();
+    edit();
 
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-
-    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
-  });
-});
-
-/** Blocks are opened one by one, by their own pencil, but share one draft and one Save: the sticky bar at the bottom. */
-describe("PersonalInfoContainer — one draft, one Save", () => {
-  const twoGroups = () => [
-    group([attribute({ id: "a1", name: "City" })]),
-    group([attribute({ id: "a2", name: "Shirt size" })], { id: "g2", name: "Extras", sortOrder: 1 }),
-  ];
-
-  const bothEditable = () =>
-    user({
-      fieldAccess: { "attr:a1": "EDIT", "attr:a2": "EDIT" },
-      custom: { "attr:a1": "Berlin", "attr:a2": "M" },
-    });
-
-  it("opens an editor only in the block whose pencil was clicked", () => {
-    mockGroups(twoGroups());
-    render(<PersonalInfoContainer user={bothEditable()}/>);
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-
-    // The open block's value is in an input; the other block's is still just text on the page.
-    expect(screen.getByDisplayValue("Berlin")).toBeInTheDocument();
-    expect(screen.queryByDisplayValue("M")).not.toBeInTheDocument();
-    expect(screen.getByText("M")).toBeInTheDocument();
-  });
-
-  it("shows the bar as soon as something changed, counts the changes, and arms the leave guard", () => {
-    mockGroups(twoGroups());
-    render(<PersonalInfoContainer user={bothEditable()}/>);
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-    expect(screen.queryByRole("region", { name: "Unsaved changes" })).not.toBeInTheDocument();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
-
-    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-    expect(screen.getByText("1 unsaved change")).toBeInTheDocument();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
-  });
-
-  it("keeps the first block's changes when a second one is opened, and saves both in one request", async () => {
-    mockGroups(twoGroups());
-    render(<PersonalInfoContainer user={bothEditable()}/>);
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-    // The other pencil stays: with one draft, opening another block cannot lose anything.
-    fireEvent.click(screen.getByRole("button", { name: "Edit Extras" }));
-    fireEvent.change(screen.getByDisplayValue("M"), { target: { value: "L" } });
-
-    expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
-    expect(screen.getByText("2 unsaved changes")).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-
-    await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(1));
-    expect(updateUserAction).toHaveBeenCalledWith({
-      userId: "u1",
-      attributes: { a1: "Hamburg", a2: "L" },
-    });
-    await waitFor(() =>
-      expect(screen.queryByRole("region", { name: "Unsaved changes" })).not.toBeInTheDocument()
-    );
-    expect(screen.getByRole("button", { name: "Edit Details" })).toBeInTheDocument();
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalled());
   });
 
-  it("closes an unchanged block with Cancel, and offers no Cancel on a changed one", () => {
+  it("opens Edit on an empty field's Add, with that field focused", () => {
     mockGroups(twoGroups());
-    render(<PersonalInfoContainer user={bothEditable()}/>);
+    render(<PersonalInfoContainer user={bothEditable({ "attr:a1": "Berlin" })}/>);
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Edit Details" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add Shirt size" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-    // Only the bar can throw a draft away — no stray click in a header can.
-    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
-  });
-
-  it("Discard throws every block's changes away and closes them", () => {
-    mockGroups(twoGroups());
-    render(<PersonalInfoContainer user={bothEditable()}/>);
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
-    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-
-    expect(screen.getByText("Berlin")).toBeInTheDocument();
-    expect(screen.queryByDisplayValue("Hamburg")).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Unsaved changes" })).not.toBeInTheDocument();
-    expect(updateUserAction).not.toHaveBeenCalled();
+    const row = document.querySelector("[data-record-field='attr:a2']")!;
+    expect(row.querySelector("input")).toHaveFocus();
   });
 
   it("keeps the draft and says why when the save is refused", async () => {
@@ -371,7 +411,7 @@ describe("PersonalInfoContainer — one draft, one Save", () => {
     mockGroups(twoGroups());
     render(<PersonalInfoContainer user={bothEditable()}/>);
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
+    edit();
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -404,12 +444,11 @@ describe("PersonalInfoContainer — system fields in the same save", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.change(screen.getByDisplayValue("Ada"), { target: { value: "Augusta" } });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
 
-    expect(screen.getByText("2 unsaved changes")).toBeInTheDocument();
+    expect(screen.getByText("2 changes")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(1));
@@ -423,39 +462,104 @@ describe("PersonalInfoContainer — system fields in the same save", () => {
     });
   });
 
-  it("places the position timeline after Organization, in the sidebar too", () => {
-    (useUserFields as jest.Mock).mockReturnValue({
-      data: [
-        field({ id: "sys:first_name", key: "first_name", label: "First name", group: "Account" }),
-        field({ id: "sys:job", key: "job_id", label: "Job", group: "Organization" }),
-      ],
-      isLoading: false,
-    });
-    mockGroups([group([attribute({ id: "a1", name: "City" })])]);
-    render(
-      <PersonalInfoContainer
-        user={user({ fieldAccess: { "sys:first_name": "VIEW", "sys:job": "VIEW", "attr:a1": "VIEW" } })}
-      />
-    );
-
-    const sectionIds = Array.from(document.querySelectorAll("[data-group-id]")).map((el) =>
-      el.getAttribute("data-group-id")
-    );
-    expect(sectionIds).toEqual(["sys-group:Account", "sys-group:Organization", "position-history", "g1"]);
-    expect(screen.getByText("Position timeline")).toBeInTheDocument();
-    // The sidebar entry.
-    expect(screen.getByText("Position history")).toBeInTheDocument();
-  });
-
-  it("leaves the timeline out for a reader who may not see the position", () => {
+  it("will not let a filled required name be emptied", () => {
     (useUserFields as jest.Mock).mockReturnValue({
       data: [field({ id: "sys:first_name", key: "first_name", label: "First name", group: "Account" })],
       isLoading: false,
     });
-    mockGroups([group([attribute({ id: "a1", name: "City" })])]);
-    render(<PersonalInfoContainer user={user({ fieldAccess: { "sys:first_name": "VIEW", "attr:a1": "VIEW" } })}/>);
+    mockGroups([]);
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "sys:first_name": "EDIT" } })}/>);
 
-    expect(screen.queryByText("Position timeline")).not.toBeInTheDocument();
-    expect(screen.queryByText("Position history")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByDisplayValue("Ada"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByText("This field cannot be cleared.")).toBeInTheDocument();
+    expect(updateUserAction).not.toHaveBeenCalled();
   });
 });
+
+describe("PersonalInfoContainer — Payroll and the values noddo works out", () => {
+  const companyRule = {
+    eligible: true, paidAs: "MONEY" as const, payKind: "RATE" as const, payValue: 1.5,
+    timeOffRatio: null, leaveTypeId: null, leaveTypeName: null,
+  };
+  const followingCompany: PersonOvertime = {
+    paySchedule: "MONTHLY", currency: "EUR", company: companyRule, own: null, effective: companyRule, followsCompany: true,
+  };
+  const payReader = (rights: ("VIEW" | "EDIT")[]) =>
+    user({ fieldAccess: {}, capabilities: { "PEOPLE.SALARY": rights }, lastSalaryReview: "2026-06-01" });
+
+  beforeEach(() => mockGroups([]));
+
+  it("reads the overtime terms with where they come from, and the last salary review", () => {
+    mockOvertime = followingCompany;
+    render(<PersonalInfoContainer user={payReader(["VIEW"])}/>);
+
+    expect(screen.getByText("Monthly")).toBeInTheDocument();
+    expect(screen.getByText(/1\.5× the hourly rate · paid as money/)).toBeInTheDocument();
+    expect(screen.getByText(/Company default/)).toBeInTheDocument();
+    expect(screen.getByText("Last salary review")).toBeInTheDocument();
+    // Pay alone may be read, not changed: no Edit.
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+  });
+
+  it("edits overtime in the tab's Edit: one change, the exception line, saved with Save", async () => {
+    mockOvertime = followingCompany;
+    (updatePersonOvertimeAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Time off" }));
+    fireEvent.change(screen.getByLabelText("Time off given"), { target: { value: "2" } });
+
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    expect(screen.getByText("Different from the company settings. Saved only for Ada.")).toBeInTheDocument();
+
+    // No time off type yet: the field says so and nothing is sent.
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("Pick the time off type the hours are added to.")).toBeInTheDocument();
+    expect(updatePersonOvertimeAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Money" }));
+    fireEvent.change(screen.getByLabelText("Overtime pay"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updatePersonOvertimeAction).toHaveBeenCalledWith({
+      userId: "u1",
+      terms: { eligible: true, paidAs: "MONEY", payKind: "RATE", payValue: 2, timeOffRatio: null, leaveTypeId: null },
+    }));
+    expect(updateUserAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Changes saved"));
+  });
+
+  it("shows a refused rate under its field and stays in Edit", async () => {
+    mockOvertime = followingCompany;
+    (updatePersonOvertimeAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.ERROR, errorMessage: "Too much", fieldErrors: { payValue: "At most 10 times the rate" },
+    });
+    render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Overtime pay"), { target: { value: "50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("At most 10 times the rate")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("reads the work schedule and the probation status as noddo works them out", () => {
+    render(
+      <PersonalInfoContainer
+        user={user({
+          fieldAccess: {},
+          workSchedule: { workingDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"], weeklyMinutes: 2400, companyDefault: true },
+          probationStatus: "PASSED",
+        })}
+      />
+    );
+    expect(screen.getByText("Mon–Fri, 40 h a week")).toBeInTheDocument();
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+  });
+});
+

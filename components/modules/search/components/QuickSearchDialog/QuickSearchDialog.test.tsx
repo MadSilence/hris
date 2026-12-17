@@ -24,6 +24,8 @@ jest.mock("@/components/auth", () => ({
   useAccess: () => ({ access }),
 }));
 
+jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills-field" }));
+
 jest.mock("@/components/modules/search/services", () => ({
   searchService: { search: jest.fn() },
 }));
@@ -192,5 +194,31 @@ describe("QuickSearchDialog", () => {
     typeTerm("zzz");
 
     expect(await screen.findByText("No results")).toBeInTheDocument();
+  });
+});
+
+describe("QuickSearchDialog — skills", () => {
+  it("lists a skill with how many people have it and opens People filtered by it", async () => {
+    searchMock.mockImplementation(async () => ({
+      groups: [
+        {
+          kind: "SKILL",
+          total: 1,
+          truncated: false,
+          items: [{ id: "s-figma", title: "Figma", subtitle: null, avatarUrl: null, status: null, accountStatus: null, parentId: null, count: 6 }],
+        },
+      ],
+    }));
+    renderShell();
+    openWithKeyboard();
+    typeTerm("fig");
+
+    expect(await screen.findByText("Figma")).toBeInTheDocument();
+    expect(screen.getByText("Skills")).toBeInTheDocument();
+    expect(screen.getByText("6 people")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Figma"));
+    const filters = [{ field: "attr:skills-field", op: "has_any", values: ["opt:s-figma"] }];
+    expect(push).toHaveBeenCalledWith(`/organization/people?f=${encodeURIComponent(JSON.stringify(filters))}`, undefined);
   });
 });

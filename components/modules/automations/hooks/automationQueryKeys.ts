@@ -10,7 +10,6 @@ export const automationQueryKeys = {
   versions: (id: string) => ["AUTOMATIONS", "VERSIONS", id] as const,
   runs: (query: Omit<RunQuery, "cursor">) => ["AUTOMATIONS", "RUNS", query] as const,
   run: (runId: string) => ["AUTOMATIONS", "RUN", runId] as const,
-  personRuns: (personId: string) => ["AUTOMATIONS", "PERSON_RUNS", personId] as const,
 };
 
 export const assignmentProvenanceQueryKeys = {

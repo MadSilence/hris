@@ -1,3 +1,5 @@
+import { Settings01Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@/components/desact/icon";
 import { type EffectiveAccess } from "@/models/access";
 import {
   canSeeSettingsItem,
@@ -21,7 +23,12 @@ export type SearchPage = {
   href: string;
   /** The settings area it belongs to, as a subtitle; absent for the app's top-level pages. */
   section?: string;
+  /** The icon the page has in the sidebar, so a row is found by its shape before its name is read. */
+  icon?: IconSvgElement;
 };
+
+/** The sidebar's Settings item: every settings page is reached through it. */
+const SETTINGS_ICON = Settings01Icon;
 
 /**
  * Other words a reader types for the same page ("holidays" → Public Holidays). Keyed by href so a
@@ -55,7 +62,12 @@ export const buildSearchPages = (
   const settingsPages = settingsGroups.flatMap((group) =>
     group.items
       .filter((item) => Boolean(item.resources?.length || item.grants?.length) && canSeeSettingsItem(access, item))
-      .map((item) => ({ label: labels.label(item.labelKey), href: item.href, section: labels.section(labels.label(group.titleKey)) })),
+      .map((item) => ({
+        label: labels.label(item.labelKey),
+        href: item.href,
+        section: labels.section(labels.label(group.titleKey)),
+        icon: SETTINGS_ICON,
+      })),
   );
   return [...appPages, ...settingsPages];
 };

@@ -123,15 +123,6 @@ export const useAutomationRun = (runId: string | null) => {
   });
 };
 
-export const usePersonAutomationRuns = (personId: string, enabled = true) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<AutomationRun[]>({
-    queryKey: automationQueryKeys.personRuns(personId),
-    queryFn: () => internalApiClient.get<AutomationRun[]>(`/automations/people/${personId}/runs?size=20`),
-    enabled: enabled && Boolean(personId),
-  });
-};
-
 /** Missing details, the turn-on dialog's numbers and Who sees what: writes nothing, a mutation only in transport. */
 export const useAutomationCheck = () =>
   useMutation<AutomationCheck, Error, CheckAutomationRequest>({

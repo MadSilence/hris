@@ -1,59 +1,97 @@
 "use client";
 
 import * as React from "react";
-import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { fieldGroupLabel } from "@/models/user/fieldLabels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AttributeGroup } from "@/models/attribute/AttributeGroup";
+import { useSWRConfig } from "swr";
+import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { AttributeType, bareOptionId, hasDefaultValueSupport, optionValueId } from "@/models/attribute";
-import { PersonalInfoSidebar } from "./components/PersonalInfoSidebar";
-import { PersonalInfoAttributesList } from "./components/PersonalInfoAttributesList";
-import {
-  SystemFieldGroup,
-  PROFILE_HIDDEN_SYSTEM_FIELDS,
-  canEditSystemField,
-  changedSystemFields,
-  systemDraftOf,
-  systemPatchOf,
-  type SystemDraft,
-} from "./components/SystemFieldGroup";
-import { ProfileSaveBar } from "./components/ProfileSaveBar";
+import type { FieldDTO } from "@/models/user/fields";
+import type { Attribute } from "@/models/attribute/Attribute";
 import { User } from "@/models/user/User";
+import { Icon } from "@/components/desact/icon";
+import { FieldError } from "@/components/desact/field-error";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
-import { sortBySortOrder } from "@/components/modules/settings/modules/attributes/hooks/utils/useReorderAction";
 import { useActiveSectionScroll } from "@/components/modules/organization/modules/profile/hooks/useActiveSectionScroll";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
-import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
-import { Card } from "@/components/desact/card";
-import { Button } from "@/components/desact/button";
-import { ProfileSectionCard, SectionEditButton } from "./components/ProfileSectionCard";
-import { useSWRConfig } from "swr";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
-import { PositionHistoryPanel } from "@/components/modules/organization/modules/profile/components/PositionHistoryPanel";
-import { EmploymentHistoryPanel } from "@/components/modules/organization/modules/profile/components/EmploymentHistoryPanel";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
-import { useCanAccess } from "@/components/auth/useAccess";
 import { useAssignmentProvenance } from "@/components/modules/automations/hooks";
-import { PersonAutomationRuns } from "@/components/modules/automations/runs/PersonAutomationRuns";
-
-/** The person's automation runs: after the built-in groups, for readers of the run log only. */
-const AUTOMATION_RUNS_SECTION_ID = "automation-runs";
-
-/** The position timeline's place in the page and the sidebar. */
-const POSITION_HISTORY_SECTION_ID = "position-history";
-/** The system group the timeline follows — it is the history of a field in that group. */
-const POSITION_HISTORY_AFTER_GROUP = "Organization";
-/** The catalogue's key for a field without a group; its displayed name comes from the catalogue. */
-const OTHER_GROUP = "Other";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
+import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import {
+  EmploymentSection,
+  changedEndFields,
+  employmentStateOf,
+  endValuesOf,
+  toTerminatePayload,
+  type EndValues,
+} from "@/components/modules/organization/modules/profile/components/Employment";
+import { givenName } from "@/models/user/personName";
+import {
+  overtimeChanged,
+  overtimeDraftOf,
+  overtimeProblem,
+  overtimeTermsOf,
+  type OvertimeDraft,
+  type OvertimeProblem,
+} from "@/models/salary";
+import { useInvalidateSalary, usePersonOvertime } from "@/components/modules/salary/hooks";
+import { updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
+import {
+  EditValue,
+  ViewValue,
+  attributeFieldError,
+  isAttributeEmpty,
+  isEmptyValue,
+  resolveMultiOptions,
+} from "./components/PersonalInfoAttributesRow";
+import {
+  PROFILE_HIDDEN_SYSTEM_FIELDS,
+  REQUIRED_SYSTEM_FIELDS,
+  RecordTags,
+  SystemFieldEditor,
+  SystemFieldText,
+  SystemFieldValue,
+  canEditSystemField,
+  changedSystemFields,
+  isSystemFieldEmpty,
+  rebaseSystemDraft,
+  systemDraftOf,
+  systemFieldProblem,
+  systemPatchOf,
+  undoSystemField,
+  type SystemDraft,
+} from "./components/SystemField";
+import { RecordRow, SectionCard, SectionGroupLine } from "./components/SectionCard";
+import { SectionContents } from "./components/SectionContents";
+import { ChangesPill, EditPill } from "./components/EditPills";
+import { ChangedFieldNote } from "./components/ChangedFieldNote";
+import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
+import { OvertimeRows } from "./components/OvertimeRows";
+import {
+  EmergencyContactsEditor,
+  EmergencyContactsView,
+  EntryListEditor,
+  EntryListView,
+} from "./components/RecordLists";
+import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
+import {
+  planRecordSections,
+  type DerivedRowKey,
+  type RecordRowSpec,
+  type RecordSectionSpec,
+} from "./sectionPlan";
 
 type PersonalInfoContainerProps = { user?: User };
-
-/** Built-in groups' section ids start with this; custom groups are keyed by their own id. */
-const SYSTEM_GROUP_PREFIX = "sys-group:";
 
 /** The form works in option **ids**, which is what the API reads and writes: `{ id, label }` in, the id out. */
 const toOptionId = (raw: unknown): unknown => {
@@ -75,51 +113,107 @@ const sameValue = (a: unknown, b: unknown): boolean => {
     const bb = norm(b);
     return aa.length === bb.length && aa.every((v, i) => v === bb[i]);
   }
+  // An emptied field and one that was never filled are the same nothing.
+  if (isEmptyValue(a) && isEmptyValue(b)) return true;
   return JSON.stringify(a) === JSON.stringify(b);
 };
 
+/** What a hidden bank value reads as: the same dots whatever its length, so the dots give nothing away. */
+const HIDDEN_VALUE = "•••• ••••";
+
+const attrRowId = (attributeId: string) => `attr:${attributeId}`;
+
+/** The field a refusal of the profile's save names, as the row it is drawn under. */
+const SERVER_FIELD_ROWS: Record<string, string> = {
+  teamIds: "sys:team",
+  departmentId: "sys:department",
+  employmentType: "sys:employment_type",
+};
+
+type OvertimeField = Exclude<OvertimeProblem, null>;
+const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId"];
+
+/**
+ * Profile › Personal info: everything the company keeps about a person, as section cards with a contents column. One
+ * Edit opens every field the reader may write; one Save sends every change in one `PATCH`.
+ */
 export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ user }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const tAccess = useTranslations("access");
-  const [groups, setGroups] = useState<AttributeGroup[]>([]);
-  const { data: fetchedGroups, isLoading, error } = useAttributeGroups();
-  const { data: catalogue, isLoading: isCatalogueLoading } = useUserFields();
+  const groupsQuery = useAttributeGroups();
+  const catalogueQuery = useUserFields();
   // The same query the header reads, so one request: a field that will change shows `→ new from <date>`.
   const { data: scheduledChanges } = useUserScheduledChanges(user?.id ?? "");
   // Whose decision each assigned value is: "From rule: …", or a hand value holding a rule off.
   const { data: provenance } = useAssignmentProvenance(user?.id ?? "");
-  // The run log is behind SETTINGS.AUTOMATIONS, so the profile's copy is too.
-  const canSeeAutomationRuns = useCanAccess("SETTINGS.AUTOMATIONS", "VIEW");
 
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [scrollContainer, setScrollContainer] = useState<HTMLDivElement | null>(null);
 
-  /**
-   * The blocks open for editing — system and custom alike, by section id. Opening is per block, by its own pencil;
-   * the draft and Save are shared: every open block edits one draft and the sticky bar saves all of it in one
-   * `PATCH`, so opening a second block cannot lose the first one's changes.
-   */
-  const [openGroupIds, setOpenGroupIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [isEditing, setIsEditing] = useState(false);
+  const isEditingRef = useRef(false);
+  isEditingRef.current = isEditing;
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [initialValues, setInitialValues] = useState<Record<string, unknown>>({});
   const [draftValues, setDraftValues] = useState<Record<string, unknown>>({});
-  /** The built-in fields' draft; null while no system block is open. */
+  /** The built-in fields' draft; null outside Edit. */
   const [systemDraft, setSystemDraft] = useState<SystemDraft | null>(null);
   /**
-   * The person's version when the first block opened. It goes with the save, so a colleague's save
-   * in between is refused (E00409) rather than overwritten.
+   * The person's version when Edit was pressed. It goes with the save, so a colleague's save in between is refused
+   * (E00409) rather than overwritten.
    */
   const [openedAtVersion, setOpenedAtVersion] = useState<number | undefined>(undefined);
+  const [isBankShown, setIsBankShown] = useState(false);
+  const [isAskingDiscard, setIsAskingDiscard] = useState(false);
+  /** The ending as typed in the Employment card's end block; null outside Edit or with no ending ahead. */
+  const [endDraft, setEndDraft] = useState<EndValues | null>(null);
+  const [endServerError, setEndServerError] = useState<string | null>(null);
+  /** The person's overtime terms as edited; null outside Edit or for a reader who may not change their pay. */
+  const [overtimeDraft, setOvertimeDraft] = useState<OvertimeDraft | null>(null);
+  const [overtimeServerErrors, setOvertimeServerErrors] = useState<Partial<Record<OvertimeField, string>>>({});
+  /** Refusals of the last save tied to one built-in field, by the field's id. */
+  const [systemServerErrors, setSystemServerErrors] = useState<Record<string, string>>({});
+  /** The field an "Add" asked for, focused once Edit has drawn it. */
+  const [focusFieldId, setFocusFieldId] = useState<string | null>(null);
 
   const { mutate } = useSWRConfig();
   const { setDirty: setGuardDirty } = useProfileEditGuard();
+  const { userId: currentUserId } = useCurrentUser();
+  const invalidateEmployment = useInvalidateEmployment();
 
+  // Ending an employment is the right to manage the person, never one's own.
+  const mayManageEmployment = Boolean(user) && currentUserId !== user?.id
+    && (user?.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
+  const isEnding = user ? employmentStateOf(user, undefined).ending : false;
+
+  // Overtime is pay: whoever may see the person's salary reads it, the person their own; changing it is never one's own.
+  const isSelf = Boolean(user) && currentUserId === user?.id;
+  const payRights = user?.capabilities?.["PEOPLE.SALARY"] ?? [];
+  const mayReadPay = isSelf || payRights.includes("VIEW");
+  const mayEditPay = !isSelf && payRights.includes("EDIT");
+  const overtimeQuery = usePersonOvertime(user?.id ?? "", Boolean(user) && mayReadPay);
+  const overtime = overtimeQuery.data;
+  const invalidateSalary = useInvalidateSalary(user?.id ?? "");
+  // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
+  // otherwise Save would put the old job and dates back. A colleague's change is not rebased: that save is refused.
+  const ownSaveRef = useRef(false);
+  const lastUserRef = useRef(user);
   useEffect(() => {
-    if (!fetchedGroups) return;
-    const normalized = sortBySortOrder(fetchedGroups);
-    setGroups(normalized);
-  }, [fetchedGroups]);
+    const before = lastUserRef.current;
+    lastUserRef.current = user;
+    if (!ownSaveRef.current || !user || !before || before === user) return;
+    ownSaveRef.current = false;
+    if (!isEditingRef.current) return;
+    setSystemDraft((draft) => (draft ? rebaseSystemDraft(before, user, draft) : draft));
+    setOpenedAtVersion(user.version);
+    setEndDraft(employmentStateOf(user, undefined).ending && mayManageEmployment ? endValuesOf(user) : null);
+  }, [user, mayManageEmployment]);
+  const endRecord = useMemo(() => (user ? endValuesOf(user) : null), [user]);
+
+  const groups = useMemo(
+    () => [...(groupsQuery.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+    [groupsQuery.data],
+  );
 
   const valueMap = useMemo<Record<string, unknown>>(() => {
     const src: Record<string, unknown> = user?.custom ?? {};
@@ -147,154 +241,132 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     return out;
   }, [user?.custom, groups]);
 
-  // New values from the server replace the custom draft and close the custom blocks, whose editors would otherwise
-  // show a draft of values that are gone.
+  // New values from the server are the new baseline. An open edit keeps what was typed: a refetch must not wipe it.
   useEffect(() => {
     setInitialValues(valueMap);
-    setDraftValues(valueMap);
-    setOpenGroupIds((open) => {
-      const kept = [...open].filter((id) => id.startsWith(SYSTEM_GROUP_PREFIX));
-      return kept.length === open.size ? open : new Set(kept);
-    });
+    if (!isEditingRef.current) setDraftValues(valueMap);
   }, [valueMap]);
 
-  const visibleGroups = useMemo(() => {
-    const fa = user?.fieldAccess ?? {};
-    return groups
-      .map((g) => ({
-        ...g,
-        attributes: g.attributes.filter((a) => fa[`attr:${a.id}`]),
-      }))
-      .filter((g) => g.attributes.length > 0);
-  }, [groups, user?.fieldAccess]);
+  const fieldAccess = useMemo(() => user?.fieldAccess ?? {}, [user?.fieldAccess]);
+
+  const visibleGroups = useMemo(
+    () =>
+      groups
+        .map((g) => ({ ...g, attributes: g.attributes.filter((a) => fieldAccess[`attr:${a.id}`]) }))
+        .filter((g) => g.attributes.length > 0),
+    [groups, fieldAccess],
+  );
 
   // Sensitive fields without VIEW: the server sends them with a masked value and access "MASKED",
   // so they stay listed but are neither readable nor editable.
-  const maskedAttrIds = useMemo(() => {
-    const fa = user?.fieldAccess ?? {};
-    const ids = new Set<string>();
-    for (const g of groups) {
-      for (const a of g.attributes) {
-        if (fa[`attr:${a.id}`] === "MASKED") ids.add(a.id);
-      }
-    }
-    return ids;
-  }, [groups, user?.fieldAccess]);
+  const maskedAttrIds = useMemo(
+    () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "MASKED").map((a) => a.id)),
+    [groups, fieldAccess],
+  );
 
-  const editableAttrIds = useMemo(() => {
-    const fa = user?.fieldAccess ?? {};
-    const ids = new Set<string>();
-    for (const g of groups) {
-      for (const a of g.attributes) {
-        if (fa[`attr:${a.id}`] === "EDIT") ids.add(a.id);
-      }
-    }
-    return ids;
-  }, [groups, user?.fieldAccess]);
+  const editableAttrIds = useMemo(
+    () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "EDIT").map((a) => a.id)),
+    [groups, fieldAccess],
+  );
 
-  // Client-side validity per field (reported by rows) — a save waits while one is invalid.
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const setFieldError = useCallback((attrId: string, err: string | null) => {
-    setFieldErrors((prev) => {
-      if (err) {
-        if (prev[attrId] === err) return prev;
-        return { ...prev, [attrId]: err };
-      }
-      if (!(attrId in prev)) return prev;
-      const { [attrId]: _omit, ...rest } = prev;
-      return rest;
-    });
-  }, []);
-  const hasErrors = Object.keys(fieldErrors).length > 0;
+  // Which system fields this caller may see *on this person* — resolved per target by the server and delivered in
+  // `fieldAccess`, the same map custom attributes use.
+  const systemFields = useMemo(
+    () =>
+      (catalogueQuery.data ?? []).filter(
+        (f) => f.isSystem && !PROFILE_HIDDEN_SYSTEM_FIELDS.has(f.id) && Boolean(fieldAccess[f.id]),
+      ),
+    [catalogueQuery.data, fieldAccess],
+  );
 
-  // Prefill empty, editable, default-capable fields with their configured default on edit. The capable set comes
-  // from the same helper the attribute editor uses, so a type that offers a default in settings always applies it here.
-  const applyDefaults = (
-    base: Record<string, unknown>,
-    group: AttributeGroup
-  ): Record<string, unknown> => {
-    const next = { ...base };
-    for (const a of group.attributes) {
-      if (!editableAttrIds.has(a.id) || !hasDefaultValueSupport(a.type)) continue;
-      const dv = a.defaultValue;
-      if (dv == null || dv === "") continue;
-      const cur = next[a.id];
-      if (cur === undefined || cur === null || cur === "") next[a.id] = dv;
-    }
-    return next;
-  };
-
-  // System groups come from the field registry, in the order it declares; custom groups follow.
-  // Nothing about them is hardcoded here, so registering a field on the backend shows it up here.
-  const systemGroups = useMemo(() => {
-    // Which system fields this caller may see *on this person* — resolved per target by the server
-    // and delivered in `fieldAccess`, the same map custom attributes use.
-    const access = user?.fieldAccess ?? {};
-
-    const systemFields = (catalogue ?? [])
-      .filter((f) => f.isSystem && !PROFILE_HIDDEN_SYSTEM_FIELDS.has(f.id))
-      .filter((f) => Boolean(access[f.id]));
-
-    const byGroup = new Map<string, typeof systemFields>();
-    for (const field of systemFields) {
-      const key = field.group ?? OTHER_GROUP;
-      byGroup.set(key, [...(byGroup.get(key) ?? []), field]);
-    }
-
-    return [...byGroup.entries()].map(([name, fields]) => ({
-      id: `${SYSTEM_GROUP_PREFIX}${name}`,
-      name: name === OTHER_GROUP ? t("profile.sections.other") : fieldGroupLabel(tAccess, name),
-      fields,
-    }));
-  }, [catalogue, user?.fieldAccess, t, tAccess]);
-
-  // The panel draws nothing for a reader who may not see the position, so it takes no place in the
-  // sidebar either.
-  const showPositionHistory = Boolean(user?.fieldAccess?.["sys:job"]);
-
-  /**
-   * The built-in groups, with the position timeline after Organization (or after the last built-in
-   * group, when Organization is not visible to this reader).
-   */
-  const leadingIds = useMemo(() => {
-    const ids: { id: string; name: string }[] = systemGroups.map((g) => ({ id: g.id, name: g.name }));
-    if (showPositionHistory) {
-      const after = ids.findIndex((g) => g.name === POSITION_HISTORY_AFTER_GROUP);
-      ids.splice(after === -1 ? ids.length : after + 1, 0, {
-        id: POSITION_HISTORY_SECTION_ID,
-        name: t("profile.positionHistory.title"),
-      });
-    }
-    if (canSeeAutomationRuns) ids.push({ id: AUTOMATION_RUNS_SECTION_ID, name: t("profile.sections.automationRuns") });
-    return ids;
-  }, [systemGroups, showPositionHistory, canSeeAutomationRuns, t]);
-
+  const derivedRows = useMemo<DerivedRowKey[]>(
+    () => (user ? [...derivedRowsOf(user), ...(overtime ? ["overtime" as const] : [])] : []),
+    [user, overtime],
+  );
   const sections = useMemo(
-    () => [...leadingIds, ...visibleGroups.map((g) => ({ id: g.id, name: g.name }))],
-    [leadingIds, visibleGroups]
+    () => planRecordSections(systemFields, visibleGroups, derivedRows),
+    [systemFields, visibleGroups, derivedRows],
+  );
+  const derivedLabel = useDerivedLabel();
+  const sectionName = useCallback(
+    (section: RecordSectionSpec) => (section.key ? t(`profile.record.sections.${section.key}`) : section.name ?? ""),
+    [t],
   );
 
   const sectionIds = sections.map((s) => s.id);
   const { activeId, registerSection, scrollToId } = useActiveSectionScroll({
-    containerRef: scrollContainerRef,
+    container: scrollContainer,
     sectionIds,
   });
 
+  const attributesShown = useMemo(
+    () => sections.flatMap((s) => s.groups.flat()).flatMap((row) => (row.kind === "attribute" ? [row.attribute] : [])),
+    [sections],
+  );
+
   /** Custom attributes whose draft differs from what was loaded — and that the caller may write. */
   const changedAttrIds = useMemo(
-    () =>
-      new Set(
-        [...editableAttrIds].filter((k) => !sameValue(initialValues[k], draftValues[k]))
-      ),
-    [editableAttrIds, initialValues, draftValues]
+    () => new Set([...editableAttrIds].filter((k) => !sameValue(initialValues[k], draftValues[k]))),
+    [editableAttrIds, initialValues, draftValues],
   );
 
   const changedSysFieldIds = useMemo(
     () => (user ? new Set(changedSystemFields(user, systemDraft)) : new Set<string>()),
-    [user, systemDraft]
+    [user, systemDraft],
   );
 
-  const changeCount = changedAttrIds.size + changedSysFieldIds.size;
+  const changedEnd = endDraft && endRecord ? changedEndFields(endRecord, endDraft) : [];
+  const isOvertimeChanged = overtimeChanged(overtimeDraft, overtime);
+  const changeCount = changedAttrIds.size + changedSysFieldIds.size + changedEnd.length + (isOvertimeChanged ? 1 : 0);
+
+  // `required` means "cannot be cleared", the rule the server applies — a field that arrived empty holds nothing up.
+  const attributeErrors = useMemo(() => {
+    const out = new Map<string, string>();
+    if (!isEditing) return out;
+    for (const attribute of attributesShown) {
+      if (!editableAttrIds.has(attribute.id)) continue;
+      const error = attributeFieldError(
+        t,
+        attribute,
+        draftValues[attribute.id],
+        !isEmptyValue(initialValues[attribute.id]),
+      );
+      if (error) out.set(attribute.id, error);
+    }
+    return out;
+  }, [isEditing, attributesShown, editableAttrIds, draftValues, initialValues, t]);
+
+  const systemErrors = useMemo(() => {
+    const out = new Map<string, string>();
+    if (!isEditing || !user) return out;
+    for (const field of systemFields) {
+      const problem = systemFieldProblem(user, systemDraft, field.id);
+      if (problem) out.set(field.id, t(problem === "email" ? "profile.validation.email" : "profile.validation.cannotClear"));
+      else if (systemServerErrors[field.id]) out.set(field.id, systemServerErrors[field.id]);
+    }
+    return out;
+  }, [isEditing, user, systemFields, systemDraft, systemServerErrors, t]);
+
+  const overtimeErrors = useMemo<Partial<Record<OvertimeField, string>>>(() => {
+    if (!isEditing || !overtimeDraft || !isOvertimeChanged) return {};
+    const problem = overtimeProblem(overtimeDraft);
+    if (problem) return { [problem]: t(`profile.overtime.errors.${problem}`) };
+    return overtimeServerErrors;
+  }, [isEditing, overtimeDraft, isOvertimeChanged, overtimeServerErrors, t]);
+
+  const endLastDayError = isEditing && endDraft
+    ? (endDraft.lastDay ? endServerError : t("profile.employment.lastDayRequired"))
+    : null;
+
+  const hasErrors = attributeErrors.size + systemErrors.size + Object.keys(overtimeErrors).length > 0
+    || (changedEnd.length > 0 && !endDraft?.lastDay);
+
+  const canEditAny = Boolean(user) && (
+    attributesShown.some((a) => editableAttrIds.has(a.id))
+    || systemFields.some((f) => canEditSystemField(user!, f.id))
+    || (mayManageEmployment && isEnding)
+    || (mayEditPay && Boolean(overtime))
+  );
 
   // Two ways to lose a draft: leaving the app (beforeunload) and switching profile tabs, which the
   // App Router cannot block — hence the shared guard the tab bar reads.
@@ -318,71 +390,131 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [hasUnsavedDraft]);
 
-  /** Opens one block. The first block opened fixes the version the save will be checked against. */
-  const openGroup = (groupId: string) => {
-    if (openGroupIds.size === 0) {
-      setOpenedAtVersion(user?.version);
-      setSaveError(null);
+  // Prefill empty, editable, default-capable fields with their configured default on edit. The capable set comes
+  // from the same helper the attribute editor uses, so a type that offers a default in settings always applies it here.
+  const withDefaults = (base: Record<string, unknown>): Record<string, unknown> => {
+    const next = { ...base };
+    for (const a of attributesShown) {
+      if (!editableAttrIds.has(a.id) || !hasDefaultValueSupport(a.type)) continue;
+      const dv = a.defaultValue;
+      if (dv == null || dv === "") continue;
+      if (isEmptyValue(next[a.id])) next[a.id] = dv;
     }
-    setOpenGroupIds((open) => new Set(open).add(groupId));
+    return next;
   };
 
-  const onEditCustomGroup = (group: AttributeGroup) => {
-    // Over the current draft, not the loaded values: another open block's changes must survive.
-    setDraftValues((d) => applyDefaults(d, group));
-    openGroup(group.id);
-  };
-
-  const onEditSystemGroup = (groupId: string) => {
+  const startEditing = (focusOn?: string) => {
     if (!user) return;
-    setSystemDraft((d) => d ?? systemDraftOf(user));
-    openGroup(groupId);
+    setSystemDraft(systemDraftOf(user));
+    setDraftValues(withDefaults(initialValues));
+    setOpenedAtVersion(user.version);
+    setSaveError(null);
+    setEndDraft(isEnding && mayManageEmployment ? endValuesOf(user) : null);
+    setEndServerError(null);
+    setOvertimeDraft(mayEditPay && overtime ? overtimeDraftOf(overtime.effective) : null);
+    setOvertimeServerErrors({});
+    setSystemServerErrors({});
+    setIsEditing(true);
+    setFocusFieldId(focusOn ?? null);
   };
 
-  /** Closes one block that holds no changes. A block with changes is closed by Discard or Save. */
-  const closeGroup = (groupId: string) => {
-    const next = new Set(openGroupIds);
-    next.delete(groupId);
-    setOpenGroupIds(next);
-    if (![...next].some((id) => id.startsWith(SYSTEM_GROUP_PREFIX))) setSystemDraft(null);
-    if (next.size === 0) setOpenedAtVersion(undefined);
-  };
-
-  const closeAll = () => {
-    setOpenGroupIds(new Set());
+  const leaveEditing = (values: Record<string, unknown>) => {
+    setIsEditing(false);
     setSystemDraft(null);
     setOpenedAtVersion(undefined);
-    setFieldErrors({});
+    setDraftValues(values);
+    setSaveError(null);
+    setEndDraft(null);
+    setEndServerError(null);
+    setOvertimeDraft(null);
+    setOvertimeServerErrors({});
+    setSystemServerErrors({});
   };
 
-  const onDiscard = () => {
-    setDraftValues(initialValues);
-    setSaveError(null);
-    closeAll();
+  useEffect(() => {
+    if (!isEditing || !focusFieldId) return;
+    const row = scrollContainer?.querySelector<HTMLElement>(`[data-record-field="${focusFieldId}"]`);
+    row?.scrollIntoView?.({ block: "center" });
+    row?.querySelector<HTMLElement>("input, textarea, button, [tabindex]:not([tabindex='-1'])")?.focus();
+    setFocusFieldId(null);
+  }, [isEditing, focusFieldId, scrollContainer]);
+
+  const showFirstError = () => {
+    const row = scrollContainer?.querySelector<HTMLElement>("[data-record-error='true']");
+    row?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    row?.querySelector<HTMLElement>("input, textarea, button, [tabindex]:not([tabindex='-1'])")?.focus({ preventScroll: true });
+  };
+
+  const onCancel = () => {
+    if (changeCount > 0) setIsAskingDiscard(true);
+    else leaveEditing(initialValues);
   };
 
   const onSave = async (): Promise<boolean> => {
-    // Save is never greyed out: a field that is wrong already says so beside itself, and the save waits.
-    if (!user?.id || hasErrors) return false;
+    if (!user?.id) return false;
+    // Save is never greyed out: a wrong field already says so under itself, and the page takes the reader to it.
+    if (hasErrors) {
+      showFirstError();
+      return false;
+    }
 
     const attributes: Record<string, unknown> = {};
     for (const attrId of changedAttrIds) {
       attributes[attrId] = draftValues[attrId] ?? null;
     }
     const system = systemPatchOf(user, systemDraft);
+    const patches = Object.keys(attributes).length > 0 || Object.keys(system).length > 0;
 
-    if (Object.keys(attributes).length === 0 && Object.keys(system).length === 0) {
-      closeAll();
+    if (!patches && changedEnd.length === 0 && !isOvertimeChanged) {
+      leaveEditing(initialValues);
       return true;
     }
 
     setIsSaving(true);
     setSaveError(null);
+    setEndServerError(null);
+    setOvertimeServerErrors({});
+    setSystemServerErrors({});
     try {
-      // One request for every open block: the server checks each field it carries before writing
-      // any, and refuses the whole save if one of them may not be written. A change of one's own email asks
-      // "confirm it is you" and then confirms by a link to the new address; an admin's change of somebody else's
-      // applies at once — but over a protected account, where the server asks too.
+      // The ending is its own write: sent first, so a refused last day leaves the rest unsaved and still typed.
+      if (endDraft && changedEnd.length > 0) {
+        const ended = await terminateUserAction({ userId: user.id, ...toTerminatePayload(endDraft, null) });
+        if (ended.status !== ActionStatus.SUCCESS) {
+          if (ended.fieldErrors?.lastWorkingDay) setEndServerError(ended.fieldErrors.lastWorkingDay);
+          else setSaveError(ended.errorMessage ?? fallbackErrorMessage());
+          return false;
+        }
+        await invalidateEmployment(user.id);
+        if (!patches && !isOvertimeChanged) {
+          leaveEditing(initialValues);
+          showSuccess(t("profile.record.saved"));
+          return true;
+        }
+      }
+      // Overtime is the salary module's write, sent before the profile's: a refused rate leaves the rest unsaved.
+      if (overtimeDraft && isOvertimeChanged) {
+        const saved = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(overtimeDraft) });
+        if (saved.status !== ActionStatus.SUCCESS) {
+          const onField = OVERTIME_FIELDS.filter((field) => saved.fieldErrors?.[field]);
+          if (onField.length > 0) {
+            setOvertimeServerErrors(Object.fromEntries(onField.map((field) => [field, saved.fieldErrors![field]])));
+            window.setTimeout(showFirstError, 0);
+          } else {
+            setSaveError(saved.errorMessage ?? fallbackErrorMessage());
+          }
+          return false;
+        }
+        await invalidateSalary();
+        if (!patches) {
+          leaveEditing(initialValues);
+          showSuccess(t("profile.record.saved"));
+          return true;
+        }
+      }
+      // One request for the whole tab: the server checks each field it carries before writing any, and refuses the
+      // whole save if one of them may not be written. A change of one's own email asks "confirm it is you" and then
+      // confirms by a link to the new address; an admin's change of somebody else's applies at once — but over a
+      // protected account, where the server asks too.
       const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
         version: openedAtVersion,
@@ -391,12 +523,19 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       }));
       if (res.status === ActionStatus.SUCCESS) {
         setInitialValues(draftValues);
-        closeAll();
+        leaveEditing(draftValues);
+        showSuccess(t("profile.record.saved"));
         await mutate(`/api/users/${user.id}`);
         return true;
       }
       // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
-      setSaveError(res.errorMessage ?? fallbackErrorMessage());
+      const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
+      if (onRows.length > 0) {
+        setSystemServerErrors(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
+        window.setTimeout(showFirstError, 0);
+      } else {
+        setSaveError(res.errorMessage ?? fallbackErrorMessage());
+      }
       return false;
     } finally {
       setIsSaving(false);
@@ -404,153 +543,352 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   };
   saveRef.current = onSave;
 
-  /**
-   * The header of one block: its pencil while closed; Cancel while open and unchanged. An open block
-   * with changes has nothing here — Discard and Save are in the bar, so no click in a header can
-   * lose a draft.
-   */
-  const groupActions = (
-    groupId: string,
-    name: string,
-    canEdit: boolean,
-    isChanged: boolean,
-    onEdit: () => void
-  ): React.ReactNode => {
-    if (!canEdit) return null;
-    if (!openGroupIds.has(groupId)) {
-      return <SectionEditButton label={t("profile.sections.edit", { name })} onClick={onEdit}/>;
-    }
-    if (isChanged) return null;
+  // Both queries, not just the groups: the field catalogue produces half the sections, so painting before it lands
+  // shows a record that looks like it has neither.
+  if (groupsQuery.isLoading || catalogueQuery.isLoading) return <PersonalInfoSkeleton/>;
+
+  if (groupsQuery.error || catalogueQuery.error) {
     return (
-      <Button type="button" variant="secondary" size="sm" onClick={() => closeGroup(groupId)} disabled={isSaving}>
-        {tCommon("actions.cancel")}
-      </Button>
+      <div className="grid h-full min-h-0 place-items-center">
+        <ErrorState
+          error={groupsQuery.error ?? catalogueQuery.error}
+          title={t("profile.record.loadFailed")}
+          message={t("profile.record.loadFailedText")}
+          onRetry={() => {
+            void groupsQuery.refetch();
+            void catalogueQuery.refetch();
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (!user) return <PersonalInfoSkeleton/>;
+
+  const addButton = (label: string, fieldId: string) => (
+    <button
+      type="button"
+      onClick={() => startEditing(fieldId)}
+      aria-label={t("profile.record.addField", { field: label })}
+      className="font-medium text-accent-text hover:underline"
+    >
+      {tCommon("actions.add")}
+    </button>
+  );
+
+  const fieldLabel = (field: FieldDTO) => {
+    if (field.id === "sys:hire_date") return t("profile.record.fields.startDate");
+    if (field.id === "sys:email") return t("profile.record.fields.workEmail");
+    if (field.id === "sys:job") return t("profile.record.fields.job");
+    if (field.id === "sys:level") return t("profile.record.fields.level");
+    return field.label;
+  };
+
+  const renderSystemRow = (field: FieldDTO) => {
+    const id = field.id;
+    const label = fieldLabel(field);
+    const editable = canEditSystemField(user, id);
+
+    if (isEditing && editable && systemDraft) {
+      const error = systemErrors.get(id);
+      return (
+        <RecordRow key={id} label={label} state="edit" required={REQUIRED_SYSTEM_FIELDS.has(id)} fieldId={id} invalid={Boolean(error)}>
+          <SystemFieldEditor
+            user={user}
+            field={{ ...field, label }}
+            draft={systemDraft}
+            invalid={Boolean(error)}
+            onDraftChange={(update) => {
+              setSystemDraft((d) => (d ? update(d) : d));
+              if (systemServerErrors[id]) setSystemServerErrors(({ [id]: _gone, ...rest }) => rest);
+            }}
+          />
+          <FieldError>{error}</FieldError>
+          {changedSysFieldIds.has(id) && (
+            <ChangedFieldNote
+              was={isSystemFieldEmpty(user, id) ? null : <SystemFieldText user={user} field={field} plain/>}
+              onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, id) : d))}
+            />
+          )}
+        </RecordRow>
+      );
+    }
+
+    if (isSystemFieldEmpty(user, id)) {
+      return editable && !isEditing
+        ? <RecordRow key={id} label={label} fieldId={id}>{addButton(label, id)}</RecordRow>
+        : <RecordRow key={id} label={label} state="absent" fieldId={id}/>;
+    }
+
+    return (
+      <RecordRow key={id} label={label} fieldId={id}>
+        <SystemFieldValue user={user} field={field} scheduledChanges={scheduledChanges} provenance={provenance}/>
+      </RecordRow>
     );
   };
 
-  // Both queries, not just the groups: the field catalogue produces the system-field sections and half the
-  // sidebar, so painting before it lands shows a profile that looks like it has neither.
-  if (isLoading || isCatalogueLoading) {
-    return (
-      <PersonalInfoSkeleton/>
-    );
-  }
+  /** A value as this tab reads it: seeded lists as entries, choices as outlined tags, the notice period in days. */
+  const attributeView = (attribute: Attribute, value: unknown): React.ReactNode => {
+    if (attribute.systemKey === "EDUCATION") return <EntryListView kind="education" value={value}/>;
+    if (attribute.systemKey === "CERTIFICATES") return <EntryListView kind="certificates" value={value}/>;
+    if (attribute.systemKey === "NOTICE_PERIOD" && Number.isFinite(Number(value))) {
+      return t("profile.record.noticeDays", { count: Number(value) });
+    }
+    if (attribute.type === AttributeType.MULTI_SELECT) {
+      return <RecordTags values={resolveMultiOptions(attribute, value).map((o) => ({ id: o.key, name: o.label }))}/>;
+    }
+    return <ViewValue attribute={attribute} rawValue={value}/>;
+  };
 
-  if (error) {
+  const attributeEditor = (attribute: Attribute) => {
+    const onChange = (v: unknown) => setDraftValues((d) => ({ ...d, [attribute.id]: v }));
+    if (attribute.systemKey === "EDUCATION" || attribute.systemKey === "CERTIFICATES") {
+      return (
+        <EntryListEditor
+          kind={attribute.systemKey === "EDUCATION" ? "education" : "certificates"}
+          value={draftValues[attribute.id]}
+          onChange={onChange}
+        />
+      );
+    }
     return (
-      <Card className="p-6">
-        <div className="text-body text-danger-text">{t("profile.loadFailed")}</div>
-      </Card>
+      <EditValue
+        attribute={attribute}
+        rawValue={draftValues[attribute.id]}
+        onChange={onChange}
+        invalid={Boolean(attributeErrors.get(attribute.id))}
+      />
     );
-  }
+  };
 
-  if (!user) {
+  const renderAttributeRow = (row: Extract<RecordRowSpec, { kind: "attribute" }>, hidden: boolean) => {
+    const { attribute } = row;
+    const id = attrRowId(attribute.id);
+    const label = attribute.name;
+    const editable = editableAttrIds.has(attribute.id);
+
+    if (maskedAttrIds.has(attribute.id)) {
+      const mask = initialValues[attribute.id];
+      return (
+        <RecordRow key={id} label={label} fieldId={id}>
+          {/* The server sent a placeholder, not a value: a type's own reader would turn "••••" into nothing. */}
+          <span className="text-tertiary" title={t("profile.fields.maskedValue")}>{mask == null ? HIDDEN_VALUE : String(mask)}</span>
+        </RecordRow>
+      );
+    }
+
+    if (isEditing && editable) {
+      const error = attributeErrors.get(attribute.id);
+      const was = initialValues[attribute.id];
+      // A list's old value is a whole list: its line says only Undo.
+      const isList = attribute.type === AttributeType.OBJECT;
+      return (
+        <RecordRow key={id} label={label} state="edit" required={Boolean(attribute.required)} fieldId={id} invalid={Boolean(error)}>
+          {attributeEditor(attribute)}
+          <FieldError>{error}</FieldError>
+          {changedAttrIds.has(attribute.id) && (
+            <ChangedFieldNote
+              was={isList || isAttributeEmpty(attribute, was) ? null : <ViewValue attribute={attribute} rawValue={was}/>}
+              onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}
+            />
+          )}
+        </RecordRow>
+      );
+    }
+
+    if (hidden) {
+      return (
+        <RecordRow key={id} label={label} fieldId={id}>
+          <span className="text-tertiary">{HIDDEN_VALUE}</span>
+        </RecordRow>
+      );
+    }
+
+    const value = initialValues[attribute.id];
+    if (isAttributeEmpty(attribute, value)) {
+      if (!editable || isEditing) return <RecordRow key={id} label={label} state="absent" fieldId={id}/>;
+      return <RecordRow key={id} label={label} fieldId={id}>{addButton(label, id)}</RecordRow>;
+    }
+
     return (
-      <PersonalInfoSkeleton/>
+      <RecordRow key={id} label={label} fieldId={id}>
+        {attributeView(attribute, value)}
+      </RecordRow>
     );
-  }
+  };
 
-  // Three different silences: nothing configured yet, configured but not visible to this reader, and everything fine.
-  const attributesNotice = !groups.length
-    ? t("profile.fields.noneConfigured")
-    : !visibleGroups.length
-      ? t("profile.fields.noneVisible")
-      : null;
+  /** The emergency contacts are the whole card: each contact an entry, no row label of their own. */
+  const renderEmergencyContacts = (attribute: Attribute) => {
+    const id = attrRowId(attribute.id);
+    const editable = editableAttrIds.has(attribute.id);
+    const value = initialValues[attribute.id];
+    if (maskedAttrIds.has(attribute.id)) return renderAttributeRow({ kind: "attribute", attribute }, false);
+    if (isEditing && editable) {
+      return (
+        <div key={id} data-record-field={id}>
+          <EmergencyContactsEditor
+            value={draftValues[attribute.id]}
+            onChange={(records) => setDraftValues((d) => ({ ...d, [attribute.id]: records }))}
+          />
+          {changedAttrIds.has(attribute.id) && (
+            <ChangedFieldNote onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}/>
+          )}
+        </div>
+      );
+    }
+    if (isAttributeEmpty(attribute, value)) {
+      // A list that holds nothing yet says so to whoever may fill it; its Add is in Edit, beside the list.
+      return editable && !isEditing
+        ? <p key={id} data-record-field={id} className="py-2.5 text-record text-tertiary">{t("profile.record.noEmergencyContacts")}</p>
+        : <RecordRow key={id} label={attribute.name} state="absent" fieldId={id}/>;
+    }
+    return (
+      <div key={id} data-record-field={id}>
+        <EmergencyContactsView value={value} onAdd={editable && !isEditing ? () => startEditing(id) : undefined}/>
+      </div>
+    );
+  };
+
+  const renderDerivedRow = (key: DerivedRowKey) => {
+    if (key === "overtime") {
+      if (!overtime) return null;
+      return (
+        <OvertimeRows
+          key={key}
+          overtime={overtime}
+          firstName={givenName(user) || user.firstName}
+          draft={isEditing ? overtimeDraft : null}
+          onDraftChange={(draft) => {
+            setOvertimeDraft(draft);
+            setOvertimeServerErrors({});
+          }}
+          errors={overtimeErrors}
+        />
+      );
+    }
+    const label = derivedLabel(key);
+    if (isDerivedEmpty(user, key)) return <RecordRow key={key} label={label} state="absent"/>;
+    return (
+      <RecordRow key={key} label={label}>
+        <DerivedValue user={user} rowKey={key}/>
+      </RecordRow>
+    );
+  };
+
+  const renderSection = (section: RecordSectionSpec) => {
+    const name = sectionName(section);
+    // Bank details open hidden, for whoever may read them; in Edit, whoever may change them sees them.
+    const readableBank = section.key === "bank"
+      && section.groups.flat().some((row) => row.kind === "attribute" && !maskedAttrIds.has(row.attribute.id));
+    const hidden = readableBank && !isEditing && !isBankShown;
+    const eye = readableBank && !isEditing ? (
+      <button
+        type="button"
+        onClick={() => setIsBankShown((shown) => !shown)}
+        aria-pressed={isBankShown}
+        aria-label={isBankShown ? t("profile.record.hideBank") : t("profile.record.showBank")}
+        className="grid size-9 shrink-0 place-items-center rounded-record-tile bg-card text-secondary shadow-card hover:text-primary"
+      >
+        <Icon icon={isBankShown ? ViewOffSlashIcon : ViewIcon} className="size-[18px]"/>
+      </button>
+    ) : null;
+
+    const rows = section.groups.map((group, index) => (
+      <React.Fragment key={index}>
+        {index > 0 && <SectionGroupLine/>}
+        {group.map((row) => {
+          if (row.kind === "system") return renderSystemRow(row.field);
+          if (row.kind === "derived") return renderDerivedRow(row.key);
+          return section.key === "emergency" && row.attribute.systemKey === "EMERGENCY_CONTACTS"
+            ? renderEmergencyContacts(row.attribute)
+            : renderAttributeRow(row, hidden);
+        })}
+      </React.Fragment>
+    ));
+
+    if (section.key === "employment" && endRecord) {
+      return (
+        <EmploymentSection
+          key={section.id}
+          ref={(el) => registerSection(section.id, el)}
+          sectionId={section.id}
+          title={name}
+          icon={section.icon}
+          user={user}
+          firstName={givenName(user) || user.firstName}
+          isEditing={isEditing}
+          rows={rows}
+          endDraft={endDraft}
+          endRecord={endRecord}
+          onEndDraftChange={setEndDraft}
+          endLastDayError={endLastDayError}
+          onStartEditing={() => startEditing()}
+          onWindowSaved={() => {
+            ownSaveRef.current = true;
+          }}
+        />
+      );
+    }
+
+    return (
+      <SectionCard
+        key={section.id}
+        ref={(el) => registerSection(section.id, el)}
+        sectionId={section.id}
+        title={name}
+        icon={section.icon}
+        action={eye}
+      >
+        {rows}
+      </SectionCard>
+    );
+  };
 
   return (
-    // Below lg the section list gives its column back: beside the list the fields are squeezed into a box that
-    // cuts their values and scrolls sideways.
-    <div className="grid h-full min-h-0 w-full grid-cols-1 gap-7 bg-page lg:grid-cols-[260px_1fr]">
-        <div className="hidden h-full min-h-0 lg:block">
-          <PersonalInfoSidebar
-            sections={sections}
-            activeId={activeId || sections[0]?.id}
-            onSelect={(id) => scrollToId(id)}
-          />
+    <div className="relative h-full min-h-0">
+      <div ref={setScrollContainer} className="relative h-full min-h-0 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-[1004px] items-start justify-center gap-16 pb-28 @max-[1300px]/page:max-w-[900px] @max-[1300px]/page:gap-10 @max-[1100px]/page:max-w-[860px]">
+          <div className="flex min-w-0 max-w-[740px] flex-1 flex-col gap-6 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]">
+            {sections.length > 0
+              ? sections.map(renderSection)
+              : <p className="py-6 text-body text-tertiary">{t("profile.fields.noneVisible")}</p>}
+          </div>
+          {sections.length > 0 && (
+            <aside className="sticky top-0 w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[900px]/page:hidden">
+              <SectionContents
+                sections={sections.map((s) => ({ id: s.id, name: sectionName(s) }))}
+                activeId={activeId || sections[0]?.id}
+                onSelect={(id) => scrollToId(id)}
+              />
+            </aside>
+          )}
         </div>
+      </div>
 
-        <PersonalInfoAttributesList
-          ref={scrollContainerRef}
-          groups={visibleGroups}
-          leadingSections={leadingIds.flatMap(({ id }) => {
-            if (id === POSITION_HISTORY_SECTION_ID) {
-              return [{
-                id,
-                content: (
-                  <div className="flex flex-col gap-7">
-                    <PositionHistoryPanel userId={user.id} user={user}/>
-                    <EmploymentHistoryPanel user={user}/>
-                  </div>
-                ),
-              }];
-            }
-            if (id === AUTOMATION_RUNS_SECTION_ID) {
-              return [{
-                id,
-                content: (
-                  <ProfileSectionCard title={t("profile.sections.automationRuns")}>
-                    <PersonAutomationRuns personId={user.id}/>
-                  </ProfileSectionCard>
-                ),
-              }];
-            }
-            const g = systemGroups.find((group) => group.id === id);
-            if (!g) return [];
-            return [{
-              id,
-              content: (
-                <SystemFieldGroup
-                  user={user}
-                  fields={g.fields}
-                  title={g.name}
-                  isEdit={openGroupIds.has(g.id)}
-                  draft={systemDraft}
-                  scheduledChanges={scheduledChanges}
-                  provenance={provenance}
-                  onDraftChange={(update) => setSystemDraft((d) => (d ? update(d) : d))}
-                  actions={groupActions(
-                    g.id,
-                    g.name,
-                    g.fields.some((f) => canEditSystemField(user, f.id)),
-                    g.fields.some((f) => changedSysFieldIds.has(f.id)),
-                    () => onEditSystemGroup(g.id)
-                  )}
-                />
-              ),
-            }];
-          })}
-          attributesNotice={attributesNotice}
-          valueMap={draftValues}
-          initialValueMap={initialValues}
-          registerSection={registerSection}
-          openGroupIds={openGroupIds}
-          editableAttrIds={editableAttrIds}
-          maskedAttrIds={maskedAttrIds}
-          onChangeValue={(attrId, v) =>
-            setDraftValues((d) => ({ ...d, [attrId]: v }))
-          }
-          onValidityChange={setFieldError}
-          renderGroupActions={(groupId) => {
-            const group = visibleGroups.find((g) => g.id === groupId);
-            if (!group) return null;
-            return groupActions(
-              group.id,
-              group.name,
-              group.attributes.some((a) => editableAttrIds.has(a.id)),
-              group.attributes.some((a) => changedAttrIds.has(a.id)),
-              () => onEditCustomGroup(group)
-            );
-          }}
-          footer={
-            <ProfileSaveBar
-              changeCount={changeCount}
-              isSaving={isSaving}
-              error={saveError}
-              onDiscard={onDiscard}
-              onSave={onSave}
-            />
-          }
-        />
+      {canEditAny && (isEditing
+        ? (
+          <ChangesPill
+            changeCount={changeCount}
+            isSaving={isSaving}
+            error={saveError}
+            onCancel={onCancel}
+            onSave={() => void onSave()}
+          />
+        )
+        : <EditPill onClick={() => startEditing()}/>)}
+
+      <ConfirmCancelModal
+        isOpen={isAskingDiscard}
+        title={t("profile.record.discardTitle", { count: changeCount })}
+        description={t("profile.record.discardText")}
+        cancelText={tCommon("actions.keepEditing")}
+        confirmText={tCommon("actions.discard")}
+        onCancelAction={() => setIsAskingDiscard(false)}
+        onConfirmAction={() => {
+          setIsAskingDiscard(false);
+          leaveEditing(initialValues);
+        }}
+      />
     </div>
   );
 };

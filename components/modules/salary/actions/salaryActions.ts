@@ -11,6 +11,8 @@ import type {
   SalaryChangeWrite,
   SalaryExtraDTO,
   SalaryExtraWrite,
+  OvertimeTerms,
+  PersonOvertime,
 } from "@/models/salary";
 
 async function run<T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> {
@@ -60,4 +62,11 @@ export async function updateSalaryExtraAction(
 /** Remove an extra: deleted if it never paid, ended otherwise — the reply does not differ. */
 export async function deleteSalaryExtraAction(input: { userId: string; extraId: string }): Promise<ActionResult<void>> {
   return run("deleteSalaryExtraAction", () => hrisApiSalaryService.deleteExtra(input.userId, input.extraId));
+}
+
+/** A person's overtime terms; the company's own terms take the exception away. */
+export async function updatePersonOvertimeAction(
+  input: { userId: string; terms: OvertimeTerms },
+): Promise<ActionResult<PersonOvertime>> {
+  return run("updatePersonOvertimeAction", () => hrisApiSalaryService.updateOvertime(input.userId, input.terms));
 }

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
+import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
 import { useMeasuredColumns } from "@/components/ui/FittedColumns";
@@ -28,7 +28,14 @@ type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
 type Row = UsersSearchItemDTO;
 
-export type PeopleColumn = { id: string; label: string; checked: boolean; group?: "system" | "other" };
+export type PeopleColumn = {
+  id: string;
+  label: string;
+  checked: boolean;
+  group?: "system" | "other";
+  /** A column whose meaning its id cannot say — Skills is a company field, not a system one. */
+  headerIcon?: IconSvgElement;
+};
 
 /** Every row reads the grid's columns from the table, so the titles and the rows always agree. */
 const COLUMNS = "var(--people-columns)";
@@ -149,7 +156,7 @@ export const PeopleGrid: React.FC<{
                   sortKey && "cursor-pointer select-none hover:text-secondary",
                 )}
               >
-                <Icon icon={columnIcon(column.id)} size="sm" className="size-3.5 shrink-0" />
+                <Icon icon={column.headerIcon ?? columnIcon(column.id)} size="sm" className="size-3.5 shrink-0" />
                 <span className="truncate">{column.label}</span>
                 {active ? (
                   <Icon icon={sort.dir === "asc" ? ArrowUp01Icon : ArrowDown01Icon} size="sm" className="size-3.5 shrink-0" />

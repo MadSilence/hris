@@ -69,6 +69,8 @@ export type Celebration = {
   years?: number;
   /** The person's team, first by name; absent when none or the reader may not see teams (the hub's tiles). */
   teamName?: string | null;
+  /** Every team of the person's, by name; `teamName` is the first of them. */
+  teamNames?: string[] | null;
 };
 
 export type Celebrations = {

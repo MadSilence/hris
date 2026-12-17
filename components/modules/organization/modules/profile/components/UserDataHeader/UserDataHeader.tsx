@@ -6,13 +6,13 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DeleteProfileModal } from "./modals/DeleteProfileModal";
-import { RehireModal } from "./modals/RehireModal";
 import { useSWRConfig } from "swr";
 import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { canBeInvited } from "@/models/user/status";
-import { isoToDate, useDateFormatter, useShortDates } from "@/lib/date";
+import { useDateFormatter, useShortDates } from "@/lib/date";
+import { tenureOf } from "@/components/modules/organization/modules/profile/lib/tenure";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { WaitingOnYou } from "@/components/modules/organization/modules/profile/components/WaitingOnYou";
 import Link from "next/link";
@@ -29,10 +29,8 @@ import { leaveClasses } from "@/lib/theme/leave";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
 import { ManageAccountDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog";
 import {
-  personAbsenceSummaryQueryKey,
   usePersonAbsenceSummary,
 } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
-import { useQueryClient } from "@tanstack/react-query";
 import { PROCESS_VISUALS, useProcessSummary } from "@/components/modules/tasks";
 import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey, type AccountPill, type MenuStatus, type NameStatus, type ReturnDays } from "./headerStatus";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
@@ -45,10 +43,8 @@ import { useStartImpersonation } from "@/components/modules/auth/impersonation/h
 import {
   cancelInviteAction,
   deleteUserAction,
-  rehireAction,
   setActiveAction,
   setInactiveAction,
-  terminateUserAction,
 } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
@@ -56,8 +52,9 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { END_EMPLOYMENT, StartProcessModal } from "@/components/modules/lifecycle/start";
 import type { ProcessType } from "@/models/lifecycle";
 import {
-  TerminateEmploymentModal,
-} from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/TerminateEmploymentModal";
+  EmploymentWindow,
+  EndEmploymentWindow,
+} from "@/components/modules/organization/modules/profile/components/Employment";
 import {
   UpdateUserAvatarModal,
   UpdateUserAvatarSubmission,
@@ -80,7 +77,6 @@ export type UserDataHeaderProps = {
   user?: User;
 };
 
-type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
 export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) {
   const t = useTranslations("organization");
@@ -144,7 +140,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Java lists only what this reader may act on, so a reader who may only view gets none.
   const { data: scheduledChanges } = useUserScheduledChanges(userId);
   const invalidateScheduledChanges = useInvalidateUserScheduledChanges();
-  const queryClient = useQueryClient();
 
   const localAvatarUrlRef = useRef<string | null>(null);
 
@@ -254,7 +249,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
    * A termination date is written when the termination is *scheduled*, and the effects land the day after it, so the
    * date alone does not mean terminated. Applied means archived; a date without that is pending.
    */
-  const isTerminationPending = !!user.terminationDate && !isArchived;
+  const isTerminationPending = !!user.terminationDate && !isArchived && !user.employmentEnded;
+  // The last day has passed and the person is still active: nothing left to end, only to close or start again.
+  const isEmploymentEnded = Boolean(user.employmentEnded) && !isArchived;
   /** A draft is a name in a table: no account, no employment, no history. What it can do is Invite, Edit and Delete. */
   const isDraft = user.accountStatus === "DRAFT";
   // Offered while nobody has set a password yet. The profile is the one place a draft is reachable.
@@ -280,14 +277,15 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open.
   const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE" && canImpersonate;
   // Employment is ended once: while a termination waits, Last day beside the name says so.
-  const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending;
+  const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending
+    && !isEmploymentEnded;
   // Set to inactive archives without a termination: a person who never worked, or was added by mistake.
   const maySetInactive = canManageProfiles && !isOwnProfile && menuStatus === "active";
   // Somebody who left comes back through Re-hire, whatever the eligible-for-re-hire mark says: a new employment, the
   // ended one kept. Set to active is only for somebody made inactive without a last day — there is no employment
   // to close.
-  const mayRehire = canManageProfiles && !isOwnProfile && menuStatus === "inactive";
-  const maySetActive = mayRehire && !user.terminationDate;
+  const mayRehire = canManageProfiles && !isOwnProfile && (menuStatus === "inactive" || isEmploymentEnded);
+  const maySetActive = mayRehire && menuStatus === "inactive" && !user.terminationDate;
   // Delete is offered for a draft and for an inactive person.
   const mayDelete = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "inactive");
   // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
@@ -304,11 +302,10 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayOnboard ||
     secondGroup || mayDelete;
 
-  // The second fact is the person's team — never the department.
-  const teamFact = user.teams && user.teams.length > 0
-    ? { label: t("profile.header.teams", { count: user.teams.length }), value: user.teams.map((team) => team.name).join(", ") }
-    : null;
-  const tenure = tenureOf(t, user.hireDate, undefined, isArchived ? user.terminationDate : null);
+  // The second fact is the person's team — never the department. Several teams are counted, and named in the tooltip,
+  // so the fact keeps its width however many there are.
+  const teams = user.teams ?? [];
+  const tenure = tenureOf(t, user.hireDate, undefined, isArchived || isEmploymentEnded ? user.terminationDate : null);
   // Before the first day the fact reads "—", with no tooltip; with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
   const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
@@ -394,9 +391,25 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   </Link>
                 </HeaderFact>
               )}
-              {teamFact && (
-                <HeaderFact label={teamFact.label} mark={<FactIcon icon={UserMultipleIcon} />}>
-                  {teamFact.value}
+              {teams.length === 1 && (
+                <HeaderFact label={t("profile.header.teams", { count: 1 })} mark={<FactIcon icon={UserMultipleIcon} />}>
+                  {teams[0].name}
+                </HeaderFact>
+              )}
+              {teams.length > 1 && (
+                <HeaderFact label={t("profile.header.teams", { count: teams.length })} mark={<FactIcon icon={UserMultipleIcon} />}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span tabIndex={0} className="inline-block max-w-full truncate align-top cursor-default outline-none">
+                        {t("profile.header.teamsCount", { count: teams.length })}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <ul className="flex flex-col">
+                        {teams.map((team) => <li key={team.id}>{team.name}</li>)}
+                      </ul>
+                    </TooltipContent>
+                  </Tooltip>
                 </HeaderFact>
               )}
               {tenure && (
@@ -621,55 +634,21 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
-      {mayRehire && (
-        <RehireModal
-          isOpen={isRehireOpen}
+      {mayRehire && isRehireOpen && (
+        <EmploymentWindow
+          open
+          mode="rehire"
           user={user}
           firstName={firstName}
           onCloseAction={() => setIsRehireOpen(false)}
-          onSubmitAction={async (payload) => {
-            const res = await rehireAction({ userId: user.id, ...payload });
-            if (res.status !== ActionStatus.SUCCESS) {
-              return { message: res.errorMessage ?? t("profile.rehire.failed"), fieldErrors: res.fieldErrors };
-            }
-            showSuccess(t("profile.rehire.done", { name: firstName }));
-            await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
-            return { message: null };
-          }}
         />
       )}
 
-      <TerminateEmploymentModal
-        isOpen={isTerminateOpen}
-        userId={user.id}
-        fullName={fullName}
-        isLoading={isLifecycleBusy}
-        errorMessage={lifecycleError}
-        onCancelAction={() => {
-          setIsTerminateOpen(false);
-          setLifecycleError(null);
-        }}
-        onConfirmAction={async (values) => {
-          setIsLifecycleBusy(true);
-          setLifecycleError(null);
-          try {
-            const res = await terminateUserAction({ userId: user.id, ...values });
-            if (res.status === ActionStatus.SUCCESS) {
-              setIsTerminateOpen(false);
-              // The termination is a scheduled change: refresh those too, or the header keeps reading "Active" with
-              // no "→ Archived from …". It also cancels leave past the last day, which the header names.
-              await Promise.all([
-                refreshUser(user.id),
-                invalidateScheduledChanges(user.id),
-                queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(user.id) }),
-              ]);
-            } else {
-              setLifecycleError(res.errorMessage ?? t("profile.header.terminateFailed"));
-            }
-          } finally {
-            setIsLifecycleBusy(false);
-          }
-        }}
+      <EndEmploymentWindow
+        open={isTerminateOpen}
+        user={user}
+        firstName={firstName}
+        onCloseAction={() => setIsTerminateOpen(false)}
       />
 
       {/* Set to inactive / Set to active. Inactive is an archive: a confirm, as every archive gets. */}
@@ -930,41 +909,6 @@ function ProfileAvatar({ url, fullName }: { url: string | null; fullName: string
       <AvatarFallback name={fullName} className="text-greeting">{initialsOf(fullName)}</AvatarFallback>
     </Avatar>
   );
-}
-
-/**
- * Time with the company, as the header says it: "Joined today", "4 days", "3 weeks", "7 months", "2 y 7 m",
- * "2 years". Nothing before the first day. **Never rounded up**: somebody hired today has been here no days, not
- * "1 week".
- */
-/** Counted to today, or to the last day of someone who has left: a leaver's time with us stopped there. */
-export function tenureOf(
-  t: OrgTranslator,
-  hireDate: string | null | undefined,
-  now: Date = new Date(),
-  lastDay?: string | null,
-): string | null {
-  if (!hireDate) return null;
-  const today = lastDay ? isoToDate(lastDay.slice(0, 10)) : now;
-  const [y, m, d] = hireDate.slice(0, 10).split("-").map(Number);
-  const start = new Date(y, m - 1, d);
-  if (start > today) return null;
-  let months = (today.getFullYear() - start.getFullYear()) * 12 + today.getMonth() - start.getMonth();
-  if (today.getDate() < start.getDate()) months -= 1;
-  if (months < 1) {
-    // Calendar days, so a change of clocks does not make a day 23 hours short of one.
-    const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
-    const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-    const days = Math.round((todayDay - startDay) / (24 * 3600 * 1000));
-    if (days === 0) return t("profile.tenure.today");
-    if (days < 7) return t("profile.tenure.days", { count: days });
-    return t("profile.tenure.weeks", { count: Math.floor(days / 7) });
-  }
-  if (months < 12) return t("profile.tenure.months", { count: months });
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  if (rest === 0) return t("profile.tenure.years", { count: years });
-  return t("profile.tenure.yearsMonths", { years, months: rest });
 }
 
 function initialsOf(name: string) {

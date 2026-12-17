@@ -33,6 +33,7 @@ import demo from "./demo.json";
 import signing from "./signing.json";
 import leave from "./leave.json";
 import notes from "./notes.json";
+import publicProfile from "./publicProfile.json";
 import forms from "./forms.json";
 import formsEditor from "./formsEditor.json";
 import formsFill from "./formsFill.json";
@@ -74,6 +75,7 @@ const en = {
   signing,
   leave,
   notes,
+  publicProfile,
   forms,
   formsEditor,
   formsFill,

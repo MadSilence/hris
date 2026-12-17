@@ -21,6 +21,7 @@ export class HrisSearchService {
           status: item.status,
           accountStatus: item.accountStatus,
           parentId: item.parentId,
+          count: item.count ?? null,
         })),
       })),
     };

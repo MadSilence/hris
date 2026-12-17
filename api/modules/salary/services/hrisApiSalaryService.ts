@@ -1,6 +1,7 @@
 import { hrisApiSalaryClient } from "@/api/modules/salary/clients";
 import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 import type {
+  OvertimeTerms,
   PayPeriodQuery,
   PayPeriodReportDTO,
   PayTotalsDTO,
@@ -29,6 +30,12 @@ const query = <Q extends SalaryPageQuery>(q: Q): Q => ({
  */
 export class HrisApiSalaryService {
   overview = (userId: string) => hrisApiSalaryClient.overview(userId);
+  overtime = (userId: string) => hrisApiSalaryClient.overtime(userId);
+  /** The person's terms; the company's own terms remove the exception, and they follow the company again. */
+  updateOvertime = (userId: string, terms: OvertimeTerms) => {
+    const { leaveTypeName: _name, ...write } = terms;
+    return hrisApiSalaryClient.updateOvertime(userId, { ...write, leaveTypeName: null });
+  };
   changes = (userId: string, year?: number | null) => hrisApiSalaryClient.changes(userId, year);
   payPeriods = (userId: string, year?: number | null) => hrisApiSalaryClient.payPeriods(userId, year);
 

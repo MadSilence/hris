@@ -18,7 +18,7 @@ export type MeasureGroup = (typeof MEASURE_GROUPS)[number];
 export const MEASURE_CATALOGUE: Record<Exclude<MeasureGroup, "YOUR_FIELDS">, { dataset: ReportDataset; ids: readonly string[] }> = {
   PEOPLE: { dataset: "PEOPLE", ids: ["headcount", "avg_tenure", "median_tenure", "span_of_control", "transfers", "promotions"] },
   HIRING: { dataset: "PEOPLE", ids: ["hires", "rehires", "retention_rate", "early_leavers"] },
-  LEAVING: { dataset: "PEOPLE", ids: ["leavers", "turnover_rate", "regrettable_turnover_rate"] },
+  LEAVING: { dataset: "PEOPLE", ids: ["leavers", "turnover_rate"] },
   TIME_OFF: { dataset: "TIME_OFF", ids: ["absence_days", "absence_hours", "absence_rate", "sick_days", "sick_spells", "open_balance"] },
   ATTENDANCE: { dataset: "ATTENDANCE", ids: ["hours", "avg_hours_per_person", "overtime_hours", "cost"] },
   LIFECYCLE: {
@@ -44,7 +44,7 @@ export const aggregatesFor = (field: Pick<ReportFieldDTO, "type">): FieldAggrega
 export const isAggregate = (id: string): id is FieldAggregate => (FIELD_AGGREGATES as readonly string[]).includes(id);
 
 /** The measures that count people who left: only they may be split by the reason for leaving. */
-const LEAVING_MEASURES = new Set(["leavers", "turnover_rate", "regrettable_turnover_rate", "early_leavers"]);
+const LEAVING_MEASURES = new Set(["leavers", "turnover_rate", "early_leavers"]);
 
 export const SPLIT_GROUPS = ["WHERE", "JOB", "PERSON", "LEAVING", "TIME", "YOUR_FIELDS"] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];
@@ -68,7 +68,6 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:gender": "gender",
   "sys:person": "eachPerson",
   "sys:termination_reason": "reasonForLeaving",
-  "sys:termination_regrettable": "regrettable",
   "lifecycle:doer": "whoDoesIt",
 } as const;
 export type SystemFieldKey = (typeof SYSTEM_FIELD_KEYS)[keyof typeof SYSTEM_FIELD_KEYS];
@@ -93,7 +92,7 @@ export const SPLIT_CATALOGUE: Record<Exclude<SplitGroup, "TIME" | "YOUR_FIELDS">
   ],
   JOB: [entry("sys:job"), entry("sys:level"), entry("sys:employment_type"), entry("sys:status")],
   PERSON: [entry("sys:hire_date", "TENURE_BANDS"), entry("sys:date_of_birth", "AGE_BANDS"), entry("sys:gender"), entry("sys:person")],
-  LEAVING: [entry("sys:termination_reason"), entry("sys:termination_regrettable")],
+  LEAVING: [entry("sys:termination_reason")],
 };
 
 export const TIME_STEPS = ["MONTH", "QUARTER", "YEAR"] as const;

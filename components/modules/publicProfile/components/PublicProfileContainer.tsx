@@ -1,0 +1,505 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { useSWRConfig } from "swr";
+import { useQueryClient } from "@tanstack/react-query";
+import { Globe02Icon } from "@hugeicons/core-free-icons";
+import { AccessDenied } from "@/components/auth/AccessDenied";
+import { ForbiddenError } from "@/components/clients/exceptions";
+import { Button } from "@/components/desact/button";
+import { Input } from "@/components/desact/input";
+import { Switch } from "@/components/desact/switch";
+import { Textarea } from "@/components/desact/textarea";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { ChangesPill, EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";
+import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { showSuccess } from "@/lib/errors/errorToast";
+import type { ActionResult } from "@/lib/errors/withActionError";
+import { cn } from "@/lib/cn";
+import { formatPronouns, isPronouns, PRONOUNS, PRONOUN_KEYS, PRONOUNS_OWN_MAX } from "@/models/user/pronouns";
+import type { PublicProfilePart } from "@/models/publicProfile";
+import { deleteNameRecordingAction, updatePublicProfileAction, uploadNameRecordingAction } from "../actions";
+import { publicProfileQueryKeys, usePublicProfile, useSkillsFieldId } from "../hooks";
+import {
+  changedParts,
+  draftOf,
+  isLink,
+  normalizeLink,
+  normalizeLinkedin,
+  recordingSrc,
+  updateOf,
+  type PublicProfileDraft,
+} from "../lib";
+import { CityPicker, LanguagesEditor, LinksEditor, NameRecordingField, SkillPicker } from "./edit";
+import {
+  AddLink,
+  BusinessCard,
+  ColumnHeading,
+  DateItem,
+  DatesColumn,
+  GoodAtColumn,
+  LocalTime,
+  ProfileColumn,
+  ProfileColumnsRow,
+  ProfileStage,
+  PublicProfileSkeleton,
+  SpeaksColumn,
+  WorksWithColumn,
+  type NameSound,
+} from "./view";
+
+/** About is a line or two a colleague reads at a glance; the server refuses more. */
+export const ABOUT_MAX = 160;
+
+type FocusPart = "about" | "skills" | "languages";
+
+const fieldLabel = "text-label text-secondary";
+
+/**
+ * Profile › Public profile: the card on its stage, About and the person's clock, and the four columns; Edit turns the
+ * same page into fields, with the card as a live preview. One draft for the whole tab, saved with one Save.
+ */
+export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId }) => {
+  const t = useTranslations("publicProfile");
+  const tOrg = useTranslations("organization");
+  const tCommon = useTranslations("common");
+  const query = usePublicProfile(userId);
+  const profile = query.data;
+  const queryClient = useQueryClient();
+  const { mutate } = useSWRConfig();
+  const { userId: currentUserId } = useCurrentUser();
+  const company = useCompanyData().company?.name ?? null;
+  const settings = useUserSettings();
+  const light = settings.data?.homeHeader === "LIGHT";
+  const skillsFieldId = useSkillsFieldId();
+  const { setDirty: setGuardDirty } = useProfileEditGuard();
+
+  const [draft, setDraft] = React.useState<PublicProfileDraft | null>(null);
+  const [initial, setInitial] = React.useState<PublicProfileDraft | null>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
+  const [triedSave, setTriedSave] = React.useState(false);
+  const [serverLinkError, setServerLinkError] = React.useState<"linkedin" | "links" | null>(null);
+  const [focusPart, setFocusPart] = React.useState<FocusPart | null>(null);
+  const [isAskingDiscard, setIsAskingDiscard] = React.useState(false);
+  const [newSoundUrl, setNewSoundUrl] = React.useState<string | null>(null);
+
+  const isEditing = draft !== null && initial !== null;
+  const changes = React.useMemo<PublicProfilePart[]>(
+    () => (draft && initial ? changedParts(draft, initial) : []),
+    [draft, initial],
+  );
+  const changeCount = changes.length;
+
+  // A fresh recording plays from the browser until it is saved.
+  React.useEffect(() => {
+    if (draft?.recording.kind !== "new") {
+      setNewSoundUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(draft.recording.blob);
+    setNewSoundUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [draft?.recording]);
+
+  const saveRef = React.useRef<() => Promise<boolean>>(async () => true);
+  React.useEffect(() => {
+    setGuardDirty(changeCount > 0, () => saveRef.current());
+    return () => setGuardDirty(false);
+  }, [changeCount, setGuardDirty]);
+
+  React.useEffect(() => {
+    if (changeCount === 0) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [changeCount]);
+
+  const editable = React.useMemo(() => new Set(profile?.editable ?? []), [profile?.editable]);
+  const mayEdit = !!profile && !profile.inactive && editable.size > 0;
+  const isSelf = currentUserId === userId;
+
+  const startEditing = (focus: FocusPart | null = null) => {
+    if (!profile) return;
+    const loaded = draftOf(profile);
+    setInitial(loaded);
+    setDraft(loaded);
+    setTriedSave(false);
+    setServerLinkError(null);
+    setSaveError(null);
+    setFocusPart(focus);
+  };
+
+  const leaveEditing = () => {
+    setDraft(null);
+    setInitial(null);
+    setSaveError(null);
+    setTriedSave(false);
+    setServerLinkError(null);
+    setFocusPart(null);
+  };
+
+  const patch = (next: Partial<PublicProfileDraft>) => {
+    setDraft((d) => (d ? { ...d, ...next } : d));
+    setSaveError(null);
+  };
+
+  const linkedinBad = !!draft && !!draft.linkedin.trim() && !isLink(normalizeLinkedin(draft.linkedin));
+  const badLinks = draft ? draft.links.filter((r) => r.value.trim() && !isLink(normalizeLink(r.value))).map((r) => r.key) : [];
+
+  const save = async (): Promise<boolean> => {
+    if (!draft || !initial) return true;
+    setTriedSave(true);
+    setServerLinkError(null);
+    if (linkedinBad || badLinks.length > 0) return false;
+
+    setIsSaving(true);
+    setSaveError(null);
+    const fail = (result: ActionResult<unknown>) => {
+      setIsSaving(false);
+      const field = result.fieldErrors ? Object.keys(result.fieldErrors)[0] : undefined;
+      if (result.code === "PP00008" && (field === "linkedin" || field === "links")) {
+        setServerLinkError(field);
+        return false;
+      }
+      // The pill says it, beside Save, and the draft stays to be fixed.
+      setSaveError(result.errorMessage ?? null);
+      return false;
+    };
+
+    if (draft.recording.kind !== initial.recording.kind || draft.recording.kind === "new") {
+      const recording = draft.recording;
+      const result =
+        recording.kind === "new"
+          ? await uploadNameRecordingAction({
+              userId,
+              file: new File([recording.blob], "name", { type: recording.contentType }),
+              durationMs: recording.durationMs,
+            })
+          : recording.kind === "none"
+            ? await deleteNameRecordingAction({ userId })
+            : null;
+      if (result && result.status !== ActionStatus.SUCCESS) return fail(result);
+    }
+
+    const update = updateOf(draft, initial);
+    if (Object.keys(update).length > 0) {
+      const result = await updatePublicProfileAction({ userId, update });
+      if (result.status !== ActionStatus.SUCCESS) return fail(result);
+    }
+
+    await queryClient.invalidateQueries({ queryKey: publicProfileQueryKeys.person(userId) });
+    // The header shows the pronouns and the place too.
+    void mutate(`/api/users/${userId}`);
+    setIsSaving(false);
+    leaveEditing();
+    showSuccess(tOrg("profile.record.saved"));
+    return true;
+  };
+  saveRef.current = save;
+
+  const onCancel = () => {
+    if (changeCount > 0) setIsAskingDiscard(true);
+    else leaveEditing();
+  };
+
+  const hasError = query.isError;
+  if (hasError && query.error instanceof ForbiddenError) return <AccessDenied />;
+  if (hasError) {
+    return (
+      <div className="h-full overflow-y-auto">
+        <ErrorState
+          error={query.error}
+          title={t("page.loadFailed")}
+          message={t("page.loadFailedText")}
+          onRetry={() => void query.refetch()}
+        />
+      </div>
+    );
+  }
+  if (!profile) {
+    return (
+      <div className="h-full overflow-y-auto">
+        <PublicProfileSkeleton />
+      </div>
+    );
+  }
+
+  const inactive = !!profile.inactive;
+  const name = profile.displayName || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+
+  // The card reads the draft while editing: it is the preview of what Save will show.
+  const pronouns = draft ? draft.pronouns : profile.pronouns;
+  const linkedin = draft ? normalizeLinkedin(draft.linkedin) : profile.linkedin;
+  const links = draft ? draft.links.map((r) => r.value.trim()).filter(Boolean) : (profile.links ?? []);
+  const sound: NameSound | null = draft
+    ? draft.recording.kind === "new" && newSoundUrl
+      ? { src: newSoundUrl, durationMs: draft.recording.durationMs }
+      : draft.recording.kind === "kept" && profile.nameRecording
+        ? { src: recordingSrc(userId, query.dataUpdatedAt), durationMs: profile.nameRecording.durationMs }
+        : null
+    : profile.nameRecording
+      ? { src: recordingSrc(userId, query.dataUpdatedAt), durationMs: profile.nameRecording.durationMs }
+      : null;
+
+  const card = (
+    <BusinessCard
+      name={name}
+      pronouns={pronouns}
+      jobTitle={profile.jobTitle}
+      teams={(profile.teams ?? []).map((team) => team.name)}
+      email={profile.workEmail}
+      phone={profile.phone}
+      linkedin={linkedin}
+      links={links}
+      sound={sound}
+      light={light}
+    />
+  );
+
+  const place =
+    profile.basedIn?.nomad ? (
+      <DateItem icon={Globe02Icon} value={t("time.nomad")} sub={t("time.noFixedPlace")} large />
+    ) : profile.basedIn?.city && profile.timeZone ? (
+      <LocalTime
+        city={profile.basedIn.city}
+        timeZone={profile.timeZone}
+        minutesAheadOfReader={profile.minutesAheadOfReader}
+        workingHours={inactive ? null : profile.workingHours}
+      />
+    ) : null;
+
+  const ownEmpty = isSelf && mayEdit;
+
+  const viewRight = (
+    <>
+      {profile.about ? (
+        <p className="font-heading text-profile-about text-primary [overflow-wrap:anywhere]">{profile.about}</p>
+      ) : ownEmpty && editable.has("about") ? (
+        <div className="flex flex-col items-start gap-5">
+          <p className="font-heading text-profile-about text-tertiary">{t("page.emptyAbout")}</p>
+          <Button type="button" onClick={() => startEditing("about")}>
+            {t("page.fillIn")}
+          </Button>
+        </div>
+      ) : null}
+      {place && <div className={cn(profile.about && "mt-auto")}>{place}</div>}
+    </>
+  );
+
+  const pronounsText = draft ? (isPronouns(draft.pronouns) ? formatPronouns(tCommon, draft.pronouns) : draft.pronouns) : "";
+
+  const editRight = draft && (
+    <div className="record-fields flex flex-col gap-5">
+      {editable.has("about") && (
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="pp-about" className={fieldLabel}>
+              {t("edit.about")}
+            </label>
+            <span className="text-label font-normal text-tertiary">
+              {t("edit.aboutCount", { count: draft.about.length, max: ABOUT_MAX })}
+            </span>
+          </div>
+          <Textarea
+            id="pp-about"
+            autoFocus={focusPart === "about"}
+            value={draft.about}
+            maxLength={ABOUT_MAX}
+            rows={3}
+            onChange={(e) => patch({ about: e.target.value.slice(0, ABOUT_MAX) })}
+            className="min-h-24 resize-none"
+          />
+        </div>
+      )}
+      <div className="grid grid-cols-[140px_183px_minmax(0,229px)] items-start gap-4 @max-[1000px]/page:grid-cols-2">
+        {editable.has("pronouns") && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="pp-pronouns" className={fieldLabel}>
+              {t("edit.pronouns")}
+            </label>
+            <Input
+              id="pp-pronouns"
+              value={pronounsText}
+              maxLength={PRONOUNS_OWN_MAX}
+              placeholder={t("edit.pronounsPlaceholder")}
+              onChange={(e) => {
+                const text = e.target.value;
+                const code = PRONOUNS.find((p) => tCommon(PRONOUN_KEYS[p]) === text.trim());
+                patch({ pronouns: code ?? text });
+              }}
+            />
+          </div>
+        )}
+        {editable.has("basedIn") && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="pp-based-in" className={fieldLabel}>
+              {t("edit.basedIn")}
+            </label>
+            <CityPicker id="pp-based-in" value={draft.basedIn} onChange={(basedIn) => patch({ basedIn })} />
+          </div>
+        )}
+        {editable.has("nameRecording") && (
+          <div className="flex flex-col gap-1.5">
+            <span className={fieldLabel}>{t("edit.nameRecording")}</span>
+            <NameRecordingField
+              sound={sound}
+              onRecorded={(r) => patch({ recording: { kind: "new", ...r } })}
+              onRemove={() => patch({ recording: { kind: "none" } })}
+            />
+          </div>
+        )}
+      </div>
+      {(editable.has("linkedin") || editable.has("links")) && (
+        <div className="flex flex-col gap-1.5">
+          <span className={fieldLabel}>{t("edit.links")}</span>
+          <LinksEditor
+            linkedin={draft.linkedin}
+            links={draft.links}
+            onLinkedinChange={(value) => {
+              setServerLinkError(null);
+              patch({ linkedin: value });
+            }}
+            onLinksChange={(value) => {
+              setServerLinkError(null);
+              patch({ links: value });
+            }}
+            linkedinError={(triedSave && linkedinBad) || serverLinkError === "linkedin"}
+            badLinks={triedSave ? badLinks : serverLinkError === "links" ? draft.links.map((r) => r.key) : []}
+          />
+        </div>
+      )}
+    </div>
+  );
+
+  const worksWith = !inactive && (profile.worksWith?.length ?? 0) > 0 ? profile.worksWith! : null;
+  const skills = profile.skills ?? [];
+  const languages = profile.languages ?? [];
+  const showBirthday = !!profile.birthday;
+  const showDates = showBirthday || !!profile.hireDate;
+
+  const goodAt = draft && editable.has("skills") ? (
+    <SkillPicker
+      id="pp-skills"
+      value={draft.skills}
+      onChange={(value) => patch({ skills: value })}
+      canAddSkills={profile.canAddSkills}
+    />
+  ) : skills.length > 0 ? (
+    <GoodAtColumn skills={skills} skillsFieldId={skillsFieldId} />
+  ) : ownEmpty && editable.has("skills") ? (
+    <AddLink onClick={() => startEditing("skills")}>{t("page.addSkills")}</AddLink>
+  ) : null;
+
+  const speaks = draft && editable.has("languages") ? (
+    <LanguagesEditor value={draft.languages} onChange={(value) => patch({ languages: value })} />
+  ) : languages.length > 0 ? (
+    <SpeaksColumn languages={languages} />
+  ) : ownEmpty && editable.has("languages") ? (
+    <AddLink onClick={() => startEditing("languages")}>{t("page.addLanguages")}</AddLink>
+  ) : null;
+
+  const birthdaySwitch =
+    draft && isSelf && editable.has("showBirthday") ? (
+      <label className="flex items-center gap-2 pl-[52px] text-label font-normal text-secondary">
+        <Switch checked={draft.showBirthday} onCheckedChange={(on) => patch({ showBirthday: on })} />
+        {t("dates.showOnProfile")}
+      </label>
+    ) : null;
+
+  return (
+    <div className="relative h-full min-h-0">
+      <div className="relative h-full min-h-0 overflow-y-auto">
+        <div className="px-6 pt-6 pb-28">
+          <ProfileStage card={card} right={draft ? editRight : viewRight} />
+          <ProfileColumnsRow>
+            {worksWith && (
+              <ProfileColumn weight="narrow">
+                <ColumnHeading>{t("page.worksWith")}</ColumnHeading>
+                <WorksWithColumn teams={worksWith} />
+              </ProfileColumn>
+            )}
+            {goodAt && (
+              <ProfileColumn weight="wide">
+                <ColumnHeading>{t("page.goodAt")}</ColumnHeading>
+                <FocusOnMount active={focusPart === "skills"} selector="#pp-skills">
+                  {goodAt}
+                </FocusOnMount>
+              </ProfileColumn>
+            )}
+            {speaks && (
+              <ProfileColumn weight="narrow">
+                <ColumnHeading>{t("page.speaks")}</ColumnHeading>
+                <FocusOnMount active={focusPart === "languages"} selector="button">
+                  {speaks}
+                </FocusOnMount>
+              </ProfileColumn>
+            )}
+            {showDates && (
+              <ProfileColumn weight="narrow">
+                <ColumnHeading>{t("page.dates")}</ColumnHeading>
+                <DatesColumn
+                  birthday={profile.birthday}
+                  hireDate={profile.hireDate}
+                  terminationDate={profile.terminationDate}
+                  inactive={inactive}
+                  company={company}
+                  birthdaySlot={birthdaySwitch}
+                />
+              </ProfileColumn>
+            )}
+          </ProfileColumnsRow>
+        </div>
+      </div>
+
+      {mayEdit &&
+        (isEditing ? (
+          <ChangesPill
+            changeCount={changeCount}
+            isSaving={isSaving}
+            error={saveError}
+            onCancel={onCancel}
+            onSave={() => void save()}
+            label={t("page.editing")}
+          />
+        ) : (
+          <EditPill onClick={() => startEditing()} />
+        ))}
+
+      <ConfirmCancelModal
+        isOpen={isAskingDiscard}
+        title={tOrg("profile.record.discardTitle", { count: changeCount })}
+        description={tOrg("profile.record.discardText")}
+        cancelText={tCommon("actions.keepEditing")}
+        confirmText={tCommon("actions.discard")}
+        onCancelAction={() => setIsAskingDiscard(false)}
+        onConfirmAction={() => {
+          setIsAskingDiscard(false);
+          leaveEditing();
+        }}
+      />
+    </div>
+  );
+};
+
+/** Puts the caret in the part an "Add …" asked for, once Edit has drawn it. */
+const FocusOnMount: React.FC<{ active: boolean; selector: string; children: React.ReactNode }> = ({
+  active,
+  selector,
+  children,
+}) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (active) ref.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [active, selector]);
+  return <div ref={ref}>{children}</div>;
+};
+

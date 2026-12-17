@@ -4,6 +4,8 @@
  */
 export const SEARCH_KINDS = [
   "PEOPLE",
+  // A skill of the company's list: it opens People filtered by it.
+  "SKILL",
   "DEPARTMENT",
   "TEAM",
   "OFFICE",
@@ -29,6 +31,8 @@ export interface SearchItem {
   accountStatus?: string | null;
   /** The entity the hit's page sits under: a time-off policy's leave type. */
   parentId?: string | null;
+  /** How many people a skill counts that the reader may see. */
+  count?: number | null;
 }
 
 export interface SearchGroup {

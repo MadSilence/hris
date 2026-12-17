@@ -21,6 +21,7 @@ import { formatGender } from "@/models/user/gender";
 import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { displayName } from "@/models/user/personName";
+import { orderSkillsForCell, type SkillsFilter } from "./skillsColumn";
 
 /** The Name column — both names in one (there is no Last name column). */
 export const NAME_COLUMN = "sys:first_name";
@@ -109,9 +110,37 @@ export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
   );
 };
 
+/** The table's Skills filter, when one is on: its column draws the asked-for skills first. */
+export const PeopleSkillsFilterContext = React.createContext<SkillsFilter | null>(null);
+
+/**
+ * A person's skills on one line: the ones the filter asks for first, tinted, then the rest; what does not fit is cut,
+ * never counted as "+N".
+ */
+const SkillsCell: React.FC<{ value: unknown; matching: string[] }> = ({ value, matching }) => {
+  const chips = orderSkillsForCell(value, matching);
+  if (!chips.length) return null;
+  return (
+    <span className="flex min-w-0 items-center gap-1 overflow-hidden" title={chips.map((c) => c.label).join(", ")}>
+      {chips.map((chip, i) => (
+        <span
+          key={chip.id ?? i}
+          className={cn(
+            "inline-flex h-6 shrink-0 items-center rounded-pill px-[9px] text-hint font-medium whitespace-nowrap",
+            chip.matching ? "bg-accent-muted text-accent-text" : "border border-field text-primary",
+          )}
+        >
+          {chip.label}
+        </span>
+      ))}
+    </span>
+  );
+};
+
 /** One cell of a row, by its column. */
 export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta?: FieldMeta }> = ({ row, colId, meta }) => {
   const tCommon = useTranslations("common");
+  const skillsFilter = React.useContext(PeopleSkillsFilterContext);
   const dates = useShortDates();
   const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
 
@@ -180,6 +209,8 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return null;
     }
   }
+
+  if (skillsFilter && colId === skillsFilter.fieldId) return <SkillsCell value={row.custom?.[colId]} matching={skillsFilter.skillIds} />;
 
   if (!meta) return null;
   return <AttributeValue value={row.custom?.[colId]} type={meta.type} label={meta.label ?? colId} decScale={meta.decScale} />;

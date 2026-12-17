@@ -326,6 +326,8 @@
   --color-process-offboarding-icon: var(--process-offboarding-icon);
   --color-link-page-bg: var(--link-page-bg);
   --color-link-page-text: var(--link-page-text);
+  /* The public profile's stage: the company colour at 5 % on white. */
+  --color-profile-stage: color-mix(in srgb, var(--accent) 5%, var(--surface-card));
   --color-phase-day-one-bg: var(--phase-day-one-bg);
   --color-phase-day-one-text: var(--phase-day-one-text);
   --color-phase-last-day-bg: var(--phase-last-day-bg);
@@ -395,6 +397,15 @@
   /* The org chart's floating tools on its canvas (zoom, minimap, "Show the chart by") and its Edit mode bar. */
   --radius-canvas-tool: 12px;
   --radius-canvas-bar: 14px;
+  /* A record's section card (Personal info) and the icon tile in its header band. */
+  --radius-record: 24px;
+  --radius-record-tile: 12px;
+  /* Inside a record's card: the band of an ending employment, and the strip of a planned one. */
+  --radius-record-band: 16px;
+  --radius-record-strip: 14px;
+  /* The public profile: its stage, and the business card on it. */
+  --radius-profile-stage: 32px;
+  --radius-profile-card: 24px;
 
   /* Depth: level 0 … level 4 */
   --shadow-card: var(--shadow-0);
@@ -426,6 +437,11 @@
   --shadow-bar: 0 1px 2px rgba(11, 11, 12, 0.06), 0 4px 12px rgba(11, 11, 12, 0.06);
   /* A report card and the numbers plaque over Reports: softer than Home's widget. */
   --shadow-report: 0 1px 2px rgba(11, 11, 12, 0.05), 0 8px 24px rgba(11, 11, 12, 0.06);
+  /* The public profile's business card: a drop tinted with the company colour, an approved exception; softer on the light card. */
+  --shadow-profile-card: 0 34px 60px -22px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 8px 18px -8px color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow-profile-card-light: 0 28px 52px -26px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 2px 8px rgba(20, 20, 26, 0.05);
 
   /* Type. The sizes repeat tokens.json's `typography`; the families are set in the base layer. */
   --font-sans: var(--font-text);
@@ -598,6 +614,32 @@
   --text-task-title--font-weight: 600;
   --text-task-body: 15px;
   --text-task-body--line-height: 22px;
+  /* A record's section card (Personal info): the section's name, and its rows' labels and values. */
+  --text-record-title: 20px;
+  --text-record-title--line-height: 26px;
+  --text-record-title--font-weight: 600;
+  --text-record: 15px;
+  --text-record--line-height: 22px;
+  /* The public profile: the name on the card (smaller when long), About, a column's heading, the local time. Set the
+     family with `font-heading` for the first four. */
+  --text-profile-card-name: 34px;
+  --text-profile-card-name--line-height: 40px;
+  --text-profile-card-name--letter-spacing: -0.02em;
+  --text-profile-card-name--font-weight: 600;
+  --text-profile-card-name-long: 28px;
+  --text-profile-card-name-long--line-height: 34px;
+  --text-profile-card-name-long--letter-spacing: -0.02em;
+  --text-profile-card-name-long--font-weight: 600;
+  --text-profile-about: 24px;
+  --text-profile-about--line-height: 36px;
+  --text-profile-about--letter-spacing: -0.01em;
+  --text-profile-about--font-weight: 500;
+  --text-profile-heading: 16px;
+  --text-profile-heading--line-height: 22px;
+  --text-profile-heading--font-weight: 600;
+  --text-profile-time: 16px;
+  --text-profile-time--line-height: 24px;
+  --text-profile-time--font-weight: 500;
   --text-hub-stat: 36px;
   --text-hub-stat--line-height: 40px;
   --text-hub-stat--letter-spacing: -0.02em;
@@ -963,6 +1005,26 @@
 }
 @utility att-over {
   background-color: color-mix(in srgb, var(--accent) 50%, var(--surface-card));
+}
+/* A record's section header band: the company accent at 4 % on the card, so every company colour reads as a tint. */
+@utility record-band {
+  background-color: color-mix(in srgb, var(--accent) 4%, var(--surface-card));
+}
+/*
+ * A record's fields in Edit — Personal info and the Employment windows only: 40 high in the rows' 15/22 type instead
+ * of the form's 36, an exception the record screens were drawn with.
+ */
+@utility record-fields {
+  & .h-9 {
+    height: 40px;
+  }
+  & .min-h-9 {
+    min-height: 40px;
+  }
+  & :is(.h-9, .min-h-9, textarea) {
+    font-size: var(--text-record);
+    line-height: var(--text-record--line-height);
+  }
 }
 @utility att-missing {
   background-color: var(--surface-card);

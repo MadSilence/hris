@@ -35,6 +35,7 @@ jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: fields, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/organization/hooks/useDraftCount", () => ({ useDraftCount: () => ({ data: { count: 0 } }) }));
+jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => null }));
 jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite", () => ({
   usePeopleSearchInfinite: () => ({ items: [], isLoading: false, error: null, refetch: jest.fn(), fetchNextPage: jest.fn() }),
 }));

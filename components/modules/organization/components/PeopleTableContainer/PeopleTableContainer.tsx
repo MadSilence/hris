@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useIsDemo } from "@/components/modules/demo";
 import { SelectionBar } from "@/components/ui/SelectionBar";
-import { Download04Icon, File01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Download04Icon, File01Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { RequestManyDialog } from "@/components/modules/signing/components/RequestManyDialog";
@@ -21,6 +21,9 @@ import {
 } from "@/components/desact/dropdown-menu";
 
 import PeopleTable, { PeopleGrid, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import { PeopleSkillsFilterContext } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { skillsFilterOf, withSkillsColumn } from "@/components/modules/organization/components/PeopleTable/skillsColumn";
+import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
 import {
   PeopleGroupedRows,
@@ -207,21 +210,29 @@ const PeopleTableContainer: React.FC = () => {
   }, [fieldsData, visibleFields, nameLabel]);
 
   const visibleColumns = useMemo(() => columns.filter((c) => c.checked), [columns]);
+  const skillsFieldId = useSkillsFieldId(filters.length > 0);
+  const skillsFilter = useMemo(() => skillsFilterOf(filters, skillsFieldId), [filters, skillsFieldId]);
+  // Filtered by a skill, the table shows the Skills column after Team, so each row says why it is there.
+  const skillsColumn = useMemo<PeopleColumn | null>(() => {
+    if (!skillsFilter) return null;
+    const known = columns.find((c) => c.id === skillsFilter.fieldId);
+    return known ? { ...known, headerIcon: Idea01Icon } : null;
+  }, [skillsFilter, columns]);
   // Before the fields arrive the titles are the default columns', so the skeleton has its titles and bars.
   const shownColumns = useMemo<PeopleColumn[]>(
     () =>
       columns.length > 0
-        ? visibleColumns
+        ? withSkillsColumn(visibleColumns, skillsColumn)
         : DEFAULT_COLUMNS.map((id) => ({
             id,
             label: id === NAME_COLUMN_ID ? nameLabel : tAccess(SYSTEM_FIELD_KEYS[id as keyof typeof SYSTEM_FIELD_KEYS]),
             checked: true,
           })),
-    [columns.length, visibleColumns, nameLabel, tAccess],
+    [columns.length, visibleColumns, skillsColumn, nameLabel, tAccess],
   );
   const selectedAttrFields = useMemo(
-    () => visibleColumns.filter((c) => c.id.startsWith("attr:")).map((c) => c.id),
-    [visibleColumns],
+    () => shownColumns.filter((c) => c.id.startsWith("attr:")).map((c) => c.id),
+    [shownColumns],
   );
 
   // ── The search ──
@@ -622,6 +633,7 @@ const PeopleTableContainer: React.FC = () => {
 
       {/* Full width between the page's edges and down to its foot. */}
       <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
+        <PeopleSkillsFilterContext.Provider value={skillsFilter}>
         {grouping === null ? (
           <PeopleTable
             data={items}
@@ -668,6 +680,7 @@ const PeopleTableContainer: React.FC = () => {
             )}
           </PeopleGrid>
         )}
+        </PeopleSkillsFilterContext.Provider>
       </div>
 
       <BulkEditModal

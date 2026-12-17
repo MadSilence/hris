@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
+  UserRemove01Icon,
   CheckListIcon,
   File01Icon,
   FlashIcon,
@@ -45,6 +46,7 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   REVIEW: CheckListIcon,
   AUTOMATION: FlashIcon,
   RETENTION: LockKeyIcon,
+  SET_INACTIVE: UserRemove01Icon,
 };
 
 /** Where a task comes from in words; null for a hand-made task. */

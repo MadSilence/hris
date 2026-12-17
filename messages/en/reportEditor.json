@@ -100,7 +100,6 @@
     "early_leavers": "Early leavers",
     "leavers": "Leavers",
     "turnover_rate": "Turnover rate",
-    "regrettable_turnover_rate": "Regrettable turnover rate",
     "absence_days": "Absence days",
     "absence_hours": "Absence hours",
     "absence_rate": "Absence rate",
@@ -162,7 +161,6 @@
     "gender": "Gender",
     "eachPerson": "Each person",
     "reasonForLeaving": "Reason for leaving",
-    "regrettable": "Regrettable or not",
     "whoDoesIt": "Who does it"
   },
   "time": {

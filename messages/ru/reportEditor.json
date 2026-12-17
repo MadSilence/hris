@@ -100,7 +100,6 @@
     "early_leavers": "Ранние уходы",
     "leavers": "Уволившиеся",
     "turnover_rate": "Текучесть",
-    "regrettable_turnover_rate": "Нежелательная текучесть",
     "absence_days": "Дни отсутствия",
     "absence_hours": "Часы отсутствия",
     "absence_rate": "Доля отсутствий",
@@ -162,7 +161,6 @@
     "gender": "Пол",
     "eachPerson": "Каждый человек",
     "reasonForLeaving": "Причина ухода",
-    "regrettable": "Нежелательный уход или нет",
     "whoDoesIt": "Кто выполняет"
   },
   "time": {

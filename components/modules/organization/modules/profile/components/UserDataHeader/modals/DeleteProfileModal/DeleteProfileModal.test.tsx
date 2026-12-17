@@ -24,15 +24,15 @@ const open = (onTerminateInstead: (() => void) | null) =>
   );
 
 describe("DeleteProfileModal", () => {
-  it("points at Terminate while Terminate is on offer", () => {
+  it("points at End employment while it is on offer", () => {
     open(jest.fn());
-    expect(screen.getByText(/terminate the employment instead/i)).toBeInTheDocument();
+    expect(screen.getByText(/end the employment instead/i)).toBeInTheDocument();
   });
 
-  // An already terminated person has no Terminate button to point at.
-  it("does not advise terminating a person who is already terminated", () => {
+  // A person whose employment has ended has no End employment to point at.
+  it("does not advise ending an employment that has ended", () => {
     open(null);
-    expect(screen.queryByText(/terminate the employment instead/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/end the employment instead/i)).not.toBeInTheDocument();
     expect(screen.getByText(/cannot be undone/i)).toBeInTheDocument();
   });
 });

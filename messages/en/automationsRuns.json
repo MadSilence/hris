@@ -161,7 +161,8 @@
       "missingPlaceholders": "No value for: {fields}",
       "signsAlone": "{name} signs",
       "signsFirst": "{first} signs first, then {then}",
-      "toSign": "{what}. {days, plural, one {# day} other {# days}} to sign."
+      "toSign": "{what}. {days, plural, one {# day} other {# days}} to sign.",
+      "wouldSetInactive": "Would set the person to inactive"
     },
     "sendToMe": "Send it to me",
     "sent": "Sent to you",

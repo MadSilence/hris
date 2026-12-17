@@ -83,7 +83,10 @@ export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }
 
   const { birthdays, anniversaries, joiners } = pickCelebrations(query.data?.items ?? [], flags, today);
   // "Today · {team}"; a person in no team, or a reader who may not see teams, reads "Today".
-  const todayLine = (c: Celebration) => (c.teamName ? t("home.todayTeam", { team: c.teamName }) : t("home.today"));
+  const todayLine = (c: Celebration) => {
+    const team = c.teamNames?.length ? c.teamNames.join(", ") : c.teamName;
+    return team ? t("home.todayTeam", { team }) : t("home.today");
+  };
   if (birthdays.length + anniversaries.length + joiners.length === 0) return null;
   const firstNames = joiners.map((j) => givenName(j) || nameOf(j));
   const tiles = birthdays.length + anniversaries.length + (joiners.length > 0 ? 1 : 0);

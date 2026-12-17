@@ -61,7 +61,8 @@
     "APPROVAL": "Approval",
     "REVIEW": "Review",
     "AUTOMATION": "Flow",
-    "RETENTION": "Data and privacy"
+    "RETENTION": "Data and privacy",
+    "SET_INACTIVE": "End of employment"
   },
   "completed": {
     "title": "Completed",

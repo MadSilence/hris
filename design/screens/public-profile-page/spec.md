@@ -1,5 +1,5 @@
 ---
-status: ready
+status: building
 screen: public-profile-page
 owner: Ulia
 updated: 2026-12-16

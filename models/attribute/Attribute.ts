@@ -1,6 +1,7 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { AttributeOption } from "@/models/attribute/AttributeOption";
 import { AttributeOptionUpsert } from "@/models/attribute/AttributeOptionUpsert";
+import type { AttributeKey } from "@/models/attribute/systemKeys";
 
 export type Attribute = {
   createdAt: string,
@@ -18,6 +19,8 @@ export type Attribute = {
   dateHideYear: boolean | null,
   isSystem: boolean,
   isUnique: boolean,
+  /** A field seeded into one of noddo's sections; null on a company's own. */
+  systemKey?: AttributeKey | null,
   /** Sensitive: no auto-granted access on create; masked for viewers without access. */
   sensitive?: boolean,
   options?: AttributeOption[],

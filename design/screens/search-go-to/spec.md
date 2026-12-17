@@ -1,5 +1,5 @@
 ---
-status: ready
+status: building
 screen: search-go-to
 owner: Ulia
 updated: 2026-12-16

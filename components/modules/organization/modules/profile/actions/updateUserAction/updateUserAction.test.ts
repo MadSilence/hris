@@ -53,6 +53,16 @@ describe("updateUserAction", () => {
     });
   });
 
+  it("sends the department, every team and the employment type as they are", async () => {
+    await updateUserAction({ userId: "user-1", departmentId: "d-1", teamIds: ["t-1", "t-2"], employmentType: "PART_TIME" });
+
+    expect(hrisApiUsersService.patchUser).toHaveBeenCalledWith("user-1", {
+      departmentId: "d-1",
+      teamIds: ["t-1", "t-2"],
+      employmentType: "PART_TIME",
+    });
+  });
+
   it("does not send an empty attributes map", async () => {
     await updateUserAction({ userId: "user-1", lastName: "Byron", attributes: {} });
 

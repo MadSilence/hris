@@ -41,7 +41,8 @@
     "UNASSIGN": "Assign or unassign",
     "GRANT_TIME_OFF_POLICY": "Grant a time-off policy",
     "WAIT_UNTIL": "Wait until",
-    "SPLIT": "Split by a condition"
+    "SPLIT": "Split by a condition",
+    "SET_INACTIVE": "Set the person to inactive"
   },
   "stepGroup": {
     "ask": "Ask people",

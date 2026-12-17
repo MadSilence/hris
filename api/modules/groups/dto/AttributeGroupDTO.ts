@@ -1,10 +1,12 @@
 import { AttributeDTO } from "@/api/modules/attributes/dto";
+import type { AttributeGroupKey } from "@/models/attribute";
 
 export type AttributeGroupDTO = {
   id: string;
   name: string;
   description?: string | null;
   isSystem: boolean;
+  systemKey?: AttributeGroupKey | null;
   sortOrder: number;
   createdAt: string;
   createdBy: string;

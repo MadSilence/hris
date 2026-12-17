@@ -36,6 +36,7 @@ import {
 import { isActiveStatus } from "@/models/user/status";
 import type { SearchGroup, SearchItem, SearchKind } from "@/models/search";
 import { NodRing } from "@/components/desact/nod";
+import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 
 const DEBOUNCE_MS = 200;
 
@@ -66,6 +67,8 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
 
   const debounced = useDebouncedValue(term, DEBOUNCE_MS);
   const search = useGlobalSearch(debounced, expanded);
+  // A skill opens People filtered by the Skills field, so the field is looked up as soon as the window opens.
+  const skillsFieldId = useSkillsFieldId(open);
 
   const allPages = useMemo(
     () =>
@@ -112,7 +115,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
     return (
       <CommandGroup key={group.kind} heading={t(SEARCH_KIND_LABELS[group.kind])}>
         {group.items.map((item) => {
-          const href = searchItemHref(group.kind, item);
+          const href = searchItemHref(group.kind, item, { skillsFieldId });
           // A hit with nowhere to open is not listed greyed out: it is not listed (NEVER-DISABLED).
           if (!href) return null;
           return (
@@ -121,7 +124,13 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
               value={`${group.kind}:${item.id}`}
               onSelect={() => go(href)}
             >
-              {group.kind === "PEOPLE" ? <PersonHit item={item}/> : <EntityHit item={item}/>}
+              {group.kind === "PEOPLE" ? (
+                <PersonHit item={item}/>
+              ) : group.kind === "SKILL" ? (
+                <EntityHit item={{ ...item, subtitle: item.count == null ? null : t("skillPeople", { count: item.count }) }}/>
+              ) : (
+                <EntityHit item={item}/>
+              )}
             </CommandItem>
           );
         })}
@@ -152,7 +161,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
       <CommandGroup heading={heading}>
         {visiblePages.map((page) => (
           <CommandItem key={page.href} value={`page:${page.href}`} onSelect={() => go(page.href)}>
-            <Icon icon={FileTextIcon} aria-hidden />
+            <Icon icon={page.icon ?? FileTextIcon} aria-hidden />
             <span className="truncate">{page.label}</span>
             {page.section ? (
               <span className="ml-auto truncate text-hint text-tertiary">{page.section}</span>

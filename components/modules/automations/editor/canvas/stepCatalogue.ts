@@ -8,7 +8,7 @@ import type { AutomationStepType } from "@/models/automations";
 export const STEP_GROUPS: { key: "ask" | "tell" | "change" | "flow"; types: AutomationStepType[] }[] = [
   { key: "ask", types: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT", "SEND_FORM"] },
   { key: "tell", types: ["NOTIFY", "SEND_EMAIL"] },
-  { key: "change", types: ["ASSIGN", "GRANT_TIME_OFF_POLICY"] },
+  { key: "change", types: ["ASSIGN", "GRANT_TIME_OFF_POLICY", "SET_INACTIVE"] },
   { key: "flow", types: ["WAIT_UNTIL", "SPLIT"] },
 ];
 

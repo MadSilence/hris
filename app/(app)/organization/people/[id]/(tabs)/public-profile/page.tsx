@@ -1,5 +1,13 @@
-import { ProfileComingSoonTab } from "@/components/modules/organization/modules/profile/components/ProfileComingSoonTab";
+"use client";
+
+import { useParams } from "next/navigation";
+import { PublicProfileContainer } from "@/components/modules/publicProfile";
 
 export default function PublicProfileTabPage() {
-  return <ProfileComingSoonTab tab="publicProfile"/>;
+  const { id } = useParams<{ id: string }>();
+  return (
+    <div className="h-full min-h-0">
+      <PublicProfileContainer userId={id} />
+    </div>
+  );
 }

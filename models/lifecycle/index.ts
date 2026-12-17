@@ -64,7 +64,8 @@ export type TaskSource =
   | "APPROVAL"
   | "REVIEW"
   | "AUTOMATION"
-  | "RETENTION";
+  | "RETENTION"
+  | "SET_INACTIVE";
 
 /**
  * A file (uploaded to `/lifecycle/files`), a link, or a handbook page HR attaches to a task for whoever does it. A page

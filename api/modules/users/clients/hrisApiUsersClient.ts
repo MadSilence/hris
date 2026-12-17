@@ -11,17 +11,16 @@ import type { PeopleExportRequest } from "@/models/user/peopleExport";
 
 export type TerminationReason = "VOLUNTARY" | "INVOLUNTARY" | "END_OF_CONTRACT";
 
+/** End employment. Only the last day is needed; nothing changes for the person until it has passed. */
 export type TerminatePayload = {
-  lastWorkingDay?: string | null;
-  reason?: TerminationReason | null;
-  rehireEligible?: boolean | null;
-  /** Whether the company is sorry to lose them — the regrettable split of turnover in reports. */
-  regrettable?: boolean | null;
-  note?: string | null;
-  /** Whom the leaver's decisions go to, per group; a null group goes to its default. */
-  reassign?: LeaverReassignment | null;
-  /** The walk-out: sign-in ends now; the other effects keep their date. */
-  endAccessNow?: boolean | null;
+  lastWorkingDay: string;
+  noticeGivenOn: string | null;
+  type: TerminationReason | null;
+  canBeRehired: boolean | null;
+  /** Free text: why the person leaves. */
+  reason: string | null;
+  /** Whom the leaver's work goes to on the last day, per group; null for a group is the direct manager. */
+  reassign: LeaverReassignment | null;
 };
 
 /** Whom each group of a leaver's decisions goes to (`LeaverDecisionsDTOs.LeaverReassignment`). */
@@ -30,6 +29,11 @@ export type LeaverReassignment = {
   tasksTo: string | null;
   policiesTo: string | null;
   processesTo: string | null;
+  /** "Keep with {name}": the group stays with the leaver and nothing moves. */
+  keepRequests: boolean;
+  keepTasks: boolean;
+  keepPolicies: boolean;
+  keepProcesses: boolean;
 };
 
 type Ref = { id: string; name: string | null };
@@ -145,6 +149,12 @@ export type PatchUserPayload = UpdateUserPayload & {
   jobId?: string;
   officeId?: string;
   legalEntityId?: string;
+  /** Required on the profile: never cleared from here. */
+  departmentId?: string;
+  /** The teams the person is in afterwards, all of them; an empty list is refused while they are in one. */
+  teamIds?: string[];
+  /** One of `EMPLOYMENT_TYPES`; never cleared from here. */
+  employmentType?: string;
   clear?: PatchUserClearable[];
   /** Custom attribute values by attribute id. */
   attributes?: Record<string, unknown>;

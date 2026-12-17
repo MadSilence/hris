@@ -1,21 +1,54 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import type { Employment } from "@/models/user/Employment";
+import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSWRConfig } from "swr";
+import type { CurrentEmployment, Employment } from "@/models/user/Employment";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { userScheduledChangesQueryKey } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 
 export const USER_EMPLOYMENTS_QUERY_KEY = "USER_EMPLOYMENTS";
+export const CURRENT_EMPLOYMENT_QUERY_KEY = "CURRENT_EMPLOYMENT";
 
-/**
- * A person's earlier employments, newest first. `hireDate` is in the key: a re-hire moves it and archives the
- * employment that ended, and the re-hire knows nothing about this query.
- */
-export const useUserEmployments = (userId: string, hireDate?: string | null) => {
+/** A person's earlier employments, newest first. Read when the card lists them. */
+export const useUserEmployments = (userId: string, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
 
   return useQuery<Employment[]>({
-    queryKey: [USER_EMPLOYMENTS_QUERY_KEY, userId, hireDate ?? null],
+    queryKey: [USER_EMPLOYMENTS_QUERY_KEY, userId],
     queryFn: () => internalApiClient.get<Employment[]>(`/users/${userId}/employments`),
+    enabled: Boolean(userId) && enabled,
+  });
+};
+
+/** The Employment card's head: since when, ended or not, how many earlier, and the planned employment. */
+export const useCurrentEmployment = (userId: string) => {
+  const { internalApiClient } = useAppDataContext();
+
+  return useQuery<CurrentEmployment>({
+    queryKey: [CURRENT_EMPLOYMENT_QUERY_KEY, userId],
+    queryFn: () => internalApiClient.get<CurrentEmployment>(`/users/${userId}/employment`),
     enabled: Boolean(userId),
   });
+};
+
+/**
+ * After anything that changes an employment: the card's head, the earlier list, the pending changes the header and
+ * the fields read, and the person, whose job and dates the card draws.
+ */
+export const useInvalidateEmployment = () => {
+  const queryClient = useQueryClient();
+  // The person lives in the profile's own SWR cache, so this provider's `mutate`.
+  const { mutate } = useSWRConfig();
+  return useCallback(
+    async (userId: string) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [CURRENT_EMPLOYMENT_QUERY_KEY, userId] }),
+        queryClient.invalidateQueries({ queryKey: [USER_EMPLOYMENTS_QUERY_KEY, userId] }),
+        queryClient.invalidateQueries({ queryKey: userScheduledChangesQueryKey(userId) }),
+        mutate(`/api/users/${userId}`),
+      ]);
+    },
+    [queryClient, mutate],
+  );
 };

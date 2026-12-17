@@ -1,4 +1,12 @@
 /**
+ * The hours a person is expected to work: `MONDAY` … `SUNDAY` in week order, the week's minutes, and whether it is the
+ * company's own week rather than a schedule of theirs.
+ */
+export type WorkScheduleSummary = { workingDays: string[]; weeklyMinutes: number; companyDefault: boolean };
+
+export type LoginMethod = "PASSWORD" | "GOOGLE" | "MICROSOFT" | "SSO";
+
+/**
  * A person as the API returns them.
  *
  * **A missing field means "withheld", not "empty".** The server leaves out what this caller may not read on this
@@ -55,9 +63,25 @@ export type User = {
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;
+  /** `IN_PROGRESS` up to the probation end, `PASSED` after it; set by noddo, never typed. Profile only. */
+  probationStatus?: "IN_PROGRESS" | "PASSED" | null;
+  /** The hours expected today, from the person's schedule or the company's week. Profile only. */
+  workSchedule?: WorkScheduleSummary | null;
+  /** The day the salary in force began; absent for a reader who may not see this person's salary. Profile only. */
+  lastSalaryReview?: string | null;
+  /** How the person signs in; for the person and whoever may manage their account. Profile only. */
+  loginMethods?: LoginMethod[] | null;
   /** `sys:contract_end` — the last day of a fixed-term contract; absent for an open-ended one. */
   contractEnd?: string | null;
   terminationDate?: string | null;
+  /** How the leaving is typed: VOLUNTARY / INVOLUNTARY / END_OF_CONTRACT. With the termination date's access. */
+  terminationReason?: string | null;
+  /** The leaving's reason, in the leaver's manager's words. */
+  terminationNote?: string | null;
+  rehireEligible?: boolean | null;
+  noticeGivenOn?: string | null;
+  /** The last day has passed: "No current employment", while the status may still be Active. */
+  employmentEnded?: boolean | null;
   /** `sys:date_of_birth` — the whole date, to whoever may see the field. */
   dateOfBirth?: string | null;
   /** `sys:preferred_name` — what the person goes by. Stored and edited; nothing shows it in place of the name yet. */

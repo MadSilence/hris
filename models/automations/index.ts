@@ -34,7 +34,8 @@ export type AutomationStepType =
   | "SPLIT"
   | "SIGN_DOCUMENT"
   | "SEND_FORM"
-  | "SEND_SURVEY";
+  | "SEND_SURVEY"
+  | "SET_INACTIVE";
 export type AutomationLatePolicy = "RUN_LATE" | "SKIP";
 export type AutomationRunStatus = "SCHEDULED" | "IN_PROGRESS" | "WAITING" | "DONE" | "SKIPPED" | "FAILED" | "CANCELLED";
 export type AutomationStepStatus = "SCHEDULED" | "DONE" | "SKIPPED" | "FAILED" | "CANCELLED" | "STOPPED" | "WAITING";
@@ -360,6 +361,7 @@ export type TestRunOutcome =
   | "WOULD_ASSIGN"
   | "WOULD_WAIT"
   | "WOULD_SEND_FOR_SIGNATURE"
+  | "WOULD_SET_INACTIVE"
   | "DECIDED"
   | "PATH"
   | "SKIPPED_PATH"

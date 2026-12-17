@@ -17,6 +17,8 @@ import type {
   SalaryPagePersonDTO,
   SalaryPageQuery,
   PayPeriodQuery,
+  OvertimeTerms,
+  PersonOvertime,
 } from "@/models/salary";
 
 /** The Pay period tab as the backend answers it: a row is `{person, pay}` (the service flattens it). */
@@ -35,6 +37,9 @@ const yearQuery = (year: number | null | undefined) => (year === null || year ==
 /** The salary module's backend URLs (`/users/{id}/salary/**`, `/salary/**`), one method per endpoint. No logic. */
 export class HrisApiSalaryClient {
   overview = (userId: string) => hrisApiClient.get<SalaryOverviewDTO>(`/users/${userId}/salary`);
+  overtime = (userId: string) => hrisApiClient.get<PersonOvertime>(`/users/${userId}/overtime`);
+  updateOvertime = (userId: string, terms: OvertimeTerms) =>
+    hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, body(terms));
   changes = (userId: string, year?: number | null) =>
     hrisApiClient.get<SalaryChangesDTO>(`/users/${userId}/salary/changes${yearQuery(year)}`);
   payPeriods = (userId: string, year?: number | null) =>

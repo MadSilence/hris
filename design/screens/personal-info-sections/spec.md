@@ -1,5 +1,5 @@
 ---
-status: ready
+status: building
 screen: personal-info-sections
 owner: Ulia
 updated: 2026-12-16

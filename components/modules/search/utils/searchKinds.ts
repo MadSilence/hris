@@ -1,9 +1,11 @@
+import { peopleBySkillHref } from "@/components/modules/publicProfile/lib";
 import { postHref } from "@/lib/navigation/postLink";
 import type { SearchItem, SearchKind } from "@/models/search";
 
 /** Group headings, sentence case — keys of the `search` catalogue. */
 export const SEARCH_KIND_LABELS = {
   PEOPLE: "kinds.people",
+  SKILL: "kinds.skills",
   DEPARTMENT: "kinds.departments",
   TEAM: "kinds.teams",
   OFFICE: "kinds.offices",
@@ -19,10 +21,16 @@ export const SEARCH_KIND_LABELS = {
  * Where a hit opens. Departments, teams and jobs have no page of their own — they open on their
  * canvas or catalogue, where the reader finds them again by name.
  */
-export const searchItemHref = (kind: SearchKind, item: SearchItem): string | null => {
+export const searchItemHref = (
+  kind: SearchKind,
+  item: SearchItem,
+  context?: { skillsFieldId?: string | null },
+): string | null => {
   switch (kind) {
     case "PEOPLE":
       return `/organization/people/${item.id}/personal`;
+    case "SKILL":
+      return context?.skillsFieldId ? peopleBySkillHref(context.skillsFieldId, item.id) : null;
     case "DEPARTMENT":
       return "/settings/general/departments";
     case "TEAM":

@@ -5,7 +5,7 @@ import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import type { PayPeriodsDTO, SalaryChangesDTO, SalaryOverviewDTO } from "@/models/salary";
+import type { PayPeriodsDTO, PersonOvertime, SalaryChangesDTO, SalaryOverviewDTO } from "@/models/salary";
 import {
   createSalaryChangeAction,
   createSalaryExtraAction,
@@ -25,6 +25,7 @@ export const salaryQueryKeys = {
   overview: (userId: string) => ["SALARY", "PERSON", userId, "OVERVIEW"] as const,
   changes: (userId: string, year: number | null) => ["SALARY", "PERSON", userId, "CHANGES", year] as const,
   payPeriods: (userId: string, year: number | null) => ["SALARY", "PERSON", userId, "PAY_PERIODS", year] as const,
+  overtime: (userId: string) => ["SALARY", "PERSON", userId, "OVERTIME"] as const,
   page: ["SALARY", "PAGE"] as const,
 };
 
@@ -58,6 +59,16 @@ export const usePayPeriods = (userId: string, year: number | null, enabled = tru
     queryFn: () => internalApiClient.get<PayPeriodsDTO>(`/users/${userId}/salary/pay-periods${yearQuery(year)}`),
     enabled,
     placeholderData: keepPreviousData,
+  });
+};
+
+/** How the person's overtime is given back; read only where the reader may see their pay. */
+export const usePersonOvertime = (userId: string, enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<PersonOvertime>({
+    queryKey: salaryQueryKeys.overtime(userId),
+    queryFn: () => internalApiClient.get<PersonOvertime>(`/users/${userId}/overtime`),
+    enabled: enabled && Boolean(userId),
   });
 };
 

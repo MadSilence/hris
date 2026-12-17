@@ -554,6 +554,8 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
               : t("test.outcome.wouldAssign", { target: step.title });
         case "WOULD_WAIT":
           return t("test.outcome.wouldWait");
+        case "WOULD_SET_INACTIVE":
+          return t("test.outcome.wouldSetInactive");
         case "WOULD_SEND_FOR_SIGNATURE": {
           // "Employment contract — Lena Kowalska signs first, then Marta Nowak. 30 days to sign."
           const days = step.detail != null && step.detail !== "" ? Number(step.detail) : null;

@@ -8,6 +8,7 @@ export interface SearchItemDTO {
   status: string | null;
   accountStatus: string | null;
   parentId: string | null;
+  count?: number | null;
 }
 
 export interface SearchGroupDTO {

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: building
 screen: profile-header-teams
 owner: Ulia
 updated: 2026-12-16

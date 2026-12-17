@@ -162,7 +162,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const top = allTopItems.filter((item) => filterItem(item) && !(attendanceOff && item.href === "/attendance"));
   const bottom = allBottomItems.filter(filterItem);
   // The window's "Go to" list starts from what the sidebar already offers this reader.
-  const appPages: SearchPage[] = top.map((item) => ({ label: item.label, href: item.href }));
+  const appPages: SearchPage[] = top.map((item) => ({ label: item.label, href: item.href, icon: item.icon }));
 
   const profile = useMemo(() => {
     const fullName = user

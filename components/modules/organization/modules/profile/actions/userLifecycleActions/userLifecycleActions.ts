@@ -71,7 +71,7 @@ export async function unlockUserAction(submission: { userId: string }): Promise<
   }
 }
 
-/** *Set to inactive*: archives without a termination — a person who never worked, or was added by mistake. */
+/** *Set to inactive*: the person can no longer sign in, and leaves the active lists. */
 export async function setInactiveAction(submission: { userId: string }): Promise<ActionResult<void>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.setInactive(submission.userId) };
@@ -104,17 +104,20 @@ export type LifecycleActionOutput = {
   errorMessage?: string;
 };
 
-export const terminateUserAction = async (
-  submission: { userId: string } & TerminatePayload
-): Promise<LifecycleActionOutput> => {
+/**
+ * End employment: the last day and how the leaving is typed. Sent again with a last day still ahead, it changes the
+ * ending in place. `fieldErrors.lastWorkingDay` without a date.
+ */
+export async function terminateUserAction(
+  submission: { userId: string } & TerminatePayload,
+): Promise<ActionResult<void>> {
   try {
     const { userId, ...payload } = submission;
-    await hrisApiUsersService.terminate(userId, payload);
-    return { status: ActionStatus.SUCCESS };
+    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.terminate(userId, payload) };
   } catch (error) {
-    return toActionError(error, "userLifecycleActions");
+    return toActionError(error, "terminateUserAction");
   }
-};
+}
 
 export const changeUserStatusAction = async (
   submission: { userId: string; status: string }

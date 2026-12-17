@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  UserRemove01Icon,
   ArrowDataTransferHorizontalIcon,
   Award01Icon,
   BeachIcon,
@@ -135,6 +136,7 @@ export const STEP_TYPE_ICONS: Record<AutomationStepType, IconSvgElement> = {
   SIGN_DOCUMENT: SignatureIcon,
   SEND_FORM: Task01Icon,
   SEND_SURVEY: File01Icon,
+  SET_INACTIVE: UserRemove01Icon,
 };
 
 /** An automation's icon: its own code, else its trigger's. Decoration — the name beside it says what it is. */

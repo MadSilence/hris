@@ -1,6 +1,7 @@
 {
   "kinds": {
     "people": "People",
+    "skills": "Skills",
     "departments": "Departments",
     "teams": "Teams",
     "offices": "Offices",
@@ -18,8 +19,9 @@
   },
   "dialog": {
     "title": "Search",
-    "description": "Search people, teams, offices, jobs, policies and pages.",
+    "description": "Search people, skills, teams, offices, jobs, policies and pages.",
     "searching": "Searching…",
     "noResultsHint": "Try a different name."
-  }
+  },
+  "skillPeople": "{count, plural, one {# person} other {# people}}"
 }

@@ -1,28 +1,44 @@
 import { Skeleton } from "@/components/desact/skeleton";
 
-/** The section list and the first field cards, in the grid the loaded profile uses, so nothing jumps when it lands. */
-export const PersonalInfoSkeleton = () => (
-  <div className="grid h-full min-h-0 w-full grid-cols-1 gap-7 bg-page lg:grid-cols-[260px_1fr]" aria-hidden>
-    <div className="hidden space-y-2 lg:block">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <Skeleton key={index} className="h-8 w-full rounded-control" />
-      ))}
-    </div>
+/** Label and value widths of the placeholder rows, uneven as real ones are. */
+const ROWS: [string, string][] = [
+  ["w-[140px]", "w-[120px]"],
+  ["w-[130px]", "w-[180px]"],
+  ["w-[110px]", "w-[90px]"],
+  ["w-[130px]", "w-[110px]"],
+  ["w-[100px]", "w-[80px]"],
+  ["w-[120px]", "w-[170px]"],
+  ["w-[120px]", "w-[100px]"],
+  ["w-[150px]", "w-[130px]"],
+];
 
-    <div className="space-y-6">
-      {Array.from({ length: 2 }).map((_, card) => (
-        <div key={card} className="space-y-5 rounded-card border border-divider p-6">
-          <Skeleton className="h-5 w-40" />
-          <div className="grid gap-5 md:grid-cols-2">
-            {Array.from({ length: 6 }).map((_, field) => (
-              <div key={field} className="space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-5 w-full" />
-              </div>
-            ))}
+/** The section cards and the contents in the places the loaded tab puts them, so nothing jumps when it lands. No Edit. */
+export const PersonalInfoSkeleton = () => (
+  <div className="h-full min-h-0 overflow-hidden" aria-hidden>
+    <div className="mx-auto flex w-full max-w-[1004px] items-start justify-center gap-16 @max-[1300px]/page:max-w-[900px] @max-[1300px]/page:gap-10 @max-[1100px]/page:max-w-[860px]">
+      <div className="flex min-w-0 max-w-[740px] flex-1 flex-col gap-6 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]">
+        {[0, 1].map((card) => (
+          <div key={card} className="overflow-hidden rounded-record border border-divider bg-card shadow-raised">
+            <div className="record-band flex min-h-[68px] items-center gap-3 px-7 py-4">
+              <Skeleton className="size-9 rounded-record-tile" />
+              <Skeleton className="h-[18px] w-[150px]" />
+            </div>
+            <div className="px-7 pb-3.5 pt-3">
+              {ROWS.map(([label, value], row) => (
+                <div key={row} className="grid min-h-11 grid-cols-[210px_minmax(0,1fr)] items-center gap-4">
+                  <Skeleton className={`h-3.5 ${label}`} />
+                  <Skeleton className={`h-3.5 ${value}`} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="w-[200px] shrink-0 @max-[1300px]/page:w-[180px] space-y-3 border-l-2 border-divider py-2 pl-4 @max-[900px]/page:hidden">
+        {[0, 1, 2, 3, 4, 5, 6].map((link) => (
+          <Skeleton key={link} className="h-3.5 w-[110px]" />
+        ))}
+      </div>
     </div>
   </div>
 );

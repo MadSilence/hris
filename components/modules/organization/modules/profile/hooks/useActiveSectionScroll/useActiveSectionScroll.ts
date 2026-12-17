@@ -1,14 +1,15 @@
 "use client";
 
-import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Options = {
-  containerRef: RefObject<HTMLElement | null>;
+  /** The scrolling element itself, not a ref: it mounts after the sections are known, and the listener has to follow. */
+  container: HTMLElement | null;
   sectionIds: string[];
   offsetTop?: number;
 };
 
-export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8 }: Options) {
+export function useActiveSectionScroll({ container, sectionIds, offsetTop = 8 }: Options) {
   const [activeId, setActiveId] = useState<string | null>(sectionIds[0] ?? null);
   const sectionsRef = useRef<Record<string, HTMLElement | null>>({});
   const rafRef = useRef<number | null>(null);
@@ -21,7 +22,6 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
 
   const scrollToId = useCallback(
     (id: string) => {
-      const container = containerRef.current;
       const node = sectionsRef.current[id];
       if (!container || !node) return;
 
@@ -29,13 +29,12 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
       container.scrollTo({ top: node.offsetTop - offsetTop, behavior: "smooth" });
       setActiveId(id);
     },
-    [containerRef, offsetTop],
+    [container, offsetTop],
   );
 
   const key = sectionIds.join("|");
 
   useEffect(() => {
-    const container = containerRef.current;
     if (!container) return;
 
     const onScroll = () => {
@@ -85,7 +84,7 @@ export function useActiveSectionScroll({ containerRef, sectionIds, offsetTop = 8
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerRef, key, offsetTop]);
+  }, [container, key, offsetTop]);
 
   return useMemo(
     () => ({ activeId, registerSection, scrollToId }),

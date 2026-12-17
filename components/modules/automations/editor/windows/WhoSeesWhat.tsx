@@ -103,6 +103,7 @@ export const WhoSeesWhat: React.FC<{
     switch (step.type) {
       case "WAIT_UNTIL":
       case "SEND_SURVEY":
+      case "SET_INACTIVE":
         return <p className="text-body text-tertiary">{t("whoSeesWhat.nothingSent")}</p>;
       default:
         break;

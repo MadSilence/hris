@@ -593,7 +593,8 @@
       "survey": "sends a survey",
       "split": "splits the flow",
       "waitAnswered": "waits until it’s answered",
-      "sendForm": "sends {form}"
+      "sendForm": "sends {form}",
+      "setInactive": "sets the person to inactive"
     },
     "sentence": {
       "when": "When ",

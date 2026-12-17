@@ -99,6 +99,7 @@ const MAY_FAIL: ReadonlySet<AutomationStepType> = new Set<AutomationStepType>([
   "START_REVIEW",
   "SIGN_DOCUMENT",
   "SEND_FORM",
+  "SET_INACTIVE",
 ]);
 
 export const offersIfFails = (step: Pick<StepSpec, "type">): boolean => MAY_FAIL.has(step.type);

@@ -182,3 +182,15 @@ with Show all. (2) Copy link where the browser refuses the clipboard: a window w
 (3) A person archived by hand has no last day: the row says "Mentor · left" and the pill "Left", without a date.
 (4) A finished process that had no tasks shows "0 of 0" on its card — recommended: no progress line at all.
 **Blocks:** nothing — built as recommended unless answered
+
+## Q-107 — Built from the Profile package; questions back · personal-info-*, public-profile-* · from code · 2026-12-17
+(1) Pay schedule is shown as text, not a select: there is nothing per person to set. (2) Education's second line is two
+stored fields, Degree and Field of study, drawn as one line. (3) Tax ID and Years of experience are in no frame —
+placed at the end of Payroll and of Training. (4) The Employment windows' measurements say fields 44, the spec says
+40 — built 40. (5) Public profile with no access: the product-wide "no access" page and header are kept, not the drawn
+"Not available to you" without a header. (6) Working hours show "09:00" in the product's time format; drawn "9:00".
+(7) "Fill in profile" is the standard button, not a pill. (8) A link refused by the server marks every other link red
+too — it does not say which one. (9) No "Account currency" field exists for Bank details, and no File kind for "Right to
+work document". (10) Remove last day is not offered after the last day; Set to inactive on the ended card has no
+confirmation, while the header's ⋯ item keeps its confirm.
+**Blocks:** nothing — built as recommended unless answered

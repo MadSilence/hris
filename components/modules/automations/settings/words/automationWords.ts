@@ -583,6 +583,8 @@ export const automationWords = (d: WordsDeps) => {
         return t("words.phrase.survey");
       case "SPLIT":
         return t("words.phrase.split");
+      case "SET_INACTIVE":
+        return t("words.phrase.setInactive");
       default:
         return lowerFirst(stepKind(step));
     }

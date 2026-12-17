@@ -1,0 +1,405 @@
+"use client";
+
+import * as React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { Button } from "@/components/desact/button";
+import { Label } from "@/components/desact/label";
+import { FieldError } from "@/components/desact/field-error";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/desact/select";
+import { FormError } from "@/components/feedback/FormError";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { SearchableSelect, type SearchableOption } from "@/components/ui/SearchableSelect";
+import { Combobox } from "@/components/ui/Combobox";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
+import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { useDateFormatter } from "@/lib/date";
+import type { ReferenceValueSource } from "@/models/user/fields";
+import type { User } from "@/models/user/User";
+import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
+import { EMPLOYMENT_REASON_GROUPS, type PickableEmploymentReason, type PlannedEmployment } from "@/models/user/Employment";
+import {
+  addEmploymentAction,
+  removePlannedEmploymentAction,
+  updatePlannedEmploymentAction,
+} from "@/components/modules/organization/modules/profile/actions/employmentActions";
+import { rehireAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
+import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import {
+  initialEmploymentValues,
+  jobOptionsOf,
+  toEmploymentPayload,
+  toRehirePayload,
+  type EmploymentFormValues,
+  type EmploymentWindowMode,
+  type JobOption,
+} from "./employmentForm";
+
+const sameValues = (a: EmploymentFormValues, b: EmploymentFormValues) =>
+  JSON.stringify({ ...a, manager: a.manager?.id ?? null }) === JSON.stringify({ ...b, manager: b.manager?.id ?? null });
+
+const Field: React.FC<{ id: string; label: string; required?: boolean; error?: string | null; children: React.ReactNode }> = ({
+  id,
+  label,
+  required,
+  error,
+  children,
+}) => (
+  <div className="min-w-0">
+    <Label htmlFor={id} className="mb-2 block">
+      {label}
+      {required && <RequiredMark/>}
+    </Label>
+    {children}
+    <FieldError>{error}</FieldError>
+  </div>
+);
+
+/** A catalogue field. What the person holds stays pickable after it was archived. */
+const ReferencePick: React.FC<{
+  id: string;
+  source: ReferenceValueSource;
+  held?: { id: string; name: string } | null;
+  value: string | null;
+  onChange: (value: string | null) => void;
+  disabled?: boolean;
+}> = ({ id, source, held, value, onChange, disabled }) => {
+  const tCommon = useTranslations("common");
+  const { options, isLoading } = useReferenceOptions(source);
+  const offered: SearchableOption[] = options.map((o) => ({ value: o.id, label: o.label }));
+  if (held && !offered.some((o) => o.value === held.id)) offered.push({ value: held.id, label: held.name });
+  return (
+    <SearchableSelect
+      id={id}
+      options={offered}
+      value={value}
+      onChange={onChange}
+      placeholder={isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+      disabled={disabled || isLoading}
+    />
+  );
+};
+
+/**
+ * New employment, Planned employment and Re-hire: one window. A start date today or earlier makes the new employment
+ * current at once and moves the current one to Earlier; a later one is planned until that day.
+ */
+export const EmploymentWindow: React.FC<{
+  open: boolean;
+  mode: EmploymentWindowMode;
+  user: User;
+  firstName: string;
+  planned?: PlannedEmployment | null;
+  onCloseAction: () => void;
+  /** The person's own record changed and is about to be read again. */
+  onSavedAction?: () => void;
+}> = ({ open, mode, user, firstName, planned, onCloseAction, onSavedAction }) => {
+  const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
+  const formatDate = useDateFormatter();
+  const { internalApiClient } = useAppDataContext();
+  const invalidateEmployment = useInvalidateEmployment();
+
+  const initial = useMemo(
+    () => initialEmploymentValues(user, mode === "planned" ? planned : null),
+    [user, mode, planned],
+  );
+  const [values, setValues] = useState(initial);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    setValues(initial);
+    setTried(false);
+    setServerError(null);
+    setFieldErrors({});
+    // Opening is what resets it; a refetch of the person while it is open must not wipe what was typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const set = <K extends keyof EmploymentFormValues>(key: K) => (value: EmploymentFormValues[K]) =>
+    setValues((v) => ({ ...v, [key]: value }));
+
+  const jobs = useQuery<JobOption[]>({
+    queryKey: ["EMPLOYMENT_JOBS"],
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+    queryFn: () => internalApiClient.get<JobOption[]>("/jobs"),
+  });
+  const jobOptions = useMemo(() => {
+    const options = jobOptionsOf(jobs.data ?? [], user.jobId ?? null);
+    if (user.jobId && user.jobName && !options.some((o) => o.value === user.jobId)) {
+      options.push({ value: user.jobId, label: user.jobName, group: undefined });
+    }
+    return options;
+  }, [jobs.data, user.jobId, user.jobName]);
+  const teams = useReferenceOptions("teams", open);
+  const teamOptions: SearchableOption[] = teams.options.map((o) => ({ value: o.id, label: o.label }));
+  for (const team of user.teams ?? []) {
+    if (!teamOptions.some((o) => o.value === team.id)) teamOptions.push({ value: team.id, label: team.name });
+  }
+
+  const dirty = !sameValues(values, initial);
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+
+  const startError = fieldErrors.startDate ?? (tried && !values.startDate ? t("profile.employment.startDateRequired") : null);
+
+  const submit = async () => {
+    setTried(true);
+    if (!values.startDate || busy) return;
+    setBusy(true);
+    setServerError(null);
+    setFieldErrors({});
+    try {
+      const result = mode === "rehire"
+        ? await rehireAction({ userId: user.id, ...toRehirePayload(values) })
+        : mode === "planned"
+          ? await updatePlannedEmploymentAction({ userId: user.id, ...toEmploymentPayload(values) })
+          : await addEmploymentAction({ userId: user.id, ...toEmploymentPayload(values) });
+      if (result.status !== ActionStatus.SUCCESS) {
+        if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) setFieldErrors(result.fieldErrors);
+        else setServerError(result.errorMessage ?? fallbackErrorMessage());
+        return;
+      }
+      showSuccess(
+        mode === "rehire"
+          ? t("profile.employment.toast.rehired", { name: firstName })
+          : mode === "planned" || result.data?.planned
+            ? t("profile.employment.toast.plannedSaved")
+            : t("profile.employment.toast.added"),
+      );
+      onCloseAction();
+      // A planned one leaves the person as they are until its day.
+      if (mode !== "planned" && !result.data?.planned) onSavedAction?.();
+      await invalidateEmployment(user.id);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (busy) return;
+    setBusy(true);
+    setServerError(null);
+    try {
+      const result = await removePlannedEmploymentAction({ userId: user.id });
+      if (result.status !== ActionStatus.SUCCESS) {
+        setServerError(result.errorMessage ?? fallbackErrorMessage());
+        return;
+      }
+      showSuccess(t("profile.employment.toast.plannedRemoved"));
+      onCloseAction();
+      await invalidateEmployment(user.id);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const title = mode === "rehire"
+    ? t("profile.employment.rehireTitle", { name: firstName })
+    : mode === "planned" ? t("profile.employment.plannedTitle") : t("profile.employment.newTitle");
+  const line = mode === "rehire"
+    ? t("profile.employment.rehireLine")
+    : mode === "planned"
+      ? t("profile.employment.plannedLine", { date: formatDate(planned?.startDate, { style: "medium" }), name: firstName })
+      : t("profile.employment.newLine", { name: firstName });
+  const submitLabel = mode === "rehire"
+    ? t("profile.employment.rehireSubmit")
+    : mode === "planned" ? tCommon("actions.save") : t("profile.employment.addSubmit");
+
+  const f = (key: string) => `employment-${mode}-${key}`;
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
+        <DialogContent frame="simple" hideClose className="p-10 sm:max-w-[640px]">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className="mt-2 mb-7">{line}</DialogDescription>
+
+          <form
+            noValidate
+            className="record-fields"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <FormError message={serverError}/>
+
+            <div className="grid grid-cols-2 gap-5">
+              <Field id={f("start")} label={t("profile.employment.fields.startDate")} required error={startError}>
+                <DatePicker
+                  id={f("start")}
+                  value={values.startDate}
+                  onChange={set("startDate")}
+                  placeholder={t("profile.employment.pickDate")}
+                  clearable={false}
+                  invalid={Boolean(startError)}
+                  disabled={busy}
+                />
+              </Field>
+              {mode !== "rehire" && (
+                <Field id={f("reason")} label={t("profile.employment.fields.reason")} error={fieldErrors.reason}>
+                  <Select
+                    value={values.reason ?? ""}
+                    onValueChange={(v) => set("reason")(v as PickableEmploymentReason)}
+                    disabled={busy}
+                  >
+                    <SelectTrigger id={f("reason")} className="w-full">
+                      <SelectValue placeholder={tCommon("values.notSet")}/>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMPLOYMENT_REASON_GROUPS.map((group, index) => (
+                        <React.Fragment key={group[0]}>
+                          {index > 0 && <SelectSeparator/>}
+                          <SelectGroup>
+                            {group.map((reason) => (
+                              <SelectItem key={reason} value={reason} className="h-9">
+                                {t(`profile.employment.reasons.${reason}`)}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </React.Fragment>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
+            </div>
+
+            <div className="mt-7 grid grid-cols-2 gap-5">
+              <Field id={f("job")} label={t("profile.employment.fields.job")} required>
+                <SearchableSelect
+                  id={f("job")}
+                  options={jobOptions}
+                  value={values.jobId}
+                  onChange={set("jobId")}
+                  placeholder={jobs.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+                  disabled={busy || jobs.isLoading}
+                />
+              </Field>
+              <Field id={f("department")} label={t("profile.employment.fields.department")} required>
+                <ReferencePick
+                  id={f("department")}
+                  source="departments"
+                  held={user.department}
+                  value={values.departmentId}
+                  onChange={set("departmentId")}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("team")} label={t("profile.employment.fields.team")} required>
+                <Combobox
+                  id={f("team")}
+                  multiple
+                  chips
+                  options={teamOptions}
+                  value={values.teamIds}
+                  onChange={set("teamIds")}
+                  placeholder={teams.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("manager")} label={t("profile.employment.fields.manager")} required>
+                <UserPickerField
+                  id={f("manager")}
+                  value={values.manager}
+                  onChange={set("manager")}
+                  placeholder={tCommon("values.notSet")}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("office")} label={t("profile.employment.fields.office")} required>
+                <ReferencePick
+                  id={f("office")}
+                  source="offices"
+                  held={user.office}
+                  value={values.officeId}
+                  onChange={set("officeId")}
+                  disabled={busy}
+                />
+              </Field>
+            </div>
+
+            <div className="mt-7 grid grid-cols-2 gap-5">
+              <Field id={f("type")} label={t("profile.employment.fields.employmentType")} required>
+                <SearchableSelect
+                  id={f("type")}
+                  options={EMPLOYMENT_TYPES.map((type) => ({ value: type.id, label: tCommon(type.labelKey) }))}
+                  value={values.employmentType}
+                  onChange={set("employmentType")}
+                  placeholder={tCommon("values.notSet")}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("contract")} label={t("profile.employment.fields.contractEnd")}>
+                <DatePicker
+                  id={f("contract")}
+                  value={values.contractEnd}
+                  onChange={set("contractEnd")}
+                  placeholder={t("profile.employment.pickDate")}
+                  min={values.startDate || undefined}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("legal")} label={t("profile.employment.fields.legalEntity")}>
+                <ReferencePick
+                  id={f("legal")}
+                  source="legalEntities"
+                  held={user.legalEntity}
+                  value={values.legalEntityId}
+                  onChange={set("legalEntityId")}
+                  disabled={busy}
+                />
+              </Field>
+              <Field id={f("probation")} label={t("profile.employment.fields.probationEnd")}>
+                <DatePicker
+                  id={f("probation")}
+                  value={values.probationEnd}
+                  onChange={set("probationEnd")}
+                  placeholder={t("profile.employment.pickDate")}
+                  min={values.startDate || undefined}
+                  disabled={busy}
+                />
+              </Field>
+            </div>
+
+            <div className="mt-9 flex items-center gap-2">
+              {mode === "planned" && (
+                <Button type="button" variant="destructive" onClick={() => void remove()} disabled={busy}>
+                  {t("profile.employment.remove")}
+                </Button>
+              )}
+              <span className="flex-1"/>
+              <Button type="button" variant="secondary" onClick={discard.requestClose} disabled={busy}>
+                {tCommon("actions.cancel")}
+              </Button>
+              <Button type="submit" loading={busy}>{submitLabel}</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmCancelModal {...discard.confirmProps}/>
+    </>
+  );
+};

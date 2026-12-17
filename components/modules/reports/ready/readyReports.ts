@@ -71,7 +71,7 @@ const SAVED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 export const isSavedReportId = (id: string): boolean => SAVED_ID.test(id);
 
 const HIRING_MEASURES = new Set(["hires", "rehires", "early_leavers", "retention_rate"]);
-const LEAVING_MEASURES = new Set(["leavers", "turnover_rate", "regrettable_turnover_rate"]);
+const LEAVING_MEASURES = new Set(["leavers", "turnover_rate"]);
 
 /**
  * The category a saved report reads as, for its "no data yet" picture: its ready report's when it is a copy of one,

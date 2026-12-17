@@ -12,17 +12,14 @@
       "tasks": "Tasks",
       "notes": "Notes"
     },
-    "comingSoon": {
-      "title": "{tab} is not available yet",
-      "description": "We’re building it — nothing to set up yet."
-    },
-    "loadFailed": "Failed to load",
     "fields": {
-      "selectPlaceholder": "Select…",
+      "selectPlaceholder": "Pick one",
       "maskedValue": "You don't have access to this field's value",
-      "noAttributes": "No attributes",
-      "noneConfigured": "No custom fields have been set up for this company yet.",
-      "noneVisible": "You don't have access to any of this person's custom fields."
+      "noneVisible": "You don't have access to any of this person's custom fields.",
+      "pickCountry": "Pick a country",
+      "pickCurrency": "Pick a currency",
+      "pickPerson": "Pick a person",
+      "pickAny": "Pick any"
     },
     "validation": {
       "cannotClear": "This field cannot be cleared.",
@@ -32,7 +29,7 @@
       "max": "Must be ≤ {max}.",
       "minLength": "Must be at least {count} characters.",
       "maxLength": "Must be at most {count} characters.",
-      "email": "Enter a valid email address.",
+      "email": "Enter an email like name@example.com",
       "url": "Enter a valid URL (starting with http:// or https://).",
       "format": "Doesn't match the required format.",
       "phone": "Enter a valid phone number.",
@@ -40,10 +37,6 @@
       "maxDate": "Must be on or before {date}.",
       "minSelect": "Select at least {count}.",
       "maxSelect": "Select at most {count}."
-    },
-    "saveBar": {
-      "region": "Unsaved changes",
-      "count": "{count, plural, one {# unsaved change} other {# unsaved changes}}"
     },
     "system": {
       "firstName": "First name",
@@ -56,65 +49,6 @@
       "preferredName": "Preferred name",
       "pronouns": "Pronouns",
       "derivedFrom": "Follows {field}. Change the {fieldLower} to change it."
-    },
-    "sections": {
-      "other": "Other",
-      "automationRuns": "Flow runs",
-      "edit": "Edit {name}"
-    },
-    "rehire": {
-      "title": "Re-hire {name}",
-      "description": "A new employment starts. The earlier one stays in their history.",
-      "startDate": "Start date",
-      "probationEnd": "Probation end",
-      "pickDate": "Pick a date",
-      "employmentType": "Employment type",
-      "legalEntity": "Legal entity",
-      "job": "Job",
-      "level": "Level",
-      "department": "Department",
-      "team": "Team",
-      "office": "Office",
-      "manager": "Manager",
-      "submit": "Re-hire",
-      "startDateRequired": "Pick a start date.",
-      "done": "{name} is re-hired.",
-      "failed": "Could not re-hire. Try again."
-    },
-    "employments": {
-      "title": "Earlier employments",
-      "columns": {
-        "dates": "Dates",
-        "position": "Position",
-        "department": "Department",
-        "manager": "Manager",
-        "ended": "How it ended"
-      },
-      "period": "{from} – {to}"
-    },
-    "positionHistory": {
-      "title": "Position history",
-      "emptyTitle": "No position changes yet",
-      "emptyDescription": "When this person is given a position, or it changes, the date and the position appear here.",
-      "datesNote": "Each date is the day the change was recorded.",
-      "columns": {
-        "from": "From",
-        "position": "Position",
-        "previous": "Previous position",
-        "reason": "Reason"
-      },
-      "reason": {
-        "assigned": "Set on the profile",
-        "unassigned": "Cleared on the profile",
-        "bulk": "Bulk edit",
-        "imported": "Imported from a file",
-        "hired": "Joined",
-        "promotion": "Promotion",
-        "jobArchived": "Position archived",
-        "jobDeleted": "Position deleted",
-        "familyArchived": "Job family archived",
-        "familyDeleted": "Job family deleted"
-      }
     },
     "header": {
       "unnamed": "Unnamed",
@@ -133,9 +67,8 @@
       "startOffboarding": "Start offboarding",
       "unlock": "Unlock account",
       "signInPaused": "Login paused",
-      "terminate": "Terminate employment",
+      "terminate": "End employment",
       "deleteProfile": "Delete profile",
-      "terminateFailed": "Failed to terminate employment.",
       "deleteFailed": "Failed to delete the profile.",
       "loginAsName": "Log in as {name}",
       "manageAccount": "Manage account",
@@ -150,7 +83,8 @@
       "setActive": "Set to active",
       "rehire": "Re-hire",
       "setInactiveHint": "You can delete a profile once it’s inactive.",
-      "cancelInvitation": "Cancel invitation"
+      "cancelInvitation": "Cancel invitation",
+      "teamsCount": "{count, plural, one {# team} other {# teams}}"
     },
     "lifecycleNote": {
       "starts": "Starts {date}",
@@ -164,10 +98,7 @@
     "tenure": {
       "today": "Joined today",
       "days": "{count, plural, one {# day} other {# days}}",
-      "weeks": "{count, plural, one {# week} other {# weeks}}",
-      "months": "{count, plural, one {# month} other {# months}}",
-      "years": "{count, plural, one {# year} other {# years}}",
-      "yearsMonths": "{years} y {months} m"
+      "weeks": "{count, plural, one {# week} other {# weeks}}"
     },
     "access": {
       "mfaReset": "Two-step login reset",
@@ -189,7 +120,7 @@
     },
     "delete": {
       "description": "This deletes <b>{name}</b> and their history, and cannot be undone.",
-      "terminateHint": "If they are leaving, terminate the employment instead: that keeps the record and ends their access.",
+      "terminateHint": "If they are leaving, end the employment instead: that keeps the record.",
       "checking": "Checking what is attached to this profile…",
       "checkFailed": "What is attached to this profile could not be checked.",
       "deletedTitle": "Deleted with the profile",
@@ -203,7 +134,7 @@
       "journal": "The journal of what they did",
       "reportsMove": "{count, plural, one {# direct report moves} other {# direct reports move}} to {manager}.",
       "reportsLeft": "{count, plural, one {# direct report is} other {# direct reports are}} left without a manager.",
-      "terminateInstead": "Terminate instead"
+      "terminateInstead": "End employment instead"
     },
     "invite": {
       "emailRequired": "Enter an email address to send the invitation to.",
@@ -216,62 +147,6 @@
       "timezoneNote": "It goes out on that day, in your company's timezone.",
       "sending": "Sending…",
       "schedule": "Schedule"
-    },
-    "leaver": {
-      "offboarding": "Offboarding",
-      "onboarding": "Onboarding",
-      "process": "Process",
-      "fallbackRole": "Unchosen, they go to the {role} role, the policy's fallback.",
-      "fallbackNone": "Unchosen, they wait for an administrator: the policy has no fallback role.",
-      "fallbackEach": "Unchosen, each goes to its policy's fallback role.",
-      "requestsTitle": "Leave requests waiting on them ({count})",
-      "requestItem": "{name} · {dates}",
-      "aColleague": "A colleague",
-      "tasksTitle": "Tasks assigned to them ({count})",
-      "taskItem": "{title} · for {name}",
-      "tasksHint": "Unchosen, a task in a process goes to that process's manager, any other to {name}'s manager.",
-      "tasksHintTo": "Unchosen, {count, plural, one {it goes} other {they go}} to {assignee}.",
-      "policiesTitle": "Leave policies naming them ({count})",
-      "policyItem": "{policy} · step {step}",
-      "aPolicy": "A policy",
-      "processesTitle": "Processes they manage ({count})",
-      "processItem": "{process} of {name}",
-      "processesHint": "Unchosen, they go to {name}, their manager, with the tasks that come with them.",
-      "processesHintNone": "Unchosen, they stay without an onboarding manager until somebody sets one: this person has no manager.",
-      "title": "Decisions waiting on {name}",
-      "description": "Handed on when the termination takes effect, with anything that arrives before then.",
-      "more": "and {count} more",
-      "reassignTo": "Reassign to…"
-    },
-    "terminate": {
-      "description": "{name} will be archived and lose access.",
-      "reasons": {
-        "voluntary": "Voluntary — the person resigned",
-        "involuntary": "Involuntary — let go by the company",
-        "endOfContract": "End of contract"
-      },
-      "rehire": "Eligible for rehire",
-      "rehireHint": "The first thing anyone asks when this person applies again.",
-      "regrettable": "Regrettable loss",
-      "regrettableHint": "The company is sorry to lose them — counted in the regrettable turnover rate.",
-      "note": "Note",
-      "impactTitle": "What this will do",
-      "checking": "Checking…",
-      "impact": {
-        "until": "Nothing changes until the end of <b>{date}</b>. Then the status becomes Archived and the person loses access.",
-        "now": "Status becomes Archived and the person loses access.",
-        "roles": "{count, plural, one {# role} other {# roles}} revoked.",
-        "policies": "{count, plural, one {# time-off policy assignment} other {# time-off policy assignments}} ended. Remaining balances are kept for the final settlement, not cleared.",
-        "reports": "{count, plural, one {# direct report moves} other {# direct reports move}} to <b>{manager}</b>.",
-        "reportsNoManager": "{count, plural, one {# direct report moves} other {# direct reports move}} to <b>no manager</b>.",
-        "requests": "{count, plural, one {# request is} other {# requests are}} waiting for this person to decide. They are handed on as chosen above, or to their policy's fallback role.",
-        "absences": "{count, plural, one {# approved absence runs} other {# approved absences run}} past the last working day. They are canceled, or cut at that day, and the days go back to the balance.",
-        "accessNow": "Sign-in ends now. Everything else changes at the end of <b>{date}</b>."
-      },
-      "terminating": "Terminating…",
-      "confirm": "Terminate",
-      "endAccessNow": "End access now",
-      "endAccessNowHint": "Sign-in is blocked and every session ends at once. Roles, reports and the status still change on their date."
     },
     "avatar": {
       "title": "Profile picture",
@@ -412,6 +287,223 @@
       "description": "The invitation won’t be sent. You can invite {name} again any time.",
       "descriptionSent": "The link already sent to {name} will stop working. You can invite {name} again any time.",
       "done": "Invitation canceled"
+    },
+    "duration": {
+      "months": "{months}m",
+      "years": "{years}y",
+      "yearsMonths": "{years}y {months}m"
+    },
+    "record": {
+      "sections": {
+        "employment": "Employment",
+        "personal": "Personal",
+        "emergency": "Emergency contacts",
+        "payroll": "Payroll",
+        "bank": "Bank details",
+        "qualifications": "Qualifications",
+        "account": "Account"
+      },
+      "fields": {
+        "startDate": "Start date",
+        "workEmail": "Work email",
+        "job": "Job",
+        "level": "Level"
+      },
+      "contents": "Sections",
+      "editing": "Editing personal info",
+      "changes": "{count, plural, one {# change} other {# changes}}",
+      "was": "Was <old></old>",
+      "addField": "Add {field}",
+      "discardTitle": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
+      "discardText": "They won’t be saved.",
+      "saved": "Changes saved",
+      "showBank": "Show bank details",
+      "hideBank": "Hide bank details",
+      "noEmergencyContacts": "No emergency contacts yet",
+      "loadFailed": "We couldn’t load personal info",
+      "loadFailedText": "Nothing is lost. Try again in a moment.",
+      "contact": {
+        "name": "Name",
+        "relationship": "Relationship",
+        "phone": "Phone",
+        "email": "Email",
+        "comment": "Comment",
+        "add": "Add contact",
+        "remove": "Remove contact"
+      },
+      "education": {
+        "institution": "Institution",
+        "degree": "Degree",
+        "field": "Field of study",
+        "graduatedIn": "Year",
+        "add": "Add education"
+      },
+      "certificate": {
+        "name": "Certificate",
+        "validUntil": "Valid until",
+        "validUntilDate": "Valid until {date}",
+        "noEndDate": "No end date",
+        "add": "Add certificate"
+      },
+      "derived": {
+        "workSchedule": "Work schedule",
+        "probationStatus": "Probation status",
+        "lastSalaryReview": "Last salary review",
+        "accountStatus": "Account status",
+        "loginMethod": "Login method",
+        "lastLogin": "Last login"
+      },
+      "workSchedule": "{days}, {hours} h a week",
+      "probation": {
+        "passed": "Passed",
+        "inProgress": "In progress"
+      },
+      "loginMethods": {
+        "PASSWORD": "Password",
+        "GOOGLE": "Google",
+        "MICROSOFT": "Microsoft",
+        "SSO": "SSO"
+      },
+      "lastLoginToday": "Today, {time}",
+      "lastLoginOn": "{date}, {time}",
+      "noticeDays": "{count, plural, one {# day} other {# days}}"
+    },
+    "employment": {
+      "since": "Since {date}",
+      "span": "{from} – {to}",
+      "spanWithDuration": "{from} – {to} ({duration})",
+      "line": "{span} · {ending}",
+      "earlier": "{count, plural, one {# earlier} other {# earlier}}",
+      "addNew": "Add new employment",
+      "end": "End employment",
+      "reasons": {
+        "PROMOTION": "Promotion",
+        "CHANGE_OF_JOB": "Change of job",
+        "MOVE_TEAM": "Move to another team",
+        "CHANGE_OF_HOURS": "Change of hours",
+        "CHANGE_OF_CONTRACT": "Change of contract",
+        "MOVE_LOCATION": "Move to another office or country",
+        "MOVE_LEGAL_ENTITY": "Move to another legal entity",
+        "BACK_FROM_LEAVE": "Back from long leave",
+        "RESTRUCTURING": "Restructuring",
+        "OTHER": "Other",
+        "REHIRED": "Re-hired"
+      },
+      "endedBy": "{reason, select, PROMOTION {Ended by a promotion} CHANGE_OF_JOB {Ended by a change of job} MOVE_TEAM {Ended by a move to another team} CHANGE_OF_HOURS {Ended by a change of hours} CHANGE_OF_CONTRACT {Ended by a change of contract} MOVE_LOCATION {Ended by a move to another office or country} MOVE_LEGAL_ENTITY {Ended by a move to another legal entity} BACK_FROM_LEAVE {Ended by a return from long leave} RESTRUCTURING {Ended by a restructuring} other {Ended by a new employment}}",
+      "leavingTypes": {
+        "VOLUNTARY": "Voluntary",
+        "INVOLUNTARY": "Involuntary",
+        "END_OF_CONTRACT": "End of contract"
+      },
+      "left": "Left",
+      "fields": {
+        "startDate": "Start date",
+        "reason": "Reason",
+        "job": "Job",
+        "level": "Level",
+        "department": "Department",
+        "team": "Team",
+        "manager": "Manager",
+        "office": "Office",
+        "employmentType": "Employment type",
+        "contractEnd": "Contract end",
+        "legalEntity": "Legal entity",
+        "probationEnd": "Probation end",
+        "lastDay": "Last day",
+        "noticeGivenOn": "Notice given on",
+        "type": "Type",
+        "canBeRehired": "Can be re-hired",
+        "leavingReason": "Reason"
+      },
+      "pickDate": "Pick a date",
+      "yes": "Yes",
+      "no": "No",
+      "startDateRequired": "Pick a start date.",
+      "lastDayRequired": "Pick the last day.",
+      "newTitle": "New employment",
+      "newLine": "{name}’s current employment ends the day before and moves to Earlier.",
+      "addSubmit": "Add employment",
+      "plannedTitle": "Planned employment",
+      "plannedLine": "Starts on {date}. Until then {name}’s current employment stays as it is.",
+      "remove": "Remove",
+      "rehireTitle": "Re-hire {name}",
+      "rehireLine": "A new employment starts. The one that ended stays under Earlier.",
+      "rehireSubmit": "Re-hire",
+      "from": "From {date}",
+      "open": "Open",
+      "plannedSummary": "<b>From {date}</b> · {what}",
+      "endTitle": "End employment",
+      "endLine": "{name}’s employment ends on the day you pick. Only the last day is needed now.",
+      "endLineHandover": "Only the last day is needed now. Nothing changes in noddo until then.",
+      "endSubmit": "End employment",
+      "handover": {
+        "title": "What {name} looks after",
+        "line": "On {name}’s last day each goes to the person picked here.",
+        "requests": "Requests to approve",
+        "requestsCount": "Time off of {count, plural, one {# person} other {# people}}",
+        "tasks": "Open tasks",
+        "tasksCount": "{count, plural, one {# task} other {# tasks}}",
+        "processes": "Processes {name} runs",
+        "onboardings": "{count, plural, one {# onboarding} other {# onboardings}}",
+        "offboardings": "{count, plural, one {# offboarding} other {# offboardings}}",
+        "processesCount": "{count, plural, one {# process} other {# processes}}",
+        "policies": "Time off policies to approve",
+        "policiesCount": "{count, plural, one {# policy} other {# policies}}",
+        "lineManager": "line manager",
+        "keepWith": "Keep with {name}",
+        "pickPerson": "Pick a person",
+        "noOne": "Nobody found"
+      },
+      "endsOn": "Employment ends on {date}",
+      "removeLastDay": "Remove last day",
+      "removeLastDayTitle": "Remove the last day?",
+      "removeLastDayLine": "{name}’s employment goes on.",
+      "endedTitle": "No current employment",
+      "endedLine": "{name}’s last day was {date}.",
+      "setInactive": "Set to inactive",
+      "rehire": "Re-hire",
+      "toast": {
+        "added": "Employment added",
+        "plannedSaved": "Planned employment saved",
+        "plannedRemoved": "Planned employment removed",
+        "endsOn": "Employment ends on {date}",
+        "lastDayRemoved": "Last day removed",
+        "rehired": "{name} is re-hired",
+        "inactive": "{name} is inactive"
+      }
+    },
+    "overtime": {
+      "paySchedule": "Pay schedule",
+      "monthly": "Monthly",
+      "eligible": "Overtime eligible",
+      "paidAs": "Paid as",
+      "money": "Money",
+      "timeOff": "Time off",
+      "notPaid": "Not paid",
+      "pay": "Overtime pay",
+      "payKind": "What the number means",
+      "rateUnit": "× the hourly rate",
+      "percentUnit": "% of the hourly rate",
+      "fixedUnit": "{currency} an hour",
+      "timeOffGiven": "Time off given",
+      "hoursUnit": "hours for each overtime hour",
+      "addedTo": "Added to",
+      "exception": "Different from the company settings. Saved only for {name}.",
+      "companyDefault": "Company default",
+      "onlyFor": "Only for {name}",
+      "view": {
+        "money": "{pay} · paid as money",
+        "rate": "{value}× the hourly rate",
+        "percent": "{value}% of the hourly rate",
+        "fixed": "{value} {currency} an hour",
+        "timeOff": "{value} h off for each hour · {leaveType}"
+      },
+      "errors": {
+        "payKind": "Pick what the number means.",
+        "payValue": "Enter what an overtime hour pays, a number above zero.",
+        "timeOffRatio": "Enter the hours off for each overtime hour, above zero and at most 10.",
+        "leaveTypeId": "Pick the time off type the hours are added to."
+      }
     }
   },
   "documents": {

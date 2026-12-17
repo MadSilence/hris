@@ -31,9 +31,13 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Textarea } from "@/components/desact/textarea";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { Combobox } from "@/components/ui/Combobox";
 import { TagChip } from "@/components/ui/TagChip";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { CountryFlag } from "@/components/ui/CountryFlag";
+import { LanguagesAttributeEditor, LanguagesAttributeView } from "@/components/modules/publicProfile/components/attribute";
 
 export type PersonalInfoAttributesRowProps = {
   attribute: Attribute;
@@ -65,7 +69,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   compact = false,
 }) => {
   const t = useTranslations("organization");
-  const error = isEdit ? fieldError(t, attribute, rawValue, wasFilled) : null;
+  const error = isEdit ? attributeFieldError(t, attribute, rawValue, wasFilled) : null;
 
   // Report this field's validity up so the container can block Save.
   const onValidityChangeRef = React.useRef(onValidityChange);
@@ -102,7 +106,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
           <ViewValue attribute={attribute} rawValue={rawValue}/>
         ) : (
           <>
-            <EditValue attribute={attribute} rawValue={rawValue} onChange={onChange!}/>
+            <EditValue attribute={attribute} rawValue={rawValue} onChange={onChange!} invalid={Boolean(error)}/>
             {error && <FormError message={error} />}
           </>
         )}
@@ -113,7 +117,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
 
 /* ---------- View ---------- */
 
-function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: unknown }) {
+export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: unknown }) {
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   const language = useDisplayLanguage();
@@ -211,11 +215,15 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
       return <span>{parseCheckboxValue(rawValue) ? tCommon("values.yes") : tCommon("values.no")}</span>;
 
     case AttributeType.OBJECT:
+      // Languages read as on the public profile: the language, its level and the bars — not a table of records.
+      if (attribute.systemKey === "LANGUAGES") return <LanguagesAttributeView value={rawValue} />;
       return (
         <ObjectRecordsView fields={getObjectSchema(t, attribute.objectFields)} value={rawValue} />
       );
 
     case AttributeType.ADDRESS:
+      return <AddressView value={rawValue} />;
+
     case AttributeType.MONEY:
       return <SingleRecordView fields={getObjectSchema(t)} value={rawValue} />;
 
@@ -223,6 +231,13 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
       return <p className="whitespace-pre-wrap break-words">{String(rawValue)}</p>;
 
     case AttributeType.COUNTRY:
+      return (
+        <span className="inline-flex items-center gap-2">
+          <CountryFlag countryCode={String(rawValue)} />
+          {catalogLabel(t, String(rawValue), language)}
+        </span>
+      );
+
     case AttributeType.LANGUAGE:
       return <span>{catalogLabel(t, String(rawValue), language)}</span>;
 
@@ -232,6 +247,22 @@ function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawValue: un
   }
 }
 
+/** An address as it is written on an envelope: the street, then the postcode, the city and the country. */
+function AddressView({ value }: { value: unknown }) {
+  const language = useDisplayLanguage();
+  const record = (Array.isArray(value) ? value[0] : undefined) as Record<string, unknown> | undefined;
+  const part = (key: string) => (record?.[key] == null ? "" : String(record[key]).trim());
+  const country = part("country") ? catalogLabel(AttributeType.COUNTRY, part("country"), language) : "";
+  const street = [part("line1"), part("line2")].filter(Boolean).join(", ");
+  const place = [part("postalCode"), part("city"), part("region"), country].filter(Boolean).join(" ");
+  return (
+    <span className="flex flex-col">
+      {street && <span>{street}</span>}
+      {place && <span>{place}</span>}
+    </span>
+  );
+}
+
 /** An option of a list field, as the tag it is: its colour's dot and its name. */
 function OptionBadge({ label, color }: { label: string; color?: string }) {
   return <TagChip color={color}>{label}</TagChip>;
@@ -239,16 +270,20 @@ function OptionBadge({ label, color }: { label: string; color?: string }) {
 
 /* ---------- Edit ---------- */
 
-function EditValue({
+export function EditValue({
   attribute,
   rawValue,
   onChange,
+  invalid = false,
 }: {
   attribute: Attribute;
   rawValue: unknown;
   onChange: (v: unknown) => void;
+  /** The value is refused: the field takes the red border; the message under it is the row's. */
+  invalid?: boolean;
 }) {
   const tOrg = useTranslations("organization");
+  const tCommon = useTranslations("common");
   const language = useDisplayLanguage();
   const t = attribute.type;
 
@@ -259,6 +294,7 @@ function EditValue({
     case AttributeType.PHONE:
       return (
         <Input
+          aria-invalid={invalid || undefined}
           type={t === AttributeType.EMAIL ? "email" : t === AttributeType.PHONE ? "tel" : "text"}
           value={rawValue == null ? "" : String(rawValue)}
           placeholder={attribute.defaultValue ?? undefined}
@@ -272,6 +308,7 @@ function EditValue({
     case AttributeType.NUMBER:
       return (
         <DecimalInput
+          aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
           placeholder={attribute.defaultValue ?? undefined}
           onValueChange={onChange}
@@ -281,6 +318,7 @@ function EditValue({
     case AttributeType.LONG_TEXT:
       return (
         <Textarea
+          aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
           onChange={(e) => onChange(e.currentTarget.value)}
           minLength={attribute.minLength ?? undefined}
@@ -293,21 +331,32 @@ function EditValue({
     case AttributeType.LANGUAGE:
     case AttributeType.TIMEZONE:
     case AttributeType.CURRENCY: {
-      const options = getCatalogOptions(t, language);
+      const catalogue = getCatalogOptions(t, language);
+      const options = t === AttributeType.COUNTRY
+        ? catalogue.map((o) => ({ ...o, icon: <CountryFlag countryCode={o.value} /> }))
+        : catalogue;
       const cur = rawValue == null || rawValue === "" ? undefined : String(rawValue);
+      const placeholder = t === AttributeType.COUNTRY
+        ? tOrg("profile.fields.pickCountry")
+        : t === AttributeType.CURRENCY
+          ? tOrg("profile.fields.pickCurrency")
+          : tOrg("profile.fields.selectPlaceholder");
 
       return (
         <SearchableSelect
+          aria-invalid={invalid || undefined}
           options={options}
           value={cur || null}
           onChange={(v) => v && onChange(v)}
-          placeholder={tOrg("profile.fields.selectPlaceholder")}
+          placeholder={placeholder}
           clearable={false}
         />
       );
     }
 
     case AttributeType.OBJECT:
+      // A level is one of five, picked from a menu — free text would never match the bars.
+      if (attribute.systemKey === "LANGUAGES") return <LanguagesAttributeEditor value={rawValue} onChange={onChange} />;
       return (
         <ObjectRecordsEditor
           fields={getObjectSchema(t, attribute.objectFields)}
@@ -331,6 +380,7 @@ function EditValue({
 
       return (
         <DatePicker
+          invalid={invalid}
           value={iso}
           min={attribute.minDate ?? undefined}
           max={attribute.maxDate ?? undefined}
@@ -343,8 +393,22 @@ function EditValue({
       const options = attribute.options ?? [];
       const cur = rawValue == null ? null : String(rawValue);
 
+      // Up to three options are read at a glance, so they are all on show.
+      if (options.length > 0 && options.length <= SEGMENTED_MAX) {
+        return (
+          <SegmentedControl
+            options={options.map((o) => ({ value: o.id, label: o.value }))}
+            value={options.find((o) => sameOptionId(o.id, cur ?? ""))?.id ?? null}
+            onChange={(v) => onChange(v)}
+            aria-label={attribute.name}
+            fill={false}
+          />
+        );
+      }
+
       return (
         <SearchableSelect
+          aria-invalid={invalid || undefined}
           options={options.map((o) => ({ value: o.id, label: o.value }))}
           value={cur ?? null}
           onChange={(v) => v && onChange(v)}
@@ -355,57 +419,42 @@ function EditValue({
     }
 
     case AttributeType.MULTI_SELECT: {
-      const opts = attribute.options ?? [];
-      const curSet = new Set<string>(
-        (rawValue == null ? [] : Array.isArray(rawValue) ? rawValue : [rawValue]).map(String)
-      );
-
+      const chosen = (rawValue == null ? [] : Array.isArray(rawValue) ? rawValue : [rawValue]).map(String);
       return (
-        <div style={{ display: "grid", gap: "6px" }}>
-          {opts.map((o) => {
-            const checked = curSet.has(o.id);
-
-            return (
-              <label key={o.id} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(e) => {
-                    const next = new Set(curSet);
-
-                    if (e.target.checked) {
-                      next.add(o.id);
-                    } else {
-                      next.delete(o.id);
-                      next.delete(o.value);
-                    }
-
-                    onChange(Array.from(next));
-                  }}
-                />
-                <span>{o.value}</span>
-              </label>
-            );
-          })}
-        </div>
+        <Combobox
+          invalid={invalid}
+          multiple
+          chips
+          aria-label={attribute.name}
+          options={(attribute.options ?? []).map((o) => ({ value: o.id, label: o.value }))}
+          value={chosen}
+          onChange={(next) => onChange(next)}
+          placeholder={tOrg("profile.fields.pickAny")}
+        />
       );
     }
 
     case AttributeType.CHECKBOX:
       return (
-        <input
-          type="checkbox"
-          checked={parseCheckboxValue(rawValue)}
-          onChange={(e) => onChange(e.target.checked)}
+        <SegmentedControl
+          options={[
+            { value: "true", label: tCommon("values.yes") },
+            { value: "false", label: tCommon("values.no") },
+          ]}
+          value={rawValue == null || rawValue === "" ? null : parseCheckboxValue(rawValue) ? "true" : "false"}
+          onChange={(v) => onChange(v === "true")}
+          aria-label={attribute.name}
+          fill={false}
         />
       );
 
     case AttributeType.PERSON:
-      return <PersonEditor rawValue={rawValue} onChange={onChange}/>;
+      return <PersonEditor rawValue={rawValue} onChange={onChange} placeholder={tOrg("profile.fields.pickPerson")}/>;
 
     default:
       return (
         <Input
+          aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -417,6 +466,9 @@ function EditValue({
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
+
+/** A single choice of this many options or fewer is a segmented control, not a dropdown. */
+const SEGMENTED_MAX = 3;
 
 export function isEmptyValue(raw: unknown): boolean {
   return (
@@ -435,9 +487,11 @@ export function isEmptyValue(raw: unknown): boolean {
 function PersonEditor({
   rawValue,
   onChange,
+  placeholder,
 }: {
   rawValue: unknown;
   onChange: (v: unknown) => void;
+  placeholder?: string;
 }) {
   const [lastPicked, setLastPicked] = React.useState<PickedUser | null>(null);
 
@@ -454,12 +508,23 @@ function PersonEditor({
   return (
     <UserPickerField
       value={picked}
+      placeholder={placeholder}
       onChange={(u) => {
         setLastPicked(u);
         onChange(u?.id ?? null);
       }}
     />
   );
+}
+
+/** Empty as a reader sees it: an address or an amount whose every part is blank holds nothing either. */
+export function isAttributeEmpty(attribute: Attribute, raw: unknown): boolean {
+  if (isEmptyValue(raw)) return true;
+  if (attribute.type === AttributeType.ADDRESS || attribute.type === AttributeType.MONEY) {
+    const record = Array.isArray(raw) ? (raw[0] as Record<string, unknown> | undefined) : undefined;
+    return !record || Object.values(record).every((v) => v == null || String(v).trim() === "");
+  }
+  return false;
 }
 
 type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
@@ -469,7 +534,7 @@ type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
  * (UserAttributeValueWriter) is authoritative. `required` means "cannot be cleared", the rule the server applies —
  * not "must be filled", or one never-filled required attribute would block Save for the whole profile.
  */
-function fieldError(t: OrgTranslator, attribute: Attribute, raw: unknown, wasFilled: boolean): string | null {
+export function attributeFieldError(t: OrgTranslator, attribute: Attribute, raw: unknown, wasFilled: boolean): string | null {
   if (attribute.required && wasFilled && isEmptyValue(raw)) return t("profile.validation.cannotClear");
   if (isEmptyValue(raw)) return null;
 
@@ -608,7 +673,7 @@ function resolveSingleOption(
   return { label: found?.value ?? optionValueLabel(raw), color: found?.color };
 }
 
-function resolveMultiOptions(
+export function resolveMultiOptions(
   attribute: Attribute,
   raw: unknown,
 ): Array<{ key: string; label: string; color?: string }> {

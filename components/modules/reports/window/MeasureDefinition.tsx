@@ -18,7 +18,6 @@ export const DEFINED_MEASURES = [
   "early_leavers",
   "leavers",
   "turnover_rate",
-  "regrettable_turnover_rate",
   "absence_days",
   "absence_hours",
   "absence_rate",

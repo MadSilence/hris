@@ -303,10 +303,6 @@
           "what": "How many people left in a year, as a share of the team.",
           "how": "People who left in the last 12 months, divided by how many people we had on average in those months."
         },
-        "regrettable_turnover_rate": {
-          "what": "The same, only for people we wish had stayed.",
-          "how": "Regrettable leavers in the last 12 months, divided by how many people we had on average in those months."
-        },
         "absence_days": {
           "what": "Work days people were away.",
           "how": "Approved time off in this period, in work days. Weekends and public holidays don’t count."

@@ -10,7 +10,8 @@ export const fieldClasses = cn(
   "focus-visible:border-accent focus-visible:bg-card focus-visible:shadow-focus focus-visible:outline-none",
   "aria-invalid:border-danger aria-invalid:hover:border-danger",
   "disabled:cursor-not-allowed disabled:bg-subtle disabled:border-field disabled:text-disabled",
-  "read-only:bg-subtle",
+  // `:read-only` matches every element that is not a text control: unscoped, it paints a select grey.
+  "[&:is(input,textarea):read-only]:bg-subtle",
 );
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;

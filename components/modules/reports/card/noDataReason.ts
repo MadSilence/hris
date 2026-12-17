@@ -25,7 +25,7 @@ export const CATEGORY_SCENES: Record<ReportCategory, Scene> = {
   PAY: "payroll",
 };
 
-const LEAVING = new Set(["leavers", "turnover_rate", "regrettable_turnover_rate", "early_leavers"]);
+const LEAVING = new Set(["leavers", "turnover_rate", "early_leavers"]);
 const GENDER = /gender/i;
 
 /**

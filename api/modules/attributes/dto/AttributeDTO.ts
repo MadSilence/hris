@@ -1,5 +1,5 @@
 import { AttributeOptionDTO } from "@/api/modules/attributes/dto/AttributeOptionDTO";
-import { AttributeType } from "@/models/attribute";
+import { AttributeType, type AttributeKey } from "@/models/attribute";
 
 export type AttributeDTO = {
   createdAt: string,
@@ -16,6 +16,7 @@ export type AttributeDTO = {
   decScale: number | null,
   dateHideYear: boolean | null,
   isSystem: boolean,
-  isUnique: boolean
+  isUnique: boolean,
+  systemKey?: AttributeKey | null,
   options?: AttributeOptionDTO[],
 };

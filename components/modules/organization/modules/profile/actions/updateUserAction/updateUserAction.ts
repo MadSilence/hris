@@ -73,6 +73,11 @@ export type UpdateUserActionInput = {
   jobId?: string | null;
   officeId?: string | null;
   legalEntityId?: string | null;
+  /** Required: set, never cleared. */
+  departmentId?: string;
+  /** Every team the person is in afterwards. */
+  teamIds?: string[];
+  employmentType?: string;
   /** Custom attribute values by attribute id; `null` clears one. */
   attributes?: Record<string, unknown>;
 };
@@ -80,4 +85,6 @@ export type UpdateUserActionInput = {
 export type UpdateUserActionOutput = {
   status: ActionStatus;
   errorMessage?: string;
+  /** A refusal tied to one field — `teamIds` for a last team taken away — goes under that field. */
+  fieldErrors?: Record<string, string>;
 };
