@@ -4,7 +4,7 @@
 handoff of 2026-11-17 left out (`handoffs/2026-11-17-documents/README.md`, "Scope"). Each screen is drawn into
 `screens/<name>/spec.md` by `../HANDOFF.md` and built only when its spec says `status: ready`.
 
-How to read it — as `DOCUMENTS_BRIEF.md`:
+How to read it:
 
 - **Decided** — the owner's answers. Draw to them.
 - **What the code does** — built, or being built now from this brief's decisions; the screen can rely on it.

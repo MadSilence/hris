@@ -49,11 +49,11 @@ When the screen is done, or after a round of fixes on it:
    for the same screen (`time-off-request`, not "new version of the dialog").
 
 A fix to a screen already built goes the same way: the same name, a new export, and `spec.md` with
-what changed. The code side replaces the old export; git keeps the history.
+what changed. Once it is built the export goes from the folder; git keeps the history.
 
 ## 4. When it comes back
 
 The code side builds the screen and fills **"Built"** in its spec — where to see it, what differs
-from your design and why, images of the real screen. It also writes to `CHANGELOG.md` anything you
-should carry into the next package version. After a sync (step 1.3) you see both in the project.
+from your design and why, images of the real screen. `CHANGELOG.md` has one line per round, with
+anything you should carry into the next package version. After a sync (step 1.3) you see both in the project.
 Look at the real screen; if it is right, tell the owner "reviewed", otherwise send a question.

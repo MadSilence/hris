@@ -1,8 +1,7 @@
 # Reports and analytics — what the product can do
 
 The capabilities of the reports module, for the owner and the designers: **what the engine does, not how a
-screen shows it.** The engine is built; the screens are not drawn yet — what to draw is
-[`REPORTS_BRIEF.md`](REPORTS_BRIEF.md). How the engine works, on the owner's side:
+screen shows it.** The screens are `../screens/reports-*`. How the engine works, on the owner's side:
 `(claude)/technical_documentation/REPORTS.md`.
 
 ---

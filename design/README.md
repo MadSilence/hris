@@ -26,9 +26,9 @@ A disagreement is a question in `QUESTIONS.md`, not an edit on the other side's 
 | `HANDOFF.md` | **The protocol** — how a design arrives, how it is built, how it comes back for review | both |
 | `SCREEN_SPEC_TEMPLATE.md` | The shape of a screen's spec | — |
 | `screens/<name>/` | One folder per screen or flow: `spec.md`, plus exported prototypes and images | the designers write the spec; the code side adds "Built" |
-| `briefs/` | **The owner's input before a screen is drawn** — what the product already does behind it, what is decided, ideas, the states to draw. `SCREENS_BRIEF.md`: the stub screens, Automations, the lifecycle processes; `REPORTS_BRIEF.md`: reports and analytics; `DOCUMENTS_BRIEF.md`: documents — expiry, requests, templates, e-signature (drawn 2026-11-17); `DOCUMENTS_TEMPLATES_BRIEF.md`: templates written in noddo's editor (2026-11-18); `NOTIFICATIONS_BRIEF.md`: the inbox, *Needs action*, every notification type, preferences and the emails (2026-11-18); `REVIEWS_BRIEF.md`: performance reviews, everything built, for their redesign (2026-11-27); `LIFECYCLE_BRIEF.md`: preboarding, onboarding and offboarding, everything built — replaces `SCREENS_BRIEF.md` Part C (2026-11-27); `ASSISTANT_ANSWERS_BRIEF.md`: the elements inside noddo's answers — text styles, people, numbers, balances, a table, dates, the cards (2026-12-10) | the code side, from the owner's answers |
+| `briefs/` | **The owner's input before a screen is drawn** — what the product already does behind it, what is decided, ideas, the states to draw. A brief goes once its screens are built. `SCREENS_BRIEF.md`: Approvals and Export; `DOCUMENTS_TEMPLATES_BRIEF.md`: the template editor; `NOTIFICATIONS_BRIEF.md`: the inbox, *Needs action*, every notification type; `REVIEWS_BRIEF.md`: performance reviews, for their redesign; `INTEGRATIONS_BRIEF.md`: integrations, webhooks and outside AI clients; `DEMO_BRIEF.md`: the demo, the trial and *Go live*; `REPORTS_CAPABILITIES.md`: what the reports engine can do | the code side, from the owner's answers |
 | `QUESTIONS.md` | Open questions, both directions | both |
-| `CHANGELOG.md` | What changed in the code that a designer should know — a new component, a changed rule, a deviation from SPEC | the code side |
+| `CHANGELOG.md` | One line per round: what was built, what is new across the product | the code side |
 
 ## Read order
 
@@ -80,7 +80,7 @@ time.
 
 - `rules/` is copied from the owner's notes with `node design/sync-rules.mjs`, after any change to
   them. A hand edit there is lost on the next sync.
-- A screen's folder lives until the screen is built and reviewed; then its spec stays as the record
-  of what was agreed (status `reviewed`), and the prototypes may go.
+- A screen's folder lives until the screen is built and reviewed; what stays after
+  that is `HANDOFF.md` § "What stays after a screen is built".
 - `QUESTIONS.md` keeps only open questions. An answered one is deleted, and the answer goes where it
   belongs — a rule, the package, or a spec.

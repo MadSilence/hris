@@ -60,9 +60,28 @@ When a screen is built, the code side:
 1. moves it to `built`;
 2. fills "Built" in the spec: what differs from the design and why (a component that already does it
    another way, a rule in `rules/`, a limit of the data), and where to see it;
-3. adds images of the real screen to the folder;
-4. adds a line to `CHANGELOG.md` for anything a designer should carry into the package — a new
-   component, a deviation from SPEC (also in `rules/DESIGN_SYSTEM.md` § 7).
+3. adds images of the real screen to `built/`;
+4. adds one line to `CHANGELOG.md`: what was built and what is shared across the product — never a list of
+   differences. A difference that holds on every screen also goes to `rules/DESIGN_SYSTEM.md` § 7;
+5. removes the working files, as below.
+
+## What stays after a screen is built
+
+| What | Kept until |
+|---|---|
+| `spec.md` with "Built" | always — the record of what was agreed |
+| `images/` (the frames), `export/`, `measurements/`, `words.md` | the screen is `built` and laid over its frames, with no comparison still owed. The words live in `messages/en/` |
+| `built/` (pictures of the real screen) | the designers move the spec to `reviewed`: the next change makes a picture stale |
+| `handoffs/<package>/` | every screen of it is `built` and its fixes are done. Then only the texts with product rules, and those a spec, a rule or a plan still cites, stay; the renders, components, icons and tools go. While one of its screens is open, only that screen's files stay. Before removing a text, check that each rule in it is in a spec or in `rules/` |
+| `briefs/<name>` | its screens are `built` |
+
+- **Commit first, remove after.** A file git does not hold yet is not removed.
+- An old spec may still name a removed file. It is in git: `git log --all -- <path>`, then `git show <commit>:<path>`.
+- `overlay.html` lays a screenshot over a frame; it is one for every round.
+- A screen that is not `built` keeps everything.
+
+**One fact, one place.** The status is the spec's `status:` line. The difference from the drawing is "Built". What is
+left to do is the round's plan in `(claude)/development_plan/`. Other documents link to these and do not repeat them.
 
 ## Questions
 
