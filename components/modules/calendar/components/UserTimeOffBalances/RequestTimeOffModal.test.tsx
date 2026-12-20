@@ -189,6 +189,48 @@ describe("RequestTimeOffModal", () => {
   });
 });
 
+describe("RequestTimeOffModal — Enter", () => {
+  beforeEach(() => {
+    createRequest.mockReset().mockResolvedValue({ data: {} });
+    duration.mockReset().mockReturnValue(
+      partialMock({
+        data: { amount: 3, countingMode: TimeOffPolicyCountingMode.WorkingDays, halfDayHolidays: [] },
+        isError: false,
+      }),
+    );
+  });
+
+  it("sends from the window as it opened, not for the key still held from opening it", async () => {
+    open();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: "Enter", repeat: true });
+    expect(createRequest).not.toHaveBeenCalled();
+    fireEvent.keyDown(dialog, { key: "Enter" });
+    await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1));
+  });
+
+  it("is a line in the note alone, and sends with Ctrl", async () => {
+    open();
+    const note = screen.getByPlaceholderText("Anything your manager should know");
+    fireEvent.keyDown(note, { key: "Enter" });
+    expect(createRequest).not.toHaveBeenCalled();
+    fireEvent.keyDown(note, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1));
+  });
+
+  it("closes a filed request that came back with a warning instead of filing it twice", async () => {
+    createRequest.mockResolvedValue({ data: { coverageWarningDays: ["2026-11-20"] } });
+    const onCloseAction = jest.fn();
+    open({ onCloseAction });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+    await screen.findByRole("button", { name: "Got it" });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+    expect(onCloseAction).toHaveBeenCalled();
+    expect(createRequest).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("RequestTimeOffModal — half days", () => {
   const withUnit = (minRequestUnit: TimeOffRequestUnit) =>
     new Map<string, TimeOffPolicy>([

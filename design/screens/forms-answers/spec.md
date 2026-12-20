@@ -59,11 +59,12 @@ Charts use the Reports chart colours; nothing new.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** Sent › a row, `/forms/sent/{id}`. Code: `components/modules/forms/answers/`.
 - **Differs from the design:** a closed sending says "Closed {date}" in the Due tile and has no Remind; Download hides
   while nothing can be downloaded. Without access the page says so with a way home. The charts are small SVGs in the
   Reports chart colours.
+- **Images of the real screen:** in `built/`: A1, A2 at 1470 and 1710, on the sample company.
 
 ---
 

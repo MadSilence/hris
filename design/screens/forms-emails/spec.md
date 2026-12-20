@@ -41,7 +41,7 @@ Narrow (< 480) and light company colours: as the login emails (`claude/email-rul
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** the email a recipient gets on Send and on Remind. Code: `hris-api` `NotificationEmailComposer` (`Paper.FORM`), words in `i18n/emails.properties`.
 - **Differs from the design:** the form card's tile is a solid square in the form's colour, not its icon. The round
   button is in every noddo email.

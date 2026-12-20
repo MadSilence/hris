@@ -1,0 +1,282 @@
+{
+ "title": "27 · Loading: the title and back link are there at once, the sections are grey shapes",
+ "els": [
+  {
+   "sel": "main.main > div.pg > span.bk",
+   "x": 272,
+   "y": 32,
+   "w": 57,
+   "h": 18,
+   "text": "Home",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.pg > span.bk > svg.i16",
+   "x": 272,
+   "y": 33,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowRightIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.ph > div.tt > h1",
+   "x": 272,
+   "y": 56,
+   "w": 1406,
+   "h": 32,
+   "text": "My preferences",
+   "font": "Inter Tight 24px/32px 600",
+   "ls": "-0.48px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "main.main > div.pg > div.sheet",
+   "x": 515,
+   "y": 120,
+   "w": 920,
+   "h": 645,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "16px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px",
+   "padding": "8px 40px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.ri",
+   "x": 556,
+   "y": 157,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.sk",
+   "x": 610,
+   "y": 170,
+   "w": 150,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 161,
+   "w": 323,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 191,
+   "w": 538,
+   "h": 36,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 243,
+   "w": 430,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "div.pg > div.sheet > section.sc",
+   "x": 556,
+   "y": 285,
+   "w": 838,
+   "h": 157,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "28px 0px",
+   "gap": "40px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.ri",
+   "x": 556,
+   "y": 314,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.sk",
+   "x": 610,
+   "y": 327,
+   "w": 90,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 318,
+   "w": 323,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 348,
+   "w": 538,
+   "h": 36,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 400,
+   "w": 430,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "div.pg > div.sheet > section.sc",
+   "x": 556,
+   "y": 442,
+   "w": 838,
+   "h": 157,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "28px 0px",
+   "gap": "40px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.ri",
+   "x": 556,
+   "y": 471,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.sk",
+   "x": 610,
+   "y": 484,
+   "w": 130,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 475,
+   "w": 323,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 505,
+   "w": 538,
+   "h": 36,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 557,
+   "w": 430,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "div.pg > div.sheet > section.sc",
+   "x": 556,
+   "y": 599,
+   "w": 838,
+   "h": 157,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "28px 0px",
+   "gap": "40px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.ri",
+   "x": 556,
+   "y": 628,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px"
+  },
+  {
+   "sel": "section.sc > div.hd > span.sk",
+   "x": 610,
+   "y": 641,
+   "w": 110,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 632,
+   "w": 323,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 662,
+   "w": 538,
+   "h": 36,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "section.sc > div > span.sk",
+   "x": 856,
+   "y": 714,
+   "w": 430,
+   "h": 14,
+   "bg": "rgb(234, 234, 236) (--border-divider)",
+   "radius": "6px"
+  },
+  {
+   "sel": "div.aitab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px"
+  },
+  {
+   "sel": "div.aitab > svg.i",
+   "x": 1687,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

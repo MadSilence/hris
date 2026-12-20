@@ -116,10 +116,11 @@ describe("HrisTimeOffRequestsService", () => {
       .mocked(hrisApiTimeOffRequestsClient.approve)
       .mockResolvedValue(response);
 
-    const result = await hrisTimeOffRequestsService.approve("request-id");
+    const result = await hrisTimeOffRequestsService.approve("request-id", { version: 3 });
 
     expect(hrisApiTimeOffRequestsClient.approve).toHaveBeenCalledWith(
-      "request-id"
+      "request-id",
+      { version: 3 }
     );
     expect(result).toEqual(response);
   });

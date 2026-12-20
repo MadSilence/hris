@@ -9,11 +9,14 @@ import { LegalEntity } from "@/models/legalEntity";
 import { useCreateLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useCreateLegalEntityAction";
 import type { CreateLegalEntityActionInput, } from "@/components/modules/settings/modules/legalEntity/actions/createLegalEntityAction";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import { Button } from "@/components/desact/button";
 import { Archive02Icon, ArchiveArrowUpIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable,  } from "@/components/ui/FittedColumns";
+import { LEGAL_ENTITY_COLUMNS } from "./columns";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
@@ -153,6 +156,8 @@ export const LegalEntityComponent: React.FC<Props> = ({
     return rows.slice().sort((a, b) => a.name.localeCompare(b.name));
   }, [initialEntities, query, showArchived]);
 
+  const fit = useFittedTable(LEGAL_ENTITY_COLUMNS, initialEntities, filteredSorted);
+
   return (
     <>
       <div className="py-6">
@@ -197,16 +202,16 @@ export const LegalEntityComponent: React.FC<Props> = ({
             createAccess={{ resource: "ORG.LEGAL_ENTITY" }}
           />
         ) : (
-          <Table className="table-fixed">
+          <DataTable {...fittedFrame(fit)}>
             <TableHeader className="[&_tr]:border-divider [&_tr]:border-t-0">
               <TableRow>
-                <TableHead className="w-[22%]">{tCommon("fields.name")}</TableHead>
-                <TableHead className="w-[13%]">{tPlaces("country")}</TableHead>
-                <TableHead className="w-[13%]">{tPlaces("assignedUsers")}</TableHead>
-                <TableHead className="w-[27%]">{tPlaces("address")}</TableHead>
-                <TableHead className="w-[12.5%]">{t("registrationNumber")}</TableHead>
-                <TableHead className="w-[12.5%]">{t("taxId")}</TableHead>
-                <TableHead className="w-12"><span className="sr-only">{tCommon("fields.actions")}</span></TableHead>
+                <TableHead style={fit.head(0)} {...stickyColumn("name")}>{tCommon("fields.name")}</TableHead>
+                <TableHead style={fit.head(1)}>{tPlaces("country")}</TableHead>
+                <TableHead style={fit.head(2)}>{tPlaces("assignedUsers")}</TableHead>
+                <TableHead style={fit.head(3)}>{tPlaces("address")}</TableHead>
+                <TableHead style={fit.head(4)}>{t("registrationNumber")}</TableHead>
+                <TableHead style={fit.head(5)}>{t("taxId")}</TableHead>
+                <TableHead style={fit.head(6)}><span className="sr-only">{tCommon("fields.actions")}</span></TableHead>
               </TableRow>
             </TableHeader>
 
@@ -219,33 +224,31 @@ export const LegalEntityComponent: React.FC<Props> = ({
                   }`}
                   onClick={() => handleRowClick(e)}
                 >
-                  <TableCell className="truncate py-3">
-                    <span className="inline-flex items-center gap-2">
-                      {e.name}
+                  <TableCell className="py-3" {...stickyColumn("name")}>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <TruncatedText text={e.name} />
                       {e.archived && <StatusBadge status="archived"/>}
                     </span>
                   </TableCell>
 
                   <TableCell className="text-tertiary">
-                    {e.country}
+                    <TruncatedText className="block" text={e.country ?? ""} />
                   </TableCell>
 
                   <TableCell className="text-tertiary">
                     {e.assignedUsersCount}
                   </TableCell>
 
-                  <TableCell className="truncate text-tertiary">
-                    {[e.street, e.postCode, e.city, e.country]
-                      .filter(Boolean)
-                      .join(", ")}
+                  <TableCell className="text-tertiary">
+                    <TruncatedText className="block" text={[e.street, e.postCode, e.city, e.country].filter(Boolean).join(", ")} />
                   </TableCell>
 
-                  <TableCell className="truncate text-tertiary">
-                    {e.registrationNumber}
+                  <TableCell className="text-tertiary">
+                    <TruncatedText className="block" text={e.registrationNumber ?? ""} />
                   </TableCell>
 
-                  <TableCell className="truncate text-tertiary">
-                    {e.taxId}
+                  <TableCell className="text-tertiary">
+                    <TruncatedText className="block" text={e.taxId ?? ""} />
                   </TableCell>
 
                   <TableCell className="text-right">
@@ -270,7 +273,7 @@ export const LegalEntityComponent: React.FC<Props> = ({
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </DataTable>
         )}
       </div>
 

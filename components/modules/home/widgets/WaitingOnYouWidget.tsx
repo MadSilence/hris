@@ -58,6 +58,8 @@ import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
 import { agreementLineKey, buildDeck, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { halfOf, hasHalf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { displayName, givenName } from "@/models/user/personName";
@@ -158,12 +160,13 @@ const useAnswers = () => {
     ]);
 
   return {
-    approve: (card: DeckCard, onUndone: () => void): Promise<boolean> => {
+    approve: (card: DeckCard, short: boolean, onUndone: () => void): Promise<boolean> => {
       switch (card.kind) {
         case "TIME_OFF":
           return holdWithUndo({
             kind: "TIME_OFF_APPROVE",
             targetId: card.request.id,
+            payload: { version: card.request.version, acceptShortBalance: short },
             message: t("waitingOnYou.toasts.approved"),
             onUndone,
             invalidate: invalidateLeave,
@@ -267,13 +270,15 @@ const DecisionCard: React.FC<{
   card: DeckCard;
   leaving: "approve" | "skip" | null;
   preview?: boolean;
-  onApprove: () => void;
+  /** `short`: the button said "Approve anyway", the balance does not cover it. */
+  onApprove: (short: boolean) => void;
   onSkip: () => void;
   onDone: () => void;
   onRead: () => void;
 }> = ({ card, leaving, preview, onApprove, onSkip, onDone, onRead }) => {
   const t = useTranslations("home");
   const tTimeOff = useTranslations("timeOff");
+  const tLeave = useTranslations("leave");
   const router = useRouter();
   const locale = useDisplayLocale();
   const dates = useShortDates();
@@ -347,6 +352,14 @@ const DecisionCard: React.FC<{
         </span>
       );
     }
+    if (isOverdueRequest(card.request, today)) {
+      under = (
+        <>
+          <StatusBadge status="declined" size="sm" className="mt-1" label={tLeave("status.overdue")} />
+          {under}
+        </>
+      );
+    }
     // Approving it takes the balance below zero: the button stays, says "anyway", and a mark says why.
     const short = card.kind === "TIME_OFF" && context.data?.shortBalance === true;
     if (short) {
@@ -368,7 +381,7 @@ const DecisionCard: React.FC<{
         >
           {t("waitingOnYou.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={onApprove}>
+        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(short)}>
           {leaving === "approve"
             ? t("waitingOnYou.approving")
             : short
@@ -386,7 +399,7 @@ const DecisionCard: React.FC<{
         <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={() => router.push("/tasks")}>
           {t("waitingOnYou.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={onApprove}>
+        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(false)}>
           {leaving === "approve" ? t("waitingOnYou.approving") : t("waitingOnYou.approve")}
         </Button>
       </>
@@ -681,10 +694,10 @@ const DecisionDeck: React.FC<{
             card={front}
             preview={preview}
             leaving={leaving?.key === front.key ? leaving.how : null}
-            onApprove={() =>
+            onApprove={(short) =>
               leave("approve", async () => {
                 const key = front.key;
-                if (await answers.approve(front, () => onUndone(key))) onAnswered(key);
+                if (await answers.approve(front, short, () => onUndone(key))) onAnswered(key);
               })
             }
             onDone={() => leave("approve", () => answers.markDone(front))}

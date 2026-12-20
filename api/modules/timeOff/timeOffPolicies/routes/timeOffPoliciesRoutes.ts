@@ -1,3 +1,4 @@
+import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services/";
 
 // Mutations go through server actions; reads go through these methods only where a route handler exists.
@@ -25,6 +26,15 @@ export class TimeOffPoliciesRoutes {
   public async editImpact(_req: Request, id: string) {
     const data = await hrisTimeOffPoliciesService.editImpact(id);
     return Response.json(data);
+  }
+
+  public async changeImpact(req: Request, id: string) {
+    const body = (await req.json()) as SaveTimeOffPolicyRequest;
+    return Response.json(await hrisTimeOffPoliciesService.changeImpact(id, body));
+  }
+
+  public async plannedChange(_req: Request, id: string) {
+    return Response.json(await hrisTimeOffPoliciesService.plannedChange(id));
   }
 
   public async getById(_req: Request, id: string) {

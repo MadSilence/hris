@@ -8,7 +8,7 @@ export const MAX_RECORDING_MS = 10_000;
 /** How many bars the moving voice is drawn with. */
 export const RECORDING_BARS = 30;
 
-/** Browsers differ in what they record: Chrome and Firefox WebM, Safari MP4 — the server takes all three. */
+/** Browsers differ in what they record: WebM in Chrome and Firefox, MP4 in Safari. The server takes all three. */
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
 
 export type RecorderState = "idle" | "asking" | "recording" | "blocked" | "failed";

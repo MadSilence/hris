@@ -1,6 +1,6 @@
 # Ready report — Overdue tasks by who does them
 
-status: ready
+status: built
 answers: DR-11
 approved by Ulia: 12–14 Dec 2026
 frames: DR11-OnePerson — drawn at 1710 × 1112
@@ -58,4 +58,5 @@ None new: assignee is always one person.
 - **Counted over:** onboarding and offboarding tasks (the report narrows to people with such a process). In an offboarding the person themselves reads "The leaver" and the process manager "Offboarding manager" — two words not in the design, open for Ulia; the subtitle reads "Onboarding and offboarding tasks past their due date". A task whose named person was deleted has nobody to do it and is not in any row.
 - **Oldest:** a new measure, the days the oldest overdue task is late, written "12 days".
 - **Differs from the design:** the table's middle column reads "Overdue tasks" — the measure's own name wherever it is used — not "Overdue". The bars keep the opened report's bar (12 high, rows 34 apart with the second line) rather than the frame's 18-high bar.
-- **Left:** the two differences above are open for Ulia; images of the real screen with the first live run.
+- **Left:** the two differences above are open for Ulia.
+- **Images of the real screen:** in `built/`: DR11 at 1470 and 1710, on the sample company.

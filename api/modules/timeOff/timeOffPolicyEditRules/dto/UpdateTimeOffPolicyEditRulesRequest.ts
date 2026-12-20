@@ -4,6 +4,4 @@ export interface UpdateTimeOffPolicyEditRulesRequest {
   allowEditDuringActiveLeave: boolean;
   editRequiresReapproval: boolean;
   managerCanEditTeamRequests: boolean;
-  adminCanEditAnyRequest: boolean;
-  allowPastEdits: boolean;
 }

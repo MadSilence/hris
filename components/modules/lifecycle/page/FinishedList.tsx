@@ -23,7 +23,7 @@ export const FinishedList: React.FC<{ rows: ProcessSummary[] }> = ({ rows }) => 
   const dates = useTaskDates();
   const groups = groupByMonth(rows);
   const locale = useDisplayLocale();
-  // Russian writes a month in lower case on its own; a heading starts with a capital.
+  // Many languages write a month in lower case on its own; a heading starts with a capital.
   const monthTitle = (month: string) => {
     const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);

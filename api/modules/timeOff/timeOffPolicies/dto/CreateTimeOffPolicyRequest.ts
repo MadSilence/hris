@@ -1,3 +1,4 @@
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyStatus";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
 import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
@@ -49,4 +50,6 @@ export interface CreateTimeOffPolicyRequest {
   allowNegativeBalance: boolean;
   maxNegativeBalance: number | null;
   negativeBalanceCappedByQuota: boolean;
+  /** What somebody who joins part-way through a period gets for it. */
+  firstPeriodGrant?: TimeOffGrantChoice;
 }

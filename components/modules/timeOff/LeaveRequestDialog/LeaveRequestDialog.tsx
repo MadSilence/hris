@@ -8,11 +8,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
+import { InlineAlert } from "@/components/desact/alert";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import { StepList, type StepListState, type StepListStep, type StepListTone } from "@/components/ui/StepList";
@@ -44,8 +45,9 @@ import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 import { backAfter, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
-import { displayName } from "@/models/user/personName";
+import { displayName, givenName } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
 
@@ -56,6 +58,14 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
   [TimeOffRequestStatus.Rejected]: { tone: "declined", key: "status.rejected" },
   [TimeOffRequestStatus.Cancelled]: { tone: "archived", key: "status.cancelled" },
 };
+
+const CHANGED_SETTINGS = [
+  "countingMode", "includePublicHolidays", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
+  "minGapBetweenRequests", "allowOverlappingRequests", "maximumRequestDaysPerYear", "allowPastRequests",
+  "defaultNoticeDays", "certificateRequirementType",
+] as const;
+type ChangedSetting = (typeof CHANGED_SETTINGS)[number];
+const isChangedSetting = (key: string): key is ChangedSetting => (CHANGED_SETTINGS as readonly string[]).includes(key);
 
 /** One period's share of a request split across the boundary, as its view draws it. */
 export type SplitRow = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
@@ -180,6 +190,9 @@ const LeaveRequestBody: React.FC<{
   const rejecterId = declined && !declinedStepName && declined.request.rejectedBy !== me ? declined.request.rejectedBy ?? "" : "";
   const { data: rejecter } = useUser(rejecterId);
   const { data: requester } = useUser(requesterId);
+  // The approver an administrator would decide instead of; the step carries only the whole name.
+  const waitingStep = context.data?.canDecideAnyway ? context.data.steps.find((s) => s.state === "NOW") : undefined;
+  const { data: waitingApprover } = useUser(waitingStep?.reassignedToUserId ?? waitingStep?.askedUserId ?? "");
 
   if (context.isLoading) {
     return (
@@ -207,7 +220,8 @@ const LeaveRequestBody: React.FC<{
   const unit = request.countingMode ? requestUnitOf(policy, request.countingMode) : requestUnitOf(policy, workingDays ? "WORKING_DAYS" : null);
   const bUnit = balanceUnit(unit);
   const own = me === request.userId;
-  const firstName = requesterName?.split(" ")[0] ?? null;
+  // The whole name until the person is read: its first word is not always what they go by.
+  const firstName = (requester ? givenName(requester) : "") || requesterName;
   const pending = request.status === TimeOffRequestStatus.Pending;
   const approved = request.status === TimeOffRequestStatus.Approved;
   const cancellationPending = request.status === TimeOffRequestStatus.CancellationPending;
@@ -222,7 +236,11 @@ const LeaveRequestBody: React.FC<{
   const showsSteps = !own && pending && steps.length > 1;
 
   // The badge stays Approved while its approver answers a cancel ask; the person who asked sees their ask.
-  const status = answeringCancel ? statusOf(TimeOffRequestStatus.Approved) : statusOf(request.status);
+  // Overdue is said to those who answer, not to the person left waiting.
+  const overdue = !own && isOverdueRequest(request, dateToISO(new Date()));
+  const status: { tone: StatusTone; label: string } = overdue
+    ? { tone: "declined", label: t("status.overdue") }
+    : statusOf(answeringCancel ? TimeOffRequestStatus.Approved : request.status);
 
   // A waiting request is not in the balance: left after = balance minus every waiting request, this one included
   // (`availableBalance`). An approved one is already counted.
@@ -318,6 +336,9 @@ const LeaveRequestBody: React.FC<{
         sub: request.rejectionReason ? t("full.comment", { text: request.rejectionReason }) : null,
       };
     }
+    if (request.removed) {
+      return { tone: "archived", face: null, title: t("full.removed"), sub: request.cancellationReason };
+    }
     if (cancellationPending) {
       return { tone: "pending", face: <ClockFace />, title: t("full.cancellationRequested"), sub: request.cancellationReason };
     }
@@ -325,6 +346,9 @@ const LeaveRequestBody: React.FC<{
   })();
 
   const counted = pending || approved || cancellationPending;
+  const changedSettings = counted
+    ? (data.settingsChangedSince ?? []).filter(isChangedSetting).map((key) => t(`full.settings.${key}`))
+    : [];
   const bubble = answeringCancel ? request.cancellationReason || request.reason : request.reason;
 
   const footer = (() => {
@@ -355,8 +379,9 @@ const LeaveRequestBody: React.FC<{
             {t("full.decline")}
           </Button>
           <Button type="button" variant="approve" loading={approve.isPending}
-                  onClick={() => void run(() => approve.mutateAsync({ requestId: request.id }), t("full.approvedToast"))}>
-            {short ? t("full.approveAnyway") : t("full.approve")}
+                  onClick={() => void run(() => approve.mutateAsync({
+                    requestId: request.id, version: request.version, acceptShortBalance: short || data.shortBalance }), t("full.approvedToast"))}>
+            {short || data.shortBalance ? t("full.approveAnyway") : t("full.approve")}
           </Button>
         </span>
       );
@@ -379,13 +404,12 @@ const LeaveRequestBody: React.FC<{
     }
     if (canDecideAnyway) {
       // The approver's footer for an administrator who is not the approver, naming the one waited on.
-      const waitingStep = steps.find((s) => s.state === "NOW");
       const waitingName = waitingStep ? waitingStep.reassignedToName ?? waitingStep.askedUserName : null;
       return (
         <DecideAnywayControls
           requestId={request.id}
           target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, policyName: policy?.name, policyColor: policy?.color, firstName }}
-          waitingOn={waitingName?.split(" ")[0] ?? null}
+          waitingOn={(waitingApprover ? givenName(waitingApprover) : "") || waitingName}
           short={short}
           onError={setError}
           onDecided={async () => {
@@ -436,6 +460,7 @@ const LeaveRequestBody: React.FC<{
             statusBlock.tone === "pending" && "bg-status-pending-bg/50",
             statusBlock.tone === "approved" && "bg-status-approved-bg/50",
             statusBlock.tone === "declined" && "bg-status-declined-bg/50",
+            statusBlock.tone === "archived" && "bg-mist",
           )}
         >
           {statusBlock.face}
@@ -481,6 +506,18 @@ const LeaveRequestBody: React.FC<{
               : t("leftAfter", { unit: bUnit, count: leftAfter })
             : undefined}
         />
+      ) : null}
+
+      {data.certificateRequired && counted ? (
+        <InlineAlert tone="pending" className="mt-3">
+          {own ? t("full.certificateYours") : t("full.certificate", { name: firstName ?? "" })}
+        </InlineAlert>
+      ) : null}
+
+      {changedSettings.length > 0 ? (
+        <p className="mt-3 text-label font-normal text-secondary">
+          {t("full.filedUnder", { settings: changedSettings.join(", ") })}
+        </p>
       ) : null}
 
       {bubble ? (
@@ -538,9 +575,28 @@ const EditDates: React.FC<{
   policies: TimeOffPolicy[];
   onClose: () => void;
 }> = ({ request, policies, onClose }) => {
-  const { data: balances } = useEmployeeTimeOffBalancesByUser({ userId: request.userId });
+  const t = useTranslations("leave");
+  const { data: balances, error, refetch } = useEmployeeTimeOffBalancesByUser({ userId: request.userId });
   const policyMap = React.useMemo(() => new Map(policies.map((p) => [p.id, p])), [policies]);
-  if (!balances) return null;
+  if (!balances) {
+    return (
+      <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent frame="simple" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>{t("request.editTitle")}</DialogTitle>
+          </DialogHeader>
+          {error ? (
+            <ErrorState compact error={error} onRetry={() => void refetch()} />
+          ) : (
+            <div className="mt-5 flex flex-col gap-4">
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-64 w-full" />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return (
     <RequestTimeOffModal
       isOpen
@@ -591,6 +647,7 @@ const ApprovalSteps: React.FC<{
       ? step.approverJobTitle
       : step.askedReason === "FALLBACK" && step.askedRoleName
         ? step.askedRoleName
+        : step.askedReason === "ESCALATED" ? t("full.steps.escalated")
         : step.approverType === "MANAGER" ? t("full.steps.manager") : null;
     const when = step.decidedAt ? shortDates.date(step.decidedAt, { weekday: true }) : "";
     const [status, tone]: [string, StepListTone] =

@@ -6,7 +6,7 @@ describe("formatAttributeNumber", () => {
   });
 
   it("writes in the reader's language", () => {
-    expect(formatAttributeNumber(1200.5, 2, "ru-RU")).toMatch(/^1\s200,50$/);
+    expect(formatAttributeNumber(1200.5, 2, "de-DE")).toBe("1.200,50");
   });
 
   it("without declared decimals writes the number as it is", () => {

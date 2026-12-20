@@ -4,15 +4,16 @@ import {
   dateToISO,
   isoToDate,
   partsToISO as toISO,
-  useDateFormatter,
-  useDisplayLocale,
   useWeekStartsOn,
 } from "@/lib/date";
 import { MONTH_KEYS, expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
+import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
+import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
+import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { useTranslations } from "next-intl";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
-import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft01Icon, ArrowRight01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -146,20 +147,6 @@ type Pick = { anchor: string; hover: string; by: "pointer" | "keyboard" };
 /** A pick as the inclusive range it covers, whichever way it was made. */
 const rangeOfPick = ({ anchor, hover }: Pick) =>
   anchor <= hover ? { start: anchor, end: hover } : { start: hover, end: anchor };
-
-/** `yyyy-MM-dd` moved by a number of days, through local dates (no UTC shift across a DST change). */
-const addDays = (iso: string, days: number) => {
-  const d = isoToDate(iso);
-  d.setDate(d.getDate() + days);
-  return dateToISO(d);
-};
-
-/** The same day of the month a number of months away, kept inside that month (31 Jan → 28 Feb). */
-const addMonths = (iso: string, months: number) => {
-  const d = isoToDate(iso);
-  const lastDay = new Date(d.getFullYear(), d.getMonth() + months + 1, 0).getDate();
-  return dateToISO(new Date(d.getFullYear(), d.getMonth() + months, Math.min(d.getDate(), lastDay)));
-};
 
 /** The columns a range covers in one week row, or null when it does not touch it. */
 const bandInWeek = (week: DayCell[], range: Range): { start: number; len: number } | null => {
@@ -351,30 +338,12 @@ export const UserCalendar: FC<Props> = ({
     year: String(cursor.year),
   });
 
-  // ── The keyboard. One day cell is in the tab order — the roving tab stop — and the arrows move it. It sits on the
-  // day last focused while that day is in the visible month; otherwise on the picked range's start, today, or the
-  // first of the month, whichever is shown.
-  const formatDate = useDateFormatter();
-  const locale = useDisplayLocale();
-  const weekdayName = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "long" }), [locale]);
-  const eventList = useMemo(() => new Intl.ListFormat(locale, { type: "conjunction" }), [locale]);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [focusedDay, setFocusedDay] = useState<string | null>(null);
-  // Set when a key moved the focus, so the effect below moves the DOM focus after the render — the month may have
-  // changed, and the cell the focus goes to did not exist before it.
-  const focusAfterRender = useRef(false);
-  const visibleMonth = toISO(cursor.year, cursor.month, 1).slice(0, 7);
-  const todayISO = toISO(today.getFullYear(), today.getMonth(), today.getDate());
-  const tabStop = [focusedDay, selectedRange?.start, todayISO].find((iso) => iso?.startsWith(visibleMonth))
-    ?? toISO(cursor.year, cursor.month, 1);
-
-  useEffect(() => {
-    if (!focusAfterRender.current || !focusedDay) return;
-    const cell = gridRef.current?.querySelector<HTMLElement>(`[data-day="${focusedDay}"]`);
-    if (!cell) return; // still loading: the cell comes with a later render
-    focusAfterRender.current = false;
-    cell.focus();
-  }, [focusedDay, weeks, isLoading]);
+  // ── The keyboard. One day cell is in the tab order — the roving tab stop — and the arrows move it.
+  const labelOfDay = useDayLabel();
+  const { gridRef, tabStop, setFocusedDay, moveFocusTo } = useRovingDay(toISO(cursor.year, cursor.month, 1).slice(0, 7), [
+    selectedRange?.start,
+    dateToISO(today),
+  ]);
 
   /** Moves the focus to a day, and the visible month with it; while a keyboard pick is open the pick follows. */
   const moveFocus = (from: string, to: string, extend: boolean) => {
@@ -382,8 +351,7 @@ export const UserCalendar: FC<Props> = ({
     if (date.getFullYear() !== cursor.year || date.getMonth() !== cursor.month) {
       setCursor({ year: date.getFullYear(), month: date.getMonth() });
     }
-    focusAfterRender.current = true;
-    setFocusedDay(to);
+    moveFocusTo(to);
     setDrag((d) => {
       if (d) return d.by === "keyboard" ? { ...d, hover: to } : d;
       // Shift with a move opens a pick from the day the focus left, as Shift does in a text selection.
@@ -392,20 +360,7 @@ export const UserCalendar: FC<Props> = ({
   };
 
   const onDayKeyDown = (e: KeyboardEvent<HTMLDivElement>, iso: string) => {
-    const column = weekdayOffset(isoToDate(iso).getDay(), weekStartsOn);
-    const target = (() => {
-      switch (e.key) {
-        case "ArrowLeft": return addDays(iso, -1);
-        case "ArrowRight": return addDays(iso, 1);
-        case "ArrowUp": return addDays(iso, -7);
-        case "ArrowDown": return addDays(iso, 7);
-        case "Home": return addDays(iso, -column);
-        case "End": return addDays(iso, 6 - column);
-        case "PageUp": return addMonths(iso, -1);
-        case "PageDown": return addMonths(iso, 1);
-        default: return null;
-      }
-    })();
+    const target = dayMovedByKey(e.key, iso, weekStartsOn);
     if (target) {
       e.preventDefault();
       moveFocus(iso, target, e.shiftKey);
@@ -424,15 +379,8 @@ export const UserCalendar: FC<Props> = ({
     }
   };
 
-  /** What a screen reader says for a day: the full date, then the holidays and the leave on it. */
-  const dayLabel = (cell: DayCell) => {
-    const day = t("userCalendar.day", {
-      weekday: weekdayName.format(isoToDate(cell.iso)),
-      date: formatDate(cell.iso, { style: "long" }),
-    });
-    const events = [...cell.dayHolidays.map((h) => h.name), ...(timeOffByDay.get(cell.iso) ?? [])];
-    return events.length ? t("userCalendar.dayWithEvents", { day, events: eventList.format(events) }) : day;
-  };
+  const dayLabel = (cell: DayCell) =>
+    labelOfDay(cell.iso, [...cell.dayHolidays.map((h) => h.name), ...(timeOffByDay.get(cell.iso) ?? [])]);
 
   const cellMinH = compact ? "min-h-[72px]" : "min-h-[104px]";
   const monthClass = compact ? "text-body font-semibold text-primary" : "text-section-title text-primary";

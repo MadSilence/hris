@@ -104,9 +104,11 @@ function buildOptions(type: AttributeType, language?: string): CatalogOption[] {
       );
     case AttributeType.LANGUAGE:
       return dedupeSort(
-        LANGUAGE_CODES.map((c) => {
-          const name = displayName("language", c) ?? c;
-          return { value: name, label: displayName("language", c, labelLocale(language)) ?? name };
+        // A browser without a name for a language answers with its code; the name is what is stored, so it is left out.
+        LANGUAGE_CODES.flatMap((c) => {
+          const name = displayName("language", c);
+          if (!name || name === c) return [];
+          return [{ value: name, label: displayName("language", c, labelLocale(language)) ?? name }];
         }),
       );
     case AttributeType.TIMEZONE: {
@@ -146,6 +148,13 @@ export function getCatalogOptions(type: AttributeType, language?: string): Catal
  * value stays as typed, and when it is one of the catalogue's names its label is shown instead. A value that matches
  * nothing — typed by hand, or imported — reads as it was written. No migration: the stored English name is the key.
  */
+/** The ISO code of a stored country — its English name — for its flag; a name outside the catalogue has none. */
+export const countryCodeOf = (name: string): string | null => {
+  codesByName ??= new Map(COUNTRY_CODES.map((code) => [displayName("region", code) ?? code, code]));
+  return codesByName.get(name) ?? null;
+};
+let codesByName: Map<string, string> | undefined;
+
 export function catalogLabel(type: AttributeType, value: string, language?: string): string {
   if (type !== AttributeType.COUNTRY && type !== AttributeType.LANGUAGE) return value;
   return getCatalogOptions(type, language).find((o) => o.value === value)?.label ?? value;

@@ -6,6 +6,7 @@ import { FormError } from "@/components/feedback/FormError";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -64,11 +65,11 @@ export function MovePersonModal({
 
         <div className="space-y-4 py-2">
           {isRemoval ? (
-            <p className="text-body text-secondary">
+            <DialogDescription>
               {sourceName
                 ? t("movePerson.removeBody", { person: personName, source: sourceName })
                 : t("movePerson.removeBodyNoSource", { person: personName })}
-            </p>
+            </DialogDescription>
           ) : (
             <RadioGroup value={mode} onValueChange={(v) => onModeChange(v as TeamMoveMode)}>
               <div className="flex items-start gap-2.5 rounded-control border border-divider p-3">

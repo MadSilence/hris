@@ -7,8 +7,11 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { dateToISO, isoToDate, useWeekStartsOn } from "@/lib/date";
+import { dateToISO, isoToDate, partsToISO, useWeekStartsOn } from "@/lib/date";
 import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
+import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
+import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
+import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { inRange, monthsLayout, monthsOf, monthWeeks, type DayRange } from "@/components/modules/timeOff/lib/leaveDays";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
@@ -34,7 +37,8 @@ export const endHalf = (iso: string, range: DayRange | null): "left" | "right" |
  * The month a request's days are picked on and shown on, drawn as every day-picking month in the product is: the range
  * is one capsule that holds its filled end circles, cut square at a week's edge; days off inside it take the capsule
  * too; a range from the month before comes in from the left edge. A half-day end is a ring with only its half filled.
- * Today is a tint without a ring — the ring means picked. Read-only when `onDayClick` is absent.
+ * Today is a tint without a ring — the ring means picked. Read-only when `onDayClick` is absent; with it, one day is in
+ * the tab order and the arrows move it, turning the month at its edge.
  */
 type MonthProps = {
   year: number;
@@ -105,6 +109,22 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const weekStartsOn = useWeekStartsOn();
   const weeks = React.useMemo(() => monthWeeks(year, month, weekStartsOn), [year, month, weekStartsOn]);
   const todayISO = dateToISO(new Date());
+  const pickable = Boolean(onDayClick);
+  const labelOfDay = useDayLabel();
+  const { gridRef, tabStop, setFocusedDay, moveFocusTo } = useRovingDay(partsToISO(year, month, 1).slice(0, 7), [
+    range?.start,
+    todayISO,
+  ]);
+  const onDayKeyDown = (e: React.KeyboardEvent, iso: string) => {
+    const target = dayMovedByKey(e.key, iso, weekStartsOn);
+    if (!target) return;
+    e.preventDefault();
+    const to = isoToDate(target);
+    const months = (to.getFullYear() - year) * 12 + to.getMonth() - month;
+    if (months !== 0 && !onStep) return;
+    for (let i = 0; i < Math.abs(months); i++) onStep?.(months < 0 ? -1 : 1);
+    moveFocusTo(target);
+  };
   const cell = size === "md" ? "h-[42px]" : "h-8";
   const circle = size === "md" ? "size-[34px]" : "size-7";
   // The capsule's round ends sit 4 px outside the end circles: half the circle plus four from the cell's centre.
@@ -135,9 +155,15 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
         ))}
       </div>
 
-      <div className="flex flex-col gap-1" onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}>
+      <div
+        ref={gridRef}
+        className="flex flex-col gap-1"
+        onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}
+        onBlur={onDayHover ? (e) => { if (!e.currentTarget.contains(e.relatedTarget)) onDayHover(null); } : undefined}
+        {...(pickable ? { role: "grid", "aria-label": title(year, month) } : {})}
+      >
         {weeks.map((week) => (
-          <div key={week[0].iso} className="grid grid-cols-7">
+          <div key={week[0].iso} role={pickable ? "row" : undefined} className="grid grid-cols-7">
             {week.map((c) => {
               const blank = !c.inMonth && otherMonthDays === "blank";
               const date = isoToDate(c.iso);
@@ -156,7 +182,11 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const Day = onDayClick && !blank ? "button" : "span";
               const half = isEnd ? endHalf(c.iso, range) : null;
               return (
-                <div key={c.iso} className={cn("relative flex items-center justify-center", cell, off && !band && "bg-subtle")}>
+                <div
+                  key={c.iso}
+                  {...(pickable ? { role: "gridcell", "aria-selected": band } : {})}
+                  className={cn("relative flex items-center justify-center", cell, off && !band && "bg-subtle")}
+                >
                   {band && !(bandStart && bandEnd) ? (
                     <span
                       aria-hidden
@@ -178,6 +208,12 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                             type: "button" as const,
                             onClick: () => onDayClick?.(c.iso),
                             onMouseEnter: onDayHover ? () => onDayHover(c.iso) : undefined,
+                            tabIndex: c.iso === tabStop ? 0 : -1,
+                            "aria-label": labelOfDay(c.iso, holidayName ? [holidayName] : []),
+                            "aria-current": today ? ("date" as const) : undefined,
+                            onKeyDown: (e: React.KeyboardEvent) => onDayKeyDown(e, c.iso),
+                            // The band reaches for the focused day as it does for the one under the pointer.
+                            onFocus: () => { setFocusedDay(c.iso); onDayHover?.(c.iso); },
                           }
                         : {})}
                       data-day={c.iso}

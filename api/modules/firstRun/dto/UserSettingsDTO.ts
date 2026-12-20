@@ -1,5 +1,10 @@
 import type { HomeHeaderStyle, HomeWidgetPlacement } from "@/models/home";
 
+/** "16 Dec 2026", "16/12/2026", "12/16/2026", "2026-12-16". */
+export type PersonalDateFormat = "WORDS" | "DMY" | "MDY" | "ISO";
+export type PersonalTimeFormat = "H24" | "H12";
+export type PersonalWeekStart = "MONDAY" | "SUNDAY" | "SATURDAY";
+
 /** One person's own preferences. Mirrors `UserSettingsDTO` on the backend. */
 export type UserSettingsDTO = {
   /** null means "follow the company", which is a choice and not an absence. */
@@ -10,6 +15,12 @@ export type UserSettingsDTO = {
   language: string | null;
   /** The company's language, beside it so one read resolves the locale. */
   companyLanguage: string;
+  /** The person's own way of writing a date; null follows the company. */
+  dateFormat?: PersonalDateFormat | null;
+  /** The person's own clock; null follows the company. */
+  timeFormat?: PersonalTimeFormat | null;
+  /** The day the person's week starts on; null follows the company. */
+  weekStart?: PersonalWeekStart | null;
   welcomeCompletedAt: string | null;
   /** "Delegate my approvals while I'm on leave" — on unless switched off. */
   delegateApprovalsOnLeave: boolean;
@@ -21,8 +32,15 @@ export type UserSettingsDTO = {
   homeHeaderDefault?: HomeHeaderStyle;
   /** The cards of Home's deck this person skipped, the last skipped last. */
   homeSkipped: string[];
-  /** Whether Home shows this person's birthday (day and month, never the year); on unless switched off. */
+  /** Whether colleagues see this person's birthday (day and month); on unless switched off. */
   showBirthdayOnHome: boolean;
+  /** Whether the year goes with it; off unless switched on. */
+  showBirthYear?: boolean;
+  /** What the personal calendar link carries beside the person's own time off. */
+  calendarTeam?: boolean;
+  calendarHolidays?: boolean;
+  /** Whether the daily email goes at all; on unless switched off. */
+  dailyEmail?: boolean;
   /** The hour (0-23, own time zone) of the daily email digest; 8 unless chosen. */
   digestHour: number;
   /** The columns this person hid, per table — `{ "documents": ["size"] }`. */
@@ -55,6 +73,14 @@ export type UpdateUserSettingsRequest = {
   /** The deck's whole skip order; an empty list forgets every skip. */
   homeSkipped?: string[];
   showBirthdayOnHome?: boolean;
+  showBirthYear?: boolean;
+  calendarTeam?: boolean;
+  calendarHolidays?: boolean;
+  dailyEmail?: boolean;
+  /** An empty string follows the company again. */
+  dateFormat?: PersonalDateFormat | "";
+  timeFormat?: PersonalTimeFormat | "";
+  weekStart?: PersonalWeekStart | "";
   digestHour?: number;
   /** Merged by table: the tables named are replaced, the rest kept. */
   hiddenColumns?: Record<string, string[]>;

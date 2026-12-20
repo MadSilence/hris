@@ -15,7 +15,7 @@ export const SectionContents: React.FC<{
 }> = ({ sections, activeId, onSelect }) => {
   const t = useTranslations("organization");
   return (
-    <nav aria-label={t("profile.record.contents")} className="flex flex-col border-l-2 border-divider">
+    <nav aria-label={t("profile.record.contents")} className="mt-[22px] flex flex-col border-l-2 border-divider">
       {sections.map((section) => {
         const isActive = section.id === activeId;
         return (

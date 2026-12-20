@@ -48,3 +48,8 @@ None.
 
 ## Needs from the backend
 New: the list of people with "logs hours" off, and the two actions.
+
+## Built
+Built with the round of 14 Dec and pictured; not laid over the frame 1:1.
+
+- **Images of the real screen:** in `built/`: AT1 at 1470 and 1710, on the sample company.

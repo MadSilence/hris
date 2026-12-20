@@ -117,13 +117,13 @@ describe("/inbox/open/[id]", () => {
   });
 
   it("presents the notification in the page's language", async () => {
-    getLocale.mockResolvedValue("ru");
+    getLocale.mockResolvedValue("de");
     const n = notification();
     markRead.mockResolvedValue(n);
 
     await open("n-1");
 
-    expect(presentNotificationMock).toHaveBeenCalledWith(n, expect.any(Function), "ru");
+    expect(presentNotificationMock).toHaveBeenCalledWith(n, expect.any(Function), "de");
   });
 
   it("presents the pseudo-locale as English", async () => {

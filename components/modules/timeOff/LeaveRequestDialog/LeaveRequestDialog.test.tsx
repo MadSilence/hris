@@ -10,6 +10,8 @@ const mockApprove = jest.fn();
 const mockCancel = jest.fn();
 const mockDecideCancellation = jest.fn();
 let mockMe = "me";
+let mockBalances: { data?: unknown[]; error?: Error | null; refetch?: jest.Mock } = { data: [] };
+let mockPeople: Record<string, { firstName: string; lastName: string; preferredName?: string }> = {};
 
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
   timeOffDecisionQueryKey: (id: string) => ["TIME_OFF_DECISION_CONTEXT", id],
@@ -22,11 +24,13 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave", color: "blue", unlimitedQuota: false }] }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
-  useEmployeeTimeOffBalancesByUser: () => ({ data: [] }),
+  useEmployeeTimeOffBalancesByUser: () => mockBalances,
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockMe, user: { firstName: "Lena", lastName: "Novak", avatarUrl: null } }),
 }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway", () => ({ useDecideAnyway: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
+jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: (id: string) => ({ data: mockPeople[id] }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
@@ -105,6 +109,8 @@ const context = (over: Partial<TimeOffDecisionContext> & { status?: string } = {
 
 beforeEach(() => {
   mockMe = "me";
+  mockBalances = { data: [] };
+  mockPeople = { ruta: { firstName: "Rūta", lastName: "Jankauskienė" } };
   mockApprove.mockReset().mockResolvedValue({});
   mockCancel.mockReset().mockResolvedValue({});
   mockDecideCancellation.mockReset().mockResolvedValue({});
@@ -125,6 +131,56 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.getByTestId("cancel-confirm")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
     expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
+  });
+
+  it("marks a request nobody answered by its first day Overdue for those who answer, not for its owner", () => {
+    mockContext = context({ awaitingYou: true });
+    mockContext.request.startDate = "2020-03-02";
+    mockContext.request.endDate = "2020-03-04";
+    const { unmount } = open();
+    expect(screen.getByText("Overdue")).toBeInTheDocument();
+    unmount();
+
+    mockMe = "ruta";
+    open();
+    expect(screen.queryByText("Overdue")).not.toBeInTheDocument();
+    expect(screen.getByText("Pending")).toBeInTheDocument();
+  });
+
+  it("opens Edit dates at once while the balances load", () => {
+    mockMe = "ruta";
+    mockContext = context();
+    mockBalances = { data: undefined, error: null };
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
+    expect(screen.getByRole("dialog", { name: "Edit dates" })).toBeInTheDocument();
+  });
+
+  it("says in Edit dates that the balances failed, and asks again", () => {
+    mockMe = "ruta";
+    mockContext = context();
+    const refetch = jest.fn();
+    mockBalances = { data: undefined, error: new Error("down"), refetch };
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
+    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("calls people what they go by, not the first word of their name", () => {
+    mockPeople = {
+      ruta: { firstName: "Ana María", lastName: "López" },
+      boss: { firstName: "Jean Luc", lastName: "Petit" },
+    };
+    mockContext = context({
+      requesterName: "Ana María López",
+      canDecideAnyway: true,
+      balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
+      steps: [step({ askedUserId: "boss", askedUserName: "Jean Luc Petit", state: "NOW" })],
+    });
+    open();
+    expect(screen.getByText("Ana María has 3 days left")).toBeInTheDocument();
+    expect(screen.getByText(/^Jean Luc hasn’t answered yet/)).toBeInTheDocument();
   });
 
   it("offers Ask to cancel on the requester's approved leave ahead, and names every approver", async () => {
@@ -184,7 +240,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     expect(screen.getByTestId("decline")).toHaveTextContent("decline Rūta");
     fireEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
-    expect(mockApprove).toHaveBeenCalledWith({ requestId: "r1" });
+    expect(mockApprove).toHaveBeenCalledWith(expect.objectContaining({ requestId: "r1", acceptShortBalance: true }));
   });
 
   it("draws one balance row for a request across the period boundary, as the window does", () => {

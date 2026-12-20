@@ -201,6 +201,40 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : ownTimeOff(p.requesterId),
       };
     }
+    case "TIMEOFF_REQUEST_UNANSWERED":
+      return {
+        title: t("presenter.requestUnanswered.title"),
+        message: t("presenter.requestUnanswered.message", {
+          requester: str(p.requesterName) || t("fallback.anEmployee"),
+          dates: dates(p, t, language),
+          forSomeone: has(p.onBehalfOfName),
+          onBehalfOf: str(p.onBehalfOfName),
+        }),
+        icon: CalendarLock01Icon,
+        href: theRequest(n, p, p.requesterId),
+      };
+    case "TIMEOFF_LEAVE_RECORDED":
+      return {
+        title: t("presenter.leaveRecorded.title"),
+        message: t("presenter.leaveRecorded.message", {
+          requester: str(p.requesterName) || t("fallback.anEmployee"),
+          ...dayArgs(str(p.amount), language),
+          dates: dates(p, t, language),
+        }),
+        icon: CalendarLock01Icon,
+        href: theRequest(n, p, p.requesterId),
+      };
+    case "TIMEOFF_DECIDED_OVER_YOU":
+      return {
+        title: t("presenter.decidedOverYou.title"),
+        message: t("presenter.decidedOverYou.message", {
+          ...by(p),
+          requester: str(p.requesterName) || t("fallback.anEmployee"),
+          dates: dates(p, t, language),
+        }),
+        icon: CheckmarkCircle02Icon,
+        href: theRequest(n, p, p.requesterId),
+      };
     case "TIMEOFF_CANCELLATION_REQUESTED":
       return {
         title: t("presenter.cancellationRequested.title"),
@@ -269,7 +303,13 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.leaveCancelled.title"),
         message: withReason(
           t,
-          t("presenter.leaveCancelled.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p, language) }),
+          t("presenter.leaveCancelled.message", {
+            ...leave(p),
+            dates: dates(p, t, language),
+            ...by(p),
+            ...returned(p, language),
+            cause: str(p.cause) || "none",
+          }),
           p.reason,
         ),
         icon: CancelCircleIcon,
@@ -314,6 +354,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           dates: dates(p, t, language),
           onLeave: yesNo(str(p.delegationSource) === "LEAVE"),
           pronoun: pronounSelect(str(p.delegatorPronouns)),
+          waiting: Number(p.waitingCount ?? 0) || 0,
         }),
         icon: UserGroupIcon,
         href: "/preferences",
@@ -339,6 +380,10 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.requestRepriced.title"),
         message: t("presenter.requestRepriced.message", {
           ...leave(p),
+          // The approver's copy names the person; theirs says "your".
+          forDecider: has(p.requesterName),
+          requester: str(p.requesterName),
+          wentNegative: yesNo(p.wentNegative === true || p.wentNegative === "true"),
           dates: dates(p, t, language),
           ...dayArgs(str(p.amount), language),
           hasPrevious: has(p.previousAmount),
@@ -346,7 +391,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           previous: previous.amount,
         }),
         icon: CalendarLock01Icon,
-        href: ownTimeOff(p.userId),
+        href: n.targetType === "TIME_OFF_REQUEST" ? theRequest(n, p, p.userId) : ownTimeOff(p.userId),
       };
     }
     case "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT": {
@@ -1205,6 +1250,20 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: CheckmarkCircle02Icon,
         href: processId ? `/processes/${processId}` : null,
+      };
+    }
+    case "TIMEOFF_POLICY_CHANGE_FAILED": {
+      const policyId = str(p.policyId);
+      const leaveTypeId = str(p.leaveTypeId);
+      return {
+        title: t("presenter.policyChangeFailed.title"),
+        message: t("presenter.policyChangeFailed.message", {
+          hasPolicy: has(p.policyName),
+          policy: str(p.policyName),
+          date: sentenceDate(p.effectiveAt, language),
+        }),
+        icon: Alert02Icon,
+        href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,
       };
     }
     case "TIMEOFF_CARRYOVER_EXPIRING": {

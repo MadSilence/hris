@@ -31,4 +31,4 @@ A form sent to a person shows on their Home as a card in **Waiting on you**, lik
 Words: `words.md`. Changes to SPEC: none.
 
 ## Built
-Built 15 Dec, not yet seen live. The card is the existing Waiting on you card; the due line uses the pending-status text colour (the system's amber text). Open goes to the answer page.
+Built 15 Dec, walked in the app. The card is the existing Waiting on you card; the due line uses the pending-status text colour (the system's amber text). Open goes to the answer page.

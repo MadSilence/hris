@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: public-profile-edit
 owner: Ulia
 updated: 2026-12-16
@@ -88,3 +88,12 @@ None.
 - City list with country and time zone for Based in, plus the value "Nomad".
 - Audio upload for the name recording (≤ 10 s), playback on the card.
 - Language list with five levels; pronouns; links (LinkedIn + any URL, validated); "Show birthday on profile"; About max 160.
+
+## Built
+Laid over US2, US3, UY1–UY4 and UZ1. What differs:
+
+- The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
+- **A language's two menus are 126 and 205 wide**, so the longest level is never cut.
+- **A link the server refuses marks every other link too**: it does not say which one.
+- **Pronouns are in Edit only for whoever may write them** — the person themself.
+- **Images of the real screen:** in `built/`: US2, UY1, UY2, US3, UY3, UZ1, UY4 at 1710, on the sample company.

@@ -74,9 +74,9 @@ describe("HrisTimeOffPoliciesService", () => {
 
     jest.mocked(hrisApiTimeOffPoliciesClient.activate).mockResolvedValue(response);
 
-    const result = await hrisTimeOffPoliciesService.activate("policy-id");
+    const result = await hrisTimeOffPoliciesService.activate("policy-id", "NEXT_PERIOD");
 
-    expect(hrisApiTimeOffPoliciesClient.activate).toHaveBeenCalledWith("policy-id");
+    expect(hrisApiTimeOffPoliciesClient.activate).toHaveBeenCalledWith("policy-id", "NEXT_PERIOD");
     expect(result).toEqual(response);
   });
 

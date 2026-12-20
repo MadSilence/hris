@@ -50,11 +50,11 @@ describe("formatDisplayDate", () => {
     expect(formatDisplayDate("2026-11-18", { language: "en", style: "medium", dateStyle: "US" })).toBe("Nov 18, 2026");
   });
 
-  it("is never month first in Russian, even for a US company", () => {
+  it("is never month first in Polish, even for a US company", () => {
     setDisplayPreferences({ dateStyle: "US" });
 
-    expect(formatDisplayDate("2026-03-12", { language: "ru" })).toBe("12.03.2026");
-    expect(formatDisplayDate("2026-11-18", { language: "ru", style: "medium" })).toMatch(/^18 нояб/);
+    expect(formatDisplayDate("2026-03-12", { language: "pl" })).toBe("12.03.2026");
+    expect(formatDisplayDate("2026-11-18", { language: "pl", style: "medium" })).toMatch(/^18 lis/);
   });
 
   it("never moves a calendar date by a zone", () => {
@@ -115,24 +115,24 @@ describe("formatDisplayDate with an explicit language", () => {
     document.documentElement.lang = "";
   });
 
-  it("writes a Russian month with nothing else to go on", () => {
-    expect(formatDisplayDate("2026-11-12", { language: "ru", style: "medium" })).toMatch(/нояб/);
+  it("writes a Polish month with nothing else to go on", () => {
+    expect(formatDisplayDate("2026-11-12", { language: "pl", style: "medium" })).toMatch(/lis/);
   });
 
-  it("writes a Russian month for any company — the order is the company's, the words the page's", () => {
+  it("writes a Polish month for any company — the order is the company's, the words the page's", () => {
     setDisplayPreferences({ dateStyle: "US" });
 
-    expect(formatDisplayDate("2026-11-12", { language: "ru", style: "medium" })).toMatch(/нояб/);
+    expect(formatDisplayDate("2026-11-12", { language: "pl", style: "medium" })).toMatch(/lis/);
   });
 
   it("beats what the module was told", () => {
     setDisplayPreferences({ language: "en" });
 
-    expect(formatDisplayDate("2026-11-12", { language: "ru", style: "medium" })).toMatch(/нояб/);
+    expect(formatDisplayDate("2026-11-12", { language: "pl", style: "medium" })).toMatch(/lis/);
   });
 
   it("hands numbers the same language", () => {
-    expect(new Intl.NumberFormat(displayLocale("ru")).format(1234.5)).toBe(new Intl.NumberFormat("ru").format(1234.5));
+    expect(new Intl.NumberFormat(displayLocale("pl")).format(1234.5)).toBe(new Intl.NumberFormat("pl").format(1234.5));
   });
 });
 
@@ -144,11 +144,11 @@ describe("useDateFormatter", () => {
   afterEach(() => resetDisplayPreferences());
 
   it("formats in the page's language, not the module's", () => {
-    // The module variable says English; the page is Russian. The page wins.
+    // The module variable says English; the page is Polish. The page wins.
     setDisplayPreferences({ language: "en" });
-    const { result } = withTestLocale("ru", () => renderHook(() => useDateFormatter()));
+    const { result } = withTestLocale("pl", () => renderHook(() => useDateFormatter()));
 
-    expect(result.current("2026-11-12", { style: "medium" })).toMatch(/нояб/);
+    expect(result.current("2026-11-12", { style: "medium" })).toMatch(/lis/);
   });
 
   it("writes English by default, as every other test reads", () => {
@@ -168,7 +168,7 @@ describe("useDateFormatter", () => {
   it("still lets the caller name another language", () => {
     const { result } = renderHook(() => useDateFormatter());
 
-    expect(result.current("2026-11-12", { style: "medium", language: "ru" })).toMatch(/нояб/);
+    expect(result.current("2026-11-12", { style: "medium", language: "pl" })).toMatch(/lis/);
   });
 });
 
@@ -229,8 +229,8 @@ describe("the short style", () => {
     expect(formatShortRange("2026-11-11", "2026-11-11", en)).toBe("11 Nov");
   });
 
-  it("is day first in Russian for a US company", () => {
-    expect(formatShortDate("2026-11-18", { today, language: "ru", dateStyle: "US" })).toMatch(/^18 нояб/);
+  it("is day first in Polish for a US company", () => {
+    expect(formatShortDate("2026-11-18", { today, language: "pl", dateStyle: "US" })).toMatch(/^18 lis/);
   });
 
   it("writes September in three letters, never Sept", () => {
@@ -279,8 +279,8 @@ describe("the company's clock", () => {
     expect(formatTime(evening, { language: "en", dateStyle: "EUROPEAN", timeZone: "UTC" })).toBe("21:05");
   });
 
-  it("keeps the 24-hour clock on a Russian page, as it keeps the day first", () => {
-    expect(formatTime(evening, { language: "ru", dateStyle: "US", timeZone: "UTC" })).toBe("21:05");
+  it("keeps the 24-hour clock on a Polish page, as it keeps the day first", () => {
+    expect(formatTime(evening, { language: "pl", dateStyle: "US", timeZone: "UTC" })).toBe("21:05");
   });
 
   it("reads a wall-clock time of day the same way", () => {
@@ -351,7 +351,7 @@ describe("parseTypedDate", () => {
     expect(iso(parseTypedDate("14 Mar 2031", { language: "en" }))).toBe("2031-03-14");
     expect(iso(parseTypedDate("Mar 14, 2031", { language: "en", dateStyle: "US" }))).toBe("2031-03-14");
     expect(iso(parseTypedDate("14 March 2031", { language: "en" }))).toBe("2031-03-14");
-    expect(iso(parseTypedDate("14 марта 2031", { language: "ru" }))).toBe("2031-03-14");
+    expect(iso(parseTypedDate("14 marca 2031", { language: "pl" }))).toBe("2031-03-14");
   });
 
   it("reads numbers in the company's order", () => {

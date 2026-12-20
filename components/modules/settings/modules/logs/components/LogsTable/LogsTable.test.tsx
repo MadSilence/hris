@@ -1,5 +1,4 @@
 import { render, renderHook } from "@testing-library/react";
-import { withTestLocale } from "@/test/nextIntl";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { exportFacts, failureSentence, LogsTable, useSourceLabel } from "./LogsTable";
 
@@ -82,10 +81,5 @@ describe("useSourceLabel", () => {
 
   it("reads a process with no label yet as a background process", () => {
     expect(renderHook(() => useSourceLabel()).result.current("SomethingNew")).toBe("a background process");
-  });
-
-  it("speaks Russian in a Russian company", () => {
-    const label = withTestLocale("ru", () => renderHook(() => useSourceLabel()).result.current);
-    expect(withTestLocale("ru", () => label("ScheduledChangeScheduler"))).toBe("планировщик");
   });
 });

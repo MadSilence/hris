@@ -97,10 +97,6 @@
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "minutes": "{count, plural, one {# minute} other {# minutes}}"
   },
-  "language": {
-    "en": "English",
-    "ru": "Русский"
-  },
   "status": {
     "approved": "Approved",
     "pending": "Pending",

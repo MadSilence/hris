@@ -52,13 +52,19 @@ describe("messageForCode", () => {
 });
 
 describe("counts in an error", () => {
-  it("agree with their number, in both languages", () => {
+  it("agree with their number", () => {
     expect(messageForCode("AV0015", undefined, ["Skills", "1"], "en")).toContain("at least 1 option for");
     expect(messageForCode("AV0015", undefined, ["Skills", "3"], "en")).toContain("at least 3 options for");
-    setBrowserCatalogue(messagesFor("ru"));
-    expect(messageForCode("BE0007", undefined, ["5", "2"], "ru")).toContain("5 сотрудников");
-    expect(messageForCode("BE0007", undefined, ["2", "1"], "ru")).toContain("2 сотрудников");
+  });
+
+  it("agree in the page's own catalogue too", () => {
+    setBrowserCatalogue(messagesFor("en-XA"));
+    const one = messageForCode("AV0015", undefined, ["Skills", "1"], "en-XA");
+    const three = messageForCode("AV0015", undefined, ["Skills", "3"], "en-XA");
     setBrowserCatalogue(messagesFor("en"));
+    expect(one).toMatch(/^\[.*\b1 \S+ .*~\]$/);
+    expect(three).toMatch(/^\[.*\b3 \S+ .*~\]$/);
+    expect(three.replace("3", "1")).not.toBe(one);
   });
 
   it("leave a parameter outside a plural unformatted", () => {
@@ -76,14 +82,6 @@ describe("dates and decimals in an error", () => {
   it("name a period that is not a year by its first day, and keep a half", () => {
     const text = messageForCode("TORQ00047", undefined, ["date", "2027-03-01", "2.5"], "en");
     expect(text).toBe("Not enough days in the period from 1 Mar 2027 — this request is 2.5 days short.");
-  });
-
-  it("in Russian, with its own month and decimal comma", () => {
-    setBrowserCatalogue(messagesFor("ru"));
-    const text = messageForCode("TORQ00047", undefined, ["date", "2027-03-01", "2.5"], "ru");
-    setBrowserCatalogue(messagesFor("en"));
-    expect(text).toMatch(/с 1 мар\.? 2027/);
-    expect(text).toContain("2,5 дня");
   });
 
   it("write a date as the reader reads it", () => {

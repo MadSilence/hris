@@ -3,7 +3,7 @@ import { displayLocale, useDisplayLanguage } from "@/lib/date";
 
 /**
  * Day amounts as people write them, in the page's language: whole days without a decimal point ("8", not "8.0"),
- * parts of a day with up to two places ("7.5", "0,25" on a Russian page — the refusals write them the same way),
+ * parts of a day with up to two places ("7.5", "0,25" on a German page — the refusals write them the same way),
  * below zero with a real minus sign ("−3"), never a hyphen. Pass `language` during render (`useDayAmount()`); without
  * it the application's language is guessed, which a server render does not have.
  */

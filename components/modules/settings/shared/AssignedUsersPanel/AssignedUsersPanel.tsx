@@ -30,6 +30,8 @@ import { explain } from "@/lib/feedback/explainToast";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { UserStatusBadge } from "@/components/ui/StatusBadge";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { assignableTypeOf } from "@/components/audience/assignment/assignableTypes";
@@ -70,6 +72,14 @@ export interface AssignedUsersPanelProps {
     invalidateKeys?: QueryKey[];
   };
 }
+
+/** Person, the second column, Status, and Unassign when people are assigned from here. */
+const COLUMNS: TableColumn[] = [
+  { cap: 320, least: 200, guess: 240 },
+  { cap: 320, least: 140, guess: 200 },
+  { cap: 150, least: 104, guess: 120 },
+];
+const REMOVE = 40;
 
 const SCROLL_OFFSET = "calc(100cqh - 390px)";
 
@@ -117,6 +127,8 @@ export default function AssignedUsersPanel({
 
   const isEmpty = !isLoading && !error && rows.length === 0;
   const canRemove = Boolean(assign);
+
+  const fit = useFittedTable(canRemove ? [...COLUMNS, REMOVE] : COLUMNS, isLoading, [rows, isLoading, showHistory]);
 
   const handleRemove = async (userId: string) => {
     if (!assign) return;
@@ -247,14 +259,24 @@ export default function AssignedUsersPanel({
           />
         </div>
       ) : (
-        <div className={scrollClass} style={scrollStyle}>
-          <table className="w-full caption-bottom text-body table-fixed">
-            <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
+        <DataTable
+          {...fittedFrame(fit)}
+          scroll="both"
+          frameClassName={fillParent ? "min-h-0 flex-1" : "max-h-[calc(100cqh-390px)]"}
+          after={hasMore ? (
+            <div className="flex justify-center py-3">
+              <Button type="button" variant="secondary" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
+                {isLoadingMore ? tCommon("states.loading") : t("shared.assignedPanel.loadMore")}
+              </Button>
+            </div>
+          ) : null}
+        >
+            <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-page">
               <TableRow>
-                <TableHead className="pl-4">{t("shared.assignedPanel.user")}</TableHead>
-                <TableHead>{secondary.header}</TableHead>
-                <TableHead>{tCommon("fields.status")}</TableHead>
-                {canRemove ? <TableHead className="w-10"/> : null}
+                <TableHead className="pl-4" style={fit.head(0)} {...stickyColumn("name")}>{t("shared.assignedPanel.user")}</TableHead>
+                <TableHead style={fit.head(1)}>{secondary.header}</TableHead>
+                <TableHead style={fit.head(2)}>{tCommon("fields.status")}</TableHead>
+                {canRemove ? <TableHead style={fit.head(3)}/> : null}
               </TableRow>
             </TableHeader>
 
@@ -262,7 +284,7 @@ export default function AssignedUsersPanel({
               {isLoading ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <TableRow key={`assigned-skel-${i}`} className="border-divider [&_td]:py-2">
-                    <TableCell className="py-2 pl-4">
+                    <TableCell className="py-2 pl-4" {...stickyColumn("name")}>
                       <div className="flex items-center gap-2.5">
                         <Skeleton className="h-7 w-7 rounded-pill"/>
                         <Skeleton className="h-4 w-32"/>
@@ -283,7 +305,7 @@ export default function AssignedUsersPanel({
 
                   return (
                     <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
-                      <TableCell className="py-2 pl-4">
+                      <TableCell className="py-2 pl-4" {...stickyColumn("name")}>
                         <UserChip
                           id={u.id}
                           name={fullName}
@@ -294,7 +316,7 @@ export default function AssignedUsersPanel({
                         />
                       </TableCell>
 
-                      <TableCell className="text-tertiary">{secondary.render(u)}</TableCell>
+                      <TableCell className="truncate text-tertiary">{secondary.render(u)}</TableCell>
 
                       <TableCell>
                         <UserStatusBadge status={u.status}/>
@@ -324,16 +346,7 @@ export default function AssignedUsersPanel({
                 })
               )}
             </TableBody>
-          </table>
-
-          {hasMore ? (
-            <div className="flex justify-center py-3">
-              <Button type="button" variant="secondary" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
-                {isLoadingMore ? tCommon("states.loading") : t("shared.assignedPanel.loadMore")}
-              </Button>
-            </div>
-          ) : null}
-        </div>
+          </DataTable>
       )}
 
       {assign ? (

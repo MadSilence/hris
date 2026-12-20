@@ -3,7 +3,7 @@ import { formatAttributeNumber } from "@/models/attribute/formatAttributeNumber"
 import { useTranslations } from "next-intl";
 import { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute/AttributeType";
-import { catalogLabel, getCatalogOptions } from "@/models/attribute/managedCatalogs";
+import { catalogLabel, countryCodeOf, getCatalogOptions } from "@/models/attribute/managedCatalogs";
 import {
   optionValueId,
   sameOptionId,
@@ -145,7 +145,7 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
     case AttributeType.EMAIL: {
       const email = String(rawValue);
       return (
-        <a href={`mailto:${email}`} className="break-all text-accent-text underline-offset-4 hover:underline">
+        <a href={`mailto:${email}`} className="break-all underline-offset-4 hover:underline">
           {email}
         </a>
       );
@@ -154,7 +154,7 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
     case AttributeType.PHONE: {
       const phone = String(rawValue);
       return (
-        <a href={`tel:${phone.replace(/\s+/g, "")}`} className="text-accent-text underline-offset-4 hover:underline">
+        <a href={`tel:${phone.replace(/\s+/g, "")}`} className="underline-offset-4 hover:underline">
           {phone}
         </a>
       );
@@ -233,7 +233,7 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
     case AttributeType.COUNTRY:
       return (
         <span className="inline-flex items-center gap-2">
-          <CountryFlag countryCode={String(rawValue)} />
+          <CountryFlag countryCode={countryCodeOf(String(rawValue))} />
           {catalogLabel(t, String(rawValue), language)}
         </span>
       );
@@ -247,18 +247,19 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
   }
 }
 
-/** An address as it is written on an envelope: the street, then the postcode, the city and the country. */
+/** An address as it is written on an envelope: the street, then the postcode and the city, then the country. */
 function AddressView({ value }: { value: unknown }) {
   const language = useDisplayLanguage();
   const record = (Array.isArray(value) ? value[0] : undefined) as Record<string, unknown> | undefined;
   const part = (key: string) => (record?.[key] == null ? "" : String(record[key]).trim());
   const country = part("country") ? catalogLabel(AttributeType.COUNTRY, part("country"), language) : "";
   const street = [part("line1"), part("line2")].filter(Boolean).join(", ");
-  const place = [part("postalCode"), part("city"), part("region"), country].filter(Boolean).join(" ");
+  const place = [part("postalCode"), part("city"), part("region")].filter(Boolean).join(" ");
   return (
     <span className="flex flex-col">
       {street && <span>{street}</span>}
       {place && <span>{place}</span>}
+      {country && <span>{country}</span>}
     </span>
   );
 }
@@ -333,7 +334,7 @@ export function EditValue({
     case AttributeType.CURRENCY: {
       const catalogue = getCatalogOptions(t, language);
       const options = t === AttributeType.COUNTRY
-        ? catalogue.map((o) => ({ ...o, icon: <CountryFlag countryCode={o.value} /> }))
+        ? catalogue.map((o) => ({ ...o, icon: <CountryFlag countryCode={countryCodeOf(o.value)} /> }))
         : catalogue;
       const cur = rawValue == null || rawValue === "" ? undefined : String(rawValue);
       const placeholder = t === AttributeType.COUNTRY

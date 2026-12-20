@@ -570,7 +570,7 @@ export const PublicHolidayCalendarDetailsComponent: FC<Props> = ({
               ) : visibleHolidays.length > 0 ? (
                 <div className="min-h-0 flex-1 overflow-y-auto pr-1">
                   {/* Same columns as the editor, so switching into Edit does not move anything. */}
-                  <table className="w-full caption-bottom table-fixed text-body">
+                  <table className="w-full min-w-[600px] caption-bottom table-fixed text-body">
                     <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
                       <TableRow>
                         <TableHead className="w-44">{t("publicHolidays.days.date")}</TableHead>

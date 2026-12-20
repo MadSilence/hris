@@ -236,6 +236,7 @@ export const EmploymentSection = React.forwardRef<
                   mayChange={mayManage}
                   onChange={onEndDraftChange}
                   onAdd={onStartEditing}
+                  onRemoved={onWindowSaved}
                   lastDayError={endLastDayError}
                 />
               </div>

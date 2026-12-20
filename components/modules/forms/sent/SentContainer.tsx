@@ -39,7 +39,7 @@ export function SentContainer() {
   const groups = useMemo(() => groupByMonth(filterSendings(all, filter, query)), [all, filter, query]);
   const today = new Date();
 
-  // Russian writes the month in lower case on its own; a heading starts with a capital.
+  // Many languages write a month in lower case on its own; a heading starts with a capital.
   const monthTitle = (month: string) => {
     const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);

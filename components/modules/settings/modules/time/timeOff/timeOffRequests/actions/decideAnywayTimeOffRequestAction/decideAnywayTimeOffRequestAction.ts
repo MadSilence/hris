@@ -12,6 +12,8 @@ export type DecideAnywayActionInput = {
   decision: DecideAnywayDecision;
   /** REJECT's optional comment, which the person is shown. */
   comment?: string;
+  /** APPROVE: tell the approvers who had not answered. */
+  notifyApprovers?: boolean;
 };
 
 /**
@@ -24,7 +26,7 @@ export async function decideAnywayTimeOffRequestAction(
   try {
     return {
       status: ActionStatus.SUCCESS,
-      data: await hrisTimeOffRequestsService.decideAnyway(input.requestId, input.decision, input.comment),
+      data: await hrisTimeOffRequestsService.decideAnyway(input.requestId, input.decision, input.comment, input.notifyApprovers),
     };
   } catch (error) {
     return toActionError(error, "decideAnywayTimeOffRequestAction");

@@ -125,4 +125,4 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   - *Not used yet* everywhere (TA-4, Q-98); Delete only on a template never used, Archive otherwise (S9, Q-98).
   - The Settings › Automation lifecycle tabs are gone; their old addresses open the same templates here.
   - Not drawn, built with the product's standard states: the Templates tab and Finished loading, error and no results.
-- **Images of the real screen:** not taken yet.
+- **Images of the real screen:** in `built/`: T1, T5 at 1470 and 1710, on the sample company.

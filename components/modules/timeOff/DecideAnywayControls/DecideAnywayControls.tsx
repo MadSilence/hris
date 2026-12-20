@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
+import { Checkbox } from "@/components/desact/checkbox";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDecideAnyway } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway";
@@ -30,10 +31,11 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
   const [declineOpen, setDeclineOpen] = useState(false);
+  const [notifyApprovers, setNotifyApprovers] = useState(false);
 
   const approve = async () => {
     try {
-      await decide.mutateAsync({ requestId, decision: "APPROVE" });
+      await decide.mutateAsync({ requestId, decision: "APPROVE", notifyApprovers });
       showSuccess(tLeave("full.approvedToast"));
       await onDecided?.();
     } catch (e) {
@@ -48,6 +50,10 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
           ? tLeave("full.waitingOn", { name: waitingOn.trim() })
           : tLeave("full.waitingOnPlain")}
       </p>
+      <label className="flex cursor-pointer items-center gap-2 text-label font-normal text-secondary">
+        <Checkbox checked={notifyApprovers} disabled={decide.isPending} onCheckedChange={(v) => setNotifyApprovers(v === true)} />
+        {tLeave("full.tellApprovers")}
+      </label>
       <span className="ml-auto flex items-center gap-2">
         <Button type="button" variant="secondary" disabled={decide.isPending} onClick={() => setDeclineOpen(true)}>
           {tLeave("full.decline")}

@@ -11,7 +11,7 @@ export const DateItem: React.FC<{
   /** The value as a line of its own weight (Nomad), not a date under a label. */
   large?: boolean;
 }> = ({ icon, label, value, sub, large = false }) => (
-  <div className="flex items-start gap-3">
+  <div className="flex items-center gap-3">
     <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle">
       <Icon icon={icon} size="md" className="text-accent-text" />
     </span>

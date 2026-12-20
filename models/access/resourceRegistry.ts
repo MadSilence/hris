@@ -364,12 +364,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedActions: MANAGE_ONLY,
         supportedScopes: COMPANY_ONLY,
       },
-      {
-        code: "NOTIFICATION.SYSTEM",
-        messageKey: "notificationSystem",
-        supportedActions: MANAGE_ONLY,
-        supportedScopes: COMPANY_ONLY,
-      },
     ],
   },
 ];

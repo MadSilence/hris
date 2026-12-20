@@ -1,6 +1,6 @@
 # Attendance page — legend and hover
 
-status: building
+status: built
 answers: 14 Dec · 3
 approved by Ulia: 12–14 Dec 2026
 frames: Q3-Timesheets, Q3-MissingHours — drawn at 1710 × 1112
@@ -56,4 +56,4 @@ None.
 - **Where to see it:** Attendance › Timesheets and Missing hours: `overview/AttendanceLegend.tsx`; the lift in `grid/DayRow.tsx`.
 - **Differs from the design:**
   - None. The squares are 14 with the product's glyph radius (4, the frame's 5).
-- **Images of the real screen:** not yet — owed by the walk of the round.
+- **Images of the real screen:** in `built/`: Q3 at 1470 and 1710, on the sample company.

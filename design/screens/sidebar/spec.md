@@ -73,13 +73,14 @@ None. (What Chat becomes is the next AI design round; until then the coming soon
   `app/(app)/chat/page.tsx`, the coming-soon `EmptyState`. Built 2026-11-30 (the 30 Nov round, D1–D3).
   Walked 2026-11-30 and 2026-12-02.
 - **Built as drawn:** Home · Chat, then *Personal* (Inbox with its counter, Tasks) and *Company* (Organization, Calendar,
-  Attendance, Company hub, Documents, Processes, Reviews, Automations); a label whose items are all hidden is not
+  Attendance, Company hub, Documents, Forms, Lifecycle, Salary, Reviews, Reports, Agents & flows); a label whose items are all hidden is not
   drawn; folded, the labels go and the icons keep the order. Search is the 36 bordered transparent field with the
   shortcut as plain text, 12 above Home. Chat is always in `--accent-text`, the selected fill on top when `/chat` is
   open. Every item keeps its existing permission gate.
 - **Differs from the design:**
-  - **Reports is not in the list yet**: its screens are not built (the brief is still with you), and an item must lead
-    somewhere. It goes in *Company* after Reviews the day the page exists.
+  - Ulia's order of 8 Dec replaces the one above: Salary joins after Attendance, Processes is **Lifecycle**,
+    Automations is **Agents & flows** and closes *Company*. The code has all of it except the place of Salary, which
+    stands after Lifecycle. Forms came later and has no drawn place.
   - The shortcut reads "⌘K" on an Apple keyboard and "Ctrl K" elsewhere, as before.
   - Items stay 32 high, as built (the board draws 34); the spec changes only the order, the search slot, Chat and the
     labels.

@@ -11,16 +11,18 @@ import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/t
 import { useMyReviews } from "@/components/modules/reviews/hooks";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
-import { useShortDates } from "@/lib/date";
+import { dateToISO, useShortDates } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 
 const NOT_NOW_KEY = "hris:waitingOnYou:notNow";
 
 type Common = { id: string; sortKey: string; module: string; icon: IconSvgElement; details: string };
 type Strip =
-  | (Common & { kind: "decision"; requestId: string; approvedText: string })
+  | (Common & { kind: "decision"; requestId: string; version?: number | null; approvedText: string; overdue: boolean })
   | (Common & { kind: "input"; href: string });
 
 const noSubscribe = () => () => {};
@@ -39,6 +41,7 @@ const readNotNow = (): string[] => {
  */
 export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId, firstName }) => {
   const t = useTranslations("organization");
+  const tLeave = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const spanText = useLeaveSpanText();
@@ -66,6 +69,8 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           // The oldest decision first.
           sortKey: `0:${r.createdAt}`,
           requestId: r.id,
+          version: r.version,
+          overdue: isOverdueRequest(r, dateToISO(new Date())),
           module: t("profile.waiting.moduleTimeOff"),
           icon: Calendar03Icon,
           details: t("profile.waiting.timeOff", {
@@ -96,10 +101,11 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
     return [...decisions, ...inputs].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
   }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t, formatDayAmount]);
 
-  if (!inBrowser) return null;
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));
-  if (open.length === 0) return null;
   const strip = open[0];
+  const asked = useLeaveRequestContext(strip?.kind === "decision" ? strip.requestId : null, { staleTime: 30_000 });
+  const short = asked.data?.shortBalance === true;
+  if (!inBrowser || !strip) return null;
 
   const notNow = (id: string) => {
     const next = [...hidden, id];
@@ -116,6 +122,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
     void holdWithUndo({
       kind: "TIME_OFF_APPROVE",
       targetId: strip.requestId,
+      payload: { version: strip.version, acceptShortBalance: short },
       message: strip.approvedText,
       invalidate: invalidateLeave,
     }).finally(() => setSending((now) => now.filter((id) => id !== strip.id)));
@@ -136,6 +143,9 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
       <Icon icon={strip.icon} size="sm" className="shrink-0 text-accent" />
       <p className="min-w-0 flex-1 truncate text-primary">
         <span className="font-semibold">{strip.module}</span>
+        {strip.kind === "decision" && strip.overdue ? (
+          <span className="font-medium text-status-declined-text">{" · "}{tLeave("status.overdue")}</span>
+        ) : null}
         {" · "}{strip.details}
       </p>
       <span className="flex shrink-0 items-center gap-1">
@@ -144,7 +154,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
         </Button>
         {strip.kind === "decision" ? (
           <Button type="button" variant="approve" size="sm" onClick={() => holdApproval(strip)}>
-            {t("profile.waiting.approve")}
+            {short ? t("profile.waiting.approveAnyway") : t("profile.waiting.approve")}
           </Button>
         ) : (
           <Button asChild size="sm">

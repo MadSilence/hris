@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DecimalInput } from "./DecimalInput";
 import { readDecimal } from "./readDecimal";
 
-let pageLocale = "ru-RU";
+let pageLocale = "fr-FR";
 jest.mock("@/lib/date", () => ({
   ...jest.requireActual("@/lib/date"),
   useDisplayLocale: () => pageLocale,
@@ -25,10 +25,10 @@ const Field = ({ initial = "", onStored }: { initial?: string; onStored: (v: str
 
 describe("DecimalInput", () => {
   afterEach(() => {
-    pageLocale = "ru-RU";
+    pageLocale = "fr-FR";
   });
 
-  it("stores a Russian decimal comma as the fraction, not as a lost character", () => {
+  it("stores a French decimal comma as the fraction, not as a lost character", () => {
     const stored = jest.fn();
     render(<Field onStored={stored} />);
     fireEvent.change(screen.getByLabelText("Years"), { target: { value: "1 200,5" } });

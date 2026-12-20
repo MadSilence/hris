@@ -58,7 +58,9 @@
     "pickPolicy": "Pick a policy",
     "failed": "The request could not be sent",
     "datesChanged": "Dates changed",
-    "halfDayHoliday": "{count, plural, one {{dates} is a half-day holiday, so it counts as half a day} other {{dates} are half-day holidays, so each counts as half a day}}"
+    "halfDayHoliday": "{count, plural, one {{dates} is a half-day holiday, so it counts as half a day} other {{dates} are half-day holidays, so each counts as half a day}}",
+    "certificate": "This leave needs a certificate. Give it to your manager or HR.",
+    "certificateFor": "This leave needs a certificate from {name}."
   },
   "full": {
     "back": "Back to all requests",
@@ -107,13 +109,33 @@
       "notNeeded": "Not needed",
       "line": "{role} · {status}",
       "you": "You",
-      "nobody": "Nobody"
+      "nobody": "Nobody",
+      "escalated": "Manages time off"
     },
     "waitingOn": "{name} hasn’t answered yet. You can decide instead.",
-    "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead."
+    "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead.",
+    "removed": "Removed by an administrator",
+    "tellApprovers": "Tell the approver",
+    "certificate": "This leave needs a certificate. Ask {name} for it.",
+    "certificateYours": "This leave needs a certificate. Give it to your manager or HR.",
+    "filedUnder": "Filed under earlier policy settings, and it keeps them. Changed since: {settings}.",
+    "settings": {
+      "countingMode": "how days are counted",
+      "includePublicHolidays": "public holidays",
+      "minRequestUnit": "half days",
+      "minDurationPerRequest": "the shortest request",
+      "maxDurationPerRequest": "the longest request",
+      "minGapBetweenRequests": "the gap between requests",
+      "allowOverlappingRequests": "overlapping requests",
+      "maximumRequestDaysPerYear": "days per year",
+      "allowPastRequests": "requests in the past",
+      "defaultNoticeDays": "the notice period",
+      "certificateRequirementType": "the certificate"
+    }
   },
   "status": {
     "pending": "Pending",
+    "overdue": "Overdue",
     "approved": "Approved",
     "cancellationPending": "Cancellation requested",
     "rejected": "Declined",

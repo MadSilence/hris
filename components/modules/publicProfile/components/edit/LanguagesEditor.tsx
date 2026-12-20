@@ -52,7 +52,7 @@ const LanguageMenu: React.FC<{ value: string | null; taken: string[]; onChange: 
         />
       }
       trigger={
-        <button type="button" aria-label={t("edit.language")} className={cn(menuTrigger(!value), "w-[150px]")}>
+        <button type="button" aria-label={t("edit.language")} className={cn(menuTrigger(!value), "w-[126px] @max-[1240px]/page:w-full")}>
           <span className="truncate">{value ? catalogLabel(AttributeType.LANGUAGE, value, language) : t("edit.pickOne")}</span>
           <Icon icon={ArrowDown01Icon} size="sm" className="shrink-0 text-tertiary" />
         </button>
@@ -71,7 +71,7 @@ const LevelMenu: React.FC<{ value: LanguageLevel | null; onChange: (value: Langu
       value={value}
       onChange={(next) => next && onChange(next)}
       trigger={
-        <button type="button" aria-label={t("edit.level")} className={cn(menuTrigger(!value), "w-[205px]")}>
+        <button type="button" aria-label={t("edit.level")} className={cn(menuTrigger(!value), "w-[205px] @max-[1240px]/page:w-full")}>
           <span className="truncate">{value ? levelLabel(value) : t("edit.pickOne")}</span>
           <Icon icon={ArrowDown01Icon} size="sm" className="shrink-0 text-tertiary" />
         </button>
@@ -93,12 +93,14 @@ export const LanguagesEditor: React.FC<{ value: LanguageRow[]; onChange: (value:
     <div className="flex flex-col gap-2">
       {value.map((row) => (
         <div key={row.key} className="flex items-center gap-2">
-          <LanguageMenu
-            value={row.language}
-            taken={value.filter((r) => r.key !== row.key && r.language).map((r) => r.language!)}
-            onChange={(language) => set(row.key, { language })}
-          />
-          <LevelMenu value={row.level} onChange={(level) => set(row.key, { level })} />
+          <div className="flex min-w-0 items-center gap-2 @max-[1240px]/page:flex-1 @max-[1240px]/page:flex-col">
+            <LanguageMenu
+              value={row.language}
+              taken={value.filter((r) => r.key !== row.key && r.language).map((r) => r.language!)}
+              onChange={(language) => set(row.key, { language })}
+            />
+            <LevelMenu value={row.level} onChange={(level) => set(row.key, { level })} />
+          </div>
           <button
             type="button"
             aria-label={t("edit.removeLanguage")}

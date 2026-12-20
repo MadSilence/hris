@@ -79,6 +79,21 @@ export const getTimeOffPolicyEditImpactQueryKey = (policyId: string) => [
   "editImpact",
 ];
 
+export const getTimeOffPolicyPlannedChangeQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "plannedChange",
+];
+
+export const getTimeOffPolicyChangeImpactQueryKey = (policyId: string, edited: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "changeImpact",
+  edited,
+];
+
 export const getTimeOffPolicyRestrictionsQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
@@ -96,6 +111,7 @@ export const getTimeOffPolicyAssignmentsQueryKey = (policyId: string) => [
 export const getTimeOffAssignmentImpactQueryKey = (
   policyId: string,
   userIds: string[],
+  effectiveFrom?: string | null,
 ) => [
   TIME_OFF_QUERY_KEY,
   "policies",
@@ -103,6 +119,7 @@ export const getTimeOffAssignmentImpactQueryKey = (
   "assignments",
   "impact",
   [...userIds].sort().join(","),
+  effectiveFrom || "",
 ];
 
 export const getEmployeeTimeOffBalanceQueryKey = (balanceId: string) => [

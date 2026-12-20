@@ -5,6 +5,14 @@ import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPoli
 
 let assignments: unknown[] = [];
 const mounts = { count: 0 };
+let mockActions: string[] = [];
+
+jest.mock("@/components/auth/useAccess", () => ({
+  useCanAccess: (resource: string, action: string) => resource === "PEOPLE.TIME_OFF_POLICIES" && mockActions.includes(action),
+}));
+beforeEach(() => {
+  mockActions = ["VIEW", "EDIT"];
+});
 
 jest.mock(
   "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments",
@@ -50,6 +58,28 @@ describe("PolicyAssignmentsTab — the first assignment", () => {
 
     expect(screen.getByText("assign window")).toBeInTheDocument();
     expect(mounts.count).toBe(1);
+  });
+
+  it("shows a view-only reader who is assigned, with nothing to assign or end", () => {
+    assignments = [
+      {
+        id: "a1",
+        userId: "u1",
+        status: TimeOffPolicyAssignmentStatus.Active,
+        effectiveFrom: "2026-11-01",
+        person: { id: "u1", name: "Petr Kastahlod" },
+      },
+    ];
+    const tab = <PolicyAssignmentsTab policyId="p1" policyName="Walk" isArchived={false} />;
+    const { unmount } = render(tab);
+    expect(screen.getByRole("button", { name: /^End/ })).toBeInTheDocument();
+    unmount();
+
+    mockActions = ["VIEW"];
+    render(tab);
+    expect(screen.getByText("Petr Kastahlod")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Assign people/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^End/ })).toBeNull();
   });
 
   it("writes the start date as a date, not as yyyy-MM-dd", () => {

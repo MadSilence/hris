@@ -1,3 +1,4 @@
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import { TimeOffPolicyCarryoverExpiryUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCarryoverExpiryUnit";
 import { TimeOffPolicyCarryoverExpiryType } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCarryoverExpiryType";
 import { TimeOffPolicyCarryoverType } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCarryoverType";
@@ -46,4 +47,6 @@ export interface UpdateTimeOffPolicyRequest {
   allowNegativeBalance: boolean;
   maxNegativeBalance: number | null;
   negativeBalanceCappedByQuota: boolean;
+  /** What somebody who joins part-way through a period gets for it. */
+  firstPeriodGrant?: TimeOffGrantChoice;
 }

@@ -1,9 +1,11 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { SignInMethodsSection } from "./SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
+import { disconnectAccountAction } from "../actions/personalSignInActions";
 
 const get = jest.fn();
 jest.mock("@/components/providers/AppDataProvider", () => ({
@@ -29,20 +31,30 @@ const show = (overview: SignInOverviewDTO, returned: React.ComponentProps<typeof
 const google = { provider: "GOOGLE" as const, email: "ada@gmail.test", connectedAt: "2026-11-01T10:00:00Z", lastUsedAt: null };
 
 describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
-  it("a password that is the only way in has no Remove, and says why", async () => {
+  it("a password that is the only way in can be changed, never removed", async () => {
     show({ hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
 
-    expect(await screen.findByText(/To remove it, connect another way to log in first/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Change password" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove password" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Connect" })).toHaveLength(2);
   });
 
-  it("somebody who logs in with Google alone can set a password and disconnect", async () => {
+  it("somebody who logs in with Google alone can set a password, and has no way to disconnect it", async () => {
     show({ hasPassword: false, accounts: [google], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
 
     expect(await screen.findByRole("button", { name: "Set a password" })).toBeInTheDocument();
-    expect(screen.getByText(/ada@gmail.test · connected/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Disconnect" })).toBeInTheDocument();
+    expect(screen.getByText("ada@gmail.test · your only way to log in")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Disconnect" })).not.toBeInTheDocument();
+  });
+
+  it("disconnecting an account asks first, and says the password still works", async () => {
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Disconnect" }));
+
+    expect(await screen.findByText("Disconnect Google?")).toBeInTheDocument();
+    expect(screen.getByText("You won’t be able to log in with ada@gmail.test. Your password still works.")).toBeInTheDocument();
+    expect(disconnectAccountAction).not.toHaveBeenCalled();
   });
 
   it("an account the company no longer offers stays listed, can be disconnected, not connected again", async () => {

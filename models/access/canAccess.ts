@@ -43,3 +43,15 @@ export function mayChangeSecuritySettings(access: EffectiveAccess | null | undef
   if (isSystemOwner(access)) return true;
   return isAdmin(access) && canAccess({ access, resource: "SETTINGS.GENERAL", action: "MANAGE" });
 }
+
+/**
+ * A delegate for another person: the owner, or an Admin who manages that person's leave — the server's answer on this
+ * person, passed in. The Admin flag alone never grants, nor does the right without it; the backend decides on save.
+ */
+export function mayChooseDelegateFor(
+  access: EffectiveAccess | null | undefined,
+  timeOffRightsOnPerson: readonly string[],
+): boolean {
+  if (!access) return false;
+  return isSystemOwner(access) || (isAdmin(access) && timeOffRightsOnPerson.includes("MANAGE"));
+}

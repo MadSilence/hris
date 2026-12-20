@@ -77,4 +77,4 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   (`home-processes`, `profile-tasks`, `profile-header`) records its change.
 - **Differs from the design:**
   - **Start onboarding keeps Rocket01**, not Login03: Login03 is already *Log in as* in the same menu (Q-98).
-- **Images of the real screen:** not taken yet.
+- **Images of the real screen:** in `built/`: FX-2, FX-1 at 1470 and 1710, on the sample company.

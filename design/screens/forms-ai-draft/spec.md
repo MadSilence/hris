@@ -42,7 +42,7 @@ See `words.md`.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** Chat, "make a welcome survey"; Open in editor. Code:
   `components/modules/assistant/chat/FormDraftCard.tsx`, the editor's `?draft=`.
 - **Differs from the design:** the tile is always the company colour with the task icon; the card has no "Saved"

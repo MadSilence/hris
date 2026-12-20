@@ -88,3 +88,19 @@ export function useFittedTable(
     return { frameRef: setEl, head: (i: number) => ({ width: widths[i] }), least };
   }, [columnsKey, naturals, available]);
 }
+
+/** What a `DataTable` whose first column is the sticky Name takes from a fitted table: its frame and its least width. */
+export const fittedFrame = (fit: FittedTable) => ({
+  scrollRef: fit.frameRef,
+  nameMin: fit.least[0],
+  fixedWidths: fit.least.slice(1),
+});
+
+/** The same least width for a list still loading, which has nothing to measure. */
+export const leastWidths = (columns: readonly TableColumn[]) => ({
+  nameMin: leastOf(columns[0]),
+  fixedWidths: columns.slice(1).map(leastOf),
+});
+
+/** A title cell of a list still loading: the column's likely width, the spare room shared in proportion to it. */
+export const guessedHead = (c: TableColumn): CSSProperties => ({ width: typeof c === "number" ? c : c.guess });

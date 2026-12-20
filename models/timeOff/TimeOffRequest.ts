@@ -36,4 +36,8 @@ export interface TimeOffRequest {
   /** A request across the period boundary: the next period's balance and what it is charged; the rest is balanceId's. */
   nextBalanceId?: string | null;
   nextPeriodAmount?: number | null;
+  /** Ended leave an administrator removed: cancelled, with every day given back. */
+  removed?: boolean;
+  /** Sent back with an approval: a request changed since is refused rather than signed unread. */
+  version?: number | null;
 }

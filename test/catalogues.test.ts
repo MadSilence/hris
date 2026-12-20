@@ -1,20 +1,25 @@
 /**
  * What `tsc` cannot see in the catalogues: ICU syntax, matching arguments, no extra keys, no empty English message.
- * A missing translation is reported, not failed.
+ * Every folder under `messages/` beside English is a translation and is checked against English; a missing
+ * translation of a key is reported, not failed.
  */
+import fs from "fs";
+import path from "path";
+
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 
+import { LOCALES, TRANSLATED_LANGUAGES, wordsLanguage } from "@/i18n/locales";
+import { messagesFor, TRANSLATIONS } from "@/i18n/messages";
 import en from "@/messages/en";
-import ru from "@/messages/ru";
 
 type Tree = { [key: string]: string | Tree };
 
 const flatten = (tree: Tree, prefix = ""): Map<string, string> => {
   const out = new Map<string, string>();
   for (const [key, value] of Object.entries(tree)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    if (typeof value === "string") out.set(path, value);
-    else for (const [k, v] of flatten(value, path)) out.set(k, v);
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (typeof value === "string") out.set(full, value);
+    else for (const [k, v] of flatten(value, full)) out.set(k, v);
   }
   return out;
 };
@@ -34,8 +39,27 @@ const argumentsOf = (elements: MessageFormatElement[], into = new Set<string>())
   return into;
 };
 
+const MESSAGES_DIR = path.resolve(__dirname, "../messages");
+
+const folders = fs
+  .readdirSync(MESSAGES_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+
+const translated = folders.filter((code) => code !== "en");
+
 const english = flatten(en as unknown as Tree);
-const catalogues: Record<string, Map<string, string>> = { ru: flatten(ru as unknown as Tree) };
+const catalogues: Record<string, Map<string, string>> = Object.fromEntries(
+  translated.map((code) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const catalogue = (require(path.join(MESSAGES_DIR, code)) as { default: Tree }).default;
+    return [code, flatten(catalogue)];
+  }),
+);
+
+/** `it.each` refuses an empty table, and with English alone there is no translation to list. */
+const eachTranslation = translated.length > 0 ? it.each(translated) : it.skip.each(["a translation"]);
 
 describe("the message catalogues", () => {
   it("English has messages, none of them empty", () => {
@@ -57,11 +81,24 @@ describe("the message catalogues", () => {
     expect(broken).toEqual([]);
   });
 
-  it.each(Object.keys(catalogues))("%s has no key English lacks", (locale) => {
+  it("every folder is a language on the list, registered where the pages load it from", () => {
+    expect(folders.filter((code) => !(LOCALES as readonly string[]).includes(code))).toEqual([]);
+    expect([...TRANSLATED_LANGUAGES].sort()).toEqual(folders);
+    expect(Object.keys(TRANSLATIONS).sort()).toEqual(translated);
+  });
+
+  it("a language with no folder reads in English", () => {
+    for (const code of LOCALES.filter((language) => !folders.includes(language))) {
+      expect(wordsLanguage(code)).toBe("en");
+      expect(messagesFor(code)).toEqual(en);
+    }
+  });
+
+  eachTranslation("%s has no key English lacks", (locale) => {
     expect([...catalogues[locale].keys()].filter((key) => !english.has(key))).toEqual([]);
   });
 
-  it.each(Object.keys(catalogues))("%s names the same arguments as English, key by key", (locale) => {
+  eachTranslation("%s names the same arguments as English, key by key", (locale) => {
     const mismatched: string[] = [];
     for (const [key, message] of catalogues[locale]) {
       const source = english.get(key);
@@ -73,7 +110,7 @@ describe("the message catalogues", () => {
     expect(mismatched).toEqual([]);
   });
 
-  it.each(Object.keys(catalogues))("reports what %s has not translated yet", (locale) => {
+  eachTranslation("reports what %s has not translated yet", (locale) => {
     const missing = [...english.keys()].filter((key) => !catalogues[locale].has(key));
     if (missing.length > 0) {
       console.info(`${locale}: ${missing.length} of ${english.size} keys untranslated, e.g. ${missing.slice(0, 5).join(", ")}`);

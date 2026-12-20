@@ -58,6 +58,7 @@
       "locked": "Locked",
       "manager": "Manager",
       "withUs": "With us",
+      "wasWithUs": "Was with us",
       "resendInvitation": "Resend invitation",
       "invite": "Invite",
       "personActions": "Person actions",
@@ -72,6 +73,7 @@
       "deleteFailed": "Failed to delete the profile.",
       "loginAsName": "Log in as {name}",
       "manageAccount": "Manage account",
+      "chooseDelegate": "Choose delegate",
       "starts": "Starts {date}",
       "lastDay": "Last day {date}",
       "back": "Back {date}",
@@ -178,7 +180,17 @@
       "approved": "Time off approved",
       "head": "Waiting on you",
       "moduleTimeOff": "Time off",
-      "moduleReview": "Review"
+      "moduleReview": "Review",
+      "approveAnyway": "Approve anyway"
+    },
+    "delegate": {
+      "title": "Who decides for {name}",
+      "lead": "While {name} is on leave, the requests waiting on them also go to this person.",
+      "field": "Delegate to",
+      "lineManager": "Line manager",
+      "left": "{name} has left the company. Pick someone else.",
+      "switchedOff": "{name} has switched off delegating approvals, so nothing goes to a delegate until they switch it on.",
+      "done": "{name}’s delegate saved"
     },
     "manageAccount": {
       "title": "Manage account",
@@ -315,7 +327,7 @@
       "was": "Was <old></old>",
       "addField": "Add {field}",
       "discardTitle": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
-      "discardText": "They won’t be saved.",
+      "discardText": "{count, plural, one {It won’t be saved.} other {They won’t be saved.}}",
       "saved": "Changes saved",
       "showBank": "Show bank details",
       "hideBank": "Hide bank details",

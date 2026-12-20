@@ -28,6 +28,8 @@ export const SearchableSelect: React.FC<{
   "aria-invalid"?: boolean;
   /** A row pinned under the list ("New folder…"). */
   footer?: ComboboxProps["footer"];
+  /** The text the closed field shows, over the chosen label. */
+  displayLabel?: ComboboxProps["displayLabel"];
 }> = ({
   options,
   value,
@@ -41,6 +43,7 @@ export const SearchableSelect: React.FC<{
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
   footer,
+  displayLabel,
 }) => (
   <Combobox
     options={options}
@@ -55,5 +58,6 @@ export const SearchableSelect: React.FC<{
     aria-label={ariaLabel}
     invalid={ariaInvalid}
     footer={footer}
+    displayLabel={displayLabel}
   />
 );

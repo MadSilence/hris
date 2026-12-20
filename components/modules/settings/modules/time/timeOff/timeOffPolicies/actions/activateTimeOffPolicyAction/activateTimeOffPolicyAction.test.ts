@@ -18,9 +18,9 @@ describe("activateTimeOffPolicyAction", () => {
     const response = { id: "policy-id" };
     jest.mocked(hrisTimeOffPoliciesService.activate).mockResolvedValue(response);
 
-    const result = await activateTimeOffPolicyAction({ id: "policy-id" });
+    const result = await activateTimeOffPolicyAction({ id: "policy-id", resume: "PRORATED" });
 
-    expect(hrisTimeOffPoliciesService.activate).toHaveBeenCalledWith("policy-id");
+    expect(hrisTimeOffPoliciesService.activate).toHaveBeenCalledWith("policy-id", "PRORATED");
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
 

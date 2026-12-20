@@ -103,7 +103,7 @@ export const ChatSearchDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-[640px]">
+      <DialogContent aria-describedby={undefined} hideClose className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-[640px]">
         <DialogTitle className="sr-only">{t("label")}</DialogTitle>
         <div className="flex h-14 items-center gap-3 border-b border-divider px-4">
           <Icon icon={Search01Icon} size="md" className="text-tertiary" />

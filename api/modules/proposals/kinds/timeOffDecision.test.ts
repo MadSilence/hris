@@ -84,8 +84,10 @@ describe("propose_time_off_decision", () => {
   });
 
   it("applies through approve, or reject with the comment", async () => {
+    const asked = context();
+    getDecisionContext.mockResolvedValue({ ...asked, request: { ...asked.request, version: 7 }, shortBalance: true });
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "APPROVE" });
-    expect(approve).toHaveBeenCalledWith("r1");
+    expect(approve).toHaveBeenCalledWith("r1", { version: 7, acceptShortBalance: true });
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "REJECT", comment: "Busy week" });
     expect(reject).toHaveBeenCalledWith("r1", { comment: "Busy week" });
   });

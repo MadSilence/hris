@@ -32,6 +32,7 @@ import {
   changedEndFields,
   employmentStateOf,
   endValuesOf,
+  rebaseEnd,
   toTerminatePayload,
   type EndValues,
 } from "@/components/modules/organization/modules/profile/components/Employment";
@@ -201,12 +202,16 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   useEffect(() => {
     const before = lastUserRef.current;
     lastUserRef.current = user;
-    if (!ownSaveRef.current || !user || !before || before === user) return;
+    if (!user || !before || before === user) return;
+    const isOwnSave = ownSaveRef.current;
     ownSaveRef.current = false;
     if (!isEditingRef.current) return;
+    // The ending is saved by its own call, which no version guards, so it follows the record whoever changed it.
+    const endsNow = employmentStateOf(user, undefined).ending && mayManageEmployment;
+    setEndDraft((draft) => (!endsNow ? null : draft ? rebaseEnd(endValuesOf(before), endValuesOf(user), draft) : endValuesOf(user)));
+    if (!isOwnSave) return;
     setSystemDraft((draft) => (draft ? rebaseSystemDraft(before, user, draft) : draft));
     setOpenedAtVersion(user.version);
-    setEndDraft(employmentStateOf(user, undefined).ending && mayManageEmployment ? endValuesOf(user) : null);
   }, [user, mayManageEmployment]);
   const endRecord = useMemo(() => (user ? endValuesOf(user) : null), [user]);
 
@@ -854,7 +859,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
               : <p className="py-6 text-body text-tertiary">{t("profile.fields.noneVisible")}</p>}
           </div>
           {sections.length > 0 && (
-            <aside className="sticky top-0 w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[900px]/page:hidden">
+            <aside className="sticky top-0 w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden">
               <SectionContents
                 sections={sections.map((s) => ({ id: s.id, name: sectionName(s) }))}
                 activeId={activeId || sections[0]?.id}
@@ -880,7 +885,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       <ConfirmCancelModal
         isOpen={isAskingDiscard}
         title={t("profile.record.discardTitle", { count: changeCount })}
-        description={t("profile.record.discardText")}
+        description={t("profile.record.discardText", { count: changeCount })}
         cancelText={tCommon("actions.keepEditing")}
         confirmText={tCommon("actions.discard")}
         onCancelAction={() => setIsAskingDiscard(false)}

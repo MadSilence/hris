@@ -2,13 +2,15 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Skeleton } from "@/components/desact/skeleton";
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/desact/table";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { guessedHead, leastWidths } from "@/components/ui/FittedColumns";
+import { LEGAL_ENTITY_COLUMNS } from "./columns";
 
 /**
  * The legal entities table loading: the same columns, widths, header and row height, so nothing moves when the
@@ -19,15 +21,16 @@ export const LegalEntitySettingsSkeleton: React.FC<{ rows?: number }> = ({ rows 
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
   return (
-  <Table className="table-fixed">
+  <DataTable {...leastWidths(LEGAL_ENTITY_COLUMNS)}>
     <TableHeader className="[&_tr]:border-divider [&_tr]:border-t-0">
       <TableRow>
-        <TableHead className="w-[22%]">{tCommon("fields.name")}</TableHead>
-        <TableHead className="w-[13%]">{tPlaces("country")}</TableHead>
-        <TableHead className="w-[13%]">{tPlaces("assignedUsers")}</TableHead>
-        <TableHead className="w-[27%]">{tPlaces("address")}</TableHead>
-        <TableHead className="w-[12.5%]">{t("registrationNumber")}</TableHead>
-        <TableHead className="w-[12.5%]">{t("taxId")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[0])} {...stickyColumn("name")}>{tCommon("fields.name")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[1])}>{tPlaces("country")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[2])}>{tPlaces("assignedUsers")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[3])}>{tPlaces("address")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[4])}>{t("registrationNumber")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[5])}>{t("taxId")}</TableHead>
+        <TableHead style={guessedHead(LEGAL_ENTITY_COLUMNS[6])} />
       </TableRow>
     </TableHeader>
 
@@ -40,9 +43,10 @@ export const LegalEntitySettingsSkeleton: React.FC<{ rows?: number }> = ({ rows 
           <TableCell className="py-3"><Skeleton className="h-4 w-5/6"/></TableCell>
           <TableCell className="py-3"><Skeleton className="h-4 w-2/3"/></TableCell>
           <TableCell className="py-3"><Skeleton className="h-4 w-1/2"/></TableCell>
+          <TableCell />
         </TableRow>
       ))}
     </TableBody>
-  </Table>
+  </DataTable>
   );
 };

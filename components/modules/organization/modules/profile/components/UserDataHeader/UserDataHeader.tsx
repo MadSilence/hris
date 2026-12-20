@@ -18,10 +18,11 @@ import { WaitingOnYou } from "@/components/modules/organization/modules/profile/
 import Link from "next/link";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { useAccess, useCanAccess } from "@/components/auth/useAccess";
+import { mayChooseDelegateFor } from "@/models/access";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
@@ -47,6 +48,7 @@ import {
   setInactiveAction,
 } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { END_EMPLOYMENT, StartProcessModal } from "@/components/modules/lifecycle/start";
@@ -101,6 +103,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isRehireOpen, setIsRehireOpen] = useState(false);
   const [isManageAccountOpen, setIsManageAccountOpen] = useState(false);
+  const [isDelegateOpen, setIsDelegateOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
@@ -119,6 +122,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
   // Above the early return: hooks are counted per render.
   const canManageProfiles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
+  const { access } = useAccess();
   const canImpersonate = useCanAccess("SETTINGS.IMPERSONATION", "MANAGE");
   // "Back" and the next leave are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
@@ -276,6 +280,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const mayManageAccount = !isOwnProfile && menuStatus !== "draft" && rights.includes("BLOCK");
   // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open.
   const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE" && canImpersonate;
+  // Never on the own profile: one's own delegate is picked in My preferences.
+  const mayChooseDelegate = !isOwnProfile && menuStatus === "active" &&
+    mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []);
   // Employment is ended once: while a termination waits, Last day beside the name says so.
   const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending
     && !isEmploymentEnded;
@@ -299,7 +306,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayTerminate || maySetInactive ||
     maySetActive || mayRehire || mayCancelInvitation;
   // View in org chart is always there, so the menu shows whenever anything else would.
-  const hasPersonActions = mayImpersonate || mayManageAccount || mayChangeOwnPassword || mayOnboard ||
+  const hasPersonActions = mayImpersonate || mayManageAccount || mayChooseDelegate || mayChangeOwnPassword || mayOnboard ||
     secondGroup || mayDelete;
 
   // The second fact is the person's team — never the department. Several teams are counted, and named in the tooltip,
@@ -318,7 +325,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
   return (
     <div>
-      <header className="pb-6">
+      <header className="pb-10">
         {/* One row (the product-wide header): the photo, the name with one status beside it over the job title,
             the facts with their round marks, the account pill and the actions on the right. */}
         <div className="flex items-center gap-6">
@@ -351,7 +358,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </button>
           </PermissionGate>
 
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1240px]/page:gap-x-8 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
             {/* On a narrow page the name takes what is left and is the one to cut; the folded facts keep their width. */}
             <div className="min-w-0 @max-[1000px]/page:flex-1">
               {/* The marks may go under the name there: the 96 avatar sets the height, so the header does not grow. */}
@@ -370,7 +377,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </div>
 
             {/* On a narrow page the facts fold into a short list, so the header keeps one line and its height. */}
-            <div className="flex min-w-0 items-center gap-12 @max-[1000px]/page:max-w-[45%] @max-[1000px]/page:flex-none @max-[1000px]/page:flex-col @max-[1000px]/page:items-start @max-[1000px]/page:gap-1.5">
+            <div className="flex min-w-0 items-center gap-12 @max-[1240px]/page:gap-8 @max-[1000px]/page:max-w-[45%] @max-[1000px]/page:flex-none @max-[1000px]/page:flex-col @max-[1000px]/page:items-start @max-[1000px]/page:gap-1.5">
               {user.manager && (
                 <HeaderFact
                   label={t("profile.header.manager")}
@@ -413,7 +420,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 </HeaderFact>
               )}
               {tenure && (
-                <HeaderFact label={t("profile.header.withUs")} mark={<FactIcon icon={Calendar03Icon} />}>
+                <HeaderFact label={t(isArchived ? "profile.header.wasWithUs" : "profile.header.withUs")} mark={<FactIcon icon={Calendar03Icon} />}>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span tabIndex={0} className="inline-block max-w-full truncate align-top cursor-default outline-none" suppressHydrationWarning>{tenure}</span>
@@ -473,6 +480,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   {mayManageAccount && (
                     <RowAction icon={<Icon icon={UserAccountIcon} size="sm" />} onClick={() => setIsManageAccountOpen(true)}>
                       {t("profile.header.manageAccount")}
+                    </RowAction>
+                  )}
+                  {mayChooseDelegate && (
+                    <RowAction icon={<Icon icon={UserSwitchIcon} size="sm" />} onClick={() => setIsDelegateOpen(true)}>
+                      {t("profile.header.chooseDelegate")}
                     </RowAction>
                   )}
                   {/* In the kebab like every other action on a profile — the own one is no exception. */}
@@ -566,7 +578,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         {/* What the reader has to do about this person. Never on your own profile: nothing waits on you there. */}
         {!isOwnProfile && (
           // Closer to the tabs than to the header above: the strip reads as part of the profile.
-          <div className="mt-6 -mb-3 empty:hidden">
+          <div className="mt-6 -mb-7 empty:hidden">
             <WaitingOnYou userId={user.id} firstName={givenName(user) || fullName} />
           </div>
         )}
@@ -592,6 +604,15 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           user={user}
           fullName={fullName}
           onChangedAction={() => refreshUser(user.id)}
+        />
+      )}
+
+      {mayChooseDelegate && (
+        <PersonDelegateDialog
+          open={isDelegateOpen}
+          userId={user.id}
+          firstName={firstName}
+          onCloseAction={() => setIsDelegateOpen(false)}
         />
       )}
 

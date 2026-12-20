@@ -2,11 +2,14 @@
 
 import { showError } from "@/lib/errors/errorToast";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { TimeOffPoliciesSettingsComponent } from "../TimeOffPoliciesSettingsComponent";
+import { useLeaveType } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveType";
+import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
+import { ActivateRestoredPolicyModal } from "../modals/ActivateRestoredPolicyModal";
 import { DeleteTimeOffPolicyModal } from "../modals/DeleteTimeOffPolicyModal";
 import { DuplicateTimeOffPolicyModal } from "../modals/DuplicateTimeOffPolicyModal";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -68,7 +71,14 @@ export default function TimeOffPoliciesSettingsContainer({
   const [duplicating, setDuplicating] = useState<TimeOffPolicy | null>(null);
   const [duplicateError, setDuplicateError] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<TimeOffPolicy | null>(null);
+  const [restoredTarget, setRestoredTarget] = useState<TimeOffPolicy | null>(null);
   const deleteMutation = useDeleteTimeOffPolicy();
+  const { data: leaveType } = useLeaveType(leaveTypeId ?? "");
+  // Why somebody is ill is nobody's business but theirs, their manager's and HR's.
+  const startValues = useMemo(
+    () => (leaveType?.category === LeaveTypeCategory.Sick ? { hiddenFromEmployees: true } : undefined),
+    [leaveType?.category],
+  );
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [deletingPolicy, setDeletingPolicy] = useState<TimeOffPolicy | null>(null);
@@ -105,11 +115,15 @@ export default function TimeOffPoliciesSettingsContainer({
   };
 
   const handleActivate = (policy: TimeOffPolicy) => {
+    if (policy.restored) {
+      setRestoredTarget(policy);
+      return;
+    }
     activateMutation.mutateAsync({ id: policy.id }).catch(showError);
   };
 
   const handleUnarchive = (policy: TimeOffPolicy) => {
-    unarchiveMutation.mutate({ id: policy.id });
+    unarchiveMutation.mutateAsync({ id: policy.id }).catch(showError);
   };
 
   /**
@@ -123,7 +137,7 @@ export default function TimeOffPoliciesSettingsContainer({
       await archiveMutation.mutateAsync({ id: policy.id });
       setArchiveTarget(null);
       showUndoToast({
-        message: `${policy.name} archived`,
+        message: t("policies.archive.done", { name: policy.name }),
         onUndo: () => unarchiveMutation.mutateAsync({ id: policy.id }),
       });
     } catch (error) {
@@ -181,8 +195,16 @@ export default function TimeOffPoliciesSettingsContainer({
         isLoading={createMutation.isPending}
         mode="create"
         leaveTypeName={title}
+        startValues={startValues}
         onSubmitAction={handleCreate}
         onCancelAction={() => setIsCreateModalOpen(false)}
+      />
+
+      <ActivateRestoredPolicyModal
+        policy={restoredTarget}
+        isLoading={activateMutation.isPending}
+        onActivate={(resume) => activateMutation.mutateAsync({ id: restoredTarget?.id ?? "", resume })}
+        onClose={() => setRestoredTarget(null)}
       />
 
       <DeleteTimeOffPolicyModal

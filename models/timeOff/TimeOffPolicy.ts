@@ -1,3 +1,4 @@
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 import type { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type {
@@ -53,6 +54,9 @@ export interface TimeOffPolicy {
   allowNegativeBalance: boolean;
   maxNegativeBalance: number | null;
   negativeBalanceCappedByQuota: boolean;
+  firstPeriodGrant?: TimeOffGrantChoice | null;
+  /** Back from the archive and not activated yet: activating asks what its people get for the period running. */
+  restored?: boolean | null;
 
   archivedAt: string | null;
   archivedBy: string | null;

@@ -82,9 +82,9 @@ describe("HrisApiTimeOffPoliciesClient", () => {
 
     jest.mocked(hrisApiClient.post).mockResolvedValue(response);
 
-    const result = await hrisApiTimeOffPoliciesClient.activate("policy-id");
+    const result = await hrisApiTimeOffPoliciesClient.activate("policy-id", "PRORATED");
 
-    expect(hrisApiClient.post).toHaveBeenCalledWith("/time-off/policies/policy-id/activate");
+    expect(hrisApiClient.post).toHaveBeenCalledWith("/time-off/policies/policy-id/activate", { resume: "PRORATED" });
     expect(result).toEqual(response);
   });
 

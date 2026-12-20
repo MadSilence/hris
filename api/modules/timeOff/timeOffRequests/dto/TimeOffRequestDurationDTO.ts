@@ -14,6 +14,8 @@ export type TimeOffRequestDurationDTO = {
   noBalance?: boolean;
   /** When the first day precedes the policy's first day for this person, that day — the refusal names it. */
   appliesFrom?: string | null;
+  /** A request of this length asks for a certificate. */
+  certificateRequired?: boolean;
 };
 
 /** One balance period's share of a request split across the boundary. */

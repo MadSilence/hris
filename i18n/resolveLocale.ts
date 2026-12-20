@@ -8,10 +8,12 @@ import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
 import {
   type AppLocale,
   DEFAULT_LOCALE,
+  type Language,
   negotiateLanguage,
   PSEUDO_LOCALE,
   PSEUDO_LOCALE_COOKIE,
   toLanguage,
+  wordsLanguage,
 } from "./locales";
 
 /** React's per-request memoisation where the App Router has it; plain calls under jest (see `currentCompanyAddress`). */
@@ -21,7 +23,8 @@ const cache: <F extends (...args: never[]) => unknown>(fn: F) => F =
 /**
  * Which language this response is written in: the person's choice, the company's language, and — only when nobody
  * is signed in — the address's company, then `Accept-Language`; English last. One read per request, so a page cannot
- * be half in one language. Fails to English, silently: a language is never worth an error screen.
+ * be half in one language. A language with no catalogue is answered in English. Fails to English, silently: a
+ * language is never worth an error screen.
  */
 export const resolveLocale = cache(async (): Promise<AppLocale> => {
   const cookieStore = await cookies();
@@ -30,6 +33,11 @@ export const resolveLocale = cache(async (): Promise<AppLocale> => {
     return PSEUDO_LOCALE;
   }
 
+  return wordsLanguage(await chosenLanguage(cookieStore));
+});
+
+/** The language somebody chose for this reader, whether or not it has a catalogue. */
+const chosenLanguage = async (cookieStore: Awaited<ReturnType<typeof cookies>>): Promise<Language> => {
   if (cookieStore.get(ACCESS_COOKIE)?.value) {
     try {
       const settings = await hrisFirstRunService.getUserSettings();
@@ -46,4 +54,4 @@ export const resolveLocale = cache(async (): Promise<AppLocale> => {
   }
 
   return negotiateLanguage((await headers()).get("accept-language")) ?? DEFAULT_LOCALE;
-});
+};

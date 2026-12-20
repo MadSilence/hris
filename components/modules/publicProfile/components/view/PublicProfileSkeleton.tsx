@@ -4,7 +4,7 @@ import { ProfileColumn, ProfileColumnsRow, ProfileStage } from "./ProfileStage";
 
 /** The page's shapes while it loads, where they will be: the card, About's lines, four columns. */
 export const PublicProfileSkeleton: React.FC = () => (
-  <div className="px-6 pt-6 pb-28" aria-busy>
+  <div className="pt-2 pb-28" aria-busy>
     <ProfileStage
       card={<Skeleton className="h-[310px] w-[560px] max-w-full shrink-0 rounded-profile-card @max-[1000px]/page:w-[460px]" />}
       right={

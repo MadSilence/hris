@@ -22,6 +22,7 @@ import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDia
 type OutcomeKey =
   | "actions.outcomes.approved"
   | "actions.outcomes.approvedByYou"
+  | "actions.outcomes.movedOn"
   | "actions.outcomes.rejected"
   | "actions.outcomes.cancelled"
   | "actions.outcomes.cancellationApproved"
@@ -43,6 +44,8 @@ const APPROVAL_OUTCOMES: Record<string, Outcome> = {
   // This approver has signed; the request still waits for the rest of its chain. The backend answers
   // it per recipient, so the next approver's copy of the same request still offers the buttons.
   APPROVED_BY_YOU: { labelKey: "actions.outcomes.approvedByYou", className: GREEN },
+  // The chain changed: the request waits on somebody else now.
+  MOVED_ON: { labelKey: "actions.outcomes.movedOn", className: MUTED },
   CANCELLATION_PENDING: { labelKey: "actions.outcomes.approved", className: GREEN },
   REJECTED: { labelKey: "actions.outcomes.rejected", className: RED },
   CANCELLED: { labelKey: "actions.outcomes.cancelled", className: MUTED },
@@ -53,7 +56,7 @@ const CANCELLATION_OUTCOMES: Record<string, Outcome> = {
   APPROVED: { labelKey: "actions.outcomes.cancellationDeclined", className: RED },
 };
 
-const ACTIONABLE_TYPES = new Set(["TIMEOFF_APPROVAL_REQUESTED", "TIMEOFF_CANCELLATION_REQUESTED"]);
+const ACTIONABLE_TYPES = new Set(["TIMEOFF_APPROVAL_REQUESTED", "TIMEOFF_REQUEST_UNANSWERED", "TIMEOFF_CANCELLATION_REQUESTED"]);
 const PUBLIC_HOLIDAY_DRIFT_TYPE = "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT";
 
 /**
@@ -158,7 +161,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           <Icon icon={Cancel01Icon} size="sm" />
           {t("actions.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" onClick={() => run(() => approve.mutateAsync({ requestId: source.id }))} disabled={busy}>
+        <Button type="button" variant="approve" size="sm" onClick={() => run(() => approve.mutateAsync({ requestId: source.id, acceptShortBalance: short }))} disabled={busy}>
           {short ? t("actions.approveAnyway") : t("actions.approve")}
         </Button>
       </div>

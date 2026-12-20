@@ -34,7 +34,7 @@ export const PersonalInfoSkeleton = () => (
           </div>
         ))}
       </div>
-      <div className="w-[200px] shrink-0 @max-[1300px]/page:w-[180px] space-y-3 border-l-2 border-divider py-2 pl-4 @max-[900px]/page:hidden">
+      <div className="w-[200px] shrink-0 @max-[1300px]/page:w-[180px] space-y-3 border-l-2 border-divider py-2 pl-4 @max-[864px]/page:hidden">
         {[0, 1, 2, 3, 4, 5, 6].map((link) => (
           <Skeleton key={link} className="h-3.5 w-[110px]" />
         ))}

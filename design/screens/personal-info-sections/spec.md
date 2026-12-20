@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: personal-info-sections
 owner: Ulia
 updated: 2026-12-16
@@ -109,3 +109,13 @@ None blocking. Kept open by Ulia, not for this build: where Edit sits once in-pr
 ## Tasks for the code (data)
 - Country flags: an icon set for the Country / Nationality kinds (24 × 18 flag in a 18 circle, as drawn).
 - "Work permit / visa" (status) and "Visa expiry date" (date) are two fields; "Probation end" (date) and "Probation status" (set by noddo) are two rows.
+
+## Built
+At `/organization/people/[id]/personal`, laid over the frames at 1710 and 1440. What differs:
+
+- The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
+- **Two fields no frame draws:** Tax ID ends Payroll, Years of experience ends Qualifications. Education's degree and field of study are two stored fields shown as one line.
+- **No Account currency** in Bank details and no file field for the right-to-work document: the product has neither kind of field.
+- **The discard button is the kit's red**, not the accent; one change reads “It won’t be saved.”
+- **A flag is the kit's rectangle**, not an 18 circle.
+- **Images of the real screen:** in `built/`: QA02, QB03, QB05b, QB06, QB07, QA04, QA07, QC15, QA05, QA09, QA08 at 1710, on the sample company.

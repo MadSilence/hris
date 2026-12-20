@@ -17,7 +17,7 @@ is where the profile menu's *Finish your profile* goes instead. Approved by Ulia
 person has at least one blank field they may edit** (P3); it stays where it is in the menu. The welcome's look, outside
 the app frame: white page, the company logo tile 44 + its name on top, the back arrow top-left (back where the person
 came from), one centred column 400, the two ring rows at the bottom exactly as on the welcome (W2). **No stepper.**
-Reference: `handoffs/2026-11-18-fixes-misc/references/FP-finish-profile@1710/1470/1440`.
+Reference: the frames `FP-finish-profile` of the 18 Nov fixes, in git's history.
 
 ## Layout
 - Title **"Finish your profile"**, line **"Fill in what’s missing. All of it can wait."** (W3's title and lead).

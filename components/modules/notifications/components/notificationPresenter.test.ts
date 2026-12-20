@@ -39,6 +39,9 @@ const REGISTERED_TYPES = [
   "TIMEOFF_POLICY_ENDED",
   "TIMEOFF_BALANCE_ADJUSTED",
   "TIMEOFF_REQUEST_REPRICED",
+  "TIMEOFF_REQUEST_UNANSWERED",
+  "TIMEOFF_LEAVE_RECORDED",
+  "TIMEOFF_DECIDED_OVER_YOU",
   "TIMEOFF_APPROVALS_DELEGATED",
   "ROLE_ASSIGNMENT_CREATED",
   "ROLE_ASSIGNMENT_REMOVED",
@@ -53,6 +56,7 @@ const REGISTERED_TYPES = [
   "LIFECYCLE_TASK_OVERDUE",
   "LIFECYCLE_TASK_COMMENTED",
   "INVITATION_FAILED",
+  "TIMEOFF_POLICY_CHANGE_FAILED",
   "DATED_ROLE_FAILED",
   "ROLE_ACCESS_CHANGED",
   "ROLE_HOLDERS_CHANGED",
@@ -360,7 +364,7 @@ describe("approvals for somebody else", () => {
       }),
     );
     expect(view.title).toBe("Time off re-priced");
-    expect(view.message).toMatch(/^The holidays under your Annual Leave request .+ changed, so it now costs 3 days instead of 4 days\.$/);
+    expect(view.message).toMatch(/^Your Annual Leave request .+ was counted again and now costs 3 days instead of 4 days\.$/);
     expect(view.href).toBe("/organization/people/u-1/time-off");
   });
 

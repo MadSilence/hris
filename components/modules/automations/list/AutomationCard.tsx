@@ -29,7 +29,7 @@ import {
   triggerLineIcon,
 } from "@/components/modules/automations/shared";
 import type { AutomationSummary } from "@/models/automations";
-import { formatShortDate, useCompanyDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";
+import { formatShortDate, useDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
@@ -170,7 +170,7 @@ export const AutomationCard: React.FC<{
 const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) => {
   const t = useTranslations("automationsList");
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   const when = useWhen();
   const failed = automation.status === "ACTIVE" && Boolean(automation.lastRun?.failed);
   let label: string;

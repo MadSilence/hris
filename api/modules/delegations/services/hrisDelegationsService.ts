@@ -1,17 +1,21 @@
 import { hrisApiDelegationsClient } from "@/api/modules/delegations/clients";
-import type { CreateDelegationRequest, DelegationDTO, DelegationsDTO } from "@/api/modules/delegations/dto";
+import type { DelegationsDTO, PersonDelegateDTO } from "@/api/modules/delegations/dto";
 
 export class HrisDelegationsService {
   public async list(): Promise<DelegationsDTO> {
     return hrisApiDelegationsClient.list();
   }
 
-  public async create(body: CreateDelegationRequest): Promise<DelegationDTO> {
-    return hrisApiDelegationsClient.create(body);
+  public async chooseDelegate(delegateUserId: string | null): Promise<DelegationsDTO> {
+    return hrisApiDelegationsClient.chooseDelegate(delegateUserId);
   }
 
-  public async remove(id: string): Promise<void> {
-    return hrisApiDelegationsClient.remove(id);
+  public async ofPerson(userId: string): Promise<PersonDelegateDTO> {
+    return hrisApiDelegationsClient.ofPerson(userId);
+  }
+
+  public async chooseForPerson(userId: string, delegateUserId: string | null): Promise<PersonDelegateDTO> {
+    return hrisApiDelegationsClient.chooseForPerson(userId, delegateUserId);
   }
 }
 

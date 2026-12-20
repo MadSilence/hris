@@ -30,7 +30,7 @@ Company hub › a page in the editor › Publish changes (top right). Centred di
 ## Layout and values
 Every element of every frame is measured: position, size, font, colour with its token, background, border, radius, padding, gap, shadow, icon name.
 
-- `A1-PublishChanges` — picture `images/A1-PublishChanges.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/handbook-ask-again/A1-PublishChanges@2x.png`), page `export/A1-PublishChanges.html`, values `measurements/A1-PublishChanges.md`.
+- `A1-PublishChanges` — picture `images/A1-PublishChanges.png`.
 
 The measurements win over the picture; this spec wins over the export.
 

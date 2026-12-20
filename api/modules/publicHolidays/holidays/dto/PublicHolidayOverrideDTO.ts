@@ -25,5 +25,5 @@ export interface PublicHolidayOverrideRevertResultDTO {
   calendarId: string;
   year: number;
   recalculatedRequests: number;
-  requestsLeftUnchanged: number;
+  releasedRequests: number;
 }

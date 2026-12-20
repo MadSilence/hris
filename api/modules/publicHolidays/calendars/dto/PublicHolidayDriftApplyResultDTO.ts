@@ -6,7 +6,7 @@ export type PublicHolidayDriftSkipped = {
 
 /**
  * What applying a provider's holiday changes did — `POST /public-holiday-drifts/{id}/apply`.
- * `requestsLeftUnchanged` counts leave the new holidays would price at nothing: left for a person.
+ * `releasedRequests` counts leave the new holidays price at nothing: canceled, its days given back.
  */
 export type PublicHolidayDriftApplyResult = {
   driftId: string;
@@ -15,5 +15,5 @@ export type PublicHolidayDriftApplyResult = {
   applied: number;
   skipped: PublicHolidayDriftSkipped[];
   recalculatedRequests: number;
-  requestsLeftUnchanged: number;
+  releasedRequests: number;
 };

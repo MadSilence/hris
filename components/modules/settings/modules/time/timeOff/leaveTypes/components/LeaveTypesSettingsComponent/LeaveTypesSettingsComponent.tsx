@@ -9,6 +9,8 @@ import { Button } from "@/components/desact/button";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
   TableBody,
@@ -24,6 +26,14 @@ import { LEAVE_TYPE_CATEGORY_KEYS, LeaveTypeCategoryChip } from "../LeaveTypeCat
 import { LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { LeaveType } from "@/models/timeOff";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
+
+/** Leave type with its description, Category, Status, ⋯. */
+const COLUMNS: TableColumn[] = [
+  { cap: 420, least: 240, guess: 340 },
+  { cap: 220, least: 130, guess: 160 },
+  { cap: 140, least: 104, guess: 110 },
+  48,
+];
 
 type Props = {
   leaveTypes: LeaveType[];
@@ -78,12 +88,14 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
   const hasLeaveTypes = leaveTypes.length > 0;
 
   const addButton = (
-    <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
+    <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="MANAGE">
       <Button glyph="add" type="button" onClick={onCreateAction}>
         {t("leaveTypes.list.add")}
       </Button>
     </PermissionGate>
   );
+
+  const fit = useFittedTable(COLUMNS, leaveTypes, [filtered, isLoading]);
 
   return (
     <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
@@ -117,19 +129,18 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
             title={t("leaveTypes.list.emptyTitle")}
             description={t("leaveTypes.list.emptyDescription")}
             onCreate={onCreateAction}
-            createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES" }}
+            createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES", action: "MANAGE" }}
             createLabel={t("leaveTypes.list.add")}
             className="min-h-72 flex-1"
           />
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            <table className="w-full caption-bottom text-body table-fixed">
-              <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
+          <DataTable {...fittedFrame(fit)} scroll="both" frameClassName="min-h-0 flex-1">
+              <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-page">
                 <TableRow>
-                  <TableHead className="pl-4">{t("leaveTypes.list.colType")}</TableHead>
-                  <TableHead>{t("leaveTypes.list.colCategory")}</TableHead>
-                  <TableHead>{t("leaveTypes.list.colStatus")}</TableHead>
-                  <TableHead className="w-12" />
+                  <TableHead className="pl-4" style={fit.head(0)} {...stickyColumn("name")}>{t("leaveTypes.list.colType")}</TableHead>
+                  <TableHead style={fit.head(1)}>{t("leaveTypes.list.colCategory")}</TableHead>
+                  <TableHead style={fit.head(2)}>{t("leaveTypes.list.colStatus")}</TableHead>
+                  <TableHead style={fit.head(3)} />
                 </TableRow>
               </TableHeader>
 
@@ -147,7 +158,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                         description={t("leaveTypes.list.emptyDescription")}
                         archivedDescription={t("leaveTypes.list.archivedDescription")}
                         onCreate={onCreateAction}
-                        createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES" }}
+                        createAccess={{ resource: "PEOPLE.TIME_OFF_POLICIES", action: "MANAGE" }}
                         createLabel={t("leaveTypes.list.add")}
                       />
                     </TableCell>
@@ -161,10 +172,10 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                         className="group border-divider cursor-pointer hover:bg-subtle [&_td]:py-2"
                         onClick={() => onOpenAction(leaveType)}
                       >
-                        <TableCell className="py-3 pl-4">
+                        <TableCell className="py-3 pl-4" {...stickyColumn("name")}>
                           <div className="flex items-center gap-2.5">
                             <div className="min-w-0">
-                              <span className="font-medium text-primary">{leaveType.name}</span>
+                              <TruncatedText className="block font-medium text-primary" text={leaveType.name} />
                               {leaveType.description && (
                                 <p className="truncate text-hint text-tertiary">
                                   {leaveType.description}
@@ -181,7 +192,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                         </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <div className="flex justify-end">
-                            <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
+                            <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="MANAGE">
                             <RowActionsMenu label={t("leaveTypes.list.rowActions")}>
                               <RowAction
                                 icon={<Icon icon={PencilEdit02Icon} size="sm" />}
@@ -215,8 +226,7 @@ export const LeaveTypesSettingsComponent: FC<Props> = ({
                   })
                 )}
               </TableBody>
-            </table>
-          </div>
+            </DataTable>
         )}
       </div>
     </div>

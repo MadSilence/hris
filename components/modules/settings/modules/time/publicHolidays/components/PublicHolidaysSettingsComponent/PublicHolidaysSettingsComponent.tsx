@@ -19,6 +19,7 @@ import { Input } from "@/components/desact/input";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -37,6 +38,8 @@ import {
   TableRow,
 } from "@/components/desact/table";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
@@ -62,6 +65,16 @@ import {
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { showError } from "@/lib/errors/errorToast";
 import { reportError } from "@/lib/monitoring/reportError";
+
+/** Calendar, Country / region, Days, Years, Status, ⋯. */
+const COLUMNS: TableColumn[] = [
+  { cap: 360, least: 220, guess: 280 },
+  { cap: 200, least: 130, guess: 150 },
+  { cap: 110, least: 72, guess: 80 },
+  { cap: 200, least: 110, guess: 130 },
+  { cap: 140, least: 104, guess: 110 },
+  48,
+];
 
 type Props = {
   calendars: PublicHolidayCalendar[];
@@ -266,6 +279,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
     </DropdownMenu>
   );
 
+  const fit = useFittedTable(COLUMNS, calendars, [filtered, isLoading]);
+
   return (
     <>
       <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
@@ -311,16 +326,15 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
               className="min-h-72 flex-1"
             />
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-              <table className="w-full caption-bottom text-body table-fixed">
-                <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
+            <DataTable {...fittedFrame(fit)} scroll="both" frameClassName="min-h-0 flex-1">
+                <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-page">
                   <TableRow>
-                    <TableHead className="pl-4">{t("publicHolidays.list.colCalendar")}</TableHead>
-                    <TableHead>{t("publicHolidays.list.colCountryRegion")}</TableHead>
-                    <TableHead>{t("publicHolidays.list.colDays")}</TableHead>
-                    <TableHead>{t("publicHolidays.list.colYears")}</TableHead>
-                    <TableHead>{t("publicHolidays.list.colStatus")}</TableHead>
-                    <TableHead className="w-12" />
+                    <TableHead className="pl-4" style={fit.head(0)} {...stickyColumn("name")}>{t("publicHolidays.list.colCalendar")}</TableHead>
+                    <TableHead style={fit.head(1)}>{t("publicHolidays.list.colCountryRegion")}</TableHead>
+                    <TableHead style={fit.head(2)}>{t("publicHolidays.list.colDays")}</TableHead>
+                    <TableHead style={fit.head(3)}>{t("publicHolidays.list.colYears")}</TableHead>
+                    <TableHead style={fit.head(4)}>{t("publicHolidays.list.colStatus")}</TableHead>
+                    <TableHead style={fit.head(5)} />
                   </TableRow>
                 </TableHeader>
 
@@ -352,7 +366,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                           className="group border-divider cursor-pointer hover:bg-subtle [&_td]:py-2"
                           onClick={() => openDetail(calendar.id)}
                         >
-                          <TableCell className="py-3 pl-4">
+                          <TableCell className="py-3 pl-4" {...stickyColumn("name")}>
                             <span className="flex min-w-0 items-center gap-2">
                               <CountryFlag countryCode={calendar.sourceCountryCode} />
                               <Link
@@ -431,8 +445,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                     })
                   )}
                 </TableBody>
-              </table>
-            </div>
+              </DataTable>
           )}
         </div>
       </div>
@@ -467,9 +480,9 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
               autoFocus
             />
             <FieldError>{duplicateTried && !duplicateName.trim() ? tCommon("validation.enterName") : null}</FieldError>
-            <p className="text-hint text-tertiary">
+            <DialogDescription className="text-hint text-tertiary">
               {t("publicHolidays.list.duplicate.hint", { name: duplicateTarget?.name ?? "" })}
-            </p>
+            </DialogDescription>
             {duplicate.isError && (
               <FormError message={duplicate.error ? messageForError(duplicate.error) : null} />
             )}
@@ -491,7 +504,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
             <DialogTitle>{t("publicHolidays.list.archive.title", { name: dialogName("archive", archiveTarget) })}</DialogTitle>
           </DialogHeader>
           <div className="py-2 text-body text-secondary">
-            {t.rich("publicHolidays.list.archive.body", { b: strong })}
+            <DialogDescription>{t.rich("publicHolidays.list.archive.body", { b: strong })}</DialogDescription>
             <FormError message={archive.error ? messageForError(archive.error) : null} className="mt-2" />
           </div>
           <DialogFooter>
@@ -511,7 +524,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
             <DialogTitle>{t("publicHolidays.list.restore.title", { name: dialogName("restore", restoreTarget) })}</DialogTitle>
           </DialogHeader>
           <div className="py-2 text-body text-secondary">
-            {t.rich("publicHolidays.list.restore.body", { b: strong })}
+            <DialogDescription>{t.rich("publicHolidays.list.restore.body", { b: strong })}</DialogDescription>
             <FormError message={restore.error ? messageForError(restore.error) : null} className="mt-2" />
           </div>
           <DialogFooter>
@@ -531,7 +544,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
             <DialogTitle>{t("publicHolidays.list.deactivateDialog.title", { name: dialogName("deactivate", deactivateTarget) })}</DialogTitle>
           </DialogHeader>
           <div className="py-2 text-body text-secondary">
-            {t("publicHolidays.list.deactivateDialog.body")}
+            <DialogDescription>{t("publicHolidays.list.deactivateDialog.body")}</DialogDescription>
             {deactivate.isError && (
               <FormError message={deactivate.error ? messageForError(deactivate.error) : null} className="mt-2" />
             )}
@@ -557,9 +570,9 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
             <DialogTitle>{t("publicHolidays.list.delete.title", { name: dialogName("delete", deleteTarget) })}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 py-2 text-body text-secondary">
-            <p className="m-0">
+            <DialogDescription>
               {t("publicHolidays.list.delete.body")}
-            </p>
+            </DialogDescription>
             {deleteImpact.isLoading ? (
               <p className="m-0 text-tertiary">{t("publicHolidays.list.delete.checking")}</p>
             ) : deleteImpact.isError ? (

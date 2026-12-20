@@ -167,9 +167,9 @@ describe("WelcomeContainer", () => {
     // The time zone step: the company's zone, as the line above promises — never an empty "Select".
     expect(screen.getByLabelText("Time zone")).toHaveValue("Europe/Warsaw");
 
-    // Russian is kept in the code, never offered.
-    expect(screen.queryByRole("option", { name: "Русский" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "Russian" })).not.toBeInTheDocument();
+    // Every language is offered under its own name, whatever the page speaks.
+    expect(screen.getByRole("option", { name: "Deutsch" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Українська" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Time zone"), { target: { value: "Europe/London" } });
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
 

@@ -23,9 +23,10 @@ export class HrisTimeOffPolicyAssignmentsService {
 
   public async impact(
     policyId: string,
-    userIds: string[]
+    userIds: string[],
+    effectiveFrom?: string | null
   ): Promise<TimeOffAssignmentImpactDTO> {
-    return hrisApiTimeOffPolicyAssignmentsClient.impact(policyId, userIds);
+    return hrisApiTimeOffPolicyAssignmentsClient.impact(policyId, userIds, effectiveFrom);
   }
 
   public async end(

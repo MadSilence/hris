@@ -16,6 +16,6 @@ describe("currency options", () => {
   it("offers exactly the served list once it is here, in code order", () => {
     setAllowedCurrencies(["USD", "EUR", "MDL", "RUB"]);
     expect(codes()).toEqual(["EUR", "MDL", "USD"]);
-    expect(getCatalogOptions(AttributeType.CURRENCY, "ru").map((o) => o.value)).toEqual(["EUR", "MDL", "USD"]);
+    expect(getCatalogOptions(AttributeType.CURRENCY, "de").map((o) => o.value)).toEqual(["EUR", "MDL", "USD"]);
   });
 });

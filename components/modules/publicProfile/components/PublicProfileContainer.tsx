@@ -21,7 +21,6 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { cn } from "@/lib/cn";
 import { formatPronouns, isPronouns, PRONOUNS, PRONOUN_KEYS, PRONOUNS_OWN_MAX } from "@/models/user/pronouns";
 import type { PublicProfilePart } from "@/models/publicProfile";
 import { deleteNameRecordingAction, updatePublicProfileAction, uploadNameRecordingAction } from "../actions";
@@ -280,7 +279,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   const ownEmpty = isSelf && mayEdit;
 
   const viewRight = (
-    <>
+    <div className="flex flex-1 flex-col justify-center gap-10">
       {profile.about ? (
         <p className="font-heading text-profile-about text-primary [overflow-wrap:anywhere]">{profile.about}</p>
       ) : ownEmpty && editable.has("about") ? (
@@ -291,8 +290,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
           </Button>
         </div>
       ) : null}
-      {place && <div className={cn(profile.about && "mt-auto")}>{place}</div>}
-    </>
+      {place}
+    </div>
   );
 
   const pronounsText = draft ? (isPronouns(draft.pronouns) ? formatPronouns(tCommon, draft.pronouns) : draft.pronouns) : "";
@@ -320,7 +319,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
           />
         </div>
       )}
-      <div className="grid grid-cols-[140px_183px_minmax(0,229px)] items-start gap-4 @max-[1000px]/page:grid-cols-2">
+      <div className="grid grid-cols-[140px_183px_minmax(0,229px)] items-start gap-4 @max-[1320px]/page:grid-cols-2">
         {editable.has("pronouns") && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pp-pronouns" className={fieldLabel}>
@@ -348,7 +347,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
           </div>
         )}
         {editable.has("nameRecording") && (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 @max-[1320px]/page:col-span-2">
             <span className={fieldLabel}>{t("edit.nameRecording")}</span>
             <NameRecordingField
               sound={sound}
@@ -418,17 +417,17 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   return (
     <div className="relative h-full min-h-0">
       <div className="relative h-full min-h-0 overflow-y-auto">
-        <div className="px-6 pt-6 pb-28">
+        <div className="pt-2 pb-28">
           <ProfileStage card={card} right={draft ? editRight : viewRight} />
-          <ProfileColumnsRow>
+          <ProfileColumnsRow editing={!!draft}>
             {worksWith && (
-              <ProfileColumn weight="narrow">
+              <ProfileColumn weight={draft ? "work" : "narrow"}>
                 <ColumnHeading>{t("page.worksWith")}</ColumnHeading>
                 <WorksWithColumn teams={worksWith} />
               </ProfileColumn>
             )}
             {goodAt && (
-              <ProfileColumn weight="wide">
+              <ProfileColumn weight={draft ? "skills" : "wide"}>
                 <ColumnHeading>{t("page.goodAt")}</ColumnHeading>
                 <FocusOnMount active={focusPart === "skills"} selector="#pp-skills">
                   {goodAt}
@@ -436,7 +435,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
               </ProfileColumn>
             )}
             {speaks && (
-              <ProfileColumn weight="narrow">
+              <ProfileColumn weight={draft ? "languages" : "speaks"}>
                 <ColumnHeading>{t("page.speaks")}</ColumnHeading>
                 <FocusOnMount active={focusPart === "languages"} selector="button">
                   {speaks}
@@ -477,7 +476,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
       <ConfirmCancelModal
         isOpen={isAskingDiscard}
         title={tOrg("profile.record.discardTitle", { count: changeCount })}
-        description={tOrg("profile.record.discardText")}
+        description={tOrg("profile.record.discardText", { count: changeCount })}
         cancelText={tCommon("actions.keepEditing")}
         confirmText={tCommon("actions.discard")}
         onCancelAction={() => setIsAskingDiscard(false)}

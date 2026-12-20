@@ -284,7 +284,7 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
   );
 };
 
-/** A template's language named in the reader's language — "French", "Французский"; the code only where the runtime knows no name. */
+/** A template's language named in the reader's language — "French", "Französisch"; the code only where the runtime knows no name. */
 const languageName = (code: string, locale: string | undefined): string => {
   try {
     const name = new Intl.DisplayNames(locale ? [locale] : undefined, { type: "language" }).of(code);

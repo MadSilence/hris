@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: public-profile-page
 owner: Ulia
 updated: 2026-12-16
@@ -97,3 +97,13 @@ None.
 - Based in: a city from a list (with its country and time zone) or "Nomad"; the "Time zone" field is filled from the picked city — no separate field on screen.
 - **Mentor** removed from the Public profile field group (a mentor is assigned in the onboarding process instead — comes with Lifecycle).
 - Local time and "ahead / behind you" from the person's and the viewer's time zones; working hours from the person's schedule.
+
+## Built
+At `/organization/people/[id]/public-profile`, laid over UR1, US4, UT6, UT7 and UX3. What differs:
+
+- The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
+- **No access** is the product's own page with its header, not the drawn “Not available to you”.
+- **Working hours** follow the reader's time format: 09:00, drawn 9:00.
+- **Fill in profile** is the standard button, not a pill.
+- **Beside the AI panel** the card is 460 wide, drawn 420.
+- **Images of the real screen:** in `built/`: UR1, UX3, UT7 at 1710; UT6 at 1440, on the sample company.

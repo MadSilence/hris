@@ -24,11 +24,14 @@ describe("yup's default messages", () => {
 
   it("follow a language chosen after the schema was built", () => {
     const schema = yup.string().max(3);
-    // What `LocaleBridge` does on a Russian page: the page's catalogue and its language.
-    setBrowserCatalogue(messagesFor("ru"));
-    setValidationLocale("ru");
-    expect(errorOf(schema, "abcde")).toBe("Не более 3 символов");
+    expect(errorOf(schema, "abcde")).toBe("Must be at most 3 characters");
+    // What `LocaleBridge` does on a page in another language: the page's catalogue and its language.
+    setBrowserCatalogue(messagesFor("en-XA"));
+    setValidationLocale("en-XA");
+    const other = errorOf(schema, "abcde");
     setBrowserCatalogue(messagesFor("en"));
+    expect(other).toContain(" 3 ");
+    expect(other).not.toContain("Must be");
   });
 
   it("leave a rule's own message alone", () => {

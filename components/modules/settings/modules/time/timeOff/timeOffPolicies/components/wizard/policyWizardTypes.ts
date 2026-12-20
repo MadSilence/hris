@@ -1,7 +1,9 @@
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { useTranslations } from "next-intl";
 import { POLICY_COLORS, toPolicyColor, type TagColor } from "@/lib/theme/tags";
 import type {
   CreateTimeOffPolicyRequest,
+  SaveTimeOffPolicyRequest,
   UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import {
@@ -106,6 +108,10 @@ export type PolicyWizardValues = {
   renewalType: TimeOffPolicyRenewalType;
   renewalFixedDay: string;
   renewalFixedMonth: string;
+  /** What somebody who joins part-way through a period gets for it. */
+  firstPeriodGrant: TimeOffGrantChoice;
+  /** The granting mode is settled: people already hold balances granted by it. */
+  grantingModeLocked: boolean;
 
   // Carryover & balance
   carryoverType: TimeOffPolicyCarryoverType;
@@ -181,8 +187,6 @@ export type PolicyWizardValues = {
   editAllowEditDuringActiveLeave: boolean;
   editRequiresReapproval: boolean;
   editManagerCanEditTeam: boolean;
-  editAdminCanEditAny: boolean;
-  editAllowPastEdits: boolean;
 
   /**
    * The version the wizard was filled from (edit only), sent back so a colleague's save in between is
@@ -206,6 +210,8 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   renewalType: TimeOffPolicyRenewalType.YearlyFixedDate,
   renewalFixedDay: "1",
   renewalFixedMonth: "1",
+  firstPeriodGrant: "WHOLE_PERIOD",
+  grantingModeLocked: false,
 
   carryoverType: TimeOffPolicyCarryoverType.None,
   carryoverLimit: "",
@@ -263,8 +269,6 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   editAllowEditDuringActiveLeave: false,
   editRequiresReapproval: true,
   editManagerCanEditTeam: true,
-  editAdminCanEditAny: true,
-  editAllowPastEdits: false,
 };
 
 const toNumber = (s: string): number | null => {
@@ -479,6 +483,7 @@ export function buildCreatePolicyRequest(
     allowNegativeBalance: v.allowNegativeBalance,
     maxNegativeBalance: v.allowNegativeBalance ? toNumber(v.maxNegativeBalance) : null,
     negativeBalanceCappedByQuota: v.negativeBalanceCappedByQuota,
+    firstPeriodGrant: v.firstPeriodGrant,
   };
 }
 
@@ -514,8 +519,6 @@ export function buildEditRulesRequest(
     allowEditDuringActiveLeave: v.editAllowEditDuringActiveLeave,
     editRequiresReapproval: v.editRequiresReapproval,
     managerCanEditTeamRequests: v.editManagerCanEditTeam,
-    adminCanEditAnyRequest: v.editAdminCanEditAny,
-    allowPastEdits: v.editAllowPastEdits,
   };
 }
 
@@ -645,6 +648,7 @@ export function buildUpdatePolicyRequest(v: PolicyWizardValues): UpdateTimeOffPo
     allowNegativeBalance: v.allowNegativeBalance,
     maxNegativeBalance: v.allowNegativeBalance ? toNumber(v.maxNegativeBalance) : null,
     negativeBalanceCappedByQuota: v.negativeBalanceCappedByQuota,
+    firstPeriodGrant: v.firstPeriodGrant,
   };
 }
 
@@ -692,6 +696,9 @@ export function policyToWizardValues(
     renewalFixedDay: policy.renewalFixedDay != null ? numToStr(policy.renewalFixedDay) : d.renewalFixedDay,
     renewalFixedMonth:
       policy.renewalFixedMonth != null ? numToStr(policy.renewalFixedMonth) : d.renewalFixedMonth,
+
+    firstPeriodGrant: policy.firstPeriodGrant ?? d.firstPeriodGrant,
+    grantingModeLocked: policy.status === TimeOffPolicyStatus.Active || policy.restored === true,
 
     // Carryover & balance
     carryoverType: policy.carryoverType,
@@ -779,9 +786,47 @@ export function policyToWizardValues(
       editRules?.allowEditDuringActiveLeave ?? d.editAllowEditDuringActiveLeave,
     editRequiresReapproval: editRules?.editRequiresReapproval ?? d.editRequiresReapproval,
     editManagerCanEditTeam: editRules?.managerCanEditTeamRequests ?? d.editManagerCanEditTeam,
-    editAdminCanEditAny: editRules?.adminCanEditAnyRequest ?? d.editAdminCanEditAny,
-    editAllowPastEdits: editRules?.allowPastEdits ?? d.editAllowPastEdits,
   };
+}
+
+/** The wizard's values for a planned change: the policy as it is, with every section the change carries laid over it. */
+export function plannedChangeToWizardValues(
+  change: SaveTimeOffPolicyRequest,
+  ...[policy, requestRules, editRules, approval, eligibility, accrual, restrictions, tenureRules]: Required<
+    Parameters<typeof policyToWizardValues>
+  >
+): PolicyWizardValues {
+  const row = { id: "", policyId: policy.id };
+  const fallbackRoleId =
+    change.approval?.fallbackRoleId ?? (change.approval?.noFallbackRole ? null : approval.fallbackRoleId);
+  const values = policyToWizardValues(
+    {
+      ...policy,
+      ...change.policy,
+      color: change.policy.color ?? policy.color,
+      firstPeriodGrant: change.policy.firstPeriodGrant ?? policy.firstPeriodGrant,
+    },
+    { ...requestRules, ...change.requestRules },
+    { ...editRules, ...change.editRules },
+    change.approval
+      ? {
+          ...approval,
+          ...change.approval,
+          configured: true,
+          fallbackRoleId,
+          fallbackRoleName: fallbackRoleId === approval.fallbackRoleId ? approval.fallbackRoleName : null,
+          approvers: change.approval.approvers.map((a) => ({ ...a, id: "" })),
+        }
+      : approval,
+    { ...eligibility, ...change.eligibility },
+    { ...accrual, ...change.accrual },
+    change.restrictions ? change.restrictions.restrictions.map((r) => ({ ...row, ...r })) : restrictions,
+    change.tenureRules ? change.tenureRules.tenureRules.map((r) => ({ ...row, ...r })) : tenureRules,
+  );
+  // Nobody chose a fallback role, there or on the policy: the default, which is not the same as "none".
+  const stillDefault =
+    !approval.configured && !change.approval?.fallbackRoleId && !change.approval?.noFallbackRole;
+  return stillDefault ? { ...values, apprFallbackDefault: true } : values;
 }
 
 /**

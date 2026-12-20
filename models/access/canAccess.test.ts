@@ -1,4 +1,4 @@
-import { canAccess, mayChangeSecuritySettings } from "./canAccess";
+import { canAccess, mayChangeSecuritySettings, mayChooseDelegateFor } from "./canAccess";
 import { EffectiveAccess } from "./EffectiveAccess";
 
 function makeAccess(
@@ -102,5 +102,18 @@ describe("mayChangeSecuritySettings", () => {
     expect(mayChangeSecuritySettings({ ...makeAccess({}), admin: true })).toBe(false);
     expect(mayChangeSecuritySettings(makeAccess(manage))).toBe(false);
     expect(mayChangeSecuritySettings(null)).toBe(false);
+  });
+});
+
+describe("mayChooseDelegateFor", () => {
+  it("lets an owner, and an Admin who manages the person's leave", () => {
+    expect(mayChooseDelegateFor({ ...makeAccess({}), systemOwner: true }, [])).toBe(true);
+    expect(mayChooseDelegateFor({ ...makeAccess({}), admin: true }, ["VIEW", "MANAGE"])).toBe(true);
+  });
+
+  it("refuses the flag alone, the right alone, and nobody", () => {
+    expect(mayChooseDelegateFor({ ...makeAccess({}), admin: true }, ["VIEW"])).toBe(false);
+    expect(mayChooseDelegateFor(makeAccess({}), ["MANAGE"])).toBe(false);
+    expect(mayChooseDelegateFor(null, ["MANAGE"])).toBe(false);
   });
 });

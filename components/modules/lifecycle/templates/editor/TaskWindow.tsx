@@ -46,7 +46,7 @@ type Props = {
 export function TaskWindow({ item, items, type, readOnly, onChangeAction, onDeleteAction, onCloseAction }: Props) {
   return (
     <Dialog open={item !== null} onOpenChange={(v) => { if (!v) onCloseAction(); }}>
-      <DialogContent hideClose className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-0 sm:max-w-[680px]">
+      <DialogContent aria-describedby={undefined} hideClose className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-0 sm:max-w-[680px]">
         {item && (
           <TaskWindowBody item={item} items={items} type={type} readOnly={readOnly}
             onChangeAction={onChangeAction} onDeleteAction={onDeleteAction} onCloseAction={onCloseAction} />

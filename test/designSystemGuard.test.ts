@@ -139,7 +139,8 @@ const RULES: Rule[] = [
   {
     name: "a hand-made error line (a field's error is FieldError, a form's refusal is FormError)",
     pattern: /<p\b[^>]*\btext-danger-text\b/g,
-    allow: [/^components\/desact\/field-error\.tsx$/],
+    // The password rule is one line in three states — quiet, unmet, met — where FieldError knows only the red one.
+    allow: [/^components\/desact\/field-error\.tsx$/, /^components\/modules\/auth\/password\/PasswordRuleTicks\.tsx$/],
   },
   {
     name: "a button's height set by a class (the size prop is the height: sm 32, md 36, lg 44)",

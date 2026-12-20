@@ -1,4 +1,6 @@
-import { render } from "@testing-library/react";
+import { useState } from "react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { LeaveMonthGrid } from "./LeaveMonthGrid";
 
 const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
@@ -26,5 +28,49 @@ describe("LeaveMonthGrid", () => {
     );
     expect(capsule(container, "2027-01-26").className).toContain("left-[calc(50%-18px)]");
     expect(capsule(container, "2027-01-29").className).toContain("right-[calc(50%-18px)]");
+  });
+});
+
+describe("LeaveMonthGrid — the keyboard", () => {
+  const onDayClick = jest.fn();
+  const onDayHover = jest.fn();
+  const Picker = () => {
+    const [month, setMonth] = useState(0);
+    return (
+      <LeaveMonthGrid
+        year={2027}
+        month={month}
+        range={{ start: "2027-01-28", end: "2027-01-29" }}
+        holidays={new Map([["2027-01-01", "New Year"]])}
+        isNonWorking={weekend}
+        onStep={(by) => setMonth((m) => m + by)}
+        onDayClick={onDayClick}
+        onDayHover={onDayHover}
+      />
+    );
+  };
+  const day = (iso: string) => document.querySelector<HTMLElement>(`button[data-day="${iso}"]`)!;
+
+  it("keeps one day in the tab order and moves it with the arrows, into the next month too", async () => {
+    const user = userEvent.setup();
+    render(<Picker />);
+    expect([...document.querySelectorAll("button[data-day][tabindex='0']")]).toEqual([day("2027-01-28")]);
+
+    act(() => day("2027-01-28").focus());
+    await user.keyboard("{ArrowRight}");
+    expect(day("2027-01-29")).toHaveFocus();
+    expect(onDayHover).toHaveBeenLastCalledWith("2027-01-29");
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("grid", { name: "February 2027" })).toBeInTheDocument();
+    expect(day("2027-02-05")).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onDayClick).toHaveBeenCalledWith("2027-02-05");
+  });
+
+  it("says a day's whole date and holiday, and whether it is picked", () => {
+    render(<Picker />);
+    expect(day("2027-01-01")).toHaveAccessibleName("Friday, 1 January 2027: New Year");
+    expect(day("2027-01-28").closest("[role=gridcell]")).toHaveAttribute("aria-selected", "true");
+    expect(day("2027-01-27").closest("[role=gridcell]")).toHaveAttribute("aria-selected", "false");
   });
 });

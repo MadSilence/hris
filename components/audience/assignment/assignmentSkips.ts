@@ -16,6 +16,7 @@ const REASON_KEY = {
   LEAVE_TYPE_TAKEN: "leaveTypeTaken",
   POLICY_DRAFT: "policyDraft",
   NO_HIRE_DATE: "noHireDate",
+  OUT_OF_SCOPE: "outOfScope",
   DOMAIN_ERROR: "domainError",
 } as const satisfies Record<AssignmentSkipReason, string>;
 

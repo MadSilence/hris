@@ -67,16 +67,18 @@ None.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** Sidebar › Forms. Code: `components/modules/forms/page/`.
 - **Differs from the design:** the search box says "Search in forms", as every search in the product names what it
   searches. Duplicate asks first, naming the copy, then opens it in the editor.
+- **Images of the real screen:** in `built/`: Forms, K1, K2 at 1470 and 1710, on the sample company.
 
 ---
 
 # 15 Dec 2026 — Forms page — changes to the 14 Dec spec
 
 Added 15 Dec 2026 — approved by Ulia (board "Forms", page "★ New — for review"). This folder **replaces the same-named frames** of `forms-page` in the 14 Dec Forms package (M2, M4, K1, K4, M2-…-ai). K2, K3, K5 are unchanged. The rest of the 14 Dec spec stays.
+
 
 ## What changed
 1. **Card: the icon stands at the top**, level with the form's name (`.nq-c` aligns to the start, not the centre).

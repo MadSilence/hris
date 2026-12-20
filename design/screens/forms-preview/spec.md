@@ -42,10 +42,11 @@ As `forms-fill-in`.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** the editor's Preview, `/forms/{id}/preview`. Code: `components/modules/forms/fill/`.
 - **Differs from the design:** it shows the form as last saved (the editor saves before opening it). The Preview line
   shows from lg up; Edit form is hidden on a phone.
+- **Images of the real screen:** in `built/`: P1 at 1470 and 1710, on the sample company.
 
 ---
 

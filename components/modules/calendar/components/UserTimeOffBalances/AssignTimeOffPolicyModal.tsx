@@ -22,8 +22,9 @@ import { DatePicker } from "@/components/ui/DatePicker";
 
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
-import { TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyStatus, TimeOffPolicyUnit, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
+import { AssignGrantField } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
@@ -60,6 +61,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
 
   const [policyId, setPolicyId] = useState("");
   const [effectiveFrom, setEffectiveFrom] = useState(dateToISO(new Date()));
+  const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
@@ -80,12 +82,14 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
 
   const selected = available.find((p) => p.id === policyId);
 
+  const userIds = useMemo(() => [userId], [userId]);
   // What this assignment would produce, asked before it is made. Two things can be wrong with the
   // pair while both halves look right: the approval chain resolves to nobody for this person, and an
   // anniversary policy has no hire date to anchor on. Neither is visible on the policy screen.
   const { data: impact } = useTimeOffAssignmentImpact({
     policyId: policyId || null,
-    userIds: useMemo(() => [userId], [userId]),
+    userIds,
+    effectiveFrom,
   });
   const chainWontResolve = (impact?.withoutApprover.length ?? 0) > 0;
   const noHireDate = (impact?.withoutHireDate.length ?? 0) > 0;
@@ -102,6 +106,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
  : "";
 
   const handleSubmit = async () => {
+    if (createMutation.isPending) return;
     setTried(true);
     if (!policyId) return;
     setError(null);
@@ -111,6 +116,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
         userId,
         effectiveFrom,
         effectiveTo: null,
+        firstPeriodGrant: grant,
       });
       invalidateBalances();
       onCloseAction();
@@ -136,72 +142,78 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
           </div>
         </DialogHeader>
 
-        <div className="space-y-4 px-6 py-5">
-          {available.length === 0 ? (
-            <p className="rounded-card border border-dashed border-divider px-4 py-8 text-center text-body text-tertiary">
-              {policies.length === 0
-                ? t("assign.noPolicies")
-                : t("assign.allAssigned")}
-            </p>
-          ) : (
-            <>
-              <div className="space-y-1.5">
-                <RequiredLabel className="text-hint" required>{t("assign.policy")}</RequiredLabel>
-                <SearchableSelect
-                  options={available.map((p) => ({ value: p.id, label: p.name, icon: <PolicyMarker color={p.color} /> }))}
-                  value={policyId || null}
-                  onChange={(v) => setPolicyId(v ?? "")}
-                  placeholder={t("assign.selectPolicy")}
-                  disabled={createMutation.isPending}
-                  clearable={false}
-                />
-                <FieldError>{tried && !policyId ? t("assign.pickPolicy") : null}</FieldError>
-              </div>
+        <form noValidate className="grid gap-6" onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }}>
+          <div className="space-y-4 px-6 py-5">
+            {available.length === 0 ? (
+              <p className="rounded-card border border-dashed border-divider px-4 py-8 text-center text-body text-tertiary">
+                {policies.length === 0
+                  ? t("assign.noPolicies")
+                  : t("assign.allAssigned")}
+              </p>
+            ) : (
+              <>
+                <div className="space-y-1.5">
+                  <RequiredLabel className="text-hint" required>{t("assign.policy")}</RequiredLabel>
+                  <SearchableSelect
+                    options={available.map((p) => ({ value: p.id, label: p.name, icon: <PolicyMarker color={p.color} /> }))}
+                    value={policyId || null}
+                    onChange={(v) => {
+                      setPolicyId(v ?? "");
+                      setGrant(null);
+                    }}
+                    placeholder={t("assign.selectPolicy")}
+                    disabled={createMutation.isPending}
+                    clearable={false}
+                  />
+                  <FieldError>{tried && !policyId ? t("assign.pickPolicy") : null}</FieldError>
+                </div>
 
-              {noHireDate && (
-                <InlineAlert tone="declined">
-                  {t("assign.noHireDate")}
-                </InlineAlert>
-              )}
+                {noHireDate && (
+                  <InlineAlert tone="declined">
+                    {t("assign.noHireDate")}
+                  </InlineAlert>
+                )}
 
-              {chainWontResolve && !noHireDate && (
-                <InlineAlert tone="pending">
-                  {t("assign.noApprover")}
-                </InlineAlert>
-              )}
+                {chainWontResolve && !noHireDate && (
+                  <InlineAlert tone="pending">
+                    {t("assign.noApprover")}
+                  </InlineAlert>
+                )}
 
-              <div className="space-y-1.5">
-                <Label className="text-hint">{t("assign.effectiveFrom")}</Label>
-                <DatePicker
-                  value={effectiveFrom}
-                  onChange={(iso) => iso && setEffectiveFrom(iso)}
-                  clearable={false}
-                  disabled={createMutation.isPending}
-                  ariaLabel={t("assign.effectiveFrom")}
-                />
-              </div>
+                <div className="space-y-1.5">
+                  <Label className="text-hint">{t("assign.effectiveFrom")}</Label>
+                  <DatePicker
+                    value={effectiveFrom}
+                    onChange={(iso) => iso && setEffectiveFrom(iso)}
+                    clearable={false}
+                    disabled={createMutation.isPending}
+                    ariaLabel={t("assign.effectiveFrom")}
+                  />
+                </div>
 
-              <div className="flex items-center justify-between rounded-card border border-divider bg-subtle/40 px-4 py-3 text-body">
-                <span className="text-tertiary">{t("assign.yearlyEntitlement")}</span>
-                <span className="font-medium text-primary">{quotaLabel}</span>
-              </div>
-            </>
-          )}
+                <AssignGrantField policyId={policyId || null} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
 
-          {error && <FormError message={error} />}
-        </div>
+                <div className="flex items-center justify-between rounded-card border border-divider bg-subtle/40 px-4 py-3 text-body">
+                  <span className="text-tertiary">{t("assign.yearlyEntitlement")}</span>
+                  <span className="font-medium text-primary">{quotaLabel}</span>
+                </div>
+              </>
+            )}
 
-        <div className="flex justify-end gap-2 border-t border-divider px-6 py-4">
-          <Button type="button" variant="secondary" onClick={onCloseAction} disabled={createMutation.isPending}>
-            {tCommon("actions.cancel")}
-          </Button>
-          <Button type="button"
-            onClick={handleSubmit}
-            disabled={createMutation.isPending}
-          >
-            {createMutation.isPending ? t("assign.assigning") : t("assign.submit")}
-          </Button>
-        </div>
+            {error && <FormError message={error} />}
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-divider px-6 py-4">
+            <Button type="button" variant="secondary" onClick={onCloseAction} disabled={createMutation.isPending}>
+              {tCommon("actions.cancel")}
+            </Button>
+            <Button type="submit"
+              disabled={createMutation.isPending}
+            >
+              {createMutation.isPending ? t("assign.assigning") : t("assign.submit")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

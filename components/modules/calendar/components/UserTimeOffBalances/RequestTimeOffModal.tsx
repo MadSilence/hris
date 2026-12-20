@@ -19,6 +19,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
@@ -245,6 +246,12 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   // Never disabled: pressing it with something missing says so under that field.
   const handleSubmit = async () => {
+    if (sending) return;
+    // Already filed: the window only waits to be read, and a second Enter must not file it again.
+    if (coverageWarning) {
+      onCloseAction();
+      return;
+    }
     const missing = {
       policy: assignmentId ? undefined : t("request.pickPolicy"),
       dates: !startDate ? t("request.pickDays") : undefined,
@@ -379,7 +386,20 @@ export const RequestTimeOffModal: FC<Props> = ({
     <>
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) discard.requestClose(); }}>
         {/* The policy select opens closed: the window takes the focus itself, not its first field. */}
-        <DialogContent aria-describedby={undefined} frame="simple" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <DialogContent
+          aria-describedby={undefined}
+          frame="simple"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement | null)?.focus();
+          }}
+          onKeyDown={(e) => {
+            // No field has the focus yet, so no form sees this Enter. A repeat is the key that opened the window, held.
+            if (e.key !== "Enter" || e.repeat || e.target !== e.currentTarget) return;
+            e.preventDefault();
+            void handleSubmit();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>
               {editing
@@ -390,135 +410,150 @@ export const RequestTimeOffModal: FC<Props> = ({
             </DialogTitle>
           </DialogHeader>
 
-          <div className="mt-5">
-            {editing ? (
-              <p className="flex h-9 items-center gap-2 text-body font-medium text-primary">
-                <PolicyMarker color={policy?.color} />
-                <span className="truncate">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
-              </p>
-            ) : (
-            <SearchableSelect
-              options={selectable.map((b) => {
-                const p = policyMap.get(b.policyId);
-                return {
-                  value: b.assignmentId,
-                  label: p?.name ?? tCalendar("balances.fallbackName"),
-                  icon: <PolicyMarker color={p?.color} />,
-                };
-              })}
-              value={assignmentId || null}
-              onChange={(v) => {
-                setAssignmentId(v ?? "");
-                setFieldErrors((f) => ({ ...f, policy: undefined }));
-                setError(null);
-              }}
-              placeholder={t("request.selectPolicy")}
-              disabled={sending}
-              clearable={false}
-            />
-            )}
-            <FieldError>{fieldErrors.policy}</FieldError>
-          </div>
-
-          <div className="mt-4">
-            <LeaveMonthGrid
-              year={cursor.year}
-              month={cursor.month}
-              range={shownRange}
-              preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
-              holidays={holidays}
-              isNonWorking={isNonWorking}
-              onStep={step}
-              onDayClick={sending ? undefined : pickDay}
-              onDayHover={awaitingEnd ? setHovered : undefined}
-              sixRows
-            />
-            <FieldError>{fieldErrors.dates}</FieldError>
-          </div>
-
-          {offerHalves && startDate ? (
-            <div className="mt-3">
-              <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
-            </div>
-          ) : null}
-
-          <div className="mt-3">{balanceRow}</div>
-          {halfDays.length > 0 ? (
-            <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
-              {t("request.halfDayHoliday", {
-                count: halfDays.length,
-                dates: halfDays.map((d) => shortDates.date(d, { hideYear: true })).join(", "),
-              })}
-            </InlineAlert>
-          ) : null}
-
-          <div className="mt-4">
-            <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-              {t("request.note")}<OptionalMark />
-            </Label>
-            <Textarea
-              id="req-reason"
-              className="min-h-14"
-              placeholder={t("request.notePlaceholder")}
-              value={reason}
-              onChange={(e) => setReason(e.currentTarget.value)}
-              rows={2}
-              disabled={sending}
-            />
-          </div>
-
-          {error ? <FormError message={error} className="mt-4" /> : null}
-
-          {coverageWarning && (
-            <div className="mt-4 rounded-tint bg-status-pending-bg px-4 py-3">
-              <p className="text-body font-medium text-status-pending-text">{tCalendar("request.coverage.submitted")}</p>
-              <p className="mt-1 text-hint text-status-pending-text">
-                {tCalendar("request.coverage.warning", {
-                  count: coverageWarning.length,
-                  days: coverageWarning.map((d) => formatDisplayDate(d, { style: "medium" })).join(", "),
+          <form noValidate className="grid" onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }}>
+            <div className="mt-5">
+              {editing ? (
+                <p className="flex h-9 items-center gap-2 text-body font-medium text-primary">
+                  <PolicyMarker color={policy?.color} />
+                  <span className="truncate">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
+                </p>
+              ) : (
+              <SearchableSelect
+                options={selectable.map((b) => {
+                  const p = policyMap.get(b.policyId);
+                  return {
+                    value: b.assignmentId,
+                    label: p?.name ?? tCalendar("balances.fallbackName"),
+                    icon: <PolicyMarker color={p?.color} />,
+                  };
                 })}
-              </p>
+                value={assignmentId || null}
+                onChange={(v) => {
+                  setAssignmentId(v ?? "");
+                  setFieldErrors((f) => ({ ...f, policy: undefined }));
+                  setError(null);
+                }}
+                placeholder={t("request.selectPolicy")}
+                disabled={sending}
+                clearable={false}
+              />
+              )}
+              <FieldError>{fieldErrors.policy}</FieldError>
             </div>
-          )}
 
-          <div className="mt-6 flex items-center justify-end gap-2">
-            {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
-            {firstApprover && !coverageWarning && (
-              <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
-                <Avatar className="size-5">
-                  {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
-                  <AvatarFallback name={firstApprover.name}>{firstApprover.name.slice(0, 1)}</AvatarFallback>
-                </Avatar>
-                <span className="truncate">
-                  {t.rich(moreApprovers > 0 ? "request.goesToMore" : "request.goesTo", {
-                    name: firstApprover.name,
-                    count: moreApprovers,
-                    b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
+            <div className="mt-4">
+              <LeaveMonthGrid
+                year={cursor.year}
+                month={cursor.month}
+                range={shownRange}
+                preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
+                holidays={holidays}
+                isNonWorking={isNonWorking}
+                onStep={step}
+                onDayClick={sending ? undefined : pickDay}
+                onDayHover={awaitingEnd ? setHovered : undefined}
+                sixRows
+              />
+              <FieldError>{fieldErrors.dates}</FieldError>
+            </div>
+
+            {offerHalves && startDate ? (
+              <div className="mt-3">
+                <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
+              </div>
+            ) : null}
+
+            <div className="mt-3">{balanceRow}</div>
+            {halfDays.length > 0 ? (
+              <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
+                {t("request.halfDayHoliday", {
+                  count: halfDays.length,
+                  dates: halfDays.map((d) => shortDates.date(d, { hideYear: true })).join(", "),
+                })}
+              </InlineAlert>
+            ) : null}
+
+            {picked && durationPreview?.certificateRequired ? (
+              <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
+                {forName ? t("request.certificateFor", { name: forName }) : t("request.certificate")}
+              </InlineAlert>
+            ) : null}
+
+            <div className="mt-4">
+              <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
+                {t("request.note")}<OptionalMark />
+              </Label>
+              <Textarea
+                id="req-reason"
+                maxLength={LEAVE_TEXT_MAX}
+                className="min-h-14"
+                placeholder={t("request.notePlaceholder")}
+                value={reason}
+                onChange={(e) => setReason(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  // Enter alone is a new line in the note.
+                  if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;
+                  e.preventDefault();
+                  void handleSubmit();
+                }}
+                rows={2}
+                disabled={sending}
+              />
+            </div>
+
+            {error ? <FormError message={error} className="mt-4" /> : null}
+
+            {coverageWarning && (
+              <div className="mt-4 rounded-tint bg-status-pending-bg px-4 py-3">
+                <p className="text-body font-medium text-status-pending-text">{tCalendar("request.coverage.submitted")}</p>
+                <p className="mt-1 text-hint text-status-pending-text">
+                  {tCalendar("request.coverage.warning", {
+                    count: coverageWarning.length,
+                    days: coverageWarning.map((d) => formatDisplayDate(d, { style: "medium" })).join(", "),
                   })}
-                </span>
-              </p>
+                </p>
+              </div>
             )}
-            {coverageWarning ? (
-              <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
-            ) : (
-              <>
-                <Button type="button" variant="ghost" onClick={discard.requestClose} disabled={sending}>
-                  {tCommon("actions.cancel")}
-                </Button>
-                <Button type="button" onClick={handleSubmit} loading={sending}>
-                  {editing
-                    ? sending
-                      ? tCommon("actions.saving")
-                      : tCommon("actions.save")
-                    : sending
-                    ? t("request.sending")
-                    : days > 0
-                      ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
-                      : t("request.title")}
-                </Button>
-              </>
-            )}
-          </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2">
+              {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
+              {firstApprover && !coverageWarning && (
+                <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
+                  <Avatar className="size-5">
+                    {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
+                    <AvatarFallback name={firstApprover.name}>{firstApprover.name.slice(0, 1)}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate">
+                    {t.rich(moreApprovers > 0 ? "request.goesToMore" : "request.goesTo", {
+                      name: firstApprover.name,
+                      count: moreApprovers,
+                      b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
+                    })}
+                  </span>
+                </p>
+              )}
+              {coverageWarning ? (
+                <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
+              ) : (
+                <>
+                  <Button type="button" variant="ghost" onClick={discard.requestClose} disabled={sending}>
+                    {tCommon("actions.cancel")}
+                  </Button>
+                  <Button type="submit" loading={sending}>
+                    {editing
+                      ? sending
+                        ? tCommon("actions.saving")
+                        : tCommon("actions.save")
+                      : sending
+                      ? t("request.sending")
+                      : days > 0
+                        ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
+                        : t("request.title")}
+                  </Button>
+                </>
+              )}
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 

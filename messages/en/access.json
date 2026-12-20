@@ -352,7 +352,8 @@
         "leaveTypeTaken": "covered by another policy of this leave type",
         "policyDraft": "policy still a draft",
         "noHireDate": "no hire date for an anniversary policy",
-        "domainError": "rejected by the system"
+        "domainError": "rejected by the system",
+        "outOfScope": "outside what you may manage"
       },
       "one": "{name} was not added — {reason}.",
       "several": "{count, plural, one {# person was} other {# people were}} not added: {parts}.",

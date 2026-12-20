@@ -2,6 +2,8 @@
 
 import { Skeleton } from "@/components/desact/skeleton";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { showError } from "@/lib/errors/errorToast";
+import { useCanAccess } from "@/components/auth/useAccess";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useMemo, useState } from "react";
@@ -11,6 +13,7 @@ import { Archive02Icon, Delete02Icon, PencilEdit02Icon, PlayIcon, UserGroupIcon 
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import {
   Tabs,
   TabsContent,
@@ -20,12 +23,15 @@ import {
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 
 import { PolicyOverview } from "./PolicyOverview";
+import { PlannedChangeBanner } from "./PlannedChangeBanner";
 import { PolicyAssignmentsTab } from "./PolicyAssignmentsTab";
 import { DeleteTimeOffPolicyModal } from "../modals/DeleteTimeOffPolicyModal";
 import {
   PolicyWizardModal,
   buildAccrualRequest,
   approvalStepChanged,
+  plannedChangeToWizardValues,
+  NO_CHOICES,
   buildApprovalRequest,
   buildRestrictionsRequest,
   buildEditRulesRequest,
@@ -34,11 +40,13 @@ import {
   buildTenureRulesRequest,
   buildUpdatePolicyRequest,
   policyToWizardValues,
+  type PolicyChangeChoices,
   type PolicyWizardValues,
 } from "../wizard";
 
 import { useTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicy";
 import { useSaveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useSaveTimeOffPolicy";
+import { usePlanTimeOffPolicyChange, useTimeOffPolicyPlannedChange } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyPlannedChange";
 import { useActivateTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useActivateTimeOffPolicy";
 import { useArchiveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useArchiveTimeOffPolicy";
 import { useDeleteTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDeleteTimeOffPolicy";
@@ -52,7 +60,8 @@ import { useTimeOffPolicyAccrual } from "@/components/modules/settings/modules/t
 import { useTimeOffPolicyTenureRules } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyTenureRules/hooks/useTimeOffPolicyTenureRules";
 import { useLeaveType } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveType";
 
-import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyStatus, type SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { ActivateRestoredPolicyModal } from "../modals/ActivateRestoredPolicyModal";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
@@ -90,16 +99,23 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   const restrictionsQuery = useTimeOffPolicyRestrictions(policyId);
   const tenureRulesQuery = useTimeOffPolicyTenureRules(policyId);
 
+  // UX only, the right every write on this page asks for.
+  const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
+
   // One mutation for the whole policy; the per-section hooks remain for single-section screens.
   const saveMutation = useSaveTimeOffPolicy();
+  const planMutation = usePlanTimeOffPolicyChange();
+  const plannedQuery = useTimeOffPolicyPlannedChange(policyId);
+  const planned = plannedQuery.data?.planned ?? null;
   const activateMutation = useActivateTimeOffPolicy();
   const archiveMutation = useArchiveTimeOffPolicy();
   const deleteMutation = useDeleteTimeOffPolicy();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
-  // Asked while the editor is open, so the count is on the Review step before the save.
+  // Asked while the editor is open: the half days standing under a policy that stops taking them.
   const editImpactQuery = useTimeOffPolicyEditImpact(policyId, isEditOpen);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isActivateOpen, setIsActivateOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -117,7 +133,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
     ) {
       return undefined;
     }
-    return policyToWizardValues(
+    const sections: Required<Parameters<typeof policyToWizardValues>> = [
       policy,
       requestRulesQuery.data,
       editRulesQuery.data,
@@ -126,8 +142,10 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
       accrualQuery.data,
       restrictionsQuery.data,
       tenureRulesQuery.data,
-    );
+    ];
+    return planned ? plannedChangeToWizardValues(planned.change, ...sections) : policyToWizardValues(...sections);
   }, [
+    planned,
     policy,
     requestRulesQuery.data,
     editRulesQuery.data,
@@ -138,30 +156,59 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
     tenureRulesQuery.data,
   ]);
 
-  /** One call, one transaction: a refusal never leaves some sections written and others not. */
-  const handleEditSave = async (values: PolicyWizardValues) => {
-    if (!policy) return;
-    const id = policy.id;
+  const plannedInEditor = useMemo(
+    () =>
+      planned
+        ? {
+            startsOn: planned.startsOn,
+            choices: {
+              quotaChange: planned.change.quotaChange ?? NO_CHOICES.quotaChange,
+              recountRequestIds: planned.change.recountRequestIds ?? [],
+              approveRequestIds: planned.change.approveRequestIds ?? [],
+            },
+          }
+        : undefined,
+    [planned],
+  );
 
-    await saveMutation.mutateAsync({
-      id,
-      policy: buildUpdatePolicyRequest(values),
-      requestRules: buildRequestRulesRequest(values),
-      editRules: buildEditRulesRequest(values),
-      eligibility: buildEligibilityRequest(values),
-      accrual: buildAccrualRequest(values),
-      restrictions: buildRestrictionsRequest(values),
-      tenureRules: buildTenureRulesRequest(values),
-      // Untouched and never set up: left out, so the backend's "an administrator decides" stands rather than the
-      // wizard's "not required" being written over it.
-      approval:
-        approvalQuery.data?.configured || !editInitialValues || approvalStepChanged(editInitialValues, values)
-          ? buildApprovalRequest(values)
-          : undefined,
-      // The version the wizard was filled from. A colleague's save since then is refused (E00409):
-      // the wizard stays open with the message, and nothing of theirs is overwritten.
-      version: values.version,
-    });
+  // The editor is filled from every section at once: one that did not load keeps it from opening.
+  const failedSections = [
+    requestRulesQuery,
+    editRulesQuery,
+    approvalQuery,
+    eligibilityQuery,
+    accrualQuery,
+    restrictionsQuery,
+    tenureRulesQuery,
+    plannedQuery,
+  ].filter((q) => q.isError && !q.data);
+
+  /** Everything the editor holds, as one body: what is saved, and what the change list is asked about. */
+  const editedRequest = (values: PolicyWizardValues): SaveTimeOffPolicyRequest => ({
+    policy: buildUpdatePolicyRequest(values),
+    requestRules: buildRequestRulesRequest(values),
+    editRules: buildEditRulesRequest(values),
+    eligibility: buildEligibilityRequest(values),
+    accrual: buildAccrualRequest(values),
+    restrictions: buildRestrictionsRequest(values),
+    tenureRules: buildTenureRulesRequest(values),
+    // Untouched and never set up: left out, so the backend's "an administrator decides" stands rather than the
+    // wizard's "not required" being written over it.
+    approval:
+      approvalQuery.data?.configured || planned?.change.approval || !editInitialValues || approvalStepChanged(editInitialValues, values)
+        ? buildApprovalRequest(values)
+        : undefined,
+    // The version the wizard was filled from. A colleague's save since then is refused (E00409):
+    // the wizard stays open with the message, and nothing of theirs is overwritten.
+    version: values.version,
+  });
+
+  /** One call, one transaction: a refusal never leaves some sections written and others not. */
+  const handleEditSave = async (values: PolicyWizardValues, _activate: boolean, choices: PolicyChangeChoices, startsOn: string | null) => {
+    if (!policy) return;
+    const change = { ...editedRequest(values), ...choices };
+    if (startsOn) await planMutation.mutateAsync({ id: policy.id, startsOn, change });
+    else await saveMutation.mutateAsync({ id: policy.id, ...change, replacePlannedChange: planned ? true : undefined });
 
     setIsEditOpen(false);
   };
@@ -203,6 +250,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
     );
   }
 
+  // Not before it is known whether a change is planned: the editor would open on the wrong values.
+  const editorReady = Boolean(editInitialValues && plannedQuery.data);
   const status = policyStatus(policy.status);
   const isArchived = policy.status === TimeOffPolicyStatus.Archived;
   const isDraft = policy.status === TimeOffPolicyStatus.Draft;
@@ -221,18 +270,22 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
           </div>
 
           <div className="flex items-center gap-2">
-            {isDraft && (
+            {canManage && isDraft && (
               <Button type="button"
                 variant="secondary"
                 size="sm"
                 className="gap-1.5"
-                onClick={() => activateMutation.mutate({ id: policy.id })}
+                loading={activateMutation.isPending}
+                onClick={() =>
+                  policy.restored
+                    ? setIsActivateOpen(true)
+                    : void activateMutation.mutateAsync({ id: policy.id }).catch(showError)}
               >
                 <Icon icon={PlayIcon} size="sm" />
                 {t("policies.detail.activate")}
               </Button>
             )}
-            {policy.status === TimeOffPolicyStatus.Active && (
+            {canManage && policy.status === TimeOffPolicyStatus.Active && (
               <Button type="button"
                 variant="secondary"
                 size="sm"
@@ -243,7 +296,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
                 {tCommon("actions.archive")}
               </Button>
             )}
-            {isDraft && (
+            {canManage && isDraft && (
               <Button type="button"
                 variant="secondary"
                 size="sm"
@@ -254,7 +307,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
                 {tCommon("actions.delete")}
               </Button>
             )}
-            {!isArchived && (
+            {canManage && !isArchived && !planned && (
               <Button type="button" size="sm" className="gap-1.5" onClick={() => setIsEditOpen(true)}>
                 <Icon icon={PencilEdit02Icon} size="sm" />
                 {tCommon("actions.edit")}
@@ -262,6 +315,15 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
             )}
           </div>
         </div>
+
+        {planned ? (
+          <PlannedChangeBanner
+            policyId={policy.id}
+            planned={planned}
+            canManage={canManage}
+            onEdit={() => setIsEditOpen(true)}
+          />
+        ) : null}
       </div>
 
       <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col pt-5">
@@ -286,14 +348,34 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
         </TabsContent>
       </Tabs>
 
+      <Dialog open={isEditOpen && !editorReady} onOpenChange={(open) => { if (!open) setIsEditOpen(false); }}>
+        <DialogContent aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>{t("policyWizard.editTitle")}</DialogTitle>
+          </DialogHeader>
+          {failedSections.length > 0 ? (
+            <ErrorState
+              compact
+              error={failedSections[0].error}
+              onRetry={() => failedSections.forEach((q) => void q.refetch())}
+            />
+          ) : (
+            <Skeleton className="h-40 w-full" />
+          )}
+        </DialogContent>
+      </Dialog>
+
       <PolicyWizardModal
-        isOpen={isEditOpen && Boolean(editInitialValues)}
-        isLoading={saveMutation.isPending}
+        isOpen={isEditOpen && editorReady}
+        isLoading={saveMutation.isPending || planMutation.isPending}
         mode="edit"
+        canPlan={policy.status === TimeOffPolicyStatus.Active}
+        planned={plannedInEditor}
         leaveTypeName={leaveType?.name}
         initialValues={editInitialValues}
         policyId={policy?.id}
-        editImpact={editImpactQuery.data}
+        editedRequest={editedRequest}
+        halfDayRequests={editImpactQuery.data?.halfDayRequests}
         // A refusal is thrown to the wizard, which stays open and shows it in the form (under Name when the
         // name is taken).
         onSubmitAction={handleEditSave}
@@ -312,6 +394,13 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
           setIsArchiveOpen(false);
           setArchiveError(null);
         }}
+      />
+
+      <ActivateRestoredPolicyModal
+        policy={isActivateOpen ? policy : null}
+        isLoading={activateMutation.isPending}
+        onActivate={(resume) => activateMutation.mutateAsync({ id: policy.id, resume })}
+        onClose={() => setIsActivateOpen(false)}
       />
 
       <DeleteTimeOffPolicyModal

@@ -86,7 +86,7 @@ function attributeDetails(a: Attribute, t: DetailsTranslator, locale: string | u
     return null;
   };
   const asIs = (v: unknown) => String(v);
-  // A bound is a number in the page's language: 1,5 on a Russian page.
+  // A bound is a number in the page's language: 1,5 on a German page.
   const asNumber = (v: unknown) => {
     const n = Number(v);
     return Number.isFinite(n) ? n.toLocaleString(locale, { maximumFractionDigits: 20 }) : String(v);

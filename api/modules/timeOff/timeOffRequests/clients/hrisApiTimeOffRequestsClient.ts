@@ -1,5 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
+  ApproveTimeOffRequestRequest,
   TimeOffRequestDTO,
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
@@ -92,6 +93,9 @@ export class HrisApiTimeOffRequestsClient {
       cancelNeedsApproval: dto.cancelNeedsApproval ?? true,
       nextBalance: dto.nextBalance ? employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto.nextBalance) : null,
       shortBalance: dto.shortBalance ?? false,
+      privateLeave: dto.privateLeave ?? false,
+      settingsChangedSince: dto.settingsChangedSince ?? [],
+      certificateRequired: dto.certificateRequired ?? false,
     };
   }
 
@@ -153,9 +157,10 @@ export class HrisApiTimeOffRequestsClient {
     );
   }
 
-  public async approve(id: string): Promise<UpdateResponse> {
+  public async approve(id: string, body: ApproveTimeOffRequestRequest = {}): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
-      `${this.REQUESTS_PATH}/${id}/approve`
+      `${this.REQUESTS_PATH}/${id}/approve`,
+      body as unknown as Record<string, unknown>
     );
   }
 
@@ -170,8 +175,8 @@ export class HrisApiTimeOffRequestsClient {
   }
 
   /** Approve Anyway: an administrator decides over the chain, whatever steps are still open. */
-  public async approveAnyway(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(`${this.REQUESTS_PATH}/${id}/approve-anyway`);
+  public async approveAnyway(id: string, notifyApprovers = false): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(`${this.REQUESTS_PATH}/${id}/approve-anyway`, { notifyApprovers });
   }
 
   /** Reject Anyway: the same override, the other answer — with a reason, as any rejection. */

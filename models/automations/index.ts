@@ -95,7 +95,8 @@ export type AssignmentSkipReason =
   | "RULE_CONFLICT"
   | "LEAVE_TYPE_TAKEN"
   | "POLICY_DRAFT"
-  | "NO_HIRE_DATE";
+  | "NO_HIRE_DATE"
+  | "OUT_OF_SCOPE";
 /** KEEP: runs going stay on their version. MOVE: every run that has not started follows the changes. */
 export type InFlightChoice = "KEEP" | "MOVE";
 /** NONE: only new cases (the default). ALL: also those already there or waiting. */

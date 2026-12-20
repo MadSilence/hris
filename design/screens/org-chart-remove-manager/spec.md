@@ -28,8 +28,8 @@ Organization › Org chart › Edit reporting lines (edit mode).
 ## Layout and values
 Every element of every frame is measured: position, size, font, colour with its token, background, border, radius, padding, gap, shadow, icon name.
 
-- `A4-DropPlace` — picture `images/A4-DropPlace.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/org-chart-remove-manager/A4-DropPlace@2x.png`), page `export/A4-DropPlace.html`, values `measurements/A4-DropPlace.md`.
-- `A4-OverDropPlace` — picture `images/A4-OverDropPlace.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/org-chart-remove-manager/A4-OverDropPlace@2x.png`), page `export/A4-OverDropPlace.html`, values `measurements/A4-OverDropPlace.md`.
+- `A4-DropPlace` — picture `images/A4-DropPlace.png`.
+- `A4-OverDropPlace` — picture `images/A4-OverDropPlace.png`.
 
 The measurements win over the picture; this spec wins over the export.
 

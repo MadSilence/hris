@@ -7,10 +7,9 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { useShortDates } from "@/lib/date";
+import { useShortDates, useWeekStartDay } from "@/lib/date";
 import type { Celebration } from "@/models/home";
 import { useCelebrations } from "@/components/modules/home/hooks";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import {
   PersonFace,
   WidgetCard,
@@ -61,8 +60,8 @@ export const showsFacesToday = (size: "S" | "M" | "L", todayCount: number): bool
 const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 /**
- * The last day of the company's week that holds `today` (both ISO dates), from the company's first day of the week
- * (`weekStartDay`, Monday unless the company says otherwise) — "Later this week" never reaches into the next one.
+ * The last day of the reader's week that holds `today` (both ISO dates), from their first day of the week
+ * (`weekStartDay`, Monday unless they or the company say otherwise) — "Later this week" never reaches into the next one.
  */
 export const lastDayOfWeek = (today: string, weekStartDay: string | null | undefined): string => {
   const start = Math.max(0, WEEKDAYS.indexOf((weekStartDay ?? "MONDAY").toUpperCase()));
@@ -209,7 +208,7 @@ const MoreThisWeek: React.FC<{ later: Celebration[]; faces?: boolean; ink?: bool
 export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const query = useCelebrations(true);
-  const { company } = useCompanyData();
+  const weekStartDay = useWeekStartDay();
   const title = t("widgets.thisWeek.title");
 
   if (query.isLoading) {
@@ -228,8 +227,8 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   }
 
   const day = query.data.from;
-  // The read is the next seven days; the widget is this week, to the company's last day of it.
-  const weekEnd = lastDayOfWeek(day, company?.weekStartDay);
+  // The read is the next seven days; the widget is this week, to the reader's last day of it.
+  const weekEnd = lastDayOfWeek(day, weekStartDay);
   const items = query.data.items.filter((item) => item.date <= weekEnd);
   const today = items.filter((item) => item.date === day);
   const later = items.filter((item) => item.date !== day);

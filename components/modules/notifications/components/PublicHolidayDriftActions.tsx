@@ -158,8 +158,8 @@ const resultSummary = (result: PublicHolidayDriftApplyResult, t: NotificationsTr
   if (result.skipped.length > 0) {
     parts.push(t("drift.result.skipped", { count: result.skipped.length }));
   }
-  if (result.requestsLeftUnchanged > 0) {
-    parts.push(t("drift.result.leftUnchanged", { count: result.requestsLeftUnchanged }));
+  if (result.releasedRequests > 0) {
+    parts.push(t("drift.result.released", { count: result.releasedRequests }));
   }
   return t("drift.result.sentence", { parts: parts.join(", ") });
 };

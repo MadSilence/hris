@@ -1,0 +1,103 @@
+{
+  "title": "My preferences",
+  "back": "Home",
+  "saved": "Saved",
+  "linkCopied": "Link copied",
+  "saveFailed": "Couldn’t save the {thing, select, language {language} timeZone {time zone} dateFormat {date format} timeFormat {time format} weekStart {week start} birthday {birthday} delegation {delegation} notifications {notifications} dailyEmail {daily email} other {calendar}}",
+  "retry": "Retry",
+  "loadError": "We couldn’t load your preferences",
+  "sameAsCompany": "Same as the company",
+  "parts": {
+    "languageTime": "Language and time",
+    "birthday": "Birthday",
+    "delegate": "Delegate approvals",
+    "notifications": "Notifications",
+    "calendar": "Calendar",
+    "login": "Ways to log in",
+    "twoStep": "Two-step login",
+    "sso": "Single sign-on",
+    "sessions": "Logged-in sessions"
+  },
+  "languageTime": {
+    "language": "Language",
+    "timeZone": "Time zone",
+    "dateFormat": "Date format",
+    "timeFormat": "Time format",
+    "weekStart": "Week starts on",
+    "searchCity": "Search for a city",
+    "h24": "24-hour",
+    "h12": "12-hour",
+    "days": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    }
+  },
+  "birthday": {
+    "show": "Show my birthday to colleagues",
+    "showHint": "The day and month",
+    "year": "Show the year too"
+  },
+  "delegate": {
+    "on": "Delegate my approvals while I’m on leave",
+    "to": "Delegate to",
+    "toHint": "While you are on leave, requests waiting on you also go to this person",
+    "pick": "Pick a person",
+    "lineManager": "{name} · line manager",
+    "delegatedToYou": "Delegated to you",
+    "inForce": "In force now",
+    "left": "{name} has left the company. Pick someone else, or your approvals wait for you while you’re away."
+  },
+  "notifications": {
+    "inApp": "In the app",
+    "email": "By email",
+    "alwaysOn": "Always on",
+    "managed": "Managed by your organization",
+    "inAppFor": "{category} in the app",
+    "emailFor": "{category} by email",
+    "about": {
+      "APPROVALS": "Requests that wait for your answer, and answers to yours",
+      "TASKS": "Tasks given to you and reminders about them",
+      "DOCUMENTS": "Documents to sign, requested from you or about to expire",
+      "ORG_CHANGES": "A new manager, team or job — yours or your people’s",
+      "POLICIES": "Time off balances and public holidays",
+      "COMPANY_NEWS": "New posts in Company hub",
+      "SYSTEM": "Login security, and things noddo could not do for you"
+    },
+    "daily": "Daily email",
+    "dailyHint": "Updates that don’t need you right away come in one email a day, on working days",
+    "dailyHour": "The hour of the daily email",
+    "at": "At {hour}"
+  },
+  "calendar": {
+    "lead": "Your time off in your own calendar",
+    "leadHint": "It shows up next to your meetings and follows every change",
+    "team": "Add my team’s time off",
+    "holidays": "Add public holidays",
+    "link": "Your calendar link",
+    "copy": "Copy link",
+    "anyone": "Anyone with this link can see what’s in it.",
+    "reset": "Reset link",
+    "resetTitle": "Reset the calendar link?",
+    "resetBody": "The old link stops working, and calendars that use it stop updating. Add the new link to them again.",
+    "resetDone": "Calendar link reset",
+    "apps": "Calendar app",
+    "google": "Google Calendar",
+    "outlook": "Outlook",
+    "apple": "Apple Calendar",
+    "stepCopy": "Copy the link",
+    "googleAdd": "In Google Calendar, press + next to “Other calendars” and pick “From URL”",
+    "googlePaste": "Paste the link and press “Add calendar”",
+    "googleNote": "Google can take up to a day to show a change",
+    "outlookAdd": "In Outlook, open the calendar, press “Add calendar” and pick “Subscribe from web”",
+    "outlookPaste": "Paste the link, give it a name and press “Import”",
+    "appleAdd": "In Calendar, open File and pick “New Calendar Subscription”",
+    "applePaste": "Paste the link and press “Subscribe”",
+    "aiTip": "Use an AI assistant with your calendar? Send it the link and ask: <b>“Add this calendar to my calendar”</b>"
+  },
+  "loadErrorBody": "Nothing is lost. Try again in a moment."
+}

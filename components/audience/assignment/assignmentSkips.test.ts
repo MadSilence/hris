@@ -4,7 +4,7 @@ import {
   skipCountLines,
   skipReasonText,
 } from "./assignmentSkips";
-import { translatorFor, withTestLocale } from "@/test/nextIntl";
+import { translatorFor } from "@/test/nextIntl";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
 import type {
   AssignmentApplyDTO,
@@ -111,17 +111,5 @@ describe("assignmentSkippedEverything", () => {
   it("stays quiet on a clean apply and on a missing result", () => {
     expect(assignmentSkippedEverything(applyResult(), t)).toBeNull();
     expect(assignmentSkippedEverything(undefined, t)).toBeNull();
-  });
-});
-
-describe("describeSkips in Russian", () => {
-  const ru = withTestLocale("ru", () => translatorFor("access")) as unknown as AccessTranslator;
-  const many = (count: number) =>
-    Array.from({ length: count }, (_, i) => skipped({ userId: `u-${i}`, reason: "RULE_CONFLICT" }));
-
-  it("counts people with the Russian plural forms", () => {
-    expect(describeSkips(many(2), ru)).toContain("2 сотрудника");
-    expect(describeSkips(many(5), ru)).toContain("5 сотрудников");
-    expect(describeSkips(many(2), ru)).toContain("это задаёт другое правило");
   });
 });

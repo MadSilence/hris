@@ -130,7 +130,7 @@ None. Tasks themselves (the Tasks tab, the task page that "Open" leads to) are n
   (`NotesTab`, `editor/NoteComposer`, `view/NoteCard`, `view/MakeTaskDialog`, `view/TaskLinkChip`). Built 2026-11-27
   (`(claude)/HISTORY.md` § "Profile → Notes"). **Walked 2026-11-27** at 1710 × 1112, 1470 × 956 and
   1440 × 932, measured against the boards' values (`(claude)/HISTORY.md` § "Profile → Notes"); not yet looked at by a
-  person. The full package (measurements, components, `tools/overlay.html`) is
+  person. The full package (measurements, components) is
   in `design-packages/2026-11-27/` beside the repositories.
 - **Differs from the design:**
   - The switch is the system's `Switch` (32 × 20), not the board's 28 × 16: the spec names the existing component.

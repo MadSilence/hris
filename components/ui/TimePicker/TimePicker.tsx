@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type FC, type KeyboardEvent } from "react";
 import { fieldClasses } from "@/components/desact/input";
 import { cn } from "@/lib/cn";
-import { twelveHourClock, useCompanyDateStyle, useDisplayLanguage } from "@/lib/date";
+import { twelveHourClock, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import { clockOf, parseTyped, shownTime, type Half } from "./parseTime";
 
 type Props = {
@@ -35,7 +35,7 @@ export const TimePicker: FC<Props> = ({
   className,
 }) => {
   const t = useTranslations("common");
-  const twelve = twelveHourClock({ language: useDisplayLanguage(), dateStyle: useCompanyDateStyle() });
+  const twelve = twelveHourClock({ language: useDisplayLanguage(), dateStyle: useDateStyle() });
   const clock = clockOf(value);
   // What the person is typing, until they leave the field; then the field writes the time its own way.
   const [draft, setDraft] = useState<string | null>(null);

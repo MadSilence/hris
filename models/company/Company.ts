@@ -15,7 +15,7 @@ export type Company = {
   weekStartDay?: string;
   /**
    * How the company writes a date, from its country: `US` (month first) or `EUROPEAN` (day first). Read through
-   * `lib/date` (`useCompanyDateStyle`), never by a component; nobody chooses it.
+   * `lib/date` (`useDateStyle`), never by a component; a person may lay their own format over it.
    */
   dateStyle?: "US" | "EUROPEAN";
   /**

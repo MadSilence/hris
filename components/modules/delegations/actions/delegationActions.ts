@@ -4,22 +4,26 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisDelegationsService } from "@/api/modules/delegations/services";
-import type { CreateDelegationRequest, DelegationDTO } from "@/api/modules/delegations/dto";
+import type { DelegationsDTO, PersonDelegateDTO } from "@/api/modules/delegations/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
-export async function createDelegationAction(payload: CreateDelegationRequest): Promise<ActionResult<DelegationDTO>> {
+/** `null` goes back to the line manager. */
+export async function chooseDelegateAction(delegateUserId: string | null): Promise<ActionResult<DelegationsDTO>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisDelegationsService.create(payload) };
+    return { status: ActionStatus.SUCCESS, data: await hrisDelegationsService.chooseDelegate(delegateUserId) };
   } catch (error) {
-    return toActionError(error, "createDelegationAction");
+    return toActionError(error, "chooseDelegateAction");
   }
 }
 
-export async function deleteDelegationAction(id: string): Promise<ActionResult<void>> {
+/** An Admin or the owner picks for somebody else; `null` goes back to that person's line manager. */
+export async function chooseDelegateForPersonAction(
+  userId: string,
+  delegateUserId: string | null,
+): Promise<ActionResult<PersonDelegateDTO>> {
   try {
-    await hrisDelegationsService.remove(id);
-    return { status: ActionStatus.SUCCESS };
+    return { status: ActionStatus.SUCCESS, data: await hrisDelegationsService.chooseForPerson(userId, delegateUserId) };
   } catch (error) {
-    return toActionError(error, "deleteDelegationAction");
+    return toActionError(error, "chooseDelegateForPersonAction");
   }
 }

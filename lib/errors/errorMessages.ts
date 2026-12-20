@@ -105,7 +105,7 @@ const format = (locale: AppLocale, code: string, rawParams?: string[]): string =
 
 /**
  * A value the backend sent as it stores it, written the way the reader reads it: a calendar date `2026-12-31` → "31 Dec 2026" in the company's order, a decimal
- * `30.00` → "30", `7.50` → "7,5" in Russian. Only those two shapes are touched: a whole number stays as sent, so a year
+ * `30.00` → "30", `7.50` → "7,5" in German. Only those two shapes are touched: a whole number stays as sent, so a year
  * or a count is never grouped into "2,026", and anything else — a name, a code — is the backend's to word.
  */
 const readable = (locale: AppLocale, value: string): string => {

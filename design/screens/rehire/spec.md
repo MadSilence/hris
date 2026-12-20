@@ -1,6 +1,6 @@
 # Re-hire
 
-status: ready
+status: built
 answers: E-3 Re-hire
 approved by Ulia: 12–14 Dec 2026
 frames: E3-RehireMenu, E3-RehireWindow — drawn at 1710 × 1112
@@ -70,4 +70,4 @@ New: several employments per person. Re-hire adds one (the ten fields); the earl
 ## Built
 - **Where to see it:** the profile of an inactive person › ⋯ › Re-hire. Code: `components/modules/organization/modules/profile/components/UserDataHeader/modals/RehireModal/` (the window), `UserDataHeader.tsx` (the menu item); earlier employments are listed on Personal info under Position history (`EmploymentHistoryPanel`).
 - **Differs from the design:** fields are the kit's 36 high, not 40. Job lists each title once and Level its levels; "Not set" under Level appears only where the title has a job with no level, because a person holds a job, and a job is a title at a level. Team places one team: a person in several comes back to the first. Set to active stays in the menu for a person made inactive without a last day; a leaver sees only Re-hire.
-- **Images of the real screen:** none yet — not walked.
+- **Images of the real screen:** in `built/`: E3 at 1470 and 1710, on the sample company.

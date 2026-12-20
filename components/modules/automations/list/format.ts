@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { formatShortDate, useCompanyDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter, parseMoment } from "@/lib/date";
+import { formatShortDate, useDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter, parseMoment } from "@/lib/date";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -19,7 +19,7 @@ export const daysBetween = (then: Date, now: Date): number =>
 export const useWhen = () => {
   const t = useTranslations("automationsList");
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   const formatTime = useTimeFormatter();
   return (
     value: string | null | undefined,

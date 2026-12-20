@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import UsersRolesTableSkeleton from "./UsersRolesTableSkeleton";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { Badge } from "@/components/desact/badge";
@@ -15,6 +15,8 @@ import {
 } from "@/components/modules/settings/modules/roles/components/RolesPageContainer/modules/UsersRolesTable/modals/AssignRolesModal";
 
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { displayName } from "@/models/user/personName";
 
 export interface UsersRolesTableProps {
@@ -34,6 +36,13 @@ export interface UsersRolesTableProps {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
 }
+
+/** Person, Position, Roles — the roles wrap, so their column takes what is left. */
+const COLUMNS: TableColumn[] = [
+  { cap: 280, least: 200, guess: 240 },
+  { cap: 280, least: 140, guess: 200 },
+  { cap: 480, least: 220, guess: 300 },
+];
 
 export default function UsersRolesTable({
   userRows,
@@ -55,14 +64,28 @@ export default function UsersRolesTable({
   const tCommon = useTranslations("common");
   const canAssignRoles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
 
+  const fit = useFittedTable(COLUMNS, userRows, [userRows, usersLoading]);
+
   return (
     <>
-      <Table className="table-fixed" stickyHeader>
+      <DataTable
+        {...fittedFrame(fit)}
+        scroll="both"
+        surface="card"
+        frameClassName="max-h-full"
+        after={hasMore && (
+          <div className="flex justify-center py-3">
+            <Button type="button" variant="secondary" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
+              {isLoadingMore ? tCommon("states.loading") : t("roles.assigned.loadMore")}
+            </Button>
+          </div>
+        )}
+      >
         <TableHeader className="sticky top-0 z-10 bg-card">
           <TableRow>
-            <TableHead className="w-1/3 pl-4">{t("roles.assigned.columns.user")}</TableHead>
-            <TableHead className="w-1/3">{t("roles.assigned.columns.position")}</TableHead>
-            <TableHead className="w-1/3">{t("roles.users.columnRoles")}</TableHead>
+            <TableHead className="pl-4" style={fit.head(0)} {...stickyColumn("name")}>{t("roles.assigned.columns.user")}</TableHead>
+            <TableHead style={fit.head(1)}>{t("roles.assigned.columns.position")}</TableHead>
+            <TableHead style={fit.head(2)}>{t("roles.users.columnRoles")}</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -85,7 +108,7 @@ export default function UsersRolesTable({
                       if (canAssignRoles) setSelectedUser(u);
                     }}
                   >
-                    <TableCell className="py-2 pl-4 w-1/3">
+                    <TableCell className="py-2 pl-4" {...stickyColumn("name")}>
                       <UserChip
                         id={u.id}
                         name={fullName}
@@ -96,9 +119,9 @@ export default function UsersRolesTable({
                       />
                     </TableCell>
 
-                    <TableCell className="w-1/3 text-tertiary">{u.jobName}</TableCell>
+                    <TableCell className="truncate text-tertiary">{u.jobName}</TableCell>
 
-                    <TableCell className="w-1/3">
+                    <TableCell>
                       {u.roles?.length ? (
                         <div className="flex flex-wrap gap-1.5">
                           {u.roles.map((r) => (
@@ -132,15 +155,7 @@ export default function UsersRolesTable({
               </TableRow>
             )}
         </TableBody>
-      </Table>
-
-      {hasMore && (
-        <div className="flex justify-center py-3">
-          <Button type="button" variant="secondary" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
-            {isLoadingMore ? tCommon("states.loading") : t("roles.assigned.loadMore")}
-          </Button>
-        </div>
-      )}
+      </DataTable>
 
       <AssignRolesModal
         isOpen={!!selectedUser}

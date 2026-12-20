@@ -49,4 +49,4 @@ After the person gets an account, the same form and its answers show on their pr
 None.
 
 ## Built
-Built 15 Dec, not yet seen live: `/preboarding/form/[taskId]?token=…`. The preboarding page shows "Fill in" on the task and opens this page; the band carries the joiner's full name. The link is the joiner's preboarding link, so a newer one replaces it; a dead one is the signing pages' "This link doesn't work".
+Built 15 Dec, walked in the app: `/preboarding/form/[taskId]?token=…`. The preboarding page shows "Fill in" on the task and opens this page; the band carries the joiner's full name. The link is the joiner's preboarding link, so a newer one replaces it; a dead one is the signing pages' "This link doesn't work".

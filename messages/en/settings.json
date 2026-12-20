@@ -858,10 +858,13 @@
   "identity": {
     "copy": "Copy {label}",
     "connect": {
-      "connected": "Your account is connected to {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}}.",
-      "hint": "Log in with {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}} as well as your password. A System Owner connects here, never by email.",
+      "hint": "Log in with {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}} as well as your password",
       "connecting": "Connecting…",
-      "button": "Connect {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}}"
+      "button": "Connect {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}}",
+      "name": "{provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {Single sign-on}}",
+      "done": "Connected",
+      "failed": "We couldn’t connect {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}}",
+      "retry": "Try again"
     },
     "mode": {
       "off": "Off",
@@ -1062,16 +1065,8 @@
       "export": "Export"
     }
   },
-  "homePreferences": {
-    "birthday": {
-      "label": "Show my birthday on Home",
-      "description": "Your colleagues see the day and month on their Home, never the year. On unless you switch it off."
-    }
-  },
   "signIn": {
     "password": "Password",
-    "passwordSet": "You can log in with your password.",
-    "passwordOnly": "You log in with your password. To remove it, connect another way to log in first.",
     "noPassword": "You have no password. Set one to log in without Google or Microsoft.",
     "setPassword": "Set a password",
     "removePassword": "Remove password",
@@ -1080,15 +1075,18 @@
     "cancel": "Cancel",
     "notConnected": "Not connected",
     "notOffered": "Your company has turned this way to log in off.",
-    "accountLine": "{email} · connected {connected}",
     "connect": "Connect",
     "connecting": "Connecting…",
     "disconnect": "Disconnect",
     "connected": "Account connected. You can now log in with it.",
     "failed": "We couldn’t connect the account. Try again.",
     "inUse": "This account is already connected to someone else in this company.",
-    "accountLineUsed": "{email} · connected {connected} · last used {used}",
-    "hiddenWhileActing": "Not shown while you act as somebody else."
+    "hiddenWhileActing": "Not shown while you act as somebody else.",
+    "changePassword": "Change password",
+    "onlyWay": "{email} · your only way to log in",
+    "disconnectTitle": "Disconnect {provider}?",
+    "disconnectBody": "You won’t be able to log in with {email}.{hasPassword, select, yes { Your password still works.} other {}}",
+    "disconnected": "{provider} disconnected"
   },
   "dataPrivacy": {
     "title": "Data and privacy",

@@ -1,6 +1,6 @@
 /**
  * A number typed in the page's language, as the plain "1200.5" a value is stored as. A native number field follows the
- * browser's language instead of the page's and drops a Russian decimal comma without a word, so "1200,5" became 12005.
+ * browser's language instead of the page's and drops a decimal comma without a word, so "1200,5" became 12005.
  * Text that is not a number comes back as typed, for the field's own check to refuse.
  */
 export const readDecimal = (text: string, decimalSeparator: string): string => {

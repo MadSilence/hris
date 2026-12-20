@@ -13,3 +13,6 @@ export * from "./UpdateTimeOffPolicyRequest";
 export * from "./SaveTimeOffPolicyRequest";
 
 export * from "./TimeOffPolicyEditImpactDTO";
+export * from "./TimeOffPolicyPlannedChangeDTO";
+export * from "./TimeOffPolicyChangeImpactDTO";
+export * from "./TimeOffGrantChoice";

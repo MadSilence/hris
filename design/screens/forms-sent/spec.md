@@ -57,10 +57,11 @@ None.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** Forms › Sent. Code: `components/modules/forms/sent/`.
 - **Differs from the design:** a group's Remind toast counts the people ("Reminded 4 people"); one person is named. A
   sending a process made is marked "From a process".
+- **Images of the real screen:** in `built/`: S1 at 1470 and 1710, on the sample company.
 
 ---
 

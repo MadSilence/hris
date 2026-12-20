@@ -58,12 +58,13 @@ Drawn at 390 × 844 in `screens/forms-fill-in-phone/` (D6a–D6c): the same head
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** an Inbox form task's Answer, `/forms/answer/{recipientId}`; inline on the preboarding page. Code:
   `components/modules/forms/fill/FormFill.tsx`.
 - **Differs from the design:** the title is 24/32; the header card's tile is 64. Pressing a picked yes/no or scale
   answer again clears it. On the preboarding page a file question cannot take a file and the header picture is the
   colour band (no session there). The noddo AI states are not built.
+- **Images of the real screen:** in `built/`: T5 at 1470 and 1710, on the sample company.
 
 ---
 

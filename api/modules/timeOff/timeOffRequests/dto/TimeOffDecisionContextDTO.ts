@@ -37,4 +37,10 @@ export interface TimeOffDecisionContextDTO {
   nextBalance?: EmployeeTimeOffBalanceDTO | null;
   /** Approving it, as it stands, takes a balance it draws on below zero. */
   shortBalance?: boolean;
+  /** The policy is private: a text that leaves the screen does not name the type. */
+  privateLeave?: boolean;
+  /** The policy's settings changed since it was filed, by name; the request keeps its own. Empty for the requester. */
+  settingsChangedSince?: string[];
+  /** A request of this length asks for a certificate. */
+  certificateRequired?: boolean;
 }

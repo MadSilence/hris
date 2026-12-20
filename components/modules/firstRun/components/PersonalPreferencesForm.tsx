@@ -1,11 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { NodRing } from "@/components/desact/nod";
 
-import { Button } from "@/components/desact/button";
 import {
   Select,
   SelectContent,
@@ -14,14 +11,8 @@ import {
   SelectValue,
 } from "@/components/desact/select";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError } from "@/lib/errors/errorToast";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/firstRun/hooks";
-import { setDisplayPreferences } from "@/lib/date";
 import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
-import { languagesOffered, toLanguage } from "@/i18n/locales";
+import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
 
 /** Not the shared `NONE_VALUE`: "follow the company" is a real answer here, not an absence. */
 export const FOLLOW_COMPANY = "__company__";
@@ -36,12 +27,15 @@ export function TimeZoneSelect({
   onChange,
   companyTimeZone,
   disabled,
+  valueAlone = false,
 }: {
   id: string;
   value: string | null;
   onChange: (zone: string | null) => void;
   companyTimeZone: string | undefined;
   disabled?: boolean;
+  /** The closed field reads the company's own zone rather than "Same as the company". */
+  valueAlone?: boolean;
 }) {
   const t = useTranslations("firstRun");
   const options = React.useMemo(() => {
@@ -74,6 +68,7 @@ export function TimeZoneSelect({
       onChange={(v) => onChange(v === FOLLOW_COMPANY || v === null ? null : v)}
       clearable={false}
       disabled={disabled}
+      displayLabel={valueAlone && !value && companyTimeZone ? timeZoneChoices(companyTimeZone).find((choice) => choice.zone === companyTimeZone)?.label : undefined}
     />
   );
 }
@@ -95,7 +90,6 @@ export function LanguageSelect({
   followLabel?: string;
   disabled?: boolean;
 }) {
-  const tCommon = useTranslations("common");
   return (
     <Select
       value={value ?? FOLLOW_COMPANY}
@@ -108,100 +102,9 @@ export function LanguageSelect({
       <SelectContent>
         {followLabel && <SelectItem value={FOLLOW_COMPANY}>{followLabel}</SelectItem>}
         {languagesOffered(value).map((code) => (
-          <SelectItem key={code} value={code}>{tCommon(`language.${code}`)}</SelectItem>
+          <SelectItem key={code} value={code}>{LANGUAGE_NAMES[code]}</SelectItem>
         ))}
       </SelectContent>
     </Select>
   );
 }
-
-/**
- * The preferences a person sets about how the product reads to them: the time zone and the language. The date format
- * is the company's. No time format: nothing in the product writes a clock time yet, and a setting that is offered
- * must work.
- */
-export const PersonalPreferencesForm: React.FC = () => {
-  const queryClient = useQueryClient();
-  const t = useTranslations("firstRun");
-  const tCommon = useTranslations("common");
-  const { data, isLoading } = useUserSettings();
-
-  const [timeZone, setTimeZone] = React.useState<string | null>(null);
-  const [language, setLanguage] = React.useState<string | null>(null);
-  const [seeded, setSeeded] = React.useState(false);
-  const [saving, setSaving] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!data || seeded) return;
-    setTimeZone(data.timeZone);
-    setLanguage(toLanguage(data.language));
-    setSeeded(true);
-  }, [data, seeded]);
-
-  const save = async (event?: React.FormEvent) => {
-    event?.preventDefault();
-    setSaving(true);
-    const languageChanged = (data?.language ?? null) !== language;
-    const res = await updateUserSettingsAction({
-      timeZone: timeZone ?? undefined,
-      clearTimeZone: timeZone === null,
-      // Blank is "follow the company" on the wire (UserSettingsService).
-      ...(languageChanged ? { language: language ?? "" } : {}),
-    });
-    setSaving(false);
-
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return;
-    }
-    // A new language is a new catalogue, read on the server: the page is loaded again in it.
-    if (languageChanged) {
-      window.location.reload();
-      return;
-    }
-    // Applied at once rather than on the next full load: the person is looking at dates right now.
-    setDisplayPreferences({ timeZone });
-    await queryClient.invalidateQueries({ queryKey: USER_SETTINGS_QK });
-  };
-
-  const companyLanguage = toLanguage(data?.companyLanguage);
-
-  return (
-    <form onSubmit={save} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <RequiredLabel htmlFor="settings-timezone" required>{t("preferences.timeZone.label")}</RequiredLabel>
-        <TimeZoneSelect
-          id="settings-timezone"
-          value={timeZone}
-          onChange={setTimeZone}
-          companyTimeZone={data?.companyTimeZone}
-          disabled={isLoading}
-        />
-        <p className="text-hint text-tertiary">
-          {t("preferences.timeZone.hint")}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <RequiredLabel htmlFor="settings-language" required>{t("preferences.language.label")}</RequiredLabel>
-        <LanguageSelect
-          id="settings-language"
-          value={language}
-          onChange={setLanguage}
-          followLabel={t("preferences.language.followCompany", {
-            language: companyLanguage ? tCommon(`language.${companyLanguage}`) : "",
-          })}
-          disabled={isLoading}
-        />
-        <p className="text-hint text-tertiary">{t("preferences.language.hint")}</p>
-      </div>
-
-      <div className="flex justify-end">
-        <Button type="submit" disabled={saving || isLoading}>
-          {saving && <NodRing size="sm" label="" />}
-          {tCommon("actions.save")}
-        </Button>
-      </div>
-    </form>
-  );
-};

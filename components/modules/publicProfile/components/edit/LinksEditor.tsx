@@ -66,7 +66,7 @@ export const LinksEditor: React.FC<{
   const t = useTranslations("publicProfile");
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3 @max-[1000px]/page:grid-cols-1">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 @max-[1240px]/page:grid-cols-1">
         <LinkField
           icon={Linkedin01Icon}
           value={linkedin}

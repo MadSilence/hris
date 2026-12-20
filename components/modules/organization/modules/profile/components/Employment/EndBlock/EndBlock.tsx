@@ -66,8 +66,10 @@ export const EndBlock: React.FC<{
   onChange?: (values: EndValues) => void;
   /** Add on an empty row: the tab's Edit. */
   onAdd?: () => void;
+  /** The last day was removed: an open Edit has to take the new record as its baseline. */
+  onRemoved?: () => void;
   lastDayError?: string | null;
-}> = ({ user, firstName, values, editing, mayChange, onChange, onAdd, lastDayError }) => {
+}> = ({ user, firstName, values, editing, mayChange, onChange, onAdd, onRemoved, lastDayError }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
@@ -93,6 +95,7 @@ export const EndBlock: React.FC<{
       }
       setAsking(false);
       showSuccess(t("profile.employment.toast.lastDayRemoved"));
+      onRemoved?.();
       await invalidateEmployment(user.id);
     } finally {
       setBusy(false);

@@ -101,7 +101,7 @@ export const PublicHolidayDaysEditor: FC<Props> = ({
   return (
     <div className="space-y-2">
       {holidays.length > 0 && (
-        <table className="w-full caption-bottom table-fixed text-body">
+        <table className="w-full min-w-[704px] caption-bottom table-fixed text-body">
           {/* The caller owns the scroll container, so the header can stick to its top. */}
           <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
             <TableRow>

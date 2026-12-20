@@ -1,5 +1,5 @@
 /**
- * A module that calls React's client-only hooks is marked "use client". Without the mark it is fine while only client
+ * A module that calls React's client-only hooks, or creates a context, is marked "use client". Without the mark it is fine while only client
  * components import it, and the first server page that reaches it through a barrel answers 500 — nothing before
  * request time notices: tsc, eslint and jest all pass it.
  */
@@ -9,7 +9,7 @@ import path from "path";
 const ROOT = path.resolve(__dirname, "../..");
 const FOLDERS = ["app", "components", "lib", "hooks", "models", "api"];
 const CLIENT_HOOK =
-  /import\s*\{[^}]*\b(?:useEffect|useLayoutEffect|useState|useReducer|useRef|useSyncExternalStore)\b[^}]*\}\s*from\s*["']react["']/;
+  /import\s*\{[^}]*\b(?:useEffect|useLayoutEffect|useState|useReducer|useRef|useSyncExternalStore|createContext)\b[^}]*\}\s*from\s*["']react["']/;
 const MARKED = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*["']use client["']/;
 
 const sources = (dir: string): string[] => {
@@ -33,6 +33,7 @@ describe("client-only hooks", () => {
 
   it("can tell a marked module from an unmarked one", () => {
     expect(unmarked('import { useEffect } from "react";\n')).toBe(true);
+    expect(unmarked('import { createContext, useContext } from "react";\n')).toBe(true);
     expect(unmarked('"use client";\nimport { useEffect } from "react";\n')).toBe(false);
     expect(unmarked('import { useMemo } from "react";\n')).toBe(false);
   });

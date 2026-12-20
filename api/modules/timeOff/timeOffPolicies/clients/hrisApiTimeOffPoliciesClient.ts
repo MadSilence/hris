@@ -3,7 +3,10 @@ import type {
   CreateTimeOffPolicyRequest,
   TimeOffPolicyDTO,
   SaveTimeOffPolicyRequest,
+  TimeOffGrantChoice,
+  TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
+  TimeOffPolicyPlannedChangeDTO,
   UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { timeOffPolicyMapper } from "@/api/modules/timeOff/timeOffPolicies/mappers/";
@@ -73,9 +76,31 @@ export class HrisApiTimeOffPoliciesClient {
     );
   }
 
-  public async activate(id: string): Promise<UpdateResponse> {
+  /** What saving this body would do to requests already filed. Writes nothing. */
+  public async changeImpact(id: string, body: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyChangeImpactDTO> {
+    return hrisApiClient.post<TimeOffPolicyChangeImpactDTO>(
+      `${this.BASE_PATH}/${id}/change-impact`,
+      body as unknown as Record<string, unknown>
+    );
+  }
+
+  public async plannedChange(id: string): Promise<TimeOffPolicyPlannedChangeDTO> {
+    return hrisApiClient.get<TimeOffPolicyPlannedChangeDTO>(`${this.BASE_PATH}/${id}/planned-change`);
+  }
+
+  /** The same save on a later day, in place of the change already planned. */
+  public async planChange(id: string, startsOn: string, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
+    return hrisApiClient.put<TimeOffPolicyPlannedChangeDTO>(`${this.BASE_PATH}/${id}/planned-change`, { startsOn, change });
+  }
+
+  public async removePlannedChange(id: string): Promise<void> {
+    await hrisApiClient.delete<void>(`${this.BASE_PATH}/${id}/planned-change`);
+  }
+
+  public async activate(id: string, resume?: TimeOffGrantChoice): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/activate`
+      `${this.BASE_PATH}/${id}/activate`,
+      { resume: resume ?? null }
     );
   }
 

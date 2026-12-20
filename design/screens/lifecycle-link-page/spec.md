@@ -101,7 +101,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   Code: `components/modules/lifecycle/joiner`. Built 2026-12-16, not walked yet.
 - **Differs from the design:**
   - It holds only the joiner's own tasks due before day 1, matching the "On the link page" chip (Q-93).
-  - Pill buttons on this page only (approved, `rules/DESIGN_SYSTEM.md` § 7); the chip and the line are the tokens
+  - Pill buttons on this page only (approved); the chip and the line are the tokens
     `--link-page-bg` / `--link-page-text`.
   - No "Ask a question": comments are gone (Q-90).
   - A handbook page attached to a task opens in the page's own reader; agreeing there completes the task, it is not a

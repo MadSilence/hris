@@ -1,7 +1,7 @@
 /**
  * `next-intl` as jest sees it (mapped in `jest.config.ts`): the real ICU formatter and the real English catalogue, so a
  * missing key, a broken plural or a forgotten argument fails the test as it would the page — but with no provider to
- * wrap. A test that wants another language wraps its render in `withTestLocale("ru", () => …)`.
+ * wrap. A test that wants another language wraps its render in `withTestLocale("en-XA", () => …)`.
  */
 import * as React from "react";
 import { createTranslator } from "use-intl/core";

@@ -1,20 +1,18 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { ActionResult } from "@/lib/errors/withActionError";
-import type { CreateDelegationRequest, DelegationsDTO } from "@/api/modules/delegations/dto";
-import { createDelegationAction, deleteDelegationAction } from "@/components/modules/delegations/actions";
+import type { DelegationsDTO, PersonDelegateDTO } from "@/api/modules/delegations/dto";
 
 export const DELEGATIONS_QK = ["MY_DELEGATIONS"] as const;
 
-/** The reader's own approval delegations, and the ones made to them. */
-export const useDelegations = () => {
+/** Who decides for the reader while they are on leave, and whose decisions come to the reader. */
+export const useDelegations = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<DelegationsDTO>({
     queryKey: DELEGATIONS_QK,
     queryFn: () => internalApiClient.get<DelegationsDTO>("/me/delegations"),
+    enabled,
   });
 };
 
@@ -23,25 +21,14 @@ export const useInvalidateDelegations = () => {
   return () => queryClient.invalidateQueries({ queryKey: DELEGATIONS_QK });
 };
 
-/** An ERROR envelope becomes a rejected mutation, which is what react-query needs. */
-const unwrap = <T,>(result: ActionResult<T>, fallback: string): ActionResult<T> => {
-  if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage || fallback);
-  return result;
-};
+export const personDelegateQK = (userId: string) => ["PERSON_DELEGATE", userId] as const;
 
-export const useCreateDelegation = () => {
-  const invalidate = useInvalidateDelegations();
-  return useMutation({
-    mutationFn: async (payload: CreateDelegationRequest) =>
-      unwrap(await createDelegationAction(payload), "The delegation could not be saved."),
-    onSuccess: () => void invalidate(),
-  });
-};
-
-export const useDeleteDelegation = () => {
-  const invalidate = useInvalidateDelegations();
-  return useMutation({
-    mutationFn: async (id: string) => unwrap(await deleteDelegationAction(id), "The delegation could not be removed."),
-    onSuccess: () => void invalidate(),
+/** Another person's delegate, for the Admin's dialog on their profile. */
+export const usePersonDelegate = (userId: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<PersonDelegateDTO>({
+    queryKey: personDelegateQK(userId),
+    queryFn: () => internalApiClient.get<PersonDelegateDTO>(`/users/${userId}/approval-delegate`),
+    enabled,
   });
 };

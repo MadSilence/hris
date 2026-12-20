@@ -189,20 +189,20 @@ export async function archiveOfficeAction(input: ArchiveOfficeActionInput): Prom
 
 # Words on a screen (i18n)
 
-Every user-visible string comes from a catalogue — `messages/<locale>/<area>.json`, English the source,
-Russian beside it (`(claude)/technical_documentation/I18N.md`):
+Every user-visible string comes from a catalogue — `messages/<locale>/<area>.json`, English the source and, for
+now, the only one (`(claude)/technical_documentation/I18N.md`):
 
 - **No word in a component.** `useTranslations("area")` in a client component, `await getTranslations("area")`
   in a server one; config arrays and schemas hold keys or take `t`. Keys are typed — an unknown key fails `tsc`.
-- **ICU only**: named arguments, `{count, plural, …}` for every count (Russian has four forms), `t.rich` for
+- **ICU only**: named arguments, `{count, plural, …}` for every count (the Slavic languages on the list have four forms), `t.rich` for
   bold and links. Never glue a sentence from pieces.
-- **A new key goes into `en` and `ru` together.** `test/catalogues.test.ts` parses every message and compares
+- **A new key goes into `en`, and into every translation that exists.** `test/catalogues.test.ts` parses every message and compares
   the arguments; `test/i18nLiterals/` is the ratchet — a file may not gain literal text, and
   `npm run i18n:baseline` tightens it after extraction.
 - **Dates and numbers** go through `lib/date.ts`, never through a message — during render through the page's language:
   `useDateFormatter()` / `useDisplayLocale()` in a client component, `language: languageOf(await getLocale())` in a
   server one. The bare `formatDisplayDate` / `displayLocale()` guess the language from the browser and are for event
-  handlers only: on the server they write English into a Russian page.
+  handlers only: on the server they write English into a page in another language.
 - **Company content is never translated** — a policy's name is data. Tests read English through the real
   catalogue (`test/nextIntl.tsx`); no provider needed. The pseudo-locale is the cookie `hris_pseudo_locale=1`.
 

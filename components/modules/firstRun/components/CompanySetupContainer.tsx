@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { DEFAULT_LOCALE, OFFERED_LANGUAGES, languageOf, languagesOffered, type Language } from "@/i18n/locales";
+import { LANGUAGE_NAMES, languageOf, languagesOffered, type Language } from "@/i18n/locales";
 
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
@@ -89,11 +89,9 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   // Nothing chosen until the owner chooses: which of the two is theirs is the question this step asks.
   const [dataset, setDataset] = React.useState<CompanySetupDataset | null>(null);
   const [people, setPeople] = React.useState<number>(PEOPLE_STOPS[0]);
-  // The language this screen is already in — the browser's, on a company with no answer yet.
+  // A new company starts in the language this screen is already in.
   const locale = useLocale();
-  // A new company starts in a language we offer, even when the browser's own is one we only keep in the code.
-  const [language, setLanguage] = React.useState<Language>(
-    OFFERED_LANGUAGES.includes(languageOf(locale)) ? languageOf(locale) : DEFAULT_LOCALE);
+  const [language, setLanguage] = React.useState<Language>(languageOf(locale));
   const [errors, setErrors] = React.useState<Errors>({});
   const [submitting, setSubmitting] = React.useState(false);
 
@@ -290,7 +288,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
               <SelectContent>
                 {languagesOffered(language).map((code) => (
                   <SelectItem key={code} value={code}>
-                    {tCommon(`language.${code}`)}
+                    {LANGUAGE_NAMES[code]}
                   </SelectItem>
                 ))}
               </SelectContent>

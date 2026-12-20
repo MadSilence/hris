@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # Automations — two new steps: Send for signature, Split by a condition
 
-Approved by Ulia on 2026-11-18. Reference screens are in `hris/design/handoffs/2026-11-18-fixes-automations/new-screens/`, in three sizes, as everywhere in this package:
+Approved by Ulia on 2026-11-18. Its reference screens (in git's history, as every built screen's working files):
 `<screen>@1710.html` (MacBook Air 15, main), `@1470.html` (MacBook Air 13), `@1440.html` (as drawn), each with a PNG.
 In the 1710 and 1470 files the canvas keeps its 1440 positions; the dashed line still runs to the window (C1b in `FIXES-automations.md`).
 

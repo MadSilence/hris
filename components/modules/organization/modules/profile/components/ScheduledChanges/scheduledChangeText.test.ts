@@ -74,11 +74,11 @@ describe("pendingSteps", () => {
   it("names a status by its word", () => {
     const steps = pendingSteps(
       tCommon,
-      [change({ kind: "TERMINATION", fieldId: "sys:status", value: { id: "ARCHIVED", name: null } })],
+      [change({ kind: "EMPLOYMENT_START", fieldId: "sys:status", value: { id: "ACTIVE", name: null } })],
       "sys:status",
-      [{ id: "ACTIVE", name: "Active" }],
+      [{ id: "PROSPECTIVE", name: "Joining" }],
     );
-    expect(steps).toEqual([{ date: "2026-12-01", label: "Inactive" }]);
+    expect(steps).toEqual([{ date: "2026-12-01", label: "Active" }]);
   });
 });
 

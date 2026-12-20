@@ -9,6 +9,7 @@ import { useTimeOffAssignmentImpact } from "@/components/modules/settings/module
 type Props = {
   policyId: string;
   userIds: string[];
+  effectiveFrom?: string;
 };
 
 const NAMES_SHOWN = 5;
@@ -29,9 +30,9 @@ const names = (
  * Before a policy is assigned by hand: who it cannot work for (an approval chain that resolves to nobody).
  * Submission refuses such requests too; this warns the administrator before the employee finds out.
  */
-export const PolicyAssignmentWarning: React.FC<Props> = ({ policyId, userIds }) => {
+export const PolicyAssignmentWarning: React.FC<Props> = ({ policyId, userIds, effectiveFrom }) => {
   const t = useTranslations("timeOff");
-  const { data: impact } = useTimeOffAssignmentImpact({ policyId, userIds });
+  const { data: impact } = useTimeOffAssignmentImpact({ policyId, userIds, effectiveFrom });
   if (!impact) return null;
 
   const noApprover = impact.withoutApprover;

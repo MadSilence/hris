@@ -30,7 +30,7 @@ describe("public holiday drift actions", () => {
       applied: 1,
       skipped: [],
       recalculatedRequests: 0,
-      requestsLeftUnchanged: 0,
+      releasedRequests: 0,
     };
     jest.mocked(hrisPublicHolidayCalendarsService.applyDrift).mockResolvedValue(data);
 

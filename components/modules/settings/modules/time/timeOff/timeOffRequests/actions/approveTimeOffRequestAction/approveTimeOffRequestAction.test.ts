@@ -18,9 +18,9 @@ describe("approveTimeOffRequestAction", () => {
     const response = { id: "request-id" };
     jest.mocked(hrisTimeOffRequestsService.approve).mockResolvedValue(response);
 
-    const result = await approveTimeOffRequestAction({ requestId: "request-id" });
+    const result = await approveTimeOffRequestAction({ requestId: "request-id", version: 3, acceptShortBalance: true });
 
-    expect(hrisTimeOffRequestsService.approve).toHaveBeenCalledWith("request-id");
+    expect(hrisTimeOffRequestsService.approve).toHaveBeenCalledWith("request-id", { version: 3, acceptShortBalance: true });
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
 

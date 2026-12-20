@@ -1,5 +1,6 @@
 import { hrisApiTimeOffRequestsClient } from "@/api/modules/timeOff/timeOffRequests/clients";
 import type {
+  ApproveTimeOffRequestRequest,
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
   CreateTimeOffRequestResponse,
@@ -82,8 +83,8 @@ export class HrisTimeOffRequestsService {
     return hrisApiTimeOffRequestsClient.declineCancellation(id);
   }
 
-  public async approve(id: string): Promise<UpdateResponse> {
-    return hrisApiTimeOffRequestsClient.approve(id);
+  public async approve(id: string, body?: ApproveTimeOffRequestRequest): Promise<UpdateResponse> {
+    return hrisApiTimeOffRequestsClient.approve(id, body);
   }
 
   public async reject(
@@ -98,9 +99,10 @@ export class HrisTimeOffRequestsService {
     id: string,
     decision: "APPROVE" | "REJECT",
     comment?: string,
+    notifyApprovers?: boolean,
   ): Promise<UpdateResponse> {
     return decision === "APPROVE"
-      ? hrisApiTimeOffRequestsClient.approveAnyway(id)
+      ? hrisApiTimeOffRequestsClient.approveAnyway(id, notifyApprovers)
       : hrisApiTimeOffRequestsClient.rejectAnyway(id, comment ? { comment } : {});
   }
 }

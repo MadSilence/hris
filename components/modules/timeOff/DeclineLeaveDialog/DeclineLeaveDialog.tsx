@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
+import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -60,7 +61,7 @@ export const DeclineLeaveDialog: React.FC<{
   }, [target?.requestId]);
 
   const decline = async () => {
-    if (!target) return;
+    if (!target || pending) return;
     setError(null);
     try {
       const text = comment.trim();
@@ -103,32 +104,41 @@ export const DeclineLeaveDialog: React.FC<{
           ) : null}
         </DialogHeader>
 
-        <div>
-          <Label htmlFor={commentId} className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-            {t("decline.comment")}<OptionalMark />
-          </Label>
-          <Textarea
-            id={commentId}
-            autoFocus
-            className="min-h-14"
-            rows={2}
-            placeholder={name ? t("decline.placeholder", { name }) : t("decline.placeholderPlain")}
-            value={comment}
-            onChange={(e) => setComment(e.currentTarget.value)}
-            disabled={pending}
-          />
-        </div>
+        <form noValidate className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void decline(); }}>
+          <div>
+            <Label htmlFor={commentId} className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
+              {t("decline.comment")}<OptionalMark />
+            </Label>
+            <Textarea
+              maxLength={LEAVE_TEXT_MAX}
+              id={commentId}
+              autoFocus
+              className="min-h-14"
+              rows={2}
+              placeholder={name ? t("decline.placeholder", { name }) : t("decline.placeholderPlain")}
+              value={comment}
+              onChange={(e) => setComment(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                // Enter alone is a new line in the comment.
+                if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;
+                e.preventDefault();
+                void decline();
+              }}
+              disabled={pending}
+            />
+          </div>
 
-        <FormError message={error} />
+          <FormError message={error} />
 
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
-            {tCommon("actions.cancel")}
-          </Button>
-          <Button type="button" variant="destructive-confirm" loading={pending} onClick={() => void decline()}>
-            {t("full.decline")}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
+              {tCommon("actions.cancel")}
+            </Button>
+            <Button type="submit" variant="destructive-confirm" loading={pending}>
+              {t("full.decline")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

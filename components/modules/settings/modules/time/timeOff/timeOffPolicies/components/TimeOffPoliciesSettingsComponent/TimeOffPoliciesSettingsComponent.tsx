@@ -6,8 +6,11 @@ import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Download01
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
+import { useCanAccess } from "@/components/auth/useAccess";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
   TableBody,
@@ -25,6 +28,15 @@ import { TimeOffPoliciesSettingsSkeleton } from "../TimeOffPoliciesSettingsSkele
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { TimeOffPolicy } from "@/models/timeOff";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
+
+/** Policy, Unit, Pay type, Status, ⋯. */
+const COLUMNS: TableColumn[] = [
+  { cap: 420, least: 220, guess: 300 },
+  { cap: 140, least: 90, guess: 110 },
+  { cap: 140, least: 90, guess: 110 },
+  { cap: 140, least: 104, guess: 110 },
+  48,
+];
 
 type Props = {
   policies: TimeOffPolicy[];
@@ -67,6 +79,9 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
 }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  // UX only, the rights the endpoints ask for: every write on a policy MANAGE, the export EDIT.
+  const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
+  const canExport = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -108,11 +123,13 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
 
   const hasPolicies = policies.length > 0;
 
-  const addPolicyButton = (
+  const addPolicyButton = canManage ? (
     <Button glyph="add" type="button" onClick={onCreateAction}>
       {t("policies.list.add")}
     </Button>
-  );
+  ) : null;
+
+  const fit = useFittedTable(COLUMNS, policies, [filtered, isLoading]);
 
   return (
     <div className="flex h-(--page-fill-height) flex-col overflow-hidden">
@@ -135,7 +152,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
           className="py-5"
           search={{ searchIn: "policies", value: query, onChange: setQuery }}
           archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
-          secondary={
+          secondary={canExport ? (
             <Button type="button"
               size="icon"
               variant="secondary"
@@ -144,7 +161,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
             >
               <Icon icon={Download01Icon} size="sm" />
             </Button>
-          }
+          ) : null}
           primary={addPolicyButton}
         />
       </div>
@@ -155,20 +172,19 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
             scene="time-off"
             title={t("policies.list.emptyTitle")}
             description={t("policies.list.emptyDescription")}
-            onCreate={onCreateAction}
+            onCreate={canManage ? onCreateAction : undefined}
             createLabel={t("policies.list.add")}
             className="min-h-72 flex-1"
           />
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            <table className="w-full caption-bottom text-body table-fixed">
-              <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
+          <DataTable {...fittedFrame(fit)} scroll="both" frameClassName="min-h-0 flex-1">
+              <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-page">
                 <TableRow>
-                  <TableHead className="pl-4">{t("policies.list.colPolicy")}</TableHead>
-                  <TableHead>{t("policies.list.colUnit")}</TableHead>
-                  <TableHead>{t("policies.list.colPayType")}</TableHead>
-                  <TableHead>{t("policies.list.colStatus")}</TableHead>
-                  <TableHead className="w-12" />
+                  <TableHead className="pl-4" style={fit.head(0)} {...stickyColumn("name")}>{t("policies.list.colPolicy")}</TableHead>
+                  <TableHead style={fit.head(1)}>{t("policies.list.colUnit")}</TableHead>
+                  <TableHead style={fit.head(2)}>{t("policies.list.colPayType")}</TableHead>
+                  <TableHead style={fit.head(3)}>{t("policies.list.colStatus")}</TableHead>
+                  <TableHead style={fit.head(4)} />
                 </TableRow>
               </TableHeader>
 
@@ -185,7 +201,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                         title={t("policies.list.emptyTitle")}
                         description={t("policies.list.emptyDescription")}
                         archivedDescription={t("policies.list.archivedDescription")}
-                        onCreate={onCreateAction}
+                        onCreate={canManage ? onCreateAction : undefined}
                         createLabel={t("policies.list.add")}
                       />
                     </TableCell>
@@ -199,8 +215,8 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                         className="group border-divider cursor-pointer hover:bg-subtle [&_td]:py-2"
                         onClick={() => onOpenAction(policy)}
                       >
-                        <TableCell className="py-3 pl-4">
-                          <span className="font-medium text-primary">{policy.name}</span>
+                        <TableCell className="py-3 pl-4" {...stickyColumn("name")}>
+                          <TruncatedText className="block font-medium text-primary" text={policy.name} />
                         </TableCell>
                         <TableCell className="text-tertiary">
                           {policy.unit === "DAYS" ? t("policies.overview.days") : t("policies.overview.hours")}
@@ -221,14 +237,16 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                                 {tCommon("actions.open")}
                               </RowAction>
 
-                              <RowAction
-                                icon={<Icon icon={Copy01Icon} size="sm" />}
-                                onClick={() => onDuplicateAction(policy)}
-                              >
-                                {tCommon("actions.duplicate")}
-                              </RowAction>
+                              {canManage && (
+                                <RowAction
+                                  icon={<Icon icon={Copy01Icon} size="sm" />}
+                                  onClick={() => onDuplicateAction(policy)}
+                                >
+                                  {tCommon("actions.duplicate")}
+                                </RowAction>
+                              )}
 
-                              {policy.status === TimeOffPolicyStatus.Draft && (
+                              {canManage && policy.status === TimeOffPolicyStatus.Draft && (
                                 <RowAction
                                   icon={<Icon icon={PlayIcon} size="sm" />}
                                   onClick={() => onActivateAction(policy)}
@@ -237,7 +255,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                                 </RowAction>
                               )}
 
-                              {policy.status === TimeOffPolicyStatus.Active && (
+                              {canManage && policy.status === TimeOffPolicyStatus.Active && (
                                 <RowAction
                                   icon={<Icon icon={Archive02Icon} size="sm" />}
                                   onClick={() => onArchiveAction(policy)}
@@ -247,7 +265,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                               )}
 
                               {/* Restores as a draft, not active: restoring and resuming accrual stay two decisions. */}
-                              {policy.status === TimeOffPolicyStatus.Archived && (
+                              {canManage && policy.status === TimeOffPolicyStatus.Archived && (
                                 <RowAction
                                   icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />}
                                   onClick={() => onUnarchiveAction(policy)}
@@ -256,7 +274,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                                 </RowAction>
                               )}
 
-                              {policy.status === TimeOffPolicyStatus.Draft && (
+                              {canManage && policy.status === TimeOffPolicyStatus.Draft && (
                                 <RowActionDestructive
                                   icon={<Icon icon={Delete02Icon} size="sm" />}
                                   onClick={() => onDeleteAction(policy)}
@@ -272,8 +290,7 @@ export const TimeOffPoliciesSettingsComponent: FC<Props> = ({
                   })
                 )}
               </TableBody>
-            </table>
-          </div>
+            </DataTable>
         )}
       </div>
 

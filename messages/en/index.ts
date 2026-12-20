@@ -1,7 +1,7 @@
 /**
  * The English catalogue — the source of every key.
  *
- * One file per area; a new file is registered here and in `messages/ru/index.ts`. Its shape is the type of
+ * One file per area; a new file is registered here and in every translation's `index.ts`. Its shape is the type of
  * every key in the application (`global.d.ts`), so a key that is not here does not compile.
  */
 import common from "./common.json";
@@ -44,6 +44,7 @@ import assistant from "./assistant.json";
 import reports from "./reports.json";
 import reportEditor from "./reportEditor.json";
 import joiner from "./joiner.json";
+import preferences from "./preferences.json";
 
 const en = {
   common,
@@ -86,6 +87,7 @@ const en = {
   reports,
   reportEditor,
   joiner,
+  preferences,
 };
 
 export default en;

@@ -64,4 +64,4 @@ An archived form cannot be picked in "Send a form" (`forms-send` P1), in a Lifec
 None. The "Archived" chip follows Agents & flows as drawn (AF-18, AF-19); `2-fixes` AR-3 makes it the same on every page.
 
 ## Built
-Built 15 Dec, not yet seen live. The archive is a flat A–Z grid without category headings; the chip sits at the right of the category chips row. Unarchive shows a toast "Form unarchived".
+Built 15 Dec, walked in the app. The archive is a flat A–Z grid without category headings; the chip sits at the right of the category chips row. Unarchive shows a toast "Form unarchived".

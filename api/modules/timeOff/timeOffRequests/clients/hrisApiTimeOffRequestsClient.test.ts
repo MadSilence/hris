@@ -115,10 +115,11 @@ describe("HrisApiTimeOffRequestsClient", () => {
 
     jest.mocked(hrisApiClient.post).mockResolvedValue(response);
 
-    const result = await hrisApiTimeOffRequestsClient.approve("request-id");
+    const result = await hrisApiTimeOffRequestsClient.approve("request-id", { version: 3, acceptShortBalance: true });
 
     expect(hrisApiClient.post).toHaveBeenCalledWith(
-      "/time-off/requests/request-id/approve"
+      "/time-off/requests/request-id/approve",
+      { version: 3, acceptShortBalance: true }
     );
     expect(result).toEqual(response);
   });

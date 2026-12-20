@@ -46,6 +46,15 @@ describe("DeclineLeaveDialog", () => {
     await waitFor(() => expect(mockReject).toHaveBeenCalledWith({ requestId: "r1", comment: "Release week" }));
   });
 
+  it("declines on Ctrl and Enter in the comment, where Enter alone is a new line", async () => {
+    render(<DeclineLeaveDialog target={target} onClose={jest.fn()} />);
+    const comment = screen.getByLabelText(/Comment/);
+    fireEvent.keyDown(comment, { key: "Enter" });
+    expect(mockReject).not.toHaveBeenCalled();
+    fireEvent.keyDown(comment, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(mockReject).toHaveBeenCalledTimes(1));
+  });
+
   it("stays open with the refusal", async () => {
     mockReject.mockRejectedValue(new Error("Already decided"));
     const onClose = jest.fn();

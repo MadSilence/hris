@@ -8,11 +8,14 @@ import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { AssignGrantField } from "../GrantChoiceField";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { useCanAccess } from "@/components/auth/useAccess";
 
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
 import { useEndTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useEndTimeOffPolicyAssignment";
@@ -78,7 +81,10 @@ function AssignmentRow({
 
 export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchived }) => {
   const t = useTranslations("timeOff");
+  // UX only: assigning and ending ask for EDIT, not the policy's own MANAGE.
+  const canAssign = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT") && !isArchived;
   const [assignOpen, setAssignOpen] = useState(false);
+  const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
   /** The assignment whose ending is being confirmed. */
   const [ending, setEnding] = useState<TimeOffPolicyAssignment | null>(null);
   const [showEnded, setShowEnded] = useState(false);
@@ -132,6 +138,11 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
     />
   );
 
+  const openAssign = () => {
+    setGrant(null);
+    setAssignOpen(true);
+  };
+
   const assignModal = (
     <AssignPeopleModal
       isOpen={assignOpen}
@@ -143,13 +154,19 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
       semantics="add"
       temporal
       invalidateKeys={[getTimeOffPolicyAssignmentsQueryKey(policyId)]}
-      renderSelectionWarning={(userIds) => <PolicyAssignmentWarning policyId={policyId} userIds={userIds} />}
+      renderSelectionWarning={(userIds, effectiveFrom) => (
+        <>
+          <AssignGrantField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
+          <PolicyAssignmentWarning policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} />
+        </>
+      )}
+      requestExtras={{ firstPeriodGrant: grant }}
       currentHolderIds={active.map((a) => a.userId)}
     />
   );
 
-  const assignButton = !isArchived && (
-    <Button type="button" size="sm" className="gap-1.5" onClick={() => setAssignOpen(true)}>
+  const assignButton = canAssign && (
+    <Button type="button" size="sm" className="gap-1.5" onClick={openAssign}>
       <Icon icon={UserAdd01Icon} size="sm" />
       {t("policies.assignments.assign")}
     </Button>
@@ -246,7 +263,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
                 key={assignment.id}
                 assignment={assignment}
                 onEnd={askEnd}
-                disabled={isArchived || assignment.status !== TimeOffPolicyAssignmentStatus.Active}
+                disabled={!canAssign || assignment.status !== TimeOffPolicyAssignmentStatus.Active}
               />
             ))}
           </div>

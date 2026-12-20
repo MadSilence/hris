@@ -44,7 +44,7 @@ describe("DecideAnywayControls", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "APPROVE" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "APPROVE", notifyApprovers: false }));
     await waitFor(() => expect(onDecided).toHaveBeenCalled());
     expect(showSuccess).toHaveBeenCalledWith("Time off approved");
   });

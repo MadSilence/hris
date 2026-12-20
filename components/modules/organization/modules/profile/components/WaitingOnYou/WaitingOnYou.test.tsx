@@ -9,6 +9,12 @@ jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({
   useInvalidateLeaveAnswer: () => invalidateLeave,
 }));
 
+let mockShort = false;
+jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
+  ...jest.requireActual("@/components/modules/timeOff/lib/requestQuery"),
+  useLeaveRequestContext: () => ({ data: { shortBalance: mockShort } }),
+}));
+
 const request = (id: string, createdAt: string) => ({
   id,
   userId: "anna",
@@ -17,6 +23,7 @@ const request = (id: string, createdAt: string) => ({
   startDate: "2026-11-23",
   endDate: "2026-11-24",
   requestedAmount: 2,
+  version: 4,
   createdAt,
 });
 
@@ -42,9 +49,12 @@ const pendingHold = () => {
 /** The decision bar and Approve held on the server with Undo. */
 describe("WaitingOnYou", () => {
   beforeEach(() => {
+    jest.useFakeTimers({ now: new Date("2026-11-10T10:00:00"), advanceTimers: true });
     jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
     window.sessionStorage.clear();
+    mockShort = false;
   });
+  afterEach(() => jest.useRealTimers());
 
   it("counts what waits and shows the oldest in one strip; Not now brings up the next", async () => {
     const user = userEvent.setup();
@@ -57,6 +67,12 @@ describe("WaitingOnYou", () => {
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
   });
 
+  it("says Overdue once the first day has come", () => {
+    jest.setSystemTime(new Date("2026-11-23T10:00:00"));
+    renderBar();
+    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/^Time off · Overdue · Anna asked for/);
+  });
+
   it("holds an approval on the server: the strip goes at once, and nothing is kept back on the page", async () => {
     const user = userEvent.setup();
     const answer = pendingHold();
@@ -67,6 +83,7 @@ describe("WaitingOnYou", () => {
     expect(holdWithUndo).toHaveBeenCalledWith({
       kind: "TIME_OFF_APPROVE",
       targetId: "r1",
+      payload: { version: 4, acceptShortBalance: false },
       // Not "Anna's off …": an approval may be one step of a chain.
       message: "Time off approved",
       invalidate: invalidateLeave,
@@ -75,6 +92,16 @@ describe("WaitingOnYou", () => {
     await answer(true);
     unmount();
     expect(holdWithUndo).toHaveBeenCalledTimes(1);
+  });
+
+  it("says Approve anyway, and means it, when the balance is short", async () => {
+    mockShort = true;
+    const user = userEvent.setup();
+    renderBar();
+    await user.click(screen.getByRole("button", { name: "Approve anyway" }));
+    expect(holdWithUndo).toHaveBeenCalledWith(
+      expect.objectContaining({ payload: { version: 4, acceptShortBalance: true } }),
+    );
   });
 
   it("brings the strip back when the hold is refused", async () => {

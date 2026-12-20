@@ -110,7 +110,7 @@ export function EditTeamModal({ open, onClose, team, parentOptions }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
+        <DialogContent aria-describedby={undefined} onKeyDown={handleKeyDown} className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t("edit.title", { name: team.name })}</DialogTitle>
           </DialogHeader>

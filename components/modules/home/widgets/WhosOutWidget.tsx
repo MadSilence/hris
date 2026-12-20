@@ -91,6 +91,10 @@ const typeOf = (person: WhosOutPerson, away: string) => person.policyName ?? per
 export const rowHalf = (person: Pick<WhosOutPerson, "startDate" | "endDate" | "startPart" | "endPart">) =>
   person.startDate === person.endDate ? halfOf(person.startPart) ?? halfOf(person.endPart) : undefined;
 
+/** One leave's key: a person may have two leaves starting on one day, a waiting one over an approved one. */
+export const leaveKey = (person: WhosOutPerson): string =>
+  person.requestId ?? [person.userId, person.startDate, person.endDate, person.startPart, person.status].join("-");
+
 /** The row as a span, with its halves, for the dates written beside it. */
 const rowSpan = (person: WhosOutPerson) => ({
   start: person.startDate,
@@ -207,7 +211,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
               <span className="flex -space-x-2">
                 {outToday.slice(0, 3).map((p) => {
                   const name = fullName(p) || t("card.unnamed");
-                  return <PersonFace key={`${p.userId}-${p.startDate}`} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
+                  return <PersonFace key={leaveKey(p)} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
                 })}
               </span>
             )
@@ -229,7 +233,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
               {people.map((p) => {
                 const name = fullName(p) || t("card.unnamed");
                 return (
-                  <li key={`${p.userId}-${p.startDate}`}>
+                  <li key={leaveKey(p)}>
                     <Link
                       href={calendarPersonHref(p.userId)}
                       tabIndex={preview ? -1 : undefined}
@@ -284,14 +288,14 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
         <WidgetScroll>
           <ul className="flex flex-col gap-2">
             {lanes.map((row) => (
-              <li key={row.map(({ p }) => `${p.userId}-${p.startDate}`).join("|")} className="grid grid-cols-5 gap-1">
+              <li key={row.map(({ p }) => leaveKey(p)).join("|")} className="grid grid-cols-5 gap-1">
                 {row.map(({ p, first, last: lastIndex, runsOff }) => {
               const name = fullName(p) || t("card.unnamed");
               const color = leaveClasses(p.policyColor);
               const pending = PENDING.has(p.status);
               const oneDay = first === lastIndex && !runsOff;
               return (
-                  <Tooltip key={`${p.userId}-${p.startDate}`}>
+                  <Tooltip key={leaveKey(p)}>
                     <TooltipTrigger asChild>
                       <Link
                         href={calendarPersonHref(p.userId)}
@@ -341,7 +345,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                 {upcoming.map((p) => {
                   const name = fullName(p) || t("card.unnamed");
                   return (
-                    <li key={`${p.userId}-${p.startDate}`}>
+                    <li key={leaveKey(p)}>
                       {/* A person opens the calendar on them, not their profile. */}
                       <Link
                         href={calendarPersonHref(p.userId)}

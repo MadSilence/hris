@@ -3,6 +3,8 @@
 // `/<base>/{id}/assignments/*` API per domain, so these shapes are domain-agnostic.
 // Do not use the internal `/assignments/*` endpoints — they carry a different gate.
 
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
+
 export const ASSIGNMENT_TARGET_TYPES = ["USER", "DEPARTMENT", "TEAM", "COMPANY"] as const;
 
 export type AssignmentTargetType = (typeof ASSIGNMENT_TARGET_TYPES)[number];
@@ -20,6 +22,8 @@ export type AssignmentRequest = {
   targetPayload: AssignmentTargetPayload;
   effectiveFrom?: string | null;
   effectiveTo?: string | null;
+  /** A time-off policy only: what people get for a period already running; absent is the policy's own setting. */
+  firstPeriodGrant?: TimeOffGrantChoice | null;
 };
 
 export type AssignmentSkipReason =
@@ -37,7 +41,9 @@ export type AssignmentSkipReason =
   /** A time-off policy that is still a draft. */
   | "POLICY_DRAFT"
   /** An anniversary time-off policy, for someone with no hire date. */
-  | "NO_HIRE_DATE";
+  | "NO_HIRE_DATE"
+  /** The person is outside what the one assigning may manage. */
+  | "OUT_OF_SCOPE";
 
 /** Whose decision an assignment record is: a person's, or a live rule's. */
 export type AssignmentOrigin = "HAND" | "RULE";

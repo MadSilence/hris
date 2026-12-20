@@ -25,7 +25,7 @@ Tasks page, the Overdue · Today · Tomorrow · This week columns.
 ## Layout and values
 Every element of every frame is measured: position, size, font, colour with its token, background, border, radius, padding, gap, shadow, icon name.
 
-- `C1-1-ColumnFade` — picture `images/C1-1-ColumnFade.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/tasks-column-fade/C1-1-ColumnFade@2x.png`), page `export/C1-1-ColumnFade.html`, values `measurements/C1-1-ColumnFade.md`.
+- `C1-1-ColumnFade` — picture `images/C1-1-ColumnFade.png`.
 
 The measurements win over the picture; this spec wins over the export.
 

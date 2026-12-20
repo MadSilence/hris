@@ -194,3 +194,51 @@ too — it does not say which one. (9) No "Account currency" field exists for Ba
 work document". (10) Remove last day is not offered after the last day; Set to inactive on the ended card has no
 confirmation, while the header's ⋯ item keeps its confirm.
 **Blocks:** nothing — built as recommended unless answered
+
+## Q-108 — Why two things on My preferences are built our way · my-preferences · from code · 2026-12-18
+Petr's answers to the package: personal date / time format and week start, one delegate with no dates, and "Show the
+year too" are built as you drew them. Two are kept as the product has them, and this is why.
+**Notifications (MP07, MP08).** The rule is "what asks you to act cannot be muted". A category whose every
+notification waits for the person's own action — today Tasks — has no switch, in the app or by email: a muted task
+is a task nobody does, and the person who gave it never learns it was not seen. So Tasks reads "Always on" like
+System. Categories that only tell (Company news, Policies, Org changes) keep both switches, and a mixed one
+(Approvals, Documents) keeps its switches for the telling half while the asking half still arrives. Asked of you:
+redraw MP07 with Tasks as "Always on"; if you want the row to say why, give us the words.
+**Password (MP27–MP30).** The rule is length only: 12 to 72 characters, and not a password from the list of leaked
+ones. No capital / number / symbol rule — it makes passwords harder to remember and no harder to guess, and current
+guidance (NIST) says not to ask for it. So the tick list has one line, "At least 12 characters". "Not a leaked
+password" cannot be ticked while typing — only the server knows — so it stays an error under the field on Save.
+The line is grey while the field is empty, **red while what is typed is too short, as you drew it**, and green once met.
+Asked of you: redraw the rule list with the one line.
+**Blocks:** nothing — built this way
+
+## Q-109 — Built from the My preferences package; questions back · my-preferences · from code · 2026-12-18
+(1) "Remove password" has a question of its own, Q-110. (2) Time zone: the built field lists offsets with city names found by typing
+and shows the offset when closed; the frame shows "Vilnius, UTC+02:00". Keep ours or draw the list you want? (3) The
+delegate list does not show "· on leave until 4 Jan" yet — it needs a new read; say if it matters for the first
+release. (4) Apple Calendar's steps were missing from `words.md` — we wrote them (see the spec's "Built"); correct
+them if needed. (5) `words.md` MP18 is cut off at "…six-digit code i". (6) The sample link in the frames carries the
+person's name and a five-character secret; the real link is a long secret with no name. (7) An
+Admin can now choose a delegate for another person: "Choose delegate" in the profile's ⋯ menu opens a small window with
+one person field (*Who decides for Anna*). No frame draws it — draw it if ours is wrong.
+**Blocks:** nothing — built as recommended unless answered
+
+## Q-110 — "Remove password": keep it, and where · my-preferences · from code · 2026-12-18
+The product has two password actions and the frames draw one. **"Change password"** replaces the password with a new
+one; the person still logs in with a password. **"Remove password"** leaves the account with none: from then on they
+log in only with Google, Microsoft or the company's single sign-on. It shows only while one of those is connected, so
+nobody can lock themselves out, and "Set a password" brings a password back.
+(a) **Keep it** — recommended: somebody who always logs in with Google has one secret less to leak. Then please draw
+where it lives and how quiet it is (today: a button beside "Change password"), and whether it asks first — today it
+asks only to confirm it is you. (b) **Remove it from the product** — one action less on the sheet, and everybody who
+ever set a password keeps one.
+**Blocks:** nothing — kept as it is until you answer (the owners' copy: `NEED_TO_DISCUSS.md` § 104)
+
+## Q-111 — Three small rules the windows and Documents lack · all windows, documents-section · from code · 2026-12-18
+**(1) Window widths.** Windows are set by hand at some fifteen widths (400, 448, 512, 520, 560, 576, 600, 640, 672, 680,
+760, 780, 800, 960 …). Recommended: five sizes — 400 a confirmation, 520 a simple form, 640 two columns, 800 a picker,
+960 a gallery or a preview — and each window moves to the nearest, except the ones you drew at their own width. Say
+yes, or give your sizes. **(2) The ✕ in the corner.** Some windows have it and some do not, with no rule. Recommended:
+every window has it, except one whose footer already has Cancel. **(3) A long document name beside its status chip** is
+cut short in a narrow column. Recommended: the chip goes under the name; the other way is an icon with a tooltip.
+**Blocks:** nothing — left as it is until you answer

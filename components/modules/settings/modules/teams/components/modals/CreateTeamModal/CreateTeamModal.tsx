@@ -88,7 +88,7 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent onKeyDown={handleKeyDown}>
+        <DialogContent aria-describedby={undefined} onKeyDown={handleKeyDown}>
           <DialogHeader><DialogTitle>{t("create.title")}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">

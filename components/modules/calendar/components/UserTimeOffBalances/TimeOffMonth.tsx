@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, ReactNode, useEffect, useMemo, useState } from "react";
+import { FC, KeyboardEvent, PointerEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -8,14 +8,17 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { cn } from "@/lib/cn";
-import { dateToISO, isoToDate, useShortDates, useWeekStartsOn } from "@/lib/date";
+import { dateToISO, isoToDate, partsToISO, useShortDates, useWeekStartsOn } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
+import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
+import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
+import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
-import { LeaveCard } from "./LeaveCard";
+import { TimeOffRequestCard } from "./TimeOffRequestCard";
 import { backAfter, halfColumns, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
@@ -120,6 +123,12 @@ export const layoutWeek = (
   return { segments, more };
 };
 
+/** Days being picked: a pointer's pick ends on its release, a keyboard's on a second Enter or Space. */
+type Pick = { anchor: string; hover: string; by: "pointer" | "keyboard" };
+
+const rangeOfPick = ({ anchor, hover }: Pick): DayRange =>
+  anchor <= hover ? { start: anchor, end: hover } : { start: hover, end: anchor };
+
 type Props = {
   requests: TimeOffRequest[];
   policyMap: Map<string, TimeOffPolicy>;
@@ -136,7 +145,7 @@ type Props = {
 /**
  * The person's month on the profile's Time off tab: no card frame, only its grid. Leave is a pill in the policy's
  * colour with no tooltip; a click opens the card under it. Clicking a day or dragging across several opens the request
- * window with those days.
+ * window with those days; from the keyboard, the arrows move between days and Enter or Space starts and ends the pick.
  */
 export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWorking, awaitingIds, onPick, onOpenRequest }) => {
   const t = useTranslations("leave");
@@ -153,22 +162,50 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   const shown = useMemo(() => requests.filter((r) => SHOWN.has(r.status)), [requests]);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
-  // The drag in progress ({anchor, hover}); reported on pointer-up, wherever the pointer is let go.
-  const [drag, setDrag] = useState<{ anchor: string; hover: string } | null>(null);
-  const band: DayRange | null = drag
-    ? { start: drag.anchor <= drag.hover ? drag.anchor : drag.hover, end: drag.anchor <= drag.hover ? drag.hover : drag.anchor }
-    : null;
-  useEffect(() => {
-    if (!drag) return;
-    const finish = () => {
-      const start = drag.anchor <= drag.hover ? drag.anchor : drag.hover;
-      const end = drag.anchor <= drag.hover ? drag.hover : drag.anchor;
-      setDrag(null);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const band = pick ? rangeOfPick(pick) : null;
+  const finishPick = useCallback(
+    (done: Pick) => {
+      const { start, end } = rangeOfPick(done);
+      setPick(null);
       onPick?.(start, end);
-    };
+    },
+    [onPick],
+  );
+  useEffect(() => {
+    // A click elsewhere must not commit a keyboard's pick.
+    if (pick?.by !== "pointer") return;
+    const finish = () => finishPick(pick);
     window.addEventListener("pointerup", finish);
     return () => window.removeEventListener("pointerup", finish);
-  }, [drag, onPick]);
+  }, [pick, finishPick]);
+
+  const labelOfDay = useDayLabel();
+  const { gridRef, tabStop, setFocusedDay, moveFocusTo } = useRovingDay(
+    partsToISO(cursor.year, cursor.month, 1).slice(0, 7),
+    [todayISO],
+  );
+  const onDayKeyDown = (e: KeyboardEvent, iso: string) => {
+    const target = dayMovedByKey(e.key, iso, weekStartsOn);
+    if (target) {
+      e.preventDefault();
+      const to = isoToDate(target);
+      setCursor({ year: to.getFullYear(), month: to.getMonth() });
+      moveFocusTo(target);
+      setPick((p) => {
+        if (p) return p.by === "keyboard" ? { ...p, hover: target } : p;
+        return e.shiftKey ? { anchor: iso, hover: target, by: "keyboard" } : null;
+      });
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!pick) setPick({ anchor: iso, hover: iso, by: "keyboard" });
+      else if (pick.by === "keyboard") finishPick({ ...pick, hover: iso });
+    } else if (e.key === "Escape" && pick) {
+      e.preventDefault();
+      e.stopPropagation();
+      setPick(null);
+    }
+  };
 
   const step = (by: -1 | 1) =>
     setCursor((c) => {
@@ -189,7 +226,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   };
 
   const card = (r: TimeOffRequest) => (
-    <LeaveCard
+    <TimeOffRequestCard
       request={r}
       policy={policyMap.get(r.policyId)}
       backDate={isHalfDayLeave(spanOf(r)) ? null : backDate(r)}
@@ -199,6 +236,11 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
       onDone={() => setOpenKey(null)}
     />
   );
+
+  const monthTitle = tCalendar("period.month", {
+    month: tCalendar(`months.long.${MONTH_KEYS[cursor.month]}`),
+    year: String(cursor.year),
+  });
 
   return (
     <div className="flex min-w-0 flex-col @min-[700px]/page:h-full @min-[700px]/page:min-h-0">
@@ -212,7 +254,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
           <Icon icon={ArrowRight01Icon} size="sm" />
         </Button>
         <h2 className="ml-2 font-heading text-section-title text-primary">
-          {tCalendar("period.month", { month: tCalendar(`months.long.${MONTH_KEYS[cursor.month]}`), year: String(cursor.year) })}
+          {monthTitle}
         </h2>
         <Button type="button" variant="secondary" size="sm" className="ml-auto"
                 onClick={() => setCursor({ year: today.getFullYear(), month: today.getMonth() })}>
@@ -227,12 +269,16 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
       </div>
 
       {/* On a wide page the weeks share the height left — 5 or 6 alike — never under two lanes of pills. */}
-      <div className="border border-divider @min-[700px]/page:flex @min-[700px]/page:min-h-0 @min-[700px]/page:flex-1 @min-[700px]/page:flex-col @min-[700px]/page:overflow-y-auto">
+      <div
+        ref={gridRef}
+        {...(onPick ? { role: "grid", "aria-label": monthTitle } : {})}
+        className="border border-divider @min-[700px]/page:flex @min-[700px]/page:min-h-0 @min-[700px]/page:flex-1 @min-[700px]/page:flex-col @min-[700px]/page:overflow-y-auto"
+      >
         {weeks.map((week, w) => {
           const { segments, more } = layoutWeek(week, shown, w === 0, w === weeks.length - 1);
           const weekBand = band ? bandIn(week, band) : null;
           return (
-            <div key={week[0].iso} className="relative grid h-28 grid-cols-7 @min-[700px]/page:h-auto @min-[700px]/page:min-h-26 @min-[700px]/page:flex-1 @min-[700px]/page:basis-0">
+            <div key={week[0].iso} role={onPick ? "row" : undefined} className="relative grid h-28 grid-cols-7 @min-[700px]/page:h-auto @min-[700px]/page:min-h-26 @min-[700px]/page:flex-1 @min-[700px]/page:basis-0">
               {week.map((c, col) => {
                 const names = holidays.get(c.iso);
                 const off = isNonWorking(isoToDate(c.iso));
@@ -242,14 +288,32 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                   <div
                     key={c.iso}
                     data-day={c.iso}
-                    onPointerDown={onPick ? (e) => { e.preventDefault(); setDrag({ anchor: c.iso, hover: c.iso }); } : undefined}
-                    onPointerEnter={onPick ? () => setDrag((d) => (d ? { ...d, hover: c.iso } : d)) : undefined}
+                    {...(onPick
+                      ? {
+                          role: "gridcell",
+                          tabIndex: c.iso === tabStop ? 0 : -1,
+                          "aria-selected": inRange(c.iso, band),
+                          "aria-current": isToday ? ("date" as const) : undefined,
+                          "aria-label": labelOfDay(c.iso, [
+                            ...(names ?? []),
+                            ...shown.filter((r) => r.startDate <= c.iso && r.endDate >= c.iso).map((r) => pillText(r).name),
+                          ]),
+                          onKeyDown: (e: KeyboardEvent) => onDayKeyDown(e, c.iso),
+                          onFocus: () => setFocusedDay(c.iso),
+                          onPointerDown: (e: PointerEvent) => {
+                            e.preventDefault();
+                            setFocusedDay(c.iso);
+                            setPick({ anchor: c.iso, hover: c.iso, by: "pointer" });
+                          },
+                          onPointerEnter: () => setPick((p) => (p?.by === "pointer" ? { ...p, hover: c.iso } : p)),
+                        }
+                      : {})}
                     className={cn(
                       "flex min-w-0 flex-col gap-1 px-2.5 py-2",
                       col < 6 && "border-r border-divider",
                       w < weeks.length - 1 && "border-b border-divider",
                       names ? "bg-accent/9" : off ? "bg-subtle" : "",
-                      onPick && "cursor-pointer select-none",
+                      onPick && "cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
                     )}
                   >
                     <span

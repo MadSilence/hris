@@ -9,7 +9,10 @@ export const approveTimeOffRequestAction = async (
   submission: ApproveTimeOffRequestActionInput
 ): Promise<ApproveTimeOffRequestActionOutput> => {
   try {
-    const data = await hrisTimeOffRequestsService.approve(submission.requestId);
+    const data = await hrisTimeOffRequestsService.approve(submission.requestId, {
+      version: submission.version,
+      acceptShortBalance: submission.acceptShortBalance,
+    });
 
     return {
       status: ActionStatus.SUCCESS,
@@ -22,6 +25,10 @@ export const approveTimeOffRequestAction = async (
 
 export type ApproveTimeOffRequestActionInput = {
   requestId: string;
+  /** The version the approver read; a request changed since is refused. */
+  version?: number | null;
+  /** The button said "Approve anyway": the balance does not cover it. */
+  acceptShortBalance?: boolean;
 };
 
 export type ApproveTimeOffRequestActionOutput = {

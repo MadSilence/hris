@@ -50,18 +50,20 @@ export const SkillPicker: React.FC<{
       : [];
 
   return (
-    <div className="flex flex-col gap-3">
-      <SuggestField
-        id={id}
-        value={text}
-        onValueChange={(next) => setText(next.slice(0, SKILL_NAME_MAX))}
-        rows={rows}
-        last={last}
-        placeholder={t("edit.addSkill")}
-        ariaLabel={t("edit.addSkill")}
-      />
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={id} className="text-label text-secondary">{t("edit.addSkill")}</label>
+        <SuggestField
+          id={id}
+          value={text}
+          onValueChange={(next) => setText(next.slice(0, SKILL_NAME_MAX))}
+          rows={rows}
+          last={last}
+          ariaLabel={t("edit.addSkill")}
+        />
+      </div>
       {value.length > 0 && (
-        <ul className="flex flex-wrap gap-x-1 gap-y-2">
+        <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
           {value.map((tag) => (
             <li
               key={tag.id ?? `new:${tag.name}`}

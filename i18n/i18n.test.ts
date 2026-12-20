@@ -1,44 +1,73 @@
 import { createTranslator } from "use-intl/core";
 
-import { negotiateLanguage, toLanguage } from "./locales";
-import { messagesFor } from "./messages";
+import { LANGUAGE_NAMES, LANGUAGES_BY_NAME, LOCALES, negotiateLanguage, toLanguage, wordsLanguage } from "./locales";
+import { messagesFor, overlay } from "./messages";
 import { pseudoMessage } from "./pseudo";
 
+describe("the language list", () => {
+  it("lists every language by its own name, in the order of those names", () => {
+    expect(LANGUAGES_BY_NAME.map((code) => LANGUAGE_NAMES[code])).toEqual([
+      "Čeština",
+      "Deutsch",
+      "Eesti",
+      "English",
+      "Español",
+      "Français",
+      "Italiano",
+      "Polski",
+      "Português",
+      "Română",
+      "Українська",
+    ]);
+    expect([...LANGUAGES_BY_NAME].sort()).toEqual([...LOCALES].sort());
+  });
+});
+
 describe("toLanguage", () => {
-  it("reads a stored code loosely and refuses what we do not speak", () => {
-    expect(toLanguage(" RU ")).toBe("ru");
+  it("reads a stored code loosely and refuses what is not on the list", () => {
+    expect(toLanguage(" DE ")).toBe("de");
     expect(toLanguage("en")).toBe("en");
-    expect(toLanguage("de")).toBeNull();
+    expect(toLanguage("ru")).toBeNull();
+    expect(toLanguage("ja")).toBeNull();
     expect(toLanguage(null)).toBeNull();
   });
 });
 
 describe("negotiateLanguage", () => {
-  it("takes the best-ranked language we have, ignoring regions", () => {
-    expect(negotiateLanguage("de-DE,de;q=0.9,ru-RU;q=0.8,en;q=0.7")).toBe("ru");
+  it("takes the best-ranked language on the list, ignoring regions", () => {
+    expect(negotiateLanguage("ja-JP,ja;q=0.9,de-AT;q=0.8,en;q=0.7")).toBe("de");
     expect(negotiateLanguage("en-GB,en;q=0.9")).toBe("en");
-    expect(negotiateLanguage("ru;q=0.5,en;q=0.9")).toBe("en");
+    expect(negotiateLanguage("de;q=0.5,en;q=0.9")).toBe("en");
   });
 
   it("answers nothing for a header without our languages, or none at all", () => {
-    expect(negotiateLanguage("de,fr;q=0.5")).toBeNull();
+    expect(negotiateLanguage("ja,ru;q=0.5")).toBeNull();
     expect(negotiateLanguage(null)).toBeNull();
-    expect(negotiateLanguage("ru;q=0")).toBeNull();
+    expect(negotiateLanguage("de;q=0")).toBeNull();
+  });
+});
+
+describe("wordsLanguage", () => {
+  it("answers English for a language with no catalogue, so its plural rules never count English words", () => {
+    expect(wordsLanguage("uk")).toBe("en");
+    expect(wordsLanguage("en")).toBe("en");
+    const t = createTranslator({ locale: wordsLanguage("uk"), messages: messagesFor("uk"), namespace: "common" });
+    expect([1, 2, 21].map((count) => t("time.days", { count }))).toEqual(["1 day", "2 days", "21 days"]);
   });
 });
 
 describe("messagesFor", () => {
-  it("reads a key Russian lacks in English, never as its raw name", () => {
-    const ru = messagesFor("ru") as unknown as { common: { actions: Record<string, string> } };
-    expect(ru.common.actions.save).toBe("Сохранить");
-    // Every English key is present in the Russian catalogue the page receives.
-    const en = messagesFor("en") as unknown as { common: { actions: Record<string, string> } };
-    expect(Object.keys(ru.common.actions)).toEqual(expect.arrayContaining(Object.keys(en.common.actions)));
+  it("answers the English catalogue for a language with no translation", () => {
+    expect(messagesFor("de")).toBe(messagesFor("en"));
   });
 
-  it("formats Russian plurals with all their forms", () => {
-    const t = createTranslator({ locale: "ru", messages: messagesFor("ru"), namespace: "common" });
-    expect([1, 2, 5, 21].map((count) => t("time.days", { count }))).toEqual(["1 день", "2 дня", "5 дней", "21 день"]);
+  it("lays a translation over English: its own words where it has them, English for a key it lacks", () => {
+    const base = { actions: { save: "Save", cancel: "Cancel" }, title: "Home" };
+    expect(overlay(base, { actions: { save: "Speichern" } })).toEqual({
+      actions: { save: "Speichern", cancel: "Cancel" },
+      title: "Home",
+    });
+    expect(overlay(base, undefined)).toBe(base);
   });
 });
 

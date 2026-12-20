@@ -5,7 +5,7 @@ jest.mock("../hideAmounts", () => ({ useMoney: () => ({ money: (n: number) => St
 jest.mock("@/lib/date", () => ({
   ...jest.requireActual("@/lib/date"),
   useDisplayLanguage: () => "en",
-  useCompanyDateStyle: () => "EU",
+  useDateStyle: () => "EU",
 }));
 
 describe("a pay period's label", () => {

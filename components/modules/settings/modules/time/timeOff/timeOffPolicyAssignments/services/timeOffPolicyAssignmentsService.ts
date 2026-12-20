@@ -17,11 +17,12 @@ export class TimeOffPolicyAssignmentsService {
    */
   public async impact(
     policyId: string,
-    userIds: string[]
+    userIds: string[],
+    effectiveFrom?: string | null
   ): Promise<TimeOffAssignmentImpactDTO> {
     return internalApiClient.post<TimeOffAssignmentImpactDTO>(
       `/time-off/policies/${policyId}/assignments/impact`,
-      { userIds },
+      { userIds, effectiveFrom: effectiveFrom || null },
     );
   }
 }

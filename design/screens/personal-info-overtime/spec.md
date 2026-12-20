@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: personal-info-overtime
 owner: Ulia
 updated: 2026-12-16
@@ -72,3 +72,11 @@ None.
 - Company overtime rule (eligible, paid as, money: multiplier / percentage / fixed amount per hour; time off: hours per overtime hour + time off type) and a per-person override that is used only when it differs; the person follows the company rule again when the override matches it.
 - Pay periods: price overtime by the person's rule (today `PayPeriodRules` pays overtime at 1× the hourly rate); Time off: add the hours to the picked time off type's balance; Not paid: count only.
 - Last salary review: read-only, the date of the last salary change from Salary.
+
+## Built
+The overtime lines of Payroll, laid over QP1 and QP7. What differs:
+
+- The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
+- **Pay schedule is text**, not a menu: nothing about it is set per person.
+- **View says where the rule comes from** — “1× the hourly rate · paid as money · Company default”.
+- **Images of the real screen:** in `built/`: QP1, QP7 at 1710, on the sample company.

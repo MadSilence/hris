@@ -6,11 +6,13 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Role } from "@/models/role/Role";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import { type DateFormatter, useDateFormatter } from "@/lib/date";
 import { Badge } from "@/components/desact/badge";
 
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataTable, stickyColumn } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import RolesTableSkeleton from "./RolesTableSkeleton";
 import { useRoleDeleteImpact } from "@/components/modules/settings/modules/roles/hooks/useRoleDeleteImpact";
@@ -46,6 +48,15 @@ export interface RolesTableProps {
   /** Opens Add role — the empty list's action. */
   onAddRole?: () => void;
 }
+
+/** Role with its marks, Users, Status, Updated, ⋯. */
+const COLUMNS: TableColumn[] = [
+  { cap: 420, least: 240, guess: 300 },
+  { cap: 120, least: 80, guess: 100 },
+  { cap: 140, least: 104, guess: 110 },
+  { cap: 160, least: 120, guess: 130 },
+  48,
+];
 
 export default function RolesTable({
   roleRows,
@@ -143,16 +154,18 @@ export default function RolesTable({
     return nameModalRole.name;
   }, [nameModalMode, nameModalRole?.name, roleRows, t]);
 
+  const fit = useFittedTable(COLUMNS, roleRows, [roleRows, rolesLoading]);
+
   return (
     <>
-      <Table className="table-fixed" stickyHeader>
+      <DataTable {...fittedFrame(fit)} scroll="both" surface="card" frameClassName="max-h-full">
         <TableHeader className="[&_tr]:border-divider sticky top-0 z-10 bg-card">
           <TableRow>
-            <TableHead className="w-1/4">{t("roles.table.columnName")}</TableHead>
-            <TableHead className="w-1/4">{t("roles.table.columnUsers")}</TableHead>
-            <TableHead className="w-1/4">{tCommon("fields.status")}</TableHead>
-            <TableHead className="w-1/4">{t("roles.table.columnUpdated")}</TableHead>
-            <TableHead className="w-12"/>
+            <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("roles.table.columnName")}</TableHead>
+            <TableHead style={fit.head(1)}>{t("roles.table.columnUsers")}</TableHead>
+            <TableHead style={fit.head(2)}>{tCommon("fields.status")}</TableHead>
+            <TableHead style={fit.head(3)}>{t("roles.table.columnUpdated")}</TableHead>
+            <TableHead style={fit.head(4)}/>
           </TableRow>
         </TableHeader>
 
@@ -167,7 +180,7 @@ export default function RolesTable({
                 className="group border-divider cursor-pointer hover:bg-subtle [&_td]:py-2"
                 onClick={() => router.push(buildRoleHref(r.id))}
               >
-                <TableCell className="py-3">
+                <TableCell className="py-3" {...stickyColumn("name")}>
                   <Link
                     href={buildRoleHref(r.id)}
                     className="text-primary font-medium no-underline hover:no-underline"
@@ -242,7 +255,7 @@ export default function RolesTable({
             </TableRow>
           )}
         </TableBody>
-      </Table>
+      </DataTable>
 
       <UpsertRoleNameModal
         isOpen={nameModalOpen}

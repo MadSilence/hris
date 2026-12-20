@@ -2,7 +2,7 @@
 export type TimeOffApprovalVia = "DIRECT" | "DELEGATE" | "FALLBACK" | "OVERRIDE";
 
 /** Why a step was put to whom it was put to. */
-export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED";
+export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED" | "ESCALATED";
 
 /**
  * One step of a request's chain, as the decision page tells it: "Asked: Anna · Answered by Maria on

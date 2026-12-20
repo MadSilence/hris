@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
-import { ComputerIcon, Key01Icon } from "@hugeicons/core-free-icons";
+import { ComputerIcon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -26,7 +26,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useDateFormatter } from "@/lib/date";
 import { showActionError } from "@/lib/errors/errorToast";
-import { explain } from "@/lib/feedback/explainToast";
 import { describeUserAgent } from "@/components/modules/sessions/components/describeUserAgent";
 import { useMfaStatus, useInvalidateMfaStatus } from "@/components/modules/mfa/hooks";
 import {
@@ -55,7 +54,7 @@ export const TwoStepSection: React.FC = () => {
   const [dialog, setDialog] = React.useState<Dialogs>(null);
   const [codes, setCodes] = React.useState<string[] | null>(null);
 
-  if (status.isLoading) return <Skeleton className="h-24 w-full" />;
+  if (status.isLoading) return <Skeleton className="h-12 w-full" />;
   if (status.error) return <ErrorState error={status.error} />;
   const s = status.data!;
 
@@ -77,70 +76,64 @@ export const TwoStepSection: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 rounded-card border border-divider px-4 py-3">
+    <div>
+      <div className="flex min-h-12 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Icon icon={Key01Icon} className="flex-none text-tertiary" />
+          <Icon icon={SmartPhone01Icon} className="flex-none text-tertiary" />
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-body font-medium text-primary">{t("mfa.section.app")}</span>
-              <StatusBadge status={s.enrolled ? "active" : "inactive"} label={s.enrolled ? t("mfa.section.on") : t("mfa.section.off")} />
-            </div>
-            <p className="text-hint text-tertiary">
-              {s.enrolled
-                ? t("mfa.section.codesLeft", { count: s.backupCodesLeft })
-                : s.required
-                  ? t("mfa.section.requiredHint")
-                  : t("mfa.section.offHint")}
-            </p>
+            <p className="text-body font-medium text-primary">{t("mfa.section.app")}</p>
+            {(s.enrolled || s.required) && (
+              <p className="text-label font-normal text-tertiary">
+                {s.enrolled ? t("mfa.section.codesLeft", { count: s.backupCodesLeft }) : t("mfa.section.requiredHint")}
+              </p>
+            )}
           </div>
         </div>
-        <div className="flex flex-none gap-2">
+        <div className="flex flex-none items-center gap-3">
+          <StatusBadge status={s.enrolled ? "active" : "inactive"} label={s.enrolled ? t("mfa.section.on") : t("mfa.section.off")} />
           {s.enrolled ? (
             <>
               <Button type="button" variant="secondary" size="sm" onClick={regenerate}>{t("mfa.section.newCodes")}</Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                // Required by the company, it cannot be turned off: pressed, it says so (NEVER-DISABLED).
-                onClick={() => (s.required ? explain(t("mfa.section.requiredTitle")) : setDialog("disable"))}
-              >
-                {t("mfa.disable.submit")}
-              </Button>
+              {/* What the company requires of everyone is not the person's to switch off. */}
+              {!s.required && (
+                <Button type="button" variant="secondary" size="sm" className="text-danger-text" onClick={() => setDialog("disable")}>
+                  {t("mfa.disable.submit")}
+                </Button>
+              )}
             </>
           ) : (
-            <Button type="button" size="sm" onClick={() => setDialog("setup")}>{t("mfa.section.setUp")}</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setDialog("setup")}>{t("mfa.section.setUp")}</Button>
           )}
         </div>
       </div>
 
       {s.trustedDevices.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-body font-medium text-primary">{t("mfa.devices.title")}</h3>
-          <ul className="divide-y divide-divider rounded-control border border-divider">
+        <div className="mt-3 border-t border-divider pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-hint font-medium text-tertiary">{t("mfa.devices.title")}</h3>
+            {s.trustedDevices.length > 1 && (
+              <Button type="button" variant="link" size="sm" onClick={() => void forget()}>{t("mfa.devices.forgetAll")}</Button>
+            )}
+          </div>
+          <ul>
             {s.trustedDevices.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <li key={d.id} className="flex min-h-12 items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <Icon icon={ComputerIcon} size="sm" className="flex-none text-tertiary" />
-                  <p className="truncate text-body">
-                    {describeUserAgent(d.label, t)}
-                    <span className="text-hint text-tertiary">
-                      {" "}
+                  <Icon icon={ComputerIcon} className="flex-none text-tertiary" />
+                  <div className="min-w-0">
+                    <p className="truncate text-body font-medium text-primary">{describeUserAgent(d.label, t)}</p>
+                    <p className="text-label font-normal text-tertiary">
                       {t("mfa.devices.remembered", {
                         from: formatDisplayDate(d.createdAt, { style: "medium" }),
                         until: formatDisplayDate(d.expiresAt, { style: "medium" }),
                       })}
-                    </span>
-                  </p>
+                    </p>
+                  </div>
                 </div>
                 <Button type="button" variant="secondary" size="sm" onClick={() => void forget(d.id)}>{t("mfa.devices.forget")}</Button>
               </li>
             ))}
           </ul>
-          {s.trustedDevices.length > 1 && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => void forget()}>{t("mfa.devices.forgetAll")}</Button>
-          )}
         </div>
       )}
 

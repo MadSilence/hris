@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
+import { type PersonalFormat, useOptionalPersonalFormat } from "@/components/providers/UserSettingsProvider/personalFormatContext";
 import { languageOf } from "@/i18n/locales";
 
 /**
@@ -57,6 +58,16 @@ export const threeLetterMonths = (text: string): string => text.replace(/\bSept\
  */
 export type CompanyDateStyle = "US" | "EUROPEAN";
 
+/** A numeric date as the reader chose it: in words after all, with slashes, or year first. Empty is the company's. */
+type NumericShape = "" | "WORDS" | "SLASH" | "ISO";
+type Clock = "" | "H12" | "H24";
+
+/**
+ * The style every formatter takes: the company's order alone, or that order with what the reader chose for
+ * themselves. One value, so a caller hands it on without knowing what is inside.
+ */
+export type DateStyle = CompanyDateStyle | `${CompanyDateStyle}:${NumericShape}:${Clock}`;
+
 /** A company with no country on record writes the European order — `DateStyle.DEFAULT` on the backend. */
 export const DEFAULT_DATE_STYLE: CompanyDateStyle = "EUROPEAN";
 
@@ -64,11 +75,26 @@ export const DEFAULT_DATE_STYLE: CompanyDateStyle = "EUROPEAN";
 export const dateStyleOf = (raw: string | null | undefined): CompanyDateStyle =>
   raw === "US" ? "US" : DEFAULT_DATE_STYLE;
 
+/** The company's order with the reader's own date format and clock laid over it. */
+export const readerDateStyle = (company: CompanyDateStyle, personal?: PersonalFormat | null): DateStyle => {
+  const format = personal?.dateFormat ?? null;
+  const clock: Clock = personal?.timeFormat ?? "";
+  if (!format && !clock) return company;
+  const order: CompanyDateStyle = format === "MDY" ? "US" : format ? "EUROPEAN" : company;
+  const numeric: NumericShape = format === "WORDS" ? "WORDS" : format === "ISO" ? "ISO" : format ? "SLASH" : "";
+  return `${order}:${numeric}:${clock}`;
+};
+
+const styleParts = (style: DateStyle): { order: CompanyDateStyle; numeric: NumericShape; clock: Clock } => {
+  const [order, numeric = "", clock = ""] = style.split(":");
+  return { order: dateStyleOf(order), numeric: numeric as NumericShape, clock: clock as Clock };
+};
+
 type DisplayPreferences = {
   /** IANA zone, or null to use the browser's. */
   timeZone: string | null;
-  /** The company's order, set by `UserSettingsProvider` from the app-shell company read. */
-  dateStyle: CompanyDateStyle;
+  /** The company's order with the reader's own choices, set by `UserSettingsProvider`. */
+  dateStyle: DateStyle;
   /**
    * The application's language, set by `LocaleBridge`; null until then (the browser's own locale). It decides a
    * date's words, never its order.
@@ -122,17 +148,20 @@ const systemLocale = (explicit?: string): string | undefined => {
  */
 export const displayLocale = (language?: string): string | undefined => systemLocale(language);
 
-/** Month before day: a US company, on an English page. Every other combination is day first. */
-const monthFirst = (style: CompanyDateStyle | undefined, language?: string): boolean => {
+/** Month before day: the US order, on an English page. Every other combination is day first. */
+const monthFirst = (style: DateStyle | undefined, language?: string): boolean => {
   const lang = appLanguage(language) ?? "en";
-  return (style ?? preferences.dateStyle) === "US" && lang === "en";
+  return styleParts(style ?? preferences.dateStyle).order === "US" && lang === "en";
 };
+
+/** Whether dates read month first for this style on this page — for a component that lays days out itself. */
+export const isMonthFirst = (style: DateStyle | undefined, language?: string): boolean => monthFirst(style, language);
 
 /**
  * The locale a date's words are written in: English's regional twin for the company's order (`en-US` writes
  * "Nov 18, 2026", `en-GB` "18 Nov 2026"), or the language itself, whose own order is day first.
  */
-const wordsLocale = (style: CompanyDateStyle | undefined, explicit?: string): string => {
+const wordsLocale = (style: DateStyle | undefined, explicit?: string): string => {
   const language = appLanguage(explicit) ?? "en";
   if (language !== "en") return language;
   return monthFirst(style, "en") ? "en-US" : "en-GB";
@@ -148,7 +177,7 @@ export type DisplayDateOptions = {
   style?: "numeric" | "medium" | "long";
   language?: string;
   /** The company's order; the hooks pass it, everybody else gets what `UserSettingsProvider` set. */
-  dateStyle?: CompanyDateStyle;
+  dateStyle?: DateStyle;
 };
 
 export type DateFormatter = (value: string | Date | null | undefined, options?: DisplayDateOptions) => string;
@@ -169,7 +198,9 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
 
   const zone = isCalendarDate ? undefined : preferences.timeZone ?? undefined;
-  const style = options?.style ?? "numeric";
+  const shape = styleParts(options?.dateStyle ?? preferences.dateStyle).numeric;
+  // A reader who chose "16 Dec 2026" reads words where a table would write digits.
+  const style = options?.style === "numeric" || !options?.style ? (shape === "WORDS" ? "medium" : "numeric") : options.style;
 
   // An explicit locale from the caller wins: the escape hatch for a screen that has a reason.
   if (options?.locale) {
@@ -191,10 +222,12 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
   }
 
   const { day, month, year } = numericParts(date, zone);
+  if (shape === "ISO") return options?.hideYear ? `${month}-${day}` : `${year}-${month}-${day}`;
   if (monthFirst(options?.dateStyle, options?.language)) {
     return options?.hideYear ? `${month}/${day}` : `${month}/${day}/${year}`;
   }
-  return options?.hideYear ? `${day}.${month}` : `${day}.${month}.${year}`;
+  const mark = shape === "SLASH" ? "/" : ".";
+  return options?.hideYear ? `${day}${mark}${month}` : `${day}${mark}${month}${mark}${year}`;
 };
 
 /** One bound formatter per language and order, so the hook hands back the same function on every render. */
@@ -204,7 +237,7 @@ const boundFormatters = new Map<string, DateFormatter>();
  * {@link formatDisplayDate} bound to a language (and, from a hook, the company's order) — for a helper that is
  * handed one instead of a hook. Without `dateStyle` it follows what `UserSettingsProvider` set.
  */
-export const dateFormatterFor = (language: string, dateStyle?: CompanyDateStyle): DateFormatter => {
+export const dateFormatterFor = (language: string, dateStyle?: DateStyle): DateFormatter => {
   const key = `${language}|${dateStyle ?? ""}`;
   let bound = boundFormatters.get(key);
   if (!bound) {
@@ -220,10 +253,15 @@ export const dateFormatterFor = (language: string, dateStyle?: CompanyDateStyle)
 };
 
 /**
- * The company's order as the app-shell company read says it; the default outside the signed-in app (a public
- * signing page has no company context) and until the company arrives.
+ * The reader's date style: the company's order as the app-shell company read says it, with the person's own format
+ * and clock over it. The default outside the signed-in app (a public signing page has no company context) and until
+ * the company arrives.
  */
-export const useCompanyDateStyle = (): CompanyDateStyle => dateStyleOf(useOptionalCompanyData()?.company?.dateStyle);
+export const useDateStyle = (): DateStyle => {
+  const company = dateStyleOf(useOptionalCompanyData()?.company?.dateStyle);
+  const personal = useOptionalPersonalFormat();
+  return useMemo(() => readerDateStyle(company, personal), [company, personal]);
+};
 
 /**
  * The company's working week, shared by both calendars and matching the backend's day counting — never a hardcoded
@@ -253,17 +291,26 @@ export const weekStartsOnOf = (weekStartDay: string | null | undefined): WeekDay
 };
 
 /**
- * The day the company's week starts on, as `Date.getDay()` counts — for every calendar, picker and week view.
- * Monday until the company arrives, and outside the signed-in app.
+ * The day the reader's week starts on, by name: their own choice, else the company's. Null until either arrives,
+ * and outside the signed-in app.
  */
-export const useWeekStartsOn = (): WeekDayIndex => weekStartsOnOf(useOptionalCompanyData()?.company?.weekStartDay);
+export const useWeekStartDay = (): string | null => {
+  const company = useOptionalCompanyData()?.company?.weekStartDay ?? null;
+  return useOptionalPersonalFormat()?.weekStart ?? company;
+};
+
+/**
+ * The day the reader's week starts on, as `Date.getDay()` counts — for every calendar, picker and week view.
+ * Monday until it arrives, and outside the signed-in app.
+ */
+export const useWeekStartsOn = (): WeekDayIndex => weekStartsOnOf(useWeekStartDay());
 
 /**
  * {@link formatDisplayDate} in the page's language (from `next-intl`, so the server's HTML matches) and the company's
  * order. Stable for a language and an order, safe in a dependency list.
  */
 export const useDateFormatter = (): DateFormatter => {
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   return dateFormatterFor(languageOf(useLocale()), dateStyle);
 };
 
@@ -299,7 +346,7 @@ export type ShortDateOptions = {
   hideYear?: boolean;
   language?: string;
   today?: Date;
-  dateStyle?: CompanyDateStyle;
+  dateStyle?: DateStyle;
 };
 
 const toCalendarDate = parseMoment;
@@ -310,7 +357,7 @@ const weekdayName = (date: Date, locale: string, width: "short" | "long" = "shor
   new Intl.DateTimeFormat(locale, { weekday: width }).format(date).replace(/\.$/, "");
 
 /** The pieces every short and long shape is assembled from, for one language and one order. */
-const shapes = (options?: { language?: string; dateStyle?: CompanyDateStyle }) => {
+const shapes = (options?: { language?: string; dateStyle?: DateStyle }) => {
   const mf = monthFirst(options?.dateStyle, options?.language);
   const locale = wordsLocale(options?.dateStyle, options?.language);
   // European English writes "Wed 18 Nov"; US English "Wed, Nov 18"; another language its own comma.
@@ -387,7 +434,7 @@ export const formatShortRange = (
  */
 export const formatLongDate = (
   value: string | Date | null | undefined,
-  options?: { weekday?: boolean; hideYear?: boolean; language?: string; dateStyle?: CompanyDateStyle },
+  options?: { weekday?: boolean; hideYear?: boolean; language?: string; dateStyle?: DateStyle },
 ): string => {
   if (value == null || value === "") return "";
   const date = toCalendarDate(value);
@@ -465,7 +512,7 @@ export type AgoLabels = {
 export const formatAgo = (
   value: string | Date | null | undefined,
   labels: AgoLabels,
-  options?: { now?: Date; language?: string; dateStyle?: CompanyDateStyle },
+  options?: { now?: Date; language?: string; dateStyle?: DateStyle },
 ): string => {
   if (value == null || value === "") return "";
   const at = parseMoment(value);
@@ -484,11 +531,13 @@ export const formatAgo = (
  * A time of day on the company's clock: 12-hour for a US company on an English page, else 24-hour (backend twin:
  * `DateStyle.time`). Without `timeZone`, the browser's zone.
  */
-export type TimeOptions = { language?: string; dateStyle?: CompanyDateStyle; timeZone?: string | null; withZone?: boolean };
+export type TimeOptions = { language?: string; dateStyle?: DateStyle; timeZone?: string | null; withZone?: boolean };
 
-/** Whether the company's clock is the 12-hour one — the US style on an English page. */
-export const twelveHourClock = (options?: { language?: string; dateStyle?: CompanyDateStyle }): boolean =>
-  monthFirst(options?.dateStyle, options?.language);
+/** Whether the clock is the 12-hour one: the reader's own choice, else the US order on an English page. */
+export const twelveHourClock = (options?: { language?: string; dateStyle?: DateStyle }): boolean => {
+  const { clock } = styleParts(options?.dateStyle ?? preferences.dateStyle);
+  return clock ? clock === "H12" : monthFirst(options?.dateStyle, options?.language);
+};
 
 export const formatTime = (value: string | Date | null | undefined, options?: TimeOptions): string => {
   if (value == null || value === "") return "";
@@ -520,7 +569,7 @@ export const formatTimeOfDay = (value: string | null | undefined, options?: Omit
 /** {@link formatTime} and {@link formatTimeOfDay} in the page's language and the company's clock — for render. */
 export const useTimeFormatter = () => {
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   return useMemo(() => {
     const format = (value: string | Date | null | undefined, options?: Omit<TimeOptions, "language" | "dateStyle">) =>
       formatTime(value, { ...options, language, dateStyle });
@@ -537,7 +586,7 @@ export const useTimeFormatter = () => {
  */
 export const useShortDates = () => {
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   const weekStartsOn = useWeekStartsOn();
   const t = useTranslations("common");
   return useMemo(
@@ -585,7 +634,7 @@ export const useShortDates = () => {
  */
 export const parseTypedDate = (
   text: string,
-  options?: { language?: string; dateStyle?: CompanyDateStyle; today?: Date },
+  options?: { language?: string; dateStyle?: DateStyle; today?: Date },
 ): Date | null => {
   const raw = text.trim().toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ");
   if (!raw) return null;
@@ -630,7 +679,7 @@ export const parseTypedDate = (
   const word = words[monthAt];
   const found = names.find((n) => n.name === word) ?? (word.length >= 3 ? names.find((n) => n.name.startsWith(word)) : undefined);
   if (!found) return null;
-  const numbers = words.filter((_, i) => i !== monthAt).filter((w) => w !== "г" && w !== "г.");
+  const numbers = words.filter((_, i) => i !== monthAt);
   if (numbers.length < 1 || numbers.length > 2 || numbers.some((n) => !/^\d+$/.test(n))) return null;
   const day = Number(numbers[0]);
   const year = numbers[1] ? Number(numbers[1]) : thisYear;
@@ -640,7 +689,7 @@ export const parseTypedDate = (
 /** {@link parseTypedDate} in the page's language and the company's order — for the date field. */
 export const useDateParser = () => {
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
   return useMemo(
     () => (text: string) => parseTypedDate(text, { language, dateStyle }),
     [language, dateStyle],

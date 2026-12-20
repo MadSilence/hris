@@ -34,10 +34,10 @@ Agents & flows › a flow in the editor: Add a step menu, the step window, and W
 ## Layout and values
 Every element of every frame is measured: position, size, font, colour with its token, background, border, radius, padding, gap, shadow, icon name.
 
-- `B8-AddStep` — picture `images/B8-AddStep.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/flow-send-a-form/B8-AddStep@2x.png`), page `export/B8-AddStep.html`, values `measurements/B8-AddStep.md`.
-- `B8-StepWindow` — picture `images/B8-StepWindow.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/flow-send-a-form/B8-StepWindow@2x.png`), page `export/B8-StepWindow.html`, values `measurements/B8-StepWindow.md`.
-- `B8-FormList` — picture `images/B8-FormList.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/flow-send-a-form/B8-FormList@2x.png`), page `export/B8-FormList.html`, values `measurements/B8-FormList.md`.
-- `B8-WaitUntilAnswered` — picture `images/B8-WaitUntilAnswered.png` (2×: `../../handoffs/2026-12-15-answers-from-design/renders-2x/flow-send-a-form/B8-WaitUntilAnswered@2x.png`), page `export/B8-WaitUntilAnswered.html`, values `measurements/B8-WaitUntilAnswered.md`.
+- `B8-AddStep` — picture `images/B8-AddStep.png`.
+- `B8-StepWindow` — picture `images/B8-StepWindow.png`.
+- `B8-FormList` — picture `images/B8-FormList.png`.
+- `B8-WaitUntilAnswered` — picture `images/B8-WaitUntilAnswered.png`.
 
 The measurements win over the picture; this spec wins over the export.
 
@@ -86,6 +86,6 @@ None.
 Flow step type `send_form` (form_id, recipient, days_to_answer) and a wait condition `form_answered` (step ref, max days, on-timeout action). Copy a form for a step: a new form record linked to the step, named "{name} (copy)".
 
 ## Built
-Built 15 Dec, not yet seen live. **Where to see it:** Agents & flows › a flow › Add a step › Send a form. Code: `components/modules/automations/settings/steps/FormSteps.tsx`.
+Built 15 Dec, walked in the app. **Where to see it:** Agents & flows › a flow › Add a step › Send a form. Code: `components/modules/automations/settings/steps/FormSteps.tsx`.
 - **Differs from the design:** Wait until offers each Send a form step above it as "{form} is answered · from step {n}" in the same Task pick that lists task and signing steps, rather than a separate "Wait for" list. The hint under the form says "Only this flow uses the copy": a copy belongs to the flow, so two Send a form steps of one flow share it (Q-85). Edit form shows once the flow is saved for the first time. New form is picked in the step once the new tab saves the form.
 - **Images of the real screen:** owed after the walk.

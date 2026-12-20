@@ -330,9 +330,12 @@ const ReferenceSelect: React.FC<{
   );
 };
 
-/** Several values of one field — teams, roles — as the outlined tags of a record. */
+/**
+ * Several values of one field — teams, roles — as the outlined tags of a record. Taller than a line of text, so they
+ * reach past it on both sides and the row keeps the height of every other.
+ */
 export const RecordTags: React.FC<{ values: { id: string; name: string }[] }> = ({ values }) => (
-  <span className="flex flex-wrap gap-1.5">
+  <span className="-my-0.5 flex flex-wrap gap-1.5">
     {values.map((v) => (
       <span
         key={v.id}
@@ -454,14 +457,14 @@ export const SystemFieldText: React.FC<{ user: User; field: FieldDTO; plain?: bo
     case "sys:role":
       return plain ? <>{(user.roles ?? []).map((role) => role.name).join(", ")}</> : <RolesCell user={user}/>;
     case "sys:status":
-      return <UserStatusBadge status={user.status}/>;
+      return <span className="-my-px flex"><UserStatusBadge status={user.status}/></span>;
     // Computed and read-only: switched on from Profile → Security, reset from the kebab — never typed here. Plain words
     // on this record, where the account's status is the one chip.
     case "sys:two_step":
       return <>{user.twoStep ? formatTwoStep(tCommon, user.twoStep) : null}</>;
     case "sys:manager":
       return user.manager
-        ? plain ? <>{user.manager.name}</> : <UserChip id={user.manager.id} name={user.manager.name} avatarUrl={user.manager.avatarUrl}/>
+        ? plain ? <>{user.manager.name}</> : <UserChip id={user.manager.id} name={user.manager.name} avatarUrl={user.manager.avatarUrl} className="-my-[5px] align-middle"/>
         : null;
     default:
       return null;

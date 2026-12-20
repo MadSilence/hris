@@ -41,8 +41,10 @@ describe("useLeaveSpanText — a range with its halves", () => {
     );
   });
 
-  it("speaks Russian from the ru catalogue", () => {
-    const ru = withTestLocale("ru", () => renderHook(() => useLeaveSpanText()).result.current);
-    expect(ru({ start: "2026-12-11", end: "2026-12-11", startPart: FIRST, endPart: FIRST })).toBe("11 Dec, первая половина");
+  it("takes the words from the page's catalogue", () => {
+    const pseudo = withTestLocale("en-XA", () => renderHook(() => useLeaveSpanText()).result.current);
+    const half = pseudo({ start: "2026-12-11", end: "2026-12-11", startPart: FIRST, endPart: FIRST });
+    expect(half).toMatch(/^\[11 Dec, .+~\]$/);
+    expect(half).not.toContain("first half");
   });
 });

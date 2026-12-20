@@ -31,9 +31,9 @@ const termination: ScheduledChange = {
   canCancel: true,
   canReschedule: true,
   rescheduleDate: "2026-10-31",
-  fieldId: "sys:status",
-  operation: "SET",
-  value: { id: "ARCHIVED", name: null },
+  fieldId: null,
+  operation: null,
+  value: null,
   subject: null,
 };
 

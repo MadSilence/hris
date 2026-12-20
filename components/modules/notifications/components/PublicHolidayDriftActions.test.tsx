@@ -103,7 +103,7 @@ describe("PublicHolidayDriftActions", () => {
       applied: 1,
       skipped: [],
       recalculatedRequests: 3,
-      requestsLeftUnchanged: 0,
+      releasedRequests: 0,
     });
 
     render(<PublicHolidayDriftActions notification={openDrift(details)} />);
@@ -233,7 +233,7 @@ describe("PublicHolidayDriftActions — a conflict on days the company edited", 
       applied: 1,
       skipped: [],
       recalculatedRequests: 1,
-      requestsLeftUnchanged: 0,
+      releasedRequests: 0,
     });
 
     render(<PublicHolidayDriftActions notification={openConflict()} />);

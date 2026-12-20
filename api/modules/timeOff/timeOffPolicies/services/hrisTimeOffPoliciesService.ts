@@ -1,7 +1,10 @@
 import type {
   CreateTimeOffPolicyRequest,
   SaveTimeOffPolicyRequest,
+  TimeOffGrantChoice,
+  TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
+  TimeOffPolicyPlannedChangeDTO,
   UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -51,8 +54,24 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.editImpact(id);
   }
 
-  public async activate(id: string): Promise<UpdateResponse> {
-    return hrisApiTimeOffPoliciesClient.activate(id);
+  public async changeImpact(id: string, body: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyChangeImpactDTO> {
+    return hrisApiTimeOffPoliciesClient.changeImpact(id, body);
+  }
+
+  public async plannedChange(id: string): Promise<TimeOffPolicyPlannedChangeDTO> {
+    return hrisApiTimeOffPoliciesClient.plannedChange(id);
+  }
+
+  public async planChange(id: string, startsOn: string, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
+    return hrisApiTimeOffPoliciesClient.planChange(id, startsOn, change);
+  }
+
+  public async removePlannedChange(id: string): Promise<void> {
+    return hrisApiTimeOffPoliciesClient.removePlannedChange(id);
+  }
+
+  public async activate(id: string, resume?: TimeOffGrantChoice): Promise<UpdateResponse> {
+    return hrisApiTimeOffPoliciesClient.activate(id, resume);
   }
 
   public async unarchive(id: string): Promise<UpdateResponse> {

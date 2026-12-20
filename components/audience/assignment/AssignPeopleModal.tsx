@@ -37,7 +37,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { countSkips, describeSkips, skipCountLines } from "@/components/audience/assignment/assignmentSkips";
 import { assignableTypeOf } from "@/components/audience/assignment/assignableTypes";
-import type { AssignmentSkippedUser, AssignmentSkipReason } from "@/api/modules/assignments/dto/AssignmentDTO";
+import type { AssignmentRequest, AssignmentSkippedUser, AssignmentSkipReason } from "@/api/modules/assignments/dto/AssignmentDTO";
 import { useCreateLiveRule, useLiveRulePreview } from "@/components/modules/automations/hooks";
 import type { LiveAssignmentCreated } from "@/models/automations";
 
@@ -76,7 +76,7 @@ export type AssignPeopleModalProps = {
   basePath: string;
   assignableId: string;
   assignableName?: string;
-  /** What people are added to — chooses the wording, which in Russian also chooses the case. */
+  /** What people are added to — chooses the wording, which in an inflected language also chooses the case. */
   kind: AssignTargetKind;
   semantics: "add" | "replace";
   temporal?: boolean;
@@ -85,7 +85,9 @@ export type AssignPeopleModalProps = {
    * A warning about the people picked by hand, shown before Add (e.g. a leave policy whose approval chain
    * resolves to nobody). Not called for "everyone who matches": the preview counts the skips there.
    */
-  renderSelectionWarning?: (userIds: string[]) => React.ReactNode;
+  renderSelectionWarning?: (userIds: string[], effectiveFrom: string) => React.ReactNode;
+  /** What the target's own page asks beside the people and the dates; sent with the picked people. */
+  requestExtras?: Pick<AssignmentRequest, "firstPeriodGrant">;
   /**
    * People who already hold the target — the fallback for a reader who may not filter by the domain's sensitive
    * field (e.g. `sys:policy`); they stay in the list, greyed and unpickable.
@@ -125,6 +127,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   temporal = false,
   invalidateKeys = [],
   renderSelectionWarning,
+  requestExtras,
   currentHolderIds,
 }) => {
   const t = useTranslations("access");
@@ -270,6 +273,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
     targetPayload: { userIds: [...manual] },
     effectiveFrom: temporal ? effectiveFrom || null : null,
     effectiveTo: temporal ? effectiveTo || null : null,
+    ...requestExtras,
   });
   const liveRequest = () => ({
     assignableType: assignableType as NonNullable<typeof assignableType>,
@@ -406,7 +410,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
               )}
 
               {!live && manual.size > 0 && !overCap && renderSelectionWarning
-                ? renderSelectionWarning([...manual])
+                ? renderSelectionWarning([...manual], effectiveFrom)
                 : null}
 
               {overCap && (

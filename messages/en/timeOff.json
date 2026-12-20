@@ -10,42 +10,6 @@
     "rejected": "Rejected",
     "cancelled": "Canceled"
   },
-  "delegations": {
-    "onLeave": {
-      "label": "Delegate my approvals while I'm on leave",
-      "hint": "When your own leave is approved, the requests waiting on you also go to your manager for those days."
-    },
-    "given": {
-      "title": "Your delegations",
-      "none": "You have not delegated your approvals.",
-      "to": "To <b>{name}</b> · {range}"
-    },
-    "received": {
-      "title": "Delegated to you",
-      "from": "From <b>{name}</b> · {range}"
-    },
-    "aColleague": "a colleague",
-    "inForce": "In force now",
-    "forYourLeave": "For your leave",
-    "form": {
-      "dates": "Dates",
-      "datesAria": "Delegation dates",
-      "delegate": "Delegate",
-      "delegatePlaceholder": "Select a person",
-      "delegateHint": "They are asked beside you; whoever answers first decides, on your behalf.",
-      "adding": "Adding…",
-      "add": "Add delegation",
-      "datesRequired": "Choose the days the delegation covers.",
-      "delegateRequired": "Choose who decides for you.",
-      "saveFailed": "The delegation could not be saved."
-    },
-    "remove": {
-      "title": "Remove delegation?",
-      "description": "{name} stops being asked for you from now on.",
-      "yourDelegate": "Your delegate",
-      "failed": "The delegation could not be removed."
-    }
-  },
   "settingsPages": {
     "attendance": {
       "title": "Attendance",
@@ -344,6 +308,13 @@
       "name": "Name",
       "copyName": "{name} (copy)"
     },
+    "assignGrant": {
+      "label": "The period is already running. What {people, plural, one {this person gets} other {each person gets}} for it",
+      "amount": "{amount}",
+      "range": "{least} to {most}, by person",
+      "nextOn": "0 now, the whole amount on {date}",
+      "next": "0 now, the whole amount when their next period starts"
+    },
     "assignmentWarning": {
       "namesMore": "{names} and {rest} more",
       "noApprover": "{count} of {selected} selected {selected, plural, one {person has} other {people have}} nobody the approval chain can reach — usually no manager — so their requests could not be approved: {names}.",
@@ -357,9 +328,17 @@
       "tabAssignments": "Assignments",
       "deleteFailed": "The policy could not be deleted."
     },
+    "planned": {
+      "title": "This policy changes on {date}",
+      "text": "{hasPerson, select, yes {Planned by {person}. } other {}}Until then it works as it does now. To edit it sooner, change or remove the planned change.",
+      "edit": "Edit planned change",
+      "removeTitle": "Remove the planned change?",
+      "removeText": "The policy will not change on {date}. The settings saved for that day are lost."
+    },
     "archive": {
       "title": "Archive \"{name}\"",
-      "description": "An archived policy stops being offered and can be unarchived at any time — it comes back as a draft, so switching it on again is a separate step."
+      "description": "An archived policy stops being offered. Waiting requests on it are canceled, later leave is canceled and leave under way ends today. It can be unarchived at any time: it comes back as a draft, and that leave does not come back.",
+      "done": "{name} archived"
     },
     "overview": {
       "basics": "Basics",
@@ -440,6 +419,11 @@
       "exportDescription": "Export the policy catalogue, archived policies included.",
       "exportIncluded": "Includes leave type, name, status, unit, pay type, quota, granting mode, renewal, carryover and how many people hold each one.",
       "exportFailed": "Export failed."
+    },
+    "restored": {
+      "title": "Activate {name}?",
+      "description": "This policy comes back from the archive. Its people can use it again from today.",
+      "choice": "For the period running now they get"
     }
   },
   "policyWizard": {
@@ -501,9 +485,6 @@
     "saveDraft": "Save as draft",
     "saveActivate": "Save & activate",
     "impact": {
-      "title": "{count, plural, one {# absence was} other {# absences were}} counted under the current rules",
-      "inProgress": "{count, plural, one {# of them is} other {# of them are}} already under way. ",
-      "body": "They belong to {people, plural, one {# person} other {# people}} and are <b>not recalculated</b> — what was decided stays decided. The new rules apply to what is requested from now on.",
       "halfDays": "{count, plural, one {# request with a half day stands} other {# requests with a half day stand}} as filed — switching half days off does not change them."
     },
     "validation": {
@@ -538,7 +519,7 @@
       "days": "Days",
       "hours": "Hours",
       "effectiveDate": "Effective date",
-      "effectiveHint": "When it takes effect.",
+      "effectiveHint": "Employees see the policy and can use it from this day.",
       "paid": "Paid leave",
       "paidHint": "Whether time off under this policy is paid.",
       "private": "Private — colleagues see only “Time off”",
@@ -555,7 +536,7 @@
       "upfront": "Upfront (full amount)",
       "accrued": "Accrued (earned over time)",
       "renewal": "Renewal",
-      "renewalHint": "When the balance resets each year.",
+      "renewalHint": "When the balance resets each year. A new date applies from the next period.",
       "yearStart": "Year start (1 Jan)",
       "customDate": "Yearly on a custom date",
       "hireDate": "On the employee's hire date",
@@ -565,7 +546,10 @@
       "anniversaryHint": "The balance renews on each employee's work anniversary (their hire date).",
       "summaryManual": "Never — adjusted by hand",
       "summaryHire": "On hire date",
-      "summaryYearly": "{day}/{month} yearly"
+      "summaryYearly": "{day}/{month} yearly",
+      "grantingLocked": "Fixed: people already hold balances granted this way. Duplicate the policy to use the other mode.",
+      "firstPeriod": "Somebody who joins part-way through a period gets",
+      "firstPeriodHint": "For the period running on their first day under this policy."
     },
     "carryover": {
       "intro": "What happens to unused balance at renewal, and whether balances may go negative.",
@@ -618,7 +602,13 @@
       "daysBack": "How many days back",
       "notice": "Require advance notice",
       "noticeDisabledHint": "Not available while requests in the past are allowed — a past date can never meet a notice period.",
-      "noticeDays": "Default notice days"
+      "noticeDays": "Default notice days",
+      "certificate": "Certificate",
+      "certificateHint": "The person and their approver are told one is needed. It is handed over outside the app.",
+      "certificateNone": "Not needed",
+      "certificateAlways": "For every request",
+      "certificateFrom": "For long requests",
+      "certificateDays": "From how many days"
     },
     "approvals": {
       "selectApprover": "Select approver",
@@ -656,8 +646,8 @@
       "years": "Years",
       "countedFrom": "Counted from",
       "hireDate": "Hire date",
-      "probationEnd": "Probation end (not enforced yet)",
-      "probationHint": "Probation-end isn't enforced yet (no probation date on employees) — requests against it are allowed until that exists."
+      "probationEnd": "Probation end",
+      "probationHint": "Somebody with no probation end date is not held back by the waiting period."
     },
     "accrual": {
       "intro": "How entitlement is earned over time.",
@@ -722,10 +712,8 @@
       "approved": "Allow editing approved requests",
       "duringLeave": "Allow editing during active leave",
       "reapproval": "Edits require re-approval",
-      "reapprovalHint": "An edited request goes back through approval.",
-      "managers": "Managers can edit their team's requests",
-      "admins": "Admins can edit any request",
-      "past": "Allow editing past requests"
+      "reapprovalHint": "An edited request goes back through approval. Canceling approved leave is then a request too, and the leave stands until it is approved.",
+      "managers": "Managers can edit their team's requests"
     },
     "review": {
       "autoApprove": "Auto-approve on submission",
@@ -747,6 +735,39 @@
       "approval": "Approval",
       "footerEdit": "Every section above is saved together — if anything is refused, nothing changes.",
       "footerCreate": "Anything here can be changed later, including the steps you skipped."
+    },
+    "grantChoice": {
+      "PRORATED": "The share for the days still ahead",
+      "WHOLE_PERIOD": "The whole amount",
+      "NEXT_PERIOD": "Nothing until the next period"
+    },
+    "startsOn": {
+      "label": "When the change takes effect",
+      "now": "When I save it",
+      "later": "On a later date",
+      "date": "Date the change takes effect",
+      "hint": "The policy works as it does now until that day. The requests below are checked again on that day.",
+      "required": "Pick the date the change takes effect."
+    },
+    "changes": {
+      "title": "What this change touches",
+      "none": "No filed request is affected by these changes.",
+      "loadError": "We couldn’t check what this change touches",
+      "quota": "The quota changes for {count, plural, one {# person} other {# people}}. For the period already running they get",
+      "recount": "{count, plural, one {# request counts} other {# requests count}} differently under the new settings",
+      "recountHint": "Tick the ones to count again. The rest keep the settings they were filed under. Days already taken never change.",
+      "recountAll": "Count all of them again",
+      "amount": "{before} → {after} days",
+      "days": "{count, plural, one {{amount} day} other {{amount} days}}",
+      "underWay": "under way",
+      "finish": "{count, plural, one {# waiting request needs} other {# waiting requests need}} nobody else’s approval under the new chain",
+      "finishHint": "Tick the ones to approve when you save. The rest keep waiting.",
+      "finishAll": "Approve all of them",
+      "blocked": "{count, plural, one {# waiting request falls} other {# waiting requests fall}} on days you are restricting",
+      "blockedHint": "The last approval will be refused. An administrator can still approve them anyway.",
+      "notShown": "{count, plural, one {# more request belongs to somebody} other {# more requests belong to people}} you cannot see. Nothing changes for them.",
+      "somebody": "Somebody",
+      "dates": "{from} – {to}"
     }
   }
 }

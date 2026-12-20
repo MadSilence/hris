@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import type { PayLineDTO, PayPeriodDTO } from "@/models/salary";
-import { formatShortDate, formatShortRange, useCompanyDateStyle, useDisplayLanguage, isoToDate } from "@/lib/date";
+import { formatShortDate, isMonthFirst, formatShortRange, useDateStyle, useDisplayLanguage, isoToDate } from "@/lib/date";
 import { useMoney } from "../hideAmounts";
 import type { BreakdownLine } from "../components/RowBreakdown";
 import { toneOf } from "../components/RowBreakdown";
@@ -26,7 +26,7 @@ export const usePayLines = () => {
   const t = useTranslations("salary");
   const { money } = useMoney();
   const language = useDisplayLanguage();
-  const dateStyle = useCompanyDateStyle();
+  const dateStyle = useDateStyle();
 
   const day = useCallback(
     (iso: string, weekday = false) => formatShortDate(iso, { language, dateStyle, weekday, hideYear: true }),
@@ -47,7 +47,7 @@ export const usePayLines = () => {
   const days = useCallback(
     (dates: string[]) => {
       if (dates.length === 0) return "";
-      if (dateStyle === "US" && language === "en") return dates.map((d) => day(d, true)).join(" · ");
+      if (isMonthFirst(dateStyle, language)) return dates.map((d) => day(d, true)).join(" · ");
       const wd = new Intl.DateTimeFormat(language, { weekday: "short" });
       const mon = new Intl.DateTimeFormat(language, { month: "short" });
       const parts = dates.map((d) => `${wd.format(isoToDate(d)).replace(/\.$/, "")} ${isoToDate(d).getDate()}`);

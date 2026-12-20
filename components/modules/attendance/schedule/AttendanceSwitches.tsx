@@ -166,7 +166,7 @@ export const NotLoggingPeople: React.FC = () => {
       <FormError message={adding ? null : error} />
 
       <Dialog open={adding} onOpenChange={(open) => { setAdding(open); setError(null); }}>
-        <DialogContent size="sm">
+        <DialogContent aria-describedby={undefined} size="sm">
           <DialogHeader>
             <DialogTitle>{t("switches.people.add")}</DialogTitle>
           </DialogHeader>

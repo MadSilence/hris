@@ -103,18 +103,20 @@ None.
 ---
 
 ## Built
-Built 15 Dec, not yet seen live.
+Built 15 Dec, walked in the app.
 - **Where to see it:** Forms › Add form, or a card's Edit. Code: `components/modules/forms/editor/`.
 - **Differs from the design:** the card's title is 24/32 (the system has no 28/36); the header's tile is the white
   bordered tile, not band-filled. A blank name saves ("Untitled form"); only Send asks for one. A condition is dropped
   when its earlier question no longer offers the chosen answer; Delete's Undo brings both back. Without EDIT the page
   is read-only. The fade under the header is not built.
+- **Images of the real screen:** in `built/`: C1, C4 at 1470 and 1710, on the sample company.
 
 ---
 
 # 15 Dec 2026 — Form editor — changes and additions to the 14 Dec spec
 
 Added 15 Dec 2026 — approved by Ulia (board "Forms", page "★ New — for review"). The Z… frames here **replace the same-named frames** of the 14 Dec package; C… and U… are new. The rest of the 14 Dec spec stays.
+
 
 ## 1. The open question's bottom strip — new order (all Z frames)
 Left to right: **type menu** · **Required** (label + switch, 4 after the type menu) · free space · **Description** · **Show only if** · thin divider · **Duplicate** · **Delete**. Delete is always the rightmost button with Duplicate beside it, so several questions can be deleted in a row without moving the pointer. Icons and sizes unchanged (`measurements/forms-editor/Z08-Type-one.md`, component `question-strip`).

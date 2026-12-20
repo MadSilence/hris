@@ -1,4 +1,4 @@
-import { isOnlyToday, rowHalf, runsPastWeek } from "./WhosOutWidget";
+import { isOnlyToday, leaveKey, rowHalf, runsPastWeek } from "./WhosOutWidget";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { WhosOutPerson } from "@/models/home";
 
@@ -14,6 +14,13 @@ const person = (over: Partial<WhosOutPerson>): WhosOutPerson => ({
   endDate: TODAY,
   status: "APPROVED",
   ...over,
+});
+
+describe("Who's out: two leaves of one person", () => {
+  it("are told apart when they start on the same day", () => {
+    expect(leaveKey(person({ requestId: "a" }))).not.toBe(leaveKey(person({ requestId: "b" })));
+    expect(leaveKey(person({ endDate: "2026-11-20" }))).not.toBe(leaveKey(person({ status: "PENDING" })));
+  });
 });
 
 describe("Who's out: a day off that is only today", () => {

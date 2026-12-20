@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import React, { FormEvent, useEffect, useState } from "react";
 import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
@@ -155,9 +156,7 @@ export function ChangePasswordModal({ open, onCloseAction }: Props) {
             <div className="space-y-4 py-4">
               {field("currentPassword", "change-password-current", t("changePassword.currentPassword"), "current-password")}
               {field("password", "change-password-new", t("changePassword.newPassword"), "new-password")}
-              <p className="text-hint text-tertiary">
-                {t("fields.passwordHint")}
-              </p>
+              <PasswordRuleTicks value={formik.values.password} />
 
               <FormError message={error} />
             </div>

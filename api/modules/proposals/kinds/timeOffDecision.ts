@@ -54,8 +54,9 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
     return {
       title: phrase("title.timeOffDecision", {
         decision,
-        hasType: ctx.leaveTypeName ? "yes" : "no",
-        type: ctx.leaveTypeName ?? "",
+        // A private type stays on the approver's own screen: this text is kept with the conversation.
+        hasType: ctx.leaveTypeName && !ctx.privateLeave ? "yes" : "no",
+        type: ctx.privateLeave ? "" : ctx.leaveTypeName ?? "",
         hasName: ctx.requesterName ? "yes" : "no",
         name: ctx.requesterName ?? "",
       }),
@@ -72,10 +73,12 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
       }),
     };
   },
-  apply: ({ requestId, decision, comment }) =>
-    decision === "APPROVE"
-      ? hrisTimeOffRequestsService.approve(requestId)
-      : hrisTimeOffRequestsService.reject(requestId, comment ? { comment } : {}),
+  apply: async ({ requestId, decision, comment }) => {
+    if (decision === "REJECT") return hrisTimeOffRequestsService.reject(requestId, comment ? { comment } : {});
+    // The card warned about the balance, and a request changed since it was drawn fails the fingerprint.
+    const { request, shortBalance } = await hrisTimeOffRequestsService.getDecisionContext(requestId);
+    return hrisTimeOffRequestsService.approve(requestId, { version: request.version, acceptShortBalance: shortBalance });
+  },
   // Approving takes no comment on the approve endpoint, so only a rejection offers the field.
   edit: async ({ decision, comment }) => (decision === "REJECT" ? { kind: "comment", text: comment ?? "" } : null),
   takesComment: true,

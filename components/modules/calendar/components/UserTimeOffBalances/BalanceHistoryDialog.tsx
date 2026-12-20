@@ -22,6 +22,7 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FieldError } from "@/components/desact/field-error";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
@@ -92,6 +93,8 @@ export const BalanceHistoryDialog: FC<{
     })),
   });
   const loading = queries.some((q) => q.isLoading);
+  // One period that did not load fails the whole list: the rest alone would read as the full history.
+  const failed = queries.filter((q) => q.isError && !q.data);
 
   const history: Period[] = periods.map((balance, i) => {
     let running = 0;
@@ -209,7 +212,9 @@ export const BalanceHistoryDialog: FC<{
             <span>{t("history.whatHappened")}</span>
           </div>
 
-          {loading ? (
+          {failed.length > 0 ? (
+            <ErrorState compact error={failed[0].error} onRetry={() => failed.forEach((q) => void q.refetch())} />
+          ) : loading ? (
             <div className="flex flex-col gap-2 pt-3">
               {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-9 w-full" />)}
             </div>
@@ -246,7 +251,7 @@ export const BalanceHistoryDialog: FC<{
             })
           )}
 
-          {!loading && !tookAny ? (
+          {!loading && failed.length === 0 && !tookAny ? (
             <div className="flex flex-col items-center gap-1.5 pt-6 pb-12 text-center">
               <Illustration scene="time-off-m" size="m" />
               <p className="mt-2 text-card-title text-primary">{t("history.nothingTaken")}</p>
@@ -288,6 +293,7 @@ const AdjustForm: FC<{
   const after = balance.currentBalance + delta;
 
   const save = async () => {
+    if (adjust.isPending) return;
     setTried(true);
     if (!valid || !reason.trim() || !effectiveDate) return;
     setError(null);
@@ -312,7 +318,11 @@ const AdjustForm: FC<{
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-divider p-4">
+    <form
+      noValidate
+      className="flex flex-col gap-3 rounded-card border border-divider p-4"
+      onSubmit={(e) => { e.preventDefault(); void save(); }}
+    >
       <div className="flex items-start gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="adjust-days">{t("history.days")}</Label>
@@ -361,11 +371,11 @@ const AdjustForm: FC<{
         <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={adjust.isPending}>
           {tCommon("actions.cancel")}
         </Button>
-        <Button type="button" size="sm" loading={adjust.isPending} onClick={() => void save()}>
+        <Button type="submit" size="sm" loading={adjust.isPending}>
           {tCommon("actions.save")}
         </Button>
       </div>
-    </div>
+    </form>
   );
 };
 

@@ -898,7 +898,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       )}
 
       <Dialog open={!!signingState} onOpenChange={(next) => !next && setSigningState(null)}>
-        <DialogContent size="sm">
+        <DialogContent aria-describedby={undefined} size="sm">
           <DialogTitle className="sr-only">{signingState?.name ?? ""}</DialogTitle>
           {signingState && signingByDocument.get(signingState.id) && (
             <SigningPanel

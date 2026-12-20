@@ -9,7 +9,7 @@ import {
   toRehirePayload,
 } from "./EmploymentWindow/employmentForm";
 import { DEFAULT_HANDOVER, handoverItemsOf, toReassignment } from "./HandoverRow/handover";
-import { changedEndFields, EMPTY_END, endValuesOf, toTerminatePayload } from "./EndEmploymentWindow/endEmployment";
+import { changedEndFields, EMPTY_END, endValuesOf, rebaseEnd, toTerminatePayload } from "./EndEmploymentWindow/endEmployment";
 
 const person = partialMock<User>({
   id: "u1",
@@ -184,5 +184,11 @@ describe("the ending", () => {
     expect(record).toEqual({ lastDay: "2026-12-31", noticeGivenOn: "", type: "INVOLUNTARY", canBeRehired: true, reason: "" });
     expect(changedEndFields(record, { ...record, reason: "  " })).toEqual([]);
     expect(changedEndFields(record, { ...record, lastDay: "2027-01-15", canBeRehired: false })).toEqual(["lastDay", "canBeRehired"]);
+  });
+
+  it("keeps what was typed and follows the record elsewhere when the ending moves under an open Edit", () => {
+    const before = { ...EMPTY_END, lastDay: "2026-12-31", reason: "Moving" };
+    const after = { ...before, lastDay: "2027-01-15" };
+    expect(rebaseEnd(before, after, { ...before, type: "VOLUNTARY" })).toEqual({ ...after, type: "VOLUNTARY" });
   });
 });

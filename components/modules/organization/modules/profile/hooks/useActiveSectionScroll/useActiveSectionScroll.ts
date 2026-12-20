@@ -9,7 +9,7 @@ type Options = {
   offsetTop?: number;
 };
 
-export function useActiveSectionScroll({ container, sectionIds, offsetTop = 8 }: Options) {
+export function useActiveSectionScroll({ container, sectionIds, offsetTop = 0 }: Options) {
   const [activeId, setActiveId] = useState<string | null>(sectionIds[0] ?? null);
   const sectionsRef = useRef<Record<string, HTMLElement | null>>({});
   const rafRef = useRef<number | null>(null);

@@ -38,6 +38,9 @@ import {
   validatePolicyStep,
 } from "./policyWizardTypes";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
+import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices } from "./PolicyChangeList";
+import { ChangeStartField } from "./ChangeStartField";
 import { FormError } from "@/components/feedback/FormError";
 import { InlineAlert } from "@/components/desact/alert";
 import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
@@ -67,20 +70,25 @@ type Props = {
   mode?: "create" | "edit";
   leaveTypeName?: string;
   initialValues?: PolicyWizardValues;
+  /** A new policy: what it starts with in place of the defaults. */
+  startValues?: Partial<PolicyWizardValues>;
   /** The policy being edited — its own colour is not "in use". */
   policyId?: string;
-  /**
-   * What is already standing under the rules being changed, shown on the Review step. Editing re-prices
-   * nothing, so this makes that visible before the save.
-   */
-  editImpact?: {
-    affectedRequests: number;
-    inProgressRequests: number;
-    affectedPeople: number;
-    /** The ones with a half day: named when the edit switches half days off. */
-    halfDayRequests?: number;
-  };
-  onSubmitAction: (values: PolicyWizardValues, activate: boolean) => void | Promise<void>;
+  /** The body a save of these values would send: what the Review step asks the change list about. */
+  editedRequest?: (values: PolicyWizardValues) => SaveTimeOffPolicyRequest;
+  /** Waiting or approved requests with a half day: named when the edit switches half days off. */
+  halfDayRequests?: number;
+  /** The edit may be saved for a later day: the policy is in use. */
+  canPlan?: boolean;
+  /** The planned change being edited: its day, and what was chosen for the requests it touches. */
+  planned?: { startsOn: string; choices: PolicyChangeChoices };
+  /** `startsOn` is null for a save that takes effect at once. */
+  onSubmitAction: (
+    values: PolicyWizardValues,
+    activate: boolean,
+    choices: PolicyChangeChoices,
+    startsOn: string | null,
+  ) => void | Promise<void>;
   onCancelAction: () => void;
 };
 
@@ -89,15 +97,21 @@ export const PolicyWizardModal: FC<Props> = ({
   isLoading = false,
   mode = "create",
   leaveTypeName,
-  editImpact,
+  editedRequest,
+  halfDayRequests = 0,
   initialValues,
+  startValues,
   policyId,
+  canPlan = false,
+  planned,
   onSubmitAction,
   onCancelAction,
 }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
   const [values, setValues] = useState<PolicyWizardValues>(defaultPolicyWizardValues);
+  const [choices, setChoices] = useState<PolicyChangeChoices>(NO_CHOICES);
+  const [startsOn, setStartsOn] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [maxReached, setMaxReached] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -123,23 +137,27 @@ export const PolicyWizardModal: FC<Props> = ({
 
   useEffect(() => {
     if (isOpen) {
-      const start = initialValues ?? { ...defaultPolicyWizardValues, color: freeColor.current };
+      const start = initialValues ?? { ...defaultPolicyWizardValues, color: freeColor.current, ...startValues };
       setOpenedWith(start);
       setValues(start);
+      setChoices(planned?.choices ?? NO_CHOICES);
+      setStartsOn(planned?.startsOn ?? null);
       setStepIndex(0);
       setMaxReached(mode === "edit" ? STEPS.length - 1 : 0);
       setError(null);
       setNameError(null);
     }
-  }, [isOpen, initialValues, mode]);
+  }, [isOpen, initialValues, startValues, mode, planned]);
 
   const isDirty = useMemo(
-    () => JSON.stringify(values) !== JSON.stringify(openedWith),
-    [values, openedWith],
+    () => JSON.stringify(values) !== JSON.stringify(openedWith) || startsOn !== (planned?.startsOn ?? null),
+    [values, openedWith, startsOn, planned],
   );
 
   const set = <K extends keyof PolicyWizardValues>(key: K, value: PolicyWizardValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
+    // Chosen for another edit: the list is read again.
+    setChoices(NO_CHOICES);
     setError(null);
     if (key === "name") setNameError(null);
   };
@@ -191,10 +209,14 @@ export const PolicyWizardModal: FC<Props> = ({
         return;
       }
     }
+    if (startsOn === "") {
+      setError(t("policyWizard.startsOn.required"));
+      return;
+    }
     setError(null);
     setIsSaving(true);
     try {
-      await onSubmitAction(values, activate);
+      await onSubmitAction(values, activate, choices, startsOn);
     } catch (e) {
       const forName = e instanceof PolicyActionError ? e.fieldErrors?.name : undefined;
       if (forName) {
@@ -246,27 +268,25 @@ export const PolicyWizardModal: FC<Props> = ({
         return (
           <>
             <ReviewStep values={values} leaveTypeName={leaveTypeName} mode={mode} />
-            {mode === "edit" && editImpact && editImpact.affectedRequests > 0 && (
+            {halfDayRequests > 0 &&
+            allowsHalfDays(openedWith.reqMinRequestUnit) &&
+            !allowsHalfDays(values.reqMinRequestUnit) ? (
               <InlineAlert tone="pending" className="mt-4">
-                <p className="font-medium">
-                  {t("policyWizard.impact.title", { count: editImpact.affectedRequests })}
-                </p>
-                <p className="mt-1 text-hint">
-                  {editImpact.inProgressRequests > 0
-                    ? t("policyWizard.impact.inProgress", { count: editImpact.inProgressRequests })
-                    : ""}
-                  {t.rich("policyWizard.impact.body", {
-                    people: editImpact.affectedPeople,
-                    b: (chunks) => <span className="font-medium">{chunks}</span>,
-                  })}
-                </p>
-                {(editImpact.halfDayRequests ?? 0) > 0 &&
-                allowsHalfDays(openedWith.reqMinRequestUnit) &&
-                !allowsHalfDays(values.reqMinRequestUnit) ? (
-                  <p className="mt-1 text-hint">{t("policyWizard.impact.halfDays", { count: editImpact.halfDayRequests ?? 0 })}</p>
-                ) : null}
+                {t("policyWizard.impact.halfDays", { count: halfDayRequests })}
               </InlineAlert>
-            )}
+            ) : null}
+            {canPlan ? (
+              <ChangeStartField
+                value={startsOn}
+                onChange={(next) => {
+                  setStartsOn(next);
+                  setError(null);
+                }}
+              />
+            ) : null}
+            {mode === "edit" && policyId && editedRequest ? (
+              <PolicyChangeList policyId={policyId} edited={editedRequest(values)} choices={choices} onChange={setChoices} />
+            ) : null}
           </>
         );
     }
@@ -280,7 +300,7 @@ export const PolicyWizardModal: FC<Props> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent hideClose size="lg" className="gap-0 overflow-hidden p-0">
+        <DialogContent aria-describedby={undefined} hideClose size="lg" className="gap-0 overflow-hidden p-0">
           <div className="flex h-[86vh] max-h-[880px]">
             <aside className="hidden w-64 shrink-0 flex-col border-r border-divider bg-subtle/40 p-5 sm:flex">
               <DialogHeader className="mb-5 space-y-1 text-left">

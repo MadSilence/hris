@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
@@ -74,5 +75,41 @@ describe("PolicyWizardModal — the colour", () => {
     expect(screen.getByRole("radio", { name: "Indigo" })).toHaveAttribute("aria-checked", "true");
     fireEvent.keyDown(screen.getByRole("radio", { name: "Indigo" }), { key: "ArrowDown" });
     expect(screen.getByRole("radio", { name: "Orange" })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+describe("PolicyWizardModal — when the change takes effect", () => {
+  const open = (props: Partial<ComponentProps<typeof PolicyWizardModal>> = {}) => {
+    const onSubmit = jest.fn();
+    render(
+      <PolicyWizardModal isOpen mode="edit" canPlan initialValues={values} onSubmitAction={onSubmit} onCancelAction={jest.fn()} {...props} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Review/ }));
+    return onSubmit;
+  };
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  it("takes effect on saving unless a later date is chosen, and asks for that date", async () => {
+    const onSubmit = open();
+    fireEvent.click(screen.getByRole("radio", { name: "On a later date" }));
+    save();
+    expect(await screen.findByText("Pick the date the change takes effect.")).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("radio", { name: "When I save it" }));
+    save();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.anything(), false, expect.anything(), null));
+  });
+
+  it("opens a planned change on its day and its choices", async () => {
+    const choices = { quotaChange: "PRORATED" as const, recountRequestIds: ["r1"], approveRequestIds: [] };
+    const planned = { startsOn: "2099-01-01", choices };
+    const onSubmit = open({ planned });
+    save();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.anything(), false, choices, "2099-01-01"));
+  });
+
+  it("offers no date where the policy is not in use", () => {
+    open({ canPlan: false });
+    expect(screen.queryByRole("radio", { name: "On a later date" })).toBeNull();
   });
 });

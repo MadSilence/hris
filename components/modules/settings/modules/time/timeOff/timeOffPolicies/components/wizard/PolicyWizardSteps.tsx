@@ -62,7 +62,8 @@ import { InlineAlert } from "@/components/desact/alert";
 import { PolicyColorPicker } from "@/components/ui/PolicyColorPicker";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import type { TagColor } from "@/lib/theme/tags";
-import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
+import { TimeOffCertificateRequirementType, TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
+import { GrantChoiceField } from "../GrantChoiceField";
 import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
 
 export type WizardSetter = <K extends keyof PolicyWizardValues>(
@@ -297,10 +298,11 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
       </Reveal>
     )}
 
-    <Field label={t("policyWizard.entitlement.grantingMode")} htmlFor="wiz-grant" hint={t("policyWizard.entitlement.grantingHint")}>
+    <Field label={t("policyWizard.entitlement.grantingMode")} htmlFor="wiz-grant" hint={values.grantingModeLocked ? t("policyWizard.entitlement.grantingLocked") : t("policyWizard.entitlement.grantingHint")}>
       <Select
         value={values.entitlementGrantingMode}
         onValueChange={(v) => set("entitlementGrantingMode", v as TimeOffPolicyEntitlementMode)}
+        disabled={values.grantingModeLocked}
       >
         <SelectTrigger id="wiz-grant">
           <SelectValue />
@@ -363,6 +365,15 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
       <p className="text-hint text-tertiary">
         {t("policyWizard.entitlement.anniversaryHint")}
       </p>
+    )}
+
+    {!values.unlimitedQuota && values.entitlementGrantingMode === TimeOffPolicyEntitlementMode.Upfront && (
+      <GrantChoiceField
+        label={t("policyWizard.entitlement.firstPeriod")}
+        hint={t("policyWizard.entitlement.firstPeriodHint")}
+        value={values.firstPeriodGrant}
+        onChange={(v) => set("firstPeriodGrant", v)}
+      />
     )}
   </div>
   );
@@ -552,8 +563,6 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
     />
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* "Certificate / attachment" is not offered: leave has no attachments, so nothing enforced it. The stored
-          value still round-trips untouched. */}
       <Field label={t("policyWizard.requests.minDuration")} htmlFor="wiz-mindur" hint={t("policyWizard.requests.minDurationHint")}>
         <DecimalInput
           id="wiz-mindur"
@@ -652,6 +661,34 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
       </div>
     </div>
 
+    <div className="space-y-4 border-t border-divider pt-5">
+      <Field label={t("policyWizard.requests.certificate")} htmlFor="wiz-cert" hint={t("policyWizard.requests.certificateHint")}>
+        <Select
+          value={values.reqCertificateRequirementType}
+          onValueChange={(v) => set("reqCertificateRequirementType", v as TimeOffCertificateRequirementType)}
+        >
+          <SelectTrigger id="wiz-cert">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TimeOffCertificateRequirementType.None}>{t("policyWizard.requests.certificateNone")}</SelectItem>
+            <SelectItem value={TimeOffCertificateRequirementType.Always}>{t("policyWizard.requests.certificateAlways")}</SelectItem>
+            <SelectItem value={TimeOffCertificateRequirementType.FromDuration}>{t("policyWizard.requests.certificateFrom")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      {values.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration && (
+        <Reveal>
+          <Field label={t("policyWizard.requests.certificateDays")} htmlFor="wiz-cert-days">
+            <DecimalInput
+              id="wiz-cert-days"
+              value={values.reqCertificateRequiredFromDuration}
+              onValueChange={(v) => set("reqCertificateRequiredFromDuration", v)}
+            />
+          </Field>
+        </Reveal>
+      )}
+    </div>
   </div>
   );
 };
@@ -963,9 +1000,9 @@ export const EligibilityStep: FC<StepProps> = ({ values, set }) => {
             </Select>
           </div>
         </div>
-        <p className="text-hint text-tertiary">
-          {t("policyWizard.eligibility.probationHint")}
-        </p>
+        {values.eligReference === TimeOffEligibilityReference.ProbationEnd ? (
+          <p className="text-hint text-tertiary">{t("policyWizard.eligibility.probationHint")}</p>
+        ) : null}
       </Reveal>
     )}
   </div>
@@ -1382,16 +1419,6 @@ export const EditingStep: FC<StepProps> = ({ values, set }) => {
         label={t("policyWizard.editing.managers")}
         checked={values.editManagerCanEditTeam}
         onCheckedChange={(v) => set("editManagerCanEditTeam", v)}
-      />
-      <ToggleField
-        label={t("policyWizard.editing.admins")}
-        checked={values.editAdminCanEditAny}
-        onCheckedChange={(v) => set("editAdminCanEditAny", v)}
-      />
-      <ToggleField
-        label={t("policyWizard.editing.past")}
-        checked={values.editAllowPastEdits}
-        onCheckedChange={(v) => set("editAllowPastEdits", v)}
       />
     </div>
   </div>

@@ -7,29 +7,26 @@ import Link from "next/link";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
-import { DEFAULT_LOCALE, type Language, toLanguage } from "@/i18n/locales";
+import { DEFAULT_LOCALE, type Language, toLanguage, wordsLanguage } from "@/i18n/locales";
 import { reportError } from "@/lib/monitoring";
 import commonEn from "@/messages/en/common.json";
 import navigationEn from "@/messages/en/navigation.json";
-import commonRu from "@/messages/ru/common.json";
-import navigationRu from "@/messages/ru/navigation.json";
 
 /**
- * Only the two namespaces this page reads, for both languages — the root layout, which provides the whole
- * catalogue, is the thing that failed.
+ * Only the two namespaces this page reads, for each language that has a catalogue — the root layout, which provides
+ * the whole catalogue, is the thing that failed.
  */
-const MESSAGES = {
+const MESSAGES: Partial<Record<Language, object>> & { en: object } = {
   en: { common: commonEn, navigation: navigationEn },
-  ru: { common: commonRu, navigation: navigationRu },
-} as const;
+};
 
-/** The language the failed document was in, else the browser's; English when neither is one we speak. */
+/** The language the failed document was in, else the browser's; English when neither has a catalogue. */
 const readLanguage = (): Language => {
   if (typeof document === "undefined") return DEFAULT_LOCALE;
-  return (
+  return wordsLanguage(
     toLanguage(document.documentElement.lang?.split("-")[0]) ??
-    toLanguage(navigator.language?.split("-")[0]) ??
-    DEFAULT_LOCALE
+      toLanguage(navigator.language?.split("-")[0]) ??
+      DEFAULT_LOCALE,
   );
 };
 
@@ -48,7 +45,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang={language} data-theme="light" className={fontVariables}>
       <body>
-        <NextIntlClientProvider locale={language} messages={MESSAGES[language] as never} timeZone="UTC">
+        <NextIntlClientProvider locale={language} messages={(MESSAGES[language] ?? MESSAGES.en) as never} timeZone="UTC">
           <GlobalErrorPage digest={error.digest} reset={reset} />
         </NextIntlClientProvider>
       </body>

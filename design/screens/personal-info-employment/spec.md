@@ -1,5 +1,5 @@
 ---
-status: building
+status: built
 screen: personal-info-employment
 owner: Ulia
 updated: 2026-12-16
@@ -94,3 +94,11 @@ None blocking.
 - Planned employments (future start date) stored and applied on that date; Earlier list with "how it ended".
 - Reason: store one of the ten values of QR4 (or none) per employment change, person-facing; Re-hire writes "Re-hired" by itself. The technical `UserJobChangeReason` values stay internal.
 - Durations: years and months ("3y 6m"), months only under a year.
+
+## Built
+On the same tab, laid over QE1, QE2, QE5 and QE6. What differs:
+
+- The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
+- **Fields in the windows are 40**, as the spec says; the measurements show 44.
+- **Remove last day** is not offered once the last day has passed; *Set to inactive* on the ended card asks nothing, while the header's ⋯ item still confirms.
+- **Images of the real screen:** in `built/`: QE1, QE6 at 1710, on the sample company.

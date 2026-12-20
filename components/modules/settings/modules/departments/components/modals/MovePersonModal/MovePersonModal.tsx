@@ -8,6 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -63,13 +64,13 @@ export function MovePersonModal({
             </span>
           </div>
 
-          <p className="text-body text-secondary">
+          <DialogDescription>
             {isRemoval
               ? t("movePerson.removeBody", { person: personName })
               : sourceName
                 ? t("movePerson.moveBody", { person: personName, source: sourceName })
                 : t("movePerson.assignBody", { person: personName, target: targetName ?? "" })}
-          </p>
+          </DialogDescription>
 
           <FormError message={errorMessage} />
         </div>

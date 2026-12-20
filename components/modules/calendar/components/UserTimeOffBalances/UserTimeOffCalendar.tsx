@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
+import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Illustration } from "@/components/illustrations";
 import { PermissionGate } from "@/components/auth/PermissionGate";
@@ -54,6 +55,10 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const { company } = useCompanyData();
   const canAdjust = useCanAccess("PEOPLE.TIME_OFF", "MANAGE");
   const own = me === userId;
+  // UX only, the gates the server asks: one's own leave by one right, a colleague's by another.
+  const mayFileOwn = useCanAccess("PEOPLE.TIME_OFF", "EDIT");
+  const mayFileForOthers = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
+  const mayRequest = own ? mayFileOwn : mayFileForOthers;
   const firstName = own ? null : person ? givenName(person) || null : null;
   const todayISO = useMemo(() => dateToISO(new Date()), []);
 
@@ -72,6 +77,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
   const loadingCard = balancesQuery.isLoading || policiesLoading;
   const hasBalances = Boolean(balances && balances.length > 0);
+  // The window needs the balances, so nothing offers it before they are here.
+  const canRequest = mayRequest && hasBalances;
 
   const [request, setRequest] = useState<RequestState>({ open: false });
   const [historyFor, setHistoryFor] = useState<string | null>(null);
@@ -85,8 +92,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const searchParams = useSearchParams();
   const requestedFromLink = searchParams.get("request") === "1";
   useEffect(() => {
-    if (requestedFromLink && hasBalances) setRequest({ open: true });
-  }, [requestedFromLink, hasBalances]);
+    if (requestedFromLink && canRequest) setRequest({ open: true });
+  }, [requestedFromLink, canRequest]);
 
   const historyBalances = historyFor ? (balances ?? []).filter((b) => b.policyId === historyFor) : [];
   // What Adjust changes: the period running today, failing that the latest.
@@ -114,9 +121,13 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               <NoPolicy firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
             ) : (
               <>
-                <Button glyph="add" type="button" className="w-full" onClick={() => setRequest({ open: true })}>
-                  {t("tab.request")}
-                </Button>
+                {canRequest ? (
+                  <Button glyph="add" type="button" className="w-full" onClick={() => setRequest({ open: true })}>
+                    {t("tab.request")}
+                  </Button>
+                ) : mayRequest && loadingCard ? (
+                  <Skeleton className="h-9 w-full" />
+                ) : null}
                 {balancesQuery.error ? (
                   <ErrorState compact error={balancesQuery.error} onRetry={() => void balancesQuery.refetch()} />
                 ) : (
@@ -165,7 +176,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
             holidays={holidays}
             isNonWorking={isNonWorking}
             awaitingIds={awaitingIds}
-            onPick={hasBalances ? (start, end) => setRequest({ open: true, start, end }) : undefined}
+            onPick={canRequest ? (start, end) => setRequest({ open: true, start, end }) : undefined}
             onOpenRequest={(id, options) => (options?.decline ? setDeclining(id) : setOpened({ id }))}
           />
         )}

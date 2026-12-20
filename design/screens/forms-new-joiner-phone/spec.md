@@ -16,4 +16,4 @@ States: as `forms-new-joiner` (Sent, Closed, Link out of date use the same cards
 Words: `words.md`. Changes to SPEC: none.
 
 ## Built
-Built 15 Dec with the desktop page (the band's compact height on a phone); not yet seen live.
+Built 15 Dec with the desktop page (the band's compact height on a phone); walked in the app.

@@ -7,11 +7,14 @@ import { Office } from "@/models/office";
 import { useCreateOfficeAction } from "@/components/modules/settings/modules/office/hooks/useCreateOfficeAction";
 import type { CreateOfficeActionInput } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/desact/table";
 import { Button } from "@/components/desact/button";
 import { Archive02Icon, ArchiveArrowUpIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTable";
+import { fittedFrame, useFittedTable,  } from "@/components/ui/FittedColumns";
+import { OFFICE_COLUMNS } from "./columns";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
@@ -152,6 +155,8 @@ export const OfficeComponent: FC<Props> = ({
     return rows.slice().sort((a, b) => a.name.localeCompare(b.name));
   }, [initialOffices, query, showArchived]);
 
+  const fit = useFittedTable(OFFICE_COLUMNS, initialOffices, filteredSorted);
+
   return (
     <>
       <div className="py-6">
@@ -195,16 +200,16 @@ export const OfficeComponent: FC<Props> = ({
           createAccess={{ resource: "ORG.OFFICE" }}
         />
       ) : (
-        <Table className="table-fixed">
+        <DataTable {...fittedFrame(fit)}>
           <TableHeader className="[&_tr]:border-divider [&_tr]:border-t-0">
             <TableRow>
-              <TableHead className="w-[22%]">{tCommon("fields.name")}</TableHead>
-              <TableHead className="w-[13%]">{tPlaces("country")}</TableHead>
-              <TableHead className="w-[13%]">{tPlaces("assignedUsers")}</TableHead>
-              <TableHead className="w-[27%]">{tPlaces("address")}</TableHead>
-              <TableHead className="w-[12.5%]">{tCommon("fields.email")}</TableHead>
-              <TableHead className="w-[12.5%]">{t("phone")}</TableHead>
-              <TableHead className="w-12"><span className="sr-only">{tCommon("fields.actions")}</span></TableHead>
+              <TableHead style={fit.head(0)} {...stickyColumn("name")}>{tCommon("fields.name")}</TableHead>
+              <TableHead style={fit.head(1)}>{tPlaces("country")}</TableHead>
+              <TableHead style={fit.head(2)}>{tPlaces("assignedUsers")}</TableHead>
+              <TableHead style={fit.head(3)}>{tPlaces("address")}</TableHead>
+              <TableHead style={fit.head(4)}>{tCommon("fields.email")}</TableHead>
+              <TableHead style={fit.head(5)}>{t("phone")}</TableHead>
+              <TableHead style={fit.head(6)}><span className="sr-only">{tCommon("fields.actions")}</span></TableHead>
             </TableRow>
           </TableHeader>
 
@@ -217,33 +222,31 @@ export const OfficeComponent: FC<Props> = ({
                 }`}
                 onClick={() => handleRowClick(o)}
               >
-                <TableCell className="truncate py-3">
-                  <span className="inline-flex items-center gap-2">
-                    {o.name}
+                <TableCell className="py-3" {...stickyColumn("name")}>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <TruncatedText text={o.name} />
                     {o.archived && <StatusBadge status="archived"/>}
                   </span>
                 </TableCell>
 
                 <TableCell className="text-tertiary">
-                  {o.country}
+                  <TruncatedText className="block" text={o.country ?? ""} />
                 </TableCell>
 
                 <TableCell className="text-tertiary">
                   {o.assignedUsersCount}
                 </TableCell>
 
-                <TableCell className="truncate text-tertiary">
-                  {[o.street, o.building, o.postCode, o.city, o.country]
-                    .filter(Boolean)
-                    .join(", ")}
+                <TableCell className="text-tertiary">
+                  <TruncatedText className="block" text={[o.street, o.building, o.postCode, o.city, o.country].filter(Boolean).join(", ")} />
                 </TableCell>
 
-                <TableCell className="truncate text-tertiary">
-                  {o.email}
+                <TableCell className="text-tertiary">
+                  <TruncatedText className="block" text={o.email ?? ""} />
                 </TableCell>
 
-                <TableCell className="truncate text-tertiary">
-                  {o.phone}
+                <TableCell className="text-tertiary">
+                  <TruncatedText className="block" text={o.phone ?? ""} />
                 </TableCell>
 
                 <TableCell className="text-right">
@@ -268,7 +271,7 @@ export const OfficeComponent: FC<Props> = ({
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </DataTable>
       )}
 
       <CreateOfficeModal

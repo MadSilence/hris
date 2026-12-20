@@ -302,6 +302,18 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
+  it("drops the end of employment with nothing left to save when the last day is taken back", () => {
+    mockGroups(twoGroups());
+    const ending: User = { ...bothEditable(), capabilities: { "PEOPLE.PROFILE": ["MANAGE"] }, terminationDate: "2027-01-08", terminationReason: "VOLUNTARY" };
+    const { rerender } = render(<PersonalInfoContainer user={ending}/>);
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+
+    rerender(<PersonalInfoContainer user={{ ...ending, terminationDate: null, terminationReason: null }}/>);
+
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+  });
+
   it("counts the changes, arms the leave guard, and says what a field was with an Undo", () => {
     mockGroups(twoGroups());
     render(<PersonalInfoContainer user={bothEditable()}/>);

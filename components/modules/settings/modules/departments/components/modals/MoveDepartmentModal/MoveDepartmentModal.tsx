@@ -8,6 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -63,11 +64,11 @@ export function MoveDepartmentModal({
             </span>
           </div>
 
-          <p className="text-body text-secondary">
+          <DialogDescription>
             {subCount > 0
               ? t("move.summaryWithSubs", { people: peopleCount, subs: subCount })
               : tShared("moveSummary", { people: peopleCount })}
-          </p>
+          </DialogDescription>
 
           <FormError message={errorMessage} />
         </div>

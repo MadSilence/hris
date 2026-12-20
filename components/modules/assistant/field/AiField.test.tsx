@@ -46,8 +46,8 @@ describe("AiField", () => {
 
 describe("the voice's language", () => {
   it("listens for the browser's first language, and falls back to the app's", () => {
-    expect(recognitionLanguage("en", ["ru-RU", "en-US"])).toBe("ru-RU");
-    expect(recognitionLanguage("ru", [])).toBe("ru");
+    expect(recognitionLanguage("en", ["de-DE", "en-US"])).toBe("de-DE");
+    expect(recognitionLanguage("de", [])).toBe("de");
   });
 });
 

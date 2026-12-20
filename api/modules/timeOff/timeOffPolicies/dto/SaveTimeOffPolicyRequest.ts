@@ -1,3 +1,4 @@
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { UpdateTimeOffPolicyRequest } from "./UpdateTimeOffPolicyRequest";
 import type { UpdateTimeOffPolicyRequestRulesRequest } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import type { UpdateTimeOffPolicyEditRulesRequest } from "@/api/modules/timeOff/timeOffPolicyEditRules/dto";
@@ -20,4 +21,12 @@ export interface SaveTimeOffPolicyRequest {
   approval?: UpdateTimeOffPolicyApprovalSettingsRequest;
   /** The policy's version the editor was opened with; a stale one is refused with E00409. */
   version?: number;
+  /** A changed upfront quota: what people get for the period already running. Absent is nothing until the next one. */
+  quotaChange?: TimeOffGrantChoice;
+  /** Filed requests to count again by the new settings; the others keep theirs. */
+  recountRequestIds?: string[];
+  /** Waiting requests the new chain leaves complete, to approve with this save. */
+  approveRequestIds?: string[];
+  /** Saved now in place of the change planned for a later day; without it such a save is refused. */
+  replacePlannedChange?: boolean;
 }

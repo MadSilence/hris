@@ -30,7 +30,7 @@ const initialsOf = (name: string): string =>
     .join("");
 
 export const ColumnHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="mb-4 font-heading text-profile-heading text-primary">{children}</h3>
+  <h3 className="mb-[18px] font-heading text-profile-heading text-primary">{children}</h3>
 );
 
 /** "Add skills", "Add languages" — the own empty page's way into Edit. */
@@ -44,7 +44,7 @@ export const AddLink: React.FC<{ onClick: () => void; children: React.ReactNode 
 export const WorksWithColumn: React.FC<{ teams: Teammates[] }> = ({ teams }) => {
   const t = useTranslations("publicProfile");
   return (
-    <div className="flex flex-col gap-5">
+    <div className="-mt-2.5 flex flex-col gap-5">
       {teams.map((team) => (
         <div key={team.teamId} className="flex flex-col">
           <p className="mb-2 text-label font-normal text-secondary">
@@ -53,7 +53,7 @@ export const WorksWithColumn: React.FC<{ teams: Teammates[] }> = ({ teams }) => 
           <ul className="flex flex-col">
             {team.people.map((p) => (
               <li key={p.id}>
-                <Link href={publicProfileHref(p.id)} className="group flex items-center gap-3 py-[9px]">
+                <Link href={publicProfileHref(p.id)} className="group flex items-center gap-2.5 py-1.5">
                   <Avatar className="size-8">
                     {p.avatarUrl ? <AvatarImage src={p.avatarUrl} alt="" /> : null}
                     <AvatarFallback name={p.displayName}>{initialsOf(p.displayName)}</AvatarFallback>
@@ -83,7 +83,7 @@ const tagClass = "inline-flex h-[30px] max-w-full items-center rounded-pill bord
 export const GoodAtColumn: React.FC<{ skills: PublicProfileRef[]; skillsFieldId: string | null }> = ({ skills, skillsFieldId }) => {
   const t = useTranslations("publicProfile");
   return (
-    <ul className="flex flex-wrap gap-x-1 gap-y-2">
+    <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
       {skills.map((skill) => (
         <li key={skill.id} className="max-w-full">
           {skillsFieldId ? (
@@ -126,7 +126,7 @@ export const SpeaksColumn: React.FC<{ languages: SpokenLanguage[] }> = ({ langua
   const language = useDisplayLanguage();
   const levelLabel = useLevelLabel();
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-4">
       {languages.map((l) => (
         <li key={l.language} className="flex flex-col gap-1.5">
           <span className="flex items-baseline justify-between gap-3">
@@ -180,7 +180,9 @@ export const DatesColumn: React.FC<{
           <DateItem
             icon={BirthdayCakeIcon}
             label={t("dates.birthday")}
-            value={dates.long(next.date, { hideYear: true })}
+            value={birthday.year
+              ? dates.long(new Date(birthday.year, birthday.month - 1, birthday.day))
+              : dates.long(next.date, { hideYear: true })}
             sub={next.days === 0 ? t("dates.today") : t("dates.inDays", { count: next.days })}
           />
           {birthdaySlot}

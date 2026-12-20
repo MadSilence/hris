@@ -1,6 +1,6 @@
 import * as React from "react";
-import { render } from "@testing-library/react";
-import { useFittedTable, type TableColumn } from "./useFittedTable";
+import { render, renderHook } from "@testing-library/react";
+import { fittedFrame, guessedHead, leastWidths, useFittedTable, type TableColumn } from "./useFittedTable";
 
 const COLUMNS: TableColumn[] = [
   { cap: 400, least: 100, guess: 200 },
@@ -44,5 +44,19 @@ describe("useFittedTable", () => {
     rerender(<Table rows={12} />);
 
     expect(total()).toBeCloseTo(1089);
+  });
+});
+
+describe("what a list takes from its columns", () => {
+  const columns = [{ cap: 320, least: 196, guess: 240 }, { cap: 180, least: 110, guess: 140 }, 48];
+
+  it("scrolls sideways under the sum of the least widths, loading or not", () => {
+    const { result } = renderHook(() => useFittedTable(columns, null, null));
+    expect(fittedFrame(result.current)).toMatchObject({ nameMin: 196, fixedWidths: [110, 48] });
+    expect(leastWidths(columns)).toEqual({ nameMin: 196, fixedWidths: [110, 48] });
+  });
+
+  it("draws a loading list at its likely widths", () => {
+    expect(columns.map(guessedHead)).toEqual([{ width: 240 }, { width: 140 }, { width: 48 }]);
   });
 });

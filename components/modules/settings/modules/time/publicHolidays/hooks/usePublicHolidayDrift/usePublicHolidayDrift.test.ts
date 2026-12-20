@@ -65,7 +65,7 @@ describe("useApplyPublicHolidayDrift", () => {
       applied: 1,
       skipped: [],
       recalculatedRequests: 2,
-      requestsLeftUnchanged: 0,
+      releasedRequests: 0,
     };
     (applyPublicHolidayDriftAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data });
 

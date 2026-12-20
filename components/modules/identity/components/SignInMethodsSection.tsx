@@ -9,14 +9,19 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { Key01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/desact/icon";
+import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
+import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { PASSWORD_MIN_LENGTH } from "@/components/modules/auth/password/passwordRules";
 import { withStepUp, withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { useDateFormatter } from "@/lib/date";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { disconnectAccountAction, removePasswordAction, setFirstPasswordAction } from "../actions/personalSignInActions";
 
 export const SIGN_IN_OVERVIEW_QK = ["ME", "SIGN_IN"] as const;
@@ -34,7 +39,6 @@ export type ProviderReturn = "connected" | "confirmed" | "failed" | "inUse" | nu
  */
 export function SignInMethodsSection({ returned = null }: { returned?: ProviderReturn }) {
   const t = useTranslations("settings");
-  const formatDate = useDateFormatter();
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
   // Somebody acting as this person sees none of their ways in.
@@ -47,6 +51,9 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [setting, setSetting] = React.useState(false);
+  const [changing, setChanging] = React.useState(false);
+  const [leaving, setLeaving] = React.useState<Provider | null>(null);
+  const [leaveError, setLeaveError] = React.useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK });
 
@@ -77,58 +84,81 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const data = overview.data;
   const providers = Array.from(new Set<Provider>([...data.offered, ...data.accounts.map((a) => a.provider)]));
 
-  return (
-    <div className="space-y-4">
-      {returned === "connected" && <InlineAlert tone="approved">{t("signIn.connected")}</InlineAlert>}
-      {returned === "failed" && <InlineAlert tone="declined">{t("signIn.failed")}</InlineAlert>}
-      {returned === "inUse" && <InlineAlert tone="declined">{t("signIn.inUse")}</InlineAlert>}
+  const onlyWay = !data.hasPassword && data.accounts.length === 1;
 
-      <div className="flex items-center justify-between gap-4 border-b border-divider pb-4">
-        <div className="min-w-0">
-          <p className="text-body font-medium text-primary">{t("signIn.password")}</p>
-          <p className="text-body text-tertiary">
-            {data.hasPassword ? (data.passwordRemovable ? t("signIn.passwordSet") : t("signIn.passwordOnly")) : t("signIn.noPassword")}
-          </p>
+  const disconnect = async () => {
+    if (!leaving) return;
+    const provider = leaving;
+    setBusy(provider);
+    setLeaveError(null);
+    const res = await withStepUpAction(() => disconnectAccountAction(provider));
+    setBusy(null);
+    if (res.status !== ActionStatus.SUCCESS) return setLeaveError(res.errorMessage ?? null);
+    setLeaving(null);
+    await refresh();
+    showSuccess(t("signIn.disconnected", { provider: LABEL[provider] }));
+  };
+
+  return (
+    <div>
+      {returned === "connected" && <InlineAlert tone="approved" className="mb-2">{t("signIn.connected")}</InlineAlert>}
+      {returned === "failed" && <InlineAlert tone="declined" className="mb-2">{t("signIn.failed")}</InlineAlert>}
+      {returned === "inUse" && <InlineAlert tone="declined" className="mb-2">{t("signIn.inUse")}</InlineAlert>}
+
+      <div className="flex min-h-12 items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon icon={Key01Icon} className="flex-none text-tertiary" />
+          <div className="min-w-0">
+            <p className="text-body font-medium text-primary">{t("signIn.password")}</p>
+            {!data.hasPassword && <p className="text-label font-normal text-tertiary">{t("signIn.noPassword")}</p>}
+          </div>
         </div>
-        {data.hasPassword ? (
-          data.passwordRemovable && (
-            <Button type="button" variant="secondary" size="sm" disabled={busy !== null}
-                    onClick={() => run("password", () => withStepUpAction(() => removePasswordAction()))}>
-              {t("signIn.removePassword")}
+        <div className="flex flex-none gap-2">
+          {data.hasPassword ? (
+            <>
+              {data.passwordRemovable && (
+                <Button type="button" variant="secondary" size="sm" disabled={busy !== null}
+                        onClick={() => run("password", () => withStepUpAction(() => removePasswordAction()))}>
+                  {t("signIn.removePassword")}
+                </Button>
+              )}
+              <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => setChanging(true)}>
+                {t("signIn.changePassword")}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => setSetting(true)}>
+              {t("signIn.setPassword")}
             </Button>
-          )
-        ) : (
-          <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => setSetting(true)}>
-            {t("signIn.setPassword")}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
 
       {providers.map((provider) => {
         const account = data.accounts.find((a) => a.provider === provider);
         const offered = data.offered.includes(provider);
         return (
-          <div key={provider} className="flex items-center justify-between gap-4 border-b border-divider pb-4">
+          <div key={provider} className="flex min-h-12 items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed brand mark, served as is */}
               <img src={`/brand/providers/${provider.toLowerCase()}.png`} alt="" width={20} height={20} className="shrink-0" />
               <div className="min-w-0">
                 <p className="text-body font-medium text-primary">{LABEL[provider]}</p>
-                <p className="text-body text-tertiary [overflow-wrap:anywhere]">
+                <p className="text-label font-normal text-tertiary [overflow-wrap:anywhere]">
                   {account
-                    ? account.lastUsedAt
-                      ? t("signIn.accountLineUsed", { email: account.email ?? "", connected: formatDate(account.connectedAt), used: formatDate(account.lastUsedAt) })
-                      : t("signIn.accountLine", { email: account.email ?? "", connected: formatDate(account.connectedAt) })
+                    ? onlyWay ? t("signIn.onlyWay", { email: account.email ?? "" }) : account.email
                     : t("signIn.notConnected")}
                 </p>
-                {account && !offered && <p className="text-body text-tertiary">{t("signIn.notOffered")}</p>}
+                {account && !offered && <p className="text-label font-normal text-tertiary">{t("signIn.notOffered")}</p>}
               </div>
             </div>
             {account ? (
-              <Button type="button" variant="secondary" size="sm" disabled={busy !== null}
-                      onClick={() => run(provider, () => withStepUpAction(() => disconnectAccountAction(provider)))}>
-                {t("signIn.disconnect")}
-              </Button>
+              // The last way in cannot go, so it has no button to press.
+              !onlyWay && (
+                <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => setLeaving(provider)}>
+                  {t("signIn.disconnect")}
+                </Button>
+              )
             ) : offered && (
               <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => connect(provider)}>
                 {busy === provider ? t("signIn.connecting") : t("signIn.connect")}
@@ -140,6 +170,24 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
 
       <FormError message={error} />
       <SetPasswordDialog open={setting} onClose={() => setSetting(false)} onDone={refresh} />
+      <ChangePasswordModal open={changing} onCloseAction={() => setChanging(false)} />
+      <ConfirmActionModal
+        isOpen={leaving !== null}
+        title={t("signIn.disconnectTitle", { provider: leaving ? LABEL[leaving] : "" })}
+        description={t("signIn.disconnectBody", {
+          email: data.accounts.find((a) => a.provider === leaving)?.email ?? "",
+          hasPassword: data.hasPassword ? "yes" : "no",
+        })}
+        confirmLabel={t("signIn.disconnect")}
+        destructive
+        isLoading={busy !== null}
+        errorMessage={leaveError}
+        onConfirmAction={disconnect}
+        onCancelAction={() => {
+          setLeaving(null);
+          setLeaveError(null);
+        }}
+      />
     </div>
   );
 }
@@ -188,7 +236,8 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
           </DialogHeader>
           <PasswordField id="set-password" label={tAuth("fields.password")} value={password}
                          onChange={(v) => { setPassword(v); setFieldError(undefined); }}
-                         error={fieldError} hint={tAuth("fields.passwordHint")} autoComplete="new-password" />
+                         error={fieldError} autoComplete="new-password" />
+          <PasswordRuleTicks value={password} />
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>{t("signIn.cancel")}</Button>

@@ -178,7 +178,7 @@ describe("NotificationActions — approving and declining a request", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1" });
+    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1", acceptShortBalance: false });
     await waitFor(() => expect(markRead).toHaveBeenCalledWith("n-1"));
     expect(invalidateNotifications).toHaveBeenCalled();
   });
@@ -288,7 +288,7 @@ describe("NotificationActions — a short balance", () => {
 
     expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
-    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1" });
+    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1", acceptShortBalance: true });
   });
 
   it("says plain Approve, with no mark, when the balance covers it", () => {

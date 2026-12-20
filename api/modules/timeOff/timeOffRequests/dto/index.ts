@@ -14,3 +14,4 @@ export * from "./TimeOffDecisionContextDTO";
 export * from "./TimeOffApprovalStepDTO";
 
 export * from "./TimeOffDayPart";
+export * from "./ApproveTimeOffRequestRequest";
